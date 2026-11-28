@@ -382,6 +382,17 @@ class FixtureAuditTest(unittest.TestCase):
         (self.root / 'PKG-INFO').write_text('Metadata-Version: 2.4\n')
         self.assertEqual(self.audit()['status'], 'passed')
 
+    def test_untracked_directory_names_are_not_blanket_exclusions(self):
+        (self.root / 'vendor').mkdir()
+        (self.root / 'vendor/notes.txt').write_text('tracked material\n', encoding='utf-8')
+        (self.root / 'build').mkdir()
+        (self.root / 'build/generated.txt').write_text('generated\n', encoding='utf-8')
+        with patch.object(audit_repository, 'ROOT', self.root):
+            files = {path.relative_to(self.root).as_posix()
+                     for path in audit_repository.source_files()}
+        self.assertIn('vendor/notes.txt', files)
+        self.assertNotIn('build/generated.txt', files)
+
     def test_private_observatory_spool_rejected_in_checkout_and_archive(self):
         self.manifest([])
         journal = self.root / 'events.jsonl'
@@ -548,6 +559,96 @@ class FixtureAuditTest(unittest.TestCase):
         later.write_text(json.dumps(manifest))
         with self.assertRaisesRegex(ValueError, 'unverified canonical listening reference'):
             self.audit()
+
+
+class FaxbackManifestTest(unittest.TestCase):
+    """Structural negative tests for the bounded reviewed-document manifest."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.manifest = self.root / 'website/faxback-documents.json'
+        self.manifest.parent.mkdir(parents=True)
+
+    @staticmethod
+    def document():
+        source = b'historical source text'
+        derivative = b'historical source text\n'
+        source_sha = hashlib.sha256(source).hexdigest()
+        return {
+            'schema_version': 1,
+            'documents': [{
+                'id': 'faxback-00001', 'number': 1,
+                'slug': 'historical-documents/faxback-1',
+                'title': 'Synthetic reviewed document',
+                'catalog_title': 'Synthetic catalog title',
+                'publisher': 'Synthetic publisher',
+                'summary': 'Synthetic summary for manifest validation.',
+                'document_type': 'technical-support-bulletin',
+                'source_format': 'txt',
+                'source_url': audit_repository.FAXBACK_SOURCE_PREFIX + '00001.txt',
+                'source_sha256': source_sha, 'source_size': len(source),
+                'text_status': 'original-digital-text',
+                'text_note': 'Synthetic text note.', 'review_note': 'Synthetic review.',
+                'rights_note': 'Third-party material; not covered by the project licenses.',
+                'provenance': 'Synthetic provenance only.',
+                'page_count': 1,
+                'assets': [
+                    {'role': 'original', 'path': 'source.txt', 'sha256': source_sha,
+                     'size': len(source), 'media_type': 'text/plain; charset=cp437'},
+                    {'role': 'source-text', 'path': 'source-utf8.txt',
+                     'sha256': hashlib.sha256(derivative).hexdigest(),
+                     'size': len(derivative), 'media_type': 'text/plain; charset=utf-8',
+                     'pages': 1, 'text_quality': 'original-digital-text'},
+                ],
+            }],
+        }
+
+    def validate(self, spec):
+        self.manifest.write_text(json.dumps(spec), encoding='utf-8')
+        with patch.object(audit_repository, 'ROOT', self.root):
+            return audit_repository.faxback_manifest()
+
+    def test_synthetic_manifest_is_valid(self):
+        self.assertEqual(len(self.validate(self.document())), 2)
+
+    def test_missing_duplicate_and_inconsistent_originals_are_rejected(self):
+        spec = self.document()
+        spec['documents'][0]['assets'] = [
+            item for item in spec['documents'][0]['assets'] if item['role'] != 'original']
+        with self.assertRaisesRegex(ValueError, 'exactly one original'):
+            self.validate(spec)
+
+        spec = self.document()
+        duplicate = dict(spec['documents'][0]['assets'][0])
+        duplicate['path'] = 'duplicate.txt'
+        spec['documents'][0]['assets'].append(duplicate)
+        with self.assertRaisesRegex(ValueError, 'exactly one original'):
+            self.validate(spec)
+
+        spec = self.document()
+        spec['documents'][0]['assets'][0]['sha256'] = '0' * 64
+        with self.assertRaisesRegex(ValueError, 'does not match source identity'):
+            self.validate(spec)
+
+    def test_malformed_text_coverage_and_raw_ocr_are_rejected(self):
+        spec = self.document()
+        spec['documents'][0]['assets'][1]['pages'] = 2
+        with self.assertRaisesRegex(ValueError, 'coverage is inconsistent'):
+            self.validate(spec)
+
+        spec = self.document()
+        spec['documents'][0]['text_status'] = 'raw-ocr'
+        with self.assertRaisesRegex(ValueError, 'invalid Faxback text status'):
+            self.validate(spec)
+
+        spec = self.document()
+        duplicate = dict(spec['documents'][0]['assets'][1])
+        duplicate['path'] = 'second-utf8.txt'
+        spec['documents'][0]['assets'].append(duplicate)
+        with self.assertRaisesRegex(ValueError, 'duplicate text derivatives'):
+            self.validate(spec)
 
 
 if __name__ == '__main__':

@@ -48,17 +48,24 @@ function canonicalMatches(value, expectedOrigin, route) {
   }
 }
 
-function pagesFromMap(mapPath) {
+function pagesFromMap(mapPath, documentManifest) {
   const map = JSON.parse(fs.readFileSync(mapPath, "utf8"));
   const pages = [{ route: "/", title: "DeskMate Reference" }];
   for (const entry of map.pages) pages.push({ route: `/${entry.slug}/`, title: entry.title, id: entry.id });
   pages.push({ route: "/search/", title: "Search" });
+  if (documentManifest && fs.existsSync(documentManifest)) {
+    const spec = JSON.parse(fs.readFileSync(documentManifest, "utf8"));
+    pages.push({ route: "/historical-documents/", title: "Historical documents" });
+    for (const entry of spec.documents || []) {
+      pages.push({ route: `/${entry.slug}/`, title: entry.title, id: entry.id });
+    }
+  }
   return pages;
 }
 
-function parsePages(value, mapPath) {
+function parsePages(value, mapPath, documentManifest) {
   if (!mapPath) throw new Error("qualification needs --page-map");
-  const pages = pagesFromMap(mapPath);
+  const pages = pagesFromMap(mapPath, documentManifest);
   const byRoute = new Map(pages.map((page) => [page.route, page]));
   if (byRoute.size !== pages.length) throw new Error("duplicate page-map route");
   for (const route of byRoute.keys()) validateRoute(route);
@@ -219,7 +226,7 @@ async function qualify(options) {
   fs.mkdirSync(options.out, { recursive: true });
   const engineNames = parseEngineList(options.engines);
   const profileNames = parseProfileList(options.profiles);
-  const pages = parsePages(options.pages, options.pageMap);
+  const pages = parsePages(options.pages, options.pageMap, options.documentManifest);
   const availability = await discoverEngines(playwright, engineNames);
 
   const results = [];

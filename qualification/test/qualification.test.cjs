@@ -58,6 +58,25 @@ test("page map routes include home and search", () => {
   fs.rmSync(directory, { recursive: true, force: true });
 });
 
+test("document manifest adds its hub and routes to discovery", () => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "qualification-docs-"));
+  try {
+    const mapPath = path.join(directory, "page-map.json");
+    const manifestPath = path.join(directory, "documents.json");
+    fs.writeFileSync(mapPath, JSON.stringify({
+      pages: [{ id: "research.hub", slug: "research", title: "Research" }],
+    }));
+    fs.writeFileSync(manifestPath, JSON.stringify({ schema_version: 1, documents: [{
+      id: "faxback-00001", slug: "historical-documents/faxback-1", title: "Synthetic",
+    }] }));
+    const pages = pagesFromMap(mapPath, manifestPath);
+    assert.deepEqual(pages.slice(-2).map((page) => page.route),
+      ["/historical-documents/", "/historical-documents/faxback-1/"]);
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+});
+
 test("contact sheet marks failures and escapes content", () => {
   const results = [{
     engine: "chromium", profile: "desktop", page: { route: "/<script>" },

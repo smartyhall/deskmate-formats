@@ -1,0 +1,318 @@
+{
+  "schema_version": 1,
+  "documents": [
+    {
+      "id": "faxback-04347",
+      "number": 4347,
+      "slug": "historical-documents/faxback-4347",
+      "title": "DMP-240 color printer driver for DeskMate",
+      "catalog_title": "DMP-240  (260-2839)     Deskmate Color Driver",
+      "publisher": "Tandy Corporation / Radio Shack",
+      "document_type": "technical-support-bulletin",
+      "source_format": "txt",
+      "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/faxback/04347.txt",
+      "source_sha256": "a51abae48bb9391da00a10077d1f7229ff38039b83256e21b69c6a86ff50c0df",
+      "source_size": 3449,
+      "printed_date": null,
+      "revision": null,
+      "catalog_numbers": [
+        "260-2839"
+      ],
+      "hardware_models": [
+        "Tandy DMP-240 color printer"
+      ],
+      "software_products": [
+        "DeskMate 3 or later"
+      ],
+      "text_status": "original-digital-text",
+      "text_note": "The original is digital text; this is a UTF-8 encoding, not OCR.",
+      "review_note": "Compared with the preserved cp437 bytes. Only line endings and padding were normalized; commands, filenames and the catalog number were retained.",
+      "summary": "A Tandy support bulletin describing the DMP-240 color printer driver for DeskMate 3 or later, including diskette-based installation and the driver filename DMPDE.RES.",
+      "provenance": "Preserved in the verified TVDog mirror of 9,973 originals and indexed as Faxback 4347. The published source SHA-256 matches the mirror receipt and the private catalog.",
+      "rights_note": "Historical Tandy Faxback technical-support document. Tandy Corporation and Radio Shack rights are retained; it is not covered by the project's GPL or Creative Commons licenses. Published under the operator's 2026-11-21 decision recorded in issue #154.",
+      "research_links": [
+        {
+          "page_id": "applications.inventory",
+          "label": "Application and format coverage"
+        },
+        {
+          "page_id": "applications.ecosystem",
+          "label": "DeskMate ecosystem catalog"
+        }
+      ],
+      "related_numbers": [
+        10469
+      ],
+      "assets": [
+        {
+          "role": "original",
+          "path": "04347.txt",
+          "sha256": "a51abae48bb9391da00a10077d1f7229ff38039b83256e21b69c6a86ff50c0df",
+          "size": 3449,
+          "media_type": "text/plain; charset=cp437"
+        },
+        {
+          "role": "source-text",
+          "path": "source.txt",
+          "sha256": "6a516924858bda87e7f0d22285fc175be407cb7ce6b8e4d684103f5e189cb171",
+          "size": 3359,
+          "media_type": "text/plain; charset=utf-8",
+          "pages": 1,
+          "text_quality": "original-digital-text"
+        }
+      ],
+      "page_count": 1
+    },
+    {
+      "id": "faxback-05390",
+      "number": 5390,
+      "slug": "historical-documents/faxback-5390",
+      "title": "Using FaxMate from the DeskMate desktop",
+      "catalog_title": "FaxMate  (250-3063)         DeskMate Usage",
+      "publisher": "Tandy Corporation / Radio Shack",
+      "document_type": "technical-support-bulletin",
+      "source_format": "txt",
+      "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/faxback/05390.txt",
+      "source_sha256": "4bc26bb7165d0fc8c339e12c39dcfa14b7bdac5ea90ccf8cba75e16a5f5adb62",
+      "source_size": 1759,
+      "printed_date": null,
+      "revision": null,
+      "catalog_numbers": [
+        "250-3063"
+      ],
+      "hardware_models": [
+        "FaxMate"
+      ],
+      "software_products": [
+        "FaxMate",
+        "DeskMate"
+      ],
+      "text_status": "original-digital-text",
+      "text_note": "The original is digital text; this is a UTF-8 encoding, not OCR.",
+      "review_note": "Compared with the preserved cp437 bytes. Function-key sequences and the required IBM Graphics printer selection were retained.",
+      "summary": "Installation and operating notes for sending and receiving faxes from DeskMate with FaxMate, including the required IBM Graphics printer driver.",
+      "provenance": "Preserved in the verified TVDog mirror and indexed as Faxback 5390. The published source SHA-256 matches the mirror receipt and the private catalog.",
+      "rights_note": "Historical Tandy Faxback technical-support document. Tandy Corporation and Radio Shack rights are retained; it is not covered by the project's GPL or Creative Commons licenses. Published under the operator's 2026-11-21 decision recorded in issue #154.",
+      "research_links": [
+        {
+          "page_id": "applications.ecosystem",
+          "label": "DeskMate ecosystem catalog"
+        },
+        {
+          "page_id": "applications.inventory",
+          "label": "Application and format coverage"
+        }
+      ],
+      "related_numbers": [],
+      "assets": [
+        {
+          "role": "original",
+          "path": "05390.txt",
+          "sha256": "4bc26bb7165d0fc8c339e12c39dcfa14b7bdac5ea90ccf8cba75e16a5f5adb62",
+          "size": 1759,
+          "media_type": "text/plain; charset=cp437"
+        },
+        {
+          "role": "source-text",
+          "path": "source.txt",
+          "sha256": "1e1c6c0bb01e916885eba0c0f4322e5becac09dd5c479b2e2103d40ccbcc468c",
+          "size": 1720,
+          "media_type": "text/plain; charset=utf-8",
+          "pages": 1,
+          "text_quality": "original-digital-text"
+        }
+      ],
+      "page_count": 1
+    },
+    {
+      "id": "faxback-01209",
+      "number": 1209,
+      "slug": "historical-documents/faxback-1209",
+      "title": "Creating Music instruments with DeskMate Sound on the Tandy 1000 TL",
+      "catalog_title": "TANDY 1000 TL  (250-1601)             Music",
+      "publisher": "Tandy Corporation / Radio Shack",
+      "document_type": "technical-support-bulletin",
+      "source_format": "txt",
+      "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/faxback/01209.txt",
+      "source_sha256": "d54c34f72e660bc716f9d4aac97c2d6d23ed2b486bc3c4fca26d4419844b75ab",
+      "source_size": 1335,
+      "printed_date": null,
+      "revision": null,
+      "catalog_numbers": [
+        "250-1601"
+      ],
+      "hardware_models": [
+        "Tandy 1000 TL"
+      ],
+      "software_products": [
+        "DeskMate Sound",
+        "DeskMate Music"
+      ],
+      "text_status": "original-digital-text",
+      "text_note": "The original is digital text; this is a UTF-8 encoding, not OCR.",
+      "review_note": "Compared with the preserved cp437 bytes. Menu labels, key sequences and MUSIC.PDM were retained.",
+      "summary": "A step-by-step Tandy 1000 TL procedure for recording and naming a sampled instrument with the DeskMate Sound utility so that Music can use it.",
+      "provenance": "Preserved in the verified TVDog mirror and indexed as Faxback 1209. The published source SHA-256 matches the mirror receipt and the private catalog.",
+      "rights_note": "Historical Tandy Faxback technical-support document. Tandy Corporation and Radio Shack rights are retained; it is not covered by the project's GPL or Creative Commons licenses. Published under the operator's 2026-11-21 decision recorded in issue #154.",
+      "research_links": [
+        {
+          "page_id": "formats.music-research",
+          "label": "Native Music research"
+        },
+        {
+          "page_id": "applications.inventory",
+          "label": "Application and format coverage"
+        }
+      ],
+      "related_numbers": [
+        1229
+      ],
+      "assets": [
+        {
+          "role": "original",
+          "path": "01209.txt",
+          "sha256": "d54c34f72e660bc716f9d4aac97c2d6d23ed2b486bc3c4fca26d4419844b75ab",
+          "size": 1335,
+          "media_type": "text/plain; charset=cp437"
+        },
+        {
+          "role": "source-text",
+          "path": "source.txt",
+          "sha256": "8f634e33890041fbed821dd2cafd30261f4de51046d1facbe735ca23d9706d5b",
+          "size": 1311,
+          "media_type": "text/plain; charset=utf-8",
+          "pages": 1,
+          "text_quality": "original-digital-text"
+        }
+      ],
+      "page_count": 1
+    },
+    {
+      "id": "faxback-01229",
+      "number": 1229,
+      "slug": "historical-documents/faxback-1229",
+      "title": "Creating Music instruments with DeskMate Sound on the Tandy 1000 TL/2",
+      "catalog_title": "TANDY 1000 TL/2  (250-1602)            Music",
+      "publisher": "Tandy Corporation / Radio Shack",
+      "document_type": "technical-support-bulletin",
+      "source_format": "txt",
+      "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/faxback/01229.txt",
+      "source_sha256": "49256e49a93fb06a2a23fd1041615a660b941f6c7a66ff7f8ea61a3838fe6554",
+      "source_size": 1335,
+      "printed_date": null,
+      "revision": null,
+      "catalog_numbers": [
+        "250-1602"
+      ],
+      "hardware_models": [
+        "Tandy 1000 TL/2"
+      ],
+      "software_products": [
+        "DeskMate Sound",
+        "DeskMate Music"
+      ],
+      "text_status": "original-digital-text",
+      "text_note": "The original is digital text; this is a UTF-8 encoding, not OCR.",
+      "review_note": "Compared with the preserved cp437 bytes. Its text is the same procedure as Faxback 1209 except for the machine identity, which is retained as a separate edition.",
+      "summary": "The Tandy 1000 TL/2 edition of Tandy's procedure for creating a sampled instrument with DeskMate Sound and using it in Music.",
+      "provenance": "Preserved in the verified TVDog mirror and indexed as Faxback 1229. The published source SHA-256 matches the mirror receipt and the private catalog.",
+      "rights_note": "Historical Tandy Faxback technical-support document. Tandy Corporation and Radio Shack rights are retained; it is not covered by the project's GPL or Creative Commons licenses. Published under the operator's 2026-11-21 decision recorded in issue #154.",
+      "research_links": [
+        {
+          "page_id": "formats.music-research",
+          "label": "Native Music research"
+        },
+        {
+          "page_id": "applications.inventory",
+          "label": "Application and format coverage"
+        }
+      ],
+      "related_numbers": [
+        1209
+      ],
+      "assets": [
+        {
+          "role": "original",
+          "path": "01229.txt",
+          "sha256": "49256e49a93fb06a2a23fd1041615a660b941f6c7a66ff7f8ea61a3838fe6554",
+          "size": 1335,
+          "media_type": "text/plain; charset=cp437"
+        },
+        {
+          "role": "source-text",
+          "path": "source.txt",
+          "sha256": "54aed015fa06aace371d83caa5b04ec877bf728ecc2c37b858a933cfe20e3865",
+          "size": 1311,
+          "media_type": "text/plain; charset=utf-8",
+          "pages": 1,
+          "text_quality": "original-digital-text"
+        }
+      ],
+      "page_count": 1
+    },
+    {
+      "id": "faxback-10469",
+      "number": 10469,
+      "slug": "historical-documents/faxback-10469",
+      "title": "DMP-240 printer, view 1 (service diagram)",
+      "catalog_title": "DMP-240 Printer - View # 1 (26-2839)",
+      "publisher": "Tandy Corporation / Radio Shack",
+      "document_type": "service-diagram",
+      "source_format": "pdf",
+      "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/faxback/10469.pdf",
+      "source_sha256": "0ddd2e2b2547a694aa87ae1f28ccea525bc8de0652632eb8f7b632b0cdad0e87",
+      "source_size": 79732,
+      "printed_date": null,
+      "revision": null,
+      "catalog_numbers": [
+        "260-2839"
+      ],
+      "printed_title": "DMP-240 DOT-MATRIX PRINTER VIEW 1",
+      "catalog_note": "The scan's printed header reads 260-2839; the archive title index omits the leading zero as 26-2839.",
+      "hardware_models": [
+        "Tandy DMP-240 color printer"
+      ],
+      "software_products": [],
+      "text_status": "unavailable",
+      "text_note": "This is a pictorial parts view. Its callouts are not a prose procedure, so a transcription is not offered; the original scan is published for inspection.",
+      "review_note": "Scanned one-page service view inspected as an image. No OCR transcription is published, so there is no unreviewed OCR presented as text.",
+      "summary": "A scanned DMP-240 printer parts view from the same product family as Faxback 4347, the DeskMate color-driver bulletin.",
+      "provenance": "Preserved as a one-page PDF in the verified TVDog mirror and indexed as Faxback 10469. The published source SHA-256 matches the mirror receipt and the private catalog.",
+      "rights_note": "Historical Tandy Faxback technical-support scan. Tandy Corporation and Radio Shack rights are retained; it is not covered by the project's GPL or Creative Commons licenses. Published under the operator's 2026-11-21 decision recorded in issue #154.",
+      "research_links": [
+        {
+          "page_id": "applications.inventory",
+          "label": "Application and format coverage"
+        },
+        {
+          "page_id": "applications.ecosystem",
+          "label": "DeskMate ecosystem catalog"
+        }
+      ],
+      "related_numbers": [
+        4347
+      ],
+      "assets": [
+        {
+          "role": "original",
+          "path": "10469.pdf",
+          "sha256": "0ddd2e2b2547a694aa87ae1f28ccea525bc8de0652632eb8f7b632b0cdad0e87",
+          "size": 79732,
+          "media_type": "application/pdf",
+          "pages": 1
+        },
+        {
+          "role": "page-image",
+          "path": "page-001.png",
+          "page": 1,
+          "sha256": "b3f2a37e799983d7bbbf0cf6ec100c2eaab0f460646c6b056a6b60a08d25d07d",
+          "size": 183717,
+          "width": 1236,
+          "height": 1600,
+          "media_type": "image/png"
+        }
+      ],
+      "page_count": 1
+    }
+  ]
+}

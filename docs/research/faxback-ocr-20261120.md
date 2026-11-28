@@ -74,6 +74,17 @@ the WinMate tree recovered from the Data Disc.
 [250-1651 WinMate options](http://ftp.oldskool.org/pub/tvdog/tandy1000/faxback/02862.txt) ·
 [Program icon procedure](http://ftp.oldskool.org/pub/tvdog/tandy1000/faxback/02876.txt)
 
+### Published reference pages
+
+The initial documentary publication set is deliberately limited to records
+connected to the research above. [Faxback 4347](https://deskmate.retroconnect.org/historical-documents/faxback-4347/)
+and [Faxback 5390](https://deskmate.retroconnect.org/historical-documents/faxback-5390/)
+are original digital text, not OCR. [Faxback 1209](https://deskmate.retroconnect.org/historical-documents/faxback-1209/)
+and [Faxback 1229](https://deskmate.retroconnect.org/historical-documents/faxback-1229/)
+retain the separate TL and TL/2 editions. [Faxback 10469](https://deskmate.retroconnect.org/historical-documents/faxback-10469/)
+is a scanned DMP-240 parts view published without a transcription; it is not
+unreviewed OCR presented as text.
+
 ### DeskMate peripherals and integrations
 
 FaxMate 250-3063 has a catalog record, explicit requirements and a
@@ -85,3 +96,7 @@ one for an application distribution and one for a printer driver.
 [FaxMate requirements](http://ftp.oldskool.org/pub/tvdog/tandy1000/faxback/05387.txt) ·
 [FaxMate DeskMate usage](http://ftp.oldskool.org/pub/tvdog/tandy1000/faxback/05390.txt) ·
 [DMP-240 DeskMate color driver](http://ftp.oldskool.org/pub/tvdog/tandy1000/faxback/04347.txt)
+
+The [historical documentation catalog 001 report](historical-documentation-catalog-001.md)
+records the page-level reconciliation, three-profile OCR qualification and the
+five-document publication set.

@@ -1,0 +1,24 @@
+Historical Tandy Faxback technical-support documents are third-party
+material. Tandy Corporation, Radio Shack or their successors retain
+whatever rights they hold. This project claims no copyright in them and
+does not offer them under GPL-3.0-or-later, CC-BY-4.0, CC-BY-SA-4.0,
+Apache-2.0 or any other project license.
+
+The documents were publicly distributed technical-support communications.
+They are reproduced for historical, technical, educational and documentary
+reference under the project operator's standing decision of 2026-11-21,
+recorded in repository issue #154. That decision is an editorial
+publication authorization; it is not an express license from a
+rightsholder and is not a determination that the material is in the public
+domain.
+
+Published derivatives may include a byte-exact original, a UTF-8 encoding
+of original digital text, page images rendered from the original scan, and
+project-generated OCR or transcription. OCR is an archival transcription
+with possible recognition errors; it is not a new freely licensed edition.
+Original notices and attribution must be preserved. A documented
+rightsholder correction or removal request must be honored.
+
+This notice covers only the reproduced historical material. The project's
+selection, catalog metadata, rendering code and independently authored
+commentary retain their own stated licenses.
