@@ -11,7 +11,15 @@ import sys
 import tarfile
 import zipfile
 
-ROOT = Path(__file__).resolve().parents[1]
+def repository_root():
+    for parent in Path(__file__).resolve().parents:
+        if ((parent / 'pyproject.toml').is_file() or (parent / 'PKG-INFO').is_file()
+                or (parent / 'tests/fixtures/application-generated').is_dir()):
+            return parent
+    return Path.cwd()
+
+
+ROOT = repository_root()
 if (ROOT / 'src/deskmate_formats').is_dir():
     sys.path.insert(0, str(ROOT / 'src'))
 from deskmate_formats.supervisor import draw_comparison_audit as draw_audit
