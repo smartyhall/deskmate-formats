@@ -149,12 +149,13 @@ knowledge stays out of the transport:
   path is offered.
 * `PointerReceipt` — structured evidence: target, actual position, guest
   position/buttons/transition counts, steps, measured emulated milliseconds,
-  whether that time is partial, cleanup outcome, highlight verification,
-  failure class and detail.
+  whether that time is partial, cleanup outcome, the fresh release
+  observation, the pre-gesture state, cancellation evidence, highlight stage,
+  the exception that ended a held interval, failure class and detail.
 * `Failure` — exactly the enum in `pointer.py`: `UNSUPPORTED`, `REJECTED`,
   `UNCERTAIN`, `NOT_LOCATED`, `AMBIGUOUS`, `BLOCKED`, `NOT_REACHED`,
   `OUT_OF_RANGE`, `NO_GUEST_STATE`, `UNDELIVERED`, `UNVERIFIED`,
-  `UNRESOLVED`.
+  `UNRESOLVED`, `ABORTED`.
 * `ScreenState` — framebuffer digests and bounded `wait_change` for
   application-visible verification.
 * `MemoryMouseOracle` — discovery by signature in conventional RAM, held reads,
@@ -186,16 +187,26 @@ from the Text, Lotus and Express trials carry `observed: null` for that reason.
 | Typed text arrives late or duplicated | Runtime redraws per keystroke | Type at 140–260 ms per key, then wait 8–14 s |
 
 Every uncertain completion is reported, never replayed. Held buttons dominate
-recovery: once a press has been attempted, a rejected, uncertain or unobserved
-outcome attempts an idempotent release and records that cleanup separately from
-the original failure (`cleanup: released | not_required | unresolved`). If the
-release cannot be established — lost reply, rejected release, unreadable guest
-state, or a guest that still reports a button down — the pointer is marked
+recovery, so the interval in which one is down is protected as a whole:
+`Pointer._held` wraps it and anything that escapes — a rejected or uncertain
+reply, a position read, an advancement that is not quantum-aligned, a caller's
+highlight predicate raising — reaches one place that attempts an idempotent
+release and records that cleanup separately from the original failure
+(`cleanup: released | not_required | unresolved`, with the original exception in
+`aborted`). If the release cannot be established the pointer is marked
 unresolved and every ordinary operation refuses to run with `UNRESOLVED` until
-`release_all()` succeeds. Drags must reach their declared endpoint tolerance or
-report `NOT_REACHED`/`BLOCKED`; they are released before returning. Menu
-gestures verify the highlight before releasing; when verification times out the
-menu is cancelled with Escape rather than releasing on a stale entry.
+`release_all()` succeeds.
+
+A release is never inferred from a socket reply or from a record read at the
+wrong moment. The diagnostic publishes sampled state from its timer hook, so a
+release is accepted only from a sample published after it, with the tick word
+advanced; a driver that does not advance leaves the release unresolved, and a
+late device release is polled until it appears. Drags must reach their declared
+endpoint tolerance or report `NOT_REACHED`/`BLOCKED`; they are released before
+returning. Menu gestures re-check the highlight immediately before releasing;
+when verification times out or fails, Escape is attempted and its
+details recorded, but the receipt never claims a cancellation it did not
+observe.
 
 ## Native qualifications
 
@@ -312,6 +323,45 @@ No document was written in that session, and the guest was returned to a
 released state before the emulator quit. The Install accessory, Draw operations,
 text-mode calibration and absolute positioning remain untested; they are not
 claimed as qualified.
+
+## Second review corrections (2026-11-28)
+
+The follow-up review found that recovery still depended on which code path
+failed, and that a release could be accepted from a record read at the wrong
+moment. Four findings, all corrected in `pointer.py` and covered by the
+fault-injection tests:
+
+| Finding | Correction |
+| --- | --- |
+| `drag()` advanced directly after pressing, `_drag_motion()` read the oracle outside a protected path, and `menu_drag()` advanced and called the caller's predicate unguarded | One mechanism, `Pointer._held`: the whole interval in which a button is down is wrapped once. Anything that escapes reaches `_abort`, which keeps the original failure (also in `aborted`), attempts the release once and records the cleanup outcome through `_cleanup_release`. Nothing continues as success, and an unproven release still blocks ordinary operations. |
+| A release was judged from a record read immediately after the command | `_observe_until` accepts a sample only when the tick word advanced since the previous observation, so `_cleanup_release()`, `_release_guarded()` and `release_all()` all require a post-release publication. A driver that does not advance raises `DiagnosticStale` and the release stays unresolved. `_cleanup_release()` also no longer keeps an earlier rejection after a later accepted attempt. |
+| `menu_drag()` reported Escape cancellation even when Escape failed, and the highlight could be invalidated by settling | `_cancel_menu()` records `attempted`, `acknowledged`, `screen_changed` and a detail string separately; a tap that was not acknowledged is never reported as a cancellation. The highlight is re-checked from a fresh frame immediately before release (`highlight_stage: immediately_before_release`); a lost match cancels with Escape and returns `UNVERIFIED`. |
+| Advancement was not validated against the emulator quantum, and an unexpected initial held button was not inspected | `QUANTUM_MS = 10` is enforced in `_advance` and in every public hold/gap parameter before any guest command, and advancement errors inside a held interval are covered by the guard. `_initial_state()` observes the guest before each gesture, releases an unexpected held button, reports it in `initial`, and refuses to start when it cannot be cleared. |
+
+The fake guest now keeps device-level button state separate from what the
+diagnostic last published, which is what makes the stale-read failure
+representable at all: `sample_lag`, `release_delay_ticks`, `apply_before_fail`,
+`advance_fail_held_after` and `memory_fail_held_after` model a late publish, a
+late device release, a press applied before its reply was lost, and failures
+that occur only while the button is down.
+
+### Second requalification (release observation)
+
+One bounded session on the same disposable clone with the unchanged production
+build; no application workflow was repeated and no document was written. Private
+record: `trials/native-requal-release.json` and `trials/native-requal-release.png`.
+
+| Check | Result |
+| --- | --- |
+| Immediate read after a button command | `ticks` stayed 357 for the press and the release reads and `buttons` stayed 0: the record was the previous publication. A press and release issued inside one tick counted no transition even two ticks later |
+| `click_at(500, 400)` | actual `(500, 399)`, 1 press + 1 release, `release` = buttons 0 after 1 tick / 60 ms, `cleanup: released`, 300 ms receipt = 300 ms clock |
+| `drag((480, 400), (520, 400))` with `hold_ms=240` | actual `(520, 401)`, 4 steps, `release` fresh after 1 tick, `cleanup: released`, 1140 ms receipt = 1140 ms clock |
+| `release_all()` twice | `released` both times, 60 ms each, guest buttons 0, `presses`/`releases` unchanged by the second call |
+| Recovery state | `unresolved` cleared, emulator exited, no 86Box process left running |
+
+The session substantiates the corrected behaviour for clicks, held drags and
+recovery. It does not exercise a `menu_drag` highlight predicate against Express
+Publisher, which remains unproven for that application.
 
 ## Private evidence
 

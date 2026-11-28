@@ -74,6 +74,23 @@ refuses to run until `release_all()` succeeds. A failure carries the observed
 position; **do not re-send the same click**. Read the screen, decide, and act
 again from a known state.
 
+`receipt.release` is the evidence that a release happened, not the socket reply:
+it carries the buttons observed (`0`), the diagnostic `ticks_delta` that makes
+the sample a post-release publication, and the emulated time waited. A zero mask
+read before the driver ran is not accepted, and `release_all()` follows the same
+rule, so it can fail on a diagnostic that has stopped advancing even when the
+device looks released. `receipt.initial` records the state seen before the
+gesture: a button already down belongs to no gesture of ours, so it is released
+and reported there, and an initial state that cannot be observed or cleared
+stops the operation before any input is sent.
+
+Hold, gap and settling intervals must be multiples of 10 emulated milliseconds
+(the emulator's quantum); a non-aligned value raises `ValueError` before
+anything reaches the guest. If anything raises while the button is down —
+including the `menu_drag` verification predicate — the receipt keeps the reason
+in `receipt.aborted`, releases the button and records `cleanup`, so read
+`aborted` even when `cleanup` is `released`.
+
 `receipt.emulated_ms` is the measured emulated time of the whole call, including
 homing/calibration when they had to run, settling, holds and cleanup. Compare it
 with the emulator's clock (`status()['ms']`) when you need an independent check.
@@ -120,11 +137,19 @@ protocol. Rules:
 * Move in small increments (`step_pixels=8`); a single jump can leave the
   highlight behind.
 * The highlight lags the pointer by up to one processing tick. `menu_drag`
-  re-captures and asks `verify` every `hold_ms` until `max_hold_ms`; it releases
-  only after the predicate passes.
-* If the predicate never passes, `menu_drag` cancels with **Escape** before the
-  release and returns `UNVERIFIED`. Never release on an unverified menu entry:
-  in Express Publisher that activated the previously highlighted item (`Close`).
+  re-captures and asks `verify` every `hold_ms` until `max_hold_ms`, then checks
+  it once more from a fresh frame immediately before the release
+  (`receipt.highlight_stage == 'immediately_before_release'`). Settling between
+  the first match and the release must not be able to invalidate the evidence
+  without the receipt saying so.
+* If the predicate never passes, or no longer matches just before the release,
+  `menu_drag` attempts **Escape** before the button release and returns
+  `UNVERIFIED`. Never release on an unverified menu entry: in Express Publisher
+  that activated the previously highlighted item (`Close`).
+* Read `receipt.cancel` instead of assuming the Escape worked: `attempted`,
+  `acknowledged` and `screen_changed` are separate, and a tap that was not
+  acknowledged is reported as such, never as a cancellation. Even an
+  acknowledged Escape only records what the screen did afterwards.
 * Without `verify`, the gesture still completes, but the receipt records
   `highlight_verified: None` and says activation is unconfirmed. That is not
   evidence that the right item was chosen.
@@ -208,8 +233,9 @@ Rules:
 | `REJECTED` | The emulator refused the command | The gesture stopped; `cleanup` says whether a release was needed |
 | `UNCERTAIN` | Reply lost or completion unknown | Do not replay; `cleanup` says whether the button is released |
 | `UNDELIVERED` | Guest driver never saw the press | Check the driver and button mask before retrying |
-| `UNVERIFIED` | Menu highlight did not match before the deadline | The menu was cancelled with Escape; re-aim, do not assume activation |
+| `UNVERIFIED` | Menu highlight did not match before the deadline or just before release | Escape was attempted; read `cancel` and `cleanup`, re-aim, do not assume activation |
 | `UNRESOLVED` | A button may still be held | Call `pointer.release_all()`; nothing else will run until it succeeds |
+| `ABORTED` | An exception ended a held interval (a transport or observation error, or the verification predicate raised) | The release was attempted; read `aborted` and `cleanup` and do not replay |
 
 When `cleanup` is `unresolved`, stop and inspect the guest. `release_all()`
 verifies the guest's own button state before clearing the unresolved flag; if

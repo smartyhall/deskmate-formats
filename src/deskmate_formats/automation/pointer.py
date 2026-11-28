@@ -30,11 +30,20 @@ position source: this campaign did not qualify locating an XOR cursor from an
 arbitrary screen, so :class:`Pointer` refuses to run without an oracle rather
 than advertising a path that cannot initialize or update its position.
 
-Held buttons dominate recovery. Once a press has been attempted, every failure
-path attempts an idempotent release and records that cleanup separately from the
-original failure. If the release cannot be established the pointer is marked
-unresolved and every ordinary operation refuses to run until
-:meth:`Pointer.release_all` succeeds.
+Held buttons dominate recovery, so the interval in which one is down is
+protected as a whole rather than path by path: ``Pointer._held`` wraps it and
+anything that escapes — a transport error, a position read, an advancement
+that is not aligned to the emulator's quantum, a caller's highlight predicate
+raising — reaches one place that attempts an idempotent release, records that
+cleanup separately from the original failure and marks the pointer unresolved
+when the release cannot be proven. Every ordinary operation then refuses to run
+until :meth:`Pointer.release_all` succeeds.
+
+A release is never inferred from a socket reply or from a record read at the
+wrong moment. The resident diagnostic publishes sampled state from its timer
+hook, so a release is confirmed only by a sample published after it, with the
+tick word advanced; a stale zero mask proves nothing, and a driver that does not
+advance leaves the release unresolved.
 
 Nothing retries a gesture whose reply was lost. Elapsed time is the sum of the
 emulator's own ``advance`` receipts for the whole operation, including homing,
@@ -44,6 +53,7 @@ advancement the receipt says the time is partial.
 from __future__ import annotations
 
 import hashlib
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass, field
 from enum import StrEnum
 import struct
@@ -66,11 +76,19 @@ UINT16 = 0x10000
 CLAMP_X_MAX = 2
 CLAMP_Y_MAX = 8
 
+#: The emulator advances in whole quanta; a request that is not aligned to one
+#: is refused before any guest state changes.
+QUANTUM_MS = 10
+
 ESC = 0x01
 
 
 class PointerError(RuntimeError):
     """A pointer operation could not be completed or attributed."""
+
+
+class DiagnosticStale(PointerError):
+    """The guest diagnostic did not advance, so its record cannot be trusted."""
 
 
 class Failure(StrEnum):
@@ -88,6 +106,7 @@ class Failure(StrEnum):
     UNDELIVERED = 'button_not_delivered'
     UNVERIFIED = 'highlight_unverified'
     UNRESOLVED = 'pointer_state_unresolved'
+    ABORTED = 'operation_aborted'
 
 
 def counter_advance(before, after):
@@ -328,6 +347,13 @@ class PointerReceipt:
     the driver's own state, ``visible`` a framebuffer observation, and
     ``observed`` only ever a caller-supplied application observation. A receipt
     therefore never claims more than the layer that was actually inspected.
+
+    ``release`` records the fresh diagnostic observation that proved a button
+    up, ``initial`` the state seen before a gesture (including an unexpected
+    button that had to be cleared), ``cancel`` an attempted menu cancellation
+    with its acknowledgement and screen evidence kept apart, and ``aborted`` the
+    exception that ended a held interval, so a cleanup failure never replaces
+    the reason the gesture stopped.
     """
 
     operation: str
@@ -342,8 +368,13 @@ class PointerReceipt:
     time_uncertain: bool = False
     cleanup: str | None = None
     cleanup_detail: str | None = None
+    release: dict | None = None
+    initial: dict | None = None
+    cancel: dict | None = None
     highlight_verified: bool | None = None
+    highlight_stage: str | None = None
     observed: bool | None = None
+    aborted: str | None = None
     failure: str | None = None
     detail: str | None = None
 
@@ -527,6 +558,9 @@ class Pointer:
         self.max_request = max_request
         self._emulated_total = 0
         self._uncertain_events = 0
+        # Bounded emulated-time budgets for proving a button transition.
+        self.press_timeout_ms = 1200
+        self.release_timeout_ms = 1200
 
     # -- metering --------------------------------------------------------
     def _begin(self):
@@ -541,8 +575,10 @@ class Pointer:
         return receipt
 
     def _advance(self, milliseconds, stop=None):
-        if type(milliseconds) is not int or not 0 <= milliseconds <= 600000:
-            raise ValueError('advance needs 0..600000 emulated milliseconds')
+        if (type(milliseconds) is not int or not 0 <= milliseconds <= 600000
+                or milliseconds % QUANTUM_MS):
+            raise ValueError(
+                'advance needs 0..600000 emulated milliseconds in 10 ms quanta')
         try:
             result = self.transport.advance(milliseconds, stop=stop)
         except (CommandError, ProtocolError):
@@ -600,6 +636,47 @@ class Pointer:
     def _position_tuple(self):
         sample = self.oracle.read()
         return sample['x'], sample['y']
+
+    def _observe_until(self, predicate, timeout_ms, what, step_ms=60):
+        """Poll the diagnostic until it publishes a *fresh* matching sample.
+
+        The resident diagnostic publishes sampled state from its timer hook. A
+        read taken immediately after a command may therefore still describe the
+        previous state, so a sample only counts once the tick word has advanced
+        since the previous observation. When the driver does not advance, the
+        record is stale and nothing is concluded from it — in particular a zero
+        button mask is not treated as proof of a release.
+        """
+        if type(timeout_ms) is not int or not 1 <= timeout_ms <= 60000:
+            raise ValueError('observation budget must be 1..60000 emulated ms')
+        if type(step_ms) is not int or not 1 <= step_ms <= 1000 or step_ms % QUANTUM_MS:
+            raise ValueError('observation step must be quantum-aligned milliseconds')
+        first = baseline = self.oracle.read()
+        elapsed = 0
+        seen = baseline
+        advanced = False
+        while elapsed < timeout_ms:
+            self._advance(step_ms)
+            elapsed += step_ms
+            seen = self.oracle.read()
+            if not counter_advance(baseline['ticks'], seen['ticks']):
+                continue
+            advanced = True
+            if predicate(seen):
+                return {'sample': seen, 'emulated_ms': elapsed,
+                        'ticks_delta': counter_advance(first['ticks'], seen['ticks'])}
+            baseline = seen
+        if not advanced:
+            raise DiagnosticStale(
+                f'the guest diagnostic did not advance within {timeout_ms} ms; '
+                'its sampled state is stale and cannot confirm anything')
+        raise PointerError(
+            f'the guest diagnostic did not confirm {what} within {timeout_ms} ms '
+            f'(buttons {seen["buttons"]})')
+
+    def _observe_fresh(self, timeout_ms=600):
+        """One sample proven to have been published after this call."""
+        return self._observe_until(lambda state: True, timeout_ms, 'a fresh sample')['sample']
 
     def _blocked_receipt(self, operation):
         if self.unresolved is None:
@@ -844,38 +921,52 @@ class Pointer:
                 'reason': 'changed region is not at the reported position'}
 
     # -- buttons ---------------------------------------------------------
-    def _cleanup_release(self, receipt, button, why):
-        """Attempt an idempotent release; keep the cleanup outcome separate.
+    def _cleanup_release(self, receipt, button, why, timeout_ms=None):
+        """Attempt an idempotent release and prove it with a fresh observation.
 
-        Returns True when the button is provably released. On failure the
-        pointer is marked unresolved so no ordinary operation can continue
-        from an unknown button state.
+        A socket reply is not a release: the resident diagnostic publishes
+        sampled state, so an observation only counts when the driver has run
+        since the release was sent. A record that still says zero because it
+        predates the press is not accepted, and a release the driver applies a
+        few ticks later is still confirmed. Returns True only when the guest
+        driver is observed with every button up; on failure the pointer is
+        marked unresolved so no ordinary operation can continue from an unknown
+        button state.
+
+        The original failure stays on the receipt: a cleanup error is recorded
+        as the cleanup outcome and never replaces it, and an earlier rejection
+        is discarded once a later attempt is accepted.
         """
-        last = None
+        budget = self.release_timeout_ms if timeout_ms is None else timeout_ms
+        rejected = None
+        sent = False
         for _attempt in range(2):
             try:
                 self.transport.release_all()
             except CommandError as exc:
-                last = exc
+                rejected = exc
                 continue
-            except ProtocolError as exc:
-                last = exc
+            except ProtocolError:
+                sent = True          # it may have been applied; observe it
                 break
-            break
-        else:
-            last = last or PointerError('release was rejected twice')
-        if last is not None:
-            self._mark_unresolved(receipt, why, last)
+            else:
+                sent = True
+                rejected = None      # the earlier rejection is superseded
+                break
+        if not sent:
+            self._mark_unresolved(receipt, f'{why}; release rejected',
+                                  rejected or PointerError('release was rejected twice'))
             return False
         try:
-            state = self.guest_state()
+            observation = self._observe_until(lambda state: state['buttons'] == 0,
+                                              budget, 'a released state')
         except (PointerError, ProtocolError, CommandError) as exc:
-            self._mark_unresolved(receipt, f'{why}; guest state unavailable', exc)
+            self._mark_unresolved(receipt, f'{why}; release not confirmed', exc)
             return False
-        receipt.guest = {'cleanup_buttons': state['buttons']}
-        if state['buttons'] != 0:
-            self._mark_unresolved(receipt, why, 'guest still reports a button down')
-            return False
+        receipt.release = {'buttons': 0,
+                           'ticks_delta': observation['ticks_delta'],
+                           'waited_ms': observation['emulated_ms'],
+                           'fresh_after_release': True}
         receipt.cleanup = 'released'
         receipt.cleanup_detail = why
         return True
@@ -885,8 +976,115 @@ class Pointer:
         receipt.cleanup = 'unresolved'
         receipt.cleanup_detail = str(error)
 
+    def _initial_state(self, receipt, timeout_ms=1200):
+        """Observe the guest before a gesture; clear and report an unexpected hold.
+
+        A button that is already down when the operation begins belongs to no
+        gesture of ours, so it is released and reported separately from the
+        press we are about to attempt. The state returned was observed after
+        that cleanup, so the caller's transition baselines are current.
+        """
+        try:
+            state = self._observe_fresh(timeout_ms)
+        except (PointerError, ProtocolError, CommandError) as exc:
+            receipt.failure = Failure.NO_GUEST_STATE
+            receipt.detail = f'the guest state could not be observed before the gesture: {exc}'
+            return None
+        receipt.initial = {'buttons': state['buttons'], 'presses': state['presses'],
+                           'releases': state['releases'], 'cleared': False}
+        if not state['buttons']:
+            return state
+        cleared = self._cleanup_release(
+            receipt, state['buttons'], 'a button was already held before this gesture')
+        receipt.initial['cleared'] = cleared
+        if not cleared:
+            receipt.failure = Failure.UNRESOLVED
+            receipt.detail = ('a button was already held when the gesture started and '
+                              'could not be released')
+            return None
+        try:
+            return self._observe_fresh(timeout_ms)
+        except (PointerError, ProtocolError, CommandError) as exc:
+            receipt.failure = Failure.NO_GUEST_STATE
+            receipt.detail = f'the guest state could not be re-read after cleanup: {exc}'
+            return None
+
+    @contextmanager
+    def _held(self, receipt, button, why, failure=None, cancel=False):
+        """Protect the whole interval in which this object holds a button.
+
+        Anything that escapes the interval reaches exactly this place: a
+        transport error, a position read, an advancement that is not aligned to
+        the emulator's quantum, or a caller-supplied highlight predicate
+        raising. The original failure is kept, the release is attempted once
+        and its outcome recorded separately, and a release that cannot be
+        proven marks the pointer unresolved. The exception is recorded on the
+        receipt rather than re-raised, so callers get the same structured
+        outcome as an ordinary failure and never a leaked held button.
+        """
+        try:
+            yield
+        except Exception as exc:            # noqa: BLE001 - recorded, not swallowed
+            if cancel:
+                self._cancel_menu(receipt, why)
+            self._abort(receipt, button, why, exc, failure)
+
+    def _abort(self, receipt, button, why, exc, failure=None):
+        receipt.aborted = f'{type(exc).__name__}: {exc}'
+        if receipt.failure is None:
+            for kind, name in ((CommandError, Failure.REJECTED),
+                               (ProtocolError, Failure.UNCERTAIN),
+                               (DiagnosticStale, Failure.AMBIGUOUS),
+                               (PointerError, Failure.AMBIGUOUS)):
+                if isinstance(exc, kind):
+                    receipt.failure = name
+                    break
+            else:
+                receipt.failure = failure or Failure.ABORTED
+        note = f'{why}: {type(exc).__name__}: {exc}'
+        receipt.detail = f'{receipt.detail}; {note}' if receipt.detail else note
+        self._cleanup_release(receipt, button, why)
+
+    def _cancel_menu(self, receipt, why):
+        """Attempt Escape and keep attempt, acknowledgement and screen separate.
+
+        Acknowledged Escape is not a closed menu: the record says only what was
+        sent and what the screen did afterwards.
+        """
+        record = {'attempted': True, 'acknowledged': False,
+                  'screen_changed': None, 'detail': None, 'why': why}
+        receipt.cancel = record
+        try:
+            before = self._frame().digest()
+        except (PointerError, ProtocolError, CommandError):
+            before = None
+        try:
+            self.client.tap(ESC)
+            record['acknowledged'] = True
+        except (CommandError, ProtocolError) as exc:
+            record['detail'] = f'Escape was attempted but not acknowledged: {exc}'
+            return False
+        try:
+            self._advance(200)
+            after = self._frame().digest()
+        except (PointerError, ProtocolError, CommandError) as exc:
+            record['detail'] = (f'Escape acknowledged; whether the menu closed could '
+                                f'not be observed: {exc}')
+            return True
+        if before is None:
+            record['detail'] = ('Escape acknowledged; there is no comparable frame from '
+                                'before it, so cancellation is unconfirmed')
+            return True
+        record['screen_changed'] = after != before
+        record['detail'] = (
+            'Escape acknowledged; the screen changed, which is consistent with a '
+            'cancelled menu but does not prove it' if after != before else
+            'Escape acknowledged; the screen did not change, so the menu state is '
+            'unknown')
+        return True
+
     def _press_guarded(self, receipt, button):
-        """Press, observe the guest's button state, or clean up and report."""
+        """Press, observe a fresh button-down sample, or clean up and report."""
         try:
             self.transport.press(button)
         except CommandError as exc:
@@ -901,29 +1099,26 @@ class Pointer:
             return False
         receipt.acknowledged = True
         try:
-            self.sample_settled(min_ticks=1)
-            held = self.guest_state()
-        except (PointerError, ProtocolError, CommandError) as exc:
-            receipt.failure = (Failure.AMBIGUOUS if isinstance(exc, PointerError)
-                               else Failure.UNCERTAIN)
-            receipt.detail = f'observation failed while the button was held: {exc}'
+            observation = self._observe_until(
+                lambda state: bool(state['buttons'] & button),
+                self.press_timeout_ms, 'the button down')
+        except DiagnosticStale as exc:
+            receipt.failure = Failure.AMBIGUOUS
+            receipt.detail = f'the held button could not be observed: {exc}'
             self._cleanup_release(receipt, button, 'observation failed while held')
             return False
-        if held is None:
-            receipt.failure = Failure.NO_GUEST_STATE
-            receipt.detail = 'guest state unavailable while the button was held'
-            self._cleanup_release(receipt, button, 'guest state unavailable while held')
+        except (PointerError, ProtocolError, CommandError) as exc:
+            receipt.failure = (Failure.UNDELIVERED if isinstance(exc, PointerError)
+                               else Failure.UNCERTAIN)
+            receipt.detail = f'the guest driver did not confirm the press: {exc}'
+            self._cleanup_release(receipt, button, 'press not observed while held')
             return False
-        if not held['buttons'] & button:
-            receipt.failure = Failure.UNDELIVERED
-            receipt.detail = 'guest driver did not report the button down while held'
-            self._cleanup_release(receipt, button, 'press not delivered')
-            return False
+        receipt.guest = observation['sample']
         receipt.delivered = True
         return True
 
     def _release_guarded(self, receipt, button):
-        """Release, confirm the guest cleared the button, or recover and report."""
+        """Release and confirm it from a sample published after the command."""
         try:
             self.transport.release(button)
         except CommandError as exc:
@@ -937,24 +1132,19 @@ class Pointer:
             self._cleanup_release(receipt, button, 'release reply lost')
             return False
         try:
-            self.sample_settled(min_ticks=1)
-            state = self.guest_state()
+            observation = self._observe_until(lambda state: state['buttons'] == 0,
+                                              self.release_timeout_ms,
+                                              'a released state')
         except (PointerError, ProtocolError, CommandError) as exc:
             receipt.failure = Failure.UNCERTAIN
-            receipt.detail = f'release sent but the final state could not be observed: {exc}'
+            receipt.detail = f'release sent but the guest driver did not confirm it: {exc}'
             self._cleanup_release(receipt, button, 'release state unconfirmed')
             return False
-        if state is None:
-            receipt.failure = Failure.NO_GUEST_STATE
-            receipt.detail = 'guest state unavailable after release'
-            self._cleanup_release(receipt, button, 'guest state unavailable after release')
-            return False
-        receipt.guest = state
-        if state['buttons'] != 0:
-            receipt.failure = Failure.UNCERTAIN
-            receipt.detail = 'guest still reports a button down after release'
-            self._cleanup_release(receipt, button, 'guest still held after release')
-            return False
+        receipt.guest = observation['sample']
+        receipt.release = {'buttons': 0,
+                           'ticks_delta': observation['ticks_delta'],
+                           'waited_ms': observation['emulated_ms'],
+                           'fresh_after_release': True}
         receipt.cleanup = 'released'
         return True
 
@@ -965,27 +1155,27 @@ class Pointer:
         if type(presses) is not int or not 1 <= presses <= 3:
             raise ValueError('presses must be 1..3')
         gap = self.settle_ms if gap_ms is None else gap_ms
-        if type(gap) is not int or not 0 <= gap <= 2000:
-            raise ValueError('gap must be 0..2000 emulated ms')
+        if (type(gap) is not int or not 0 <= gap <= 2000 or gap % QUANTUM_MS):
+            raise ValueError('gap must be 0..2000 emulated ms in 10 ms quanta')
         blocked = self._blocked_receipt('button')
         if blocked:
             return blocked
         receipt = PointerReceipt('button')
-        try:
-            before = self.guest_state()
-        except (PointerError, ProtocolError, CommandError) as exc:
-            receipt.failure = Failure.UNCERTAIN
-            receipt.detail = f'guest state could not be read before the click: {exc}'
+        before = self._initial_state(receipt)
+        if before is None:
             return self._end(receipt, start)
         for index in range(presses):
             if not self._press_guarded(receipt, mask):
                 return self._end(receipt, start)
-            if not self._release_guarded(receipt, mask):
+            with self._held(receipt, mask, 'button gesture aborted while held'):
+                if not self._release_guarded(receipt, mask):
+                    return self._end(receipt, start)
+                if index + 1 < presses:
+                    self._advance(gap)
+            if receipt.failure:
                 return self._end(receipt, start)
-            if index + 1 < presses:
-                self._advance(gap)
         try:
-            after = self.guest_state()
+            after = self._observe_fresh()
             receipt.actual = (after['x'], after['y'])
         except (PointerError, ProtocolError, CommandError) as exc:
             receipt.failure = Failure.UNCERTAIN
@@ -1030,6 +1220,10 @@ class Pointer:
         receipt.guest = click.guest or receipt.guest
         receipt.cleanup = click.cleanup
         receipt.cleanup_detail = click.cleanup_detail
+        receipt.release = click.release
+        receipt.initial = click.initial
+        receipt.aborted = click.aborted
+        receipt.cancel = click.cancel
         if click.failure:
             receipt.failure = click.failure
             receipt.detail = click.detail
@@ -1053,10 +1247,15 @@ class Pointer:
         receipt.guest = click.guest or receipt.guest
         receipt.cleanup = click.cleanup
         receipt.cleanup_detail = click.cleanup_detail
+        receipt.release = click.release
+        receipt.initial = click.initial
+        receipt.aborted = click.aborted
+        receipt.cancel = click.cancel
         if click.failure:
             receipt.failure = click.failure
             receipt.detail = click.detail
-        receipt.detail = f'gap {interval} ms between the release and the second press'
+        note = f'gap {interval} ms between the release and the second press'
+        receipt.detail = f'{receipt.detail}; {note}' if receipt.detail else note
         return self._end(receipt, start)
 
     # -- drags -----------------------------------------------------------
@@ -1108,6 +1307,30 @@ class Pointer:
                     receipt.delivered = True
         return True
 
+    def _await_highlight(self, receipt, verify, hold_ms, max_hold_ms):
+        """Capture and ask the caller's predicate until the deadline.
+
+        A frame that cannot be captured is an error, not a negative answer; it
+        reaches the held-interval protection like any other failure.
+        """
+        waited = 0
+        while True:
+            if verify(self._frame()):
+                receipt.highlight_verified = True
+                receipt.highlight_stage = 'before_settle'
+                return True
+            if waited >= max_hold_ms:
+                receipt.highlight_verified = False
+                receipt.highlight_stage = 'expired'
+                return False
+            self._advance(hold_ms)
+            waited += hold_ms
+
+    @staticmethod
+    def _cancel_note(receipt):
+        record = receipt.cancel or {}
+        return record.get('detail') or 'Escape was not attempted'
+
     def drag(self, start, end, button=LEFT, step_pixels=24, tolerance=2, hold_ms=0):
         """Press at ``start``, move in bounded increments, release at ``end``.
 
@@ -1124,8 +1347,9 @@ class Pointer:
             raise ValueError('step_pixels must be 1..64')
         if type(tolerance) is not int or not 0 <= tolerance <= 16:
             raise ValueError('tolerance must be 0..16 pixels')
-        if type(hold_ms) is not int or not 0 <= hold_ms <= 5000:
-            raise ValueError('hold_ms must be 0..5000 emulated ms')
+        if (type(hold_ms) is not int or not 0 <= hold_ms <= 5000
+                or hold_ms % QUANTUM_MS):
+            raise ValueError('hold_ms must be 0..5000 emulated ms in 10 ms quanta')
         blocked = self._blocked_receipt('drag')
         if blocked:
             return blocked
@@ -1147,29 +1371,29 @@ class Pointer:
             receipt.detail = f'aim failed: {aim.detail}'
             receipt.actual = aim.actual
             return self._end(receipt, begin)
+        if self._initial_state(receipt) is None:
+            return self._end(receipt, begin)
         if not self._press_guarded(receipt, button):
             return self._end(receipt, begin)
-        if hold_ms:
-            self._advance(hold_ms)
-        if not self._drag_motion(receipt, start, end, button, step_pixels, tolerance):
-            return self._end(receipt, begin)
-        try:
-            px, py = self._settled_position()
-        except (PointerError, ProtocolError, CommandError) as exc:
-            receipt.failure = Failure.AMBIGUOUS
-            receipt.detail = f'endpoint could not be observed: {exc}'
-            self._cleanup_release(receipt, button, 'endpoint observation failed')
-            return self._end(receipt, begin)
-        receipt.actual = (px, py)
-        if abs(px - end[0]) > tolerance or abs(py - end[1]) > tolerance:
-            receipt.failure = Failure.NOT_REACHED
-            receipt.detail = (f'endpoint {tuple(end)} not reached: actual {(px, py)}, '
-                              f'tolerance {tolerance}')
-            self._cleanup_release(receipt, button, 'endpoint not reached')
-            return self._end(receipt, begin)
-        if not self._release_guarded(receipt, button):
-            return self._end(receipt, begin)
-        receipt.detail = 'endpoint reached; application action is not observed'
+        with self._held(receipt, button, 'drag aborted while held'):
+            if hold_ms:
+                self._advance(hold_ms)
+            if self._drag_motion(receipt, start, end, button, step_pixels, tolerance):
+                px, py = self._settled_position()
+                receipt.actual = (px, py)
+                if abs(px - end[0]) > tolerance or abs(py - end[1]) > tolerance:
+                    receipt.failure = Failure.NOT_REACHED
+                    receipt.detail = (f'endpoint {tuple(end)} not reached: '
+                                      f'actual {(px, py)}, tolerance {tolerance}')
+                    self._cleanup_release(receipt, button, 'endpoint not reached')
+                    return self._end(receipt, begin)
+                if self._release_guarded(receipt, button):
+                    receipt.detail = 'endpoint reached; application action is not observed'
+                    return self._end(receipt, begin)
+        if receipt.failure is None:
+            receipt.failure = Failure.ABORTED
+            receipt.detail = ('the held interval ended without a recorded release: '
+                              + (receipt.detail or 'no further evidence'))
         return self._end(receipt, begin)
 
     def menu_drag(self, title, item, button=LEFT, step_pixels=8, tolerance=2,
@@ -1195,10 +1419,13 @@ class Pointer:
             raise ValueError('step_pixels must be 1..64')
         if type(tolerance) is not int or not 0 <= tolerance <= 16:
             raise ValueError('tolerance must be 0..16 pixels')
-        if type(hold_ms) is not int or not 20 <= hold_ms <= 1000:
-            raise ValueError('hold_ms must be 20..1000 emulated ms')
-        if type(max_hold_ms) is not int or not hold_ms <= max_hold_ms <= 60000:
-            raise ValueError('max_hold_ms must be at least hold_ms and at most 60000')
+        if (type(hold_ms) is not int or not 20 <= hold_ms <= 1000
+                or hold_ms % QUANTUM_MS):
+            raise ValueError('hold_ms must be 20..1000 emulated ms in 10 ms quanta')
+        if (type(max_hold_ms) is not int or not hold_ms <= max_hold_ms <= 60000
+                or max_hold_ms % QUANTUM_MS):
+            raise ValueError(
+                'max_hold_ms must be at least hold_ms and at most 60000, in 10 ms quanta')
         if verify is not None and not callable(verify):
             raise ValueError('verify must be callable or None')
         blocked = self._blocked_receipt('menu_drag')
@@ -1222,68 +1449,68 @@ class Pointer:
             receipt.detail = f'aim failed: {aim.detail}'
             receipt.actual = aim.actual
             return self._end(receipt, begin)
+        if self._initial_state(receipt) is None:
+            return self._end(receipt, begin)
         if not self._press_guarded(receipt, button):
             return self._end(receipt, begin)
-        if not self._drag_motion(receipt, title, item, button, step_pixels, tolerance):
-            return self._end(receipt, begin)
-        if verify is None:
-            self._advance(hold_ms)
-            receipt.detail = 'gesture completed; the highlight was not verified and activation is unconfirmed'
-        else:
-            waited = 0
-            verified = False
-            while True:
-                try:
-                    frame = self._frame()
-                except (PointerError, ProtocolError, CommandError) as exc:
-                    receipt.failure = Failure.UNCERTAIN
-                    receipt.detail = f'highlight could not be inspected: {exc}'
-                    self._cleanup_release(receipt, button, 'highlight inspection failed')
-                    return self._end(receipt, begin)
-                if verify(frame):
-                    verified = True
-                    break
-                if waited >= max_hold_ms:
-                    break
-                self._advance(hold_ms)
-                waited += hold_ms
-            receipt.highlight_verified = verified
-            if not verified:
-                try:
-                    self.client.tap(ESC)
-                    self._advance(200)
-                except (PointerError, ProtocolError, CommandError) as exc:
-                    receipt.detail = f'Escape before release failed: {exc}'
-                receipt.failure = Failure.UNVERIFIED
-                prefix = receipt.detail or ''
-                receipt.detail = (f'{prefix}highlight not confirmed within {max_hold_ms} ms; '
-                                  'menu cancelled with Escape before release').strip()
-                self._cleanup_release(receipt, button, 'highlight unverified; menu cancelled')
+        with self._held(receipt, button, 'menu gesture aborted while held',
+                        failure=Failure.UNVERIFIED, cancel=True):
+            if not self._drag_motion(receipt, title, item, button, step_pixels, tolerance):
                 return self._end(receipt, begin)
-            receipt.detail = 'highlight confirmed; application activation is not observed'
-        try:
+            if verify is None:
+                self._advance(hold_ms)
+            elif not self._await_highlight(receipt, verify, hold_ms, max_hold_ms):
+                receipt.failure = Failure.UNVERIFIED
+                self._cancel_menu(receipt, 'highlight not confirmed')
+                receipt.detail = (f'highlight not confirmed within {max_hold_ms} ms; '
+                                  f'Escape before release: {self._cancel_note(receipt)}')
+                self._cleanup_release(receipt, button, 'highlight unverified')
+                return self._end(receipt, begin)
             px, py = self._settled_position()
-        except (PointerError, ProtocolError, CommandError) as exc:
-            receipt.failure = Failure.AMBIGUOUS
-            receipt.detail = f'position could not be observed before release: {exc}'
-            self._cleanup_release(receipt, button, 'pre-release observation failed')
+            receipt.actual = (px, py)
+            if abs(px - item[0]) > tolerance or abs(py - item[1]) > tolerance:
+                receipt.failure = Failure.NOT_REACHED
+                receipt.detail = (f'item {tuple(item)} not reached: actual {(px, py)}, '
+                                  f'tolerance {tolerance}')
+                self._cancel_menu(receipt, 'menu item not reached')
+                self._cleanup_release(receipt, button, 'menu item not reached')
+                return self._end(receipt, begin)
+            if verify is None:
+                receipt.detail = ('released without highlight verification; the selected '
+                                  'entry and any application action are unconfirmed')
+            else:
+                # Re-check as late as possible: settling between the first match
+                # and the release must not be able to invalidate the evidence
+                # without the receipt recording it.
+                if not verify(self._frame()):
+                    receipt.highlight_verified = False
+                    receipt.highlight_stage = 'immediately_before_release'
+                    receipt.failure = Failure.UNVERIFIED
+                    self._cancel_menu(receipt, 'highlight lost before release')
+                    receipt.detail = ('the highlight no longer matched when re-checked '
+                                      'immediately before release; Escape before '
+                                      f'release: {self._cancel_note(receipt)}')
+                    self._cleanup_release(receipt, button, 'highlight unverified')
+                    return self._end(receipt, begin)
+                receipt.highlight_stage = 'immediately_before_release'
+                receipt.detail = ('highlight confirmed immediately before release; '
+                                  'application activation is not observed')
+            if not self._release_guarded(receipt, button):
+                return self._end(receipt, begin)
             return self._end(receipt, begin)
-        receipt.actual = (px, py)
-        if abs(px - item[0]) > tolerance or abs(py - item[1]) > tolerance:
-            receipt.failure = Failure.NOT_REACHED
-            receipt.detail = (f'item {tuple(item)} not reached: actual {(px, py)}, '
-                              f'tolerance {tolerance}')
-            self._cleanup_release(receipt, button, 'menu item not reached')
-            return self._end(receipt, begin)
-        if not self._release_guarded(receipt, button):
-            return self._end(receipt, begin)
+        if receipt.failure is None:
+            receipt.failure = Failure.ABORTED
+            receipt.detail = ('the held interval ended without a recorded release: '
+                              + (receipt.detail or 'no further evidence'))
         return self._end(receipt, begin)
 
     def release_all(self):
-        """Idempotent recovery: leave every button released.
+        """Idempotent recovery: leave every button released and prove it.
 
         This is the only operation allowed while the pointer is unresolved, and
-        a successful call clears that state.
+        only a fresh post-release observation clears that state. A zero mask
+        read from a record that predates the release, or from a diagnostic that
+        has stopped advancing, is not accepted as proof.
         """
         start = self._begin()
         receipt = PointerReceipt('release_all')
@@ -1298,22 +1525,21 @@ class Pointer:
             self.unresolved = f'release_all failed: {exc}'
             return self._end(receipt, start)
         try:
-            state = self.guest_state()
+            observation = self._observe_until(lambda state: state['buttons'] == 0,
+                                              self.release_timeout_ms,
+                                              'a released state')
         except (PointerError, ProtocolError, CommandError) as exc:
             receipt.failure = Failure.UNCERTAIN
-            receipt.detail = f'release sent but the guest state is unreadable: {exc}'
+            receipt.detail = f'release sent but not confirmed: {exc}'
             receipt.cleanup = 'unresolved'
             receipt.cleanup_detail = str(exc)
             self.unresolved = f'release could not be confirmed: {exc}'
             return self._end(receipt, start)
-        receipt.guest = state
-        if state['buttons'] != 0:
-            receipt.failure = Failure.UNCERTAIN
-            receipt.detail = 'guest still reports a button down after release'
-            receipt.cleanup = 'unresolved'
-            receipt.cleanup_detail = receipt.detail
-            self.unresolved = receipt.detail
-            return self._end(receipt, start)
+        receipt.guest = observation['sample']
+        receipt.release = {'buttons': 0,
+                           'ticks_delta': observation['ticks_delta'],
+                           'waited_ms': observation['emulated_ms'],
+                           'fresh_after_release': True}
         receipt.delivered = True
         receipt.cleanup = 'released'
         self.unresolved = None

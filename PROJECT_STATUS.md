@@ -16,10 +16,14 @@ diagnostic because framebuffer-only position tracking was not qualified.
 Clicks, drags, highlight-verified menu gestures, file lists and Save As dialogs
 are implemented in
 [`pointer.py`](src/deskmate_formats/automation/pointer.py) with measured
-emulated-time receipts, independent evidence attributes, idempotent
-held-button recovery and explicit failure classes; a bounded native
-requalification reproduced the clamp corner, the measured curve, a 240 ms
-click and a 780 ms drag whose receipts matched the emulator clock exactly.
+emulated-time receipts, independent evidence attributes and explicit failure
+classes. The interval in which a button is down is protected as a whole, so a
+transport error, an observation failure, a non-quantum advancement or a raising
+verification predicate all attempt one recorded release, and a release counts
+only from a diagnostic sample published after it. Two bounded native
+requalifications reproduced the clamp corner and the measured curve, and their
+240 ms click, 780 ms drag, 300 ms click with a fresh release observation and
+1140 ms held drag all matched the emulator clock exactly.
 DeskMate Text saved a synthetic `SYNTH001.TXT` (verified on disk), Lotus
 Spreadsheet reopened the preserved App Library 001 worksheet through its
 original file list with values and formula intact, and Express Publisher

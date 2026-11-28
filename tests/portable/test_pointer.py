@@ -6,10 +6,16 @@ requests under 128 counts are scaled by an accelerated curve, the driver only
 consumes motion on its 18.2 Hz tick, the clamp corner is (0, 5), and its
 diagnostic counters are 16-bit words that wrap.
 
+The fake also keeps device-level button state separate from what the resident
+diagnostic last published from its timer hook, because that difference is what
+makes an immediate read after a release command look like proof when it is not.
+
 Fault injection covers the paths that native trials cannot force on demand:
-rejected and lost press replies, lost release replies, a guest that stops
-observing while a button is held, motion that is accepted but never applied,
-counter rollover, and transport failures during advancement.
+rejected and lost press replies (including one that is applied before the reply
+is lost), lost and delayed releases, a stalled diagnostic, a lagging publish, a
+guest that stops observing while a button is held, motion that is accepted but
+never applied, a caller's verification predicate raising, counter rollover, and
+transport failures during advancement.
 """
 import struct
 import unittest
@@ -63,9 +69,15 @@ def deliver(units):
 
 
 class FakeGuest:
-    RECORD_ADDRESS = 0x49A * 16
+    """Synthetic guest: device state, the driver's tick, and what was published.
 
-    """Synthetic guest driver with a clock, a pending accumulator and buttons."""
+    ``buttons`` is the device-level mask a socket command sets. The diagnostic
+    record carries ``sampled_buttons`` and ``sampled`` position, which only
+    change when the timer hook runs; with ``sample_lag`` the record keeps
+    publishing the previous state for that many ticks.
+    """
+
+    RECORD_ADDRESS = 0x49A * 16
 
     def __init__(self, width=640, height=480, period_ms=55, dead=(), ticks=0,
                  y_scale=1.0):
@@ -76,6 +88,8 @@ class FakeGuest:
         self.y_scale = y_scale
         self.x, self.y = 320, 100
         self.buttons = 0
+        self.sampled_buttons = 0
+        self.sampled = [self.x, self.y]
         self.presses = 0
         self.releases = 0
         self.ticks = ticks & 0xFFFF
@@ -86,47 +100,58 @@ class FakeGuest:
         self.silent_after_press = False
         self.stall_held = False
         self.memory_fail = False
+        self.diagnostic_available = True
         self.advance_fail = False
         self.reject_all = False
         self.fail_all = False
         self.reject_sequence = []
+        # Review faults: a late publish, a late device release, a press applied
+        # before its reply is lost, and failures armed only while held.
+        self.sample_lag = 0
+        self.release_delay_ticks = 0
+        self.apply_before_fail = False
+        self.advance_fail_held_after = None
+        self.memory_fail_held_after = None
+        self.tap_fault = None
+        self._stale = 0
+        self._pending_release = None
+        self._held_advances = 0
+        self._held_reads = 0
         self.commands = []
         self.show_cursor = True
         self.shown = (self.x, self.y)
 
     # -- socket surface -------------------------------------------------
-    def _fault(self):
+    def _fault_mode(self):
         if self.fail_all:
-            raise ProtocolError('fake transport failure')
+            return 'fail'
         if self.reject_all:
-            raise CommandError('fake rejection')
+            return 'reject'
         if self.reject_sequence:
-            mode = self.reject_sequence.pop(0)
-            if mode == 'fail':
-                raise ProtocolError('fake transport failure')
-            if mode == 'reject':
-                raise CommandError('fake rejection')
+            return self.reject_sequence.pop(0)
+        return None
 
     def mouse(self, dx, dy, buttons):
-        self._fault()
+        mode = self._fault_mode()
+        if mode in (None, 'ok') or (mode == 'fail' and self.apply_before_fail):
+            self._apply_mouse(dx, dy, buttons)
+        if mode == 'reject':
+            raise CommandError('fake rejection')
+        if mode == 'fail':
+            raise ProtocolError('fake transport failure')
         self.commands.append(('mouse', dx, dy, buttons))
-        if dx == 0 and dy == 0:
-            for down, mask in ((buttons & 1, 1), (buttons & 2, 2)):
-                was = bool(self.buttons & mask)
-                if down and not was:
-                    self.presses = (self.presses + 1) & 0xFFFF
-                if not down and was:
-                    self.releases = (self.releases + 1) & 0xFFFF
-        if buttons and not self.buttons and self.silent_after_press:
-            self.silent = True
-        self.buttons = buttons
-        self.pending[0] += dx
-        self.pending[1] += dy
         return {'ok': True}
 
     def advance(self, milliseconds, stop=None):
+        if type(milliseconds) is not int or milliseconds % 10:
+            raise ValueError('advance requires quantum-aligned milliseconds')
         if self.advance_fail:
             raise ProtocolError('fake advance failure')
+        if self.buttons:
+            self._held_advances += 1
+            if (self.advance_fail_held_after is not None
+                    and self._held_advances > self.advance_fail_held_after):
+                raise ProtocolError('fake advance failure while the button was held')
         self.commands.append(('advance', milliseconds))
         remaining = milliseconds
         while remaining >= self.period_ms:
@@ -137,6 +162,10 @@ class FakeGuest:
         return {'ok': True, 'actual_delta_ms': milliseconds}
 
     def tap(self, code):
+        if self.tap_fault == 'reject':
+            raise CommandError('fake rejection')
+        if self.tap_fault == 'fail':
+            raise ProtocolError('fake transport failure')
         self.commands.append(('tap', code))
         return {'ok': True}
 
@@ -145,10 +174,16 @@ class FakeGuest:
         return png(self.width, self.height, cursor), {'w': self.width}
 
     def memory(self, address, length):
-        if self.memory_fail:
+        if self.memory_fail or not self.diagnostic_available:
             raise ProtocolError('fake memory failure')
-        record = MDIAG_LAYOUT.pack(MDIAG_SIGNATURE, self.x, self.y, self.buttons,
-                                   self.presses, self.releases, self.ticks, 1, 0)
+        if self.buttons:
+            self._held_reads += 1
+            if (self.memory_fail_held_after is not None
+                    and self._held_reads > self.memory_fail_held_after):
+                raise ProtocolError('fake memory failure while the button was held')
+        record = MDIAG_LAYOUT.pack(MDIAG_SIGNATURE, self.sampled[0], self.sampled[1],
+                                   self.sampled_buttons, self.presses, self.releases,
+                                   self.ticks, 1, 0)
         buf = bytearray(length)
         start = self.RECORD_ADDRESS - address
         for index, value in enumerate(record):
@@ -158,10 +193,43 @@ class FakeGuest:
         return bytes(buf)
 
     # -- driver model ---------------------------------------------------
+    def _apply_mouse(self, dx, dy, buttons):
+        device = buttons
+        for mask in (1, 2, 4):
+            was = bool(self.buttons & mask)
+            want = bool(buttons & mask)
+            if want and not was:
+                self.presses = (self.presses + 1) & 0xFFFF
+            elif was and not want:
+                if self.release_delay_ticks:
+                    device |= mask
+                    self._pending_release = (mask, self.release_delay_ticks)
+                else:
+                    self.releases = (self.releases + 1) & 0xFFFF
+        if device and not self.buttons and self.silent_after_press:
+            self.silent = True
+        self.buttons = device
+        self.pending[0] += dx
+        self.pending[1] += dy
+        self._stale = self.sample_lag
+
     def _tick(self):
         if self.silent:
             return
         self.ticks = (self.ticks + 1) & 0xFFFF
+        if self._pending_release is not None:
+            mask, left = self._pending_release
+            if left <= 1:
+                self.buttons &= ~mask
+                self.releases = (self.releases + 1) & 0xFFFF
+                self._pending_release = None
+            else:
+                self._pending_release = (mask, left - 1)
+        if self._stale > 0:
+            self._stale -= 1
+        else:
+            self.sampled_buttons = self.buttons
+            self.sampled[0], self.sampled[1] = self.x, self.y
         if self.frozen or (self.stall_held and self.buttons):
             self.pending = [0, 0]
             return
@@ -432,16 +500,6 @@ class ButtonTests(unittest.TestCase):
         self.assertEqual(1, guest.buttons)
         self.assertIsNotNone(pointer.unresolved)
 
-    def test_observation_failure_while_held_releases_the_button(self):
-        guest = FakeGuest()
-        pointer = make_pointer(guest)
-        guest.silent_after_press = True
-        receipt = pointer.click()
-        self.assertEqual(Failure.AMBIGUOUS, receipt.failure)
-        self.assertEqual('released', receipt.cleanup)
-        self.assertEqual(0, guest.buttons)
-        self.assertGreaterEqual(receipt.emulated_ms, 3000)
-
     def test_release_all_is_idempotent(self):
         guest = FakeGuest()
         guest.mouse(0, 0, 1)
@@ -550,9 +608,11 @@ class DragTests(unittest.TestCase):
             lambda: pointer.drag((0, 0), (10, 10), step_pixels=0),
             lambda: pointer.drag((0, 0), (10, 10), tolerance=99),
             lambda: pointer.drag((0, 0), (10, 10), hold_ms=90000),
+            lambda: pointer.drag((0, 0), (10, 10), hold_ms=125),
             lambda: pointer.drag((0, 0), (10, 10), button=8),
             lambda: pointer.click_at(10, 10, button=8),
             lambda: pointer.menu_drag((35, 42), (50, 79), verify=42),
+            lambda: pointer.menu_drag((35, 42), (50, 79), hold_ms=105),
         )
         for case in cases:
             with self.assertRaises(ValueError):
@@ -573,6 +633,7 @@ class MenuTests(unittest.TestCase):
         receipt = pointer.menu_drag((35, 42), (50, 79), verify=verify)
         self.assertTrue(receipt.ok)
         self.assertTrue(receipt.highlight_verified)
+        self.assertEqual('immediately_before_release', receipt.highlight_stage)
         self.assertGreaterEqual(len(checks), 2)
         self.assertEqual('released', receipt.cleanup)
         self.assertIsNone(receipt.observed)
@@ -584,6 +645,7 @@ class MenuTests(unittest.TestCase):
                                     hold_ms=100, max_hold_ms=200)
         self.assertEqual(Failure.UNVERIFIED, receipt.failure)
         self.assertFalse(receipt.highlight_verified)
+        self.assertEqual('expired', receipt.highlight_stage)
         self.assertFalse(receipt.ok)
         self.assertIn(('tap', ESC), guest.commands)
         self.assertEqual(0, guest.buttons)
@@ -595,8 +657,210 @@ class MenuTests(unittest.TestCase):
         receipt = pointer.menu_drag((35, 42), (50, 79))
         self.assertTrue(receipt.ok)
         self.assertIsNone(receipt.highlight_verified)
-        self.assertIn('not verified', receipt.detail)
+        self.assertIn('unconfirmed', receipt.detail)
         self.assertEqual(0, guest.buttons)
+
+
+class HeldIntervalTests(unittest.TestCase):
+    """Every escape from a held interval releases, or records why it could not."""
+
+    def test_drag_advance_failure_while_held_releases_the_button(self):
+        guest = FakeGuest()
+        pointer = make_pointer(guest)
+        guest.advance_fail_held_after = 1     # the second advancement while held fails
+        receipt = pointer.drag((80, 60), (300, 300), step_pixels=20, hold_ms=800)
+        self.assertEqual(Failure.UNCERTAIN, receipt.failure)
+        self.assertEqual('released', receipt.cleanup)
+        self.assertIn('ProtocolError', receipt.aborted)
+        self.assertTrue(receipt.time_uncertain)
+        self.assertEqual(0, guest.buttons)
+        self.assertIsNone(pointer.unresolved)
+
+    def test_drag_position_read_failure_while_held_releases_the_button(self):
+        guest = FakeGuest()
+        pointer = make_pointer(guest)
+        guest.memory_fail_held_after = 2      # the press observation reads twice
+        receipt = pointer.drag((80, 60), (300, 300), step_pixels=20)
+        self.assertEqual(Failure.UNCERTAIN, receipt.failure)
+        self.assertEqual('released', receipt.cleanup)
+        self.assertIn('ProtocolError', receipt.aborted)
+        self.assertEqual(0, guest.buttons)
+
+    def test_menu_predicate_raising_releases_and_keeps_the_reason(self):
+        guest = FakeGuest()
+        pointer = make_pointer(guest)
+
+        def verify(frame):
+            raise RuntimeError('caller predicate failed')
+
+        receipt = pointer.menu_drag((35, 42), (50, 79), verify=verify)
+        self.assertEqual(Failure.UNVERIFIED, receipt.failure)
+        self.assertEqual('released', receipt.cleanup)
+        self.assertIn('RuntimeError', receipt.aborted)
+        self.assertTrue(receipt.cancel['attempted'])
+        self.assertTrue(receipt.cancel['acknowledged'])
+        self.assertEqual(0, guest.buttons)
+        self.assertFalse(receipt.ok)
+
+    def test_drag_handed_a_non_quantum_hold_is_rejected_before_input(self):
+        guest = FakeGuest()
+        pointer = make_pointer(guest)
+        before = list(guest.commands)
+        with self.assertRaises(ValueError):
+            pointer.drag((0, 0), (10, 10), hold_ms=125)
+        self.assertEqual(before, guest.commands)
+
+    def test_advance_refuses_a_non_quantum_interval(self):
+        guest = FakeGuest()
+        pointer = make_pointer(guest)
+        before = list(guest.commands)
+        with self.assertRaises(ValueError):
+            pointer._advance(125)
+        self.assertEqual(before, guest.commands)
+
+    def test_initial_held_button_is_reported_and_cleared(self):
+        guest = FakeGuest()
+        guest.mouse(0, 0, 1)
+        guest.advance(200)                    # the diagnostic publishes the held state
+        pointer = make_pointer(guest)
+        receipt = pointer.click()
+        self.assertEqual(1, receipt.initial['buttons'])
+        self.assertTrue(receipt.initial['cleared'])
+        self.assertTrue(receipt.ok)
+        self.assertEqual(0, guest.buttons)
+        self.assertEqual(2, guest.releases)   # the stray hold and the click
+
+    def test_unobservable_initial_state_sends_no_input(self):
+        guest = FakeGuest()
+        guest.diagnostic_available = False
+        pointer = make_pointer(guest)
+        receipt = pointer.click()
+        self.assertEqual(Failure.NO_GUEST_STATE, receipt.failure)
+        self.assertFalse(receipt.acknowledged)
+        self.assertEqual([], guest.commands)
+        self.assertEqual(0, guest.presses)
+
+
+class ReleaseObservationTests(unittest.TestCase):
+    """A release is proven by a sample published after it, never by a stale zero."""
+
+    def test_lost_but_applied_press_is_released(self):
+        guest = FakeGuest()
+        guest.apply_before_fail = True
+        guest.reject_sequence = ['fail']
+        pointer = make_pointer(guest)
+        receipt = pointer.click()
+        self.assertEqual(Failure.UNCERTAIN, receipt.failure)
+        self.assertEqual('released', receipt.cleanup)
+        self.assertEqual(1, guest.presses)
+        self.assertEqual(0, guest.buttons)
+        self.assertTrue(receipt.release['fresh_after_release'])
+
+    def test_stale_zero_record_is_not_proof_of_release(self):
+        guest = FakeGuest()
+        pointer = make_pointer(guest)
+        guest.mouse(0, 0, 1)                  # the device holds the button
+        self.assertEqual(0, oracle_for(guest).read()['buttons'])  # the record is stale
+        guest.silent = True                   # and the diagnostic never runs again
+        receipt = pointer.release_all()
+        self.assertEqual(Failure.UNCERTAIN, receipt.failure)
+        self.assertEqual('unresolved', receipt.cleanup)
+        self.assertFalse(receipt.ok)
+        self.assertIsNotNone(pointer.unresolved)
+
+        guest.silent = False
+        recovered = pointer.release_all()
+        self.assertTrue(recovered.ok)
+        self.assertEqual('released', recovered.cleanup)
+        self.assertIsNone(pointer.unresolved)
+
+    def test_delayed_release_is_confirmed_after_it_is_applied(self):
+        guest = FakeGuest()
+        pointer = make_pointer(guest)
+        guest.release_delay_ticks = 4
+        receipt = pointer.click()
+        self.assertTrue(receipt.ok)
+        self.assertEqual('released', receipt.cleanup)
+        self.assertEqual(0, guest.buttons)
+        self.assertGreaterEqual(receipt.release['waited_ms'], 200)
+
+    def test_cleanup_survives_an_earlier_rejection(self):
+        guest = FakeGuest()
+        pointer = make_pointer(guest)
+        guest.reject_sequence = ['ok', 'reject']   # press accepted, release rejected once
+        receipt = pointer.click()
+        self.assertEqual(Failure.REJECTED, receipt.failure)
+        self.assertEqual('released', receipt.cleanup)
+        self.assertIsNone(pointer.unresolved)
+        self.assertEqual(0, guest.buttons)
+        self.assertIn('release rejected', receipt.detail)
+
+    def test_lagging_publish_does_not_report_an_undelivered_press(self):
+        guest = FakeGuest()
+        guest.sample_lag = 2
+        pointer = make_pointer(guest)
+        receipt = pointer.click()
+        self.assertTrue(receipt.ok)
+        self.assertTrue(receipt.delivered)
+        self.assertEqual(1, guest.presses)
+        self.assertEqual(0, guest.buttons)
+
+    def test_silent_diagnostic_after_press_leaves_the_release_unresolved(self):
+        guest = FakeGuest()
+        pointer = make_pointer(guest)
+        guest.silent_after_press = True
+        receipt = pointer.click()
+        self.assertEqual(Failure.AMBIGUOUS, receipt.failure)
+        self.assertEqual('unresolved', receipt.cleanup)
+        self.assertFalse(receipt.ok)
+        self.assertIsNotNone(pointer.unresolved)
+
+        guest.silent = False
+        self.assertTrue(pointer.release_all().ok)
+        self.assertIsNone(pointer.unresolved)
+
+
+class MenuCancellationTests(unittest.TestCase):
+    """Cancellation and its evidence are separate; a late match is re-checked."""
+
+    def test_highlight_lost_before_release_cancels_instead_of_selecting(self):
+        guest = FakeGuest()
+        pointer = make_pointer(guest)
+        answers = [True, False]
+        receipt = pointer.menu_drag(
+            (35, 42), (50, 79),
+            verify=lambda frame: answers.pop(0) if answers else False)
+        self.assertEqual(Failure.UNVERIFIED, receipt.failure)
+        self.assertEqual('immediately_before_release', receipt.highlight_stage)
+        self.assertFalse(receipt.highlight_verified)
+        self.assertEqual('released', receipt.cleanup)
+        self.assertTrue(receipt.cancel['attempted'])
+        self.assertEqual(0, guest.buttons)
+        self.assertFalse(receipt.ok)
+
+    def test_cancel_not_acknowledged_is_not_reported_as_a_cancellation(self):
+        guest = FakeGuest()
+        pointer = make_pointer(guest)
+        guest.tap_fault = 'reject'
+        receipt = pointer.menu_drag((35, 42), (50, 79), verify=lambda frame: False,
+                                    hold_ms=100, max_hold_ms=200)
+        self.assertEqual(Failure.UNVERIFIED, receipt.failure)
+        self.assertTrue(receipt.cancel['attempted'])
+        self.assertFalse(receipt.cancel['acknowledged'])
+        self.assertNotIn('menu cancelled', (receipt.detail or '').lower())
+        self.assertIn('not acknowledged', receipt.cancel['detail'])
+        self.assertEqual(0, guest.buttons)
+        self.assertEqual('released', receipt.cleanup)
+
+    def test_cancellation_records_only_what_the_screen_showed(self):
+        guest = FakeGuest()
+        pointer = make_pointer(guest)
+        receipt = pointer.menu_drag((35, 42), (50, 79), verify=lambda frame: False,
+                                    hold_ms=100, max_hold_ms=100)
+        self.assertTrue(receipt.cancel['acknowledged'])
+        self.assertFalse(receipt.cancel['screen_changed'])
+        self.assertIn('unknown', receipt.cancel['detail'])
+        self.assertIsNone(receipt.observed)
 
 
 class TimeReceiptTests(unittest.TestCase):
@@ -699,6 +963,7 @@ class OracleTests(unittest.TestCase):
         self.assertIsInstance(payload['target'], tuple)
         self.assertIsInstance(payload['guest'], dict)
         self.assertIn('cleanup', payload)
+        self.assertIn('release', payload)
         self.assertIn('time_uncertain', payload)
 
 

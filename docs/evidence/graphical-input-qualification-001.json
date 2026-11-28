@@ -141,12 +141,17 @@
     "emulated_ms": "sum of the emulator's actual advance deltas for the whole operation",
     "time_uncertain": "true when a transport failure interrupted advancement; elapsed time is then partial",
     "cleanup": "released | not_required | unresolved",
+    "initial": "guest state observed before a gesture, including an unexpected held button and whether it was cleared",
+    "release": "fresh diagnostic observation that proved the buttons up: buttons, ticks_delta > 0, waited_ms",
+    "cancel": "attempted | acknowledged | screen_changed | detail; a failure to send Escape is never reported as a cancellation",
+    "aborted": "the exception that ended a held interval, kept alongside the cleanup outcome",
+    "highlight_stage": "before_settle | immediately_before_release | expired",
     "failure_enum": [
       "unsupported_capability", "command_rejected", "uncertain_delivery",
       "cursor_not_located", "ambiguous_screen", "clamped_or_blocked",
       "target_not_reached", "target_outside_framebuffer",
       "guest_state_unavailable", "button_not_delivered",
-      "highlight_unverified", "pointer_state_unresolved"
+      "highlight_unverified", "pointer_state_unresolved", "operation_aborted"
     ]
   },
   "review_corrections": [
@@ -179,6 +184,30 @@
       "disposition": "corrected",
       "code": "_begin/_end, _advance, calibration/home accounting",
       "behaviour": "receipts sum the emulator's actual advance deltas for the whole operation, including setup and cleanup; transport failures mark the time partial"
+    },
+    {
+      "finding": "held-button cleanup depended on individually enumerated handlers",
+      "disposition": "corrected",
+      "code": "Pointer._held, _abort, _cancel_menu; drag/menu_drag/_button_events wrapped",
+      "behaviour": "the whole interval in which a button is down is protected once; a transport error, a position read, an advancement error or a caller predicate raising reaches the same release/record/unresolve path, keeps the original failure and records it in aborted"
+    },
+    {
+      "finding": "a release was accepted from a record read immediately after the command",
+      "disposition": "corrected",
+      "code": "_observe_until, _cleanup_release, _release_guarded, release_all, _observe_fresh",
+      "behaviour": "a release is confirmed only by a sample published after it with the tick word advanced; a driver that does not advance leaves it unresolved; a late device release is polled to a fresh zero; an earlier rejected attempt no longer survives a later accepted one"
+    },
+    {
+      "finding": "menu cancellation claimed Escape success and the highlight check could be invalidated by settling",
+      "disposition": "corrected",
+      "code": "_cancel_menu, menu_drag, _await_highlight",
+      "behaviour": "attempt, acknowledgement and observed screen are separate fields; Escape that was not acknowledged is never called a cancellation; the highlight is re-checked immediately before release and a lost match cancels rather than selecting"
+    },
+    {
+      "finding": "advancement parameters were not validated against the emulator quantum and the initial button state was not inspected",
+      "disposition": "corrected",
+      "code": "QUANTUM_MS, _advance, _initial_state, parameter validation in drag/menu_drag/_button_events",
+      "behaviour": "non-quantum intervals are refused before any guest command; advance errors inside a held interval are covered by the guard; a button already held before a gesture is released, reported separately and blocks the gesture when it cannot be cleared"
     }
   ],
   "native_requalification": {
@@ -217,6 +246,60 @@
     "release_all": {"cleanup": "released", "final_buttons": 0},
     "private_record": "trials/native-requalification.json, trials/native-requal-desktop.png"
   },
+  "native_requalification_release": {
+    "when": "2026-11-28, second bounded session after the held-button and release corrections",
+    "machine": "machines/graphical-input-001 (campaign-owned disposable clone)",
+    "emulator": "unchanged production build, same hash as adapter.executable_sha256",
+    "scope": "release observation and held-interval recovery only; the three application workflows were not repeated and no document was written",
+    "diagnostic_address": "0x82be",
+    "verify_live": {"ticks_before": 28, "ticks_after": 30, "ticks_delta": 2, "emulated_ms": 120},
+    "home": {"origin": [0, 5], "sprite": [11, 16], "sprite_confirmed": true, "emulated_ms": 420},
+    "calibration": {
+      "curve": [[4, 2.0], [8, 10.0], [16, 26.0], [24, 42.0], [32, 58.0], [48, 90.0], [64, 122.0]],
+      "axes_identical": true,
+      "skipped": [],
+      "spread": 1.40625,
+      "emulated_ms": 3240
+    },
+    "immediate_read_observation": {
+      "sequence": "move to (520, 400); read; press; read; release; read; advance to two ticks; read",
+      "ticks_at_every_immediate_read": 357,
+      "buttons_at_every_immediate_read": 0,
+      "presses_at_every_immediate_read": 0,
+      "after_two_ticks": {"ticks": 359, "buttons": 0, "presses": 0},
+      "meaning": "an immediate read after a button command returned the previous publication and proved nothing; a press and release issued inside one driver tick produced no counted transition at all, so the facility's press observation has to advance time before it can judge delivery"
+    },
+    "click": {
+      "target": [500, 400],
+      "actual": [500, 399],
+      "press_events": 1,
+      "release_events": 1,
+      "release": {"buttons": 0, "ticks_delta": 1, "waited_ms": 60, "fresh_after_release": true},
+      "initial_buttons": 0,
+      "cleanup": "released",
+      "emulated_ms": 300,
+      "emulator_ms_delta": 300,
+      "elapsed_matches_clock": true
+    },
+    "drag": {
+      "start": [480, 400],
+      "target": [520, 400],
+      "hold_ms": 240,
+      "actual": [520, 401],
+      "steps": 4,
+      "release": {"buttons": 0, "ticks_delta": 1, "waited_ms": 60, "fresh_after_release": true},
+      "aborted": null,
+      "cleanup": "released",
+      "emulated_ms": 1140,
+      "emulator_ms_delta": 1140,
+      "elapsed_matches_clock": true
+    },
+    "release_all": {"emulated_ms": 60, "cleanup": "released", "ticks_delta": 1},
+    "release_all_again": {"emulated_ms": 60, "cleanup": "released", "press_events_unchanged": true},
+    "final_guest": {"buttons": 0, "presses": 3, "releases": 3},
+    "unresolved_after_recovery": null,
+    "private_record": "trials/native-requal-release.json, trials/native-requal-release.png"
+  },
   "failure_modes": [
     "no guest mouse driver: socket accepts, guest discards (explains pointer unavailability, not earlier keyboard observations)",
     "reading before the 18.2 Hz driver tick reports a dropped move",
@@ -227,6 +310,8 @@
     "4-unit requests fall inside the driver dead zone",
     "16-bit diagnostic counters wrap roughly hourly at 18.2 Hz",
     "a lost press or release reply leaves the button state unknown until an idempotent release is verified",
+    "a record read immediately after a button command can still describe the previous publication",
+    "a press and release issued inside one driver tick are not observed at all and count no transition",
     "typed text arrives late or duplicated in redraw-heavy runtimes"
   ],
   "limitations": [
