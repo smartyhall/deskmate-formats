@@ -1,9 +1,10 @@
 # Cross-engine qualification for the reference website.
 #
-# Routine runs are bounded: the home page and the five hubs across the three
-# engines, which covers site-wide chrome, navigation, and layout without
-# multiplying every page by every profile on every pull request. Comprehensive
-# and focused runs are dispatch-only so they are deliberate.
+# Routine runs are bounded: the home page, the hubs and the six historical-
+# document routes across the three engines, which covers site-wide chrome,
+# navigation and layout without multiplying every page by every profile on every
+# pull request. Comprehensive and focused runs are dispatch-only so they are
+# deliberate.
 #
 # Nothing here is committed to the repository: screenshots, the contact sheet,
 # and the structured summary are run artifacts.
@@ -88,10 +89,11 @@ jobs:
             changed=""
           fi
           hubs="/,/deskmate/,/formats/,/recovery/,/research/,/project/,/search/"
+          documents="$(node qualification/scripts/document-pages.cjs)"
           if [ -n "$changed" ]; then
-            echo "routes=$hubs,$changed" >> "$GITHUB_OUTPUT"
+            echo "routes=$hubs,$documents,$changed" >> "$GITHUB_OUTPUT"
           else
-            echo "routes=$hubs" >> "$GITHUB_OUTPUT"
+            echo "routes=$hubs,$documents" >> "$GITHUB_OUTPUT"
           fi
       - name: Qualify
         working-directory: qualification
@@ -165,7 +167,7 @@ jobs:
             --serve-dir ../website/_site \
             --engines "$QUALIFICATION_ENGINES" \
             --profiles desktop,tablet,mobile,no-js,reflow,forced-colors,reduced-motion,print \
-            --pages "/,/deskmate/,/formats/,/recovery/,/research/,/project/,/search/" \
+            --pages "/,/deskmate/,/formats/,/recovery/,/research/,/project/,/search/,/historical-documents/,/historical-documents/faxback-4347/,/historical-documents/faxback-5390/,/historical-documents/faxback-1209/,/historical-documents/faxback-1229/,/historical-documents/faxback-10469/" \
             --require-matrix \
             --axe \
             --out qualification-results

@@ -9,6 +9,7 @@ const {
 } = require("../lib/reference.cjs");
 const Sitemap = require("../src/sitemap.11ty.js");
 const Robots = require("../src/robots.11ty.js");
+const docs = require("../lib/documents.cjs");
 
 test("source-map entries resolve to existing, uniquely identified Markdown", () => {
   assert.ok(pages.length >= 27);
@@ -276,7 +277,11 @@ test("the sitemap lists every published page on the canonical origin", () => {
     assert.ok(xml.includes("<loc>" + SITE_ORIGIN + "/" + page.slug + "/</loc>"), page.id);
   assert.ok(xml.includes("<loc>" + SITE_ORIGIN + "/</loc>"));
   assert.ok(xml.includes("<loc>" + SITE_ORIGIN + "/search/</loc>"));
-  assert.equal((xml.match(/<url>/g) || []).length, pages.length + 2);
+  assert.ok(xml.includes("<loc>" + SITE_ORIGIN + "/historical-documents/</loc>"));
+  for (const entry of docs.documents)
+    assert.ok(xml.includes("<loc>" + SITE_ORIGIN + "/" + entry.slug + "/</loc>"), entry.id);
+  assert.equal((xml.match(/<url>/g) || []).length,
+    pages.length + 3 + docs.documents.length);
 });
 
 test("robots.txt allows crawling and names the sitemap", () => {

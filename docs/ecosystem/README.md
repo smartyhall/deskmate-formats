@@ -123,6 +123,14 @@ campaign added [Q&A Write 1.00](application-library-qawrite.md),
 [Form Finisher 1.01](application-library-form-finisher.md), and
 [Print Magic 1.1](application-library-print-magic.md).
 
+Reviewed third-party Faxback reproductions are staged separately from the
+project-licensed documentation. [Faxback 5390](https://deskmate.retroconnect.org/historical-documents/faxback-5390/)
+documents the FaxMate workflow from DeskMate, catalog 250-3063, including the
+required IBM Graphics printer selection. Historical document pages state their
+own rights and text-quality status. The
+[historical documentation catalog 001 report](../research/historical-documentation-catalog-001.md)
+records the corpus reconciliation, OCR qualification and publication limits.
+
 Each guide carries a reviewed documentary capture where one is available;
 the captures show the environments running with fictional data. They document
 the observed interface and are not a redistribution of the applications.

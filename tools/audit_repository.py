@@ -6,16 +6,25 @@ import hashlib
 import json
 import re
 from struct import unpack_from
+import subprocess
 import sys
 import tarfile
 import zipfile
 
-ROOT = Path(__file__).resolve().parents[1]
+def repository_root():
+    for parent in Path(__file__).resolve().parents:
+        if ((parent / 'pyproject.toml').is_file() or (parent / 'PKG-INFO').is_file()
+                or (parent / 'tests/fixtures/application-generated').is_dir()):
+            return parent
+    return Path.cwd()
+
+
+ROOT = repository_root()
 if (ROOT / 'src/deskmate_formats').is_dir():
     sys.path.insert(0, str(ROOT / 'src'))
 from deskmate_formats.supervisor import draw_comparison_audit as draw_audit
 
-EXCLUDED = {'.git', 'build', 'dist', 'local-results', 'private-fixtures', '.ruff_cache'}
+ARCHIVE_EXCLUDED = {'.git', '__pycache__'}
 FIXTURE_DIR = Path('tests/fixtures/application-generated')
 LISTENING_DIR = Path('examples/music-listening/v1')
 LISTENING_CASES = ('major-scale', 'minor-scale', 'chromatic-scale', 'major-cadence', 'minor-cadence')
@@ -95,6 +104,13 @@ SYNTHETIC_HDS = {
 TYPOGRAPHY_DIR = Path('examples/typography-comparison/v1')
 SITE_IMAGE_DIR = Path('website/src/assets/reference')
 SITE_IMAGE_MANIFEST = Path('website/reference-images.json')
+FAXBACK_DIR = Path('website/src/assets/faxback')
+FAXBACK_MANIFEST = Path('website/faxback-documents.json')
+FAXBACK_LICENSE = 'LicenseRef-Third-Party-Tandy-Faxback'
+FAXBACK_SOURCE_PREFIX = 'http://ftp.oldskool.org/pub/tvdog/tandy1000/faxback/'
+FAXBACK_TEXT_STATES = {
+    'original-digital-text', 'reviewed-ocr', 'unavailable',
+}
 SITE_IMAGE_MAX_BYTES = 6 * 1024 * 1024
 SITE_IMAGE_MAX_PIXELS = 4_000_000
 SITE_IMAGE_ORIGINS = {
@@ -203,6 +219,158 @@ def site_image_manifest():
     return entries
 
 
+def faxback_manifest():
+    """Validate reviewed third-party Faxback documents and their exact derivatives."""
+    location = ROOT / FAXBACK_MANIFEST
+    if not location.is_file():
+        return {}
+    spec = json.loads(location.read_text(encoding='utf-8'))
+    if spec.get('schema_version') != 1 or type(spec.get('documents')) is not list:
+        raise ValueError('invalid Faxback document manifest')
+    entries, ids, numbers = {}, set(), set()
+    for document in spec['documents']:
+        if not isinstance(document, dict):
+            raise ValueError('invalid Faxback document entry')
+        number, identifier = document.get('number'), document.get('id')
+        if (type(number) is not int or number < 1 or type(identifier) is not str
+                or identifier != f'faxback-{number:05d}' or identifier in ids
+                or number in numbers):
+            raise ValueError('invalid Faxback document identity')
+        ids.add(identifier)
+        numbers.add(number)
+        slug = document.get('slug')
+        if (not isinstance(slug, str)
+                or not re.fullmatch(rf'historical-documents/faxback-0*{number}', slug)):
+            raise ValueError('invalid Faxback document slug: ' + identifier)
+        for key in ('title', 'catalog_title', 'publisher', 'summary', 'document_type',
+                    'source_format', 'source_url', 'rights_note', 'provenance',
+                    'text_status', 'review_note'):
+            value = document.get(key)
+            if not isinstance(value, str) or not value.strip() or len(value) > 1500:
+                raise ValueError(f'missing Faxback document {key}: ' + identifier)
+        if document['source_format'] not in ('txt', 'pdf'):
+            raise ValueError('unsupported Faxback source format: ' + identifier)
+        if not document['source_url'].startswith(FAXBACK_SOURCE_PREFIX):
+            raise ValueError('unapproved Faxback source URL: ' + identifier)
+        if not is_digest(document.get('source_sha256')):
+            raise ValueError('missing Faxback source digest: ' + identifier)
+        if type(document.get('source_size')) is not int or document['source_size'] < 1:
+            raise ValueError('invalid Faxback source size: ' + identifier)
+        if document['text_status'] not in FAXBACK_TEXT_STATES:
+            raise ValueError('invalid Faxback text status: ' + identifier)
+        if type(document.get('page_count')) is not int or document['page_count'] < 1:
+            raise ValueError('invalid Faxback page count: ' + identifier)
+        if 'not covered by the project' not in document['rights_note']:
+            raise ValueError('Faxback rights note must exclude project licenses: ' + identifier)
+        assets = document.get('assets')
+        if type(assets) is not list or not assets:
+            raise ValueError('missing Faxback assets: ' + identifier)
+        originals = []
+        source_texts = []
+        page_images = []
+        for asset in assets:
+            if not isinstance(asset, dict):
+                raise ValueError('invalid Faxback asset')
+            name = asset.get('path')
+            if (not isinstance(name, str) or not re.fullmatch(r'[a-z0-9][a-z0-9_.-]*', name)
+                    or name in ('', '.', '..') or len(name) > 120):
+                raise ValueError('unsafe Faxback asset path: ' + identifier)
+            relative = (FAXBACK_DIR / identifier / name).as_posix()
+            if relative in entries:
+                raise ValueError('duplicate Faxback asset: ' + relative)
+            role = asset.get('role')
+            if role not in ('original', 'source-text', 'page-image'):
+                raise ValueError('unreviewed Faxback asset role: ' + relative)
+            if not is_digest(asset.get('sha256')) or type(asset.get('size')) is not int \
+                    or not 0 < asset['size'] <= 8 * 1024 * 1024:
+                raise ValueError('invalid Faxback asset identity: ' + relative)
+            if role == 'page-image':
+                if (type(asset.get('width')) is not int or type(asset.get('height')) is not int
+                        or type(asset.get('page')) is not int or asset['page'] < 1
+                        or not 0 < asset['width'] <= 4096 or not 0 < asset['height'] <= 4096
+                        or asset['width'] * asset['height'] > SITE_IMAGE_MAX_PIXELS):
+                    raise ValueError('invalid Faxback page image dimensions: ' + relative)
+                page_images.append(asset)
+            elif role == 'original':
+                originals.append(asset)
+            else:
+                source_texts.append(asset)
+            entries[relative] = {**asset, 'document': document, 'identifier': identifier}
+        if len(originals) != 1:
+            raise ValueError('Faxback document needs exactly one original: ' + identifier)
+        original = originals[0]
+        if (original['sha256'] != document['source_sha256']
+                or original['size'] != document['source_size']):
+            raise ValueError('Faxback original does not match source identity: ' + identifier)
+        expected_suffix = '.' + document['source_format']
+        if PurePosixPath(original['path']).suffix.lower() != expected_suffix:
+            raise ValueError('Faxback original format disagrees with source: ' + identifier)
+        expected_media = ('text/plain; charset=cp437' if document['source_format'] == 'txt'
+                          else 'application/pdf')
+        if original.get('media_type') != expected_media:
+            raise ValueError('Faxback original media type is wrong: ' + identifier)
+        if document['source_format'] == 'pdf' and original.get('pages') != document['page_count']:
+            raise ValueError('Faxback original page count disagrees: ' + identifier)
+        if len(source_texts) > 1:
+            raise ValueError('Faxback document has duplicate text derivatives: ' + identifier)
+        if document['text_status'] == 'unavailable':
+            if source_texts:
+                raise ValueError('unavailable Faxback text has a derivative: ' + identifier)
+        else:
+            if len(source_texts) != 1:
+                raise ValueError('Faxback text status needs one derivative: ' + identifier)
+            text_asset = source_texts[0]
+            if (text_asset.get('pages') != document['page_count']
+                    or text_asset.get('text_quality') != document['text_status']):
+                raise ValueError('Faxback text derivative coverage is inconsistent: ' + identifier)
+            if text_asset.get('media_type') != 'text/plain; charset=utf-8':
+                raise ValueError('Faxback text derivative media type is wrong: ' + identifier)
+            if document['text_status'] == 'reviewed-ocr' and not document['review_note'].strip():
+                raise ValueError('reviewed OCR needs a review note: ' + identifier)
+        if document['source_format'] == 'pdf':
+            pages = [asset.get('page') for asset in page_images]
+            if sorted(pages) != list(range(1, document['page_count'] + 1)):
+                raise ValueError('Faxback page images must cover every page: ' + identifier)
+            if any(asset.get('media_type') != 'image/png' for asset in page_images):
+                raise ValueError('Faxback page image media type is wrong: ' + identifier)
+        elif page_images:
+            raise ValueError('text Faxback documents do not need page images: ' + identifier)
+    return entries
+
+
+def check_faxback_asset(rel, data, entry):
+    """Check third-party bytes without implying a project license or public domain."""
+    if len(data) != entry['size'] or hashlib.sha256(data).hexdigest() != entry['sha256']:
+        raise ValueError('Faxback asset digest or size mismatch: ' + rel)
+    document = entry['document']
+    if entry['role'] == 'original':
+        if document['source_format'] == 'pdf':
+            if not data.startswith(b'%PDF-') or data.startswith(b'MZ'):
+                raise ValueError('Faxback original is not a PDF: ' + rel)
+        elif data.startswith(b'MZ') or b'\0' in data:
+            raise ValueError('Faxback original text is not plain historical text: ' + rel)
+    elif entry['role'] == 'page-image':
+        check_site_image(rel, data, entry)
+    else:
+        try:
+            text = data.decode('utf-8')
+        except UnicodeDecodeError as error:
+            raise ValueError('Faxback text derivative is not UTF-8: ' + rel) from error
+        if '\0' in text or len(text) > 1_500_000:
+            raise ValueError('Faxback text derivative is unusable or oversized: ' + rel)
+        for label, pattern in PATTERNS.items():
+            if re.search(pattern, text):
+                raise ValueError(label + ': ' + rel)
+    sidecar = ROOT / (rel + '.license')
+    if not sidecar.is_file():
+        raise ValueError('Faxback asset requires a REUSE sidecar: ' + rel)
+    notice = sidecar.read_text(encoding='utf-8')
+    if f'SPDX-License-Identifier: {FAXBACK_LICENSE}' not in notice:
+        raise ValueError('Faxback asset is not classified as third-party: ' + rel)
+    if document['source_sha256'] not in notice:
+        raise ValueError('Faxback sidecar omits the original source digest: ' + rel)
+
+
 def check_site_image(rel, data, entry):
     """Validate documented PNG bytes; reject arbitrary binary and embedded metadata."""
     if len(data) != entry['size'] or hashlib.sha256(data).hexdigest() != entry['sha256']:
@@ -224,7 +392,8 @@ def check_site_image(rel, data, entry):
                 raise ValueError('site PNG header missing: ' + rel)
             width, height, depth, color, compression, filtering, interlace = unpack_from('>IIBBBBB', payload)
             if ((width, height) != (entry['width'], entry['height'])
-                    or (depth, color) not in {(8, 2), (8, 3), (8, 6), (4, 3), (2, 3), (1, 3)}
+                    or (depth, color) not in {(8, 0), (8, 2), (8, 3), (8, 6),
+                                              (4, 3), (2, 3), (1, 3)}
                     or (compression, filtering, interlace) != (0, 0, 0)):
                 raise ValueError('site PNG header dimensions or profile mismatch: ' + rel)
         elif kind == b'IHDR':
@@ -241,11 +410,35 @@ def check_site_image(rel, data, entry):
     if not last:
         raise ValueError('site PNG missing end: ' + rel)
 
+def ignored_paths():
+    """Return Git-ignored paths so local build output is skipped exactly."""
+    if not (ROOT / '.git').exists():
+        return set()
+    try:
+        result = subprocess.run(
+            ['git', 'ls-files', '--others', '--ignored', '--exclude-standard',
+             '--directory', '-z'], cwd=ROOT, capture_output=True, check=True)
+    except (OSError, subprocess.CalledProcessError):
+        return set()
+    return {item.rstrip('/') for item in result.stdout.decode('utf-8', 'replace').split('\0')
+            if item}
+
+
+def is_ignored(rel, ignored):
+    value = rel.as_posix()
+    return any(value == prefix or value.startswith(prefix + '/') for prefix in ignored)
+
+
 def source_files():
+    ignored = ignored_paths()
+    generated = set() if (ROOT / '.git').exists() else {'build', 'dist'}
     for path in sorted(ROOT.rglob('*')):
         rel = path.relative_to(ROOT)
-        if any(part in EXCLUDED or part.startswith('.venv') or
-               part.endswith('.egg-info') or part == '__pycache__' for part in rel.parts):
+        if rel.parts and rel.parts[0] == '.git':
+            continue
+        if rel.parts and rel.parts[0] in generated:
+            continue
+        if is_ignored(rel, ignored):
             continue
         if path.is_symlink() or path.is_junction() or path.is_file():
             yield path
@@ -480,6 +673,8 @@ def audit():
     comparisons_found = set()
     site_images = site_image_manifest()
     site_images_found = set()
+    faxback = faxback_manifest()
+    faxback_found = set()
     listening, listening_metadata = listening_manifest(allowed)
     listening_found = set()
     found = set()
@@ -492,6 +687,14 @@ def audit():
             raise ValueError('symlink is not permitted: ' + rel)
         if path.name.lower() in PRIVATE_SPOOL_FILES:
             raise ValueError('private Observatory spool file: ' + rel)
+        if rel in faxback:
+            check_faxback_asset(rel, path.read_bytes(), faxback[rel])
+            faxback_found.add(rel)
+            count += 1
+            continue
+        if rel_path.is_relative_to(FAXBACK_DIR):
+            if not (rel.endswith('.license') and rel[:-8] in faxback):
+                raise ValueError('unlisted Faxback asset or sidecar: ' + rel)
         if rel in site_images:
             sidecar = ROOT / (rel + '.license')
             if not sidecar.is_file() or 'SPDX-License-Identifier:' not in sidecar.read_text(encoding='utf-8'):
@@ -575,6 +778,9 @@ def audit():
     if site_images_found != set(site_images) and not (ROOT / 'PKG-INFO').is_file():
         raise ValueError('missing declared site images: ' +
                          ', '.join(sorted(set(site_images) - site_images_found)))
+    if faxback_found != set(faxback) and not (ROOT / 'PKG-INFO').is_file():
+        raise ValueError('missing declared Faxback assets: ' +
+                         ', '.join(sorted(set(faxback) - faxback_found)))
     # Git-only binary fixtures are excluded. Pinned synthetic JSONL ships in the sdist.
     for path in (ROOT / 'dist').glob('*'):
         if path.suffix == '.whl':
@@ -586,7 +792,7 @@ def audit():
         else:
             raise ValueError('unexpected build artifact: ' + path.name)
         for name, data in members:
-            if any(part in EXCLUDED or part.startswith('.venv') for part in Path(name).parts):
+            if any(part in ARCHIVE_EXCLUDED for part in Path(name).parts):
                 raise ValueError('excluded directory in archive: ' + name)
             if (Path(name).suffix.lower() in BAD_EXT
                     or PurePosixPath(name).name.upper() == 'DMCORKBD'
@@ -609,6 +815,7 @@ def audit():
             'listening_wavs_checked': len(listening_found),
             'draw_comparison_artifacts_checked': len(comparisons_found),
             'documentary_site_images_checked': len(site_images_found),
+            'third_party_faxback_assets_checked': len(faxback_found),
             'synthetic_jsonl_fixtures_checked': telemetry_count,
             'excluded': 'Commercial software, private data and unlisted binary files.'}
 
