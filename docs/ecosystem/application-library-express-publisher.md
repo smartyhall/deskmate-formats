@@ -137,10 +137,13 @@ Campaign `application-library-002` then produced the clean document that the
 first follow-on was missing. Working from a clone of the 001 working machine it
 chose the text tool, dragged a single text frame onto an otherwise empty page,
 placed the caret inside it, and typed `SYNTHETIC PAGE TWO` at a paced rate. The
-application wrote `C:\EXPRESS\DOCS\UNTITLED.EPD` (3,572 bytes) through the same
-Save As dialog; because that dialog's name field keeps a fixed caret position,
-the campaign renamed the file to `SYNTH02.EPD` in DOS afterwards, then reopened
-it through `Ctrl+O` and the application's file list.
+application wrote the page under the filename its Save As dialog offered,
+`C:\EXPRESS\DOCS\UNTITLED.EPD` (3,572 bytes). The dialog's name field holds a
+fixed caret position that the pointer could not move, so the campaign did not
+obtain the requested name from the application; it renamed the application's
+own file to `SYNTH02.EPD` in DOS, then reopened it through `Ctrl+O` and the
+application's file list. The save therefore proves that the application wrote
+and reopened a page, not that it accepted a typed filename.
 
 | Observation | Value |
 | --- | --- |
@@ -150,11 +153,13 @@ it through `Ctrl+O` and the application's file list.
 | Stored text | `SYNTHETIC PAGE TWO` at offset 3345 |
 | Cold reopen | Title bar `EP - C:\EXPRESS\DOCS\SYNTH02.EPD`, page showing the frame and its single line |
 | Baseline | `applib-002-express-20261128`, disk SHA-256 `a61e66eeadc086d7ecabe3ce8dd5fe6244870eba3d1b3799eaff5736c8e41448` |
+| Receipt | [application library 002 receipts](../evidence/application-library-002/qualification-receipts.json), receipt `receipt.express-publisher.100-follow-on` |
 
 The stored text is the intended line, so the duplicated fragment in `SYNTH01`
 was a property of that earlier session's text entry and not of the save path.
-This page records the observation for campaign 002; the 001 states above stay
-unchanged.
+The 002 baseline is a smoke-tested image containing this document, not a clean
+installation. This page records the observation for campaign 002; the 001
+states above stay unchanged.
 
 ## Native files
 

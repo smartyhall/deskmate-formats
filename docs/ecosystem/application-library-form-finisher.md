@@ -41,37 +41,64 @@ without copying files, and the working files were copied from the media into
 A form was created with one field:
 
 1. `Ctrl+A` opened the Add Field prompt.
-2. The field was named `SYNTH_NAME`, which is the application-side limit of
-   eight characters for a field name.
-3. The form was written through the application's exit-save path, the same
-   route used in [Q&A Write](application-library-qawrite.md) because a pointer
+2. The prompt's `Field name:` box received `SYNTH_NAME`, ten characters, and the
+   prompt displayed only `SYNTH_NA` while typing (capture 004).
+3. `OK` closed the prompt and the form displayed the field again as `SYNTH_NA`
+   (capture 005).
+4. The form was written through the application's exit-save path, the same
+   route used in [Q&A Write](application-library-qawrite.md), because a pointer
    gesture on a menu row activates the menu's last item.
+
+The field name is recorded in four separate states, since they do not agree:
+
+| State | Value |
+| --- | --- |
+| Attempted input | `SYNTH_NAME`, ten characters typed into the Add Field prompt |
+| Accepted field name | `SYNTH_NAME`; the prompt took all ten characters and closed |
+| Persisted bytes | `SYNTH_NAME` at offset `0x4B` of the 128-byte form, with the ten characters followed by zero padding |
+| Displayed after reopen | `SYNTH_NA`; the prompt, the form, and the cold-reopened view all render eight characters (captures 004, 005, and 019) |
+
+An earlier draft of this page called eight characters an application-side
+field-name limit. The preserved bytes disprove that reading: the application
+accepted and stored all ten characters, and the eight-character field is a
+display width. The artifact was not regenerated, and its identity is unchanged.
 
 | Observation | Value |
 | --- | --- |
 | Form written | `C:\FORMFIN\SYNTHFRM.FFD` |
 | Bytes | 128 |
 | SHA-256 | `d00531d916dbacfcdffc9ea5486066c793a7a17460ddb7f034a742ca3791e904` |
-| Extracted text | Contains `SYNTH_NAME` |
-| Cold reopen | `File` → `Open` selected the form from the file list; the title bar read `Form Finisher - C:\FORMFIN\SYNTHFRM.FFD` and the form displayed its field |
+| Extracted text | `SYNTH_NAME` at offset `0x4B` |
+| Cold reopen | `File` → `Open` selected the form from the file list; the title bar read `Form Finisher - C:\FORMFIN\SYNTHFRM.FFD` and the form displayed `SYNTH_NA` |
 
-The 128-byte form is small because it holds one field definition and no
-layout data beyond the default page. The file was extracted from the stopped
-image, so its stored field name is verified independently of the screen.
+The 128-byte form is small because it holds one field definition and no layout
+data beyond the default page. The file was extracted from the stopped image
+and inspected byte by byte, so the stored name is verified independently of the
+screens that show it. The extraction and the capture inventory are recorded in
+the [campaign receipts](../evidence/application-library-002/qualification-receipts.json).
 
 ## Input notes
 
 In this application a double-click on a menu row activates that row, which is
 how `Open` was reached for the cold reopen. Single clicks highlight a row and
-keyboard `Enter` does not activate it. The behaviour differs from the earlier
-applications in the campaign and is worth re-checking per title rather than
-assumed.
+keyboard `Enter` does not activate it. That is an observation about this title
+in this configuration, not a claim about the pointer transport: the same
+transport activated menu rows on double-click in the Form Finisher session, and
+keyboard accelerators worked in [Express Publisher](application-library-express-publisher.md).
+Whether the application received a highlight state before the release is not
+established, because the campaign did not retain a per-gesture pointer receipt
+for that click; the
+[graphical input record](../evidence/application-library-002/README.md#graphical-input-observations)
+states that limitation explicitly.
 
 ## Limitations
 
 - No vendor installer completed; the installation is a manual file copy.
-- One field is a minimal form. Sizing, borders, multiple pages, and filling a
-  form as an end user remain untested.
+- The preserved form contains one field. Sizing, borders, multiple pages, and
+  filling a form as an end user remain untested.
+- The eight-character display of a longer field name is observed only in this
+  one `.FFD`; whether the limit is a display width for all field names, or a
+  property of this form, is not established.
 - Printing was not attempted.
 
 ## Research opportunities

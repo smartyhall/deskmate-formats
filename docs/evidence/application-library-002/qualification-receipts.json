@@ -55,7 +55,12 @@
       "Form Finisher activates a menu row only on a double-click; single clicks highlight without activating and Enter does nothing.",
       "Express Publisher's Save As filename field keeps a fixed caret position that the pointer cannot move.",
       "Q&A Write inserts stray characters when the page area is clicked."
-    ]
+    ],
+    "receipts_retained": {
+      "per_gesture_pointer_receipts": false,
+      "highlight_verification_before_release": "not established for any gesture in this campaign",
+      "note": "The pointer API can record whether a menu highlight was verified before release when menu_drag is given a verification predicate. This campaign used click_at and double_click_at, printed the returned receipts during the sessions, and did not archive them, so no retained receipt establishes a verified highlight. The application-specific menu observations below are recorded as observed outcomes, not as a defect in the pointer transport: the same transport activated aimed rows in Form Finisher and keyboard accelerators reached menus in Express Publisher."
+    }
   },
   "installation_accessory_blocker": {
     "accessory": "DeskMate F7 Desktop > Install",
@@ -196,6 +201,22 @@
       },
       "workflow": {
         "native_launch": true,
+        "verified_text": "SYNTHETIC NOTE ONE  keyword QUILLFEATHER",
+        "cold_reopen": {
+          "verified": true,
+          "search": "F4 Search > Ctrl+F > QUILLFEATHER returned 'Record 1 of 1 Found'"
+        },
+        "record_counts": {
+          "records_in_database": "the packaged tutorial and sample cards plus one synthetic card; the total was not enumerated",
+          "matching_records_for_QUILLFEATHER": 1,
+          "independently_verified_synthetic_records": 1,
+          "note": "Record 1 of 1 Found after a cold restart is a match count, not a total."
+        },
+        "second_record_attempt": {
+          "reached_application": false,
+          "observed": "The text for a second card was typed at the DOS prompt, which answered \"Bad command or file name\" (capture 017).",
+          "consequence": "No second synthetic record exists; the term MARIGOLD from that attempt has no stored counterpart."
+        },
         "data_files": [
           {
             "path": "C:\\MEMO\\MEMODATA.KEY",
@@ -208,11 +229,10 @@
             "sha256": "024ed0dea37a5029538f5b7bb103ea605c0540de7cd2e5af49b3e4ca9cf208a"
           }
         ],
-        "verified_text": "SYNTHETIC NOTE ONE  keyword QUILLFEATHER",
-        "cold_reopen": {
-          "verified": true,
-          "search": "F4 Search > Ctrl+F > QUILLFEATHER returned 'Record 1 of 1 Found'"
-        }
+        "verified_text_offsets": [
+          "0x10ED",
+          "0x622D"
+        ]
       },
       "captures": {
         "retained": 24,
@@ -261,11 +281,23 @@
           "sha256": "d00531d916dbacfcdffc9ea5486066c793a7a17460ddb7f034a742ca3791e904",
           "content_verified": "extracted bytes contain SYNTH_NAME"
         },
-        "field": "SYNTH_NAME, added with Ctrl+A, which is the eight-character field-name limit",
+        "field": "SYNTH_NAME",
         "cold_reopen": {
           "verified": true,
           "title_bar": "Form Finisher - C:\\FORMFIN\\SYNTHFRM.FFD",
           "route": "File > Open with a double-click on the menu row"
+        },
+        "field_identity": {
+          "attempted_input": "SYNTH_NAME, ten characters typed into the Add Field prompt",
+          "accepted_field_name": "SYNTH_NAME; the prompt took all ten characters and closed on OK",
+          "persisted_bytes": {
+            "text": "SYNTH_NAME",
+            "offset": "0x4B",
+            "form_bytes": 128,
+            "note": "ten characters followed by zero padding to the field-name width"
+          },
+          "displayed_after_adding_and_after_reopen": "SYNTH_NA, eight characters, in captures 004, 005 and 019",
+          "correction": "An earlier draft described eight characters as an application-side field-name limit. The preserved bytes show all ten characters stored, so the eight-character view is a display width. The artifact was not regenerated and its identity is unchanged."
         }
       },
       "captures": {
@@ -331,7 +363,7 @@
       "workflow": {
         "native_launch": true,
         "page": "One text frame, created with the text tool and typed at a paced rate, containing the single line SYNTHETIC PAGE TWO",
-        "save_route": "File > Save As kept the offered name; the file was renamed in DOS after the application had written it",
+        "save_route": "The application wrote C:\\EXPRESS\\DOCS\\UNTITLED.EPD, the filename its Save As dialog offered. The dialog name field keeps a fixed caret position that the pointer could not move, so the campaign renamed the application's file to SYNTH02.EPD in DOS and then reopened it. The application did not accept the requested name.",
         "document": {
           "path": "C:\\EXPRESS\\DOCS\\SYNTH02.EPD",
           "bytes": 3572,
@@ -343,7 +375,8 @@
           "verified": true,
           "title_bar": "EP - C:\\EXPRESS\\DOCS\\SYNTH02.EPD",
           "route": "Ctrl+O accelerator, then the file list"
-        }
+        },
+        "filename_accepted_by_application": false
       },
       "comparison": {
         "prior_document": {
@@ -407,5 +440,74 @@
       "status": "not attempted",
       "note": "RightWriter 3.2, the retail Home Organizer sets, the Workgroup, Macro and Thesaurus companions, the educational titles, and Quicken 2.0 Release 3 remain in the queue."
     }
-  ]
+  ],
+  "baseline_qualification": {
+    "kind": "smoke-tested stopped images",
+    "note": "Every preserved 002 environment stopped after its representative workflow, so each image contains the synthetic artifact that workflow produced and the Express Publisher image also contains the fonts installed at first launch. None is a clean post-installation state, and no separate clean install state was preserved.",
+    "clean_install_state_preserved": false,
+    "baselines": [
+      {
+        "baseline": "applib-002-qawrite-20261128",
+        "parent": "applib-001-host-desk305-20261128",
+        "image_sha256": "ca0af05d030d1ae3aa44fbfdfa8fe4d50b305b3a2f244720f9ae204a841daa5e",
+        "directory": "C:\\QWD",
+        "files": 20,
+        "bytes": 519410,
+        "program_files": 19,
+        "program_bytes": 518379,
+        "synthetic_artifacts": [
+          "SYNTH01, 1,031 bytes"
+        ]
+      },
+      {
+        "baseline": "applib-002-memorymate-20261128",
+        "parent": "applib-001-host-desk305-20261128",
+        "image_sha256": "57ef6bf72cebf6c4cd36172c98f00c6c874018fd826a2696d4ab74d1d1cdf2f8",
+        "directory": "C:\\MEMO",
+        "files": 34,
+        "bytes": 682966,
+        "program_files": 32,
+        "program_bytes": 654556,
+        "synthetic_artifacts": [
+          "MEMODATA.KEY, 3,118 bytes",
+          "MEMODATA.XXT, 25,292 bytes"
+        ]
+      },
+      {
+        "baseline": "applib-002-formfinisher-20261128",
+        "parent": "applib-001-host-desk305-20261128",
+        "image_sha256": "b0d0ba3076059c273cbe3e43fd707de663083a333913cd9df06219a18fad082c",
+        "directory": "C:\\FORMFIN",
+        "files": 39,
+        "bytes": 694393,
+        "program_files": 38,
+        "program_bytes": 694265,
+        "synthetic_artifacts": [
+          "SYNTHFRM.FFD, 128 bytes"
+        ]
+      },
+      {
+        "baseline": "applib-002-printmagic-20261128",
+        "parent": "applib-001-host-desk305-20261128",
+        "image_sha256": "2d96a7a40b3151b473c4150dd6b8eb8b13a923af1cce2ce5d1e022e49fb9f5e5",
+        "directory": "C:\\PRINTMAG",
+        "files": 66,
+        "bytes": 673089,
+        "synthetic_artifacts": []
+      },
+      {
+        "baseline": "applib-002-express-20261128",
+        "parent": "applib-001-host-desk305-20261128",
+        "parent_machine": "applib-001-express working machine",
+        "image_sha256": "a61e66eeadc086d7ecabe3ce8dd5fe6244870eba3d1b3799eaff5736c8e41448",
+        "directory": "C:\\EXPRESS",
+        "files": 168,
+        "bytes": 2870558,
+        "synthetic_artifacts": [
+          "DOCS\\SYNTH02.EPD, 3,572 bytes"
+        ],
+        "note": "Application Library 001 reported 162 files and 2,798,696 bytes for this installation; the difference is partly the three first-launch fonts and the synthetic document, and is not fully itemised."
+      }
+    ]
+  }
 }

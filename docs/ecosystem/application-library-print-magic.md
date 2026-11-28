@@ -37,26 +37,32 @@ a manual installation.
 
 `PM` reached Print Magic's own editing screen and its title bar read
 `Print Magic - (Untitled)`. That is the full extent of what this campaign
-verified. Typing, menu selection, and the application's card and banner
-templates all failed to respond to the automation socket in this session: keys
-sent to the editor left the screen unchanged, and pointer gestures on the menu
-bar opened menus that then ignored the aimed row.
+verified. In this session, typing left the editor unchanged, and pointer
+gestures on the menu bar opened menus that then ignored the aimed row. The
+application's card and banner templates were never reached, so nothing is
+recorded about them either way.
 
-The failure is recorded as an unresolved input-path problem. The session left
-no partially written document and no prompt that could have produced one, and
-the campaign did not repeat the gestures, because repeating an unresolved
-pointer state is exactly the failure the graphical input runbook warns about.
-A later attempt should start from a fresh clone, re-measure pointer calibration
-in the application's own video mode, and check the input receipt after the
-first keystroke before building a workflow on it.
+The failure is recorded as an unresolved input path for this title. It is not
+presented as a defect in the pointer transport: the same transport aimed and
+activated items in the other four applications in the same configuration, and
+this session retained no per-gesture receipt that would separate a wrong
+target from an ignored event. The session left no partially written document
+and no prompt that could have produced one, and the campaign did not repeat
+the gestures, because repeating an unresolved pointer state is exactly the
+failure the
+graphical input runbook warns about. A later attempt should start from a fresh
+clone, re-measure pointer calibration in Print Magic's own video mode, and
+check the input receipt after the first keystroke before building a workflow
+on it. The retained observations are listed in the
+[campaign receipts](../evidence/application-library-002/qualification-receipts.json).
 
 ## Limitations
 
 - No vendor installer completed; the installation is a manual file copy.
 - No document was created; native document creation and cold reopen are not
   verified for this package.
-- The input failure is the only blocker recorded, and its cause is not
-  established.
+- The input failure is the only blocker recorded; its cause is not
+  established, and no input receipt was retained for it.
 
 ## Research opportunities
 

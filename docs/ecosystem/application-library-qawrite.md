@@ -51,10 +51,16 @@ records `installed: false` with `manual_copy_installation: true` for it.
 
 The launcher opened Q&A Write's own editing screen. The campaign typed a short
 fictional letter, one line at a time, and reached the application's save path
-through its Exit prompt ("Save changes?" → Yes → `Save As`), because the
-pointer gesture that aims at a menu row activates the last item in the menu
-instead of the aimed one. This is an input-path limitation, not an application
-defect.
+through its Exit prompt ("Save changes?" → Yes → `Save As`), because the menu
+gesture used in this session activated the last item in the menu (`Exit`)
+rather than the aimed row. The earlier
+[graphical input qualification](../research/graphical-input-qualification-001.md)
+reported the same behaviour, and this campaign did not establish whether it
+arises in the gesture's construction or in the application's own menu handling.
+It is recorded as an observed gesture outcome for these titles, not as a defect
+in the pointer transport: the same transport activated aimed rows on
+double-click in [Form Finisher](application-library-form-finisher.md), and
+keyboard accelerators reached menus where the pointer did not.
 
 | Observation | Value |
 | --- | --- |
@@ -65,15 +71,21 @@ defect.
 | Cold reopen | After a hard reset and a fresh launch, the title bar read `Q&A Write - C:\QWD\SYNTH01` |
 
 The saved file was extracted from the stopped image and inspected, so the
-document content is verified independently of the screenshot that shows it.
+document content is verified independently of the screenshot that shows it. The
+artifact identity, the extraction, and the capture inventory are recorded in
+the [campaign receipts](../evidence/application-library-002/qualification-receipts.json).
 
 ## Input notes
 
-- `Esc` exits the editor; the exit prompt is the reliable route to `Save As`.
+- `Esc` exits the editor; the exit prompt is the reliable route to `Save As`
+  in this session.
 - `Ctrl+O` opens a file dialog rather than a new document, which is worth
   remembering before an attempt is read as a failed command.
 - Clicking the page area with the pointer inserts stray characters at the
   caret. Text entry in this application should stay on the keyboard path.
+- No per-gesture pointer receipt was retained for these menu gestures, so a
+  verified highlight state before release is not claimed; see the
+  [graphical input observations](../evidence/application-library-002/README.md#graphical-input-observations).
 
 ## Limitations
 
@@ -84,8 +96,9 @@ document content is verified independently of the screenshot that shows it.
 
 ## Research opportunities
 
-- Compare a Q&A Write document with DeskMate Text and [HomeWord II 1.20]
-  (application-library-homeword-ii.md) documents of similar content.
+- Compare a Q&A Write document with DeskMate Text and
+  [HomeWord II 1.20](application-library-homeword-ii.md) documents of similar
+  content.
 - Determine whether the application module loads against the host DeskMate
   runtime resources or carries its own copies.
 

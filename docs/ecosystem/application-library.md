@@ -35,8 +35,9 @@ Detailed procedures live on the subordinate pages:
 - [Express Publisher 1.00](application-library-express-publisher.md)
 - [Quicken 2.0, blocked installation](application-library-quicken-2.md)
 
-The second campaign added four more qualified environments, each with its own
-subordinate page:
+The second campaign added four more environments, three of them with a
+verified native document and one launch-only, each with its own subordinate
+page:
 
 - [Q&A Write 1.00](application-library-qawrite.md)
 - [MemoryMate 1.0](application-library-memorymate.md)
@@ -51,14 +52,25 @@ separate so that the 001 states above stay as that campaign recorded them.
 
 | Application | Release observed | Architecture | Qualification |
 | --- | --- | --- | --- |
-| Q&A Write | 1.00 (`QWD.zip`, single program disk) | Native module on the host runtime | Manual-copy installation, native letter, verified cold reopen |
-| MemoryMate | 1.0 (`MEMODM.zip`) | Native module with index and record files | Manual-copy installation, two records, verified cold reopen and search |
-| Form Finisher | 1.01 (`program.zip`) | Native module with `.FFD` forms | Manual-copy installation, one-field form, verified cold reopen |
-| Print Magic | 1.1 (`pm.zip`) | Native module with artwork and font resources | Manual-copy installation, native launch, no document; input path unresolved |
-| Express Publisher | 1.00, 001 installation reused | Standalone distribution with bundled runtime | Follow-on clean page `SYNTH02.EPD`, verified cold reopen |
+| Q&A Write | 1.00 (`QWD.zip`, single program disk) | Native module on the host runtime | Manual copy of verified media, native letter, verified cold reopen |
+| MemoryMate | 1.0 (`MEMODM.zip`) | Native module with index and record files | Manual copy of verified media, one verified synthetic record, verified cold reopen and search |
+| Form Finisher | 1.01 (`program.zip`) | Native module with `.FFD` forms | Manual copy of verified media, one-field form, verified cold reopen |
+| Print Magic | 1.1 (`pm.zip`) | Native module with artwork and font resources | Manual copy of verified media, native launch, no document; input path unresolved |
+| Express Publisher | 1.00, 001 installation reused | Standalone distribution with bundled runtime | Follow-on clean page, application-written `UNTITLED.EPD` renamed to `SYNTH02.EPD`, verified cold reopen |
 
-No package in either campaign reached a completed vendor-installer
-qualification or independent canonical qualification.
+In the registry these four new packages carry `installed: false` with
+`manual_copy_installation: true`, which is what separates them from the 001
+entries where the vendor installer reported completion. Each of the five new
+evironments is a smoke-tested stopped image, not a clean installation;
+[the baseline section](#what-the-002-baselines-represent) records what each one
+contains.
+
+No package in either campaign reached independent canonical qualification. The
+vendor-installer state differs between the campaigns: Application Library 001
+completed the original installation procedures for the DeskMate 03.05.00 host,
+HomeWord II 1.20, Lotus Spreadsheet 1.0, and Express Publisher 1.00, while the
+four newly installed packages in Application Library 002 are manual copies of
+verified media and do not claim a completed vendor installer.
 
 ## Qualification states
 
@@ -108,12 +120,16 @@ were not produced here, and the states recorded for this campaign are
 unchanged.
 
 Campaign `application-library-002` then completed the Express Publisher
-workflow properly: it composed a single text frame on an otherwise clean page,
-saved it as `SYNTH02.EPD` (3,572 bytes, SHA-256
-`f19d88cd521b0bbf57f28801a4caa810cd9c4409f5768da83e8ec526d4c79d9e`), and
-reopened it cold. That document stores the intended line at offset 3345, so
-the duplicated-fragment defect recorded above is an artefact of the earlier
-session and not a property of the application's save path. The 002 baseline is
+workflow: it composed a single text frame on an otherwise clean page, let the
+application write the page under the filename that its Save As dialog offered
+(`UNTITLED.EPD`, 3,572 bytes), renamed that file to `SYNTH02.EPD` in DOS
+because the dialog's name field holds a fixed caret position, and reopened it
+cold through the application's own Open dialog. The saved bytes have SHA-256
+`f19d88cd521b0bbf57f28801a4caa810cd9c4409f5768da83e8ec526d4c79d9e` and store
+the intended line at offset 3345, so the duplicated-fragment defect recorded
+above is an artefact of the earlier session and not a property of the
+application's save path. The campaign does not claim that the application
+accepted the requested filename. The 002 baseline is
 `applib-002-express-20261128`; the 001 states stay unchanged.
 
 ## Host environment and baselines
@@ -138,9 +154,43 @@ the application directory and preserved there; see
 [Express Publisher](application-library-express-publisher.md).
 
 Stable baseline identifiers follow
-`applib-001-<product>-<release>-<profile>`; the registry records the matching
-private directory name. Private baselines live under the campaign's private
-laboratory storage, not in this repository.
+`applib-<campaign>-<product>-<date>`; the registry records the matching private
+directory name. Private baselines live under the campaign's private laboratory
+storage, not in this repository.
+
+### What the 002 baselines represent
+
+The five Application Library 002 environments are **smoke-tested states, not
+untouched installations**. Each one stopped after its representative workflow,
+so each image contains the synthetic artifact that workflow produced, and the
+Express Publisher image also carries the font files installed at its first
+launch. None of them is a clean post-installation copy, and the campaign did not
+preserve a separate clean install state for any package. A future agent that
+needs a pristine application tree should re-run the documented procedure rather
+than present these images as untouched.
+
+Enumerated from the stopped images, the installed directories hold:
+
+| Baseline | Parent | Directory | Files | Bytes | Synthetic artifact inside |
+| --- | --- | --- | --- | --- | --- |
+| `applib-002-qawrite-20261128` | `applib-001-host-desk305-20261128` | `C:\QWD` | 20 | 519,410 | `SYNTH01`, 1,031 bytes |
+| `applib-002-memorymate-20261128` | `applib-001-host-desk305-20261128` | `C:\MEMO` | 34 | 682,966 | `MEMODATA.KEY`, `MEMODATA.XXT` |
+| `applib-002-formfinisher-20261128` | `applib-001-host-desk305-20261128` | `C:\FORMFIN` | 39 | 694,393 | `SYNTHFRM.FFD`, 128 bytes |
+| `applib-002-printmagic-20261128` | `applib-001-host-desk305-20261128` | `C:\PRINTMAG` | 66 | 673,089 | none |
+| `applib-002-express-20261128` | `applib-001-express` working machine | `C:\EXPRESS` | 168 | 2,870,558 | `DOCS\SYNTH02.EPD`, 3,572 bytes |
+
+Excluding those artifacts, the program-file subtotals are 19 files and
+518,379 bytes in `C:\QWD`, 32 files and 654,556 bytes in `C:\MEMO` with two
+data files, and 38 files and 694,265 bytes in `C:\FORMFIN`.
+
+Each stopped image is accompanied by a private manifest recording the parent
+identity and disk hash, the machine profile, the image size and SHA-256, the
+configuration hash, and the NVR files. Application Library 001 reported 162
+files and 2,798,696 bytes for the Express Publisher installation; the 002
+figure is higher, and the difference is partly accounted for by the three
+first-launch font files and the synthetic document, with the remainder not
+itemised. All five stopped-image identities are listed in the
+[002 receipts](../evidence/application-library-002/qualification-receipts.json).
 
 ## Installation architectures observed
 
@@ -188,44 +238,68 @@ it as an observed runtime requirement rather than documented behavior.
 
 ## Input limits in the native dialogs
 
-Guest control uses only the emulator's automation socket. Two observation
-limits follow from that and are recorded honestly rather than worked around:
+Guest control uses only the emulator's automation socket. The following limits
+apply to Application Library 001's sessions and are recorded honestly rather
+than worked around:
 
-- DeskMate file dialogs generally ignore socket key events that reach the
-  application's document area. HomeWord II's Save As and Open dialogs accepted
-  typed filenames after the list received focus; Lotus's Open dialog selected
-  the highlighted list entry instead of a typed name; Express Publisher's Save
-  As dialog ignored all socket keys.
-- Consequently the Lotus and Express smoke tests stopped short of a native
-  reopen of the newly saved document. HomeWord II completed the full cycle.
+- DeskMate file dialogs ignored socket key events that reached the
+  application's document area in those sessions. HomeWord II's Save As and
+  Open dialogs accepted typed filenames after the list received focus;
+  Lotus's Open dialog selected the highlighted list entry instead of a typed
+  name; Express Publisher's Save As dialog ignored all socket keys.
+- Consequently the 001 Lotus and Express Publisher smoke tests stopped short
+  of a native reopen of the newly saved document. HomeWord II completed the
+  full cycle in that campaign.
 
-These limits are about the input path, not about the applications.
+These limits are about the input path in those sessions, not about the
+applications. Later campaigns reached both workflows: graphical input
+qualification 001 reopened the Lotus worksheet, and
+[Application Library 002](application-library-express-publisher.md#second-follow-on-a-correctly-composed-page)
+reached Express Publisher's Save As dialog, wrote a page, and reopened it cold.
 
 The second campaign used the graphical facility and found a further set of
 input-path behaviours, recorded per application:
 
-- A pointer menu gesture releases over the maximum downward position, which
-  activates the last item in the menu rather than the aimed one. Aiming at
-  `Save As` therefore activates `Exit`. The campaign used that deliberately:
-  the exit prompt's `Save changes?` → `Yes` route reaches `Save As` in Q&A
-  Write and Form Finisher.
-- Activation differs by title. Form Finisher activates a menu row on a
-double-click, while a single click only highlights and keyboard `Enter` does
-  nothing. Express Publisher exposes accelerators in its menus, and `Ctrl+O`
-  reaches its `Open` dialog reliably.
+- In the Q&A Write and Form Finisher sessions, the menu gesture activated the
+  menu's last item (`Exit`) instead of the aimed row, matching the behaviour
+  the earlier graphical input qualification reported. The campaign used that
+  outcome deliberately: the exit prompt's `Save changes?` → `Yes` route
+  reaches `Save As` in both titles. Whether the cause lies in the gesture's
+  construction or in each application's menu handling is not established.
+- Activation differs by title in this configuration. Form Finisher activates a
+  menu row on a double-click, while a single click only highlights and
+  keyboard `Enter` does nothing. Express Publisher exposes accelerators in its
+  menus, and `Ctrl+O` reaches its `Open` dialog reliably.
 - Express Publisher's `Save As` filename field keeps a fixed caret position
-  that the pointer cannot move, so typed text lands at the start of the
-  existing name. The campaign saved under the offered default and renamed the
-  file in DOS to `SYNTH02.EPD` before reopening it.
-- Q&A Write inserts stray characters when the page area is clicked; text entry
-  there stays on the keyboard.
-- Print Magic ignored socket typing and pointer menu selection in this session,
-  so it has a launch and no document. The gestures were not repeated.
+  that the pointer could not move, so typed text landed at the start of the
+  existing name. The application wrote the offered default `UNTITLED.EPD`,
+  and the campaign renamed the file to `SYNTH02.EPD` in DOS before reopening
+  it. The rename is part of the procedure, not a hidden correction.
+- Q&A Write inserted stray characters when the page area was clicked; text
+  entry there stays on the keyboard.
+- Print Magic did not respond to socket typing or to pointer menu selection in
+  this session, so it has a launch and no document. The gestures were not
+  repeated.
+- No per-gesture pointer receipt was retained for these sessions. The pointer
+  API can record whether a menu highlight was verified before release, but
+  this campaign did not call it with a verification predicate and did not
+  archive the printed receipts, so a verified highlight before release is not
+  claimed for any gesture here.
+
+Those findings are recorded per application rather than as one verdict on the
+graphical facility. The shared obstacle in all four new packages is installer
+navigation: the F7 Desktop → Install accessory opened a menu slot and returned
+to the desktop without copying files in this tested configuration, and no
+interaction with its own dialogs is claimed beyond that observation. The
+remaining graphical follow-on work is to retain per-gesture receipts, to
+re-measure calibration in each application's own video mode, and to test
+whether an installer can be driven to completion through the accessory once
+its menu slot exists.
 
 ## Relationship to the Installation Atlas
 
 The nine-disk DeskMate host here is a separate installation identity from the
-one in the unmerged Release Installation Atlas 001 (PR #225). The two runs
+one in the Release Installation Atlas 001 (PR #225, merged). The two runs
 reconstructed nine byte-identical working images from the same TVDog sets and
 followed the same installer sequence, but their stopped disk hashes differ. The
 [host guide](application-library-desk305-host.md#comparison-with-the-installation-atlas)
@@ -244,8 +318,8 @@ architecture, runtime dependencies, compatible machine profiles, qualification
 state, guide link, private baseline identifier, smoke-test result, native file
 types, existing research, remaining opportunities, and blockers.
 
-The registry is separate from the Desktop release registry being developed in
-PR #225 and does not modify it. A future agent should read the registry first,
+The registry is separate from the Desktop release registry published by the
+Installation Atlas in PR #225 and does not modify it. A future agent should read the registry first,
 then open only the guide for the environment it needs.
 
 ## Evidence
@@ -276,12 +350,27 @@ campaign ranked them:
 - filePro for DeskMate, whose two volume archives were identified but not
   attached.
 - RightWriter 3.2 for DeskMate.
-- Personal Financial Assistant and the Retail Home Organizer components.
-- Workgroup, Macro, and Thesaurus companions.
-- Mavis Beacon Teaches Typing 1.31T, Alge-Blaster Plus 1.3, StudyWare Physics,
-  GRE, and SAT variants.
+- Personal Financial Assistant.
+- The Retail Home Organizer components, kept distinct from the RSX OEM Home
+  Organizer version observed earlier.
+- Workgroup Companion.
+- Macro Companion.
+- Thesaurus Companion.
+- Mavis Beacon Teaches Typing 1.31T, whose installed copy and protected
+  TransCopy media are separate evidence identities.
+- Alge-Blaster Plus 1.3.
+- StudyWare Physics.
+- StudyWare GRE.
+- StudyWare SAT variants.
 - Quicken 2.0 Release 3 (`QDM.zip`), which was never attempted and remains a
   separate identity from the blocked Release 4 attempt.
+
+Five packages left this queue during the second campaign and now have their own
+registry entries: Q&A Write 1.00, MemoryMate 1.0, Form Finisher 1.01, and Print
+Magic 1.1 as new entries, and Express Publisher 1.00 as a follow-on observation
+on its existing entry. Nothing else was dropped: every package that was queued
+after Application Library 001 is either an application entry or one of the
+items above.
 
 Historically documented titles without acquired media stay in the
 [ecosystem catalog](README.md) and are deliberately not part of this

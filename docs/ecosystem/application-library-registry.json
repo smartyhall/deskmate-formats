@@ -404,7 +404,7 @@
         {
           "campaign": "application-library-002",
           "workflow": "Compose a single text frame, save, rename to a verified name, reopen cold",
-          "result": "SYNTH02.EPD written and reopened cold; stored text is the intended single line",
+          "result": "The application wrote UNTITLED.EPD, the filename its Save As dialog offered; the campaign renamed that file to SYNTH02.EPD in DOS and reopened it cold. The stored text is the intended single line.",
           "document": {
             "path": "C:\\\\EXPRESS\\\\DOCS\\\\SYNTH02.EPD",
             "bytes": 3572,
@@ -614,7 +614,8 @@
       "captures": {
         "retained": 76,
         "published": 1
-      }
+      },
+      "baseline_state": "smoke-tested stopped image, not a clean installation"
     },
     {
       "id": "memorymate.deskmate.100",
@@ -667,7 +668,7 @@
       "baseline": "applib-002-memorymate-20261128",
       "stopped_disk_sha256": "57ef6bf72cebf6c4cd36172c98f00c6c874018fd826a2696d4ab74d1d1cdf2f8",
       "smoke_test": {
-        "workflow": "Stored two indexed notes, relaunched cold, then searched for the keyword QUILLFEATHER.",
+        "workflow": "Stored one synthetic indexed card, relaunched cold, then searched for the keyword QUILLFEATHER.",
         "artifacts": [
           {
             "path": "C:\\\\MEMO\\\\MEMODATA.KEY",
@@ -682,7 +683,14 @@
         ],
         "verified_text": "SYNTHETIC NOTE ONE  keyword QUILLFEATHER",
         "reopen_verified": true,
-        "search_result": "Record 1 of 1 Found"
+        "search_result": "Record 1 of 1 Found",
+        "record_counts": {
+          "matching_records_for_QUILLFEATHER": 1,
+          "independently_verified_synthetic_records": 1,
+          "total_records": "the packaged sample set plus one synthetic card; not enumerated",
+          "second_record_attempted": false,
+          "second_record_note": "A second card was typed at the DOS prompt instead of the application and was rejected there."
+        }
       },
       "native_formats": [
         ".KEY index",
@@ -698,12 +706,14 @@
       ],
       "limitations": [
         "Manual file copy, not a vendor-installer qualification.",
-        "Two records only; printing and labels not attempted."
+        "One synthetic record is verified; a larger sample would say more about page layout and index behaviour.",
+        "Printing and label functions were not attempted."
       ],
       "captures": {
         "retained": 24,
         "published": 1
-      }
+      },
+      "baseline_state": "smoke-tested stopped image, not a clean installation"
     },
     {
       "id": "form-finisher.deskmate.101",
@@ -760,13 +770,20 @@
       "baseline": "applib-002-formfinisher-20261128",
       "stopped_disk_sha256": "b0d0ba3076059c273cbe3e43fd707de663083a333913cd9df06219a18fad082c",
       "smoke_test": {
-        "workflow": "Added one field named SYNTH_NAME, saved through the exit prompt, exited, reset, and reopened the form through File > Open.",
+        "workflow": "Added one field whose name SYNTH_NAME was accepted and stored in full, saved through the exit prompt, exited, reset, and reopened the form through File > Open.",
         "artifact": "C:\\\\FORMFIN\\\\SYNTHFRM.FFD",
         "bytes": 128,
         "sha256": "d00531d916dbacfcdffc9ea5486066c793a7a17460ddb7f034a742ca3791e904",
         "verified_text": "SYNTH_NAME",
         "reopen_verified": true,
-        "reopen_title": "Form Finisher - C:\\\\FORMFIN\\\\SYNTHFRM.FFD"
+        "reopen_title": "Form Finisher - C:\\\\FORMFIN\\\\SYNTHFRM.FFD",
+        "field_identity": {
+          "attempted_input": "SYNTH_NAME (10 characters)",
+          "accepted_field_name": "SYNTH_NAME",
+          "persisted_bytes": "SYNTH_NAME at offset 0x4B of the 128-byte form",
+          "displayed": "SYNTH_NA (8 characters) in the Add Field prompt, the form, and after cold reopen",
+          "note": "The eight-character view is a display width, not a field-name limit; the earlier limit claim is withdrawn."
+        }
       },
       "native_formats": [
         ".FFD"
@@ -781,12 +798,14 @@
       ],
       "limitations": [
         "Manual file copy, not a vendor-installer qualification.",
-        "One field is a minimal form; borders, pages and end-user filling untested."
+        "The preserved form contains one field; borders, pages and end-user filling are untested.",
+        "The eight-character display of a longer field name is observed once; its scope is not established."
       ],
       "captures": {
         "retained": 19,
         "published": 1
-      }
+      },
+      "baseline_state": "smoke-tested stopped image, not a clean installation"
     },
     {
       "id": "print-magic.deskmate.110",
@@ -861,7 +880,8 @@
       "captures": {
         "retained": 14,
         "published": 0
-      }
+      },
+      "baseline_state": "smoke-tested stopped image, not a clean installation"
     }
   ],
   "queue": [
@@ -918,7 +938,15 @@
       "status": "media verified, not attempted"
     },
     {
-      "product": "StudyWare Physics, GRE and SAT variants",
+      "product": "StudyWare Physics",
+      "status": "media verified, not attempted"
+    },
+    {
+      "product": "StudyWare GRE",
+      "status": "media verified, not attempted"
+    },
+    {
+      "product": "StudyWare SAT variants",
       "status": "media verified, not attempted"
     },
     {
@@ -934,7 +962,7 @@
     "docs/evidence/application-library-001/README.md",
     "docs/evidence/application-library-002/README.md"
   ],
-  "qualified_in_campaign_002": [
+  "campaign_002_application_entries": [
     "qawrite.deskmate.100",
     "memorymate.deskmate.100",
     "form-finisher.deskmate.101",

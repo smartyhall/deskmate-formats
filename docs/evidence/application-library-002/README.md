@@ -60,39 +60,67 @@ campaigns describe the same product, the 001 record stays authoritative for the
 | Package | Installation | Native launch | Document | Cold reopen | Baseline |
 | --- | --- | --- | --- | --- | --- |
 | Q&A Write 1.00 | Manual copy (installer blocked) | Yes | `SYNTH01`, 1,031 bytes | Yes | `applib-002-qawrite-20261128` |
-| MemoryMate 1.0 | Manual copy (installer failed its copy) | Yes | `MEMODATA.KEY`/`.XXT` | Yes, with search | `applib-002-memorymate-20261128` |
-| Form Finisher 1.01 | Manual copy | Yes | `SYNTHFRM.FFD`, 128 bytes | Yes | `applib-002-formfinisher-20261128` |
+| MemoryMate 1.0 | Manual copy (installer failed its copy) | Yes | `MEMODATA.KEY`/`.XXT`, one synthetic record | Yes, with search | `applib-002-memorymate-20261128` |
+| Form Finisher 1.01 | Manual copy | Yes | `SYNTHFRM.FFD`, 128 bytes, field stored as `SYNTH_NAME` | Yes | `applib-002-formfinisher-20261128` |
 | Print Magic 1.1 | Manual copy | Yes | None | Not verified | `applib-002-printmagic-20261128` |
 | Express Publisher 1.00 | 001 installation reused | Yes | `SYNTH02.EPD`, 3,572 bytes | Yes | `applib-002-express-20261128` |
 
-No package reached independent canonical qualification, and no package reached a
-completed vendor-installer qualification.
+No package in this campaign reached independent canonical qualification, and
+none of the four new installations claims a completed vendor-installer
+qualification. Application Library 001 is a different case: that campaign
+completed the original installer for the host, HomeWord II 1.20, Lotus
+Spreadsheet 1.0, and Express Publisher 1.00, and its states are preserved
+unchanged.
 
-## Installation blocker shared by four packages
+## Baselines are smoke-tested states
 
-DeskMate's F7 Desktop → Install accessory opens a menu slot and returns to the
-desktop with an empty icon; it never runs a vendor file copy. Running the
-application's installer module directly, as with Q&A Write's `INSTALL.PDM`,
-printed `Cannot find the installation disk in drive A:` while the media were
-mounted, writable, and the current drive was A:. Both observations were repeated
-and captured. Every installation in this campaign is therefore a manual copy of
-the verified working media, recorded as such and not as a vendor installed tree.
-MemoryMate's DOS installer is a separate case: it reached its prompts and then
-copied nothing.
+All five preserved environments are smoke-tested stopped images, not clean
+installation bases. Each contains the synthetic artifact its workflow produced,
+and the Express Publisher image also contains the fonts installed at first
+launch. No separate clean install state was preserved for any package. The
+installed-tree counts, the parent identities, and the stopped-image hashes are
+in `baseline_qualification` in the
+[receipts](qualification-receipts.json); the overview's
+[baseline section](../../ecosystem/application-library.md#what-the-002-baselines-represent)
+summarises them.
+
+## Installation blocker shared by the four new packages
+
+In the tested configuration, DeskMate's F7 Desktop → Install accessory opened a
+menu slot and returned to the desktop with an empty icon instead of running a
+vendor file copy. The accessory's intended behaviour beyond that observation is
+not inferred, and no claim is made about how its own dialogs would respond to a
+complete interaction. Running the application's installer module directly, as
+with Q&A Write's `INSTALL.PDM`, printed `Cannot find the installation disk in
+drive A:` while the media were mounted, writable, and the current drive was
+A:. Both observations were repeated and captured. Every installation in this
+campaign is therefore a manual copy of the verified working media, recorded as
+such and not as a vendor installed tree. MemoryMate's DOS installer is a
+separate case: it reached its prompts and then copied nothing.
 
 ## Graphical input observations
 
-- Pointer menu gestures release over the last menu item, so a gesture aimed at
-  `Save As` activates `Exit`. The campaign used that defect deliberately: the
-  exit prompt's `Save changes?` → `Yes` route reaches `Save As` in Q&A Write and
-  Form Finisher.
+- In the Q&A Write and Form Finisher sessions, the menu gesture activated the
+  last item in the menu (`Exit`) rather than the aimed row. The campaign used
+  that outcome deliberately: the exit prompt's `Save changes?` → `Yes` route
+  reaches `Save As` in both. Whether the cause is the gesture construction or
+  each application's menu handling is not established, and it is not recorded
+  as a defect in the pointer transport, because the same transport activated
+  aimed rows in Form Finisher and keyboard accelerators reached menus in
+  Express Publisher.
+- No per-gesture pointer receipt was retained. The API can record whether a
+  highlight was verified before release, but the campaign called it without a
+  verification predicate and did not archive the printed receipts, so a
+  verified highlight state is not claimed for any gesture here.
 - Form Finisher activates a menu row on a double-click. Express Publisher
   exposes keyboard accelerators in its menus, and `Ctrl+O` is the reliable
   route to its `Open` dialog when the pointer lands on the wrong row.
 - Express Publisher's `Save As` filename field keeps the caret in a fixed
   position that the pointer cannot move; typed text lands at the start of the
-  existing name. The campaign saved under the offered default and renamed the
-  file in DOS to the verified name `SYNTH02.EPD` before reopening it.
+  existing name. The application wrote the offered default `UNTITLED.EPD`, the
+  campaign renamed that file to `SYNTH02.EPD` in DOS, and the application then
+  reopened it cold. The application did not accept the requested filename, and
+  no such acceptance is claimed.
 - Q&A Write inserts stray characters when the page area is clicked; text entry
   in that application stays on the keyboard.
 - Print Magic did not respond to socket typing or to pointer menu selection at
@@ -124,6 +152,42 @@ emulator start-up waits rather than by application interaction.
 
 Application Library 001 did not record comparable per-application timings, so
 no improvement percentage is claimed between the campaigns.
+
+## Corrections after automated review
+
+The first push of this campaign contained five claims that the retained evidence
+did not support. Each was corrected against the preserved bytes and captures,
+and none of the artifacts was regenerated:
+
+1. **Form Finisher field name.** The guide called eight characters an
+   application-side limit while the typed name was ten characters. The 128-byte
+   form stores `SYNTH_NAME` in full at offset `0x4B`, and the prompt and form
+   render `SYNTH_NA`. The accepted name, the persisted bytes, and the displayed
+   eight characters are now recorded separately, and the limit claim is
+   withdrawn.
+2. **MemoryMate record count.** The guide said two notes were stored. Only one
+   synthetic card exists in the data file; the second attempt was typed at the
+   DOS prompt and rejected there (`Bad command or file name`, capture 017). The
+   page now separates total records, matching records (one), and independently
+   verified synthetic text (one).
+3. **Baseline qualification.** The five environments are smoke-tested states
+   containing their artifacts, not clean installations, and no clean install
+   state was preserved. This is now recorded in the receipts, the registry, and
+   the overview.
+4. **Vendor-installer scope.** The overview said no package in either campaign
+   reached vendor-installer qualification, which is wrong for Application
+   Library 001. The statement is now restricted to the four new manual copies,
+   and the 001 installer completions are preserved.
+5. **Express Publisher filename.** The application wrote the offered
+   `UNTITLED.EPD`; the campaign renamed it to `SYNTH02.EPD` in DOS and reopened
+   that file. The page no longer implies the application accepted the requested
+   name.
+
+Two further statements were narrowed without a factual error being found: the
+F7 Install accessory observation is limited to the tested configuration instead
+of describing the accessory's general function, and the menu-activation finding
+is recorded per application and per session rather than as a pointer-transport
+defect.
 
 ## Checks run for this campaign
 

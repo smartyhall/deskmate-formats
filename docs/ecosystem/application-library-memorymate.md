@@ -22,7 +22,7 @@ copy.
 | Launcher | `MEMODM` from the program directory |
 | Baseline | `applib-002-memorymate-20261128` (private) |
 | Stopped disk SHA-256 | `57ef6bf72cebf6c4cd36172c98f00c6c874018fd826a2696d4ab74d1d1cdf2f8` |
-| Qualification | Manual-copy installation, native launch, indexed records, verified cold reopen and search |
+| Qualification | Manual-copy installation, native launch, one verified synthetic record, verified cold reopen and search |
 
 ## Installation
 
@@ -56,13 +56,16 @@ package on this profile, not as a recommendation for other applications.
 
 ## Native workflow
 
-Two indexed notes were stored and one search term was used to find them again:
+One synthetic record was stored and one search term was used to find it again.
+An earlier draft of this page said two notes were stored; the retained evidence
+does not support that, and the correction is recorded here rather than by
+rewriting the history of the session.
 
 | Observation | Value |
 | --- | --- |
 | Keyword file | `C:\MEMO\MEMODATA.KEY`, 3,118 bytes, SHA-256 `7d04e56492c2fe70342f0329861d06c79f5b20eaedb6a370da8e87e744d6cfd7` |
 | Record data | `C:\MEMO\MEMODATA.XXT`, 25,292 bytes, SHA-256 `024ed0dea37a5029538f5b7bb103ea605c0540de7cd2e5af49b3e4ca9cf208a` |
-| Extracted text | Contains `SYNTHETIC NOTE ONE  keyword QUILLFEATHER` |
+| Extracted text | `SYNTHETIC NOTE ONE  keyword QUILLFEATHER` at offset `0x10ED`; the same text appears again at `0x622D`, which the campaign treats as a second copy of one card rather than as two records |
 | Cold reopen | Application relaunched after a hard reset and read the same data files |
 | Search | `F4` Search → `Ctrl+F` → `QUILLFEATHER` returned `Record 1 of 1 Found` |
 
@@ -71,11 +74,26 @@ stored text is verified independently of the search screen that reports it. The
 index and data files stay private; only their identities and the synthetic
 search term are published.
 
+Three counts are worth keeping apart, because a search result answers only the
+second of them:
+
+| Count | Value | Basis |
+| --- | --- | --- |
+| Records in the database | The vendor's own tutorial and sample cards, plus one synthetic card | The data file carries the packaged sample set; its total was not enumerated |
+| Records matching `QUILLFEATHER` | 1 | `Record 1 of 1 Found` after a cold restart (capture 023) |
+| Independently verified synthetic text | 1 | The extracted bytes contain one synthetic card, whose text appears twice in the file at offsets `0x10ED` and `0x622D` |
+
+A second card was attempted, but the attempt never reached the application:
+the text was typed at the DOS prompt, which answered `Bad command or file name`
+(capture 017). No second synthetic record exists, and the term `MARIGOLD` from
+that attempt has no stored counterpart. The campaign did not claim a second
+search match, and none is recorded.
+
 ## Limitations
 
 - No vendor installer completed; the installation is a manual file copy.
-- Two notes were stored, which is enough to show the index and the search path;
-  a larger sample would say more about page layout in the data files.
+- One synthetic record is verified. A second record would say more about page
+  layout and index behaviour than this single-card session can.
 - Printing and label functions were not attempted.
 
 ## Research opportunities
