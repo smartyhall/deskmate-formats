@@ -2,6 +2,7 @@
   "schema": "deskmate-formats/graphical-input-qualification/1",
   "campaign": "graphical-input-qualification-001",
   "captured": "2026-11-28",
+  "updated": "2026-11-28",
   "adapter": {
     "name": "86Box automation socket",
     "protocol": 1,
@@ -33,28 +34,45 @@
       "sha256": "b79d1f1379cdde704c2b00c8ca51a837e836476313d0c9969794207c6bbf6066",
       "signature": "MDIAG001",
       "version": 1,
-      "records": ["x", "y", "buttons", "presses", "releases", "ticks"]
+      "records": ["x", "y", "buttons", "presses", "releases", "ticks"],
+      "counter_width_bits": 16,
+      "counter_comparison": "modular deltas modulo 65536"
     }
   },
+  "supported_path": {
+    "position_source": "resident INT 33h diagnostic (MemoryMouseOracle)",
+    "oracle_required": true,
+    "framebuffer_only_tracking": "not offered: not qualified to initialize or update position",
+    "framebuffer_role": "corroboration only (sprite visibility, screen changes, menu highlight)",
+    "reason": "locating an XOR-drawn cursor from an arbitrary screen was not qualified; refusing is preferable to advertising a nonfunctional path"
+  },
   "calibration": {
-    "method": "closed loop against the resident INT 33h diagnostic, confirmed by framebuffer differencing",
+    "method": "closed loop against the resident INT 33h diagnostic, per axis, confirmed by framebuffer differencing",
     "units_to_pixels": {
       "4": 2, "8": 10, "16": 26, "24": 42, "32": 58, "48": 90, "64": 122, "128": 0
     },
+    "axes": "measured and inverted independently; no symmetry assumed",
     "max_request_units": 64,
     "truncation_threshold_units": 128,
     "clamp_corner": [0, 5],
     "converged_points": [[320, 240], [100, 100], [600, 460], [35, 42]],
     "convergence_tolerance_px": 2,
     "driver_tick_hz": 18.2,
-    "modes_tested": ["640x480 graphics"],
-    "modes_not_tested": ["text mode", "other video configurations"]
+    "scope": {
+      "guest": "Tandy 1000 RSX, PS/2 mouse, Logitech 6.00",
+      "application": "DeskMate 3.05",
+      "video": "640x480 graphics",
+      "modes_tested": ["640x480 graphics"],
+      "modes_not_tested": ["text mode", "other video configurations", "other drivers", "other machines"],
+      "not_transferred": "the measured curve and clamp corner apply only to this configuration"
+    }
   },
   "qualifications": [
     {
       "workflow": "DeskMate Text Save As",
       "application": "DeskMate 3.05 Text",
       "result": "complete",
+      "measured": "before the review corrections; pointer gestures unchanged by them",
       "steps": ["desktop File menu", "double-click Text icon", "File -> Save as", "field focus", "type name", "SAVE"],
       "application_visible_check": "title bar became Text - SYNTH001.TXT",
       "disk_check": {
@@ -68,54 +86,161 @@
       "workflow": "Lotus Spreadsheet open through the original file list",
       "application": "Lotus Spreadsheet (DeskMate)",
       "result": "complete",
+      "measured": "before the review corrections; pointer gestures unchanged by them",
       "steps": ["File -> Open...", "list step control", "row click for SYNTH001.WK1", "OK"],
       "application_visible_check": "A1=10 A2=20 A3=30; clicking A3 shows +A1+A2 in the control line",
-      "document_written": false
+      "document_written": false,
+      "source_identity": {
+        "path": "C:\\LOTUS-DM\\SYNTH001.WK1",
+        "bytes": 1443,
+        "sha256": "d05f8e1085b7995f27b8c23e2aaa02b60fc2eb28174cd34cb2ff789963ed372a",
+        "sealed_specimen": "machines/applib-001-lotus",
+        "sealed_copy_sha256": "d05f8e1085b7995f27b8c23e2aaa02b60fc2eb28174cd34cb2ff789963ed372a",
+        "campaign_clone_sha256": "d05f8e1085b7995f27b8c23e2aaa02b60fc2eb28174cd34cb2ff789963ed372a",
+        "identical": true,
+        "note": "the extracted worksheet is byte-identical in the preserved specimen and the campaign clone"
+      }
     },
     {
       "workflow": "Express Publisher create, Save As, exit, cold reopen",
       "application": "Express Publisher 1.00 (bundled runtime 03.05.00)",
       "result": "complete",
+      "measured": "before the review corrections; pointer gestures unchanged by them",
       "steps": ["click inside text frame", "type page text", "File -> Save as", "clear field", "type name", "OK", "Escape to DOS", "restart", "EPDM DOCS\\SYNTH01.EPD"],
-      "application_visible_check": "title EP - DOCS\\SYNTH01.EPD and the synthetic page text after a cold restart",
+      "requested_name": "SYNTH01",
+      "dialog_field_observed": "SYNTH01o",
+      "application_visible_check": "title EP - DOCS\\SYNTH01.EPD and the stored synthetic text after a cold restart",
       "disk_check": {
         "path": "C:\\EXPRESS\\DOCS\\SYNTH01.EPD",
         "bytes": 3265,
-        "sha256": "9ddb9368364b8b283d080bd95f9a0bac8c30fb3146a7ed9ab6335c5b5471bec0"
+        "sha256": "9ddb9368364b8b283d080bd95f9a0bac8c30fb3146a7ed9ab6335c5b5471bec0",
+        "stored_text": "SYNTHETIC POINTNTHETIC PAGE",
+        "stored_text_offset": 3028,
+        "note": "the two typed lines overlap at the frame origin; recorded as an application-side text-entry artefact, not as a correct document"
       }
     }
   ],
-  "receipt_example": {
-    "operation": "click_at",
-    "target": [388, 223],
-    "actual": [388, 223],
-    "acknowledged": true,
-    "delivered": true,
-    "guest": {"buttons": 0, "presses": 4, "releases": 4, "press_events": 1, "release_events": 1},
-    "steps": 2,
-    "emulated_ms": 610,
-    "failure": null
+  "rejected_or_unfinished_sessions": [
+    {
+      "workflow": "Express Publisher second session (trial_express_save.py)",
+      "requested_name": "EPPAGE1",
+      "typed_text": "EP PAGE ONE",
+      "result": "no file written",
+      "evidence": ["ex2-04-cleared.png", "ex2-05-named.png"],
+      "title_after_ok": "EP - UNTITLED.EPD",
+      "file_on_disk": null,
+      "note": "EPPAGE1.EPD does not exist on the image; SYNTH01.EPD is unchanged from the first session. Kept separate from the successful save/reopen above."
+    }
+  ],
+  "receipt_contract": {
+    "acknowledged": "socket reply only",
+    "delivered": "guest driver accepted the event (position change or counted button transition)",
+    "guest": "driver's own state read through the diagnostic",
+    "visible": "framebuffer observation; null unless verify_visible was requested",
+    "observed": "application observation supplied by the caller; null for every gesture in this campaign",
+    "emulated_ms": "sum of the emulator's actual advance deltas for the whole operation",
+    "time_uncertain": "true when a transport failure interrupted advancement; elapsed time is then partial",
+    "cleanup": "released | not_required | unresolved",
+    "failure_enum": [
+      "unsupported_capability", "command_rejected", "uncertain_delivery",
+      "cursor_not_located", "ambiguous_screen", "clamped_or_blocked",
+      "target_not_reached", "target_outside_framebuffer",
+      "guest_state_unavailable", "button_not_delivered",
+      "highlight_unverified", "pointer_state_unresolved"
+    ]
+  },
+  "review_corrections": [
+    {
+      "finding": "held buttons leaked on post-press failures",
+      "disposition": "corrected",
+      "code": "src/deskmate_formats/automation/pointer.py: _press_guarded, _release_guarded, _cleanup_release, release_all",
+      "behaviour": "every post-press path attempts an idempotent release; cleanup is recorded separately from the original failure; an unestablished release marks the pointer unresolved and blocks ordinary operations"
+    },
+    {
+      "finding": "oracle-free position tracking could not initialize or update",
+      "disposition": "restricted to the qualified path",
+      "code": "Pointer.__init__ requires an oracle; FrameCursor refuses ambiguous regions",
+      "behaviour": "framebuffer-only tracking is not advertised; the framebuffer is corroboration only"
+    },
+    {
+      "finding": "16-bit diagnostic tick rollover",
+      "disposition": "corrected",
+      "code": "counter_advance, sample_settled, verify_live, _button_events",
+      "behaviour": "tick, press and release counters use modular deltas; pressing and releasing across a wrap is verified"
+    },
+    {
+      "finding": "drag reported success without endpoint convergence",
+      "disposition": "corrected",
+      "code": "drag, menu_drag, _drag_motion",
+      "behaviour": "parameters and targets are validated before input; generic drags have no hold or nudge and fail with target_not_reached/clamped_or_blocked; menu gestures verify the highlight before release and cancel with Escape otherwise"
+    },
+    {
+      "finding": "elapsed-time receipts were fixed or zero",
+      "disposition": "corrected",
+      "code": "_begin/_end, _advance, calibration/home accounting",
+      "behaviour": "receipts sum the emulator's actual advance deltas for the whole operation, including setup and cleanup; transport failures mark the time partial"
+    }
+  ],
+  "native_requalification": {
+    "when": "2026-11-28, after the corrections",
+    "machine": "machines/graphical-input-001 (campaign-owned disposable clone)",
+    "emulator": "unchanged production build",
+    "diagnostic_address": "0x82be",
+    "verify_live": {"ticks_before": 28, "ticks_after": 30, "ticks_delta": 2, "emulated_ms": 120},
+    "home": {"origin": [0, 5], "sprite": [11, 16], "sprite_confirmed": true, "emulated_ms": 420},
+    "calibration": {
+      "axes_measured": ["x", "y"],
+      "curve": [[4, 2.0], [8, 10.0], [16, 26.0], [24, 42.0], [32, 58.0], [48, 90.0], [64, 122.0]],
+      "skipped": [],
+      "emulated_ms": 3240
+    },
+    "click": {
+      "target": [500, 400],
+      "actual": [500, 399],
+      "press_events": 1,
+      "release_events": 1,
+      "cleanup": "released",
+      "emulated_ms": 240,
+      "emulator_ms_delta": 240,
+      "elapsed_matches_clock": true
+    },
+    "drag": {
+      "start": [480, 400],
+      "target": [520, 400],
+      "actual": [520, 401],
+      "steps": 4,
+      "cleanup": "released",
+      "emulated_ms": 780,
+      "emulator_ms_delta": 780,
+      "elapsed_matches_clock": true
+    },
+    "release_all": {"cleanup": "released", "final_buttons": 0},
+    "private_record": "trials/native-requalification.json, trials/native-requal-desktop.png"
   },
   "failure_modes": [
-    "no guest mouse driver: socket accepts, guest discards",
+    "no guest mouse driver: socket accepts, guest discards (explains pointer unavailability, not earlier keyboard observations)",
     "reading before the 18.2 Hz driver tick reports a dropped move",
     "busy guest accumulates motion and applies it in one jump",
-    "menu highlight lags the pointer by one processing tick",
+    "menu highlight lags the pointer by one processing tick; a fixed hold is not evidence of the right entry",
     "release over an already-open menu selects but does not activate",
     "requests of 128 units or more are dropped",
     "4-unit requests fall inside the driver dead zone",
+    "16-bit diagnostic counters wrap roughly hourly at 18.2 Hz",
+    "a lost press or release reply leaves the button state unknown until an idempotent release is verified",
     "typed text arrives late or duplicated in redraw-heavy runtimes"
   ],
   "limitations": [
     "DeskMate Install accessory not exercised",
     "Draw graphical operations not exercised",
     "absolute positioning unavailable (tablet_type none)",
-    "Express Publisher in-app Save as arming unreliable without a visual highlight check",
-    "one Express session lost unsaved page text after OK",
-    "text mode and other video configurations not calibrated"
+    "Express Publisher in-app Save as arming was not re-driven with menu_drag; highlight verification there is unproven",
+    "the second Express session requested EPPAGE1, wrote no file and did not persist its text",
+    "the saved Express document stores overlapping text (SYNTHETIC POINTNTHETIC PAGE)",
+    "text mode and other video configurations not calibrated",
+    "framebuffer-only position tracking is not supported"
   ],
   "private_evidence": {
     "location": "campaign evidence directory outside Git",
-    "contents": ["machine clones", "before/after PNG sequences", "diagnostic media", "synthetic document extracts", "helper scripts"]
+    "contents": ["machine clones", "before/after PNG sequences", "diagnostic media", "synthetic document extracts", "requalification receipts", "helper scripts"]
   }
 }

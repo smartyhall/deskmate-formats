@@ -9,7 +9,7 @@ Layer split, so that application knowledge does not leak into the transport:
   pointer without any guest cooperation.
 * :class:`MemoryMouseOracle` reads an independently authored resident guest
   diagnostic that publishes ``INT 33h`` position, buttons and transition
-  counters. When present it is the authoritative position source.
+  counters. It is the only supported position source.
 * :class:`Pointer` calibrates the guest driver's counts-to-pixels response and
   closes the loop: move, sample, correct. Every operation returns a structured
   receipt separating acknowledgement, delivery, guest-driver state, visible
@@ -21,14 +21,25 @@ Logitech 6.00 driver, DeskMate 3.05) are recorded in
 ``docs/research/graphical-input-qualification-001.md``. The two that shape this
 code: the response is accelerated (about 0.5 px/unit for 4 units up to about
 1.9 px/unit at 64), and a single request of 128 units or more delivers nothing.
-Neither is guessed here: calibration measures the curve, and every move is
-bounded and observed.
+Neither is guessed here: calibration measures the curve per axis, and every move
+is bounded and observed.
 
-Nothing retries a move whose reply was lost. :meth:`Pointer.release_all` is the
-only safe follow-up and is idempotent. Evidence attributes are independent:
-``acknowledged`` is the socket reply, ``delivered`` the emulated device
-acceptance, ``guest`` the driver's own state, ``visible`` the drawn cursor, and
-``observed`` is only ever set by a caller-supplied expectation.
+Position tracking requires the resident guest diagnostic. The framebuffer is
+used as corroboration (was the sprite drawn, did a region change), not as a
+position source: this campaign did not qualify locating an XOR cursor from an
+arbitrary screen, so :class:`Pointer` refuses to run without an oracle rather
+than advertising a path that cannot initialize or update its position.
+
+Held buttons dominate recovery. Once a press has been attempted, every failure
+path attempts an idempotent release and records that cleanup separately from the
+original failure. If the release cannot be established the pointer is marked
+unresolved and every ordinary operation refuses to run until
+:meth:`Pointer.release_all` succeeds.
+
+Nothing retries a gesture whose reply was lost. Elapsed time is the sum of the
+emulator's own ``advance`` receipts for the whole operation, including homing,
+calibration, settling, holds and cleanup; when a transport failure interrupts
+advancement the receipt says the time is partial.
 """
 from __future__ import annotations
 
@@ -48,6 +59,15 @@ MIDDLE = 4
 #: native trials; callers are therefore bounded well below it.
 MAX_REQUEST_UNITS = 64
 
+#: The diagnostic publishes 16-bit transition counters and a 16-bit tick word.
+UINT16 = 0x10000
+
+#: Measured clamp corner of this driver: (0, 5), never (0, 0).
+CLAMP_X_MAX = 2
+CLAMP_Y_MAX = 8
+
+ESC = 0x01
+
 
 class PointerError(RuntimeError):
     """A pointer operation could not be completed or attributed."""
@@ -65,6 +85,21 @@ class Failure(StrEnum):
     NOT_REACHED = 'target_not_reached'
     OUT_OF_RANGE = 'target_outside_framebuffer'
     NO_GUEST_STATE = 'guest_state_unavailable'
+    UNDELIVERED = 'button_not_delivered'
+    UNVERIFIED = 'highlight_unverified'
+    UNRESOLVED = 'pointer_state_unresolved'
+
+
+def counter_advance(before, after):
+    """Transitions between two 16-bit counters, including rollover.
+
+    The diagnostic increments words; ordinary subtraction makes a wrap look
+    like a large negative delta, which stalls settling for an hour at a time.
+    """
+    if (type(before) is not int or type(after) is not int
+            or not 0 <= before < UINT16 or not 0 <= after < UINT16):
+        raise ValueError('counters must be 16-bit words')
+    return (after - before) % UINT16
 
 
 @dataclass(frozen=True)
@@ -286,7 +321,14 @@ class Cursor:
 
 @dataclass
 class PointerReceipt:
-    """Independent evidence attributes for one pointer operation."""
+    """Independent evidence attributes for one pointer operation.
+
+    ``acknowledged`` is a socket reply. ``delivered`` is the guest driver
+    accepting the event (position change or button transition). ``guest`` is
+    the driver's own state, ``visible`` a framebuffer observation, and
+    ``observed`` only ever a caller-supplied application observation. A receipt
+    therefore never claims more than the layer that was actually inspected.
+    """
 
     operation: str
     acknowledged: bool = False
@@ -297,13 +339,17 @@ class PointerReceipt:
     actual: tuple | None = None
     steps: int = 0
     emulated_ms: int = 0
+    time_uncertain: bool = False
+    cleanup: str | None = None
+    cleanup_detail: str | None = None
+    highlight_verified: bool | None = None
     observed: bool | None = None
     failure: str | None = None
     detail: str | None = None
 
     @property
     def ok(self):
-        return self.failure is None
+        return self.failure is None and self.cleanup != 'unresolved'
 
     def as_dict(self):
         return asdict(self)
@@ -338,7 +384,12 @@ class PointerTransport:
 
 
 class FrameCursor:
-    """Localise the drawn pointer by differencing consecutive native frames."""
+    """Localise the drawn pointer by differencing consecutive native frames.
+
+    This is corroboration for the oracle, not a position source. It needs a
+    known previous cursor box; when the changed regions cannot be attributed to
+    one sprite it refuses instead of choosing one.
+    """
 
     def __init__(self, client, settle_ms=120, threshold=8, gap=2):
         if settle_ms < 0 or not 0 <= threshold <= 255:
@@ -355,9 +406,10 @@ class FrameCursor:
     def locate(self, before, after, previous, expected=None):
         """Identify the cursor after one move.
 
-        Returns ``previous`` when the frame did not change (a clamped or
-        dropped move) and raises when the delta cannot be attributed to one
-        cursor.
+        Returns ``previous`` only when exactly one region (the old sprite) is
+        unchanged or the move is unexplained, and raises when the delta cannot
+        be attributed. ``expected`` is the requested (dx, dy) and only breaks a
+        tie between two equal-sized regions; it never invents a position.
         """
         boxes = before.diff_boxes(after, self.threshold, gap=self.gap)
         if not boxes:
@@ -374,30 +426,35 @@ class FrameCursor:
                         return previous
                     raise PointerError('more than two changed regions')
         if len(boxes) == 2 and (boxes[0].width, boxes[0].height) == (boxes[1].width, boxes[1].height):
-            if expected is not None:
-                dx, dy = expected
-                reference = previous or Cursor(0, 0)
-                def score(b):
-                    return (((b.x0 - reference.x) * (1 if dx >= 0 else -1))
-                            + ((b.y0 - reference.y) * (1 if dy >= 0 else -1)))
-                chosen = max(boxes, key=score)
-            else:
-                chosen = boxes[0]
+            if expected is None:
+                raise PointerError('two changed regions; cannot attribute the cursor')
+            dx, dy = expected
+            reference = previous or Cursor(0, 0)
+
+            def score(b):
+                return (((b.x0 - reference.x) * (1 if dx >= 0 else -1))
+                        + ((b.y0 - reference.y) * (1 if dy >= 0 else -1)))
+
+            chosen = max(boxes, key=score)
             return Cursor(chosen.x0, chosen.y0, chosen.width, chosen.height)
         raise PointerError(f'{len(boxes)} changed regions cannot be attributed to the pointer')
 
 
 @dataclass
 class Calibration:
-    """Measured guest response: emulator counts to guest pixels."""
+    """Measured guest response: emulator counts to guest pixels, per axis."""
 
     x_ratio: float
     y_ratio: float
+    curves: dict = field(default_factory=dict)
     samples: list = field(default_factory=list)
     spread: float = 0.0
     nonlinear: bool = False
-    curve: list = field(default_factory=list)
     skipped: list = field(default_factory=list)
+    screen: tuple | None = None
+    clamp: tuple | None = None
+    emulated_ms: int = 0
+    notes: list = field(default_factory=list)
 
     def as_dict(self):
         return asdict(self)
@@ -405,18 +462,20 @@ class Calibration:
     def units_for(self, pixels, axis='x'):
         """Inverse response: the request that should deliver ``pixels``.
 
-        Interpolates the measured curve; beyond it, extrapolates with the last
-        measured ratio. Never returns a request at or above the truncation
-        limit.
+        Interpolates the measured curve for that axis; beyond it, extrapolates
+        with the last measured ratio. Never returns a request at or above the
+        truncation limit.
         """
         if type(pixels) is not int:
             raise ValueError('pixel delta must be an integer')
+        if axis not in ('x', 'y'):
+            raise ValueError('axis must be x or y')
         if pixels == 0:
             return 0
         sign = 1 if pixels > 0 else -1
         magnitude = abs(pixels)
         ratio = self.x_ratio if axis == 'x' else self.y_ratio
-        points = self.curve
+        points = self.curves.get(axis) or []
         if not points:
             units = int(round(magnitude / ratio))
         elif magnitude <= points[0][1]:
@@ -442,8 +501,18 @@ class Pointer:
 
     def __init__(self, client, oracle=None, settle_ms=120, press_ms=80,
                  double_click_ms=90, threshold=8, max_request=MAX_REQUEST_UNITS):
+        if oracle is None:
+            raise PointerError(
+                'the guest mouse diagnostic is required: framebuffer-only position '
+                'tracking was not qualified, so Pointer has no supported position source')
         if not 1 <= max_request <= MAX_REQUEST_UNITS:
             raise ValueError('max_request must be 1..64; larger requests are dropped')
+        if not 0 <= settle_ms <= 2000 or not 0 <= press_ms <= 2000:
+            raise ValueError('settle and press times must be 0..2000 emulated ms')
+        if not 0 <= double_click_ms <= 1000:
+            raise ValueError('double-click interval must be 0..1000 emulated ms')
+        if not 0 <= threshold <= 255:
+            raise ValueError('pixel threshold must be 0..255')
         self.client = client
         self.oracle = oracle
         self.transport = PointerTransport(client)
@@ -451,15 +520,38 @@ class Pointer:
         self.calibration = None
         self.position = None
         self.home_origin = None
+        self.unresolved = None
         self.settle_ms = settle_ms
         self.press_ms = press_ms
         self.double_click_ms = double_click_ms
         self.max_request = max_request
+        self._emulated_total = 0
+        self._uncertain_events = 0
+
+    # -- metering --------------------------------------------------------
+    def _begin(self):
+        return self._emulated_total, self._uncertain_events
+
+    def _end(self, receipt, start):
+        receipt.emulated_ms = self._emulated_total - start[0]
+        if self._uncertain_events > start[1]:
+            receipt.time_uncertain = True
+            note = 'elapsed time is partial: a transport failure interrupted advancement'
+            receipt.detail = f'{receipt.detail}; {note}' if receipt.detail else note
+        return receipt
+
+    def _advance(self, milliseconds, stop=None):
+        if type(milliseconds) is not int or not 0 <= milliseconds <= 600000:
+            raise ValueError('advance needs 0..600000 emulated milliseconds')
+        try:
+            result = self.transport.advance(milliseconds, stop=stop)
+        except (CommandError, ProtocolError):
+            self._uncertain_events += 1
+            raise
+        self._emulated_total += int(result['actual_delta_ms'])
+        return result
 
     # -- observation -----------------------------------------------------
-    def _advance(self, milliseconds):
-        return self.transport.advance(milliseconds)
-
     def _frame(self):
         return self.cursor.capture()[0]
 
@@ -469,8 +561,8 @@ class Pointer:
         return frame, png
 
     def guest_state(self):
-        """The guest driver's own position/buttons, or None without the oracle."""
-        return self.oracle.read() if self.oracle is not None else None
+        """The guest driver's own position/buttons; the oracle is mandatory."""
+        return self.oracle.read()
 
     def sample_settled(self, min_ticks=2, timeout_ms=3000, step_ms=60):
         """Advance until the guest driver has run and consumed queued motion.
@@ -479,35 +571,51 @@ class Pointer:
         does not run, so relative motion accumulates in the device. Reading
         before the driver processes it looks like a dropped move; several
         requests then land together and overshoot. Waiting for two driver ticks
-        makes each observation correspond to consumed input.
+        makes each observation correspond to consumed input. Tick deltas are
+        modular, so the diagnostic's 16-bit counter may wrap mid-wait.
         """
-        if self.oracle is None:
-            self._advance(self.settle_ms)
-            return None
+        if type(min_ticks) is not int or not 1 <= min_ticks <= 100:
+            raise ValueError('min_ticks must be 1..100')
+        if type(timeout_ms) is not int or not 1 <= timeout_ms <= 60000:
+            raise ValueError('timeout must be 1..60000 emulated ms')
+        if type(step_ms) is not int or not 1 <= step_ms <= 1000 or step_ms % 10:
+            raise ValueError('step must be 1..1000 quantum-aligned milliseconds')
         first = self.oracle.read()
         elapsed = 0
         while elapsed < timeout_ms:
             self._advance(step_ms)
             elapsed += step_ms
             current = self.oracle.read()
-            if current['ticks'] - first['ticks'] >= min_ticks:
+            if counter_advance(first['ticks'], current['ticks']) >= min_ticks:
                 return current
         raise PointerError(f'guest driver did not run within {timeout_ms} ms of emulated time')
 
     def _settled_position(self):
-        if self.oracle is None:
-            self._advance(self.settle_ms)
-            return self._position_tuple()
         sample = self.sample_settled()
+        self.position = Cursor(sample['x'], sample['y'],
+                               self.position.width if self.position else 0,
+                               self.position.height if self.position else 0)
         return sample['x'], sample['y']
 
     def _position_tuple(self):
-        if self.oracle is not None:
-            sample = self.oracle.read()
-            return sample['x'], sample['y']
-        if self.position is None:
-            raise PointerError('no tracked position; home first')
-        return self.position.x, self.position.y
+        sample = self.oracle.read()
+        return sample['x'], sample['y']
+
+    def _blocked_receipt(self, operation):
+        if self.unresolved is None:
+            return None
+        return PointerReceipt(
+            operation, failure=Failure.UNRESOLVED, cleanup='unresolved',
+            detail=f'pointer state unresolved ({self.unresolved}); '
+                   'call release_all() before any further pointer operation')
+
+    @staticmethod
+    def _validate_point(point, name):
+        if (not isinstance(point, (tuple, list)) or len(point) != 2
+                or any(type(value) is not int for value in point)):
+            raise ValueError(f'{name} must be two integer pixels')
+        if not (0 <= point[0] < 8192 and 0 <= point[1] < 8192):
+            raise ValueError(f'{name} is outside any supported framebuffer')
 
     # -- calibration -----------------------------------------------------
     def home(self):
@@ -515,344 +623,701 @@ class Pointer:
 
         The clamp is the only absolute reference the relative protocol offers.
         Measured clamp corner on this guest is (0, 5), not (0, 0): the driver
-        reserves a few scan lines. That value is observed, never assumed.
+        reserves a few scan lines. That value is observed, never assumed, and a
+        pointer that stops elsewhere is an error, not a clamp.
         """
-        if self.oracle is not None:
-            self.home_origin = self._clamp(oracle=True)
-            return {'origin': list(self.home_origin), 'source': 'guest_oracle'}
-        self.home_origin = self._clamp(oracle=False)
-        return {'origin': list(self.home_origin), 'source': 'framebuffer'}
+        start = self._begin()
+        if self.unresolved is not None:
+            raise PointerError(f'pointer state unresolved; call release_all(): {self.unresolved}')
+        origin = self._clamp()
+        before = self._frame()
+        self.transport.move(24, 24)
+        position = self._settled_position()
+        after = self._frame()
+        boxes = [b for b in after.diff_boxes(before, self.cursor.threshold, gap=self.cursor.gap)
+                 if 0 < b.width <= 64 and 0 < b.height <= 64]
+        sprite = None
+        if boxes:
+            others = [b for b in boxes if not (b.x0 == origin[0] and b.y0 == origin[1])]
+            sprite = min(others or boxes, key=lambda b: b.area)
+        self.position = Cursor(position[0], position[1],
+                               sprite.width if sprite else 0,
+                               sprite.height if sprite else 0)
+        self.home_origin = origin
+        return {'origin': list(origin), 'source': 'guest_oracle',
+                'sprite': [sprite.width, sprite.height] if sprite else None,
+                'sprite_confirmed': sprite is not None,
+                'emulated_ms': self._emulated_total - start[0]}
 
-    def _clamp(self, oracle):
-        """Drive into the clamp corner; a dropped request is not a clamp.
-
-        The guest's clamp corner is (0, 5) on this driver. Reaching the corner
-        is required, so an unchanged position only counts as a clamp when it is
-        already at the left edge; two unchanged positions elsewhere are a
-        blocked pointer, not success.
-        """
+    def _clamp(self):
+        """Drive into the clamp corner; a dropped request is not a clamp."""
         previous = None
         quiet = 0
         for _ in range(80):
-            if oracle:
-                current = self._position_tuple()
-                if current[0] <= 2 and current[1] <= 8:
-                    previous = current
-                    break
-                if current == previous:
-                    quiet += 1
-                    if quiet >= 2:
-                        raise PointerError(
-                            f'pointer stopped at {current}, away from the clamp corner')
-                else:
-                    quiet = 0
-                previous = current
-            before = self._frame()
-            self.transport.move(-self.max_request, -self.max_request)
-            if oracle:
-                self._settled_position()
+            current = self._position_tuple()
+            if current[0] <= CLAMP_X_MAX and current[1] <= CLAMP_Y_MAX:
+                return current
+            if current == previous:
+                quiet += 1
+                if quiet >= 2:
+                    raise PointerError(
+                        f'pointer stopped at {current}, away from the clamp corner')
             else:
-                self._advance(self.settle_ms)
-            after = self._frame()
-            boxes = after.diff_boxes(before, self.cursor.threshold, gap=self.cursor.gap)
-            candidates = [b for b in boxes if b.width <= 64 and b.height <= 64]
-            if not oracle:
-                if not candidates:
-                    break
-                best = min(candidates, key=lambda b: (b.x0, b.y0))
-                if best.x0 <= 1:
-                    previous = (best.x0, best.y0)
-                    break
-                previous = (best.x0, best.y0)
-        origin = self._position_tuple() if oracle else previous
-        if origin is None:
-            raise PointerError('could not establish a clamp origin')
-        # Measure the sprite by moving away from the corner.
-        before = self._frame()
-        self.transport.move(24, 24)
-        self._settled_position()
-        after = self._frame()
-        boxes = [b for b in after.diff_boxes(before, self.cursor.threshold, gap=self.cursor.gap)
-                 if b.width <= 64 and b.height <= 64]
-        if boxes:
-            sprite = min(boxes, key=lambda b: (b.x0, b.y0))
-        width = sprite.width if sprite else 12
-        height = sprite.height if sprite else 16
-        self.position = Cursor(origin[0], origin[1], width, height)
-        return origin
+                quiet = 0
+            previous = current
+            self.transport.move(-self.max_request, -self.max_request)
+            self._settled_position()
+        raise PointerError('no clamp corner within 80 bounded requests')
 
     def calibrate(self, sizes=(4, 8, 16, 24, 32, 48, 64)):
-        """Measure the accelerated response and build its inverse curve.
+        """Measure the accelerated response, per axis, and build its inverse.
 
         Very small requests fall below the guest driver's dead zone (measured:
         4 units sometimes moved nothing). A size that produces no motion is
-        retried once and then skipped; the curve needs at least two usable
-        sizes to be meaningful.
+        retried once and then skipped; each axis needs at least two usable
+        sizes, because the two axes are measured separately rather than
+        assumed equal.
         """
+        start = self._begin()
+        if self.unresolved is not None:
+            raise PointerError(f'pointer state unresolved; call release_all(): {self.unresolved}')
+        if not isinstance(sizes, (tuple, list)) or not sizes:
+            raise ValueError('calibration sizes must be a non-empty sequence')
+        if any(type(size) is not int or not 1 <= size <= self.max_request for size in sizes):
+            raise ValueError('calibration sizes must be 1..max_request')
         if self.home_origin is None:
             self.home()
-        samples = []
-        curve = []
+        samples = {'x': [], 'y': []}
         skipped = []
         for size in sizes:
-            if size < 1 or size > self.max_request:
-                raise ValueError('calibration sizes must be 1..max_request')
             for axis in ('x', 'y'):
                 dx, dy = (size, 0) if axis == 'x' else (0, size)
                 travelled = 0
                 for _attempt in range(2):
-                    start = self._position_tuple()
+                    before = self._settled_position()
                     self.transport.move(dx, dy)
-                    end = self._settled_position()
-                    travelled = (end[0] - start[0]) if axis == 'x' else (end[1] - start[1])
+                    after = self._settled_position()
+                    travelled = (after[0] - before[0]) if axis == 'x' else (after[1] - before[1])
                     if travelled:
                         break
                 if not travelled:
                     skipped.append({'axis': axis, 'units': size})
                     continue
-                samples.append({'axis': axis, 'units': size, 'pixels': travelled,
-                                'ratio': travelled / size})
-        by_size = {}
-        for sample in samples:
-            by_size.setdefault(sample['units'], []).append(abs(sample['pixels']))
-        for units in sorted(by_size):
-            pixels = sum(by_size[units]) / len(by_size[units])
-            curve.append((units, pixels))
-        if len(curve) < 2:
-            raise PointerError('not enough usable calibration samples')
-        xs = [s['ratio'] for s in samples if s['axis'] == 'x']
-        ys = [s['ratio'] for s in samples if s['axis'] == 'y']
+                samples[axis].append({'axis': axis, 'units': size, 'pixels': travelled,
+                                      'ratio': travelled / size})
+        curves = {}
+        for axis in ('x', 'y'):
+            if len(samples[axis]) < 2:
+                raise PointerError(f'not enough usable calibration samples on the {axis} axis')
+            by_size = {}
+            for sample in samples[axis]:
+                by_size.setdefault(sample['units'], []).append(abs(sample['pixels']))
+            curves[axis] = [(units, sum(by_size[units]) / len(by_size[units]))
+                            for units in sorted(by_size)]
+        xs = [s['ratio'] for s in samples['x']]
+        ys = [s['ratio'] for s in samples['y']]
         ratios = xs + ys
         mean = sum(ratios) / len(ratios)
         spread = max(ratios) - min(ratios)
+        frame = self._frame()
         self.calibration = Calibration(
-            x_ratio=sum(xs) / len(xs), y_ratio=sum(ys) / len(ys), samples=samples,
-            spread=spread, nonlinear=spread > 0.08 * mean, curve=curve,
-            skipped=skipped)
-        self.position = Cursor(*self._position_tuple(),
-                               self.position.width if self.position else 0,
+            x_ratio=sum(xs) / len(xs), y_ratio=sum(ys) / len(ys), curves=curves,
+            samples=samples['x'] + samples['y'], spread=spread,
+            nonlinear=spread > 0.08 * mean, skipped=skipped,
+            screen=(frame.width, frame.height), clamp=tuple(self.home_origin),
+            notes=['measured on this guest only: Tandy 1000 RSX, PS/2 mouse, '
+                   'Logitech 6.00, DeskMate 3.05, 640x480 graphics mode',
+                   'axes measured independently; no other geometry is implied'])
+        x, y = self._settled_position()
+        self.position = Cursor(x, y, self.position.width if self.position else 0,
                                self.position.height if self.position else 0)
+        # Charge the final settling read to the calibration, not to the caller.
+        self.calibration.emulated_ms = self._emulated_total - start[0]
         return self.calibration
 
     # -- movement --------------------------------------------------------
-    def move_to(self, x, y, tolerance=2, max_steps=20):
+    def move_to(self, x, y, tolerance=2, max_steps=20, verify_visible=False):
         """Close the loop until the cursor reaches the target pixel."""
-        if self.home_origin is None:
-            self.home()
-        if self.calibration is None:
-            self.calibrate()
-        frame = self._frame()
+        start = self._begin()
+        self._validate_point((x, y), 'target')
+        if type(tolerance) is not int or not 0 <= tolerance <= 32:
+            raise ValueError('tolerance must be 0..32 pixels')
+        if type(max_steps) is not int or not 1 <= max_steps <= 200:
+            raise ValueError('max_steps must be 1..200')
+        blocked = self._blocked_receipt('move_to')
+        if blocked:
+            return blocked
+        receipt = PointerReceipt('move_to', target=(x, y))
+        try:
+            frame = self._frame()
+        except (PointerError, ProtocolError, CommandError) as exc:
+            receipt.failure = Failure.NOT_LOCATED
+            receipt.detail = f'framebuffer unavailable: {exc}'
+            return self._end(receipt, start)
         if not (0 <= x < frame.width and 0 <= y < frame.height):
-            return PointerReceipt('move_to', target=(x, y), actual=self._position_tuple(),
-                                  failure=Failure.OUT_OF_RANGE,
-                                  detail=f'framebuffer is {frame.width}x{frame.height}')
-        receipt = PointerReceipt('move_to', target=(x, y), acknowledged=True, delivered=True)
+            receipt.failure = Failure.OUT_OF_RANGE
+            receipt.detail = f'framebuffer is {frame.width}x{frame.height}'
+            return self._end(receipt, start)
+        try:
+            if self.home_origin is None or self.calibration is None:
+                self.home()
+                self.calibrate()
+        except (PointerError, ProtocolError, CommandError) as exc:
+            receipt.failure = Failure.NOT_LOCATED
+            receipt.detail = f'position source not ready: {exc}'
+            return self._end(receipt, start)
+        before = frame if verify_visible else None
         stationary = 0
         for step in range(1, max_steps + 1):
             px, py = self._position_tuple()
-            dxp, dyp = x - px, y - py
-            if abs(dxp) <= tolerance and abs(dyp) <= tolerance:
+            if abs(x - px) <= tolerance and abs(y - py) <= tolerance:
                 receipt.actual = (px, py)
                 receipt.guest = self.guest_state()
                 receipt.steps = step - 1
-                return receipt
-            ux = self.calibration.units_for(dxp, 'x')
-            uy = self.calibration.units_for(dyp, 'y')
+                if verify_visible:
+                    receipt.visible = self._visible_evidence(before, (px, py))
+                return self._end(receipt, start)
+            ux = self.calibration.units_for(x - px, 'x')
+            uy = self.calibration.units_for(y - py, 'y')
             try:
                 self.transport.move(ux, uy)
+                receipt.acknowledged = True
             except CommandError as exc:
                 receipt.failure = Failure.REJECTED
                 receipt.detail = str(exc)
-                return receipt
+                return self._end(receipt, start)
             except ProtocolError as exc:
                 receipt.failure = Failure.UNCERTAIN
                 receipt.detail = f'{exc}; do not replay the move'
-                return receipt
+                return self._end(receipt, start)
             try:
                 nx, ny = self._settled_position()
-            except PointerError as exc:
+            except (PointerError, ProtocolError, CommandError) as exc:
                 receipt.failure = Failure.AMBIGUOUS
-                receipt.detail = str(exc)
-                return receipt
+                receipt.detail = f'position could not be observed after the move: {exc}'
+                return self._end(receipt, start)
             receipt.steps += 1
-            receipt.emulated_ms += self.settle_ms
-            if (nx, ny) == (px, py):
+            if (nx, ny) != (px, py):
+                receipt.delivered = True
+                stationary = 0
+            else:
                 stationary += 1
                 if stationary >= 2:
                     receipt.actual = (nx, ny)
                     receipt.guest = self.guest_state()
                     receipt.failure = Failure.BLOCKED
-                    receipt.detail = 'two requests produced no cursor change'
-                    return receipt
-            else:
-                stationary = 0
+                    receipt.detail = 'two accepted requests produced no cursor movement'
+                    return self._end(receipt, start)
         receipt.actual = self._position_tuple()
         receipt.guest = self.guest_state()
         receipt.failure = Failure.NOT_REACHED
         receipt.detail = f'stopped at {receipt.actual} after {max_steps} steps'
-        return receipt
+        return self._end(receipt, start)
 
     def move_by(self, dx, dy):
         """Relative move in guest pixels, resolved through the calibration."""
+        if type(dx) is not int or type(dy) is not int:
+            raise ValueError('relative deltas must be integer pixels')
         px, py = self._position_tuple()
         return self.move_to(px + dx, py + dy)
 
+    def _visible_evidence(self, before, position, tolerance=6):
+        """Did the guest draw the sprite at the reported position?"""
+        try:
+            after = self._frame()
+        except (PointerError, ProtocolError, CommandError) as exc:
+            return {'confirmed': None, 'reason': f'framebuffer unavailable: {exc}'}
+        boxes = before.diff_boxes(after, self.cursor.threshold, gap=self.cursor.gap)
+        if not boxes:
+            return {'confirmed': False, 'boxes': 0,
+                    'reason': 'no changed region; the cursor may not be drawn'}
+        sprites = [b for b in boxes if b.width <= 64 and b.height <= 64]
+        matched = [b for b in sprites
+                   if abs(b.x0 - position[0]) <= tolerance and abs(b.y0 - position[1]) <= tolerance]
+        if matched:
+            return {'confirmed': True, 'boxes': len(boxes),
+                    'at': [matched[0].x0, matched[0].y0]}
+        if len(boxes) > 2:
+            return {'confirmed': False, 'boxes': len(boxes),
+                    'reason': 'more than two changed regions; not attributable'}
+        return {'confirmed': False, 'boxes': len(boxes),
+                'reason': 'changed region is not at the reported position'}
+
     # -- buttons ---------------------------------------------------------
-    def _button_events(self, mask, presses, gap_ms=None):
-        receipt = PointerReceipt('button')
-        gap = self.settle_ms if gap_ms is None else gap_ms
-        before = self.guest_state()
-        observed_press = None
-        for index in range(presses):
+    def _cleanup_release(self, receipt, button, why):
+        """Attempt an idempotent release; keep the cleanup outcome separate.
+
+        Returns True when the button is provably released. On failure the
+        pointer is marked unresolved so no ordinary operation can continue
+        from an unknown button state.
+        """
+        last = None
+        for _attempt in range(2):
             try:
-                self.transport.press(mask)
+                self.transport.release_all()
+            except CommandError as exc:
+                last = exc
+                continue
             except ProtocolError as exc:
-                receipt.failure = Failure.UNCERTAIN
-                receipt.detail = f'{exc}; button state is uncertain, release explicitly'
-                return receipt
-            receipt.acknowledged = receipt.delivered = True
-            if self.oracle is not None:
-                self.sample_settled(min_ticks=1)
-            else:
-                self._advance(self.press_ms)
+                last = exc
+                break
+            break
+        else:
+            last = last or PointerError('release was rejected twice')
+        if last is not None:
+            self._mark_unresolved(receipt, why, last)
+            return False
+        try:
+            state = self.guest_state()
+        except (PointerError, ProtocolError, CommandError) as exc:
+            self._mark_unresolved(receipt, f'{why}; guest state unavailable', exc)
+            return False
+        receipt.guest = {'cleanup_buttons': state['buttons']}
+        if state['buttons'] != 0:
+            self._mark_unresolved(receipt, why, 'guest still reports a button down')
+            return False
+        receipt.cleanup = 'released'
+        receipt.cleanup_detail = why
+        return True
+
+    def _mark_unresolved(self, receipt, why, error):
+        self.unresolved = f'{why}: {error}'
+        receipt.cleanup = 'unresolved'
+        receipt.cleanup_detail = str(error)
+
+    def _press_guarded(self, receipt, button):
+        """Press, observe the guest's button state, or clean up and report."""
+        try:
+            self.transport.press(button)
+        except CommandError as exc:
+            receipt.failure = Failure.REJECTED
+            receipt.detail = f'{exc}; the device did not accept the press'
+            receipt.cleanup = 'not_required'
+            return False
+        except ProtocolError as exc:
+            receipt.failure = Failure.UNCERTAIN
+            receipt.detail = f'{exc}; press delivery is unknown'
+            self._cleanup_release(receipt, button, 'press reply lost')
+            return False
+        receipt.acknowledged = True
+        try:
+            self.sample_settled(min_ticks=1)
             held = self.guest_state()
-            if held is not None:
-                observed_press = bool(held['buttons'] & mask)
-            try:
-                self.transport.release(mask)
-            except ProtocolError as exc:
-                receipt.failure = Failure.UNCERTAIN
-                receipt.detail = f'{exc}; release is uncertain'
-                return receipt
-            if self.oracle is not None:
-                self.sample_settled(min_ticks=1)
-                if index + 1 < presses:
-                    self._advance(gap)
-            else:
-                self._advance(gap if index + 1 < presses else self.settle_ms)
-            receipt.emulated_ms += self.press_ms + self.settle_ms
-        after = self.guest_state()
-        receipt.actual = self._position_tuple()
-        if before is not None and after is not None:
-            receipt.guest = {
-                'before': {k: before[k] for k in ('buttons', 'presses', 'releases')},
-                'pressed': observed_press,
-                'after': {k: after[k] for k in ('buttons', 'presses', 'releases')},
-                'press_events': after['presses'] - before['presses'],
-                'release_events': after['releases'] - before['releases'],
-                'expected_events': presses,
-            }
-            if observed_press is False:
-                receipt.failure = Failure.NOT_LOCATED
-                receipt.detail = 'guest driver did not report the button down while held'
-            elif after['buttons'] != 0:
-                receipt.failure = Failure.UNCERTAIN
-                receipt.detail = 'guest still reports a button down after release'
-        return receipt
+        except (PointerError, ProtocolError, CommandError) as exc:
+            receipt.failure = (Failure.AMBIGUOUS if isinstance(exc, PointerError)
+                               else Failure.UNCERTAIN)
+            receipt.detail = f'observation failed while the button was held: {exc}'
+            self._cleanup_release(receipt, button, 'observation failed while held')
+            return False
+        if held is None:
+            receipt.failure = Failure.NO_GUEST_STATE
+            receipt.detail = 'guest state unavailable while the button was held'
+            self._cleanup_release(receipt, button, 'guest state unavailable while held')
+            return False
+        if not held['buttons'] & button:
+            receipt.failure = Failure.UNDELIVERED
+            receipt.detail = 'guest driver did not report the button down while held'
+            self._cleanup_release(receipt, button, 'press not delivered')
+            return False
+        receipt.delivered = True
+        return True
+
+    def _release_guarded(self, receipt, button):
+        """Release, confirm the guest cleared the button, or recover and report."""
+        try:
+            self.transport.release(button)
+        except CommandError as exc:
+            receipt.failure = Failure.REJECTED
+            receipt.detail = f'{exc}; release rejected'
+            self._cleanup_release(receipt, button, 'release rejected')
+            return False
+        except ProtocolError as exc:
+            receipt.failure = Failure.UNCERTAIN
+            receipt.detail = f'{exc}; release delivery is unknown'
+            self._cleanup_release(receipt, button, 'release reply lost')
+            return False
+        try:
+            self.sample_settled(min_ticks=1)
+            state = self.guest_state()
+        except (PointerError, ProtocolError, CommandError) as exc:
+            receipt.failure = Failure.UNCERTAIN
+            receipt.detail = f'release sent but the final state could not be observed: {exc}'
+            self._cleanup_release(receipt, button, 'release state unconfirmed')
+            return False
+        if state is None:
+            receipt.failure = Failure.NO_GUEST_STATE
+            receipt.detail = 'guest state unavailable after release'
+            self._cleanup_release(receipt, button, 'guest state unavailable after release')
+            return False
+        receipt.guest = state
+        if state['buttons'] != 0:
+            receipt.failure = Failure.UNCERTAIN
+            receipt.detail = 'guest still reports a button down after release'
+            self._cleanup_release(receipt, button, 'guest still held after release')
+            return False
+        receipt.cleanup = 'released'
+        return True
+
+    def _button_events(self, mask, presses, gap_ms=None):
+        start = self._begin()
+        if mask not in (LEFT, RIGHT, MIDDLE):
+            raise ValueError('exactly one of LEFT, RIGHT or MIDDLE is required')
+        if type(presses) is not int or not 1 <= presses <= 3:
+            raise ValueError('presses must be 1..3')
+        gap = self.settle_ms if gap_ms is None else gap_ms
+        if type(gap) is not int or not 0 <= gap <= 2000:
+            raise ValueError('gap must be 0..2000 emulated ms')
+        blocked = self._blocked_receipt('button')
+        if blocked:
+            return blocked
+        receipt = PointerReceipt('button')
+        try:
+            before = self.guest_state()
+        except (PointerError, ProtocolError, CommandError) as exc:
+            receipt.failure = Failure.UNCERTAIN
+            receipt.detail = f'guest state could not be read before the click: {exc}'
+            return self._end(receipt, start)
+        for index in range(presses):
+            if not self._press_guarded(receipt, mask):
+                return self._end(receipt, start)
+            if not self._release_guarded(receipt, mask):
+                return self._end(receipt, start)
+            if index + 1 < presses:
+                self._advance(gap)
+        try:
+            after = self.guest_state()
+            receipt.actual = (after['x'], after['y'])
+        except (PointerError, ProtocolError, CommandError) as exc:
+            receipt.failure = Failure.UNCERTAIN
+            receipt.detail = f'final guest state could not be read: {exc}'
+            return self._end(receipt, start)
+        press_events = counter_advance(before['presses'], after['presses'])
+        release_events = counter_advance(before['releases'], after['releases'])
+        receipt.guest = {
+            'before': {k: before[k] for k in ('buttons', 'presses', 'releases')},
+            'after': {k: after[k] for k in ('buttons', 'presses', 'releases')},
+            'press_events': press_events,
+            'release_events': release_events,
+            'expected_events': presses,
+            'counter_width': 16,
+        }
+        if press_events != presses or release_events != presses:
+            receipt.failure = Failure.UNDELIVERED
+            receipt.detail = (f'expected {presses} press and release transitions, '
+                              f'saw {press_events} and {release_events}')
+        elif after['buttons'] != 0:
+            receipt.failure = Failure.UNCERTAIN
+            receipt.detail = 'guest still reports a button down after the final release'
+            self._cleanup_release(receipt, mask, 'guest still held after final release')
+        return self._end(receipt, start)
 
     def click(self, button=LEFT):
         """Click at the current position; no aiming is implied."""
         return self._button_events(button, 1)
 
     def click_at(self, x, y, button=LEFT, tolerance=2):
+        if button not in (LEFT, RIGHT, MIDDLE):
+            raise ValueError('exactly one of LEFT, RIGHT or MIDDLE is required')
+        start = self._begin()
+        self._validate_point((x, y), 'target')
         receipt = self.move_to(x, y, tolerance=tolerance)
         receipt.operation = 'click_at'
         if not receipt.ok:
-            return receipt
+            return self._end(receipt, start)
         click = self._button_events(button, 1)
-        receipt.acknowledged &= click.acknowledged
-        receipt.delivered &= click.delivered
-        receipt.emulated_ms += click.emulated_ms
+        receipt.acknowledged |= click.acknowledged
+        receipt.delivered = click.delivered
         receipt.guest = click.guest or receipt.guest
+        receipt.cleanup = click.cleanup
+        receipt.cleanup_detail = click.cleanup_detail
         if click.failure:
             receipt.failure = click.failure
             receipt.detail = click.detail
-        return receipt
+        return self._end(receipt, start)
 
     def double_click_at(self, x, y, button=LEFT, interval_ms=None, tolerance=2):
-        receipt = self.move_to(x, y, tolerance=tolerance)
-        receipt.operation = 'double_click_at'
-        if not receipt.ok:
-            return receipt
+        if button not in (LEFT, RIGHT, MIDDLE):
+            raise ValueError('exactly one of LEFT, RIGHT or MIDDLE is required')
+        start = self._begin()
+        self._validate_point((x, y), 'target')
         interval = self.double_click_ms if interval_ms is None else interval_ms
         if type(interval) is not int or not 0 <= interval <= 1000:
             raise ValueError('double-click interval must be 0..1000 emulated ms')
+        receipt = self.move_to(x, y, tolerance=tolerance)
+        receipt.operation = 'double_click_at'
+        if not receipt.ok:
+            return self._end(receipt, start)
         click = self._button_events(button, 2, gap_ms=interval)
-        receipt.acknowledged &= click.acknowledged
-        receipt.delivered &= click.delivered
-        receipt.emulated_ms += click.emulated_ms
+        receipt.acknowledged |= click.acknowledged
+        receipt.delivered = click.delivered
         receipt.guest = click.guest or receipt.guest
+        receipt.cleanup = click.cleanup
+        receipt.cleanup_detail = click.cleanup_detail
         if click.failure:
             receipt.failure = click.failure
             receipt.detail = click.detail
         receipt.detail = f'gap {interval} ms between the release and the second press'
-        return receipt
+        return self._end(receipt, start)
 
-    def drag(self, start, end, button=LEFT, step_pixels=24, tolerance=2, hold_ms=500):
-        """Press at ``start``, move in bounded increments, release at ``end``."""
-        receipt = self.move_to(*start, tolerance=tolerance)
-        receipt.operation = 'drag'
-        receipt.target = tuple(end)
-        if not receipt.ok:
-            return receipt
-        try:
-            self.transport.press(button)
-            receipt.acknowledged = receipt.delivered = True
-        except ProtocolError as exc:
-            receipt.failure = Failure.UNCERTAIN
-            receipt.detail = f'{exc}; button state is uncertain'
-            return receipt
-        self._advance(self.press_ms)
+    # -- drags -----------------------------------------------------------
+    def _drag_motion(self, receipt, start, end, button, step_pixels, tolerance):
+        """Move in bounded increments while held; returns False on failure."""
         x0, y0 = start
         x1, y1 = end
         distance = max(abs(x1 - x0), abs(y1 - y0))
         steps = max(1, (distance + step_pixels - 1) // step_pixels)
-        for i in range(1, steps + 1):
+        stationary = 0
+        for index in range(1, steps + 1):
             px, py = self._position_tuple()
-            target = (int(round(x0 + (x1 - x0) * i / steps)),
-                      int(round(y0 + (y1 - y0) * i / steps)))
+            target = (int(round(x0 + (x1 - x0) * index / steps)),
+                      int(round(y0 + (y1 - y0) * index / steps)))
             dxp, dyp = target[0] - px, target[1] - py
             if abs(dxp) > 1 or abs(dyp) > 1:
                 ux = self.calibration.units_for(dxp, 'x')
                 uy = self.calibration.units_for(dyp, 'y')
                 try:
                     self.transport.move(ux, uy)
-                except (CommandError, ProtocolError) as exc:
-                    self.release_all()
+                except CommandError as exc:
+                    receipt.failure = Failure.REJECTED
+                    receipt.detail = f'held move rejected: {exc}'
+                    self._cleanup_release(receipt, button, 'held move rejected')
+                    return False
+                except ProtocolError as exc:
                     receipt.failure = Failure.UNCERTAIN
-                    receipt.detail = f'held move failed: {exc}'
-                    return receipt
-                self._settled_position()
+                    receipt.detail = f'held move uncertain: {exc}'
+                    self._cleanup_release(receipt, button, 'held move reply lost')
+                    return False
+                try:
+                    nx, ny = self._settled_position()
+                except (PointerError, ProtocolError, CommandError) as exc:
+                    receipt.failure = Failure.AMBIGUOUS
+                    receipt.detail = f'position could not be observed during the drag: {exc}'
+                    self._cleanup_release(receipt, button, 'observation failed during the drag')
+                    return False
                 receipt.steps += 1
-        # Menus highlight the item under the pointer one processing tick late;
-        # releasing immediately activates the previously highlighted entry. A
-        # brief hold plus a small in-item nudge lets the highlight catch up.
-        self._advance(hold_ms)
+                if (nx, ny) == (px, py):
+                    stationary += 1
+                    if stationary >= 2:
+                        receipt.actual = (nx, ny)
+                        receipt.failure = Failure.BLOCKED
+                        receipt.detail = 'held motion was accepted but not applied'
+                        self._cleanup_release(receipt, button, 'drag motion stalled')
+                        return False
+                else:
+                    stationary = 0
+                    receipt.delivered = True
+        return True
+
+    def drag(self, start, end, button=LEFT, step_pixels=24, tolerance=2, hold_ms=0):
+        """Press at ``start``, move in bounded increments, release at ``end``.
+
+        A generic drag has no menu semantics: no nudge, no fixed hold, and no
+        success unless the endpoint is reached within ``tolerance``. Use
+        :meth:`menu_drag` for DeskMate-style menu gestures.
+        """
+        begin = self._begin()
+        self._validate_point(start, 'start')
+        self._validate_point(end, 'end')
+        if button not in (LEFT, RIGHT, MIDDLE):
+            raise ValueError('exactly one of LEFT, RIGHT or MIDDLE is required')
+        if type(step_pixels) is not int or not 1 <= step_pixels <= 64:
+            raise ValueError('step_pixels must be 1..64')
+        if type(tolerance) is not int or not 0 <= tolerance <= 16:
+            raise ValueError('tolerance must be 0..16 pixels')
+        if type(hold_ms) is not int or not 0 <= hold_ms <= 5000:
+            raise ValueError('hold_ms must be 0..5000 emulated ms')
+        blocked = self._blocked_receipt('drag')
+        if blocked:
+            return blocked
+        receipt = PointerReceipt('drag', target=tuple(end))
         try:
-            self.transport.move(1, 0)
-            self._settled_position()
-        except (CommandError, ProtocolError):
-            pass
-        self._advance(hold_ms)
+            frame = self._frame()
+        except (PointerError, ProtocolError, CommandError) as exc:
+            receipt.failure = Failure.NOT_LOCATED
+            receipt.detail = f'framebuffer unavailable: {exc}'
+            return self._end(receipt, begin)
+        for point, name in ((start, 'start'), (end, 'end')):
+            if not (0 <= point[0] < frame.width and 0 <= point[1] < frame.height):
+                receipt.failure = Failure.OUT_OF_RANGE
+                receipt.detail = f'{name} {tuple(point)} is outside {frame.width}x{frame.height}'
+                return self._end(receipt, begin)
+        aim = self.move_to(*start, tolerance=tolerance)
+        if not aim.ok:
+            receipt.failure = aim.failure
+            receipt.detail = f'aim failed: {aim.detail}'
+            receipt.actual = aim.actual
+            return self._end(receipt, begin)
+        if not self._press_guarded(receipt, button):
+            return self._end(receipt, begin)
+        if hold_ms:
+            self._advance(hold_ms)
+        if not self._drag_motion(receipt, start, end, button, step_pixels, tolerance):
+            return self._end(receipt, begin)
         try:
-            self.transport.release(button)
-        except ProtocolError as exc:
-            receipt.failure = Failure.UNCERTAIN
-            receipt.detail = f'{exc}; release is uncertain'
-            return receipt
-        self._settled_position()
-        receipt.actual = self._position_tuple()
-        receipt.guest = self.guest_state()
-        return receipt
+            px, py = self._settled_position()
+        except (PointerError, ProtocolError, CommandError) as exc:
+            receipt.failure = Failure.AMBIGUOUS
+            receipt.detail = f'endpoint could not be observed: {exc}'
+            self._cleanup_release(receipt, button, 'endpoint observation failed')
+            return self._end(receipt, begin)
+        receipt.actual = (px, py)
+        if abs(px - end[0]) > tolerance or abs(py - end[1]) > tolerance:
+            receipt.failure = Failure.NOT_REACHED
+            receipt.detail = (f'endpoint {tuple(end)} not reached: actual {(px, py)}, '
+                              f'tolerance {tolerance}')
+            self._cleanup_release(receipt, button, 'endpoint not reached')
+            return self._end(receipt, begin)
+        if not self._release_guarded(receipt, button):
+            return self._end(receipt, begin)
+        receipt.detail = 'endpoint reached; application action is not observed'
+        return self._end(receipt, begin)
+
+    def menu_drag(self, title, item, button=LEFT, step_pixels=8, tolerance=2,
+                  hold_ms=120, max_hold_ms=2400, verify=None):
+        """Arm a menu on its title, drag to an item, then release.
+
+        ``verify`` is a callable receiving the current :class:`Frame` and
+        returning True only when the intended entry is highlighted. DeskMate
+        highlights one processing tick late, so a fixed hold is not evidence.
+        Without ``verify`` the gesture still completes, but the receipt records
+        that the highlight was not verified and never claims activation.
+
+        If verification does not succeed within ``max_hold_ms``, Escape cancels
+        the open menu before the release, so a stale highlight cannot activate
+        the wrong entry.
+        """
+        begin = self._begin()
+        self._validate_point(title, 'title')
+        self._validate_point(item, 'item')
+        if button not in (LEFT, RIGHT, MIDDLE):
+            raise ValueError('exactly one of LEFT, RIGHT or MIDDLE is required')
+        if type(step_pixels) is not int or not 1 <= step_pixels <= 64:
+            raise ValueError('step_pixels must be 1..64')
+        if type(tolerance) is not int or not 0 <= tolerance <= 16:
+            raise ValueError('tolerance must be 0..16 pixels')
+        if type(hold_ms) is not int or not 20 <= hold_ms <= 1000:
+            raise ValueError('hold_ms must be 20..1000 emulated ms')
+        if type(max_hold_ms) is not int or not hold_ms <= max_hold_ms <= 60000:
+            raise ValueError('max_hold_ms must be at least hold_ms and at most 60000')
+        if verify is not None and not callable(verify):
+            raise ValueError('verify must be callable or None')
+        blocked = self._blocked_receipt('menu_drag')
+        if blocked:
+            return blocked
+        receipt = PointerReceipt('menu_drag', target=tuple(item))
+        try:
+            frame = self._frame()
+        except (PointerError, ProtocolError, CommandError) as exc:
+            receipt.failure = Failure.NOT_LOCATED
+            receipt.detail = f'framebuffer unavailable: {exc}'
+            return self._end(receipt, begin)
+        for point, name in ((title, 'title'), (item, 'item')):
+            if not (0 <= point[0] < frame.width and 0 <= point[1] < frame.height):
+                receipt.failure = Failure.OUT_OF_RANGE
+                receipt.detail = f'{name} {tuple(point)} is outside {frame.width}x{frame.height}'
+                return self._end(receipt, begin)
+        aim = self.move_to(*title, tolerance=tolerance)
+        if not aim.ok:
+            receipt.failure = aim.failure
+            receipt.detail = f'aim failed: {aim.detail}'
+            receipt.actual = aim.actual
+            return self._end(receipt, begin)
+        if not self._press_guarded(receipt, button):
+            return self._end(receipt, begin)
+        if not self._drag_motion(receipt, title, item, button, step_pixels, tolerance):
+            return self._end(receipt, begin)
+        if verify is None:
+            self._advance(hold_ms)
+            receipt.detail = 'gesture completed; the highlight was not verified and activation is unconfirmed'
+        else:
+            waited = 0
+            verified = False
+            while True:
+                try:
+                    frame = self._frame()
+                except (PointerError, ProtocolError, CommandError) as exc:
+                    receipt.failure = Failure.UNCERTAIN
+                    receipt.detail = f'highlight could not be inspected: {exc}'
+                    self._cleanup_release(receipt, button, 'highlight inspection failed')
+                    return self._end(receipt, begin)
+                if verify(frame):
+                    verified = True
+                    break
+                if waited >= max_hold_ms:
+                    break
+                self._advance(hold_ms)
+                waited += hold_ms
+            receipt.highlight_verified = verified
+            if not verified:
+                try:
+                    self.client.tap(ESC)
+                    self._advance(200)
+                except (PointerError, ProtocolError, CommandError) as exc:
+                    receipt.detail = f'Escape before release failed: {exc}'
+                receipt.failure = Failure.UNVERIFIED
+                prefix = receipt.detail or ''
+                receipt.detail = (f'{prefix}highlight not confirmed within {max_hold_ms} ms; '
+                                  'menu cancelled with Escape before release').strip()
+                self._cleanup_release(receipt, button, 'highlight unverified; menu cancelled')
+                return self._end(receipt, begin)
+            receipt.detail = 'highlight confirmed; application activation is not observed'
+        try:
+            px, py = self._settled_position()
+        except (PointerError, ProtocolError, CommandError) as exc:
+            receipt.failure = Failure.AMBIGUOUS
+            receipt.detail = f'position could not be observed before release: {exc}'
+            self._cleanup_release(receipt, button, 'pre-release observation failed')
+            return self._end(receipt, begin)
+        receipt.actual = (px, py)
+        if abs(px - item[0]) > tolerance or abs(py - item[1]) > tolerance:
+            receipt.failure = Failure.NOT_REACHED
+            receipt.detail = (f'item {tuple(item)} not reached: actual {(px, py)}, '
+                              f'tolerance {tolerance}')
+            self._cleanup_release(receipt, button, 'menu item not reached')
+            return self._end(receipt, begin)
+        if not self._release_guarded(receipt, button):
+            return self._end(receipt, begin)
+        return self._end(receipt, begin)
 
     def release_all(self):
-        """Idempotent recovery: leave every button released."""
+        """Idempotent recovery: leave every button released.
+
+        This is the only operation allowed while the pointer is unresolved, and
+        a successful call clears that state.
+        """
+        start = self._begin()
+        receipt = PointerReceipt('release_all')
         try:
             self.transport.release_all()
-            return PointerReceipt('release_all', acknowledged=True, delivered=True,
-                                  guest=self.guest_state())
+            receipt.acknowledged = True
         except (CommandError, ProtocolError) as exc:
-            return PointerReceipt('release_all', failure=Failure.UNCERTAIN, detail=str(exc))
+            receipt.failure = Failure.UNCERTAIN
+            receipt.detail = str(exc)
+            receipt.cleanup = 'unresolved'
+            receipt.cleanup_detail = str(exc)
+            self.unresolved = f'release_all failed: {exc}'
+            return self._end(receipt, start)
+        try:
+            state = self.guest_state()
+        except (PointerError, ProtocolError, CommandError) as exc:
+            receipt.failure = Failure.UNCERTAIN
+            receipt.detail = f'release sent but the guest state is unreadable: {exc}'
+            receipt.cleanup = 'unresolved'
+            receipt.cleanup_detail = str(exc)
+            self.unresolved = f'release could not be confirmed: {exc}'
+            return self._end(receipt, start)
+        receipt.guest = state
+        if state['buttons'] != 0:
+            receipt.failure = Failure.UNCERTAIN
+            receipt.detail = 'guest still reports a button down after release'
+            receipt.cleanup = 'unresolved'
+            receipt.cleanup_detail = receipt.detail
+            self.unresolved = receipt.detail
+            return self._end(receipt, start)
+        receipt.delivered = True
+        receipt.cleanup = 'released'
+        self.unresolved = None
+        return self._end(receipt, start)
 
 
 class ScreenState:
@@ -907,7 +1372,6 @@ class MemoryMouseOracle:
             raise ValueError('invalid diagnostic address')
         self.client = client
         self.address = segment * 16 + offset
-        self._last_ticks = None
 
     @classmethod
     def discover(cls, client, limit=0xA0000, chunk=65536, image=None):
@@ -943,16 +1407,24 @@ class MemoryMouseOracle:
             raise PointerError('guest mouse diagnostic signature mismatch')
         if version != 1:
             raise PointerError(f'unsupported guest diagnostic version {version}')
-        self._last_ticks = ticks
+        if buttons > 7:
+            raise PointerError('guest diagnostic reports an invalid button mask')
         return {'x': x, 'y': y, 'buttons': buttons, 'presses': presses,
                 'releases': releases, 'ticks': ticks, 'address': self.address}
 
     def verify_live(self, milliseconds=120):
-        """Prove the record is being updated by advancing emulated time."""
+        """Prove the record is being updated by advancing emulated time.
+
+        The tick delta is modular: the diagnostic's counter is a 16-bit word
+        and rolls over roughly hourly at 18.2 Hz.
+        """
+        if type(milliseconds) is not int or not 10 <= milliseconds <= 60000:
+            raise ValueError('verify_live needs 10..60000 emulated milliseconds')
         first = self.read()
         self.client.advance(milliseconds)
         second = self.read()
-        if second['ticks'] == first['ticks']:
+        delta = counter_advance(first['ticks'], second['ticks'])
+        if delta == 0:
             raise PointerError('guest diagnostic is not advancing; state is unusable')
         return {'ticks_before': first['ticks'], 'ticks_after': second['ticks'],
-                'emulated_ms': milliseconds, 'sample': second}
+                'ticks_delta': delta, 'emulated_ms': milliseconds, 'sample': second}

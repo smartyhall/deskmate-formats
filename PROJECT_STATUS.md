@@ -7,19 +7,29 @@ qualified a guest-level pointer facility for the laboratory and cleared two of
 the three Application Library input blockers. The production 86Box automation
 build already carried relative mouse motion and button state, so no emulator
 change was needed: the earlier blockage was a host configuration defect, since
-the DeskMate 3.05 image ships `MOUSE.COM` but never loads it. The pointer is
-delivered, calibrated against the guest's own `INT 33h` diagnostic and
-confirmed by framebuffer differencing; clicks, drags, menus, file lists and
-Save As dialogs are production-qualified in
-[`pointer.py`](src/deskmate_formats/automation/pointer.py) with structured
-receipts and explicit failure classes. DeskMate Text saved a synthetic
-`SYNTH001.TXT` (verified on disk), Lotus Spreadsheet reopened the synthetic
-worksheet through its original file list with values and formula intact, and
-Express Publisher produced the laboratory's first native `.EPD` document and
-reopened it after a cold start. The Install accessory, Draw operation and the
-in-app Express Publisher menu arming remain unqualified; the sanitized record
-is [structured evidence](docs/evidence/graphical-input-qualification-001.json)
-and the recipes are in the
+the DeskMate 3.05 image ships `MOUSE.COM` but never loads it. That defect
+explains the missing pointer, not the earlier keyboard observation, which was
+not isolated and is left unexplained. The pointer is delivered and calibrated
+against the guest's own `INT 33h` diagnostic, per axis, with framebuffer
+differencing as corroboration only; the facility refuses to run without the
+diagnostic because framebuffer-only position tracking was not qualified.
+Clicks, drags, highlight-verified menu gestures, file lists and Save As dialogs
+are implemented in
+[`pointer.py`](src/deskmate_formats/automation/pointer.py) with measured
+emulated-time receipts, independent evidence attributes, idempotent
+held-button recovery and explicit failure classes; a bounded native
+requalification reproduced the clamp corner, the measured curve, a 240 ms
+click and a 780 ms drag whose receipts matched the emulator clock exactly.
+DeskMate Text saved a synthetic `SYNTH001.TXT` (verified on disk), Lotus
+Spreadsheet reopened the preserved App Library 001 worksheet through its
+original file list with values and formula intact, and Express Publisher
+produced the laboratory's first native `.EPD` document and reopened it after a
+cold start. The Install accessory, Draw operation, absolute positioning and
+the in-app Express Publisher menu arming remain unqualified; a second Express
+session that requested `EPPAGE1` wrote no file and its text was not persisted.
+The sanitized record is
+[structured evidence](docs/evidence/graphical-input-qualification-001.json) and
+the recipes are in the
 [graphical automation runbook](docs/research/graphical-automation-runbook.md).
 
 ## Convergence baseline 001 — characterization — 2026-11-27

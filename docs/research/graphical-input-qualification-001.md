@@ -6,10 +6,17 @@ graphical interfaces no longer require host keyboard, host mouse, desktop
 coordinates or window focus.
 
 Status: **pointer delivery, calibration, clicks, drags, menus, file lists and
-Save As dialogs are production-qualified; the three blocked Application Library
-workflows were re-driven with the pointer, two of them to completion.** All
-human input in this campaign travelled through the emulator's authenticated
-loopback socket; no host mouse or keyboard event was injected.
+Save As dialogs are qualified against the resident guest diagnostic; two of the
+three blocked Application Library workflows were driven to completion with the
+pointer.** All human input in this campaign travelled through the emulator's
+authenticated loopback socket; no host mouse or keyboard event was injected.
+
+A second pass corrected five review findings: held-button recovery on every
+failure path, removal of the unqualified framebuffer-only position path,
+modular handling of the diagnostic's 16-bit counters, endpoint- and
+highlight-verified drags, and receipts built from measured emulated time. The
+corrections were requalified natively (see [Review corrections](#review-corrections-2026-11-28));
+the original measurements are kept separate from that new run.
 
 ## Identities
 
@@ -68,8 +75,13 @@ The sealed DeskMate 3.05 host image ships `C:\DOS\MOUSE.COM` and `MOUSE.SYS`
 but its `CONFIG.SYS` loads neither. Without a driver, `INT 33h` is a stub, the
 pointer is never drawn, and every pointer event is discarded. Loading `MOUSE`
 from the DOS prompt before `DESK` enables the pointer for the whole session.
-That single step — not emulator capability, not coordinates — was the blocker
-behind "socket key events are ignored" in the Application Library campaign.
+That single step — not emulator capability, not coordinates — explains why
+pointer input was unavailable in the Application Library campaign.
+
+It does **not**, on its own, explain the earlier report that keyboard events
+were ignored in particular dialogs. No experiment here isolated keyboard
+dispatch from dialog focus and application state, so that observation remains
+unexplained; the pointer recipes below are what this campaign qualified.
 
 ## Calibration
 
@@ -99,11 +111,21 @@ Consequences encoded in the facility:
 * Requests stay below 128; the client caps at 64 by default.
 * The curve is strongly accelerated, so the inverse is interpolated rather than
   divided by a single ratio.
+* Each axis is measured and inverted separately. `Calibration.curves` holds one
+  measured curve per axis; nothing assumes symmetry between them.
 * A 4-unit request occasionally moves nothing (driver dead zone), so a
   calibration size that produces no motion is retried once and then skipped.
+  A skipped size is recorded, not interpolated away.
 * The clamp corner is **(0, 5)**, not (0, 0); homing requires the reported
   position to reach the left edge, and two unchanged samples away from it are
   reported as a blocked pointer rather than a clamp.
+
+Calibration is scoped to what was measured: this guest (Tandy 1000 RSX, PS/2
+mouse, Logitech 6.00), DeskMate 3.05, 640×480 graphics mode, and the clamp
+corner (0, 5). Text mode, other video geometries, other drivers, other machines
+and a different clamp position were not calibrated, and the curve is not
+transferred to them. The requalification run measured the same curve on both
+axes with no skipped size (see [Review corrections](#review-corrections-2026-11-28)).
 
 Closed-loop `move_to` converged within one pixel at (320, 240), (100, 100),
 (600, 460), (35, 42) and everywhere used by the native trials, typically in two
@@ -122,19 +144,34 @@ knowledge stays out of the transport:
 * `Calibration` — measured curve plus `units_for(pixels)`, the inverse used by
   every aiming operation; records skipped sizes.
 * `Pointer` — `home`, `calibrate`, `move_to`, `move_by`, `click`, `click_at`,
-  `double_click_at`, `drag`, `release_all`, `sample_settled`.
+  `double_click_at`, `drag`, `menu_drag`, `release_all`, `sample_settled`.
+  The constructor requires an oracle: no unqualified framebuffer-only position
+  path is offered.
 * `PointerReceipt` — structured evidence: target, actual position, guest
-  position/buttons/press and release counts, steps, emulated milliseconds,
+  position/buttons/transition counts, steps, measured emulated milliseconds,
+  whether that time is partial, cleanup outcome, highlight verification,
   failure class and detail.
-* `Failure` — `OUT_OF_RANGE`, `BLOCKED`, `NOT_REACHED`, `TARGET_NOT_REACHED`,
-  `REJECTED`, `UNCERTAIN`, `AMBIGUOUS`, `NOT_DELIVERED`.
+* `Failure` — exactly the enum in `pointer.py`: `UNSUPPORTED`, `REJECTED`,
+  `UNCERTAIN`, `NOT_LOCATED`, `AMBIGUOUS`, `BLOCKED`, `NOT_REACHED`,
+  `OUT_OF_RANGE`, `NO_GUEST_STATE`, `UNDELIVERED`, `UNVERIFIED`,
+  `UNRESOLVED`.
 * `ScreenState` — framebuffer digests and bounded `wait_change` for
   application-visible verification.
 * `MemoryMouseOracle` — discovery by signature in conventional RAM, held reads,
-  and `verify_live` which proves the tick counter advances.
+  and `verify_live` which proves the tick counter advances. Tick and transition
+  counters are 16-bit words; comparisons use modular deltas.
 
 `Client.mouse()` and `Client.tablet()` were added to the existing automation
 client; no other production interface changed.
+
+Evidence attributes are independent and only set when the layer was actually
+inspected. `acknowledged` is a socket reply; `delivered` is the guest driver
+accepting the event (a position change or a button transition counted by the
+diagnostic); `guest` is the driver's own state; `visible` is a framebuffer
+observation and stays `None` unless a caller asks for `verify_visible`;
+`observed` is only ever a caller-supplied application observation. A successful
+gesture therefore never claims that an application acted on it — the receipts
+from the Text, Lotus and Express trials carry `observed: null` for that reason.
 
 ## Failure modes established natively
 
@@ -143,14 +180,22 @@ client; no other production interface changed.
 | Click accepted, nothing happens | No mouse driver loaded | Load `MOUSE` before the application |
 | Movement reported, cursor not drawn | Reading before the driver tick | `sample_settled` waits for two ticks |
 | Move appears dropped, then overshoots | Guest busy repainting; motion accumulates and lands at once | Wait for ticks before each observation |
-| Menu item highlights one entry late | DeskMate highlights after the next processing tick | Hold at the destination and nudge 1 px before release |
+| Menu item highlights one entry late | DeskMate highlights after the next processing tick | `menu_drag` verifies the highlight in a capture, then releases; unverified gestures cancel with Escape |
 | Release over an already-open menu selects but does not activate | Activation requires a gesture that began on the title | Close with Escape, then press title, drag to item, release |
 | Clicking a page in Express Publisher shows a help dialog | Text mode expects a text frame | Drop the cursor inside the frame first |
 | Typed text arrives late or duplicated | Runtime redraws per keystroke | Type at 140–260 ms per key, then wait 8–14 s |
 
-Every uncertain completion is reported, never replayed: a failed aim returns a
-receipt with a failure class and the observed position, and `release_all` is the
-only recovery action taken.
+Every uncertain completion is reported, never replayed. Held buttons dominate
+recovery: once a press has been attempted, a rejected, uncertain or unobserved
+outcome attempts an idempotent release and records that cleanup separately from
+the original failure (`cleanup: released | not_required | unresolved`). If the
+release cannot be established — lost reply, rejected release, unreadable guest
+state, or a guest that still reports a button down — the pointer is marked
+unresolved and every ordinary operation refuses to run with `UNRESOLVED` until
+`release_all()` succeeds. Drags must reach their declared endpoint tolerance or
+report `NOT_REACHED`/`BLOCKED`; they are released before returning. Menu
+gestures verify the highlight before releasing; when verification times out the
+menu is cancelled with Escape rather than releasing on a stale entry.
 
 ## Native qualifications
 
@@ -172,33 +217,52 @@ updated to the selected name), `OK` at (381, 304). The reopened sheet shows
 line: the saved values and the formula survived the reopen. No document was
 written; the worksheet was opened read-only in effect.
 
+The worksheet's source identity was reconciled against the preserved specimen:
+`C:\LOTUS-DM\SYNTH001.WK1`, 1,443 bytes, SHA-256
+`d05f8e1085b7995f27b8c23e2aaa02b60fc2eb28174cd34cb2ff789963ed372a`. The sealed
+Application Library 001 image `applib-001-lotus` and the campaign clone contain
+byte-identical copies (the extraction from each hashes to the same value), so
+the file opened in this workflow is the preserved specimen, not a substitute.
+The earlier draft's `fa626de1…` value was not reproduced from the artefact and
+is withdrawn.
+
 ### Express Publisher — create, Save As, exit, cold reopen (complete)
 
 Page text placed by clicking inside the text frame and typing at 260 ms per
 key; `File → Save as...` reached the Save As dialog
-(`C:\EXPRESS\DOCS`, File Type `Document`); the name was typed by clicking the
-File field, clearing it with Backspace and typing `EPPAGE1`; `OK` wrote
-`SYNTH01.EPD` (3,265 bytes, SHA-256
+(`C:\EXPRESS\DOCS`, File Type `Document`). The captured dialog
+(`express-20-name.png`) shows the File field holding `SYNTH01o` — the `o`
+trailing the name was typed into the document, not the field — and `OK` wrote
+`C:\EXPRESS\DOCS\SYNTH01.EPD` (3,265 bytes, SHA-256
 `9ddb9368364b8b283d080bd95f9a0bac8c30fb3146a7ed9ab6335c5b5471bec0`) — the
-first native `.EPD` document from this laboratory. After exiting with Escape
+first native `.EPD` document from this laboratory. The file's own bytes contain
+the text object `SYNTHETIC POINTNTHETIC PAGE` at offset 3028: the two typed
+lines overlap at the frame origin, which is recorded as an application-side
+text-entry artefact rather than a correct document. After exiting with Escape
 and restarting the emulator, `EPDM DOCS\SYNTH01.EPD` reopened the document cold:
-the title reads `EP - DOCS\SYNTH01.EPD` and the page shows the synthetic text.
-
-The document is synthetic and private; only its identity is published here.
+the title reads `EP - DOCS\SYNTH01.EPD` and the page shows the same stored
+text. The document is synthetic and private; only its identity, hash and the
+stored string are published here.
 
 ## Blocked, partial and unverified
 
 * **Express Publisher's in-app `Save as...` menu item could not be armed
-  reliably.** In this runtime the menu highlight lags the pointer by more than
-  the measured 500 ms hold, so the release sometimes activates the previously
-  highlighted entry (`Close`, then a "Document has been modified" prompt). The
-  Save As dialog was reached through that prompt and through a later session;
-  the workflow completed, but the menu recipe needs a visual highlight check
-  rather than a fixed hold before it can be called dependable.
-* **A second Express session lost the typed page text.** Text typed while the
-  document was unsaved disappeared from the view after `OK`, although the file
-  written in the same session contained no text. The first session's document
-  is the one verified here; the loss is recorded rather than explained.
+  reliably by a fixed hold.** In this runtime the menu highlight lags the
+  pointer by more than 500 ms, so the release sometimes activated the
+  previously highlighted entry (`Close`, then a "Document has been modified"
+  prompt). The successful save above came from a session where the dialog was
+  reached and captured; this campaign did not prove that a fixed hold alone can
+  arm that menu. `Pointer.menu_drag()` now requires a highlight check and
+  cancels with Escape when the check does not pass, but that mechanism was
+  qualified portably and not re-driven through Express Publisher's own menu.
+* **A second Express session did not persist its text, and its requested name
+  never reached disk.** `trial_express_save.py` typed `EP PAGE ONE`, cleared the
+  File field, typed `EPPAGE1` and pressed `OK`. The captured screenshots show
+  the title still `EP - UNTITLED.EPD` (`ex2-04-cleared.png`, `ex2-05-named.png`)
+  and no `EPPAGE1.EPD` exists on the image; `SYNTH01.EPD` is unchanged from the
+  first session. That session's text was therefore not written at all. The two
+  sessions are reported separately: the first saved and reopened a synthetic
+  document; the second attempted a different name and produced no file.
 * **DeskMate Install accessory was not exercised.** The pointer facility is
   ready for it, but this campaign did not run the accessory.
 * **Draw graphical operations were not exercised.**
@@ -206,7 +270,48 @@ The document is synthetic and private; only its identity is published here.
   (`tablet_type = none`), so every operation is relative and closed-loop.
 * **The framebuffer is evidence, not ground truth, for cursor position.** A
   software XOR cursor can be corrupted by application redraws; the oracle is
-  authoritative and the frame diff only confirms drawing.
+  authoritative and the frame diff only confirms drawing. Because locating an
+  XOR cursor from an arbitrary screen was not qualified, the facility has no
+  framebuffer-only position mode: `Pointer` refuses to run without the guest
+  diagnostic rather than shipping a path that cannot track position.
+
+## Review corrections (2026-11-28)
+
+PR #229's automated review raised five findings. Each was substantiated in the
+source and corrected; the native results above are the ones measured **before**
+the corrections, and the requalification below is the new measurement.
+
+| Finding | Correction |
+| --- | --- |
+| Held buttons leaked on post-press failures | Every post-press path (rejected, uncertain, unobserved, stalled, failed release) attempts an idempotent release; `cleanup` records `released`/`not_required`/`unresolved` independently of the original failure. An unresolved pointer refuses ordinary operations until `release_all()` establishes a released state. |
+| Framebuffer-only position tracking could not initialize or update | The path was not qualified, so it is not advertised: `Pointer` requires the resident diagnostic and raises otherwise. Frame differencing remains corroboration only (`visible`, sprite measurement, `FrameCursor` refuses ambiguous regions). |
+| 16-bit diagnostic counters | Tick, press and release counters are compared modulo 65536; `verify_live` reports a modular `ticks_delta`; settling and click verification accept a wrap. |
+| Drags reported success without reaching the endpoint | Generic `drag()` has no hold or nudge, validates all parameters before input, checks the endpoint against its tolerance, and releases before returning `NOT_REACHED`/`BLOCKED`. DeskMate menu gestures moved to `menu_drag()`, which verifies the highlight (caller-supplied frame predicate) before releasing and cancels with Escape otherwise. |
+| Receipts reported fixed or zero elapsed time | All advancement, including homing, calibration, settling, holds and cleanup, is summed from the emulator's `actual_delta_ms`; each receipt is charged from its own start. A transport failure during advancement sets `time_uncertain`. |
+
+Evidence claims were also narrowed: acknowledgement, delivery, guest state,
+visible cursor and application action are separate receipt fields, and the
+failure list above now matches the `Failure` enum exactly.
+
+### Requalification after the corrections
+
+One bounded session on the disposable clone `graphical-input-001` (production
+build, unchanged executable), recorded in the private evidence as
+`trials/native-requalification.json` and `trials/native-requal-desktop.png`:
+
+| Check | Result |
+| --- | --- |
+| Diagnostic discovery and liveness | `MDIAG` at `0x82be`, 2 ticks in 120 ms, sample `(320, 96)` |
+| Homing | clamp corner `(0, 5)`, sprite 11×16 from frame differencing, 420 ms |
+| Calibration | both axes reproduced the measured curve; no skipped size; 3,240 ms |
+| `click_at(500, 400)` | actual `(500, 399)`, 1 press + 1 release, `cleanup: released`, 240 ms receipt = 240 ms emulator clock delta |
+| `drag((480, 400), (520, 400))` | actual `(520, 401)` within tolerance, 4 steps, `cleanup: released`, 780 ms receipt = 780 ms clock delta |
+| `release_all()` | idempotent, guest buttons 0 |
+
+No document was written in that session, and the guest was returned to a
+released state before the emulator quit. The Install accessory, Draw operations,
+text-mode calibration and absolute positioning remain untested; they are not
+claimed as qualified.
 
 ## Private evidence
 
@@ -240,5 +345,8 @@ with Client(token_path) as client:
     pointer = Pointer(client, oracle=MemoryMouseOracle.discover(client))
     pointer.home()
     pointer.calibrate()
-    pointer.drag((35, 42), (50, 79), step_pixels=8)   # File -> Open
+    pointer.menu_drag((35, 42), (50, 79), verify=highlighted_open)  # File -> Open
 ```
+`highlighted_open` is a caller-supplied predicate over the current `Frame`; the
+runbook explains it. Without one, the gesture completes but its receipt records
+that activation is unverified.
