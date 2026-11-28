@@ -131,6 +131,31 @@ document and the reopened image stay private with that campaign. This page
 records the observation as a follow-on result; native document creation and
 cold reopen for Application Library 001 remain unachieved.
 
+### Second follow-on: a correctly composed page
+
+Campaign `application-library-002` then produced the clean document that the
+first follow-on was missing. Working from a clone of the 001 working machine it
+chose the text tool, dragged a single text frame onto an otherwise empty page,
+placed the caret inside it, and typed `SYNTHETIC PAGE TWO` at a paced rate. The
+application wrote `C:\EXPRESS\DOCS\UNTITLED.EPD` (3,572 bytes) through the same
+Save As dialog; because that dialog's name field keeps a fixed caret position,
+the campaign renamed the file to `SYNTH02.EPD` in DOS afterwards, then reopened
+it through `Ctrl+O` and the application's file list.
+
+| Observation | Value |
+| --- | --- |
+| Document | `C:\EXPRESS\DOCS\SYNTH02.EPD` |
+| Bytes | 3,572 |
+| SHA-256 | `f19d88cd521b0bbf57f28801a4caa810cd9c4409f5768da83e8ec526d4c79d9e` |
+| Stored text | `SYNTHETIC PAGE TWO` at offset 3345 |
+| Cold reopen | Title bar `EP - C:\EXPRESS\DOCS\SYNTH02.EPD`, page showing the frame and its single line |
+| Baseline | `applib-002-express-20261128`, disk SHA-256 `a61e66eeadc086d7ecabe3ce8dd5fe6244870eba3d1b3799eaff5736c8e41448` |
+
+The stored text is the intended line, so the duplicated fragment in `SYNTH01`
+was a property of that earlier session's text entry and not of the save path.
+This page records the observation for campaign 002; the 001 states above stay
+unchanged.
+
 ## Native files
 
 - `.EPD` — Express Publisher document, the Save As default type.

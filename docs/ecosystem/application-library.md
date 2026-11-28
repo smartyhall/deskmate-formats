@@ -1,8 +1,9 @@
 # DeskMate application library
 
-This is the overview for campaign `application-library-001`, an
-operator-authorized installation campaign that built reusable historical
-DeskMate application environments for future research. It complements the
+This is the overview for campaigns `application-library-001` and
+`application-library-002`, operator-authorized installation campaigns that
+built reusable historical DeskMate application environments for future
+research. It complements the
 [ecosystem catalog](README.md) and the
 [DeskMate release installation guides](deskmate-installations.md): the release
 guides cover DeskMate itself, while this library covers the third-party and
@@ -33,6 +34,31 @@ Detailed procedures live on the subordinate pages:
 - [Lotus Spreadsheet 1.0](application-library-lotus-spreadsheet.md)
 - [Express Publisher 1.00](application-library-express-publisher.md)
 - [Quicken 2.0, blocked installation](application-library-quicken-2.md)
+
+The second campaign added four more qualified environments, each with its own
+subordinate page:
+
+- [Q&A Write 1.00](application-library-qawrite.md)
+- [MemoryMate 1.0](application-library-memorymate.md)
+- [Form Finisher 1.01](application-library-form-finisher.md)
+- [Print Magic 1.1, launched only](application-library-print-magic.md)
+
+### Second campaign additions
+
+Campaign `application-library-002` used the graphical input facility qualified
+in PR #229 to drive the applications' own interfaces. Its table is kept
+separate so that the 001 states above stay as that campaign recorded them.
+
+| Application | Release observed | Architecture | Qualification |
+| --- | --- | --- | --- |
+| Q&A Write | 1.00 (`QWD.zip`, single program disk) | Native module on the host runtime | Manual-copy installation, native letter, verified cold reopen |
+| MemoryMate | 1.0 (`MEMODM.zip`) | Native module with index and record files | Manual-copy installation, two records, verified cold reopen and search |
+| Form Finisher | 1.01 (`program.zip`) | Native module with `.FFD` forms | Manual-copy installation, one-field form, verified cold reopen |
+| Print Magic | 1.1 (`pm.zip`) | Native module with artwork and font resources | Manual-copy installation, native launch, no document; input path unresolved |
+| Express Publisher | 1.00, 001 installation reused | Standalone distribution with bundled runtime | Follow-on clean page `SYNTH02.EPD`, verified cold reopen |
+
+No package in either campaign reached a completed vendor-installer
+qualification or independent canonical qualification.
 
 ## Qualification states
 
@@ -80,6 +106,15 @@ not a correctly composed page. Those results are recorded on the two
 application pages as follow-on observations. They belong to that campaign, they
 were not produced here, and the states recorded for this campaign are
 unchanged.
+
+Campaign `application-library-002` then completed the Express Publisher
+workflow properly: it composed a single text frame on an otherwise clean page,
+saved it as `SYNTH02.EPD` (3,572 bytes, SHA-256
+`f19d88cd521b0bbf57f28801a4caa810cd9c4409f5768da83e8ec526d4c79d9e`), and
+reopened it cold. That document stores the intended line at offset 3345, so
+the duplicated-fragment defect recorded above is an artefact of the earlier
+session and not a property of the application's save path. The 002 baseline is
+`applib-002-express-20261128`; the 001 states stay unchanged.
 
 ## Host environment and baselines
 
@@ -166,6 +201,27 @@ limits follow from that and are recorded honestly rather than worked around:
 
 These limits are about the input path, not about the applications.
 
+The second campaign used the graphical facility and found a further set of
+input-path behaviours, recorded per application:
+
+- A pointer menu gesture releases over the maximum downward position, which
+  activates the last item in the menu rather than the aimed one. Aiming at
+  `Save As` therefore activates `Exit`. The campaign used that deliberately:
+  the exit prompt's `Save changes?` → `Yes` route reaches `Save As` in Q&A
+  Write and Form Finisher.
+- Activation differs by title. Form Finisher activates a menu row on a
+double-click, while a single click only highlights and keyboard `Enter` does
+  nothing. Express Publisher exposes accelerators in its menus, and `Ctrl+O`
+  reaches its `Open` dialog reliably.
+- Express Publisher's `Save As` filename field keeps a fixed caret position
+  that the pointer cannot move, so typed text lands at the start of the
+  existing name. The campaign saved under the offered default and renamed the
+  file in DOS to `SYNTH02.EPD` before reopening it.
+- Q&A Write inserts stray characters when the page area is clicked; text entry
+  there stays on the keyboard.
+- Print Magic ignored socket typing and pointer menu selection in this session,
+  so it has a launch and no document. The gestures were not repeated.
+
 ## Relationship to the Installation Atlas
 
 The nine-disk DeskMate host here is a separate installation identity from the
@@ -195,9 +251,12 @@ then open only the guide for the environment it needs.
 ## Evidence
 
 Sanitized qualification receipts are in
-[`docs/evidence/application-library-001/`](../evidence/application-library-001/README.md).
+[`docs/evidence/application-library-001/`](../evidence/application-library-001/README.md)
+and [`docs/evidence/application-library-002/`](../evidence/application-library-002/README.md).
 They record media hashes, stopped-disk hashes, installed file counts, smoke-test
 observations, and capture inventories without publishing any commercial bytes.
+The second campaign's receipts also record its measured throughput, including
+where emulated time was not captured.
 
 Documentary screenshots from these sessions are published under the project's
 standing documentary-image authorization. They show the applications running
@@ -210,18 +269,17 @@ Verified media awaiting qualification in the private archive, in the order the
 campaign ranked them:
 
 - Music Studio 3 for DeskMate.
-- Q&A Write 1.00 for DeskMate, including the `DMQNAFNT.TXT` font-import note.
-- Print Magic 1.1.
-- Form Finisher 1.01.
-- Business Graphs.
+- Business Graphs, whose `graphs.zip` extraction produced no stageable
+  directory in the second campaign.
 - First Publisher 2.01 for DeskMate.
-- MemoryMate 1.0 and Outliner.
+- Outliner.
+- filePro for DeskMate, whose two volume archives were identified but not
+  attached.
 - RightWriter 3.2 for DeskMate.
 - Personal Financial Assistant and the Retail Home Organizer components.
 - Workgroup, Macro, and Thesaurus companions.
 - Mavis Beacon Teaches Typing 1.31T, Alge-Blaster Plus 1.3, StudyWare Physics,
   GRE, and SAT variants.
-- filePro for DeskMate.
 - Quicken 2.0 Release 3 (`QDM.zip`), which was never attempted and remains a
   separate identity from the blocked Release 4 attempt.
 
