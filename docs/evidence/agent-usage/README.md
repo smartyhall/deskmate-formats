@@ -51,6 +51,12 @@ The initial supplemental receipt contract (schema version 1) includes:
   [checkpoint](freebuff-native-emulator-20261126-checkpoint-native.json) and
   [completion](freebuff-native-emulator-20261126-completion.json) — the earlier
   Freebuff campaign.
+- [Paired DeskMate Telecom completion](freebuff-telecommunications-001-completion.json)
+  — completion receipt for the
+  [Telecom 001 campaign](../../research/deskmate-telecom-001.md).
+  Emulated guest time is measured from the two emulators' quit receipts and
+  the delivered byte count from the relay journal; model identity and quota
+  remain unknown and are recorded as null.
 - [Corkboard storage startup](freebuff-corkboard-storage-001-startup.json),
   [checkpoint](freebuff-corkboard-storage-001-checkpoint-native.json) and
   [completion](freebuff-corkboard-storage-001-completion.json) — the

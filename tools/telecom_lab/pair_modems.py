@@ -1,0 +1,214 @@
+"""Run a paired virtual-modem session between the two campaign stations.
+
+This is the campaign-owned Layer B facility: each station's COM port is an 86Box
+``automation`` character device, so it is visible to the emulator as an ordinary
+serial port while the host code in this file supplies the modem behaviour.  One
+loop reads what each guest wrote, feeds it to its virtual modem, ticks the modem
+timers (guard time, ring cadence), and writes back everything the modem has to
+say.  Carrier and ring are driven onto the guest's modem status lines.
+
+Nothing here invents application behaviour: the modem is a Hayes-style subset
+documented in ``deskmate_formats.telecom.modem``, and every byte either guest
+sent or received is journaled.
+"""
+import argparse
+import json
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'src'))
+
+from deskmate_formats.automation.client import Client  # noqa: E402
+from deskmate_formats.telecom.link import LinkError, SerialPort  # noqa: E402
+from deskmate_formats.telecom.modem import ModemConfig, ModemPair, VirtualModem  # noqa: E402
+
+
+def build_station(machine, port, com, number, baud, auto_answer, label):
+    client = Client(Path(machine) / 'automation.token', port=port)
+    client.execution_state(False)
+    serial = SerialPort(client, port=com, name=label)
+    serial.check_attached()
+    config = ModemConfig(baud=baud, echo=False, verbose=True, auto_answer=auto_answer)
+    modem = VirtualModem(number=number, config=config, name=label)
+    modem.sink = serial.send
+    return {'client': client, 'serial': serial, 'modem': modem, 'label': label}
+
+
+def journal_modem_output(station, journal):
+    """Wrap a station's modem sink so every byte offered to its guest is logged."""
+    serial = station['serial']
+
+    def sink(data):
+        reply = serial.send(data)
+        journal({'event': 'modem_to_guest', 'station': station['label'],
+                 'bytes': len(data), 'data': bytes(data).hex(),
+                 'queued': reply.get('queued')})
+        return reply
+
+    station['modem'].sink = sink
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--a-machine', required=True)
+    parser.add_argument('--b-machine', required=True)
+    parser.add_argument('--a-port', type=int, default=8761)
+    parser.add_argument('--b-port', type=int, default=8762)
+    parser.add_argument('--a-com', type=int, default=2)
+    parser.add_argument('--b-com', type=int, default=2)
+    parser.add_argument('--a-number', default='5550100')
+    parser.add_argument('--b-number', default='5550100')
+    parser.add_argument('--baud', type=int, default=300)
+    parser.add_argument('--a-auto-answer', type=int, default=0)
+    parser.add_argument('--b-auto-answer', type=int, default=1)
+    parser.add_argument('--seconds', type=float, default=120.0)
+    parser.add_argument('--execute-autolog', action='store_true',
+                        help='send Ctrl+E to station A once so its Autolog list runs')
+    parser.add_argument('--a-ctrl-chords', default='',
+                        help='comma-separated scancodes to send to A as Ctrl+<code> '
+                             'chords, 1.5 s apart (e.g. 14,12 for Ctrl+T then Ctrl+E)')
+    parser.add_argument('--capture-dir',
+                        help='save both stations\' framebuffers every --capture-every seconds')
+    parser.add_argument('--capture-every', type=float, default=15.0)
+    parser.add_argument('--a-text', default='',
+                        help='text typed on station A after --action-delay seconds')
+    parser.add_argument('--b-ctrl-chords', default='',
+                        help='comma-separated scancodes sent to B as Ctrl chords')
+    parser.add_argument('--action-delay', type=float, default=6.0)
+    parser.add_argument('--receipt', required=True)
+    args = parser.parse_args(argv)
+
+    station_a = build_station(args.a_machine, args.a_port, args.a_com,
+                              args.a_number, args.baud, args.a_auto_answer, 'a')
+    station_b = build_station(args.b_machine, args.b_port, args.b_com,
+                              args.b_number, args.baud, args.b_auto_answer, 'b')
+    events = []
+
+    def journal(event):
+        events.append(event)
+        print(json.dumps(event), flush=True)
+
+    for station in (station_a, station_b):
+        journal_modem_output(station, journal)
+        # Attach at the port's current position: bytes a guest wrote before this
+        # session belong to an earlier trial and are already recorded there.
+        try:
+            history, meta = station['serial'].receive()
+        except LinkError:
+            history, meta = b'', None
+        if history:
+            journal({'event': 'skipped_history', 'station': station['label'],
+                     'bytes': len(history), 'data': history.hex(),
+                     'next': None if meta is None else meta['next']})
+
+    pair = ModemPair(station_a['modem'], station_b['modem'], journal=journal)
+    if args.execute_autolog:
+        time.sleep(2.0)
+        client = station_a['client']
+        client.key('down', 0x1D)          # left Ctrl
+        client.key('down', 0x12)          # E
+        client.key('up', 0x12)
+        client.key('up', 0x1D)
+        journal({'event': 'autolog_execute_requested', 'station': 'a'})
+    if args.a_ctrl_chords:
+        client = station_a['client']
+        for field in args.a_ctrl_chords.split(','):
+            code = int(field, 16)
+            time.sleep(1.5)
+            client.key('down', 0x1D)
+            client.key('down', code)
+            client.key('up', code)
+            client.key('up', 0x1D)
+            journal({'event': 'ctrl_chord', 'station': 'a', 'code': hex(code)})
+    started = time.time()
+    last_error = None
+    next_capture = started if args.capture_dir else None
+    # Typing and terminal switching must follow the connection: a guest that is
+    # still in its Autolog editor would otherwise receive them as edits.
+    due = []
+    connected_at = None
+    post_actions = []
+    try:
+        while time.time() - started < args.seconds:
+            now = max(station_a['client'].status()['ms'], station_b['client'].status()['ms'])
+            for station in (station_a, station_b):
+                try:
+                    data, meta = station['serial'].receive()
+                except LinkError as exc:
+                    last_error = str(exc)
+                    continue
+                if data:
+                    journal({'event': 'guest_to_modem', 'station': station['label'],
+                             'bytes': len(data), 'data': data.hex(), 'guest_ms': meta['ms']})
+                    pair.feed(station['modem'], data, meta['ms'])
+            for station in (station_a, station_b):
+                station['modem'].tick(now)
+            for station in (station_a, station_b):
+                modem = station['modem']
+                try:
+                    station['serial'].set_lines(dcd=modem.line_state()['dcd'],
+                                                ri=1 if modem.ringing else 0)
+                except LinkError as exc:
+                    last_error = str(exc)
+            for event in events:
+                if event.get('event') == 'connection' and connected_at is None:
+                    connected_at = time.time()
+                    if args.b_ctrl_chords:
+                        post_actions.append((connected_at + 8.0, 'b_chords'))
+                    if args.a_text:
+                        post_actions.append((connected_at + 14.0, 'a_text'))
+            due.extend(post_actions)
+            post_actions.clear()
+            for when, action in list(due):
+                if time.time() < when:
+                    continue
+                due.remove((when, action))
+                try:
+                    if action == 'a_text':
+                        station_a['client'].type_ascii(args.a_text)
+                        journal({'event': 'a_text_typed', 'data': args.a_text})
+                    else:
+                        client_b = station_b['client']
+                        for field in args.b_ctrl_chords.split(','):
+                            code = int(field, 16)
+                            client_b.key('down', 0x1D)
+                            client_b.key('down', code)
+                            client_b.key('up', code)
+                            client_b.key('up', 0x1D)
+                            journal({'event': 'ctrl_chord', 'station': 'b', 'code': hex(code)})
+                            time.sleep(1.0)
+                except Exception as exc:
+                    journal({'event': 'action_error', 'action': action, 'error': str(exc)})
+            if next_capture is not None and time.time() >= next_capture:
+                next_capture = time.time() + args.capture_every
+                stamp = int(time.time() - started)
+                for station in (station_a, station_b):
+                    try:
+                        png, frame = station['client'].framebuffer()
+                    except Exception as exc:  # capture is evidence, not control flow
+                        journal({'event': 'capture_error', 'station': station['label'],
+                                 'error': str(exc)})
+                        continue
+                    target = Path(args.capture_dir) / f"{station['label']}-{stamp:04d}.png"
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_bytes(png)
+                    journal({'event': 'capture', 'station': station['label'],
+                             'path': str(target), 'ms': frame.get('ms')})
+            time.sleep(0.05)
+    finally:
+        receipt = {
+            'a': {'number': args.a_number, 'com': args.a_com, 'modem': station_a['modem'].events},
+            'b': {'number': args.b_number, 'com': args.b_com, 'modem': station_b['modem'].events},
+            'totals': pair.totals,
+            'events': events,
+            'elapsed_s': round(time.time() - started, 3),
+            'last_error': last_error,
+        }
+        Path(args.receipt).write_text(json.dumps(receipt, indent=1), encoding='utf-8')
+        print(f"receipt {args.receipt}: {len(events)} events, totals {pair.totals}")
+
+
+if __name__ == '__main__':
+    main()

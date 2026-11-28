@@ -1,0 +1,100 @@
+"""Relay the two stations' serial ports byte for byte (a host null modem).
+
+Layer A of the campaign uses this to prove direction and byte integrity; Layer C
+uses it when both native terminals already believe they are online, so the
+application, not the transport, is what carries the conversation.  The emulator
+is not told anything about the peer: bytes one guest wrote are offered to the
+other guest's receiver unchanged, and every transfer is journaled.
+"""
+import argparse
+import json
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'src'))
+
+from deskmate_formats.automation.client import Client  # noqa: E402
+from deskmate_formats.telecom.link import LinkError, NullModem, SerialPort  # noqa: E402
+
+
+def station(machine, port, com, label):
+    client = Client(Path(machine) / 'automation.token', port=port)
+    client.execution_state(False)
+    serial = SerialPort(client, port=com, name=label)
+    serial.check_attached()
+    return client, serial
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--a-machine', required=True)
+    parser.add_argument('--b-machine', required=True)
+    parser.add_argument('--a-port', type=int, default=8761)
+    parser.add_argument('--b-port', type=int, default=8762)
+    parser.add_argument('--com', type=int, default=2)
+    parser.add_argument('--seconds', type=float, default=60.0)
+    parser.add_argument('--a-line', action='append', default=[],
+                        help='text typed on A, then Enter (repeatable)')
+    parser.add_argument('--b-line', action='append', default=[],
+                        help='text typed on B, then Enter (repeatable)')
+    parser.add_argument('--line-delay', type=float, default=4.0)
+    parser.add_argument('--capture-dir')
+    parser.add_argument('--receipt', required=True)
+    args = parser.parse_args(argv)
+
+    client_a, serial_a = station(args.a_machine, args.a_port, args.com, 'a')
+    client_b, serial_b = station(args.b_machine, args.b_port, args.com, 'b')
+    events = []
+
+    def journal(event):
+        events.append(event)
+        print(json.dumps(event), flush=True)
+
+    for name, serial in (('a', serial_a), ('b', serial_b)):
+        try:
+            history, meta = serial.receive()
+        except LinkError:
+            history, meta = b'', None
+        if history:
+            journal({'event': 'skipped_history', 'station': name,
+                     'bytes': len(history), 'data': history.hex()})
+
+    bridge = NullModem(serial_a, serial_b, journal=journal)
+    started = time.time()
+    due = []
+    for index, text in enumerate(args.a_line):
+        due.append((started + args.line_delay * (index + 1), client_a, text, 'a'))
+    for index, text in enumerate(args.b_line):
+        due.append((started + args.line_delay * (len(args.a_line) + index + 1),
+                    client_b, text, 'b'))
+    stamp = 0
+    try:
+        while time.time() - started < args.seconds:
+            bridge.pump()
+            for when, client, text, label in list(due):
+                if time.time() < when:
+                    continue
+                due.remove((when, client, text, label))
+                client.type_ascii(text)
+                client.tap(0x1C)
+                journal({'event': 'typed', 'station': label, 'text': text})
+            if args.capture_dir and time.time() - started >= stamp:
+                for name, client in (('a', client_a), ('b', client_b)):
+                    png = client.framebuffer()[0]
+                    path = Path(args.capture_dir) / f'{name}-{stamp:04d}.png'
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_bytes(png)
+                journal({'event': 'capture', 'stamp': stamp})
+                stamp += 5
+            time.sleep(0.05)
+    finally:
+        receipt = {'totals': bridge.totals, 'events': events,
+                   'elapsed_s': round(time.time() - started, 3)}
+        Path(args.receipt).write_text(json.dumps(receipt, indent=1), encoding='utf-8')
+        print(f'receipt {args.receipt}: totals {bridge.totals}')
+
+
+if __name__ == '__main__':
+    main()

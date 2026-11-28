@@ -1,0 +1,119 @@
+{
+ "campaign": "telecommunications-001",
+ "branch": "freebuff/telecommunications-001",
+ "base_commit": "731978a85c3979e437a36611971cfd62f84eb00f",
+ "date": "2026-11-28",
+ "emulator": {
+  "product": "86Box",
+  "version": "7.0",
+  "executable_sha256": "e7e1244588ea721aa239564a43fa2636611ae965ea8431672fdc06d8c12c280d",
+  "changed": false,
+  "serial_backend": "automation",
+  "serial_character_devices": ["serial_passthrough", "pipe", "file", "stdio",
+                               "loopback", "fujinet", "automation"],
+  "hayes_modem_device": {
+   "name": "Standard Hayes-compliant Modem",
+   "implementation": "net_modem.c",
+   "transport": "SLIP/PPP over TCP",
+   "usable_for_native_terminal_session": false,
+   "reason": "It is not a raw Hayes data pass-through, so it cannot carry a native terminal session between two guests."
+  }
+ },
+ "stations": [
+  {"id": "a", "machine": "tandy1000rsx", "dos": "5.00", "deskmate": "3.05 nine-disk install",
+   "image": "telecom-a.img", "automation_endpoint": "127.0.0.1:8761",
+   "native_com_port": 2, "fictional_extension": "5550100", "role": "originating terminal"},
+  {"id": "b", "machine": "tandy1000rsx", "dos": "5.00", "deskmate": "3.05 nine-disk install",
+   "image": "telecom-b.img", "automation_endpoint": "127.0.0.1:8762",
+   "native_com_port": 2, "fictional_extension": "5550100", "role": "answering terminal",
+   "configuration_source": "replicated from station A's verified native Setup record"}
+ ],
+ "inventory": [
+  {"path": "DESKMATE/TELECOM.PDM", "bytes": 35661,
+   "sha256": "492015d6d2bc51de123d61636cc97aacf4e78efd8576c23c3c2eab8061fb34b5",
+   "role": "native terminal and Autolog client"},
+  {"path": "DESKMATE/TELECOM.HLP", "bytes": 27648,
+   "sha256": "d78ef6d6863cf2188aabb304f0f9c190c01c1dde4e8f3d6ecd6264751b7209a2",
+   "role": "Telecom help"},
+  {"path": "DESKMATE/PC_LINK.PDM", "bytes": 72087,
+   "sha256": "3334347668812343e5deef2b6058b4e75f9dd6fe257868f994fee9215f49adbf",
+   "role": "DeskMate PC-Link online-service client, not a terminal"},
+  {"path": "DESKMATE/DB05.PCL", "bytes": 2076, "role": "PC-Link menu and prompt resources"},
+  {"path": "DESKMATE/DB09.PCL", "bytes": 11754, "role": "PC-Link registration walkthrough text"},
+  {"path": "DESKMATE/PC_DEMO.PDM", "bytes": null, "role": "absent from this installation"}
+ ],
+ "pc_link_resources": {
+  "software_version": "22.08",
+  "notice": "Copyright 1988-1990 Quantum Computer Services, Inc."
+ },
+ "native_configuration": {
+  "accessory_path": "F10 accessory menu -> Setup -> Communications Settings",
+  "port": "COM2",
+  "connection": "Modem",
+  "modem_name": "HAYES",
+  "interrupt": "IRQ3",
+  "dial_timeout_seconds": 60,
+  "persisted_file": "DESKMATE/DMCSR.CFG",
+  "persisted_file_bytes": 108,
+  "record": "csr_config",
+  "communications_bytes_before": "05f0",
+  "communications_bytes_after": "0070",
+  "pointing_device_bytes": "2801",
+  "pointing_device_bytes_when_none": "0800"
+ },
+ "hayes_traffic": {
+  "port_baud_observed": 300,
+  "startup_prologue_hex": "002b2b2b415420480d0a2b2b2b415420480d0a",
+  "setup_command_hex": "415453373d36300d0a",
+  "dial_command_hex": "4154205831205331303d3230204454353535303130300d",
+  "dial_command_text": "AT X1 S10=20 DT5550100",
+  "answer_side_hex": "52494e470d0a",
+  "connect_hex": "434f4e4e454354203330300d0a"
+ },
+ "session": {
+  "receipt": "layer-c-text-06 (private evidence)",
+  "originate": "station A Autolog Call 5550100",
+  "answer": "station B virtual modem auto-answer on first ring",
+  "connected": true,
+  "connect_result_code": "CONNECT 300",
+  "carrier_dcd": "raised on both ports",
+  "native_status_after_connect": "On Line",
+  "typed_line": "STATION A TO STATION B",
+  "typed_line_events": 20,
+  "bytes_a_to_b": 20,
+  "bytes_b_to_a": 0,
+  "station_b_terminal_view_confirmed": false
+ },
+ "compatibility_matrix": [
+  {"application": "TELECOM.PDM", "bytes": 35661, "edition": "DeskMate 3.05 nine-disk",
+   "connection_established": true, "terminal_opened": true, "text_transmitted": true,
+   "text_received_displayed": "not confirmed on station B",
+   "transfer_method_present": "XMODEM, straight ASCII",
+   "transfer_attempted": false, "byte_exact_transfer_verified": false,
+   "native_document_reopen_verified": false},
+  {"application": "TELECOM.PDM", "bytes": 35695, "edition": "documented alternate edition",
+   "connection_established": false, "terminal_opened": false, "text_transmitted": false,
+   "text_received_displayed": false, "transfer_method_present": "unknown",
+   "transfer_attempted": false, "byte_exact_transfer_verified": false,
+   "native_document_reopen_verified": false},
+  {"application": "PC_LINK.PDM", "bytes": 72087, "edition": "DeskMate 3.05 nine-disk",
+   "connection_established": false, "terminal_opened": false, "text_transmitted": false,
+   "text_received_displayed": false, "transfer_method_present": "not applicable",
+   "transfer_attempted": false, "byte_exact_transfer_verified": false,
+   "native_document_reopen_verified": false,
+   "note": "Inventory only; not executed in this campaign."}
+ ],
+ "limitations": [
+  "No file transfer was completed, so no framing, checksum or byte-exactness claim is made.",
+  "No cross-version trial was run.",
+  "Station B's terminal view was not captured; its bytes were received but its screen showed the Autolog editor.",
+  "Autolog execution is timing-sensitive and is silently dropped when a modal dialog is open.",
+  "Layer A direct serial has one direction captured byte-exactly; one bidirectional null-modem receipt is outstanding.",
+  "The automation endpoint serves one client at a time, so control and observation must share a process."
+ ],
+ "checks": {
+  "portable_tests": "python -m unittest discover -s tests/portable -p 'test_telecom*.py'",
+  "portable_tests_result": "26 tests, all passing",
+  "live_image_recheck": "TELECOM.PDM still reads 35661 bytes with the recorded SHA-256 after the FAT reader change"
+ }
+}

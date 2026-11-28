@@ -793,6 +793,32 @@
       "is_hub": false,
       "role": "dated-research",
       "source": "docs/research/release-installation-atlas-001.md"
+    },
+    {
+      "id": "research.telecom-001",
+      "slug": "research/telecom-001",
+      "title": "DeskMate Telecom and paired virtual modems",
+      "section": "research",
+      "subsection": "Application and system studies",
+      "order": 95,
+      "summary": "Dated qualification of native DeskMate Telecom between two emulated stations, including its Hayes traffic and persisted setup record.",
+      "date": "2026-11-28",
+      "is_hub": false,
+      "role": "dated-research",
+      "source": "docs/research/deskmate-telecom-001.md"
+    },
+    {
+      "id": "research.telecom-runbook",
+      "slug": "research/telecom-runbook",
+      "title": "Paired DeskMate Telecom runbook",
+      "section": "research",
+      "subsection": "Application and system studies",
+      "order": 96,
+      "summary": "Practical procedure for running two emulated DeskMate stations in one native Telecom session.",
+      "date": null,
+      "is_hub": false,
+      "role": "current-guide",
+      "source": "docs/research/deskmate-telecom-runbook.md"
     }
   ]
 }
