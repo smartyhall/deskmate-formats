@@ -48,7 +48,8 @@ and allocation policies are not interchangeable by assumption. See the
 
 ## Historical documentation
 
-Reviewed Tandy Faxback reproductions now support several of the application and
+Reviewed Tandy Faxback reproductions staged in this draft support several of
+the application and
 hardware observations above. [Faxback 4347](https://deskmate.retroconnect.org/historical-documents/faxback-4347/)
 records the DMP-240 color printer driver for DeskMate 3 or later, including the
 `DMPDE.RES` installation procedure; [Faxback 10469](https://deskmate.retroconnect.org/historical-documents/faxback-10469/)

@@ -119,7 +119,7 @@ qualified environments, and each application has its own guide:
 [Express Publisher 1.00](application-library-express-publisher.md), and the
 [blocked Quicken 2.0 attempt](application-library-quicken-2.md).
 
-Reviewed third-party Faxback reproductions are published separately from the
+Reviewed third-party Faxback reproductions are staged separately from the
 project-licensed documentation. [Faxback 5390](https://deskmate.retroconnect.org/historical-documents/faxback-5390/)
 documents the FaxMate workflow from DeskMate, catalog 250-3063, including the
 required IBM Graphics printer selection. Historical document pages state their
