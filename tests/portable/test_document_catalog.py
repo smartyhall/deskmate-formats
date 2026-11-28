@@ -1,18 +1,22 @@
 # SPDX-FileCopyrightText: 2026 Michael A. Hall
 # SPDX-License-Identifier: GPL-3.0-or-later
 import sqlite3
+import os
+import hashlib
 from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
 from tools.archive.document_catalog import (
-    classify_page, coverage, document_type, normalize_text, printed_header,
-    reconcile, refresh_fts,
+    SourceIdentityError, add_transcription, classify_page, coverage, document_type,
+    normalize_text, printed_header, reconcile, receipt_is_current, refresh_fts,
+    take_ocr_batch,
+    text_state_for, update_ocr_state, verify_source,
 )
 
 
-def fake_index(root):
+def fake_index(root, sha='a' * 64):
     index = root / 'index.sqlite'
     db = sqlite3.connect(index)
     db.executescript("""
@@ -24,7 +28,7 @@ def fake_index(root):
         CREATE TABLE catalog_ref(url TEXT, catalog TEXT, evidence TEXT);
     """)
     db.execute("INSERT INTO record VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
-               ('u1', 'tandy1000/faxback/04347.txt', 'a' * 64, 4347, 'txt',
+               ('u1', 'tandy1000/faxback/04347.txt', sha, 4347, 'txt',
                 'DMP-240  (260-2839)     Deskmate Color Driver', 'DMP-240',
                 '(260-2839)     Deskmate Color Driver', 'body-confirmed', 4347,
                 'indexed', '[]'))
@@ -129,6 +133,143 @@ class CatalogDatabaseTests(unittest.TestCase):
                              .fetchone()[0], 'none')
             db.close()
 
+    def test_relative_originals_root_is_resolved_before_containment(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            source = root / 'originals/tandy1000/faxback/04347.txt'
+            source.parent.mkdir(parents=True)
+            source.write_bytes(b'x')
+            document = {'archive_path': 'tandy1000/faxback/04347.txt', 'size': 1,
+                        'sha256': hashlib.sha256(b'x').hexdigest()}
+            previous = Path.cwd()
+            os.chdir(root)
+            try:
+                self.assertEqual(verify_source(Path('originals'), document), source.resolve())
+                document['archive_path'] = '../outside.txt'
+                with self.assertRaises(ValueError):
+                    verify_source(Path('originals'), document)
+            finally:
+                os.chdir(previous)
+
+    def test_text_state_requires_the_exact_expected_page_range(self):
+        with TemporaryDirectory() as temp:
+            db = sqlite3.connect(Path(temp) / 'catalog.sqlite')
+            from tools.archive.document_catalog import SCHEMA
+            db.executescript(SCHEMA)
+            db.execute("INSERT INTO document(id,archive_path,source_url,sha256,size,number,"
+                       "format,catalog_title,document_type,page_count) VALUES "
+                       "('faxback:00002','p','u',?,1,2,'pdf','t','technical-support-bulletin',2)",
+                       ('a' * 64,))
+            db.execute("INSERT INTO page(document_id,page_number,source_sha256,kind) "
+                       "VALUES ('faxback:00002',1,?,'text')", ('a' * 64,))
+            self.assertEqual(text_state_for(db, 'faxback:00002'), 'partial')
+            db.execute("INSERT INTO page(document_id,page_number,source_sha256,kind) "
+                       "VALUES ('faxback:00002',2,?,'blank')", ('a' * 64,))
+            self.assertEqual(text_state_for(db, 'faxback:00002'), 'complete')
+            db.execute("UPDATE page SET kind='failed' WHERE document_id='faxback:00002' "
+                       "AND page_number=2")
+            self.assertEqual(text_state_for(db, 'faxback:00002'), 'partial')
+            db.close()
+
+    def test_reconcile_refuses_changed_source_without_touching_evidence(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            originals = root / 'originals'
+            (originals / 'tandy1000/faxback').mkdir(parents=True)
+            (originals / 'tandy1000/faxback/04347.txt').write_bytes(b'x')
+            (originals / 'tandy1000/faxback/03138.pdf').write_bytes(b'%PDF-1.4')
+            catalog = root / 'catalog.sqlite'
+            source_sha = hashlib.sha256(b'x').hexdigest()
+            index, library = fake_index(root, source_sha), fake_library(root)
+            db = sqlite3.connect(catalog)
+            from tools.archive.document_catalog import SCHEMA
+            db.executescript(SCHEMA)
+            reconcile(db, index, library, originals)
+            reconcile(db, index, library, originals)
+            self.assertEqual(db.execute("SELECT sha256 FROM document "
+                                        "WHERE id='faxback:04347'").fetchone()[0], source_sha)
+            db.execute("INSERT INTO receipt VALUES ('faxback:04347:extract:old',"
+                       "'faxback:04347',NULL,'document-catalog','old','complete','{}','now',?)",
+                       (source_sha,))
+            db.commit()
+            index.unlink()
+            with self.assertRaises(SourceIdentityError):
+                reconcile(db, fake_index(root, 'c' * 64), library, originals)
+            row = db.execute("SELECT sha256 FROM document WHERE id='faxback:04347'").fetchone()
+            self.assertEqual(row[0], source_sha)
+            self.assertIsNotNone(db.execute(
+                "SELECT 1 FROM receipt WHERE unit='faxback:04347:extract:old'").fetchone())
+            db.close()
+
+    def test_ocr_batch_never_exceeds_the_caller_budget(self):
+        candidates = list(range(5))
+        self.assertEqual(take_ocr_batch(candidates, 0, 1), [0])
+        self.assertEqual(candidates, [1, 2, 3, 4])
+        self.assertEqual(take_ocr_batch(candidates, 9, 10), [1])
+        self.assertEqual(take_ocr_batch(candidates, 10, 10), [])
+
+    def test_completed_receipts_are_not_reused_for_changed_source(self):
+        self.assertTrue(receipt_is_current(('complete', 'a' * 64), 'a' * 64))
+        self.assertFalse(receipt_is_current(('complete', 'a' * 64), 'b' * 64))
+        self.assertFalse(receipt_is_current(('partial', 'a' * 64), 'a' * 64))
+        self.assertFalse(receipt_is_current(None, 'a' * 64))
+
+    def test_ocr_state_matches_exact_required_pages_and_usable_text(self):
+        with TemporaryDirectory() as temp:
+            db = sqlite3.connect(Path(temp) / 'catalog.sqlite')
+            from tools.archive.document_catalog import SCHEMA
+            db.executescript(SCHEMA)
+            db.execute("INSERT INTO document(id,archive_path,source_url,sha256,size,number,"
+                       "format,catalog_title,document_type,page_count) VALUES "
+                       "('faxback:00003','p','u',?,1,3,'pdf','t','technical-support-bulletin',2)",
+                       ('a' * 64,))
+            for page in (1, 2):
+                db.execute("INSERT INTO page(document_id,page_number,source_sha256,kind) "
+                           "VALUES ('faxback:00003',?,?,'image-only')", (page, 'a' * 64))
+            db.execute("INSERT INTO ocr_page(document_id,page_number,profile,source_sha256,"
+                       "raster_sha256,language,engine,raw_text,normalized_text) VALUES "
+                       "('faxback:00003',1,'p',?,'b','en-US','o','one','one')", ('a' * 64,))
+            db.execute("INSERT INTO ocr_page(document_id,page_number,profile,source_sha256,"
+                       "raster_sha256,language,engine,raw_text,normalized_text) VALUES "
+                       "('faxback:00003',9,'p',?,'b','en-US','o','extra','extra')", ('a' * 64,))
+            update_ocr_state(db, 'faxback:00003')
+            self.assertEqual(db.execute("SELECT ocr_state FROM document "
+                                        "WHERE id='faxback:00003'").fetchone()[0], 'partial')
+            db.execute("INSERT INTO ocr_page(document_id,page_number,profile,source_sha256,"
+                       "raster_sha256,language,engine,raw_text,normalized_text) VALUES "
+                       "('faxback:00003',2,'p',?,'b','en-US','o','','')", ('a' * 64,))
+            update_ocr_state(db, 'faxback:00003')
+            self.assertEqual(db.execute("SELECT ocr_state FROM document "
+                                        "WHERE id='faxback:00003'").fetchone()[0], 'partial')
+            db.execute("UPDATE ocr_page SET raw_text='two', normalized_text='two' "
+                       "WHERE document_id='faxback:00003' AND page_number=2")
+            update_ocr_state(db, 'faxback:00003')
+            self.assertEqual(db.execute("SELECT ocr_state FROM document "
+                                        "WHERE id='faxback:00003'").fetchone()[0], 'complete')
+            db.close()
+
+    def test_one_corrected_page_is_not_a_human_reviewed_document(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            db = sqlite3.connect(root / 'catalog.sqlite')
+            from tools.archive.document_catalog import SCHEMA
+            db.executescript(SCHEMA)
+            db.execute("INSERT INTO document(id,archive_path,source_url,sha256,size,number,"
+                       "format,catalog_title,document_type,page_count) VALUES "
+                       "('faxback:00004','p','u',?,1,4,'pdf','t','technical-support-bulletin',2)",
+                       ('a' * 64,))
+            body = root / 'page.txt'
+            body.write_text('reviewed text', encoding='utf-8')
+            add_transcription(db, 4, 1, 'corrected', body, 'manual', 'reviewer', 'one page')
+            self.assertEqual(db.execute("SELECT review_state FROM document "
+                                        "WHERE id='faxback:00004'").fetchone()[0],
+                             'partially-reviewed')
+            add_transcription(db, 4, 2, 'corrected', body, 'manual', 'reviewer', 'second page')
+            self.assertEqual(db.execute("SELECT review_state FROM document "
+                                        "WHERE id='faxback:00004'").fetchone()[0],
+                             'human-reviewed')
+            db.close()
+
     def test_search_prefers_reviewed_correction_over_raw_ocr(self):
         with TemporaryDirectory() as temp:
             catalog = Path(temp) / 'catalog.sqlite'
@@ -136,19 +277,21 @@ class CatalogDatabaseTests(unittest.TestCase):
             from tools.archive.document_catalog import SCHEMA
             db.executescript(SCHEMA)
             db.execute("INSERT INTO document(id, archive_path, source_url, sha256, size, "
-                       "number, format, catalog_title, document_type) VALUES "
-                       "('faxback:00001','p','u',?,1,1,'pdf','t','technical-support-bulletin')",
+                       "number, format, catalog_title, document_type, page_count) VALUES "
+                       "('faxback:00001','p','u',?,1,1,'pdf','t','technical-support-bulletin',1)",
                        ('a' * 64,))
-            db.execute("INSERT INTO page(document_id,page_number,kind,char_count,embedded_text) "
-                       "VALUES ('faxback:00001',1,'image-only',0,NULL)")
+            db.execute("INSERT INTO page(document_id,page_number,source_sha256,kind,char_count,"
+                       "embedded_text) VALUES ('faxback:00001',1,?,'image-only',0,NULL)",
+                       ('a' * 64,))
             db.execute("INSERT INTO ocr_page(document_id,page_number,profile,raster_sha256,"
-                       "language,engine,raw_text,normalized_text) VALUES "
-                       "('faxback:00001',1,'p',?, 'en-US','Windows.Media.Ocr','raw text','raw text')",
-                       ('b' * 64,))
+                       "source_sha256,language,engine,raw_text,normalized_text) VALUES "
+                       "('faxback:00001',1,'p',?,?,'en-US','Windows.Media.Ocr','raw text','raw text')",
+                       ('b' * 64, 'a' * 64))
             refresh_fts(db)
             self.assertEqual(db.execute('SELECT source FROM page_text').fetchone()[0], 'raw-ocr')
             db.execute("INSERT INTO transcription VALUES "
-                       "('faxback:00001',1,'corrected','corrected text','manual','reviewer','now','n')")
+                       "('faxback:00001',1,'corrected',?,'corrected text','manual','reviewer','now','n')",
+                       ('a' * 64,))
             refresh_fts(db)
             self.assertEqual(db.execute('SELECT source FROM page_text').fetchone()[0],
                              'reviewed-correction')

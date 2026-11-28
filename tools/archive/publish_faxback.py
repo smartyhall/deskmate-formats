@@ -105,6 +105,8 @@ def prepare(catalog, originals, manifest_path, numbers, dpi):
             number = entry['number']
             if numbers and number not in numbers:
                 continue
+            if entry.get('text_status') not in ('original-digital-text', 'unavailable'):
+                raise ValueError(f'Faxback {number} has unsupported unreviewed text status')
             catalog_row = db.execute('SELECT * FROM document WHERE number=? AND format=?',
                                      (number, entry['source_format'])).fetchone()
             if not catalog_row:

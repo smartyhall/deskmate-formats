@@ -2,13 +2,15 @@
 
 This campaign reconciled the privately preserved TVDog Faxback collection,
 recovered native and embedded text at page level, qualified the laboratory's
-OCR facilities, and published a small review set of ordinary Tandy Faxback
+OCR facilities, and prepared a small review set of ordinary Tandy Faxback
 documents tied to existing DeskMate research. It did not use an emulator or
 send any document to an external OCR, analysis or indexing service.
 
 The private catalog and its derivatives remain outside Git. The public set is
-limited to five documents, their byte-exact originals, four UTF-8 source-text
-derivatives (not OCR), and one rendered scan page. The operator's
+limited to five documents, their byte-exact originals, four normalized UTF-8
+source-text derivatives (not OCR), and one rendered scan page. The set is staged
+in the current draft pull request; it is not publicly deployed until that change
+is merged and the site publication workflow runs. The operator's
 [2026-11-21 publication decision](https://github.com/smartyhall/deskmate-formats/issues/154)
 governs that set; the documents remain third-party material.
 
@@ -48,7 +50,7 @@ Two catalog-number discrepancies are instructive:
   index records **12-0104**. The extra zero is archive metadata, not a printed
   fact. OCR read the printed form correctly.
 - Faxback 10469 prints **260-2839** in its scanned header. The archive title
-  index records **26-2839**. The published record uses the printed value and
+  index records **26-2839**. The staged record uses the printed value and
   records the index form as a note. The same index pattern affects the other
   DMP-240 service views.
 
@@ -75,9 +77,18 @@ one.
 
 Embedded or native text is present on 9,771 pages, or 89.12% of enumerated
 page units. At document level, 7,264 records have complete native/embedded
-coverage, 42 are partial and 946 have none. “Complete” here means every page is
-text, mixed or blank; it does not mean every page contains useful prose, and it
+coverage, 42 are partial and 946 have none. Complete now requires the exact
+expected page identity set 1..page_count and no failed page; a missing page or a
+failed PDF page is partial, so an imported page-one text result cannot certify a
+whole multi-page PDF. It does not mean every page contains useful prose, and it
 says nothing about OCR review.
+
+Every page, OCR row, transcription and receipt also records the source SHA-256
+it was derived from. Reconciliation refuses to rebind an existing document to
+changed bytes or a changed format, and completed receipts are reused only when
+their source SHA-256 still matches. This prevents a stale extraction, OCR row or
+review from qualifying a changed source. The migration is additive: it does not
+delete or rebuild existing private evidence.
 
 TXT bodies are decoded as CP437 with replacement only for undecodable bytes.
 The original bytes are never rewritten. Normalization collapses layout
@@ -146,17 +157,22 @@ privately as `ocr-quality.json` beside the catalog.
 
 ### Sustained private pass
 
-After qualification, the same 2,000 px profile was run across the remaining
-OCR candidates in document-number order. The pass was stopped at a coherent
-cutoff after 501 distinct pages from 401 documents. Together with the two
-comparison profiles on the 22-page qualification corpus, the catalog holds 545
-OCR rows. There were zero OCR failure receipts. Pages are committed as they
-are recognized, so stopping the worker did not lose completed work.
+After qualification, the same 2,000 px profile was run across the remaining OCR
+candidates in document-number order. The pass was stopped at a coherent cutoff
+after 501 distinct pages from 401 documents. Together with the two comparison
+profiles on the 22-page qualification corpus, the catalog holds 545 OCR rows.
+There were zero failed recognitions and zero empty-output pages. Pages are
+committed as they are recognized, so stopping the worker did not lose completed
+work. Recognition coverage is not transcription accuracy, and neither is a
+human review: the corrected-page count is zero.
 
 At the cutoff, 401 of the 1,053 documents that needed OCR were complete, 652
-still needed OCR and 768 candidate pages remained. That is 39.5% page coverage
-of the 1,269 OCR-candidate pages. The remaining queue is recorded and
-resumable; it is not reported as complete text recovery.
+still needed OCR and 768 candidate pages remained. That is 501 of 1,269
+candidate pages (39.5%) with usable recognized text. The remaining queue is
+recorded and resumable; it is not reported as complete text recovery. OCR
+completion is determined from the exact required page identities, not from a
+count of arbitrary rows; empty output and failed attempts do not count as
+recognized text.
 
 ## 4. Resumable catalog and search
 
@@ -166,9 +182,10 @@ provides the campaign pipeline. Its subcommands are `reconcile`, `extract`,
 
 - Work is keyed by source SHA-256, page number and a configuration hash that
   includes renderer, resolution, language, Windows build and worker digest.
-- Receipts are idempotent. Re-running skips completed extraction and OCR units;
-  a changed profile creates a separate OCR identity rather than overwriting
-  earlier output.
+- Receipts are idempotent only for the same source identity. Re-running skips
+  completed extraction and OCR units when their source SHA-256 matches; a
+  changed profile creates a separate OCR identity, and changed source bytes are
+  refused pending explicit reconciliation.
 - Every OCR row binds the raster SHA-256, source document, page, profile,
   language and engine. Rasters are temporary; the raw text and hashes persist.
 - Raw OCR lives in `ocr_page`. Reviewed corrections live in `transcription`
@@ -197,34 +214,40 @@ python tools/archive/document_catalog.py publication CATALOG.sqlite --mark 4347 
   --state eligible --reason "DeskMate color driver"
 ```
 
-## 5. Publication set
+## 5. Publication set prepared for review
 
-Five ordinary technical-support documents are published under
-`historical-documents/`. Four are original digital text, published with a UTF-8
-derivative and no OCR. One is a scanned parts view, published as the original
-PDF and a page PNG with no transcription.
+Five ordinary technical-support documents are staged under
+`historical-documents/` in this draft. Four are original digital text, with a
+normalized UTF-8 derivative and no OCR. One is a scanned parts view, with the
+original PDF and a page PNG and no transcription. The originals stay byte-exact;
+the UTF-8 derivatives are normalized text and are not byte-exact encodings.
 
-| Document | Historical identity | Text status | Research connection |
-| --- | --- | --- | --- |
-| [Faxback 4347](https://deskmate.retroconnect.org/historical-documents/faxback-4347/) | DMP-240 DeskMate color driver, catalog 260-2839 | Original digital text | Printing and DeskMate 3 compatibility |
-| [Faxback 5390](https://deskmate.retroconnect.org/historical-documents/faxback-5390/) | FaxMate DeskMate usage, catalog 250-3063 | Original digital text | FaxMate and printing requirements |
-| [Faxback 1209](https://deskmate.retroconnect.org/historical-documents/faxback-1209/) | Music instrument creation, Tandy 1000 TL, catalog 250-1601 | Original digital text | Native Music and Sound research |
-| [Faxback 1229](https://deskmate.retroconnect.org/historical-documents/faxback-1229/) | Music instrument creation, Tandy 1000 TL/2, catalog 250-1602 | Original digital text | Separate TL/2 edition |
-| [Faxback 10469](https://deskmate.retroconnect.org/historical-documents/faxback-10469/) | DMP-240 printer parts view 1 | No transcription | DMP-240 hardware family |
+| Document | Route (draft) | Historical identity | Text status | Research connection |
+| --- | --- | --- | --- | --- |
+| Faxback 4347 | `/historical-documents/faxback-4347/` | DMP-240 DeskMate color driver, catalog 260-2839 | Original digital text | Printing and DeskMate 3 compatibility |
+| Faxback 5390 | `/historical-documents/faxback-5390/` | FaxMate DeskMate usage, catalog 250-3063 | Original digital text | FaxMate and printing requirements |
+| Faxback 1209 | `/historical-documents/faxback-1209/` | Music instrument creation, Tandy 1000 TL, catalog 250-1601 | Original digital text | Native Music and Sound research |
+| Faxback 1229 | `/historical-documents/faxback-1229/` | Music instrument creation, Tandy 1000 TL/2, catalog 250-1602 | Original digital text | Separate TL/2 edition |
+| Faxback 10469 | `/historical-documents/faxback-10469/` | DMP-240 printer parts view 1 | No transcription | DMP-240 hardware family |
 
 The manifest records source URL, exact size and SHA-256, catalog title, printed
 identity where read, text quality, review note, provenance, rights note and
-research links. Each document page shows the original, its text status and
-bidirectional links to the relevant research page. The site index groups the
-documents under one compact navigation entry instead of expanding the primary
-sidebar.
+research links. The audit requires exactly one original whose format, digest and
+size match the declared source, exactly one text derivative when text is
+published, and exact page coverage for page images. It rejects missing or
+duplicate originals, inconsistent identities, malformed coverage and the
+unreviewed `raw-ocr` state. Each document page shows the original, its text
+status and links to the relevant research page; those research pages link back
+to the documents. The site index groups the documents under one compact
+navigation entry instead of expanding the primary sidebar, and the sitemap lists
+the hub and all five routes.
 
 Original Tandy documents and any faithful transcription remain third-party
 material. They are classified `LicenseRef-Third-Party-Tandy-Faxback`, not
 GPL, Creative Commons or Apache. The site footer and each document page repeat
 that distinction. The project claims no endorsement by Tandy or Radio Shack.
 
-Faxback 10469 is deliberately published without text. Its OCR is legible for
+Faxback 10469 is deliberately staged without text. Its OCR is legible for
 the header but the page is a pictorial parts view; presenting callout OCR as a
 transcription would add no reliable prose and would invite misreading. The
 original scan is available for inspection, and the page states that no
@@ -253,7 +276,7 @@ native runtime confirmations.
   control codes, errors, features, macros, menu settings, pinouts, Print Shop
   instructions, RAM upgrade, ribbon, self-test, specifications, drivers and
   four service views (10469–10472). Faxback 4347 is the DeskMate-specific edge
-  into that family. Only view 1 is published here; the other views remain
+  into that family. Only view 1 is staged here; the other views remain
   private leads.
 - **Leading zeros are metadata hazards.** The archive index supplies 12-0104
   for a document that prints 12-104, and 26-2839 for a scan that prints
@@ -285,12 +308,22 @@ before any product, price or release claim is made.
 
 The site's document unit tests cover manifest identity, source URL policy,
 asset existence and hashes, slug rules, text-status rendering, navigation and
-the third-party rights label. The site builds with 72 files, and the generated
-link/fragment check reports 69 HTML pages, 3,506 internal references and zero
-issues. The repository audit counts 4,327 source files, 343 application-
+the third-party rights label. The audit's synthetic negative tests reject
+missing or duplicate originals, source-identity mismatches, malformed text
+coverage and the unreviewed `raw-ocr` status. The site builds with 72 files, the
+generated link/fragment check reports 69 HTML pages, 3,506 internal references
+and zero issues, and the sitemap and search index include the hub and all five
+routes. The repository audit counts 4,341 source files, 343 application-
 generated fixtures, 31 listening WAVs, 558 Draw comparison artifacts, 128
 documentary site images and 10 Faxback assets; it passes. REUSE lint passes
-over 2,161 files and recognizes the new third-party classification.
+over 2,169 files and recognizes the new third-party classification.
+
+The targeted browser qualification explicitly requested the hub and all five
+routes with the desktop, mobile, reflow and no-JavaScript profiles, plus axe
+checks. Chromium and WebKit produced 48 successful renderings with 0 failures,
+0 inconclusive results and 0 axe violations. Firefox could not launch because
+the host lacks its system libraries; that engine is reported as skipped, not as
+a pass.
 
 The private working store is about 353 MB: the SQLite catalog is about 100 MB,
 the campaign virtual environment accounts for most of the remainder, and page
@@ -315,7 +348,7 @@ Remaining limits:
   PowerShell worker reports no confidence values.
 - Dense tables, rotated pages and mixed text/scan pages were sampled, not
   exhaustively solved. Page-level classification identifies them for review.
-- The five published documents are a bounded pilot, not an expansion of public
+- The five staged documents are a bounded pilot, not an expansion of public
   coverage to the whole corpus. Broader publication still requires OCR
   qualification and operator approval under issue #154.
 
@@ -331,7 +364,8 @@ python tools/archive/document_catalog.py ocr CATALOG.sqlite \
 python tools/archive/document_catalog.py status CATALOG.sqlite
 python tools/archive/ocr_qualify.py CATALOG.sqlite --numbers 10000 10469 3144 \
   --profiles PROFILE_A PROFILE_B PROFILE_C
-python tools/archive/publish_faxback.py MANIFEST ASSETS CATALOG.sqlite \
+python tools/archive/publish_faxback.py CATALOG.sqlite \
+  --originals MIRROR --manifest website/faxback-documents.json \
   --numbers 4347 5390 1209 1229 10469
 ```
 

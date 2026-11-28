@@ -22,6 +22,7 @@ function parseArgs(argv) {
     serveDir: null,
     pages: "all",
     pageMap: path.join(__dirname, "..", "docs", "site", "page-map.json"),
+    documentManifest: path.join(__dirname, "..", "website", "faxback-documents.json"),
     engines: DEFAULT_ENGINES.join(","),
     profiles: DEFAULT_PROFILES.join(","),
     out: "local-results/qualification",
@@ -42,6 +43,7 @@ function parseArgs(argv) {
     else if (flag === "--serve-dir") options.serveDir = value();
     else if (flag === "--pages") options.pages = value();
     else if (flag === "--page-map") options.pageMap = value();
+    else if (flag === "--document-manifest") options.documentManifest = value();
     else if (flag === "--engines") options.engines = value();
     else if (flag === "--profiles") options.profiles = value();
     else if (flag === "--out") options.out = value();

@@ -9,6 +9,7 @@ const MANIFEST = path.join(ROOT, "website", "faxback-documents.json");
 const ASSETS = path.join(ROOT, "website", "src", "assets", "faxback");
 const THIRD_PARTY = "LicenseRef-Third-Party-Tandy-Faxback";
 const SOURCE_PREFIX = "http://ftp.oldskool.org/pub/tvdog/tandy1000/faxback/";
+const TEXT_STATUSES = new Set(["original-digital-text", "reviewed-ocr", "unavailable"]);
 
 function fail(message) {
   throw new Error("Faxback document manifest: " + message);
@@ -33,7 +34,13 @@ function readManifest() {
     }
     if (!entry.source_url.startsWith(SOURCE_PREFIX)) fail("unapproved source URL");
     if (!["txt", "pdf"].includes(entry.source_format)) fail("unsupported source format");
+    if (!TEXT_STATUSES.has(entry.text_status)) fail("unreviewed or unknown text status");
+    if (!/^[0-9a-f]{64}$/.test(entry.source_sha256) ||
+        !Number.isInteger(entry.source_size) || entry.source_size < 1)
+      fail("invalid source identity");
+    if (!Number.isInteger(entry.page_count) || entry.page_count < 1) fail("invalid page count");
     if (!Array.isArray(entry.assets) || entry.assets.length === 0) fail("missing assets");
+    const originals = [], textAssets = [], pageImages = [];
     for (const asset of entry.assets) {
       if (!/^[a-z0-9][a-z0-9_.-]*$/.test(asset.path) || asset.path.includes(".."))
         fail("unsafe asset path");
@@ -43,8 +50,38 @@ function readManifest() {
       if (!fs.existsSync(location)) fail("missing asset " + entry.id + "/" + asset.path);
       if (fs.statSync(location).size !== asset.size) fail("asset size mismatch " + asset.path);
       if (asset.role === "page-image" &&
-          (!Number.isInteger(asset.width) || !Number.isInteger(asset.height))) fail("missing dimensions");
+          (!Number.isInteger(asset.width) || !Number.isInteger(asset.height) ||
+           !Number.isInteger(asset.page) || asset.page < 1)) fail("missing dimensions");
+      if (asset.role === "original") originals.push(asset);
+      else if (asset.role === "source-text") textAssets.push(asset);
+      if (asset.role === "page-image") pageImages.push(asset);
+      if (!["original", "source-text", "page-image"].includes(asset.role))
+        fail("unknown asset role");
     }
+    if (originals.length !== 1) fail("expected exactly one original");
+    const original = originals[0];
+    if (original.sha256 !== entry.source_sha256 || original.size !== entry.source_size)
+      fail("original does not match source identity");
+    if (path.extname(original.path).toLowerCase() !== "." + entry.source_format)
+      fail("original format disagrees with source");
+    if (entry.source_format === "pdf" && original.pages !== entry.page_count)
+      fail("original page count disagrees");
+    if (textAssets.length > 1) fail("duplicate text derivatives");
+    if (entry.text_status === "unavailable" && textAssets.length)
+      fail("unavailable text has a derivative");
+    if (entry.text_status !== "unavailable") {
+      if (textAssets.length !== 1) fail("text status needs one derivative");
+      if (textAssets[0].pages !== entry.page_count ||
+          textAssets[0].text_quality !== entry.text_status)
+        fail("text derivative coverage is inconsistent");
+    }
+    if (entry.source_format === "pdf") {
+      const pages = pageImages.map((item) => item.page).sort((a, b) => a - b);
+      if (pages.length !== entry.page_count || pages.some((page, index) => page !== index + 1))
+        fail("page images must cover every page");
+    } else if (pageImages.length) fail("text documents do not need page images");
+    if (typeof entry.review_note !== "string" || !entry.review_note.trim())
+      fail("missing review note");
     for (const link of entry.research_links || []) {
       if (!byId.has(link.page_id)) fail("unknown research page " + link.page_id);
     }
@@ -116,7 +153,6 @@ function identityRows(entry) {
 const TEXT_STATUS = {
   "original-digital-text": "Original digital text (source text, not OCR)",
   "reviewed-ocr": "Reviewed archival transcription of the scan",
-  "raw-ocr": "Raw OCR, not corrected",
   unavailable: "No transcription available",
 };
 function renderText(entry) {
@@ -132,7 +168,7 @@ function renderText(entry) {
     '<p class="faxback-text-status"><strong>' + escapeHtml(status) + "</strong>" +
     (entry.text_note ? " — " + escapeHtml(entry.text_note) : "") + "</p>" +
     '<pre class="faxback-text" tabindex="0">' + escapeHtml(body) + "</pre>" +
-    '<p><a href="' + escapeHtml(assetUrl(entry, item)) + '">Open the UTF-8 text derivative</a>. ' +
+    '<p><a href="' + escapeHtml(assetUrl(entry, item)) + '">Open the normalized UTF-8 text derivative</a>. ' +
     "The byte-exact original remains available above.</p></section>";
 }
 function renderFacsimile(entry) {
@@ -211,7 +247,7 @@ function renderIndex() {
     "<th scope=\"col\">Type</th><th scope=\"col\">Original</th></tr></thead><tbody>" +
     rows + "</tbody></table></div>" +
     "<p>Each page states whether its text is original digital source text, a reviewed " +
-    "transcription, raw OCR, or unavailable. A scan can be inspected before its transcription " +
+    "transcription, or unavailable. A scan can be inspected before its transcription " +
     "is ready.</p>";
 }
 function searchRecords() {

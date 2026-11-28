@@ -6,6 +6,7 @@ import hashlib
 import json
 import re
 from struct import unpack_from
+import subprocess
 import sys
 import tarfile
 import zipfile
@@ -15,8 +16,7 @@ if (ROOT / 'src/deskmate_formats').is_dir():
     sys.path.insert(0, str(ROOT / 'src'))
 from deskmate_formats.supervisor import draw_comparison_audit as draw_audit
 
-EXCLUDED = {'.git', '.review', '.worktrees', '_site', 'build', 'dist', 'local-results',
-            'private-fixtures', '.ruff_cache', 'node_modules', 'vendor'}
+ARCHIVE_EXCLUDED = {'.git', '__pycache__'}
 FIXTURE_DIR = Path('tests/fixtures/application-generated')
 LISTENING_DIR = Path('examples/music-listening/v1')
 LISTENING_CASES = ('major-scale', 'minor-scale', 'chromatic-scale', 'major-cadence', 'minor-cadence')
@@ -101,7 +101,7 @@ FAXBACK_MANIFEST = Path('website/faxback-documents.json')
 FAXBACK_LICENSE = 'LicenseRef-Third-Party-Tandy-Faxback'
 FAXBACK_SOURCE_PREFIX = 'http://ftp.oldskool.org/pub/tvdog/tandy1000/faxback/'
 FAXBACK_TEXT_STATES = {
-    'original-digital-text', 'reviewed-ocr', 'raw-ocr', 'unavailable',
+    'original-digital-text', 'reviewed-ocr', 'unavailable',
 }
 SITE_IMAGE_MAX_BYTES = 6 * 1024 * 1024
 SITE_IMAGE_MAX_PIXELS = 4_000_000
@@ -250,11 +250,15 @@ def faxback_manifest():
             raise ValueError('invalid Faxback source size: ' + identifier)
         if document['text_status'] not in FAXBACK_TEXT_STATES:
             raise ValueError('invalid Faxback text status: ' + identifier)
+        if type(document.get('page_count')) is not int or document['page_count'] < 1:
+            raise ValueError('invalid Faxback page count: ' + identifier)
         if 'not covered by the project' not in document['rights_note']:
             raise ValueError('Faxback rights note must exclude project licenses: ' + identifier)
         assets = document.get('assets')
         if type(assets) is not list or not assets:
             raise ValueError('missing Faxback assets: ' + identifier)
+        originals = []
+        source_texts = []
         page_images = []
         for asset in assets:
             if not isinstance(asset, dict):
@@ -274,21 +278,55 @@ def faxback_manifest():
                 raise ValueError('invalid Faxback asset identity: ' + relative)
             if role == 'page-image':
                 if (type(asset.get('width')) is not int or type(asset.get('height')) is not int
+                        or type(asset.get('page')) is not int or asset['page'] < 1
                         or not 0 < asset['width'] <= 4096 or not 0 < asset['height'] <= 4096
                         or asset['width'] * asset['height'] > SITE_IMAGE_MAX_PIXELS):
                     raise ValueError('invalid Faxback page image dimensions: ' + relative)
-                page_images.append(asset.get('page'))
+                page_images.append(asset)
+            elif role == 'original':
+                originals.append(asset)
+            else:
+                source_texts.append(asset)
             entries[relative] = {**asset, 'document': document, 'identifier': identifier}
+        if len(originals) != 1:
+            raise ValueError('Faxback document needs exactly one original: ' + identifier)
+        original = originals[0]
+        if (original['sha256'] != document['source_sha256']
+                or original['size'] != document['source_size']):
+            raise ValueError('Faxback original does not match source identity: ' + identifier)
+        expected_suffix = '.' + document['source_format']
+        if PurePosixPath(original['path']).suffix.lower() != expected_suffix:
+            raise ValueError('Faxback original format disagrees with source: ' + identifier)
+        expected_media = ('text/plain; charset=cp437' if document['source_format'] == 'txt'
+                          else 'application/pdf')
+        if original.get('media_type') != expected_media:
+            raise ValueError('Faxback original media type is wrong: ' + identifier)
+        if document['source_format'] == 'pdf' and original.get('pages') != document['page_count']:
+            raise ValueError('Faxback original page count disagrees: ' + identifier)
+        if len(source_texts) > 1:
+            raise ValueError('Faxback document has duplicate text derivatives: ' + identifier)
+        if document['text_status'] == 'unavailable':
+            if source_texts:
+                raise ValueError('unavailable Faxback text has a derivative: ' + identifier)
+        else:
+            if len(source_texts) != 1:
+                raise ValueError('Faxback text status needs one derivative: ' + identifier)
+            text_asset = source_texts[0]
+            if (text_asset.get('pages') != document['page_count']
+                    or text_asset.get('text_quality') != document['text_status']):
+                raise ValueError('Faxback text derivative coverage is inconsistent: ' + identifier)
+            if text_asset.get('media_type') != 'text/plain; charset=utf-8':
+                raise ValueError('Faxback text derivative media type is wrong: ' + identifier)
+            if document['text_status'] == 'reviewed-ocr' and not document['review_note'].strip():
+                raise ValueError('reviewed OCR needs a review note: ' + identifier)
         if document['source_format'] == 'pdf':
-            if sorted(page_images) != list(range(1, len(page_images) + 1)):
+            pages = [asset.get('page') for asset in page_images]
+            if sorted(pages) != list(range(1, document['page_count'] + 1)):
                 raise ValueError('Faxback page images must cover every page: ' + identifier)
-            if document.get('page_count') != len(page_images):
-                raise ValueError('Faxback page count disagrees with images: ' + identifier)
+            if any(asset.get('media_type') != 'image/png' for asset in page_images):
+                raise ValueError('Faxback page image media type is wrong: ' + identifier)
         elif page_images:
             raise ValueError('text Faxback documents do not need page images: ' + identifier)
-        has_text = any(asset['role'] == 'source-text' for asset in assets)
-        if (document['text_status'] == 'unavailable') == has_text:
-            raise ValueError('Faxback text status and derivative disagree: ' + identifier)
     return entries
 
 
@@ -364,11 +402,35 @@ def check_site_image(rel, data, entry):
     if not last:
         raise ValueError('site PNG missing end: ' + rel)
 
+def ignored_paths():
+    """Return Git-ignored paths so local build output is skipped exactly."""
+    if not (ROOT / '.git').exists():
+        return set()
+    try:
+        result = subprocess.run(
+            ['git', 'ls-files', '--others', '--ignored', '--exclude-standard',
+             '--directory', '-z'], cwd=ROOT, capture_output=True, check=True)
+    except (OSError, subprocess.CalledProcessError):
+        return set()
+    return {item.rstrip('/') for item in result.stdout.decode('utf-8', 'replace').split('\0')
+            if item}
+
+
+def is_ignored(rel, ignored):
+    value = rel.as_posix()
+    return any(value == prefix or value.startswith(prefix + '/') for prefix in ignored)
+
+
 def source_files():
+    ignored = ignored_paths()
+    generated = set() if (ROOT / '.git').exists() else {'build', 'dist'}
     for path in sorted(ROOT.rglob('*')):
         rel = path.relative_to(ROOT)
-        if any(part in EXCLUDED or part.startswith('.venv') or
-               part.endswith('.egg-info') or part == '__pycache__' for part in rel.parts):
+        if rel.parts and rel.parts[0] == '.git':
+            continue
+        if rel.parts and rel.parts[0] in generated:
+            continue
+        if is_ignored(rel, ignored):
             continue
         if path.is_symlink() or path.is_junction() or path.is_file():
             yield path
@@ -722,7 +784,7 @@ def audit():
         else:
             raise ValueError('unexpected build artifact: ' + path.name)
         for name, data in members:
-            if any(part in EXCLUDED or part.startswith('.venv') for part in Path(name).parts):
+            if any(part in ARCHIVE_EXCLUDED for part in Path(name).parts):
                 raise ValueError('excluded directory in archive: ' + name)
             if (Path(name).suffix.lower() in BAD_EXT
                     or PurePosixPath(name).name.upper() == 'DMCORKBD'
