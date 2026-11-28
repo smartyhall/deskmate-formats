@@ -50,6 +50,35 @@ remain in private laboratory storage.
 - Added public routes for the overview and five guides, and retargeted the
   captures to those pages.
 
+## Browser qualification and follow-on evidence
+
+- Reference browser qualification run `46128415163` (job `140928063630`,
+  artifact `15256282901`) reported 18 findings and one inconclusive rendering
+  across the overview route and the five application guides. Every finding was
+  the same axe rule, `scrollable-region-focusable`, on the article's `<table>`
+  and `<pre>` elements: the site layout makes both scroll containers, and
+  neither could take keyboard focus. The inconclusive rendering was a Firefox
+  desktop capture of the Express Publisher guide whose figure had not loaded.
+- That scroll-container pattern is site-wide, not specific to these pages, and
+  PR #225 already replaces it with a `table-scroll` wrapper and a `pre` that
+  carry `tabindex="0"` plus a visible focus outline. Applying that existing
+  change to the renderer locally and rerunning the overview and guide routes
+  on two profiles produced 24 of 24 passing renderings (chromium and webkit).
+  Without it, the same routes report only the `scrollable-region-focusable`
+  finding. Firefox could not
+  be exercised in the local laboratory because the Playwright build needs
+  `msvcp140_1.dll`, which is absent. This campaign therefore depends on PR #225
+  for keyboard-accessible tables and code blocks and does not carry a competing
+  implementation.
+- The four documentary captures are marked `eager` in
+  `website/reference-images.json` so that a deferred load cannot leave a figure
+  blank in a browser that starts lazy loading late, which is what the Firefox
+  capture above showed.
+- The Lotus reopen and the Express Publisher `.EPD` create-and-reopen reported
+  by graphical input qualification 001 (pull request #229) are follow-on
+  observations from a separate campaign. They are recorded as such on those
+  pages and in the registry, and they do not change this campaign's states.
+
 ## Publication status
 
 - Published: authored documentation, registry, receipts, the media builder

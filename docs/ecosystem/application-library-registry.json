@@ -5,6 +5,13 @@
   "description": "Reusable DeskMate application environments qualified during campaign application-library-001. Commercial media, installed program trees, disk images, ROMs and raw captures are private; this file records opaque identifiers, hashes and observations only.",
   "evidence_page": "docs/evidence/application-library-001/README.md",
   "overview": "docs/ecosystem/application-library.md",
+  "follow_on_campaigns": [
+    {
+      "id": "graphical-input-qualification-001",
+      "reference": "pull request #229",
+      "note": "Separate campaign. Its qualified workflows are recorded as follow_on_observations on the affected applications; they are not accomplishments or states of application-library-001."
+    }
+  ],
   "qualification_state_definitions": {
     "verified_media": "Archive matches its transfer receipt by size and SHA-256.",
     "inspected_installer": "Installer identified far enough to record its model, choices and media order.",
@@ -202,6 +209,16 @@
         "candidate_baseline": true,
         "independent_canonical": false
       },
+      "follow_on_observations": [
+        {
+          "campaign": "graphical-input-qualification-001",
+          "reference": "pull request #229",
+          "workflow": "Open SYNTH001.WK1 through the application's original file list",
+          "result": "Worksheet reopened with A1 = 10, A2 = 20, A3 = 30 and +A1+A2 shown for A3",
+          "document_written": false,
+          "affects_campaign_states": false
+        }
+      ],
       "guide": "docs/ecosystem/application-library-lotus-spreadsheet.md",
       "baseline": "applib-001-lotus",
       "stopped_disk_sha256": "fa626de115c9701df774b16a9cfe294ca1b8671a77ed1d94538af52a50728c9a",
@@ -268,6 +285,20 @@
         "candidate_baseline": true,
         "independent_canonical": false
       },
+      "follow_on_observations": [
+        {
+          "campaign": "graphical-input-qualification-001",
+          "reference": "pull request #229",
+          "workflow": "Create page text, Save As, exit, cold reopen",
+          "result": "SYNTH01.EPD written and reopened cold with its synthetic page text",
+          "document": {
+            "path": "C:\\EXPRESS\\DOCS\\SYNTH01.EPD",
+            "bytes": 3265,
+            "sha256": "9ddb9368364b8b283d080bd95f9a0bac8c30fb3146a7ed9ab6335c5b5471bec0"
+          },
+          "affects_campaign_states": false
+        }
+      ],
       "guide": "docs/ecosystem/application-library-express-publisher.md",
       "baseline": "applib-001-express",
       "stopped_disk_sha256": "b9147b1d987a5ba43195610589c9d3cc22a049f1f4cd3dd6b52aebca67f26444",
@@ -330,6 +361,15 @@
         "candidate_baseline": false,
         "independent_canonical": false
       },
+      "follow_on_observations": [
+        {
+          "campaign": "graphical-input-qualification-001",
+          "reference": "pull request #229",
+          "workflow": "Guest pointer automation",
+          "result": "Pointer input demonstrated for the DeskMate Desktop and accessory menus; no Quicken installation attempted",
+          "affects_campaign_states": false
+        }
+      ],
       "guide": "docs/ecosystem/application-library-quicken-2.md",
       "baseline": "applib-001-quicken2",
       "stopped_disk_sha256": "40099ef1fdbb01935e78afe010169b10d907394420d35505c82cd97c151f02a0",

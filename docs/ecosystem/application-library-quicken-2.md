@@ -83,7 +83,11 @@ or establish member compatibility first.
 - A verified Release 4 second program disk, or a complete Release 4 set with
   its original labels.
 - A pointer-capable input path for the DeskMate Desktop accessory menus, which
-  would also unblock other accessory-based installers.
+  would also unblock other accessory-based installers. A later campaign
+  (graphical input qualification 001, pull request #229) demonstrated guest
+  pointer automation that clears this blocker, but no Quicken installation has
+  been attempted with it: the splash stop and the missing second disk above
+  both remain unresolved.
 - Read the manual (`qdmman.zip`, SHA-256 `cc306413e5b78e73cc33d00c9f25cf7761985e202b9a7fbf6bcecd5084d141ef`)
   for the documented disk layout before substituting media.
 

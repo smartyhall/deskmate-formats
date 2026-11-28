@@ -90,8 +90,8 @@ runtime's 570K conventional-memory requirement and its expectation of
 
 Qualification states: verified media, inspected installer, installed, native launch,
 partial functional testing, candidate baseline preserved. Native document
-creation and cold reopen: **not achieved**. Independent canonical
-qualification: not achieved.
+creation and cold reopen in this campaign: **not achieved**. Independent
+canonical qualification: not achieved.
 
 1. Typed "SYNTHETIC PAGE" into the page area; the text appeared as a placed text
    object in Text Mode.
@@ -105,6 +105,21 @@ dialog, but not through a native save. This is a guest-input limitation, not an
 application defect: the same dialog path accepted a pointer device in the
 original environment.
 
+### Follow-on observation (separate campaign)
+
+A later campaign, graphical input qualification 001 (pull request #229), used
+guest pointer automation to complete the path this session could not. It placed
+the page text, reached File → Save As with File Type "Document" in
+`C:\EXPRESS\DOCS`, entered a name, and the application wrote `SYNTH01.EPD`
+(3,265 bytes, SHA-256
+`9ddb9368364b8b283d080bd95f9a0bac8c30fb3146a7ed9ab6335c5b5471bec0`). After
+exiting to DOS and restarting the emulator, `EPDM DOCS\SYNTH01.EPD` reopened
+the document cold with its synthetic page text.
+
+The document and the reopened image stay private with that campaign. This page
+records the observation as a follow-on result; native document creation and
+cold reopen for Application Library 001 remain unachieved.
+
 ## Native files
 
 - `.EPD` — Express Publisher document, the Save As default type.
@@ -117,7 +132,8 @@ original environment.
 
 ## Limitations
 
-- No native document was saved, so no `.EPD` sample exists yet.
+- No native document was saved in this campaign, so no `.EPD` sample was
+  captured here; the follow-on campaign above created its own private one.
 - The installer's options were accepted at their defaults; the art-copy option
   and the alternate printer drivers were not exercised.
 - The distribution bundles a 03.05.00 runtime, so this baseline must not be used

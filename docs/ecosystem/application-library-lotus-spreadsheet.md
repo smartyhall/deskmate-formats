@@ -55,8 +55,8 @@ Both disks are file sets rather than images. They were built as labelled
 
 Qualification states: verified media, inspected installer, installed, native launch,
 partial functional testing, native document creation, candidate baseline
-preserved. Cold reopen: **not verified**. Independent canonical qualification:
-not achieved.
+preserved. Cold reopen in this campaign: **not verified**. Independent canonical
+qualification: not achieved.
 
 Fictional values only:
 
@@ -82,6 +82,19 @@ above come from that extraction, not from the application re-reading it.
 Treat the workflow as qualified through native save, and reopen as an open item
 that needs a pointer device or a different input path.
 
+### Follow-on observation (separate campaign)
+
+A later campaign, graphical input qualification 001 (pull request #229),
+supplied that missing pointer path and reopened the same worksheet through the
+application's original File → Open file list. It reports `A1 = 10`, `A2 = 20`,
+`A3 = 30`, and `+A1+A2` in the control line when `A3` is selected, and that the
+reopen wrote no document.
+
+That result belongs to the later campaign. It was not produced here, the cold
+reopen state recorded above for Application Library 001 is unchanged, and the
+saved worksheet (`SYNTH001.WK1`, 1,443 bytes) and its hash remain this
+campaign's evidence.
+
 ## Native files
 
 - `.WK1` — the application's worksheet format; the save dialog proposes
@@ -92,7 +105,8 @@ that needs a pointer device or a different input path.
 
 ## Limitations
 
-- Reopen not verified natively, as described above.
+- Reopen not verified natively in this campaign, as described above; see the
+  follow-on observation for the later campaign's result.
 - Desktop-integrated launch not exercised.
 - The worksheet was saved over an earlier attempt from the same session; the
   qualified file is the final 1,443-byte version.

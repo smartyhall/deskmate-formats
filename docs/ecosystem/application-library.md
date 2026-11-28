@@ -66,6 +66,17 @@ Publisher is installed, launched, and partially tested, but has no native
 document; Lotus has a document but no verified cold reopen; HomeWord II reaches
 native document creation and cold reopen. None is canonical.
 
+### Follow-on observations from other campaigns
+
+The states above describe what this campaign verified. Two workflows that
+Application Library 001 recorded as unachieved were later completed in a
+separate campaign, graphical input qualification 001 (pull request #229): it
+reopened the Lotus worksheet through the application's own File → Open file
+list, and it wrote and cold-reopened a native Express Publisher `.EPD`
+document. Those results are recorded on the two application pages as follow-on
+observations. They belong to that campaign, they were not produced here, and
+the states recorded for this campaign are unchanged.
+
 ## Host environment and baselines
 
 All installations started from the same verified DOS 5.00 baseline and one

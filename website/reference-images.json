@@ -2036,7 +2036,8 @@
         "alt": "Installer screen reporting that installation is complete with a prompt to continue.",
         "rights_note": "Historical UI documentation under the operator's 2026-11-21 authorization. Original interface: Tandy Corporation. Original vendor rights are retained.",
         "page_id": "applications.application-library-host",
-        "section_heading": "Installation result"
+        "section_heading": "Installation result",
+        "loading": "eager"
     },
     {
         "id": "ui.homeword2.saved-memo",
@@ -2052,7 +2053,8 @@
         "alt": "Blue HomeWord II editing screen with two lines of synthetic memo text and the saved file name in the title bar.",
         "rights_note": "Synthetic test content. Historical UI documentation under the operator's 2026-11-21 authorization. Original interface: Tandy Corporation and Sierra. Original vendor rights are retained.",
         "page_id": "applications.application-library-homeword-ii",
-        "section_heading": "Smoke test"
+        "section_heading": "Smoke test",
+        "loading": "eager"
     },
     {
         "id": "ui.lotus-spreadsheet.formula-sheet",
@@ -2068,7 +2070,8 @@
         "alt": "Spreadsheet grid with 10, 20, and 30 in the first three rows of column A and the formula bar showing +A1+A2.",
         "rights_note": "Synthetic test content. Historical UI documentation under the operator's 2026-11-21 authorization. Original interface: Tandy Corporation and Lotus Development Corporation. Original vendor rights are retained.",
         "page_id": "applications.application-library-lotus-spreadsheet",
-        "section_heading": "Smoke test"
+        "section_heading": "Smoke test",
+        "loading": "eager"
     },
     {
         "id": "ui.express-publisher.text-mode",
@@ -2084,7 +2087,8 @@
         "alt": "Express Publisher page workspace with tool palette, rulers, and the words SYNTHETIC PAGE placed on the page.",
         "rights_note": "Synthetic test content. Historical UI documentation under the operator's 2026-11-21 authorization. Original interface: Power Up! Software Corporation and Tandy Corporation. Original vendor rights are retained.",
         "page_id": "applications.application-library-express-publisher",
-        "section_heading": "Smoke test"
+        "section_heading": "Smoke test",
+        "loading": "eager"
     }
   ]
 }
