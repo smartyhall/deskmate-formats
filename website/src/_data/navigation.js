@@ -1,1 +1,4 @@
-module.exports = require("../../lib/reference.cjs").sections;
+const { sections } = require("../../lib/reference.cjs");
+const { navigationSection } = require("../../lib/documents.cjs");
+
+module.exports = sections.concat([navigationSection()]);

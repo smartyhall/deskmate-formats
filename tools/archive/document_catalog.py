@@ -1,0 +1,871 @@
+"""Build and extend a private, page-level catalog of historical documents.
+
+The catalog keeps document facts separate from archive metadata and project
+annotations, imports existing embedded PDF text, extracts native digital text,
+and records resumable local OCR derivatives. Private databases, rasters and
+text stay outside Git; only reviewed publication derivatives are exported.
+"""
+
+import argparse
+from contextlib import closing
+from datetime import datetime, timezone
+import hashlib
+import json
+import platform
+import re
+import sqlite3
+import subprocess
+import sys
+from pathlib import Path, PurePosixPath
+from tempfile import TemporaryDirectory
+
+FAXBACK_PREFIX = 'tandy1000/faxback/'
+FAXBACK = re.compile(r'(\d{5})\.(txt|pdf)', re.I)
+HEADER_NUMBER = re.compile(r'\s*Fax\s*back\s+Doc\.?\s*#\s*\d+\s*$', re.I)
+CONTROL = re.compile(r'[\x00-\x08\x0b\x0e-\x1f\x7f]')
+DIAGRAM = re.compile(r'\b(view|assy|assembly|layout|exploded|diagram)\b', re.I)
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS configuration(key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS document(
+  id TEXT PRIMARY KEY,
+  archive_path TEXT NOT NULL UNIQUE,
+  source_url TEXT NOT NULL UNIQUE,
+  sha256 TEXT NOT NULL,
+  size INTEGER NOT NULL,
+  number INTEGER NOT NULL,
+  format TEXT NOT NULL,
+  catalog_title TEXT,
+  printed_title TEXT,
+  publisher TEXT,
+  printed_date TEXT,
+  revision TEXT,
+  catalog_numbers TEXT NOT NULL DEFAULT '[]',
+  hardware_models TEXT NOT NULL DEFAULT '[]',
+  software_products TEXT NOT NULL DEFAULT '[]',
+  page_count INTEGER,
+  document_type TEXT NOT NULL,
+  text_method TEXT,
+  text_state TEXT NOT NULL DEFAULT 'none',
+  ocr_state TEXT NOT NULL DEFAULT 'none',
+  review_state TEXT NOT NULL DEFAULT 'unreviewed',
+  publication_state TEXT NOT NULL DEFAULT 'private',
+  uncertainties TEXT NOT NULL DEFAULT '[]',
+  notes TEXT
+);
+CREATE INDEX IF NOT EXISTS document_number ON document(number);
+CREATE TABLE IF NOT EXISTS field_evidence(
+  document_id TEXT NOT NULL REFERENCES document(id) ON DELETE CASCADE,
+  field TEXT NOT NULL,
+  value TEXT NOT NULL,
+  provenance TEXT NOT NULL,
+  note TEXT,
+  PRIMARY KEY(document_id, field, value, provenance)
+);
+CREATE TABLE IF NOT EXISTS page(
+  document_id TEXT NOT NULL REFERENCES document(id) ON DELETE CASCADE,
+  page_number INTEGER NOT NULL,
+  kind TEXT NOT NULL,
+  width REAL,
+  height REAL,
+  image_count INTEGER NOT NULL DEFAULT 0,
+  char_count INTEGER NOT NULL DEFAULT 0,
+  embedded_text TEXT,
+  embedded_sha256 TEXT,
+  embedded_method TEXT,
+  PRIMARY KEY(document_id, page_number)
+);
+CREATE INDEX IF NOT EXISTS page_kind ON page(kind);
+CREATE TABLE IF NOT EXISTS ocr_page(
+  document_id TEXT NOT NULL REFERENCES document(id) ON DELETE CASCADE,
+  page_number INTEGER NOT NULL,
+  profile TEXT NOT NULL,
+  raster_sha256 TEXT NOT NULL,
+  language TEXT NOT NULL,
+  engine TEXT NOT NULL,
+  engine_version TEXT,
+  raw_text TEXT NOT NULL,
+  normalized_text TEXT NOT NULL,
+  PRIMARY KEY(document_id, page_number, profile)
+);
+CREATE TABLE IF NOT EXISTS transcription(
+  document_id TEXT NOT NULL REFERENCES document(id) ON DELETE CASCADE,
+  page_number INTEGER NOT NULL,
+  edition TEXT NOT NULL,
+  body TEXT NOT NULL,
+  method TEXT NOT NULL,
+  reviewer TEXT,
+  reviewed_utc TEXT,
+  notes TEXT,
+  PRIMARY KEY(document_id, page_number, edition)
+);
+CREATE TABLE IF NOT EXISTS receipt(
+  unit TEXT PRIMARY KEY,
+  document_id TEXT,
+  page_number INTEGER,
+  tool TEXT NOT NULL,
+  profile TEXT NOT NULL,
+  status TEXT NOT NULL,
+  detail TEXT,
+  updated_utc TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS relation(
+  document_id TEXT NOT NULL REFERENCES document(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL,
+  target TEXT NOT NULL,
+  evidence TEXT NOT NULL,
+  note TEXT,
+  PRIMARY KEY(document_id, kind, target, evidence)
+);
+CREATE VIRTUAL TABLE IF NOT EXISTS page_text USING fts5(
+  document_id UNINDEXED,
+  page_number UNINDEXED,
+  number UNINDEXED,
+  title,
+  source,
+  body,
+  tokenize='unicode61 remove_diacritics 2'
+);
+"""
+
+
+def utc():
+    return datetime.now(timezone.utc).isoformat(timespec='seconds')
+
+
+def digest_bytes(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def digest_file(path):
+    with path.open('rb') as stream:
+        return hashlib.file_digest(stream, 'sha256').hexdigest()
+
+
+def normalize_text(text):
+    """Preserve line structure and identifiers; discard only unusable controls."""
+    text = text.replace('\r\n', '\n').replace('\r', '\n').replace('\xa0', ' ')
+    text = CONTROL.sub('', text)
+    lines = [line.rstrip() for line in text.split('\n')]
+    kept, blank = [], 0
+    for line in lines:
+        if line.strip():
+            if blank:
+                kept.append('')
+            blank = 0
+            kept.append(line)
+        else:
+            blank += 1
+    return '\n'.join(kept).strip() + '\n'
+
+
+def printed_header(text):
+    for line in text.splitlines():
+        if not line.strip():
+            continue
+        header = HEADER_NUMBER.sub('', line).strip()
+        return re.sub(r'\s{2,}', '  ', header) or None
+    return None
+
+
+def classify_page(chars, images, failed=False):
+    if failed:
+        return 'failed'
+    if chars >= 30:
+        return 'mixed' if images else 'text'
+    if chars:
+        return 'incomplete'
+    return 'image-only' if images else 'blank'
+
+
+def document_type(number, title, subject):
+    text = f'{title or ""} {subject or ""}'.casefold()
+    if 'material safety data' in text or 'msds' in text:
+        return 'material-safety-data-sheet'
+    if 'catalog listing' in text:
+        return 'catalog-listing'
+    if DIAGRAM.search(title or ''):
+        return 'service-diagram'
+    if number >= 10000:
+        return 'product-service-page'
+    return 'technical-support-bulletin'
+
+
+def sha_short(value):
+    return value[:12] if value else None
+
+
+def connect(path):
+    db = sqlite3.connect(path)
+    db.execute('PRAGMA foreign_keys=ON')
+    db.executescript(SCHEMA)
+    return db
+
+
+def receipt(db, unit, status, tool, profile, document_id=None, page_number=None, detail=None):
+    with db:
+        db.execute('INSERT OR REPLACE INTO receipt VALUES (?,?,?,?,?,?,?,?)',
+                   (unit, document_id, page_number, tool, profile, status, detail, utc()))
+
+
+# ---------------------------------------------------------------------------
+# Reconciliation with the existing private index
+
+
+def read_index(index):
+    with closing(sqlite3.connect(f'{index.resolve().as_uri()}?mode=ro', uri=True)) as db:
+        rows = db.execute("""
+            SELECT url, path, sha256, number, format, display_title,
+                   product_candidate, subject_candidate, identity_state,
+                   stated_number, text_state, dates_json
+            FROM record ORDER BY number, format
+        """).fetchall()
+        catalogs = {}
+        for url, catalog in db.execute('SELECT url, catalog FROM catalog_ref ORDER BY url, catalog'):
+            catalogs.setdefault(url, set()).add(catalog)
+        return [dict(zip(('url', 'path', 'sha256', 'number', 'format', 'display_title',
+                          'product_candidate', 'subject_candidate', 'identity_state',
+                          'stated_number', 'text_state', 'dates_json'), row))
+                | {'catalogs': sorted(catalogs.get(row[0], ()))}
+                for row in rows]
+
+
+def read_library(library):
+    result = {}
+    with closing(sqlite3.connect(f'{library.resolve().as_uri()}?mode=ro', uri=True)) as db:
+        for analysis_id, sha256, status, detail in db.execute(
+                "SELECT id, digest, status, detail FROM analysis WHERE kind='pdf'"):
+            result.setdefault(sha256, []).append(
+                {'id': analysis_id, 'status': status, 'detail': detail})
+    return result
+
+
+def read_library_pages(library):
+    """Load the existing per-page embedded text once, keyed by source digest."""
+    result = {}
+    with closing(sqlite3.connect(f'{library.resolve().as_uri()}?mode=ro', uri=True)) as db:
+        for sha256, page, body in db.execute("""
+                SELECT a.digest, d.page, d.body FROM analysis AS a
+                JOIN document AS d ON d.analysis_id = a.id
+                WHERE a.kind='pdf' ORDER BY a.digest, CAST(d.page AS INTEGER)"""):
+            pages = result.setdefault(sha256, {})
+            try:
+                pages.setdefault(int(page), body)
+            except (TypeError, ValueError):
+                continue
+    return result
+
+
+def page_count_hint(detail):
+    match = re.search(r'(\d+)/(\d+) pages with text', detail or '')
+    return int(match[2]) if match else None
+
+
+def reconcile(db, index, library, originals):
+    records = read_index(index)
+    analyses = read_library(library)
+    library_pages = read_library_pages(library)
+    imported = pages_imported = 0
+    with db:
+      for record in records:
+        match = FAXBACK.fullmatch(PurePosixPath(record['path']).name)
+        if not match:
+            continue
+        number, fmt = int(match[1]), match[2].lower()
+        identifier = f'faxback:{number:05d}'
+        detail = (analyses.get(record['sha256']) or [{}])[0]
+        pages = page_count_hint(detail.get('detail')) if fmt == 'pdf' else None
+        title = record['display_title']
+        dtypes = json.loads(record['dates_json'] or '[]')
+        local = (originals / record['path']).resolve()
+        if not local.is_relative_to(originals.resolve()):
+            raise ValueError('index path is outside the mirror: ' + record['path'])
+        size = local.stat().st_size if local.is_file() else 0
+        if True:
+            db.execute("""
+                INSERT INTO document(id, archive_path, source_url, sha256, size, number,
+                    format, catalog_title, publisher, page_count, document_type,
+                    catalog_numbers, hardware_models, software_products)
+                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                ON CONFLICT(id) DO UPDATE SET
+                    archive_path=excluded.archive_path, source_url=excluded.source_url,
+                    sha256=excluded.sha256, number=excluded.number, format=excluded.format,
+                    catalog_title=excluded.catalog_title, document_type=excluded.document_type,
+                    catalog_numbers=excluded.catalog_numbers
+            """, (identifier, record['path'], record['url'], record['sha256'], size, number, fmt,
+                  title, 'Tandy Corporation / Radio Shack', pages,
+                  document_type(number, title, record['subject_candidate']),
+                  json.dumps(record['catalogs'], sort_keys=True),
+                  json.dumps([record['product_candidate']] if record['product_candidate'] else []),
+                  '[]'))
+            if title:
+                db.execute('INSERT OR IGNORE INTO field_evidence VALUES (?,?,?,?,?)',
+                           (identifier, 'catalog_title', title, 'archive-title-index',
+                            'Private title index; not necessarily printed wording.'))
+            if dtypes:
+                db.execute('INSERT OR IGNORE INTO field_evidence VALUES (?,?,?,?,?)',
+                           (identifier, 'date_candidate', json.dumps(dtypes), 'body-heuristic',
+                            'Candidate date lines require review.'))
+            if record['stated_number'] is not None and record['identity_state'] == 'body-conflict':
+                db.execute('UPDATE document SET uncertainties=? WHERE id=?',
+                           (json.dumps([f"body states document {record['stated_number']}"]), identifier))
+        imported += 1
+        if pages and pages > 0 and library_pages.get(record['sha256']):
+            rows = sorted(library_pages[record['sha256']].items())
+            for page_number, body in rows:
+                db.execute("""
+                    INSERT OR IGNORE INTO page(document_id, page_number, kind,
+                        char_count, embedded_text, embedded_sha256, embedded_method)
+                    VALUES (?,?,?,?,?,?,?)
+                """, (identifier, page_number, 'text', len(body.strip()),
+                      body, digest_bytes(body.encode('utf-8')),
+                      'pypdf-6.21.4/general-archive-index'))
+            pages_imported += len(rows)
+    refresh_all_document_text_states(db)
+    with db:
+        db.execute("INSERT OR REPLACE INTO configuration VALUES ('baseline_utc',?)", (utc(),))
+        db.execute("INSERT OR REPLACE INTO configuration VALUES ('source_index',?)",
+                   (str(index),))
+    refresh_fts(db)
+    return {'documents': imported, 'embedded_pages_imported': pages_imported}
+
+
+def refresh_fts(db):
+    with db:
+        db.execute('DELETE FROM page_text')
+    rows = db.execute("""
+        SELECT d.id, d.number, p.page_number,
+               COALESCE(NULLIF(p.embedded_text, ''), '') AS embedded, p.char_count
+        FROM page AS p JOIN document AS d ON d.id=p.document_id ORDER BY d.number, p.page_number
+    """).fetchall()
+    with db:
+        for doc_id, number, page_number, embedded, chars in rows:
+            corrected = db.execute("""
+                SELECT body FROM transcription WHERE document_id=? AND page_number=?
+                  AND edition='corrected'
+            """, (doc_id, page_number)).fetchone()
+            source = db.execute("""
+                SELECT body FROM transcription WHERE document_id=? AND page_number=?
+                  AND edition='source'
+            """, (doc_id, page_number)).fetchone()
+            ocr = db.execute("""
+                SELECT normalized_text FROM ocr_page WHERE document_id=? AND page_number=?
+                ORDER BY rowid DESC LIMIT 1
+            """, (doc_id, page_number)).fetchone()
+            body, method = '', None
+            if corrected:
+                body, method = corrected[0], 'reviewed-correction'
+            elif source:
+                body, method = source[0], 'source-text'
+            elif embedded and chars >= 20:
+                body, method = embedded, 'embedded-text'
+            elif ocr and ocr[0].strip():
+                body, method = ocr[0], 'raw-ocr'
+            title = db.execute('SELECT COALESCE(printed_title, catalog_title) FROM document WHERE id=?',
+                               (doc_id,)).fetchone()[0] or ''
+            db.execute('INSERT INTO page_text (document_id, page_number, number, title, source, body) '
+                       'VALUES (?,?,?,?,?,?)',
+                       (doc_id, page_number, number, title, method or 'none', normalize_text(body)))
+
+
+def text_state_for(db, document_id):
+    rows = db.execute('SELECT kind FROM page WHERE document_id=?', (document_id,)).fetchall()
+    if not rows:
+        return 'none'
+    if all(kind in ('text', 'mixed', 'blank') for (kind,) in rows):
+        return 'complete'
+    if any(kind in ('text', 'mixed') for (kind,) in rows):
+        return 'partial'
+    return 'none'
+
+
+def refresh_document_text_state(db, document_id):
+    state = text_state_for(db, document_id)
+    with db:
+        db.execute('UPDATE document SET text_state=? WHERE id=?', (state, document_id))
+
+
+def refresh_all_document_text_states(db):
+    states = [(text_state_for(db, document_id), document_id)
+              for (document_id,) in db.execute('SELECT id FROM document')]
+    with db:
+        db.executemany('UPDATE document SET text_state=? WHERE id=?', states)
+
+
+# ---------------------------------------------------------------------------
+# Native text extraction
+
+
+def profile_id(config):
+    return digest_bytes(json.dumps(config, sort_keys=True).encode('utf-8'))
+
+
+def verify_source(root, document):
+    path = (root / document['archive_path']).resolve()
+    if not path.is_relative_to(root) or not path.is_file():
+        raise ValueError('source file is missing or outside the mirror')
+    if document['size'] and path.stat().st_size != document['size']:
+        raise ValueError('source size differs from the catalog receipt')
+    if digest_file(path) != document['sha256']:
+        raise ValueError('source bytes differ from the catalog receipt')
+    return path
+
+
+def extract_text(db, documents, root, limit=None, numbers=()):
+    try:
+        import pymupdf
+    except ImportError as error:  # pragma: no cover - environment guard
+        raise SystemExit('PyMuPDF is required for PDF extraction: ' + str(error))
+    config = {'engine': 'pymupdf', 'version': pymupdf.VersionBind,
+              'encoding': 'cp437', 'pdf-mode': 'get_text(text)'}
+    profile = profile_id(config)
+    with db:
+        db.execute('INSERT OR REPLACE INTO configuration VALUES (?,?)',
+                   ('extract_profile', json.dumps(config, sort_keys=True)))
+    counts = dict(documents=0, pages=0, texts=0, images=0, mixed=0, blank=0,
+                  incomplete=0, failed=0, skipped=0)
+    query = 'SELECT * FROM document WHERE format IN (\'txt\',\'pdf\') ORDER BY number'
+    for document in db.execute(query).fetchall():
+        row = dict(zip([column[0] for column in db.execute('SELECT * FROM document LIMIT 0').description],
+                       document))
+        if numbers and row['number'] not in numbers:
+            continue
+        if limit is not None and counts['documents'] >= limit:
+            break
+        try:
+            path = verify_source(root, row)
+        except (OSError, ValueError) as error:
+            receipt(db, f'{row["id"]}:extract', 'failed', 'document-catalog', profile,
+                    row['id'], detail=str(error))
+            counts['failed'] += 1
+            continue
+        with db:
+            db.execute('UPDATE document SET size=? WHERE id=?', (path.stat().st_size, row['id']))
+        unit = f'{row["id"]}:extract:{profile}'
+        previous = db.execute('SELECT status FROM receipt WHERE unit=?', (unit,)).fetchone()
+        if previous and previous[0] == 'complete':
+            counts['skipped'] += 1
+            continue
+        try:
+            if row['format'] == 'txt':
+                pages = extract_txt(db, path, row, profile, counts)
+            else:
+                pages = extract_pdf(db, path, row, profile, counts)
+        except Exception as error:  # noqa: BLE001 - recorded per document
+            receipt(db, unit, 'failed', 'document-catalog', profile, row['id'], detail=str(error))
+            counts['failed'] += 1
+            continue
+        with db:
+            db.execute('UPDATE document SET page_count=?, text_method=?, review_state=? WHERE id=?',
+                       (pages, config['engine'], 'unreviewed', row['id']))
+        refresh_document_text_state(db, row['id'])
+        receipt(db, unit, 'complete', 'document-catalog', profile, row['id'],
+                detail=json.dumps({'pages': pages}))
+        counts['documents'] += 1
+    refresh_fts(db)
+    return counts
+
+
+def extract_txt(db, path, document, profile, counts):
+    data = path.read_bytes()
+    text = data.decode('cp437', errors='replace')
+    pages = text.split('\f')
+    title = printed_header(text)
+    with db:
+        db.execute('DELETE FROM page WHERE document_id=?', (document['id'],))
+        for page_number, body in enumerate(pages, start=1):
+            normalized = normalize_text(body)
+            chars = len(normalized.strip())
+            db.execute("""
+                INSERT INTO page(document_id, page_number, kind, char_count,
+                    embedded_text, embedded_sha256, embedded_method)
+                VALUES (?,?,?,?,?,?,?)
+            """, (document['id'], page_number, 'text' if chars else 'blank', chars,
+                  normalized, digest_bytes(normalized.encode('utf-8')), 'cp437-native-text'))
+            counts['pages'] += 1
+            counts['texts'] += 1
+        if title:
+            db.execute('UPDATE document SET printed_title=? WHERE id=?', (title, document['id']))
+            db.execute('INSERT OR IGNORE INTO field_evidence VALUES (?,?,?,?,?)',
+                       (document['id'], 'printed_title', title, 'document-first-line',
+                        'Transcribed from the original digital text; formatting preserved.'))
+        db.execute('UPDATE document SET ocr_state=? WHERE id=?', ('not-required', document['id']))
+    return len(pages)
+
+
+def extract_pdf(db, path, document, profile, counts):
+    import pymupdf
+    pdf = pymupdf.open(path)
+    results = []
+    try:
+        for index, page in enumerate(pdf):
+            try:
+                text = page.get_text('text') or ''
+                images = len(page.get_images(full=True))
+                normalized = normalize_text(text)
+                chars = len(normalized.strip())
+                kind = classify_page(chars, images)
+                results.append((index + 1, kind, page.rect.width, page.rect.height,
+                                images, normalized, chars))
+            except Exception:  # noqa: BLE001 - page-level failure is recorded
+                results.append((index + 1, 'failed', page.rect.width, page.rect.height, 0, '', 0))
+    finally:
+        pdf.close()
+    with db:
+        db.execute('DELETE FROM page WHERE document_id=?', (document['id'],))
+        for page_number, kind, width, height, images, text, chars in results:
+            db.execute("""
+                INSERT INTO page(document_id, page_number, kind, width, height,
+                    image_count, char_count, embedded_text, embedded_sha256, embedded_method)
+                VALUES (?,?,?,?,?,?,?,?,?,?)
+            """, (document['id'], page_number, kind, width, height, images, chars,
+                  text or None, digest_bytes(text.encode('utf-8')) if text else None,
+                  'pymupdf-embedded-text' if text else None))
+            counts['pages'] += 1
+            key = {'text': 'texts', 'mixed': 'mixed', 'image-only': 'images',
+                   'blank': 'blank', 'incomplete': 'incomplete', 'failed': 'failed'}[kind]
+            counts[key] += 1
+        db.execute('UPDATE document SET page_count=? WHERE id=?', (len(results), document['id']))
+        db.execute('UPDATE document SET ocr_state=? WHERE id=?',
+                   ('none' if any(row[1] in ('image-only', 'incomplete', 'mixed') for row in results)
+                    else 'not-required', document['id']))
+    return len(results)
+
+
+# ---------------------------------------------------------------------------
+# Local OCR
+
+
+def windows_ocr_profile(pixels, language, worker):
+    return {'engine': 'Windows.Media.Ocr', 'engine_version': None,
+            'windows_build': platform.version(), 'language': language,
+            'renderer': 'pymupdf', 'pixels': pixels, 'grayscale': True,
+            'worker_sha256': digest_file(worker), 'confidence': None}
+
+
+def render_page(pdf, page_number, output, pixels):
+    import pymupdf
+    page = pdf.load_page(page_number - 1)
+    long_edge = max(page.rect.width, page.rect.height) or 1
+    zoom = pixels / long_edge
+    matrix = pymupdf.Matrix(zoom, zoom)
+    pixmap = page.get_pixmap(matrix=matrix, colorspace=pymupdf.csGRAY, alpha=False)
+    pixmap.save(output)
+
+
+def run_windows_ocr(directory, worker, language):
+    result = subprocess.run(
+        ['powershell.exe', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'RemoteSigned',
+         '-File', str(worker), '-Directory', str(directory), '-Language', language],
+        capture_output=True, encoding='utf-8', errors='replace', timeout=180, check=False)
+    if result.returncode and not result.stdout.strip():
+        raise RuntimeError(f'Windows OCR worker failed before producing a page ({result.returncode})')
+    rows = []
+    for line in result.stdout.splitlines():
+        if line.strip():
+            rows.append(json.loads(line))
+    return rows
+
+
+def ocr(db, root, raster_root, numbers=(), minimum=0, max_pages=100,
+        pixels=2000, language='en-US'):
+    import pymupdf
+    worker = Path(__file__).with_name('faxback_winocr.ps1').resolve()
+    config = windows_ocr_profile(pixels, language, worker)
+    profile = profile_id(config)
+    with db:
+        db.execute('INSERT OR REPLACE INTO configuration VALUES (?,?)',
+                   ('ocr_profile:' + profile, json.dumps(config, sort_keys=True)))
+    candidates = []
+    query = """
+        SELECT d.*, p.page_number, p.kind FROM document AS d JOIN page AS p
+          ON p.document_id=d.id
+        WHERE d.format='pdf' AND p.kind IN ('image-only','incomplete','mixed')
+    """
+    parameters = []
+    if numbers:
+        query += ' AND d.number IN (%s)' % ','.join('?' for _ in numbers)
+        parameters.extend(numbers)
+    else:
+        query += ' AND d.number >= ?'
+        parameters.append(minimum)
+    query += ' ORDER BY CASE d.number WHEN 4347 THEN 0 WHEN 5390 THEN 1 ELSE 2 END, d.number, p.page_number'
+    columns = [column[0] for column in db.execute('SELECT * FROM document LIMIT 0').description]
+    for row in db.execute(query, parameters):
+        document = dict(zip(columns, row[:len(columns)]))
+        page_number = row[len(columns)]
+        done = db.execute("""SELECT 1 FROM ocr_page WHERE document_id=? AND page_number=?
+                               AND profile=?""", (document['id'], page_number, profile)).fetchone()
+        if not done:
+            candidates.append((document, page_number))
+    counts = dict(documents=0, pages_attempted=0, pages_recognized=0, failures=0)
+    attempted_docs = set()
+    while candidates and counts['pages_attempted'] < max_pages:
+        batch = []
+        while candidates and len(batch) < 8 and counts['pages_attempted'] < max_pages:
+            batch.append(candidates.pop(0))
+        by_document = {}
+        for document, page_number in batch:
+            by_document.setdefault(document['id'], (document, []))[1].append(page_number)
+        for doc_id, (document, page_numbers) in by_document.items():
+            try:
+                path = verify_source(root, document)
+            except (OSError, ValueError) as error:
+                receipt(db, f'{doc_id}:ocr', 'failed', 'document-catalog', profile,
+                        doc_id, detail=str(error))
+                counts['failures'] += 1
+                continue
+            target = raster_root / f'{document["number"]:05d}'
+            target.mkdir(parents=True, exist_ok=True)
+            pdf = pymupdf.open(path)
+            try:
+                with TemporaryDirectory(prefix='ocr-', dir=target) as scratch:
+                    directory = Path(scratch)
+                    for page_number in page_numbers:
+                        counts['pages_attempted'] += 1
+                        try:
+                            render_page(pdf, page_number, directory / f'{page_number}.png', pixels)
+                        except Exception as error:  # noqa: BLE001
+                            receipt(db, f'{doc_id}:ocr:{page_number}', 'failed',
+                                    'document-catalog', profile, doc_id, page_number, str(error))
+                            counts['failures'] += 1
+                    if not any(directory.iterdir()):
+                        continue
+                    rows = run_windows_ocr(directory, worker, language)
+                    for row in rows:
+                        page_number = int(row['name'])
+                        raster = directory / f'{page_number}.png'
+                        raster_bytes = raster.read_bytes()
+                        raw = '\n'.join(row['lines'])
+                        with db:
+                            db.execute("""
+                                INSERT OR REPLACE INTO ocr_page(document_id, page_number,
+                                    profile, raster_sha256, language, engine, engine_version,
+                                    raw_text, normalized_text)
+                                VALUES (?,?,?,?,?,?,?,?,?)
+                            """, (doc_id, page_number, profile, digest_bytes(raster_bytes),
+                                  row['language'], 'Windows.Media.Ocr', None, raw,
+                                  normalize_text(raw)))
+                            receipt(db, f'{doc_id}:ocr:{page_number}', 'recognized',
+                                    'document-catalog', profile, doc_id, page_number)
+                        counts['pages_recognized'] += 1
+                        attempted_docs.add(doc_id)
+                    update_ocr_state(db, doc_id)
+            finally:
+                pdf.close()
+    counts['documents'] = len(attempted_docs)
+    for doc_id in attempted_docs:
+        update_ocr_state(db, doc_id)
+    refresh_fts(db)
+    return counts | {'profile': profile, 'config': config}
+
+
+def update_ocr_state(db, document_id):
+    total = db.execute('SELECT count(*) FROM page WHERE document_id=?', (document_id,)).fetchone()[0]
+    needed = db.execute("""SELECT count(*) FROM page WHERE document_id=?
+                            AND kind IN ('image-only','incomplete','mixed')""",
+                        (document_id,)).fetchone()[0]
+    done = db.execute("""SELECT count(DISTINCT page_number) FROM ocr_page
+                          WHERE document_id=?""", (document_id,)).fetchone()[0]
+    if needed == 0:
+        state = 'not-required'
+    elif done >= needed:
+        state = 'complete'
+    elif done:
+        state = 'partial'
+    else:
+        state = 'none'
+    with db:
+        db.execute('UPDATE document SET ocr_state=? WHERE id=?', (state, document_id))
+
+
+# ---------------------------------------------------------------------------
+# Coverage, query and export
+
+
+def coverage(db):
+    documents = db.execute('SELECT count(*) FROM document').fetchone()[0]
+    pages = db.execute('SELECT count(*) FROM page').fetchone()[0]
+    kinds = dict(db.execute('SELECT kind, count(*) FROM page GROUP BY kind'))
+    text_states = dict(db.execute('SELECT text_state, count(*) FROM document GROUP BY text_state'))
+    ocr_states = dict(db.execute('SELECT ocr_state, count(*) FROM document GROUP BY ocr_state'))
+    formats = dict(db.execute('SELECT format, count(*) FROM document GROUP BY format'))
+    embedded_pages = db.execute(
+        'SELECT count(*) FROM page WHERE embedded_text IS NOT NULL AND char_count > 0').fetchone()[0]
+    expected = db.execute('SELECT count(*) FROM document WHERE page_count IS NULL').fetchone()[0]
+    ocr_pages = db.execute('SELECT count(*) FROM ocr_page').fetchone()[0]
+    failures = db.execute("SELECT count(*) FROM receipt WHERE status='failed'").fetchone()[0]
+    duplicate_sources = db.execute("""
+        SELECT count(*) FROM (SELECT sha256 FROM document GROUP BY sha256 HAVING count(*) > 1)
+    """).fetchone()[0]
+    number_conflicts = db.execute(
+        "SELECT count(*) FROM document WHERE json_array_length(uncertainties) > 0").fetchone()[0]
+    return {
+        'generated_utc': utc(),
+        'documents': documents,
+        'formats': formats,
+        'pages': pages,
+        'page_kinds': kinds,
+        'documents_with_unknown_page_count': expected,
+        'pages_with_embedded_text': embedded_pages,
+        'embedded_text_coverage': round(embedded_pages / pages, 4) if pages else None,
+        'document_text_states': text_states,
+        'document_ocr_states': ocr_states,
+        'ocr_pages': ocr_pages,
+        'failures': failures,
+        'duplicate_source_groups': duplicate_sources,
+        'documents_with_number_conflicts': number_conflicts,
+        'reviewed_transcriptions': db.execute(
+            "SELECT count(*) FROM transcription WHERE edition='corrected'").fetchone()[0],
+    }
+
+
+def search(db, query, limit):
+    rows = db.execute("""
+        SELECT t.number, t.page_number, t.source, t.title,
+               snippet(page_text, 5, '[', ']', ' … ', 18)
+        FROM page_text AS t WHERE page_text MATCH ? ORDER BY rank LIMIT ?
+    """, (query, limit)).fetchall()
+    for number, page, source, title, snippet in rows:
+        print(f'{number:05d} p{page:<3} {source:<17} {title[:60]}')
+        print('    ' + ' '.join(snippet.split()))
+
+
+def export_document(db, number, output):
+    document = db.execute('SELECT * FROM document WHERE number=? ORDER BY format', (number,)).fetchone()
+    if not document:
+        raise SystemExit(f'Document {number} is not in the catalog')
+    columns = [column[0] for column in db.execute('SELECT * FROM document LIMIT 0').description]
+    record = dict(zip(columns, document))
+    record['field_evidence'] = [dict(zip(('field', 'value', 'provenance', 'note'), row))
+                                for row in db.execute(
+        'SELECT field, value, provenance, note FROM field_evidence WHERE document_id=?',
+        (record['id'],))]
+    record['pages'] = [dict(zip(('page_number', 'kind', 'char_count', 'embedded_text'),
+                               row)) for row in db.execute(
+        'SELECT page_number, kind, char_count, embedded_text FROM page WHERE document_id=? '
+        'ORDER BY page_number', (record['id'],))]
+    record['ocr'] = [dict(zip(('page_number', 'profile', 'raw_text'), row))
+                     for row in db.execute(
+        'SELECT page_number, profile, raw_text FROM ocr_page WHERE document_id=? '
+        'ORDER BY page_number', (record['id'],))]
+    record['transcriptions'] = [dict(zip(('page_number', 'edition', 'body', 'reviewed_utc', 'notes'), row))
+                                for row in db.execute(
+        'SELECT page_number, edition, body, reviewed_utc, notes FROM transcription '
+        'WHERE document_id=? ORDER BY page_number, edition', (record['id'],))]
+    record['relations'] = [dict(zip(('kind', 'target', 'evidence', 'note'), row))
+                           for row in db.execute(
+        'SELECT kind, target, evidence, note FROM relation WHERE document_id=?',
+        (record['id'],))]
+    text = json.dumps(record, indent=2, ensure_ascii=False)
+    if output:
+        output.write_text(text + '\n', encoding='utf-8')
+    else:
+        print(text)
+
+
+def set_publication(db, number, state, note):
+    with db:
+        changed = db.execute('UPDATE document SET publication_state=?, notes=? WHERE number=?',
+                             (state, note, number)).rowcount
+    if not changed:
+        raise SystemExit(f'Document {number} is not in the catalog')
+
+
+def add_transcription(db, number, page_number, edition, body_path, method, reviewer, notes):
+    body = normalize_text(body_path.read_text(encoding='utf-8'))
+    document = db.execute('SELECT id FROM document WHERE number=?', (number,)).fetchone()
+    if not document:
+        raise SystemExit(f'Document {number} is not in the catalog')
+    with db:
+        db.execute('INSERT OR REPLACE INTO transcription VALUES (?,?,?,?,?,?,?,?)',
+                   (document[0], page_number, edition, body, method, reviewer, utc(), notes))
+        if edition == 'corrected':
+            db.execute('UPDATE document SET review_state=? WHERE id=?', ('human-reviewed', document[0]))
+    refresh_fts(db)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest='command', required=True)
+
+    reconcile_parser = commands.add_parser('reconcile')
+    reconcile_parser.add_argument('catalog', type=Path)
+    reconcile_parser.add_argument('--index', type=Path, required=True)
+    reconcile_parser.add_argument('--library', type=Path, required=True)
+    reconcile_parser.add_argument('--originals', type=Path, required=True)
+
+    extract_parser = commands.add_parser('extract')
+    extract_parser.add_argument('catalog', type=Path)
+    extract_parser.add_argument('--originals', type=Path, required=True)
+    extract_parser.add_argument('--numbers', type=int, nargs='*', default=[])
+    extract_parser.add_argument('--limit', type=int)
+
+    ocr_parser = commands.add_parser('ocr')
+    ocr_parser.add_argument('catalog', type=Path)
+    ocr_parser.add_argument('--originals', type=Path, required=True)
+    ocr_parser.add_argument('--rasters', type=Path, required=True)
+    ocr_parser.add_argument('--numbers', type=int, nargs='*', default=[])
+    ocr_parser.add_argument('--minimum', type=int, default=0)
+    ocr_parser.add_argument('--max-pages', type=int, default=100)
+    ocr_parser.add_argument('--pixels', type=int, default=2000)
+    ocr_parser.add_argument('--language', default='en-US')
+
+    status_parser = commands.add_parser('status')
+    status_parser.add_argument('catalog', type=Path)
+    status_parser.add_argument('--output', type=Path)
+
+    search_parser = commands.add_parser('search')
+    search_parser.add_argument('catalog', type=Path)
+    search_parser.add_argument('query')
+    search_parser.add_argument('--limit', type=int, default=20)
+
+    export_parser = commands.add_parser('export')
+    export_parser.add_argument('catalog', type=Path)
+    export_parser.add_argument('number', type=int)
+    export_parser.add_argument('--output', type=Path)
+
+    publish_parser = commands.add_parser('publication')
+    publish_parser.add_argument('catalog', type=Path)
+    publish_parser.add_argument('number', type=int)
+    publish_parser.add_argument('state', choices=('private', 'eligible', 'excluded'))
+    publish_parser.add_argument('--note', default=None)
+
+    transcribe_parser = commands.add_parser('transcribe')
+    transcribe_parser.add_argument('catalog', type=Path)
+    transcribe_parser.add_argument('number', type=int)
+    transcribe_parser.add_argument('page', type=int)
+    transcribe_parser.add_argument('edition', choices=('raw', 'source', 'corrected'))
+    transcribe_parser.add_argument('body', type=Path)
+    transcribe_parser.add_argument('--method', required=True)
+    transcribe_parser.add_argument('--reviewer', default=None)
+    transcribe_parser.add_argument('--notes', default=None)
+
+    args = parser.parse_args()
+    with closing(connect(args.catalog)) as db:
+        if args.command == 'reconcile':
+            print(json.dumps(reconcile(db, args.index, args.library, args.originals), indent=2))
+        elif args.command == 'extract':
+            print(json.dumps(extract_text(db, list(db.execute('SELECT * FROM document')),
+                                          args.originals, args.limit, set(args.numbers)), indent=2))
+        elif args.command == 'ocr':
+            print(json.dumps(ocr(db, args.originals, args.rasters, set(args.numbers),
+                                 args.minimum, args.max_pages, args.pixels, args.language),
+                             indent=2))
+        elif args.command == 'status':
+            report = json.dumps(coverage(db), indent=2)
+            if args.output:
+                args.output.write_text(report + '\n', encoding='utf-8')
+            print(report)
+        elif args.command == 'search':
+            search(db, args.query, args.limit)
+        elif args.command == 'export':
+            export_document(db, args.number, args.output)
+        elif args.command == 'publication':
+            set_publication(db, args.number, args.state, args.note)
+        elif args.command == 'transcribe':
+            add_transcription(db, args.number, args.page, args.edition, args.body,
+                              args.method, args.reviewer, args.notes)
+
+
+if __name__ == '__main__':
+    main()
