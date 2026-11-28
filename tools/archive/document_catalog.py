@@ -403,12 +403,14 @@ def refresh_fts(db):
         db.execute('DELETE FROM page_text')
     rows = db.execute("""
         SELECT d.id, d.number, p.page_number,
-               COALESCE(NULLIF(p.embedded_text, ''), '') AS embedded, p.char_count
+               COALESCE(NULLIF(p.embedded_text, ''), '') AS embedded, p.char_count,
+               d.sha256, d.page_count
         FROM page AS p JOIN document AS d ON d.id=p.document_id
         WHERE p.source_sha256=d.sha256 ORDER BY d.number, p.page_number
     """).fetchall()
+    reviewed_cache = {}
     with db:
-        for doc_id, number, page_number, embedded, chars in rows:
+        for doc_id, number, page_number, embedded, chars, source_sha256, expected in rows:
             corrected = db.execute("""
                 SELECT body FROM transcription WHERE document_id=? AND page_number=?
                   AND edition='corrected' AND source_sha256=(
@@ -426,7 +428,13 @@ def refresh_fts(db):
                 ORDER BY rowid DESC LIMIT 1
             """ % sql_usable(), (doc_id, page_number, doc_id)).fetchone()
             body, method = '', None
+            reviewed_correction = False
             if corrected and has_usable_text(corrected[0]):
+                if doc_id not in reviewed_cache:
+                    reviewed_cache[doc_id] = reviewed_pages_for(
+                        db, doc_id, source_sha256, expected)
+                reviewed_correction = page_number in reviewed_cache[doc_id]
+            if reviewed_correction:
                 body, method = corrected[0], 'reviewed-correction'
             elif source and has_usable_text(source[0]):
                 body, method = source[0], 'source-text'
@@ -860,13 +868,17 @@ def update_ocr_state(db, document_id):
         "SELECT page_number FROM page WHERE document_id=? AND source_sha256=? "
         "AND kind IN ('image-only','incomplete','mixed')",
         (document_id, source_sha256))}
+    failed = {row[0] for row in db.execute(
+        "SELECT page_number FROM page WHERE document_id=? AND source_sha256=? "
+        "AND kind='failed'",
+        (document_id, source_sha256))}
     done = {row[0] for row in db.execute(
         "SELECT page_number FROM ocr_page WHERE document_id=? AND source_sha256=? "
         f"AND {sql_usable()}",
         (document_id, source_sha256))}
     enumeration_exact = (isinstance(expected, int) and expected > 0
                          and pages == set(range(1, expected + 1)))
-    if not enumeration_exact:
+    if not enumeration_exact or failed:
         state = 'unknown'
     elif not required:
         state = 'not-required'

@@ -204,11 +204,15 @@ provides the campaign pipeline. Its subcommands are `reconcile`, `extract`,
   pages, completed work or indexable text; full-text indexing selects the newest
   usable OCR profile instead of a newer empty result. Re-extraction and
   reconciliation recompute OCR state from retained same-source page identities;
-  incomplete page enumeration is recorded as unknown, not as no OCR required.
+  incomplete page enumeration or a failed extraction page is recorded as
+  unknown, not as no OCR required.
 - A corrected transcription counts toward human-reviewed coverage only with a
   current page and source identity, a non-empty reviewer and review timestamp.
   An empty correction is accepted only as an explicitly documented reviewed
-  blank-page disposition.
+  blank-page disposition. Search indexing applies the same predicate: only a
+  reviewed page may override source or OCR text as `reviewed-correction`, while
+  an unreviewed draft remains non-indexed and a reviewed blank page remains a
+  review disposition without fabricated text.
 
 The private schema keeps stable IDs (`faxback:04347`), archive path and URL,
 source identity, printed and catalog titles, publisher, page count, document

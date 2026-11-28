@@ -323,6 +323,8 @@ class CatalogDatabaseTests(unittest.TestCase):
                                         "WHERE id='faxback:00006'").fetchone()[0],
                              'human-reviewed')
             self.assertEqual(coverage(db)['reviewed_transcriptions'], 1)
+            refresh_fts(db)
+            self.assertEqual(db.execute('SELECT source FROM page_text').fetchone()[0], 'none')
             db.close()
 
     def test_search_prefers_reviewed_correction_over_raw_ocr(self):
@@ -350,11 +352,13 @@ class CatalogDatabaseTests(unittest.TestCase):
             self.assertEqual(db.execute('SELECT source FROM page_text').fetchone()[0], 'raw-ocr')
             self.assertEqual(db.execute('SELECT body FROM page_text').fetchone()[0], 'raw text\n')
             db.execute("INSERT INTO transcription VALUES "
-                       "('faxback:00001',1,'corrected',?,'','manual','reviewer','now','empty draft')",
+                       "('faxback:00001',1,'corrected',?,'draft text','manual','unreviewed','now','draft')",
                        ('a' * 64,))
             refresh_fts(db)
             self.assertEqual(db.execute('SELECT source FROM page_text').fetchone()[0], 'raw-ocr')
-            db.execute("UPDATE transcription SET body='corrected text', notes='reviewed' "
+            self.assertEqual(coverage(db)['reviewed_transcriptions'], 0)
+            db.execute("UPDATE transcription SET body='corrected text', reviewer='reviewer', "
+                       "notes='reviewed' "
                        "WHERE document_id='faxback:00001'")
             refresh_fts(db)
             self.assertEqual(db.execute('SELECT source FROM page_text').fetchone()[0],
@@ -411,6 +415,33 @@ class CatalogDatabaseTests(unittest.TestCase):
             update_ocr_state(db, 'faxback:00007')
             self.assertEqual(db.execute("SELECT ocr_state FROM document "
                                         "WHERE id='faxback:00007'").fetchone()[0], 'not-required')
+            db.close()
+
+    def test_ocr_state_treats_failed_extraction_pages_as_unknown(self):
+        with TemporaryDirectory() as temp:
+            db = sqlite3.connect(Path(temp) / 'catalog.sqlite')
+            from tools.archive.document_catalog import SCHEMA
+            db.executescript(SCHEMA)
+            db.execute("INSERT INTO document(id,archive_path,source_url,sha256,size,number,"
+                       "format,catalog_title,document_type,page_count) VALUES "
+                       "('faxback:00008','p','u',?,1,8,'pdf','t','technical-support-bulletin',2)",
+                       ('a' * 64,))
+            db.execute("INSERT INTO page(document_id,page_number,source_sha256,kind) "
+                       "VALUES ('faxback:00008',1,?,'image-only')", ('a' * 64,))
+            db.execute("INSERT INTO page(document_id,page_number,source_sha256,kind) "
+                       "VALUES ('faxback:00008',2,?,'failed')", ('a' * 64,))
+            db.execute("INSERT INTO ocr_page(document_id,page_number,profile,source_sha256,"
+                       "raster_sha256,language,engine,raw_text,normalized_text) VALUES "
+                       "('faxback:00008',1,'p',?,'b','en-US','o','recognized','recognized')",
+                       ('a' * 64,))
+            update_ocr_state(db, 'faxback:00008')
+            self.assertEqual(db.execute("SELECT ocr_state FROM document "
+                                        "WHERE id='faxback:00008'").fetchone()[0], 'unknown')
+            db.execute("UPDATE page SET kind='text' WHERE document_id='faxback:00008' "
+                       "AND page_number=2")
+            update_ocr_state(db, 'faxback:00008')
+            self.assertEqual(db.execute("SELECT ocr_state FROM document "
+                                        "WHERE id='faxback:00008'").fetchone()[0], 'complete')
             db.close()
 
 
