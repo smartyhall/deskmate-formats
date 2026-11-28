@@ -159,7 +159,18 @@ def normalize_text(text):
             kept.append(line)
         else:
             blank += 1
-    return '\n'.join(kept).strip() + '\n'
+    normalized = '\n'.join(kept).strip()
+    return normalized + '\n' if normalized else ''
+
+
+def has_usable_text(value):
+    """Whitespace-only output is not recovered text, including a lone newline."""
+    return bool((value or '').strip())
+
+
+def sql_usable(column='normalized_text'):
+    # SQLite trim() strips spaces only unless given the full whitespace set.
+    return f"length(trim({column}, char(32,9,10,13,11,12))) > 0"
 
 
 def printed_header(text):
@@ -378,6 +389,7 @@ def reconcile(db, index, library, originals):
             pages_imported += len(rows)
     refresh_all_document_text_states(db)
     refresh_all_document_review_states(db)
+    refresh_all_ocr_states(db)
     with db:
         db.execute("INSERT OR REPLACE INTO configuration VALUES ('baseline_utc',?)", (utc(),))
         db.execute("INSERT OR REPLACE INTO configuration VALUES ('source_index',?)",
@@ -410,16 +422,17 @@ def refresh_fts(db):
             ocr = db.execute("""
                 SELECT normalized_text FROM ocr_page WHERE document_id=? AND page_number=?
                   AND source_sha256=(SELECT sha256 FROM document WHERE id=?)
+                  AND %s
                 ORDER BY rowid DESC LIMIT 1
-            """, (doc_id, page_number, doc_id)).fetchone()
+            """ % sql_usable(), (doc_id, page_number, doc_id)).fetchone()
             body, method = '', None
-            if corrected:
+            if corrected and has_usable_text(corrected[0]):
                 body, method = corrected[0], 'reviewed-correction'
-            elif source:
+            elif source and has_usable_text(source[0]):
                 body, method = source[0], 'source-text'
             elif embedded and chars >= 20:
                 body, method = embedded, 'embedded-text'
-            elif ocr and ocr[0].strip():
+            elif ocr and has_usable_text(ocr[0]):
                 body, method = ocr[0], 'raw-ocr'
             title = db.execute('SELECT COALESCE(printed_title, catalog_title) FROM document WHERE id=?',
                                (doc_id,)).fetchone()[0] or ''
@@ -467,14 +480,37 @@ def review_state_for(db, document_id):
     if not document:
         return 'unreviewed'
     source_sha256, expected = document
-    reviewed = {row[0] for row in db.execute(
-        "SELECT page_number FROM transcription WHERE document_id=? AND edition='corrected' "
-        "AND source_sha256=?", (document_id, source_sha256))}
+    reviewed = reviewed_pages_for(db, document_id, source_sha256, expected)
     if not reviewed:
         return 'unreviewed'
     if isinstance(expected, int) and expected > 0 and reviewed == set(range(1, expected + 1)):
         return 'human-reviewed'
     return 'partially-reviewed'
+
+
+def reviewed_pages_for(db, document_id, source_sha256, expected):
+    rows = db.execute("""
+        SELECT t.page_number, t.body, t.reviewer, t.reviewed_utc, t.notes, p.kind
+        FROM transcription AS t JOIN page AS p
+          ON p.document_id=t.document_id AND p.page_number=t.page_number
+         AND p.source_sha256=t.source_sha256
+        WHERE t.document_id=? AND t.edition='corrected' AND t.source_sha256=?
+    """, (document_id, source_sha256)).fetchall()
+    reviewed = set()
+    for page_number, body, reviewer, reviewed_utc, notes, kind in rows:
+        if isinstance(expected, int) and not 1 <= page_number <= expected:
+            continue
+        if not (reviewer or '').strip() or (reviewer or '').strip().casefold() in {
+                'unreviewed', 'unknown', 'none', 'n/a'}:
+            continue
+        if not (reviewed_utc or '').strip():
+            continue
+        if has_usable_text(body):
+            reviewed.add(page_number)
+        elif kind == 'blank' and notes and 'blank' in notes.casefold():
+            # A reviewed blank page is a documented disposition, not an empty correction.
+            reviewed.add(page_number)
+    return reviewed
 
 
 def refresh_document_review_state(db, document_id):
@@ -544,6 +580,7 @@ def extract_text(db, documents, root, limit=None, numbers=()):
         previous = db.execute('SELECT status, source_sha256 FROM receipt WHERE unit=?',
                               (unit,)).fetchone()
         if receipt_is_current(previous, row['sha256']):
+            update_ocr_state(db, row['id'])
             counts['skipped'] += 1
             continue
         try:
@@ -560,6 +597,7 @@ def extract_text(db, documents, root, limit=None, numbers=()):
                        (pages, config['engine'], row['id']))
         refresh_document_text_state(db, row['id'])
         refresh_document_review_state(db, row['id'])
+        update_ocr_state(db, row['id'])
         if failed_pages:
             receipt(db, unit, 'partial', 'document-catalog', profile, row['id'],
                     detail=json.dumps({'pages': pages, 'failed_pages': failed_pages}))
@@ -634,9 +672,7 @@ def extract_pdf(db, path, document, profile, counts):
                    'blank': 'blank', 'incomplete': 'incomplete', 'failed': 'failed'}[kind]
             counts[key] += 1
         db.execute('UPDATE document SET page_count=? WHERE id=?', (len(results), document['id']))
-        db.execute('UPDATE document SET ocr_state=? WHERE id=?',
-                   ('none' if any(row[1] in ('image-only', 'incomplete', 'mixed') for row in results)
-                    else 'not-required', document['id']))
+    update_ocr_state(db, document['id'])
     failed_pages = sum(1 for row in results if row[1] == 'failed')
     # A zero-page PDF cannot be a complete extraction receipt.
     return len(results), failed_pages or (0 if results else 1)
@@ -713,7 +749,7 @@ def ocr(db, root, raster_root, numbers=(), minimum=0, max_pages=100,
         page_number = row[len(columns)]
         done = db.execute("""SELECT 1 FROM ocr_page WHERE document_id=? AND page_number=?
                                AND profile=? AND source_sha256=? """
-                          "AND length(trim(normalized_text)) > 0",
+                          f"AND {sql_usable()}",
                           (document['id'], page_number, profile, document['sha256'])).fetchone()
         if not done:
             candidates.append((document, page_number))
@@ -785,7 +821,7 @@ def ocr(db, root, raster_root, numbers=(), minimum=0, max_pages=100,
                             """, (doc_id, page_number, profile, document['sha256'],
                                   digest_bytes(raster_bytes), row['language'],
                                   'Windows.Media.Ocr', None, raw, normalized))
-                        if normalized.strip():
+                        if has_usable_text(normalized):
                             receipt(db, f'{doc_id}:ocr:{page_number}', 'recognized',
                                     'document-catalog', profile, doc_id, page_number)
                             counts['pages_recognized'] += 1
@@ -812,18 +848,27 @@ def ocr(db, root, raster_root, numbers=(), minimum=0, max_pages=100,
 
 
 def update_ocr_state(db, document_id):
-    document = db.execute('SELECT sha256 FROM document WHERE id=?', (document_id,)).fetchone()
+    document = db.execute('SELECT sha256, page_count FROM document WHERE id=?',
+                          (document_id,)).fetchone()
     if not document:
         return
+    source_sha256, expected = document
+    pages = {row[0] for row in db.execute(
+        "SELECT page_number FROM page WHERE document_id=? AND source_sha256=?",
+        (document_id, source_sha256))}
     required = {row[0] for row in db.execute(
         "SELECT page_number FROM page WHERE document_id=? AND source_sha256=? "
         "AND kind IN ('image-only','incomplete','mixed')",
-        (document_id, document[0]))}
+        (document_id, source_sha256))}
     done = {row[0] for row in db.execute(
         "SELECT page_number FROM ocr_page WHERE document_id=? AND source_sha256=? "
-        "AND length(trim(normalized_text)) > 0",
-        (document_id, document[0]))}
-    if not required:
+        f"AND {sql_usable()}",
+        (document_id, source_sha256))}
+    enumeration_exact = (isinstance(expected, int) and expected > 0
+                         and pages == set(range(1, expected + 1)))
+    if not enumeration_exact:
+        state = 'unknown'
+    elif not required:
         state = 'not-required'
     elif required <= done:
         state = 'complete'
@@ -833,6 +878,11 @@ def update_ocr_state(db, document_id):
         state = 'none'
     with db:
         db.execute('UPDATE document SET ocr_state=? WHERE id=?', (state, document_id))
+
+
+def refresh_all_ocr_states(db):
+    for (document_id,) in db.execute('SELECT id FROM document'):
+        update_ocr_state(db, document_id)
 
 
 # ---------------------------------------------------------------------------
@@ -852,32 +902,33 @@ def coverage(db):
         'SELECT count(*) FROM page WHERE embedded_text IS NOT NULL AND char_count > 0').fetchone()[0]
     expected = db.execute('SELECT count(*) FROM document WHERE page_count IS NULL').fetchone()[0]
     ocr_rows = db.execute('SELECT count(*) FROM ocr_page').fetchone()[0]
-    ocr_pages = db.execute("""SELECT count(DISTINCT o.document_id || ':' || o.page_number)
+    ocr_pages = db.execute(f"""SELECT count(DISTINCT o.document_id || ':' || o.page_number)
         FROM ocr_page AS o JOIN document AS d ON d.id=o.document_id
-        WHERE o.source_sha256=d.sha256 AND length(trim(o.normalized_text)) > 0""").fetchone()[0]
-    ocr_empty = db.execute("""SELECT count(DISTINCT o.document_id || ':' || o.page_number)
+        WHERE o.source_sha256=d.sha256 AND {sql_usable('o.normalized_text')}""").fetchone()[0]
+    ocr_empty = db.execute(f"""SELECT count(DISTINCT o.document_id || ':' || o.page_number)
         FROM ocr_page AS o JOIN document AS d ON d.id=o.document_id
-        WHERE o.source_sha256=d.sha256 AND length(trim(o.normalized_text)) = 0
+        WHERE o.source_sha256=d.sha256 AND NOT ({sql_usable('o.normalized_text')})
         AND NOT EXISTS (SELECT 1 FROM ocr_page AS usable
             WHERE usable.document_id=o.document_id AND usable.page_number=o.page_number
             AND usable.source_sha256=d.sha256
-            AND length(trim(usable.normalized_text)) > 0)""").fetchone()[0]
+            AND {sql_usable('usable.normalized_text')})""").fetchone()[0]
     ocr_required = db.execute("""SELECT count(*) FROM page AS p JOIN document AS d
         ON d.id=p.document_id WHERE p.source_sha256=d.sha256
         AND p.kind IN ('image-only','incomplete','mixed')""").fetchone()[0]
-    ocr_required_with_text = db.execute("""SELECT count(DISTINCT p.document_id || ':' ||
+    ocr_required_with_text = db.execute(f"""SELECT count(DISTINCT p.document_id || ':' ||
         p.page_number) FROM page AS p
         JOIN document AS d ON d.id=p.document_id
         JOIN ocr_page AS o ON o.document_id=p.document_id AND o.page_number=p.page_number
         WHERE p.source_sha256=d.sha256 AND o.source_sha256=d.sha256
         AND p.kind IN ('image-only','incomplete','mixed')
-        AND length(trim(o.normalized_text)) > 0""").fetchone()[0]
+        AND {sql_usable('o.normalized_text')}""").fetchone()[0]
     ocr_documents_required = db.execute("""SELECT count(DISTINCT p.document_id)
         FROM page AS p JOIN document AS d ON d.id=p.document_id
         WHERE p.source_sha256=d.sha256 AND p.kind IN ('image-only','incomplete','mixed')""").fetchone()[0]
-    reviewed_pages = db.execute("""SELECT count(*) FROM transcription AS t
-        JOIN document AS d ON d.id=t.document_id
-        WHERE t.edition='corrected' AND t.source_sha256=d.sha256""").fetchone()[0]
+    reviewed_pages = sum(
+        len(reviewed_pages_for(db, document_id, source_sha256, expected))
+        for document_id, source_sha256, expected in db.execute(
+            'SELECT id, sha256, page_count FROM document'))
     failures = db.execute("SELECT count(*) FROM receipt WHERE status='failed'").fetchone()[0]
     partial_receipts = db.execute("SELECT count(*) FROM receipt WHERE status='partial'").fetchone()[0]
     empty_receipts = db.execute("SELECT count(*) FROM receipt WHERE status='empty-output'").fetchone()[0]

@@ -159,20 +159,23 @@ privately as `ocr-quality.json` beside the catalog.
 
 After qualification, the same 2,000 px profile was run across the remaining OCR
 candidates in document-number order. The pass was stopped at a coherent cutoff
-after 501 distinct pages from 401 documents. Together with the two comparison
-profiles on the 22-page qualification corpus, the catalog holds 545 OCR rows.
-There were zero failed recognitions and zero empty-output pages. Pages are
-committed as they are recognized, so stopping the worker did not lose completed
-work. Recognition coverage is not transcription accuracy, and neither is a
-human review: the corrected-page count is zero.
+after 501 distinct page identities from 401 documents. Together with the two
+comparison profiles on the 22-page qualification corpus, the catalog holds 545
+OCR rows. Sixteen of those identities contain only whitespace after
+normalization; their raw worker output is retained but they are classified as
+empty output, leaving 485 usable pages and 385 documents with complete OCR
+state. There were zero failed recognitions. Pages are committed as they are
+recognized, so stopping the worker did not lose completed work. Recognition
+coverage is not transcription accuracy, and neither is a human review: the
+corrected-page count is zero.
 
-At the cutoff, 401 of the 1,053 documents that needed OCR were complete, 652
-still needed OCR and 768 candidate pages remained. That is 501 of 1,269
-candidate pages (39.5%) with usable recognized text. The remaining queue is
+At the cutoff, 385 of the 1,053 documents that needed OCR were complete, 668
+still needed OCR and 784 candidate pages remained. That is 485 of 1,269
+candidate pages (38.2%) with usable recognized text. The remaining queue is
 recorded and resumable; it is not reported as complete text recovery. OCR
 completion is determined from the exact required page identities, not from a
-count of arbitrary rows; empty output and failed attempts do not count as
-recognized text.
+count of arbitrary rows; whitespace-only output and failed attempts do not
+count as recognized text.
 
 ## 4. Resumable catalog and search
 
@@ -196,6 +199,16 @@ provides the campaign pipeline. Its subcommands are `reconcile`, `extract`,
   metadata, pages and evidence as JSON.
 - Reconciliation recomputes document text state from page records, so resuming
   cannot silently replace derived coverage with a stale legacy count.
+- OCR usability means non-whitespace normalized text. Rows containing only
+  newlines, tabs or spaces remain as raw evidence but do not count as recognized
+  pages, completed work or indexable text; full-text indexing selects the newest
+  usable OCR profile instead of a newer empty result. Re-extraction and
+  reconciliation recompute OCR state from retained same-source page identities;
+  incomplete page enumeration is recorded as unknown, not as no OCR required.
+- A corrected transcription counts toward human-reviewed coverage only with a
+  current page and source identity, a non-empty reviewer and review timestamp.
+  An empty correction is accepted only as an explicitly documented reviewed
+  blank-page disposition.
 
 The private schema keeps stable IDs (`faxback:04347`), archive path and URL,
 source identity, printed and catalog titles, publisher, page count, document
@@ -339,7 +352,7 @@ is the honest elapsed evidence.
 
 Remaining limits:
 
-- 652 documents and 768 pages still require OCR after the sustained pass.
+- 668 documents and 784 pages still require OCR after the sustained pass.
   Pages that remain unprocessed are reported by `status`, not silently treated
   as empty.
 - No manual full-document transcription exists. Reviewed transcription count
