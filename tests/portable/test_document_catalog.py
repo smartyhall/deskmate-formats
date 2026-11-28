@@ -381,7 +381,7 @@ class CatalogDatabaseTests(unittest.TestCase):
                 db.execute("INSERT INTO ocr_page(document_id,page_number,profile,source_sha256,"
                            "raster_sha256,language,engine,raw_text,normalized_text) VALUES "
                            "('faxback:00005',1,?,?,?, 'en-US','o',?,?)",
-                           (profile, 'a' * 64, profile, value, normalize_text(value)))
+                           (profile, 'a' * 64, profile, value, value))
             update_ocr_state(db, 'faxback:00005')
             self.assertEqual(db.execute("SELECT ocr_state FROM document "
                                         "WHERE id='faxback:00005'").fetchone()[0], 'none')
