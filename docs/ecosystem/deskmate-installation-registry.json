@@ -1,40 +1,39 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "campaign": "release-installation-atlas-001",
   "updated": "2026-11-28",
-  "purpose": "Machine-readable record of DeskMate releases, their installation media identity, and how far each has been qualified. Evidence states are cumulative and are never inferred from a source listing.",
-  "evidence_states": [
+  "purpose": "Machine-readable record of DeskMate releases, their installation media identity, and which installation milestones have actually been observed. Milestones are recorded independently and are never cumulative: no milestone is inferred from another, from a source listing, or from a launch.",
+  "supersedes": "Schema version 1 stored one cumulative state per release. That conflated installer execution, installation, and launch, so version 2 keeps them apart.",
+  "milestone_dimensions": [
     {
-      "id": "listed",
-      "definition": "Named in a period source, archive index, or catalog. No local media identity is established."
+      "id": "media",
+      "values": ["listed", "acquired", "verified", "inspected", "not-established"],
+      "definition": "How far the distribution media identity has been established, from a source listing to a hash-verified archive and examined payloads.",
+      "does_not_imply": "Media identity does not imply that any installer was run or that anything was installed."
     },
     {
-      "id": "acquired",
-      "definition": "Original bytes are retained privately and recorded in a transfer receipt."
+      "id": "installer",
+      "values": ["not-applicable", "present-unrun", "executed-uncompleted", "completed", "not-established"],
+      "definition": "Whether the distribution's own installer was examined, executed, or completed. 'not-applicable' records that the distribution ships no vendor installer, so no installer milestone can ever be reached.",
+      "does_not_imply": "Launching a release, or copying its files by hand, does not establish that its original installer was inspected or executed."
     },
     {
-      "id": "verified",
-      "definition": "Archive size and SHA-256 match the recorded source receipt."
+      "id": "installation",
+      "values": ["completed", "not-completed", "not-established"],
+      "definition": "Whether an observed installation completed on a stated environment and reached a working program. Manual-copy procedures count when the copy is the documented installation method.",
+      "does_not_imply": "A launch from documentation media, including a ROM desktop, does not establish a completed installation."
     },
     {
-      "id": "inspected",
-      "definition": "Selected payloads, signatures, FAT labels, or nested members were examined and described."
+      "id": "launch",
+      "values": ["from-installation", "from-documentation-media", "not-observed"],
+      "definition": "Whether a native first launch was observed, and whether it came from an installation or directly from documentation media.",
+      "does_not_imply": "A launch does not establish that the original installer was inspected or executed, and a documentation-media launch does not establish an installation."
     },
     {
-      "id": "installer-inspected",
-      "definition": "The distribution's own installer was executed and its prompts observed, without a completed installation."
-    },
-    {
-      "id": "installed",
-      "definition": "A documented, observed installation completed on a stated environment and reached a working program."
-    },
-    {
-      "id": "launched",
-      "definition": "A native first launch was observed from an installation or from documentation media and its version identity was recorded."
-    },
-    {
-      "id": "cold-launch-qualified",
-      "definition": "The installed release also survived a normal exit and a subsequent cold restart in the same environment."
+      "id": "cold-launch",
+      "values": ["qualified", "not-qualified", "not-applicable"],
+      "definition": "Whether an installation survived a normal exit and a later cold restart in the same environment. 'not-applicable' records that no installation exists to restart.",
+      "does_not_imply": "Cold launch is only meaningful on a completed installation."
     }
   ],
   "environments": [
@@ -97,8 +96,13 @@
         {"path": "tandy1000/system/d1000.zip", "sha256": "4c4a7ae8d76c994d9ec978ddb35ebdb5c7ce14c0d7b77a96ed861672ef74387b", "kind": "two raw 360 KiB images"}
       ],
       "requirements": {"advertised": "Tandy 1000 and DOS 02.11.22 per bundled notes", "observed": "booted with bundled DOS on a 1000 SX compatibility profile"},
-      "state": "launched",
-      "installation": {"method": "documentation media, no installer", "environment": "profile-1000-sx", "result": "Desktop and native task screen observed"},
+      "milestones": {
+        "media": {"state": "verified", "note": "Two raw 360 KiB documentation disks with a recorded archive hash."},
+        "installer": {"state": "not-applicable", "note": "The distribution is documentation media; no vendor installer is recorded for this release."},
+        "installation": {"state": "not-established", "note": "The release was booted directly from its documentation disks. No hard-disk installation has been recorded."},
+        "launch": {"state": "from-documentation-media", "note": "Desktop and native task screen observed on the 1000 SX profile."},
+        "cold_launch": {"state": "not-applicable", "note": "No installation exists to restart."}
+      },
       "guide": null,
       "notes": "No hard-disk installation procedure has been recorded for this release."
     },
@@ -113,10 +117,15 @@
         {"path": "tandy1000/deskmate/3kdm2dk2.zip", "sha256": "698e2a42ac13f61d0cad56989aadb211c12fcfa7004a03582ed7b21f6d2294cb", "kind": "sample file set"}
       ],
       "requirements": {"advertised": "Tandy 3000 and standard PCs per archive index", "observed": "Desktop and Calendar launched on the RSX under DOS 5.00"},
-      "state": "launched",
-      "installation": {"method": "file sets copied to a hard disk", "environment": "profile-1000-rsx", "result": "Desktop and Calendar observed"},
+      "milestones": {
+        "media": {"state": "verified", "note": "Program and sample file sets with recorded archive hashes."},
+        "installer": {"state": "not-established", "note": "The two file sets were not examined for an installer program, and none was executed."},
+        "installation": {"state": "completed", "method": "manual copy of the program and sample file sets to a hard disk", "environment": "profile-1000-rsx", "result": "Desktop and Calendar observed"},
+        "launch": {"state": "from-installation", "note": "Desktop and Calendar observed after the copy."},
+        "cold_launch": {"state": "not-qualified", "note": "No normal exit and cold restart was recorded."}
+      },
       "guide": null,
-      "notes": "Shares the 01.00.00 build number with the 1000 SX set; keep the media distinct."
+      "notes": "Shares the 01.00.00 build number with the 1000 SX set; keep the media distinct. The copy is the only recorded installation method, so the vendor installer status stays unknown rather than assumed."
     },
     {
       "id": "dm-ii-1000sx",
@@ -130,8 +139,13 @@
         {"path": "tandy1000/system/old/sxdisk3.zip", "sha256": null, "kind": "TeleDisk images"}
       ],
       "requirements": {"advertised": "Tandy 1000 SX with bundled DOS 03.20.02", "observed": "launched on the 1000 SX profile"},
-      "state": "launched",
-      "installation": {"method": "documentation media boot", "environment": "profile-1000-sx", "result": "DeskMate II Desktop observed"},
+      "milestones": {
+        "media": {"state": "inspected", "note": "Four raw disks and their TeleDisk counterparts inspected; no archive hash recorded for this entry."},
+        "installer": {"state": "not-established", "note": "No installer program was identified or executed from these disks."},
+        "installation": {"state": "not-established", "note": "The release was booted from its documentation disks; no hard-disk installation is recorded."},
+        "launch": {"state": "from-documentation-media", "note": "DeskMate II Desktop observed."},
+        "cold_launch": {"state": "not-applicable", "note": "No installation exists to restart."}
+      },
       "guide": null,
       "notes": "Three TeleDisk payloads recur under different member names."
     },
@@ -145,8 +159,13 @@
         {"path": "tandy1000/system/d1000ex.zip", "sha256": "1ee318543b32c4bcffbb3466f890d2c4e6ec0bba6161df35a74273e19a393a51", "kind": "three raw 360 KiB images"}
       ],
       "requirements": {"advertised": "1000 EX and DOS 02.11.24 per readme", "observed": "media listed and files read; installer not yet executed"},
-      "state": "inspected",
-      "installation": null,
+      "milestones": {
+        "media": {"state": "verified", "note": "Three raw 360 KiB images with a recorded archive hash."},
+        "installer": {"state": "present-unrun", "note": "PDDISK1.DSK contains INSTALL.EXE. The installer has not been executed."},
+        "installation": {"state": "not-completed", "note": "No installation run is recorded."},
+        "launch": {"state": "not-observed", "note": "The release has not been launched."},
+        "cold_launch": {"state": "not-applicable", "note": "No installation exists to restart."}
+      },
       "guide": null,
       "notes": "PDDISK1.DSK contains INSTALL.EXE and PDDISK2.DSK the second DeskMate disk. Running the installer is the outstanding first-launch step for this release."
     },
@@ -161,8 +180,13 @@
         {"path": "tandy1000/system/d1000hx.zip", "sha256": "70d09ffe398fab3f2e9ee2944efb9ac07f32e676987dc4661dcbcb18b14ae461", "kind": "ImageDisk utility dump"}
       ],
       "requirements": {"advertised": "HX-only software, ROM boot, nonbootable DOS utility disk", "observed": "ROM startup and disk-loaded DeskMate 2 launched on the HX profile"},
-      "state": "launched",
-      "installation": {"method": "ROM desktop plus program media", "environment": "profile-1000-hx", "result": "ROM startup and disk-loaded release observed"},
+      "milestones": {
+        "media": {"state": "verified", "note": "Nested file sets and a separate ImageDisk dump with a recorded hash."},
+        "installer": {"state": "not-applicable", "note": "This configuration uses the ROM desktop plus program media. No hard-disk installer is recorded."},
+        "installation": {"state": "not-established", "note": "ROM startup and a disk-loaded release were observed; no hard-disk installation is recorded."},
+        "launch": {"state": "from-documentation-media", "note": "ROM startup and disk-loaded release observed."},
+        "cold_launch": {"state": "not-applicable", "note": "No installation exists to restart."}
+      },
       "guide": null,
       "notes": "The separate ImageDisk utility disk remains untested. Tandy Faxback 1378 documents the ROM desktop arrangement."
     },
@@ -176,8 +200,13 @@
         {"path": "tandy1000/deskmate/pdm2.zip", "sha256": "74c86fd7173fbd32ac7b5d7727a59e547e67ffa8257e72138ce4e30921c36833", "kind": "35-file set for four or five 360 KiB disks"}
       ],
       "requirements": {"advertised": "Tandy 1000 video, 256 KiB RAM, TX bundle per TVDog", "observed": "launched from reconstructed 360 KiB disks with DOS 03.20.02 on the SX"},
-      "state": "launched",
-      "installation": {"method": "reconstructed 360 KiB file-set disks, no vendor installer", "environment": "profile-1000-sx", "result": "Desktop reached; native Text control saved"},
+      "milestones": {
+        "media": {"state": "verified", "note": "A single 35-file set with a recorded archive hash."},
+        "installer": {"state": "not-applicable", "note": "The set ships files for an archive-described disk arrangement; no vendor installer is recorded."},
+        "installation": {"state": "not-established", "note": "The run launched from reconstructed disks. No hard-disk installation is recorded."},
+        "launch": {"state": "from-documentation-media", "note": "Desktop reached and a native Text control saved."},
+        "cold_launch": {"state": "not-applicable", "note": "No installation exists to restart."}
+      },
       "guide": null,
       "notes": "Original factory labels and disk layout remain unknown. The archive's pdm2_360.txt arrangement reproduces a working set."
     },
@@ -189,8 +218,13 @@
       "observed_version": null,
       "media": [],
       "requirements": {"advertised": "Network-oriented edition and a Tandy 3000 HL bundle per period sources", "observed": "none"},
-      "state": "listed",
-      "installation": null,
+      "milestones": {
+        "media": {"state": "listed", "note": "Named in period sources only. No verified media identity."},
+        "installer": {"state": "not-established", "note": "No installer has been identified."},
+        "installation": {"state": "not-established", "note": "No installation attempt is possible without media."},
+        "launch": {"state": "not-observed", "note": "The release has not been launched."},
+        "cold_launch": {"state": "not-applicable", "note": "No installation exists to restart."}
+      },
       "guide": null,
       "notes": "No verified installer or exact build has been identified. The 1988 Radio Shack catalog and PC World, May 1988, p. 13 are reference leads, not holdings."
     },
@@ -208,17 +242,23 @@
         {"path": "tandy1000/deskmate/dm300dk5.zip", "sha256": "9d84551c100b4c2653656ccfe2040713a3f073d6d80020352db9fdbe1b623571", "kind": "file set"}
       ],
       "requirements": {"advertised": "360 KiB or larger media per TVDog", "observed": "reconstructed 720 KiB images copied to a hard disk on the RSX"},
-      "state": "installed",
-      "installation": {
-        "date": "2026-11-21",
-        "method": "manual DOS copy of five reconstructed images plus DMCONFIG startup setting",
-        "environment": "profile-1000-rsx",
-        "result": "Desktop launched; Text save produced a matched synthetic fixture",
-        "disk_sha256": "676fa9f8a6d9a1974967979d1000db78edd8216c6aa078cce4ff0c6a9ee042dd",
-        "files_in_install_directory": 80
+      "milestones": {
+        "media": {"state": "verified", "note": "Five file sets with recorded archive hashes."},
+        "installer": {"state": "not-applicable", "note": "No vendor installer exists in this set. The documented procedure is the DOS copy in dm300dsk.txt."},
+        "installation": {
+          "state": "completed",
+          "date": "2026-11-21",
+          "method": "manual DOS copy of five reconstructed images plus DMCONFIG startup setting",
+          "environment": "profile-1000-rsx",
+          "result": "Desktop launched; Text save produced a matched synthetic fixture",
+          "disk_sha256": "676fa9f8a6d9a1974967979d1000db78edd8216c6aa078cce4ff0c6a9ee042dd",
+          "files_in_install_directory": 80
+        },
+        "launch": {"state": "from-installation", "note": "Desktop launched from the copied installation."},
+        "cold_launch": {"state": "not-qualified", "note": "The run ended at the Desktop exit; no cold restart was recorded."}
       },
       "guide": "docs/ecosystem/deskmate-installation-300.md",
-      "notes": "No vendor installer exists in this set; the documented procedure is the DOS copy in dm300dsk.txt. The run ended at the Desktop exit, so this release is not recorded as cold-launch qualified."
+      "notes": "No vendor installer exists in this set, so the installer milestone is recorded as not applicable rather than unrun. The run ended at the Desktop exit, so this release is not recorded as cold-launch qualified."
     },
     {
       "id": "dm-301",
@@ -228,8 +268,13 @@
       "observed_version": null,
       "media": [],
       "requirements": {"advertised": "unknown", "observed": "none"},
-      "state": "listed",
-      "installation": null,
+      "milestones": {
+        "media": {"state": "listed", "note": "Named in a 1994 community program list. No distribution was found in the inspected member listings."},
+        "installer": {"state": "not-established", "note": "No media, so no installer."},
+        "installation": {"state": "not-established", "note": "No installation attempt is possible without media."},
+        "launch": {"state": "not-observed", "note": "The release has not been launched."},
+        "cold_launch": {"state": "not-applicable", "note": "No installation exists to restart."}
+      },
       "guide": null,
       "notes": "A 1994 community program list associates the version with SWITCH.EXE, but no distribution was found in the inspected ZIP member listings. The 03.01 string also appears inside 3.03.01 binaries, which is not evidence of a separate 3.01 distribution."
     },
@@ -245,10 +290,15 @@
         {"path": "tandy1000/deskmate/dm302dk3.zip", "sha256": "18d97c5842d15eac8a15cdd5db770493693a06c33f9315203003bd674c873f73", "kind": "file set"}
       ],
       "requirements": {"advertised": "720 KiB or larger media; archive instructions misname the dm300dk files", "observed": "DOS copy on the RSX reached the Desktop and wrote Calendar and Address Book data"},
-      "state": "installed",
-      "installation": {"date": "2026-11-21", "method": "manual DOS copy of three reconstructed images", "environment": "profile-1000-rsx", "result": "Desktop reached; Calendar and Address Book files written"},
+      "milestones": {
+        "media": {"state": "verified", "note": "Three file sets with recorded archive hashes."},
+        "installer": {"state": "not-applicable", "note": "No vendor installer exists in this set; the recorded procedure is a manual DOS copy."},
+        "installation": {"state": "completed", "date": "2026-11-21", "method": "manual DOS copy of three reconstructed images", "environment": "profile-1000-rsx", "result": "Desktop reached; Calendar and Address Book files written"},
+        "launch": {"state": "from-installation", "note": "Desktop reached from the copied installation."},
+        "cold_launch": {"state": "not-qualified", "note": "No cold restart was recorded."}
+      },
       "guide": null,
-      "notes": "No vendor installer in this set. A version-specific guide is still unwritten."
+      "notes": "No vendor installer in this set, so the installer milestone is not applicable rather than unrun. A version-specific guide is still unwritten."
     },
     {
       "id": "dm-302-1000tl",
@@ -261,8 +311,13 @@
         {"path": "tandy1000/system/old/tldisk2.zip", "sha256": null, "kind": "TeleDisk images"}
       ],
       "requirements": {"advertised": "DOS 3.30.20; ROM desktop and drivers per Tandy Faxback 1367", "observed": "all three raw disks inspected"},
-      "state": "inspected",
-      "installation": null,
+      "milestones": {
+        "media": {"state": "inspected", "note": "Three raw 720 KiB images inspected; no archive hash recorded for this entry."},
+        "installer": {"state": "not-established", "note": "No installer was identified or executed."},
+        "installation": {"state": "not-established", "note": "No installation attempt is recorded."},
+        "launch": {"state": "not-observed", "note": "The release has not been launched."},
+        "cold_launch": {"state": "not-applicable", "note": "No installation exists to restart."}
+      },
       "guide": null,
       "notes": "Calendar and PERSONAL.CAL are on the second disk; Music and Sound are on the third."
     },
@@ -279,13 +334,19 @@
         {"path": "tandy1000/deskmate/dm303dk4.zip", "sha256": "b164799dbf99511eda5e562ca3423622fa0452c591b6d548ea6783a58607055a", "kind": "file set"}
       ],
       "requirements": {"advertised": "720 KiB or larger media per TVDog", "observed": "installer on the RSX with Tandy MS-DOS 5.00"},
-      "state": "cold-launch-qualified",
-      "installation": {
-        "date": "2026-11-21",
-        "method": "vendor INSTALL from reconstructed 720 KiB images",
-        "environment": "profile-1000-rsx",
-        "result": "96 installed files; Desktop, Calendar, Address Book, and Text launched",
-        "files_in_install_directory": 96
+      "milestones": {
+        "media": {"state": "verified", "note": "Four file sets with recorded archive hashes."},
+        "installer": {"state": "completed", "note": "The vendor INSTALL program was executed from reconstructed 720 KiB images and its prompts were observed."},
+        "installation": {
+          "state": "completed",
+          "date": "2026-11-21",
+          "method": "vendor INSTALL from reconstructed 720 KiB images",
+          "environment": "profile-1000-rsx",
+          "result": "96 installed files; Desktop, Calendar, Address Book, and Text launched",
+          "files_in_install_directory": 96
+        },
+        "launch": {"state": "from-installation", "note": "Desktop, Calendar, Address Book, and Text launched from the installed directory."},
+        "cold_launch": {"state": "qualified", "note": "Normal exit and a later cold restart reproduced the launch."}
       },
       "guide": "docs/ecosystem/deskmate-installation-303.md",
       "notes": "The FAT label must use an underscore: DESKMATE_1. A space was rejected by the installer's disk check."
@@ -301,8 +362,13 @@
         {"path": "tandy1000/system/old/tl2disks.zip", "sha256": null, "kind": "TeleDisk images"}
       ],
       "requirements": {"advertised": "DOS 3.30.22", "observed": "raw disks inspected; INSTALL.PDM on DeskMate 1"},
-      "state": "inspected",
-      "installation": null,
+      "milestones": {
+        "media": {"state": "inspected", "note": "Four raw 720 KiB images inspected; no archive hash recorded for this entry."},
+        "installer": {"state": "present-unrun", "note": "INSTALL.PDM is on DeskMate 1 and has not been executed."},
+        "installation": {"state": "not-completed", "note": "No installation run is recorded."},
+        "launch": {"state": "not-observed", "note": "The release has not been launched."},
+        "cold_launch": {"state": "not-applicable", "note": "No installation exists to restart."}
+      },
       "guide": null,
       "notes": "Music and Sound are on DeskMate 3 of this OEM set."
     },
@@ -316,8 +382,13 @@
         {"path": "tandy1000/system/1000SL2D.zip", "sha256": "516cb60ddad983cb1dd9d6ae1b496cdcd19b747d08c7566f52aa43a1e97c17ed", "kind": "DOS plus three raw 720 KiB program disks"}
       ],
       "requirements": {"advertised": "ROM DOS 3.30.22 and ROM DeskMate Desktop", "observed": "exact SL/2 profile with restored factory EEPROM"},
-      "state": "launched",
-      "installation": {"method": "ROM startup plus program media; no hard-disk installer run", "environment": "profile-1000-sl2", "result": "Address Book, Calendar, Music, and Sound opened from their program disks"},
+      "milestones": {
+        "media": {"state": "verified", "note": "DOS and three raw 720 KiB program disks with a recorded archive hash."},
+        "installer": {"state": "not-applicable", "note": "This configuration uses ROM startup plus program media. No hard-disk installer was run, and none is recorded for the ROM desktop."},
+        "installation": {"state": "not-established", "note": "Address Book, Calendar, Music, and Sound opened from their program disks; no hard-disk installation is recorded."},
+        "launch": {"state": "from-documentation-media", "note": "ROM Desktop and four applications opened from the supplied disks."},
+        "cold_launch": {"state": "not-applicable", "note": "No installation exists to restart."}
+      },
       "guide": null,
       "notes": "A native on-screen version display for this configuration is still outstanding."
     },
@@ -331,8 +402,13 @@
         {"path": "tandy1000/system/d1100fd.zip", "sha256": null, "kind": "four raw 720 KiB images"}
       ],
       "requirements": {"advertised": "DOS 3.30.40", "observed": "raw disks inspected; Calendar and PERSONAL.CAL on DeskMate 2"},
-      "state": "inspected",
-      "installation": null,
+      "milestones": {
+        "media": {"state": "inspected", "note": "Four raw 720 KiB images inspected; no archive hash recorded for this entry."},
+        "installer": {"state": "not-established", "note": "No installer was identified or executed."},
+        "installation": {"state": "not-established", "note": "No installation attempt is recorded."},
+        "launch": {"state": "not-observed", "note": "The release has not been launched."},
+        "cold_launch": {"state": "not-applicable", "note": "No installation exists to restart."}
+      },
       "guide": null,
       "notes": "EMS driver dependencies remain unresolved."
     },
@@ -347,8 +423,13 @@
         {"path": "tandy1000/system/d1000rl_alternates.zip", "sha256": "48546ded27b7f7ad039cf9e3410d57b38ee5c6a023b0ce2337ab70695f193f5f", "kind": "alternate dumps"}
       ],
       "requirements": {"advertised": "DOS 3.30.22; EEPROM-backed desktop storage with disk fallback per Faxback 1311", "observed": "raw disks inspected; INSTALL.PDM and OEM Music and Sound present"},
-      "state": "inspected",
-      "installation": null,
+      "milestones": {
+        "media": {"state": "inspected", "note": "Six raw disks and alternate dumps inspected; archive hashes recorded."},
+        "installer": {"state": "present-unrun", "note": "INSTALL.PDM is present on the media and has not been executed."},
+        "installation": {"state": "not-completed", "note": "No installation run is recorded."},
+        "launch": {"state": "not-observed", "note": "The release has not been launched."},
+        "cold_launch": {"state": "not-applicable", "note": "No installation exists to restart."}
+      },
       "guide": null,
       "notes": "A 1000 RL machine profile has not been established in the lab, so the shipped installer has not been run."
     },
@@ -360,11 +441,16 @@
       "observed_version": "from supplied notes and Tandy's bulletin",
       "media": [
         {"path": "tandy1000/system/dskrlxhd.zip", "sha256": null, "kind": "two raw 1.44 MB images"},
-        {"path": "tandy1000/deskmate/1000RLX_HD-B.zip", "sha256": "c19e395880113fed55ad50e8a8d1e05b6cdf87ca883f700b0d28dd062882463f", "kind": "populated installed tree"}
+        {"path": "tandy1000/deskmate/1000RLX_HD-B.zip", "sha256": "c19e395880113fed55ad50e8a8d1e05b6cdf87ca883f700b0d28dd062882463f", "kind": "populated installed tree (installation artifact, not distribution media)"}
       ],
       "requirements": {"advertised": "two compressed high-density disks for the HD edition per Faxback 1342", "observed": "both compressed disks read on the RSX after booting the RLX B DOS floppy"},
-      "state": "inspected",
-      "installation": null,
+      "milestones": {
+        "media": {"state": "inspected", "note": "Two raw 1.44 MB images inspected; the second archive in the media list is a preserved installed tree, not distribution media."},
+        "installer": {"state": "present-unrun", "note": "The compressed disks were read on a related RSX, but the shipped installer was not executed."},
+        "installation": {"state": "not-completed", "note": "No installation run is recorded. The preserved populated tree is somebody else's installation artifact, not evidence of a run here."},
+        "launch": {"state": "not-observed", "note": "The release has not been launched here."},
+        "cold_launch": {"state": "not-applicable", "note": "No installation exists to restart."}
+      },
       "guide": null,
       "notes": "The five-disk floppy-only RLX B variant remains reference-only. The populated tree includes a truncated Cobb FF1."
     },
@@ -378,12 +464,12 @@
         {"path": "tandy1000/system/rsxdisks.zip", "sha256": null, "kind": "six nested file sets plus utilities"}
       ],
       "requirements": {"advertised": "RSX with separate Tandy MS-DOS 5.00", "observed": "six 1.44 MB working floppies on the RSX profile"},
-      "state": "cold-launch-qualified",
-      "installation": {
-        "date": "2026-11-22",
-        "method": "vendor native installer from six reconstructed floppies",
-        "environment": "profile-1000-rsx",
-        "result": "printer configured, files copied to C:\\DESKMATE, AUTOEXEC updated, OEM Desktop launched after reset"
+      "milestones": {
+        "media": {"state": "inspected", "note": "Six nested file sets plus utilities inspected; no archive hash recorded for this entry."},
+        "installer": {"state": "completed", "note": "The vendor native installer ran from six reconstructed floppies and configured the printer, copied files, and updated AUTOEXEC.BAT."},
+        "installation": {"state": "completed", "date": "2026-11-22", "method": "vendor native installer from six reconstructed floppies", "environment": "profile-1000-rsx", "result": "printer configured, files copied to C:\\DESKMATE, AUTOEXEC updated, OEM Desktop launched after reset"},
+        "launch": {"state": "from-installation", "note": "OEM Desktop launched after the installer's reset."},
+        "cold_launch": {"state": "qualified", "note": "The reset startup is recorded as a cold launch of the installed release."}
       },
       "guide": null,
       "notes": "The only OEM edition with a completed vendor-installer record. Its guide is still unwritten."
@@ -406,19 +492,25 @@
         {"path": "tandy1000/deskmate/dm305dk9.zip", "sha256": "52befdd828e7065fc2e1fde60c010693d946ca5e4c477703f9c43564086cd883", "kind": "file set"}
       ],
       "requirements": {"advertised": "360 KiB or larger media per TVDog; generic PC-compatible DeskMate 3 needs at least 512 KiB RAM per archive notes", "observed": "720 KiB reconstructed images on the RSX with Tandy MS-DOS 5.00, 4 MiB RAM, VGA"},
-      "state": "cold-launch-qualified",
-      "installation": {
-        "date": "2026-11-28",
-        "method": "vendor INSTALL from nine reconstructed 720 KiB images",
-        "environment": "env-rsx-dos5-atlas001",
-        "result": "140 installed files; Desktop reached; About identified DESKTOP.PDM 3.68; hard reset reproduced the launch",
-        "disk_sha256": "e8a2f15b95cfccdc5ddc3058d6678fbeb6ece60b9d3f34e5bfd13d3519144fd8",
-        "files_in_install_directory": 140,
-        "autoexec_sha256": "81e3342527a29f11e043564a81af4a71709ced599d995f44632535ad295aa4b9",
-        "config_sys_sha256": "0b1574c75cf4c4b0f5b25ffa1c14f307098e292002e2b7e10232e15e8080c7c6"
+      "milestones": {
+        "media": {"state": "verified", "note": "Nine file sets matched against the media manifest by size, SHA-256, member count, and unpacked total before reconstruction."},
+        "installer": {"state": "completed", "note": "The vendor INSTALL program was executed from nine reconstructed 720 KiB images; its destination, numbered, and printer prompts were observed."},
+        "installation": {
+          "state": "completed",
+          "date": "2026-11-28",
+          "method": "vendor INSTALL from nine reconstructed 720 KiB images",
+          "environment": "env-rsx-dos5-atlas001",
+          "result": "140 installed files; Desktop reached; About identified DESKTOP.PDM 3.68; hard reset reproduced the launch",
+          "disk_sha256": "e8a2f15b95cfccdc5ddc3058d6678fbeb6ece60b9d3f34e5bfd13d3519144fd8",
+          "files_in_install_directory": 140,
+          "autoexec_sha256": "81e3342527a29f11e043564a81af4a71709ced599d995f44632535ad295aa4b9",
+          "config_sys_sha256": "0b1574c75cf4c4b0f5b25ffa1c14f307098e292002e2b7e10232e15e8080c7c6"
+        },
+        "launch": {"state": "from-installation", "note": "Desktop launched from the installed directory after the installer's reset."},
+        "cold_launch": {"state": "qualified", "note": "Normal exit, then a hard reset from the stopped state reproduced the Desktop."}
       },
       "guide": "docs/ecosystem/deskmate-installation-305-ninedisk.md",
-      "notes": "The Installation Directory field opens empty. The printer phase reads .ACC data from Disk 6 and asks for Disks 7 and 9 again. Installed DESK.EXE, DESKTOP.PDM, and DESKTOP.CFG match the five-disk retail set; CALENDAR.PDM and TEXT.PDM match the dm369 set."
+      "notes": "The Installation Directory field opens empty. The printer phase reads .ACC data from Disk 6 and asks for Disks 7 and 9 again. Installed DESK.EXE, DESKTOP.PDM, and DESKTOP.CFG match the five-disk retail set; CALENDAR.PDM and TEXT.PDM match the dm369 set. The retained stopped disk image is an installation artifact of this run, not a fourth 03.05 distribution lineage."
     },
     {
       "id": "dm-305-dm369",
@@ -435,16 +527,22 @@
         {"path": "tandy1000/deskmate/dm369dks6.zip", "sha256": "c8241c43ce908c544504f7396f06ca9003d4095710a73cdb606ea347fe0bad65", "kind": "Thesaurus companion"}
       ],
       "requirements": {"advertised": "720 KiB or larger media", "observed": "installer on the RSX with Tandy MS-DOS 5.00"},
-      "state": "cold-launch-qualified",
-      "installation": {
-        "date": "2026-11-22",
-        "method": "vendor INSTALL from reconstructed 720 KiB images",
-        "environment": "profile-1000-rsx",
-        "result": "131 installed files; Desktop, Help, Teach Me, and Text exercised",
-        "files_in_install_directory": 131
+      "milestones": {
+        "media": {"state": "verified", "note": "Five numbered file sets plus a Thesaurus companion with recorded archive hashes."},
+        "installer": {"state": "completed", "note": "The vendor INSTALL program was executed from reconstructed 720 KiB images."},
+        "installation": {
+          "state": "completed",
+          "date": "2026-11-22",
+          "method": "vendor INSTALL from reconstructed 720 KiB images",
+          "environment": "profile-1000-rsx",
+          "result": "131 installed files; Desktop, Help, Teach Me, and Text exercised",
+          "files_in_install_directory": 131
+        },
+        "launch": {"state": "from-installation", "note": "Desktop, Help, Teach Me, and Text launched from the installed directory."},
+        "cold_launch": {"state": "qualified", "note": "A cold restart reproduced the launch in the earlier campaign."}
       },
       "guide": "docs/research/deskmate-305-variants-sl2-20261122.md",
-      "notes": "Hangman occupies the PC-Link shortcut position and PC-Link is absent. Do not substitute this set for the nine-ZIP or five-disk lineages."
+      "notes": "Hangman occupies the PC-Link shortcut position and PC-Link is absent. Do not substitute this set for the nine-ZIP or five-disk distributions."
     },
     {
       "id": "dm-305-raw",
@@ -456,17 +554,23 @@
         {"path": "winworldpc: Tandy DeskMate 3.05 (3.5)", "sha256": "bb1a74f787cfbdbda813e34a6a912a8533e0f9449ef0edbcb65353bedc9e323c", "kind": "5 x 737,280-byte FAT12 images inside a 1,075,628-byte archive"}
       ],
       "requirements": {"advertised": "manufacturer minimum for this exact edition unconfirmed", "observed": "RSX with Tandy MS-DOS 5.00, 4 MiB RAM, VGA"},
-      "state": "cold-launch-qualified",
-      "installation": {
-        "date": "2026-11-05",
-        "method": "vendor INSTALL from five raw images",
-        "environment": "profile-1000-rsx",
-        "result": "143 installed files; Calendar launched and reproduced synthetic fixtures",
-        "disk_sha256": "9afd080411c37a96cdce802cb129ffe7d6e1d84fb43314add7221dc71e141df0",
-        "files_in_install_directory": 143
+      "milestones": {
+        "media": {"state": "verified", "note": "Five raw 720 KiB FAT12 images with a recorded archive hash."},
+        "installer": {"state": "completed", "note": "The vendor INSTALL program was executed from five raw images."},
+        "installation": {
+          "state": "completed",
+          "date": "2026-11-05",
+          "method": "vendor INSTALL from five raw images",
+          "environment": "profile-1000-rsx",
+          "result": "143 installed files; Calendar launched and reproduced synthetic fixtures",
+          "disk_sha256": "9afd080411c37a96cdce802cb129ffe7d6e1d84fb43314add7221dc71e141df0",
+          "files_in_install_directory": 143
+        },
+        "launch": {"state": "from-installation", "note": "Calendar launched from the installed directory."},
+        "cold_launch": {"state": "qualified", "note": "A later cold restart reproduced the launch in the earlier campaign."}
       },
       "guide": "docs/ecosystem/deskmate-installation-305.md",
-      "notes": "The Installation Directory default is C:\\DESKMATE in this lineage, unlike the nine-ZIP set."
+      "notes": "The Installation Directory default is C:\\DESKMATE in this distribution, unlike the nine-ZIP set."
     },
     {
       "id": "coco-deskmate",
@@ -476,8 +580,13 @@
       "observed_version": null,
       "media": [],
       "requirements": {"advertised": "Color Computer", "observed": "none"},
-      "state": "listed",
-      "installation": null,
+      "milestones": {
+        "media": {"state": "listed", "note": "Named in a 1994 community program register. No media identity."},
+        "installer": {"state": "not-established", "note": "No media, so no installer."},
+        "installation": {"state": "not-established", "note": "No installation attempt is possible without media."},
+        "launch": {"state": "not-observed", "note": "The release has not been launched."},
+        "cold_launch": {"state": "not-applicable", "note": "No installation exists to restart."}
+      },
       "guide": null,
       "notes": "Named in the 1994 community program register. Shares the product name, not the PC technical lineage; no media or native test exists here."
     },
@@ -489,8 +598,13 @@
       "observed_version": null,
       "media": [],
       "requirements": {"advertised": "OS-9 host", "observed": "none"},
-      "state": "listed",
-      "installation": null,
+      "milestones": {
+        "media": {"state": "listed", "note": "Named in a 1994 community program register. No media identity."},
+        "installer": {"state": "not-established", "note": "No media, so no installer."},
+        "installation": {"state": "not-established", "note": "No installation attempt is possible without media."},
+        "launch": {"state": "not-observed", "note": "The release has not been launched."},
+        "cold_launch": {"state": "not-applicable", "note": "No installation exists to restart."}
+      },
       "guide": null,
       "notes": "Named in the same register. Historical inventory only; excluded from PC compatibility statements."
     },
@@ -502,10 +616,33 @@
       "observed_version": null,
       "media": [],
       "requirements": {"advertised": "Windows with Sensation CD media", "observed": "none"},
-      "state": "listed",
-      "installation": null,
+      "milestones": {
+        "media": {"state": "listed", "note": "Named in period sources as Sensation CD media. No verified media identity."},
+        "installer": {"state": "not-established", "note": "No installer has been identified."},
+        "installation": {"state": "not-established", "note": "No installation attempt is possible without media."},
+        "launch": {"state": "not-observed", "note": "The release has not been launched."},
+        "cold_launch": {"state": "not-applicable", "note": "No installation exists to restart."}
+      },
       "guide": null,
       "notes": "A separate Windows environment supplied on Sensation CD media, not an installation procedure for DeskMate 3 on DOS."
+    }
+  ],
+  "installation_artifacts": [
+    {
+      "id": "nine-set-installed-tree",
+      "release": "dm-305-ninedisk",
+      "kind": "installed tree from the campaign run",
+      "disk_sha256": "e8a2f15b95cfccdc5ddc3058d6678fbeb6ece60b9d3f34e5bfd13d3519144fd8",
+      "files_in_install_directory": 140,
+      "note": "Retained output of the nine-set installation. It has no installer and no media identity of its own, so it is not a fourth 03.05 distribution lineage."
+    },
+    {
+      "id": "rlx-hd-b-populated-tree",
+      "release": "rlx-hd-b-030403",
+      "kind": "populated DESKMATE tree preserved in an archive",
+      "archive": "tandy1000/deskmate/1000RLX_HD-B.zip",
+      "sha256": "c19e395880113fed55ad50e8a8d1e05b6cdf87ca883f700b0d28dd062882463f",
+      "note": "A preserved installation, not distribution media. Its presence does not record a run in this laboratory."
     }
   ],
   "supplements": [
@@ -524,10 +661,12 @@
   "open_questions": [
     "Run the Personal DeskMate 1000 EX INSTALL.EXE and record the resulting layout.",
     "Establish a 1000 RL machine profile and run the 3.04 INSTALL.PDM.",
+    "Run the 03.04.03 RLX-HD B installer on a matching profile rather than only reading its compressed disks.",
     "Record a native on-screen version identity for the 1000 SL/2 ROM desktop and the 1100 FD media.",
     "Write version-specific guides for 3.02 and the RSX OEM 03.04.04, both of which are installed but undocumented as procedures.",
     "Determine whether the 3.05 nine-ZIP printer phase still reads Disk 6 when ONE rather than ALL is selected.",
     "Identify whether any verified Professional DeskMate media exists in the retained collections.",
-    "Establish image-versus-file-set equivalence for the OEM raw disks whose TeleDisk counterparts are untested."
+    "Establish image-versus-file-set equivalence for the OEM raw disks whose TeleDisk counterparts are untested.",
+    "Record cold restart results for the 3.00 and 3.02 installations, which are installed but not cold-launch qualified."
   ]
 }

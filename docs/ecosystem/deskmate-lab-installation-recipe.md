@@ -94,6 +94,10 @@ and the sampled emulated timestamps. Publish only the sanitized receipt in
 `docs/evidence/` and the reviewed captures that the image manifest lists.
 
 Update the [installation registry](../ecosystem/deskmate-installation-registry.json)
-with the release state and the environment identity. A new environment gets
-its own entry; do not reuse an existing identifier for a different machine
-configuration.
+with each milestone the run actually supports, and with the environment
+identity. Record a launch, an installer execution, and a completed
+installation separately; a run that only launches documentation media never
+advances the installer or installation milestone, and a distribution without
+a vendor installer is recorded as not applicable rather than unrun. A new
+environment gets its own entry; do not reuse an existing identifier for a
+different machine configuration.

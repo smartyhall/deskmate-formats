@@ -10,7 +10,7 @@ dated experiment record, not a compatibility claim beyond the stated profile.
 
 The [media inventory](../ecosystem/deskmate-installations.md) previously listed
 the nine ZIP sets `dm305dk1.zip` through `dm305dk9.zip` as inspected but
-without a clean installation record. Two other 3.05 lineages already had
+without a clean installation record. Two other 3.05 distributions already had
 records: the five raw 720 KiB images of the WinWorld retail set, and the
 five-numbered `dm369dks*` repackaging. Installing the nine-set closes a
 documented gap and tests whether its installer behaves like either existing
@@ -164,6 +164,12 @@ configuration, and Printer data as the five-disk retail set, while the
 `dm369` repackaging shares the application modules but not the Desktop
 program or its configuration. Media identity and version identity are
 therefore separate questions, which is why the registry records them apart.
+
+The stopped image is an installation artifact of this run, not a fourth 03.05
+distribution lineage: it has no installer and no media identity of its own,
+and its file mix is evidence about the nine-set media rather than a separate
+release. Documentation-media launches elsewhere in the atlas are recorded
+the same way, as launches that establish no installation.
 
 ## Screenshots
 

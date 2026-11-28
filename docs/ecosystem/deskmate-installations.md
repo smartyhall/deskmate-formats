@@ -19,21 +19,30 @@ how the emulated environments are prepared.
 The November 20, 2026 TVDog audit verified 9,973 originals. That establishes
 what was retrieved, not what has been installed. [Mirror audit](../research/tvdog-second-pass-20261120.md)
 
-## Evidence states
+## Qualification milestones
 
-Each release carries the highest state reached, and a higher state assumes
-the ones below it.
+The registry records five milestones for each release. They are independent,
+not cumulative: a later one never implies an earlier one, and a release can
+be strong in one column while open in another. Only a completed installation
+can be cold-launch qualified, and a launch never stands in for an
+installation.
 
-| State | Meaning |
+| Milestone | Recorded values |
 | --- | --- |
-| Listed | Named in a period source, archive index, or catalog. Media identity is not established. |
-| Acquired | Original bytes are retained privately with a transfer receipt. |
-| Verified | Archive size and SHA-256 match the recorded source receipt. |
-| Inspected | Selected payloads, labels, or members were examined and described. |
-| Installer inspected | The vendor installer ran and its prompts were observed, without a completed installation. |
-| Installed | An observed installation completed on a stated environment and reached a working program. |
-| Launched | A native first launch was observed and its version identity recorded. |
-| Cold-launch qualified | The installation also survived a normal exit and a later cold restart. |
+| Media identity | Listed, acquired, verified, inspected, or not established |
+| Installer | Not applicable when the distribution ships none, present but unrun, executed without completing, completed, or not established |
+| Installation | Completed on a stated environment, not completed, or not established |
+| Launch | Observed from an installation, observed from documentation media, or not observed |
+| Cold launch | Qualified, not qualified, or not applicable when no installation exists |
+
+A release that boots directly from its documentation disks has no
+installation record, and its launch column says so. A release whose installer
+was run and observed keeps that record even when no installation completed.
+Documentation-media launches, including ROM desktops, do not establish an
+installation, and launching a release does not establish that its original
+installer was inspected or executed. Where a distribution ships no vendor
+installer, the installer milestone is recorded as not applicable rather than
+left looking merely unexamined.
 
 A verified archive can still lack disks, contain damaged files, or depend on
 ROM components that the archive does not supply. An archive listing is never
@@ -41,39 +50,41 @@ evidence that a release has been recovered.
 
 ## Chronological release index
 
-| Release | Lineage | Media basis | Highest state | Guide |
-| --- | --- | --- | --- | --- |
-| DeskMate 01.01.00 (Tandy 1000) | DeskMate 1 | Two 360 KiB documentation disks | Launched | — |
-| DeskMate II 01.00.00 (Tandy 3000) | DeskMate II | Two file sets | Launched | — |
-| DeskMate II 01.00.00 (Tandy 1000 SX) | DeskMate II | Four raw 360 KiB disks | Launched | — |
-| Personal DeskMate 01.01.00 (1000 EX) | Personal DeskMate | Three raw 360 KiB disks | Inspected | — |
-| Personal DeskMate 01.00.00 (1000 HX) | Personal DeskMate | ROM desktop plus file sets | Launched | — |
-| Personal DeskMate 2 01.00.00 | Personal DeskMate | One 35-file set for four or five disks | Launched | — |
-| Professional DeskMate | Professional | None identified | Listed | — |
-| DeskMate 03.00.00 | DeskMate 3 | Five file sets | Installed | [3.00 guide](deskmate-installation-300.md) |
-| DeskMate 3.01 | DeskMate 3 | None found | Listed | — |
-| DeskMate 03.02.00 | DeskMate 3 | Three file sets | Installed | — |
-| DeskMate 3.02 (1000 TL) | DeskMate 3 OEM | Three raw 720 KiB disks | Inspected | — |
-| DeskMate 03.03.01 | DeskMate 3 | Four file sets | Cold-launch qualified | [3.03.01 guide](deskmate-installation-303.md) |
-| DeskMate 3.03 (1000 TL/2) | DeskMate 3 OEM | Four raw 720 KiB disks | Inspected | — |
-| DeskMate (1000 SL/2) | DeskMate 3 OEM | ROM desktop plus program disks | Launched | — |
-| DeskMate (1100 FD) | DeskMate 3 OEM | Four raw 720 KiB disks | Inspected | — |
-| DeskMate 3.04 (1000 RL/RL-HD) | DeskMate 3 OEM | Six raw 720 KiB disks | Inspected | — |
-| DeskMate 03.04.03 (1000 RLX-HD B) | DeskMate 3 OEM | Two compressed 1.44 MB disks | Inspected | — |
-| DeskMate 03.04.04 (1000 RSX) | DeskMate 3 OEM | Six nested file sets | Cold-launch qualified | — |
-| DeskMate 03.05.00 (nine TVDog sets) | DeskMate 3 | Nine file sets | Cold-launch qualified | [Nine-disk guide](deskmate-installation-305-ninedisk.md) |
-| DeskMate 03.05.00 (`dm369` sets) | DeskMate 3 | Five file sets plus Thesaurus | Cold-launch qualified | [Comparison](../research/deskmate-305-variants-sl2-20261122.md#alternate-305-installation-media) |
-| DeskMate 03.05.00 (five raw images) | DeskMate 3 | Five 720 KiB FAT12 images | Cold-launch qualified | [3.05 guide](deskmate-installation-305.md) |
-| DeskMate for the Color Computer | Other lineage | None | Listed | — |
-| DeskMate for OS-9 | Other lineage | None | Listed | — |
-| WinMate (Windows-era companion) | Other lineage | None | Listed | — |
+| Release | Lineage | Media basis | Installer | Installation | Launch | Guide |
+| --- | --- | --- | --- | --- | --- | --- |
+| DeskMate 01.01.00 (Tandy 1000) | DeskMate 1 | Two 360 KiB documentation disks | None shipped | Not established | Documentation media | — |
+| DeskMate II 01.00.00 (Tandy 3000) | DeskMate II | Two file sets | Not established | Copy to hard disk | From installation | — |
+| DeskMate II 01.00.00 (Tandy 1000 SX) | DeskMate II | Four raw 360 KiB disks | Not established | Not established | Documentation media | — |
+| Personal DeskMate 01.01.00 (1000 EX) | Personal DeskMate | Three raw 360 KiB disks | Present, unrun | Not completed | Not observed | — |
+| Personal DeskMate 01.00.00 (1000 HX) | Personal DeskMate | ROM desktop plus file sets | None shipped | Not established | Documentation media | — |
+| Personal DeskMate 2 01.00.00 | Personal DeskMate | One 35-file set for four or five disks | None shipped | Not established | Documentation media | — |
+| Professional DeskMate | Professional | None identified | Not established | Not established | Not observed | — |
+| DeskMate 03.00.00 | DeskMate 3 | Five file sets | None shipped | Completed, 80 files | From installation | [3.00 guide](deskmate-installation-300.md) |
+| DeskMate 3.01 | DeskMate 3 | None found | Not established | Not established | Not observed | — |
+| DeskMate 03.02.00 | DeskMate 3 | Three file sets | None shipped | Completed | From installation | — |
+| DeskMate 3.02 (1000 TL) | DeskMate 3 OEM | Three raw 720 KiB disks | Not established | Not established | Not observed | — |
+| DeskMate 03.03.01 | DeskMate 3 | Four file sets | Completed | Completed, 96 files | From installation, cold verified | [3.03.01 guide](deskmate-installation-303.md) |
+| DeskMate 3.03 (1000 TL/2) | DeskMate 3 OEM | Four raw 720 KiB disks | Present, unrun | Not completed | Not observed | — |
+| DeskMate (1000 SL/2) | DeskMate 3 OEM | ROM desktop plus program disks | None shipped | Not established | Documentation media | — |
+| DeskMate (1100 FD) | DeskMate 3 OEM | Four raw 720 KiB disks | Not established | Not established | Not observed | — |
+| DeskMate 3.04 (1000 RL/RL-HD) | DeskMate 3 OEM | Six raw 720 KiB disks | Present, unrun | Not completed | Not observed | — |
+| DeskMate 03.04.03 (1000 RLX-HD B) | DeskMate 3 OEM | Two compressed 1.44 MB disks | Present, unrun | Not completed | Not observed | — |
+| DeskMate 03.04.04 (1000 RSX) | DeskMate 3 OEM | Six nested file sets | Completed | Completed | From installation, cold verified | — |
+| DeskMate 03.05.00 (nine TVDog sets) | DeskMate 3 | Nine file sets | Completed | Completed, 140 files | From installation, cold verified | [Nine-disk guide](deskmate-installation-305-ninedisk.md) |
+| DeskMate 03.05.00 (`dm369` sets) | DeskMate 3 | Five file sets plus Thesaurus | Completed | Completed, 131 files | From installation, cold verified | [Comparison](../research/deskmate-305-variants-sl2-20261122.md#alternate-305-installation-media) |
+| DeskMate 03.05.00 (five raw images) | DeskMate 3 | Five 720 KiB FAT12 images | Completed | Completed, 143 files | From installation, cold verified | [3.05 guide](deskmate-installation-305.md) |
+| DeskMate for the Color Computer | Other lineage | None | Not established | Not established | Not observed | — |
+| DeskMate for OS-9 | Other lineage | None | Not established | Not established | Not observed | — |
+| WinMate (Windows-era companion) | Other lineage | None | Not established | Not established | Not observed | — |
 
-Four 03.05 packaging lineages now have separate records, and they are not
+Three 03.05 distribution lineages now have separate records, and they are not
 interchangeable. The nine TVDog sets and the five raw images install the
 same launcher and Desktop program but differ in the installer's destination
 default and the number of prompts. The `dm369` sets share application
 modules with both but ship a different Desktop program, which reports 3.69
-rather than 3.68.
+rather than 3.68. The retained nine-set installed tree is an installation
+artifact of that run, not a fourth distribution lineage: it carries no
+installer and no media identity of its own.
 
 ## Installation guides
 
@@ -112,14 +123,14 @@ the OEM distributions expect their ROM components.
 | Tandy 1100 FD | DOS 3.30.40 per notes | Media inspected only; EMS dependencies open |
 | Tandy 1000 RL/RL-HD | DOS 3.30.22 | EEPROM-backed desktop storage; no lab profile yet |
 | Tandy 1000 RLX-HD B | Separate DOS 5 media | Compressed 1.44 MB disks read on a related RSX |
-| Tandy 1000 RSX | Tandy MS-DOS 5.00 | Generic 3.00, 3.02, 3.03.01, all three 3.05 lineages, and the OEM 03.04.04 were installed here |
+| Tandy 1000 RSX | Tandy MS-DOS 5.00 | Generic 3.00, 3.02, 3.03.01, all three 3.05 distributions, and the OEM 03.04.04 were installed here |
 
 Generic DeskMate 3 is described by the archive notes as PC-compatible with
 at least 512 KiB RAM. Every completed generic installation in this atlas
 used a VGA-capable Tandy 1000 RSX profile with 4 MiB RAM, a PS/2 mouse, and
 one 1.44 MB floppy drive; that is a tested configuration, not a manufacturer
 minimum. Earlier DOS versions, alternate displays, and physical drives
-remain untested for the 03.05 lineages.
+remain untested for the 03.05 distributions.
 [TVDog DeskMate index](http://ftp.oldskool.org/pub/tvdog/tandy1000/deskmate/00_index.txt) ·
 [3.05 tested configuration](deskmate-installation-305.md#requirements-and-preparation)
 
@@ -178,18 +189,20 @@ a verified archive and from a reproduced installation.
 
 ## Version and installation media comparison
 
-The 03.05 packaging lineages show why version and media are separate questions.
-All four report 03.05.00 and none is a substitute for another.
+The 03.05 distribution lineages show why version and media are separate
+questions. All three report 03.05.00 and none is a substitute for another.
+The retained nine-set installation is an artifact of one run, not a fourth
+distribution.
 
-| Lineage | Media | Installer destination | Desktop About |
+| Distribution or artifact | Media | Installer destination | Desktop About |
 | --- | --- | --- | --- |
 | Nine TVDog sets | `dm305dk1.zip` through `dm305dk9.zip`, rebuilt as nine 720 KiB images | Empty field | `DESKTOP.PDM` 3.68 |
 | Five raw images | Five 720 KiB FAT12 images, `DESKMATE_1` through `DESKMATE_5` | Prefilled `C:\DESKMATE` | `DESKTOP.PDM` 3.68 |
 | `dm369` sets | Five numbered file sets plus Thesaurus | Prefilled `C:\DESKMATE` | `DESKTOP.PDM` 3.69 |
-| Retained nine-set installation | Installed tree from the nine-set run | Not applicable | `DESKTOP.PDM` 3.68 |
+| Retained nine-set installation (artifact) | Installed tree from the nine-set run; no media of its own | Not applicable | `DESKTOP.PDM` 3.68 |
 
 The installed `DESK.EXE`, `DESKTOP.PDM`, and `DESKTOP.CFG` from the nine-set run
-match the five-disk retail lineage, while `CALENDAR.PDM` and `TEXT.PDM` match the
+match the five-disk retail distribution, while `CALENDAR.PDM` and `TEXT.PDM` match the
 `dm369` set. A shared launcher does not make two collections interchangeable.
 Across the generic 3.00, 3.02, 3.03, and nine-disk 3.05 sets, the only filename
 repeated with different bytes within one set was `DESKTOPD.CFG`; keep the
