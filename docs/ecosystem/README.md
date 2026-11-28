@@ -119,6 +119,14 @@ qualified environments, and each application has its own guide:
 [Express Publisher 1.00](application-library-express-publisher.md), and the
 [blocked Quicken 2.0 attempt](application-library-quicken-2.md).
 
+Reviewed third-party Faxback reproductions are published separately from the
+project-licensed documentation. [Faxback 5390](https://deskmate.retroconnect.org/historical-documents/faxback-5390/)
+documents the FaxMate workflow from DeskMate, catalog 250-3063, including the
+required IBM Graphics printer selection. Historical document pages state their
+own rights and text-quality status. The
+[historical documentation catalog 001 report](../research/historical-documentation-catalog-001.md)
+records the corpus reconciliation, OCR qualification and publication limits.
+
 Each guide carries a reviewed documentary capture where one is available;
 the captures show the environments running with fictional data. They document
 the observed interface and are not a redistribution of the applications.
