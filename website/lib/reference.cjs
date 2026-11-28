@@ -68,6 +68,28 @@ const md = new MarkdownIt({ html: false, linkify: true, typographer: false });
 md.linkify.set({ fuzzyLink: false });
 // Render only figure blocks generated from the vetted site image manifest.
 md.renderer.rules.reference_figure_block = (tokens, idx) => tokens[idx].content + "\n";
+// Wide tables and long command blocks scroll inside the article. A scrolling
+// region that cannot take focus is unreachable by keyboard, so each one is a
+// tab stop with its own visible focus indicator.
+md.renderer.rules.table_open = (tokens, idx, options, env, self) =>
+  '<div class="table-scroll" tabindex="0">' + self.renderToken(tokens, idx, options);
+md.renderer.rules.table_close = (tokens, idx, options, env, self) =>
+  self.renderToken(tokens, idx, options) + "</div>\n";
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"]/g, (character) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;",
+  }[character]));
+}
+function fencedCode(token) {
+  const info = token.info ? token.info.trim() : "";
+  const language = info.split(/\s+/)[0];
+  const attribute = language ? ' class="language-' + escapeHtml(language) + '"' : "";
+  return '<pre tabindex="0"><code' + attribute + ">" +
+    escapeHtml(token.content) + "</code></pre>\n";
+}
+md.renderer.rules.fence = (tokens, idx) => fencedCode(tokens[idx]);
+md.renderer.rules.code_block = (tokens, idx) => '<pre tabindex="0"><code>' +
+  escapeHtml(tokens[idx].content) + "</code></pre>\n";
 
 function siteUrl(pathname) {
   if (typeof pathname !== "string" || !pathname.startsWith("/") ||
@@ -165,6 +187,17 @@ function resolveLink(href, entry) {
   return "https://github.com/smartyhall/deskmate-formats/blob/main/" +
     encodeURI(resolved) + suffix;
 }
+/**
+ * A published fragment is a permanent link. When a heading's wording changes,
+ * its former anchor is kept as an alias rather than dropped. Keys are page IDs;
+ * each value maps the heading's current anchor to the previously published one.
+ */
+const LEGACY_ANCHORS = Object.freeze({
+  "formats.corkboard": Object.freeze({
+    "deskmate-note-pad-and-corkboard-measured-file-format-reference":
+      "deskmate-note-pad-and-corkboard-read-only-file-format-reference",
+  }),
+});
 function renderSource(entry) {
   const raw = fs.readFileSync(sourcePath(entry), "utf8");
   const tokens = md.parse(raw, {});
@@ -193,6 +226,13 @@ function renderSource(entry) {
         const count = headingIds.get(base) || 0;
         headingIds.set(base, count + 1);
         token.attrSet("id", count ? base + "-" + count : base);
+        // The alias sits inside the heading so the old fragment lands exactly
+        // where the old heading did; one element cannot carry two IDs.
+        const alias = (LEGACY_ANCHORS[entry.id] || {})[token.attrGet("id")];
+        if (alias && Array.isArray(items[i + 1].children))
+          items[i + 1].children.unshift({
+            type: "html_inline", content: '<span id="' + alias + '"></span>',
+          });
         // Long reports are read out of order; offer their section headings.
         if (token.tag === "h2")
           contents.push({ id: token.attrGet("id"), text: heading.replace(/[*_`]/g, "") });

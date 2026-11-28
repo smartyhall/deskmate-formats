@@ -38,17 +38,32 @@ async function images(page) {
     // instead scroll each unsettled image into view as a reader would, which
     // is what starts a lazy load, then restore the reading position. A page
     // that still leaves an image pending after this is inconclusive.
+    //
+    // Settle on the element's own load/error event, not on decode(): a decode()
+    // promise can settle before a lazy request has even started, which would
+    // end this wait early and report an image that is still fetching as one
+    // that never loaded. The bounded race still leaves a stalled image pending.
     const unsettled = observed.filter((image) => !image.complete);
     const restoreY = window.scrollY;
     if (unsettled.length) {
       let timer;
+      const settled = (image) => new Promise((resolve) => {
+        if (image.complete) return resolve();
+        const done = () => {
+          image.removeEventListener("load", done);
+          image.removeEventListener("error", done);
+          resolve();
+        };
+        image.addEventListener("load", done);
+        image.addEventListener("error", done);
+      });
       try {
         for (const image of unsettled) {
           image.scrollIntoView({ block: "center" });
           await new Promise((resolve) => requestAnimationFrame(resolve));
         }
         await Promise.race([
-          Promise.allSettled(unsettled.map((image) => image.decode())),
+          Promise.allSettled(unsettled.map(settled)),
           new Promise((resolve) => { timer = setTimeout(resolve, 2000); }),
         ]);
       } finally {
