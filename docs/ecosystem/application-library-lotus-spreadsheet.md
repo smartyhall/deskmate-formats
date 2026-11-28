@@ -90,6 +90,12 @@ application's original File → Open file list. It reports `A1 = 10`, `A2 = 20`,
 `A3 = 30`, and `+A1+A2` in the control line when `A3` is selected, and that the
 reopen wrote no document.
 
+That campaign's corrected identity for the reopened file matches this one: the
+extraction from the sealed `applib-001-lotus` image and from its campaign clone
+are byte-identical at 1,443 bytes, SHA-256
+`d05f8e1085b7995f27b8c23e2aaa02b60fc2eb28174cd34cb2ff789963ed372a`, so the file
+it opened is this campaign's preserved specimen rather than a substitute.
+
 That result belongs to the later campaign. It was not produced here, the cold
 reopen state recorded above for Application Library 001 is unchanged, and the
 saved worksheet (`SYNTH001.WK1`, 1,443 bytes) and its hash remain this

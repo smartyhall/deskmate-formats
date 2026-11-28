@@ -60,16 +60,20 @@ remain in private laboratory storage.
   neither could take keyboard focus. The inconclusive rendering was a Firefox
   desktop capture of the Express Publisher guide whose figure had not loaded.
 - That scroll-container pattern is site-wide, not specific to these pages, and
-  PR #225 already replaces it with a `table-scroll` wrapper and a `pre` that
-  carry `tabindex="0"` plus a visible focus outline. Applying that existing
-  change to the renderer locally and rerunning the overview and guide routes
-  on two profiles produced 24 of 24 passing renderings (chromium and webkit).
-  Without it, the same routes report only the `scrollable-region-focusable`
-  finding. Firefox could not
-  be exercised in the local laboratory because the Playwright build needs
-  `msvcp140_1.dll`, which is absent. This campaign therefore depends on PR #225
-  for keyboard-accessible tables and code blocks and does not carry a competing
-  implementation.
+  PR #225 replaces it with a `table-scroll` wrapper and a `pre` that carry
+  `tabindex="0"` plus a visible focus outline. The change merged to `main` as
+  `09f5319`, followed by pull request #226 as `44912f9`; this campaign merges
+  `main` and carries no competing renderer implementation. With that merged
+  renderer, the overview route and the five guides pass 24 of 24 renderings
+  (chromium and webkit, desktop and mobile), with no axe violations, no
+  horizontal overflow, and every figure reported loaded. Before the change the
+  same routes reported only `scrollable-region-focusable`.
+- Firefox still cannot run in this laboratory: Playwright's launch fails on the
+  missing `msvcp140_1.dll`. The three-engine result therefore remains a hosted
+  qualification at this combined revision, not a local claim. The Firefox
+  desktop Express Publisher capture that produced the one inconclusive
+  rendering is expected to load its figure through the eager marking below, but
+  that is an expectation rather than a measurement.
 - The four documentary captures are marked `eager` in
   `website/reference-images.json` so that a deferred load cannot leave a figure
   blank in a browser that starts lazy loading late, which is what the Firefox
@@ -78,6 +82,14 @@ remain in private laboratory storage.
   by graphical input qualification 001 (pull request #229) are follow-on
   observations from a separate campaign. They are recorded as such on those
   pages and in the registry, and they do not change this campaign's states.
+- That campaign's corrected evidence leaves the Express result a workflow
+  completion only: the saved `SYNTH01.EPD` (3,265 bytes, SHA-256
+  `9ddb9368364b8b283d080bd95f9a0bac8c30fb3146a7ed9ab6335c5b5471bec0`) stores the
+  text `SYNTHETIC POINTNTHETIC PAGE` at offset 3028, a duplicated fragment where
+  two typed lines overlapped at the frame origin. Its Lotus worksheet identity
+  (`SYNTH001.WK1`, 1,443 bytes, SHA-256 `d05f8e10…`) does match the sealed
+  specimen this campaign preserved. Only identities, hashes and the stored
+  string are published; the documents and images stay private.
 
 ## Publication status
 

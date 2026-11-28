@@ -73,9 +73,13 @@ Application Library 001 recorded as unachieved were later completed in a
 separate campaign, graphical input qualification 001 (pull request #229): it
 reopened the Lotus worksheet through the application's own File → Open file
 list, and it wrote and cold-reopened a native Express Publisher `.EPD`
-document. Those results are recorded on the two application pages as follow-on
-observations. They belong to that campaign, they were not produced here, and
-the states recorded for this campaign are unchanged.
+document. The Express document itself is not clean — its stored text is a
+duplicated fragment, `SYNTHETIC POINTNTHETIC PAGE`, an application-side
+entry artefact from that session — so it confirms the save-and-reopen workflow,
+not a correctly composed page. Those results are recorded on the two
+application pages as follow-on observations. They belong to that campaign, they
+were not produced here, and the states recorded for this campaign are
+unchanged.
 
 ## Host environment and baselines
 

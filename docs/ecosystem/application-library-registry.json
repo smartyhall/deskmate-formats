@@ -216,6 +216,12 @@
           "workflow": "Open SYNTH001.WK1 through the application's original file list",
           "result": "Worksheet reopened with A1 = 10, A2 = 20, A3 = 30 and +A1+A2 shown for A3",
           "document_written": false,
+          "opened_worksheet": {
+            "path": "C:\\LOTUS-DM\\SYNTH001.WK1",
+            "bytes": 1443,
+            "sha256": "d05f8e1085b7995f27b8c23e2aaa02b60fc2eb28174cd34cb2ff789963ed372a",
+            "note": "Byte-identical in the sealed applib-001-lotus specimen and the campaign clone, so the reopened file is this campaign's preserved worksheet."
+          },
           "affects_campaign_states": false
         }
       ],
@@ -290,11 +296,14 @@
           "campaign": "graphical-input-qualification-001",
           "reference": "pull request #229",
           "workflow": "Create page text, Save As, exit, cold reopen",
-          "result": "SYNTH01.EPD written and reopened cold with its synthetic page text",
+          "result": "SYNTH01.EPD written and reopened cold; the stored text is a duplicated fragment, not the intended line",
           "document": {
             "path": "C:\\EXPRESS\\DOCS\\SYNTH01.EPD",
             "bytes": 3265,
-            "sha256": "9ddb9368364b8b283d080bd95f9a0bac8c30fb3146a7ed9ab6335c5b5471bec0"
+            "sha256": "9ddb9368364b8b283d080bd95f9a0bac8c30fb3146a7ed9ab6335c5b5471bec0",
+            "stored_text": "SYNTHETIC POINTNTHETIC PAGE",
+            "stored_text_offset": 3028,
+            "note": "The two typed lines overlap at the frame origin, an application-side text-entry artefact. The result qualifies the save-and-reopen workflow, not a correctly composed document."
           },
           "affects_campaign_states": false
         }
