@@ -1,0 +1,265 @@
+# Graphical automation runbook — DeskMate over the 86Box socket
+
+Actionable recipes for driving DeskMate and its applications with a real guest
+pointer. Everything here travels through the emulator's authenticated loopback
+socket; nothing touches the host mouse, host keyboard, desktop coordinates or
+window focus.
+
+Read first: the [qualification report](graphical-input-qualification-001.md)
+explains how each rule was measured, including the review corrections of
+2026-11-28 and their native requalification.
+
+## 1. Preflight
+
+1. Start the machine clone with a visible window: `tools/86box_launch.py
+   --machine <clone>`. The window is for humans; control is the socket.
+2. At the DOS prompt, load the driver **before** the application:
+
+   ```
+   MOUSE
+   MDIAG
+   CD \DESKMATE
+   DESK
+   ```
+
+   Without `MOUSE` the pointer is never drawn and every pointer event is
+   discarded. This is the single most common "clicks do nothing" cause. `MDIAG`
+   is required by the facility: it publishes the driver's own position, button
+   and transition state, and there is no supported framebuffer-only position
+   mode.
+3. Discover the diagnostic and confirm it is live. Evaluate **one** observation,
+   not two independent calls:
+
+   ```python
+   oracle = MemoryMouseOracle.discover(client)
+   live = oracle.verify_live()          # reads, advances 120 ms, reads again
+   assert live['ticks_delta'] > 0       # modular: the tick word may have wrapped
+   print(live['sample'])                # x, y, buttons, presses, releases, ticks
+   ```
+
+## 2. Pointer setup
+
+```python
+from deskmate_formats.automation.pointer import MemoryMouseOracle, Pointer
+
+pointer = Pointer(client, oracle=oracle, press_ms=200)
+pointer.home()        # drives into the clamp corner (0, 5)
+pointer.calibrate()   # measures the acceleration curve per axis
+```
+
+`Pointer(client)` without an oracle raises `PointerError`; the framebuffer is
+corroboration, not a position source. Never hard-code a ratio. The curve is
+strongly accelerated (64 units → 122 px), requests of 128 units or more are
+dropped, and a 4-unit request may do nothing. The receipt is
+`pointer.calibration.curves['x']`, `curves['y']` and
+`pointer.calibration.skipped`; `calibration.screen`, `.clamp` and `.notes` state
+the scope actually measured (this guest, 640×480 graphics, clamp (0, 5)).
+
+## 3. Basic operations
+
+| Goal | Call | Notes |
+| --- | --- | --- |
+| Absolute aim | `pointer.move_to(x, y)` | Closed loop; default tolerance 2 px, 20 steps |
+| Click | `pointer.click_at(x, y)` | Aims, then one press and one release |
+| Double-click | `pointer.double_click_at(x, y)` | Default 90 ms between release and second press |
+| Drag | `pointer.drag((x0, y0), (x1, y1), step_pixels=8)` | Press, bounded moves, endpoint check, release; no menu hold |
+| Menu gesture | `pointer.menu_drag(title, item, verify=...)` | Verifies the highlight before releasing |
+| Release everything | `pointer.release_all()` | Recovery; idempotent; the only call allowed while unresolved |
+| Wait for the driver | `pointer.sample_settled()` | Two driver ticks; use after a move |
+
+Check `receipt.ok`, `receipt.failure` and `receipt.cleanup` every time.
+`cleanup` is `released`, `not_required` or `unresolved`; an `unresolved` receipt
+means the button state could not be established, and every other operation now
+refuses to run until `release_all()` succeeds. A failure carries the observed
+position; **do not re-send the same click**. Read the screen, decide, and act
+again from a known state.
+
+`receipt.release` is the evidence that a release happened, not the socket reply:
+it carries the buttons observed (`0`), the diagnostic `ticks_delta` that makes
+the sample a post-release publication, and the emulated time waited. A zero mask
+read before the driver ran is not accepted, and `release_all()` follows the same
+rule, so it can fail on a diagnostic that has stopped advancing even when the
+device looks released. `receipt.release.cached_mask` is the mask the transport
+now sends with relative motion (`0`): after a release the guest's published
+state is adopted, so a release applied while its reply was lost cannot be
+re-sent by the next move. `receipt.initial` records the state seen before the
+gesture: a button already down belongs to no gesture of ours, so it is released
+and reported there, and an initial state that cannot be observed or cleared
+stops the operation before any aiming move or press. That check runs first for
+`click_at`, `double_click_at`, `drag` and `menu_drag`, because every move
+carries an absolute mask and would otherwise clear a stray hold silently.
+
+Hold, gap and settling intervals must be multiples of 10 emulated milliseconds
+(the emulator's quantum); a non-aligned value raises `ValueError` before
+anything reaches the guest. If anything raises while the button is down —
+including the `menu_drag` verification predicate — the receipt keeps the reason
+in `receipt.aborted`, releases the button and records `cleanup`, so read
+`aborted` even when `cleanup` is `released`. A cancellation that raises cannot
+skip this: an Escape failure is recorded on `receipt.cancel` and the release
+still runs.
+
+`receipt.emulated_ms` is the measured emulated time of the whole call, including
+homing/calibration when they had to run, settling, holds and cleanup. Compare it
+with the emulator's clock (`status()['ms']`) when you need an independent check.
+`receipt.time_uncertain` is set when a transport failure interrupted
+advancement, in which case the elapsed value is a lower bound.
+
+## 4. Framebuffer verification
+
+```python
+state = ScreenState(client)
+before = state.capture()[0]
+# ... act ...
+changed = state.wait_change(before, timeout_ms=3000, box=Box(0, 36, 640, 60))
+```
+
+A PNG digest proves the screen changed; it does not prove the intended control
+was pressed. For that, compare the region that should have changed, or read the
+application's own title/status line from a fresh capture. `pointer.move_to(...,
+verify_visible=True)` fills `receipt.visible` only when the sprite difference
+can be attributed to one changed region at the reported position; it stays
+`None` otherwise instead of guessing.
+
+## 5. Menus (DeskMate and Lotus style)
+
+DeskMate menus activate on **release**, and only for a gesture that began on the
+menu title. A click on an already-open menu only selects.
+
+```python
+from deskmate_formats.automation.pointer import Box
+
+OPEN_ROW = Box(40, 68, 240, 88)
+highlighted_open = lambda frame: frame.digest(OPEN_ROW) == OPEN_HIGHLIGHT
+
+# Press on the title, drag to the item, wait for the highlight, then release.
+receipt = pointer.menu_drag((35, 42), (50, 79), verify=highlighted_open)
+assert receipt.highlight_verified is True
+```
+
+`OPEN_HIGHLIGHT` is a digest captured once from a known-good highlight of the
+intended row; the row box and the digest are application measurements, not
+protocol. Rules:
+
+* Start the gesture on the title (DeskMate desktop: `File` at about (35, 42)).
+* Move in small increments (`step_pixels=8`); a single jump can leave the
+  highlight behind.
+* The highlight lags the pointer by up to one processing tick. `menu_drag`
+  re-captures and asks `verify` every `hold_ms` until `max_hold_ms`, then checks
+  it once more from a fresh frame immediately before the release
+  (`receipt.highlight_stage == 'immediately_before_release'`). Settling between
+  the first match and the release must not be able to invalidate the evidence
+  without the receipt saying so.
+* If the predicate never passes, or no longer matches just before the release,
+  `menu_drag` attempts **Escape** before the button release and returns
+  `UNVERIFIED`. Never release on an unverified menu entry: in Express Publisher
+  that activated the previously highlighted item (`Close`).
+* Read `receipt.cancel` instead of assuming the Escape worked: `attempted`,
+  `acknowledged` and `screen_changed` are separate, and a tap that was not
+  acknowledged is reported as such, never as a cancellation. Even an
+  acknowledged Escape only records what the screen did afterwards.
+* Without `verify`, the gesture still completes, but the receipt records
+  `highlight_verified: None` and says activation is unconfirmed. That is not
+  evidence that the right item was chosen.
+* If the menu is already open, press **Escape** first; pressing the title again
+  closes it, and the following release lands on nothing.
+
+Measured item rows (DeskMate 640×480, menu opened at y=42):
+
+| Menu | Items |
+| --- | --- |
+| Desktop File | Get Info 75, Run 93, Copy 111, Delete 129, Rename 148, Update screen 179, Exit 211, About 259 |
+| Desktop menu bar | File x≈35, Edit, View, Options, Help |
+| Text File | New 76, Open 94, Save 112, Save as 128, Merge 146, Page setup 164, Print 182, Exit 218, To ASCII 267, About 293 |
+| Lotus File | New 62, Open 79, Close 96, Save 115, Save as 133, Page Setup 277, Print 313, Exit 330 |
+| Express File | New 72, Open 89, Close 166, Save 182, Save as 196, Print 228, Exit 246, Run 259, About 281 |
+
+Treat these as measurements of one build, not as protocol.
+
+## 6. File lists (Open dialogs)
+
+```python
+pointer.menu_drag((35, 42), (50, 79), verify=highlighted_open)  # File -> Open...
+pointer.click_at(243, 223)                        # list scroll/step control
+pointer.click_at(250, 322)                        # the row itself
+pointer.click_at(381, 304)                        # OK
+```
+
+Rules:
+
+* The list header carries its own arrow controls; clicking the left arrow steps
+  the visible window.
+* Rows are 19 px apart. Measure the first visible row in a capture — dialog
+  position changes between calls, and a click one row low silently selects the
+  wrong file.
+* Selecting a row updates the `File:` field. Read it in a capture before
+  pressing OK; that field is the cheap, unambiguous confirmation.
+* Typing in a list performs incremental search and moves the selection; it does
+  not fill the field. Do not mix the two.
+
+Measured dialogs:
+
+| Dialog | Field | OK | Cancel | List rows |
+| --- | --- | --- | --- | --- |
+| DeskMate Open File | (350, 203) | (373, 273) | (383, 340) | 246, 265, 284, 303 |
+| DeskMate Save File | (350, 203) | (283, 283) | (383, 340) | — |
+| Lotus Open File | (350, 157) | (381, 297) | (383, 340) | first row 246, pitch 19 |
+| Express Save As | (330, 170) | (385, 348) | (385, 383) | `[..]`, `[A:]`, `[C:]` |
+
+## 7. Save As dialogs
+
+```python
+pointer.click_at(field_x, field_y)          # focus the name field
+for _ in range(40):
+    client.tap(0x0E); client.advance(100)   # Backspace to clear the proposal
+client.type_ascii('SYNTH01', pace_ms=220)   # slow: the runtime redraws per key
+client.advance(8000)                        # let the queue drain
+pointer.click_at(ok_x, ok_y)
+client.advance(12000)
+```
+
+Rules:
+
+* Click **inside** the field, at its right side, so the caret lands at the end;
+  a click past the field defocuses it and Backspace stops working.
+* `0x0E` is Backspace, `0x53` is `.` — not Delete. There is no reliable
+  select-all, so clear with Backspace from the end.
+* Type no faster than 140 ms per key. Express Publisher needs 220–260 ms; typed
+  characters otherwise arrive late and interleave with the previous attempt.
+* Confirm the title bar or the filename in a capture before believing the save.
+  A saved file is not proof that it contains what you typed — extract and hash
+  the file afterwards.
+
+## 8. Failure handling
+
+| Receipt | Meaning | Action |
+| --- | --- | --- |
+| `BLOCKED` | Accepted requests produced no movement | Check the driver is resident; read the screen; do not replay |
+| `AMBIGUOUS` | A position observation failed | Release if a button was involved, capture, resume from a fresh observation |
+| `NOT_REACHED` | Closed loop or drag missed its tolerance | Do not click blind; re-measure the target from a capture |
+| `OUT_OF_RANGE` | Target outside the current framebuffer | Re-read the frame size; nothing was sent |
+| `REJECTED` | The emulator refused the command | The gesture stopped; `cleanup` says whether a release was needed |
+| `UNCERTAIN` | Reply lost or completion unknown | Do not replay; `cleanup` says whether the button is released |
+| `UNDELIVERED` | Guest driver never saw the press | Check the driver and button mask before retrying |
+| `UNVERIFIED` | Menu highlight did not match before the deadline or just before release | Escape was attempted; read `cancel` and `cleanup`, re-aim, do not assume activation |
+| `UNRESOLVED` | A button may still be held | Call `pointer.release_all()`; nothing else will run until it succeeds |
+| `ABORTED` | An exception ended a held interval (a transport or observation error, or the verification predicate raised) | The release was attempted; read `aborted` and `cleanup` and do not replay |
+
+When `cleanup` is `unresolved`, stop and inspect the guest. `release_all()`
+verifies the guest's own button state before clearing the unresolved flag; if
+the emulator's connection was closed by a transport failure, re-authenticate
+with the client first.
+
+## 9. Limits
+
+* The resident guest diagnostic is required. Framebuffer-only position tracking
+  was not qualified and is not offered.
+* Absolute positioning is unavailable on this machine; every operation is
+  relative and closed-loop.
+* The cursor is XOR-drawn and can be corrupted by application redraws; trust the
+  oracle over the pixels for position, and the pixels over the oracle for
+  "was it drawn".
+* Emulated time, not host time, drives the driver. Advance time explicitly;
+  host sleeps do nothing.
+* Express Publisher's menu highlight was not re-driven with `menu_drag`; treat
+  that menu recipe as unproven for that application.
+* Text mode and other video geometries were not calibrated.
