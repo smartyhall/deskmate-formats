@@ -141,8 +141,8 @@
     "emulated_ms": "sum of the emulator's actual advance deltas for the whole operation",
     "time_uncertain": "true when a transport failure interrupted advancement; elapsed time is then partial",
     "cleanup": "released | not_required | unresolved",
-    "initial": "guest state observed before a gesture, including an unexpected held button and whether it was cleared",
-    "release": "fresh diagnostic observation that proved the buttons up: buttons, ticks_delta > 0, waited_ms",
+    "initial": "guest state observed before any aim or press, including an unexpected held button and whether it was cleared",
+    "release": "fresh diagnostic observation that proved the buttons up: buttons, ticks_delta > 0, waited_ms, cached_mask (the mask the transport now sends with relative motion)",
     "cancel": "attempted | acknowledged | screen_changed | detail; a failure to send Escape is never reported as a cancellation",
     "aborted": "the exception that ended a held interval, kept alongside the cleanup outcome",
     "highlight_stage": "before_settle | immediately_before_release | expired",
@@ -208,6 +208,30 @@
       "disposition": "corrected",
       "code": "QUANTUM_MS, _advance, _initial_state, parameter validation in drag/menu_drag/_button_events",
       "behaviour": "non-quantum intervals are refused before any guest command; advance errors inside a held interval are covered by the guard; a button already held before a gesture is released, reported separately and blocks the gesture when it cannot be cleared"
+    },
+    {
+      "finding": "a verified release did not reconcile the transport's cached button mask, so a release applied while its reply was lost could be re-asserted by the next relative move",
+      "disposition": "corrected",
+      "code": "PointerTransport.confirm, _cleanup_release, _release_guarded, release_all",
+      "behaviour": "the guest's published mask is adopted as the cached one after every confirmed observation, and receipt.release.cached_mask records it; move() still caches only a mask whose reply arrived, so relative motion carries 0 after a verified release"
+    },
+    {
+      "finding": "an exception during menu cancellation could bypass the held-button cleanup",
+      "disposition": "corrected",
+      "code": "Pointer._held, _abort, _cancel_menu",
+      "behaviour": "the cancellation attempt is itself guarded: a raising cancellation is recorded on the cancel record with attempted/acknowledged kept separate, the release in _abort still runs, and a release path that raises is recorded as an unresolved cleanup rather than escaping"
+    },
+    {
+      "finding": "the unexpected initial held-button state was inspected after aiming",
+      "disposition": "corrected",
+      "code": "drag, menu_drag, click_at, double_click_at, _button_events",
+      "behaviour": "every button gesture observes and clears the initial state before any aiming move, then aims from that observation, so an aiming move's absolute mask cannot clear a stray hold unnoticed"
+    },
+    {
+      "finding": "the branch was behind main after Application Library PR #228",
+      "disposition": "reconciled",
+      "code": "merge of origin/main 5c33cb949d78879db1667679acc981e6b9d65e10",
+      "behaviour": "merged without conflict; the Application Library pages, registry, receipts, media tests, reference images and page map are preserved unchanged, and no graphical-input finding was reopened by the merge"
     }
   ],
   "native_requalification": {

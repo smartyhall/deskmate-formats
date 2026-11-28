@@ -730,6 +730,55 @@ class HeldIntervalTests(unittest.TestCase):
         self.assertEqual(0, guest.buttons)
         self.assertEqual(2, guest.releases)   # the stray hold and the click
 
+    def test_stray_hold_is_cleared_before_a_drag_aims(self):
+        guest = FakeGuest()
+        guest.mouse(0, 0, 1)
+        guest.advance(200)                    # the diagnostic publishes the held state
+        pointer = make_pointer(guest)
+        mark = len(guest.commands)
+        receipt = pointer.drag((200, 200), (260, 260), step_pixels=20)
+        # The hold is seen and cleared before the aim, so aiming cannot mask it.
+        self.assertEqual(1, receipt.initial['buttons'])
+        self.assertTrue(receipt.initial['cleared'])
+        self.assertTrue(receipt.ok)
+        first_mouse = next(c for c in guest.commands[mark:] if c[0] == 'mouse')
+        self.assertEqual(0, first_mouse[3])
+        self.assertEqual(0, guest.buttons)
+
+    def test_stray_hold_is_cleared_before_a_click_aims(self):
+        guest = FakeGuest()
+        guest.mouse(0, 0, 1)
+        guest.advance(200)
+        pointer = make_pointer(guest)
+        mark = len(guest.commands)
+        receipt = pointer.click_at(200, 200)
+        self.assertEqual(1, receipt.initial['buttons'])
+        self.assertTrue(receipt.initial['cleared'])
+        self.assertTrue(receipt.ok)
+        first_mouse = next(c for c in guest.commands[mark:] if c[0] == 'mouse')
+        self.assertEqual(0, first_mouse[3])
+        self.assertEqual(0, guest.buttons)
+
+    def test_cancellation_failure_cannot_bypass_the_held_cleanup(self):
+        guest = FakeGuest()
+        pointer = make_pointer(guest)
+
+        def verify(frame):
+            guest.framebuffer = lambda: (_ for _ in ()).throw(
+                RuntimeError('framebuffer exploded'))
+            raise RuntimeError('caller predicate failed')
+
+        receipt = pointer.menu_drag((35, 42), (50, 79), verify=verify)
+        self.assertEqual(Failure.UNVERIFIED, receipt.failure)
+        self.assertEqual('released', receipt.cleanup)
+        self.assertEqual(0, guest.buttons)
+        self.assertFalse(receipt.ok)
+        self.assertTrue(receipt.cancel['attempted'])
+        self.assertFalse(receipt.cancel['acknowledged'])
+        self.assertIn('RuntimeError', receipt.cancel['detail'])
+        self.assertIn('held-button cleanup still ran', receipt.cancel['detail'])
+        self.assertIn('RuntimeError', receipt.aborted)
+
     def test_unobservable_initial_state_sends_no_input(self):
         guest = FakeGuest()
         guest.diagnostic_available = False
@@ -818,6 +867,55 @@ class ReleaseObservationTests(unittest.TestCase):
         guest.silent = False
         self.assertTrue(pointer.release_all().ok)
         self.assertIsNone(pointer.unresolved)
+
+
+class ReleaseCacheTests(unittest.TestCase):
+    """A verified release also corrects the mask the transport would resend.
+
+    Review case: the press is acknowledged, the release is applied by the driver
+    while its reply is lost, and the cleanup release reply is lost as well. The
+    fresh diagnostic sample proves the button is up, so the cached mask must
+    follow the guest; otherwise the next relative move reasserts the button.
+    """
+
+    @staticmethod
+    def _recovered(guest):
+        pointer = make_pointer(guest)
+        pointer.home()
+        pointer.calibrate()
+        guest.apply_before_fail = True
+        guest.reject_sequence = ['ok', 'fail', 'fail']
+        return pointer, pointer.click()
+
+    def test_lost_release_reply_leaves_no_button_cached(self):
+        guest = FakeGuest()
+        pointer, receipt = self._recovered(guest)
+        self.assertEqual(Failure.UNCERTAIN, receipt.failure)
+        self.assertEqual('released', receipt.cleanup)
+        self.assertEqual(0, guest.buttons)
+        self.assertTrue(receipt.release['fresh_after_release'])
+        self.assertEqual(0, receipt.release['buttons'])
+        self.assertEqual(0, receipt.release['cached_mask'])
+        self.assertEqual(0, pointer.transport.buttons)
+
+    def test_movement_after_a_recovered_release_does_not_reassert_it(self):
+        guest = FakeGuest()
+        pointer, receipt = self._recovered(guest)
+        self.assertEqual(0, pointer.transport.buttons)
+        presses = guest.presses
+        mark = len(guest.commands)
+        moved = pointer.move_by(16, 16)
+        self.assertTrue(moved.ok, moved.detail)
+        masks = [c[3] for c in guest.commands[mark:] if c[0] == 'mouse']
+        self.assertTrue(masks)               # ordinary movement really was sent
+        self.assertFalse(any(masks))         # and never reasserted the button
+        self.assertEqual(0, guest.buttons)
+        self.assertEqual(presses, guest.presses)
+        clicked = pointer.click()
+        self.assertTrue(clicked.ok, clicked.detail)
+        self.assertEqual(presses + 1, guest.presses)
+        self.assertEqual(0, guest.buttons)
+        self.assertEqual(0, clicked.release['cached_mask'])
 
 
 class MenuCancellationTests(unittest.TestCase):

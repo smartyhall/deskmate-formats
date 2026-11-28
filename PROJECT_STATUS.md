@@ -62,7 +62,7 @@ emulated-time receipts, independent evidence attributes and explicit failure
 classes. The interval in which a button is down is protected as a whole, so a
 transport error, an observation failure, a non-quantum advancement or a raising
 verification predicate all attempt one recorded release, and a release counts
-only from a diagnostic sample published after it. Two bounded native
+only from a diagnostic sample published after it. A verified release also adopts the guest's published mask as the transport's next one, so a release applied while its reply was lost is not re-sent by later movement; the initial button state is resolved before any aiming move, and a raising cancellation cannot skip the release. Two bounded native
 requalifications reproduced the clamp corner and the measured curve, and their
 240 ms click, 780 ms drag, 300 ms click with a fresh release observation and
 1140 ms held drag all matched the emulator clock exactly.

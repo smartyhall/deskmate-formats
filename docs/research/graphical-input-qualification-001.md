@@ -363,6 +363,31 @@ The session substantiates the corrected behaviour for clicks, held drags and
 recovery. It does not exercise a `menu_drag` highlight predicate against Express
 Publisher, which remains unproven for that application.
 
+## Third review corrections (2026-11-28)
+
+The last review found that a release could be proven and yet leave the
+transport about to press the button again, and that the initial-state check
+still ran after aiming. Four findings, corrected in `pointer.py` and covered by
+the fault-injection tests:
+
+| Finding | Correction |
+| --- | --- |
+| A release confirmed from a fresh sample did not correct `PointerTransport.buttons`: a release applied while its socket reply was lost left the cache naming the held button, so the next relative move re-sent it as an absolute mask | `PointerTransport.confirm()` adopts the guest's published mask after every confirmed observation, in `_cleanup_release()`, `_release_guarded()` and `release_all()`; `move()` still caches only a mask whose reply arrived. `receipt.release.cached_mask` records what the transport now sends with relative motion. |
+| An exception during menu cancellation could leave the held interval without its release | `_held` wraps the cancellation attempt itself: whatever `_cancel_menu()` raises is recorded on the `cancel` record (attempted, not acknowledged, with the exception) and `_abort()` still runs. `_abort()` also records a release path that itself raises as an unresolved cleanup instead of letting it escape, and an Escape already acknowledged is not sent twice. |
+| The unexpected initial held-button state was inspected after aiming, so an aiming move's absolute mask could clear the stray hold silently | `drag()`, `menu_drag()`, `click_at()` and `double_click_at()` observe and clear the initial state before any aim and then aim from that observation; `_button_events()` accepts it as its transition baseline. |
+| `origin/main` advanced to `5c33cb949d78879db1667679acc981e6b9d65e10`, incorporating Application Library PR #228 | Merged without conflict; the Application Library pages, registry, receipts, media tests and reference images are untouched, and the project-status entry keeps the Corkboard campaign first. |
+
+Five tests were added: a lost-but-applied release whose cleanup reply is lost
+too, that case followed by ordinary movement and clicking, a cancellation that
+raises while the framebuffer also fails, and the stray hold being reported and
+cleared before a drag's and a click's aim. The portable pointer suite is 70
+tests.
+
+No native replay was run for this round. The corrections are confined to the
+cached mask, the cancellation guard and the order of the initial-state check,
+all of which the fault-injection tests represent directly, and the production
+emulator is unchanged.
+
 ## Private evidence
 
 Complete captures, guest images, the diagnostic media, receipts and the

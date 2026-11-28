@@ -45,6 +45,12 @@ hook, so a release is confirmed only by a sample published after it, with the
 tick word advanced; a stale zero mask proves nothing, and a driver that does not
 advance leaves the release unresolved.
 
+A verified release also corrects the transport's cached mask. When the reply to
+a release is lost but the driver applied it, the cache would otherwise still
+name the held button, and the next relative move would send it back down as an
+absolute mask. The guest's published state is therefore adopted after every
+confirmed observation, not only after an acknowledged reply.
+
 Nothing retries a gesture whose reply was lost. Elapsed time is the sum of the
 emulator's own ``advance`` receipts for the whole operation, including homing,
 calibration, settling, holds and cleanup; when a transport failure interrupts
@@ -395,11 +401,27 @@ class PointerTransport:
         self.moves = 0
 
     def move(self, dx, dy, buttons=None):
+        """Send a relative move carrying an absolute mask.
+
+        The mask becomes the cached one only when the reply arrives: a lost
+        reply leaves it unchanged, because the device may or may not have
+        applied it. :meth:`confirm` is the only way a later observation, rather
+        than a reply, corrects it.
+        """
         mask = self.buttons if buttons is None else buttons
         reply = self.client.mouse(dx, dy, mask)
         self.buttons = mask
         self.moves += 1
         return reply
+
+    def confirm(self, buttons):
+        """Adopt the guest's observed mask as the cached one.
+
+        The driver's published state is authoritative. If a release was applied
+        while its reply was lost, the cache must follow it; otherwise the next
+        relative move would reassert the held button through its absolute mask.
+        """
+        self.buttons = buttons
 
     def press(self, button):
         return self.move(0, 0, self.buttons | button)
@@ -935,7 +957,10 @@ class Pointer:
 
         The original failure stays on the receipt: a cleanup error is recorded
         as the cleanup outcome and never replaces it, and an earlier rejection
-        is discarded once a later attempt is accepted.
+        is discarded once a later attempt is accepted. A confirmed observation
+        also adopts the guest's mask as the transport's cached one, because a
+        release whose reply was lost would otherwise be re-sent by the next
+        relative move.
         """
         budget = self.release_timeout_ms if timeout_ms is None else timeout_ms
         rejected = None
@@ -963,10 +988,12 @@ class Pointer:
         except (PointerError, ProtocolError, CommandError) as exc:
             self._mark_unresolved(receipt, f'{why}; release not confirmed', exc)
             return False
-        receipt.release = {'buttons': 0,
+        self.transport.confirm(observation['sample']['buttons'])
+        receipt.release = {'buttons': observation['sample']['buttons'],
                            'ticks_delta': observation['ticks_delta'],
                            'waited_ms': observation['emulated_ms'],
-                           'fresh_after_release': True}
+                           'fresh_after_release': True,
+                           'cached_mask': self.transport.buttons}
         receipt.cleanup = 'released'
         receipt.cleanup_detail = why
         return True
@@ -1026,7 +1053,19 @@ class Pointer:
             yield
         except Exception as exc:            # noqa: BLE001 - recorded, not swallowed
             if cancel:
-                self._cancel_menu(receipt, why)
+                # Cancellation is best effort: whatever it raises, the release
+                # below is reached and recorded, so no held button leaks.
+                try:
+                    self._cancel_menu(receipt, why)
+                except Exception as cancel_exc:      # noqa: BLE001
+                    record = (receipt.cancel if isinstance(receipt.cancel, dict)
+                              else {'attempted': True, 'acknowledged': False,
+                                    'screen_changed': None, 'why': why})
+                    note = (f'cancellation raised {type(cancel_exc).__name__}: '
+                            f'{cancel_exc}; the held-button cleanup still ran')
+                    record['detail'] = (f'{record["detail"]}; {note}'
+                                        if record.get('detail') else note)
+                    receipt.cancel = record
             self._abort(receipt, button, why, exc, failure)
 
     def _abort(self, receipt, button, why, exc, failure=None):
@@ -1043,7 +1082,10 @@ class Pointer:
                 receipt.failure = failure or Failure.ABORTED
         note = f'{why}: {type(exc).__name__}: {exc}'
         receipt.detail = f'{receipt.detail}; {note}' if receipt.detail else note
-        self._cleanup_release(receipt, button, why)
+        try:
+            self._cleanup_release(receipt, button, why)
+        except Exception as cleanup_exc:        # noqa: BLE001 - the release is the point
+            self._mark_unresolved(receipt, why, cleanup_exc)
 
     def _cancel_menu(self, receipt, why):
         """Attempt Escape and keep attempt, acknowledgement and screen separate.
@@ -1051,6 +1093,13 @@ class Pointer:
         Acknowledged Escape is not a closed menu: the record says only what was
         sent and what the screen did afterwards.
         """
+        record = receipt.cancel
+        if record is not None and record.get('acknowledged'):
+            note = (f'Escape was already acknowledged for {record.get("why")}; '
+                    f'not sent again for {why}')
+            record['detail'] = (f'{record["detail"]}; {note}'
+                                if record.get('detail') else note)
+            return True
         record = {'attempted': True, 'acknowledged': False,
                   'screen_changed': None, 'detail': None, 'why': why}
         receipt.cancel = record
@@ -1140,15 +1189,17 @@ class Pointer:
             receipt.detail = f'release sent but the guest driver did not confirm it: {exc}'
             self._cleanup_release(receipt, button, 'release state unconfirmed')
             return False
+        self.transport.confirm(observation['sample']['buttons'])
         receipt.guest = observation['sample']
-        receipt.release = {'buttons': 0,
+        receipt.release = {'buttons': observation['sample']['buttons'],
                            'ticks_delta': observation['ticks_delta'],
                            'waited_ms': observation['emulated_ms'],
-                           'fresh_after_release': True}
+                           'fresh_after_release': True,
+                           'cached_mask': self.transport.buttons}
         receipt.cleanup = 'released'
         return True
 
-    def _button_events(self, mask, presses, gap_ms=None):
+    def _button_events(self, mask, presses, gap_ms=None, initial=None):
         start = self._begin()
         if mask not in (LEFT, RIGHT, MIDDLE):
             raise ValueError('exactly one of LEFT, RIGHT or MIDDLE is required')
@@ -1161,7 +1212,9 @@ class Pointer:
         if blocked:
             return blocked
         receipt = PointerReceipt('button')
-        before = self._initial_state(receipt)
+        # A caller that already inspected the guest before aiming passes that
+        # observation in, so its transition counters are the baseline used here.
+        before = self._initial_state(receipt) if initial is None else initial
         if before is None:
             return self._end(receipt, start)
         for index in range(presses):
@@ -1205,23 +1258,49 @@ class Pointer:
         """Click at the current position; no aiming is implied."""
         return self._button_events(button, 1)
 
+    @staticmethod
+    def _adopt_aim(receipt, aim):
+        """Carry a separate aiming receipt's evidence onto the caller's."""
+        receipt.steps = aim.steps
+        receipt.actual = aim.actual
+        receipt.visible = aim.visible
+        receipt.acknowledged |= aim.acknowledged
+        receipt.delivered = aim.delivered
+        if aim.ok:
+            return
+        receipt.guest = aim.guest
+        receipt.failure = aim.failure
+        receipt.detail = aim.detail
+        if aim.cleanup is not None:
+            receipt.cleanup = aim.cleanup
+            receipt.cleanup_detail = aim.cleanup_detail
+
     def click_at(self, x, y, button=LEFT, tolerance=2):
+        """Aim, then click once at the target.
+
+        The guest's button state is inspected before aiming: a hold that is
+        already down when the gesture starts is released and reported first, so
+        aiming cannot clear it silently and a later press cannot inherit it.
+        """
         if button not in (LEFT, RIGHT, MIDDLE):
             raise ValueError('exactly one of LEFT, RIGHT or MIDDLE is required')
         start = self._begin()
         self._validate_point((x, y), 'target')
-        receipt = self.move_to(x, y, tolerance=tolerance)
-        receipt.operation = 'click_at'
+        receipt = PointerReceipt('click_at', target=(x, y))
+        initial = self._initial_state(receipt)
+        if initial is None:
+            return self._end(receipt, start)
+        self._adopt_aim(receipt, self.move_to(x, y, tolerance=tolerance))
         if not receipt.ok:
             return self._end(receipt, start)
-        click = self._button_events(button, 1)
+        click = self._button_events(button, 1, initial=initial)
         receipt.acknowledged |= click.acknowledged
         receipt.delivered = click.delivered
         receipt.guest = click.guest or receipt.guest
         receipt.cleanup = click.cleanup
         receipt.cleanup_detail = click.cleanup_detail
         receipt.release = click.release
-        receipt.initial = click.initial
+        receipt.initial = click.initial or receipt.initial
         receipt.aborted = click.aborted
         receipt.cancel = click.cancel
         if click.failure:
@@ -1237,18 +1316,21 @@ class Pointer:
         interval = self.double_click_ms if interval_ms is None else interval_ms
         if type(interval) is not int or not 0 <= interval <= 1000:
             raise ValueError('double-click interval must be 0..1000 emulated ms')
-        receipt = self.move_to(x, y, tolerance=tolerance)
-        receipt.operation = 'double_click_at'
+        receipt = PointerReceipt('double_click_at', target=(x, y))
+        initial = self._initial_state(receipt)
+        if initial is None:
+            return self._end(receipt, start)
+        self._adopt_aim(receipt, self.move_to(x, y, tolerance=tolerance))
         if not receipt.ok:
             return self._end(receipt, start)
-        click = self._button_events(button, 2, gap_ms=interval)
+        click = self._button_events(button, 2, gap_ms=interval, initial=initial)
         receipt.acknowledged |= click.acknowledged
         receipt.delivered = click.delivered
         receipt.guest = click.guest or receipt.guest
         receipt.cleanup = click.cleanup
         receipt.cleanup_detail = click.cleanup_detail
         receipt.release = click.release
-        receipt.initial = click.initial
+        receipt.initial = click.initial or receipt.initial
         receipt.aborted = click.aborted
         receipt.cancel = click.cancel
         if click.failure:
@@ -1365,13 +1447,15 @@ class Pointer:
                 receipt.failure = Failure.OUT_OF_RANGE
                 receipt.detail = f'{name} {tuple(point)} is outside {frame.width}x{frame.height}'
                 return self._end(receipt, begin)
+        # Before aiming: an unexpected hold belongs to no gesture of ours, and a
+        # move would otherwise clear it silently through its absolute mask.
+        if self._initial_state(receipt) is None:
+            return self._end(receipt, begin)
         aim = self.move_to(*start, tolerance=tolerance)
         if not aim.ok:
             receipt.failure = aim.failure
             receipt.detail = f'aim failed: {aim.detail}'
             receipt.actual = aim.actual
-            return self._end(receipt, begin)
-        if self._initial_state(receipt) is None:
             return self._end(receipt, begin)
         if not self._press_guarded(receipt, button):
             return self._end(receipt, begin)
@@ -1443,13 +1527,15 @@ class Pointer:
                 receipt.failure = Failure.OUT_OF_RANGE
                 receipt.detail = f'{name} {tuple(point)} is outside {frame.width}x{frame.height}'
                 return self._end(receipt, begin)
+        # Before aiming: an unexpected hold belongs to no gesture of ours, and a
+        # move would otherwise clear it silently through its absolute mask.
+        if self._initial_state(receipt) is None:
+            return self._end(receipt, begin)
         aim = self.move_to(*title, tolerance=tolerance)
         if not aim.ok:
             receipt.failure = aim.failure
             receipt.detail = f'aim failed: {aim.detail}'
             receipt.actual = aim.actual
-            return self._end(receipt, begin)
-        if self._initial_state(receipt) is None:
             return self._end(receipt, begin)
         if not self._press_guarded(receipt, button):
             return self._end(receipt, begin)
@@ -1535,11 +1621,13 @@ class Pointer:
             receipt.cleanup_detail = str(exc)
             self.unresolved = f'release could not be confirmed: {exc}'
             return self._end(receipt, start)
+        self.transport.confirm(observation['sample']['buttons'])
         receipt.guest = observation['sample']
-        receipt.release = {'buttons': 0,
+        receipt.release = {'buttons': observation['sample']['buttons'],
                            'ticks_delta': observation['ticks_delta'],
                            'waited_ms': observation['emulated_ms'],
-                           'fresh_after_release': True}
+                           'fresh_after_release': True,
+                           'cached_mask': self.transport.buttons}
         receipt.delivered = True
         receipt.cleanup = 'released'
         self.unresolved = None

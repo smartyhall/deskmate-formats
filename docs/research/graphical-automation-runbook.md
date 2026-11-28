@@ -79,17 +79,24 @@ it carries the buttons observed (`0`), the diagnostic `ticks_delta` that makes
 the sample a post-release publication, and the emulated time waited. A zero mask
 read before the driver ran is not accepted, and `release_all()` follows the same
 rule, so it can fail on a diagnostic that has stopped advancing even when the
-device looks released. `receipt.initial` records the state seen before the
+device looks released. `receipt.release.cached_mask` is the mask the transport
+now sends with relative motion (`0`): after a release the guest's published
+state is adopted, so a release applied while its reply was lost cannot be
+re-sent by the next move. `receipt.initial` records the state seen before the
 gesture: a button already down belongs to no gesture of ours, so it is released
 and reported there, and an initial state that cannot be observed or cleared
-stops the operation before any input is sent.
+stops the operation before any aiming move or press. That check runs first for
+`click_at`, `double_click_at`, `drag` and `menu_drag`, because every move
+carries an absolute mask and would otherwise clear a stray hold silently.
 
 Hold, gap and settling intervals must be multiples of 10 emulated milliseconds
 (the emulator's quantum); a non-aligned value raises `ValueError` before
 anything reaches the guest. If anything raises while the button is down —
 including the `menu_drag` verification predicate — the receipt keeps the reason
 in `receipt.aborted`, releases the button and records `cleanup`, so read
-`aborted` even when `cleanup` is `released`.
+`aborted` even when `cleanup` is `released`. A cancellation that raises cannot
+skip this: an Escape failure is recorded on `receipt.cancel` and the release
+still runs.
 
 `receipt.emulated_ms` is the measured emulated time of the whole call, including
 homing/calibration when they had to run, settling, holds and cleanup. Compare it
