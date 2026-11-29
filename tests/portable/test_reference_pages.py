@@ -69,7 +69,7 @@ class ReferencePageMapTests(unittest.TestCase):
 
 
 class NavigationMapV2Tests(unittest.TestCase):
-    SECTIONS = ("deskmate", "formats", "recovery", "research", "project")
+    SECTIONS = ("deskmate", "applications", "formats", "recovery", "research", "project")
 
     def setUp(self):
         self.temp = TemporaryDirectory()

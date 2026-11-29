@@ -57,6 +57,11 @@ function captureTargets() {
     if (!hub) throw new Error("Missing hub for section " + id);
     targets.push({ name: hub.slug, route: "/" + hub.slug + "/", title: hub.title });
   }
+  for (const id of ["applications.catalog", "applications.profile-homeword2", "applications.profile-sound"]) {
+    const entry = pages.find((page) => page.id === id);
+    if (!entry) throw new Error("Missing application review target " + id);
+    targets.push({ name: entry.slug.replace(/\//g, "-"), route: "/" + entry.slug + "/", title: entry.title });
+  }
   return targets;
 }
 

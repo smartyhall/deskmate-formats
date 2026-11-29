@@ -31,7 +31,7 @@ the ecosystem pages describe what was published and what has been acquired.
 
 ## Applications and releases
 
-The applications and releases group covers the software as a user met it.
+The release guides cover DeskMate itself. For the software as a user met it, visit the [Applications overview](applications.md).
 
 - [Note Pad, Corkboard, and Information Center](../history/note-pad-corkboard.md)
   describes three closely related programs and how their documents relate.
@@ -54,7 +54,7 @@ as universal.
 
 ## The wider ecosystem
 
-DeskMate was also a platform with third-party software around it.
+DeskMate was also a platform with third-party software around it. The [Applications overview](applications.md) introduces this ecosystem, and the [application library](../ecosystem/application-catalog.md) offers individual profiles.
 
 - [DeskMate ecosystem catalog](../ecosystem/README.md) inventories commercial
   and community programs, with acquisition state recorded per title.
@@ -77,6 +77,6 @@ provide the disks.
 
 ## Continue
 
-- Next: [File Formats](formats.md) for the native document formats.
+- Next: [Applications](applications.md) for the software ecosystem and reader-facing application library.
 - Practical recovery: [Recovery](recovery.md).
 - Method and evidence: [Research](research.md).

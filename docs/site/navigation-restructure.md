@@ -38,6 +38,11 @@ by reader intent. Do not just collapse the old sidebar.
 
 ## Agreed primary structure and reading order
 
+The original 2026-11-25 structure below is retained as the decision record.
+On 2026-11-28 the operator approved inserting Applications between DeskMate
+and File Formats; see [application discovery handoff](application-discovery-handoff.md)
+for the additive implementation and remaining evidence work.
+
 | Section | Route | Purpose and initial reading path |
 | --- | --- | --- |
 | DeskMate | `/deskmate/` | What it was, historical introduction (`/start/`), applications, releases, visual evolution, ecosystem. |

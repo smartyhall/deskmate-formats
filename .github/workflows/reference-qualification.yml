@@ -88,7 +88,7 @@ jobs:
           else
             changed=""
           fi
-          hubs="/,/deskmate/,/formats/,/recovery/,/research/,/project/,/search/"
+          hubs="/,/deskmate/,/applications/,/applications/catalog/,/applications/profiles/homeword2/,/applications/profiles/sound/,/formats/,/recovery/,/research/,/project/,/search/"
           documents="$(node qualification/scripts/document-pages.cjs)"
           if [ -n "$changed" ]; then
             echo "routes=$hubs,$documents,$changed" >> "$GITHUB_OUTPUT"
@@ -167,7 +167,7 @@ jobs:
             --serve-dir ../website/_site \
             --engines "$QUALIFICATION_ENGINES" \
             --profiles desktop,tablet,mobile,no-js,reflow,forced-colors,reduced-motion,print \
-            --pages "/,/deskmate/,/formats/,/recovery/,/research/,/project/,/search/,/historical-documents/,/historical-documents/faxback-4347/,/historical-documents/faxback-5390/,/historical-documents/faxback-1209/,/historical-documents/faxback-1229/,/historical-documents/faxback-10469/" \
+            --pages "/,/deskmate/,/applications/,/applications/catalog/,/applications/profiles/homeword2/,/applications/profiles/sound/,/formats/,/recovery/,/research/,/project/,/search/,/historical-documents/,/historical-documents/faxback-4347/,/historical-documents/faxback-5390/,/historical-documents/faxback-1209/,/historical-documents/faxback-1229/,/historical-documents/faxback-10469/" \
             --require-matrix \
             --axe \
             --out qualification-results

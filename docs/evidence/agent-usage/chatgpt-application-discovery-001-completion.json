@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "provider": "OpenAI",
+  "agent": "ChatGPT",
+  "campaign_id": "application-discovery-001",
+  "checkpoint": "completion",
+  "observed_at_utc": "2026-11-29",
+  "observed_at_note": "Local date 2026-11-28, Central time; exact timestamp not collected.",
+  "git_revision": null,
+  "git_revision_note": "Exact head recorded in pull request; base ba39b6408ad01aa0157ce98dbbc1d884e0379c3c",
+  "execution_mode": "GitHub connector; no local checkout or emulator",
+  "model": "GPT-6.2",
+  "reasoning_effort": null,
+  "source": {
+    "kind": "unavailable",
+    "detail": "No usage telemetry exposed."
+  },
+  "coverage": "Editorial hub, catalog, source-linked introductory profiles, renderer, tests and laboratory handoff.",
+  "attribution_limits": "No local build or browser tests executed; CI and independent review pending.",
+  "status": "Proposed changes prepared for pull request",
+  "measurements": [],
+  "measurement_note": "No usage values observed."
+}

@@ -1,5 +1,7 @@
 # DeskMate application library
 
+For the historical reader-facing index, [browse the application library](application-catalog.md). This page retains the laboratory installation campaigns and their evidence boundaries.
+
 This is the overview for campaigns `application-library-001` and
 `application-library-002`, operator-authorized installation campaigns that
 built reusable historical DeskMate application environments for future

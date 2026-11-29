@@ -196,9 +196,9 @@ test("baseline page IDs retain their published routes", () => {
   }
 });
 
-test("navigation uses five reader sections with one hub each", () => {
+test("navigation uses six reader sections with one hub each", () => {
   assert.deepEqual(sections.map((section) => section.id),
-    ["deskmate", "formats", "recovery", "research", "project"]);
+    ["deskmate", "applications", "formats", "recovery", "research", "project"]);
   for (const section of sections) {
     assert.equal(section.pages.filter((page) => page.is_hub).length, 1);
     assert.equal(section.hub.slug, section.id);
@@ -223,7 +223,7 @@ test("section membership does not follow URL prefixes", () => {
   assert.equal(byId.get("applications.automatic-house-x10").section, "research");
   assert.equal(byId.get("evidence.visual-policy").section, "project");
   assert.equal(byId.get("system.architecture").section, "formats");
-  assert.equal(byId.get("applications.ecosystem").section, "deskmate");
+  assert.equal(byId.get("applications.ecosystem").section, "applications");
 });
 
 test("hubs carry no evidence-role badge and documents get readable labels", () => {
@@ -306,7 +306,7 @@ test("contents lists appear exactly on long, non-hub pages", () => {
   }
 });
 
-const HUB_SEQUENCE = ["deskmate", "formats", "recovery", "research", "project"];
+const HUB_SEQUENCE = ["deskmate", "applications", "formats", "recovery", "research", "project"];
 
 function hubLinks(entry) {
   const raw = fs.readFileSync(path.join(ROOT, entry.source), "utf8");
@@ -327,7 +327,7 @@ test("every hub link resolves to a mapped site page", () => {
   }
 });
 
-test("the five hubs form one sequential reading path", () => {
+test("the six hubs form one sequential reading path", () => {
   HUB_SEQUENCE.forEach((id, index) => {
     const hub = byId.get(id + ".overview");
     const raw = fs.readFileSync(path.join(ROOT, hub.source), "utf8");
@@ -396,7 +396,7 @@ test("the search page keeps the section hubs reachable without JavaScript", () =
 test("review capture targets follow the reviewed page map", () => {
   const { captureTargets, VIEWPORTS } = require("../scripts/capture_review.cjs");
   assert.deepEqual(captureTargets().map((target) => target.route),
-    ["/"].concat(sections.map((section) => "/" + section.hub.slug + "/")));
+    ["/"].concat(sections.map((section) => "/" + section.hub.slug + "/"), ["/applications/catalog/", "/applications/profiles/homeword2/", "/applications/profiles/sound/"]));
   assert.deepEqual(VIEWPORTS.map((viewport) => viewport.name), ["desktop", "phone"]);
   assert.equal(VIEWPORTS[1].width, 390);
 });
@@ -430,4 +430,25 @@ test("keyboard focus stays visible where the theme removes outlines", () => {
 test("the primary navigation keeps a focus indicator the theme would remove", () => {
   const css = fs.readFileSync(path.join(ROOT, "website/src/assets/site-layout.css"), "utf8");
   assert.match(css, /nav\.navbar a\.nav-link:focus-visible\s*\{[^}]*outline:\s*2px solid/);
+});
+
+
+test("application discovery separates editorial introduction, profiles, and laboratory evidence", () => {
+  const hub = renderSource(byId.get("applications.overview"));
+  assert.match(hub, /href="\/applications\/catalog\/"/);
+  assert.equal((hub.match(/CAPTURE PENDING/g) || []).length, 3);
+  assert.match(hub, /not historical evidence/);
+  const catalog = renderSource(byId.get("applications.catalog"));
+  for (const page of pages.filter((page) => page.id.startsWith("applications.profile-"))) {
+    assert.ok(catalog.includes('href="/' + page.slug + '/"'), page.id);
+    const profile = renderSource(page);
+    assert.match(profile, /href="\/applications\/catalog\/"/);
+    assert.match(profile, /What it looked like/);
+    assert.match(profile, /Documents and preservation/);
+    assert.ok(profile.includes("reference-figures"), page.id);
+  }
+  assert.match(catalog, /not a complete compatibility matrix/);
+  assert.match(renderSource(byId.get("applications.profile-homeword2")), /ui.homeword2.saved-memo.png/);
+  assert.match(renderSource(byId.get("applications.profile-sound")), /CAPTURE PENDING/);
+  assert.match(renderSource(byId.get("applications.evolution-atlas")), /\/applications\/catalog\/#by-deskmate-release-or-runtime-context/);
 });
