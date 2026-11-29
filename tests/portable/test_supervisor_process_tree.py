@@ -18,23 +18,55 @@ import unittest
 from deskmate_formats.observer import process_health
 from deskmate_formats.supervisor import process_tree
 
+#: The synthetic owner: start one long-lived child, publish both PIDs, sleep.
+#:
+#: The payload is published atomically -- written into a pending file, closed,
+#: then moved over the marker with :func:`os.replace`.  Directly opening the
+#: marker and writing into it makes its appearance and its contents two events,
+#: so a reader that polls on existence can land in between and read an empty
+#: file; that is an intermittent ``ValueError`` on a busy host, not a property of
+#: the observation code this module fences.  ``argv[3]`` widens the window
+#: between creating the pending file and filling it, and is zero everywhere
+#: except the marker regression below, which uses it to show the gap is not
+#: observable.
+#:
+#: Both PIDs travel in that one payload, and for the same reason: the owner's so
+#: the test can show the process it claimed is the process that ran the spawner,
+#: and the child's so the walk can be required to find exactly that process.  Two
+#: values in one replaced file are still one event, so no reader can see a
+#: half-written marker, and a reader must never test existence and then read the
+#: fields as two separate publications.
+SPAWNER = (
+    "import os, subprocess, sys, time\n"
+    "child = subprocess.Popen([sys.argv[2], '-c', 'import time; time.sleep(30)'])\n"
+    "pending = sys.argv[1] + '.pending'\n"
+    "handle = open(pending, 'w', encoding='ascii')\n"
+    "time.sleep(float(sys.argv[3]))\n"
+    "handle.write('%d %d' % (os.getpid(), child.pid))\n"
+    "handle.close()\n"
+    "os.replace(pending, sys.argv[1])\n"
+    "time.sleep(30)\n"
+)
 
 def _direct_interpreter():
-    """The interpreter this fixture starts, which decides the topology it builds.
+    """The interpreter the fixture starts, which decides the topology it builds.
 
     A Windows virtual environment created without symlink support copies
-    ``venvlauncher.exe`` to ``Scripts\\python.exe``. Starting that path does not
-    start the interpreter that runs the code: the launcher starts the base
+    ``venvlauncher.exe`` to ``Scripts\\python.exe``.  Starting that path is not
+    starting the interpreter that runs the code: the launcher starts the base
     executable one level down and holds it in a job object carrying both
     ``KILL_ON_JOB_CLOSE`` and ``SILENT_BREAKAWAY_OK``, so ending the launcher ends
-    that level while what the level started survives, orphaned. A fixture that
-    starts the launcher therefore owns a chain it never meant to build, and a walk
-    from the launcher's number correctly finds nothing once the launcher is killed
-    (issue #215). The base executable names the interpreter the environment was
-    created from, so it adds no such level; it is absent outside a virtual
-    environment and is used only when it is really on disk, which keeps the
-    current interpreter as the fallback and the selection unchanged wherever no
-    launcher exists.
+    that level while what the level started survives, orphaned behind it (the
+    measured chains and kernel flags are in the correction 001 record).  The base
+    executable names the interpreter the environment was created from, so it adds
+    no such level.
+
+    The fallback is deliberate: ``sys._base_executable`` is absent outside a
+    virtual environment, a recorded path can no longer exist, and for a system
+    interpreter it already equals ``sys.executable``.  In each of those cases the
+    current interpreter is the honest answer, and only a path that is really on
+    disk and really different is preferred, so this changes nothing off Windows
+    and nothing outside a virtual environment.
     """
     base = getattr(sys, "_base_executable", None)
     if base and base != sys.executable and os.path.exists(base):
@@ -42,18 +74,54 @@ def _direct_interpreter():
     return sys.executable
 
 
-#: The interpreter both the owner and the child are started with. Naming it once
-#: is what keeps the fixture's chain one level deep; see the helper above.
-INTERPRETER = _direct_interpreter()
-
-SPAWNER = (
-    "import os, subprocess, sys, time\n"
-    "child = subprocess.Popen([sys.argv[2], '-c', 'import time; time.sleep(30)'])\n"
-    "open(sys.argv[1], 'w').write('%d %d' % (os.getpid(), child.pid))\n"
-    "time.sleep(30)\n"
-)
+#: The interpreter the fixture starts, which decides the topology it creates.
+#:
+#: This host cannot create symbolic links, so a campaign virtual environment is
+#: built with copies and its ``Scripts\\python.exe`` is not the process that runs
+#: the Python code: starting it adds an interpreter level, so a spawner's own
+#: child ends up one level deeper than it does under a system interpreter (the
+#: measured chains are in the optimization 002 report).  Killing the top of that
+#: chain leaves the deeper members alive but unreachable from the recorded owner,
+#: which is exactly the loss ``scope-loses-orphans`` describes; the fixture then
+#: reported ``unknown`` -- correct for what it had built, but a topology it never
+#: meant to build.  That is #215.  Naming the base interpreter here removes the
+#: extra level instead of relaxing what the test proves: ``unknown`` is still
+#: what production reports when it genuinely cannot observe a child, and the
+#: Windows grandchild test below still fences that.
+#:
+#: The fixture does not merely assume the result: the spawner reports its own PID
+#: and the PID of the child it started, the test requires the PID it claimed to be
+#: the process that ran the spawner, and the walk must find exactly that child.
+#: An extra level reappearing fails those assertions by name instead of being read
+#: as a lossy scope.
+FIXTURE_INTERPRETER = _direct_interpreter()
 
 POSIX = unittest.skipIf(os.name == "nt", "POSIX session semantics")
+
+
+def await_marker(path, timeout=12.0):
+    """Return the ``(owner, child)`` PIDs the spawner published, or ``None``.
+
+    Existence is not completeness: a marker whose payload is not yet two integers
+    is treated as not yet published rather than converted, so a writer that is
+    descheduled mid-publication produces a wait instead of a ``ValueError``.
+    The spawner's atomic replacement means a real marker is already complete;
+    this loop is the second guard, and the bound is the fixture's original one
+    (600 polls at 20 ms).
+
+    Each poll reads the file once and derives both values from that one read, so
+    the pair can never be assembled from two different publications.
+    """
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        try:
+            fields = path.read_text(encoding="ascii").split()
+        except FileNotFoundError:
+            fields = []
+        if len(fields) == 2 and all(field.isdigit() for field in fields):
+            return int(fields[0]), int(fields[1])
+        time.sleep(0.02)
+    return None
 
 
 def kill(pid):
@@ -72,27 +140,28 @@ class ProcessTreeTests(unittest.TestCase):
     def setUp(self):
         self.root = Path(self.enterContext(TemporaryDirectory()))
 
-    def spawn(self):
+    def spawn(self, published_after=0.0):
+        """Start the synthetic owner and wait, within a bound, for both PIDs.
+
+        ``published_after`` delays the spawner's write into the pending file; it
+        is zero for every test except the marker regression.  The owner's PID is
+        published alongside the child's so the process this test claimed can be
+        shown to be the process that ran the spawner; without that, a launcher in
+        between would leave the claim describing something else (#215) while the
+        fixture still looked healthy.
+        """
         marker = self.root / "spawned"
         kwargs = {} if os.name == "nt" else {"start_new_session": True}
-        process = subprocess.Popen([INTERPRETER, "-I", "-c", SPAWNER, str(marker),
-                                    INTERPRETER], **kwargs)
+        process = subprocess.Popen([FIXTURE_INTERPRETER, "-I", "-c", SPAWNER,
+                                    str(marker), FIXTURE_INTERPRETER,
+                                    str(published_after)], **kwargs)
         self.addCleanup(kill, process.pid)
-        for _ in range(600):
-            if marker.exists():
-                break
-            time.sleep(0.02)
-        self.assertTrue(marker.exists(), "the synthetic spawner never reported")
-        running, child = (int(value) for value in
-                          marker.read_text(encoding="ascii").split())
-        self.addCleanup(kill, child)
-        # The claim names the PID this test started, so the process running the
-        # spawner has to be that process. A launcher in between would spend a
-        # level here and leave the claim describing something else (#215); the
-        # comparison is an operating-system identity rather than a path because
-        # a Windows venv launcher publishes its own path as ``sys.executable``
-        # inside the interpreter it starts, so paths agree in exactly the case
-        # this has to catch.
+        published = await_marker(marker)
+        self.assertIsNotNone(published,
+                             "the synthetic spawner never published both PIDs")
+        running, child = published
+        identity = process_health.process_health_identity(child)
+        self.addCleanup(self.clean_member, child, identity)
         self.assertEqual(running, process.pid,
                          "the spawned process must be the one running the spawner")
         claim = process_tree.tree_claim(process.pid)
@@ -116,20 +185,35 @@ class ProcessTreeTests(unittest.TestCase):
                 return
             time.sleep(0.1)
 
-    def test_an_owner_that_exited_still_reports_a_living_descendant(self):
-        """A dead owner says nothing about what it started.
+    def clean_member(self, pid, identity):
+        """End one member this fixture started, and only while it is still that one.
 
-        The fixture establishes the premise it relies on first: the PID it claimed
-        is the process running the spawner, and exactly the direct child that
-        spawner reported is reachable from it, with no interpreter level in
-        between (see :data:`INTERPRETER`). The survivor after the kill is then that
-        same process, so ``alive`` cannot come from a deeper member the fixture
-        never meant to create.
+        The recorded number may carry a different instance by the time cleanup
+        runs, so the creation stamp taken while the child was known to be ours
+        decides.  A mismatched or unreadable stamp is left alone: the synthetic
+        child sleeps only long enough to expire by itself, which is not worth a
+        stranger's process.
+        """
+        if identity is not None and process_health.verify_process(pid, identity) == "alive":
+            kill(pid)
+
+    def test_an_owner_that_exited_still_reports_a_living_descendant(self):
+        """Topology: the owner has one direct child, and it outlives the owner.
+
+        The child is started with :data:`FIXTURE_INTERPRETER`, so no extra interpreter level
+        sits between the owner and it (see that constant's note).  Both premises
+        are asserted first: the PID this test claimed is the process that ran the
+        spawner, and exactly the child that spawner recorded is reachable from
+        it.  Everything after the kill then rests on the same topology, so a
+        survivor that the walk cannot reach can only come from the observation
+        code, not from a fixture that built a chain it never meant to build.
         """
         process, claim, child = self.spawn()
         self.assertEqual(process_tree.live_pids(claim).pids, (child,),
                          "the owner must have exactly one reachable direct child")
         self.assertEqual(process_tree.tree_state(claim)["descendants"], "alive")
+        self.assertEqual(process_tree.tree_state(claim)["owner"], "alive")
+        self.assertFalse(process_tree.stopped(claim))
         kill(process.pid)
         process.wait(timeout=30)
         for _ in range(100):
@@ -148,6 +232,68 @@ class ProcessTreeTests(unittest.TestCase):
             self.assertTrue(process_tree.stopped(claim))
         else:
             self.assertEqual(process_tree.live_pids(claim).pids, ())
+
+    def test_a_living_owner_is_never_read_as_stopped(self):
+        """The fixture still notices an owner left running.
+
+        The previous test kills the owner, so its ``alive`` descendants could in
+        principle come from a fixture that never observed a live owner at all.
+        This one leaves the owner running and requires the owner verdict to be
+        ``alive`` with ``stopped()`` false, which is the outcome the kill in the
+        other test changes.
+        """
+        process, claim, child = self.spawn()
+        self.assertEqual(process_health.process_status(process.pid), "alive")
+        state = process_tree.tree_state(claim)
+        self.assertEqual(state["owner"], "alive")
+        self.assertEqual(state["descendants"], "alive")
+        self.assertEqual(process_tree.live_pids(claim).pids, (child,))
+        self.assertFalse(process_tree.stopped(claim))
+
+    def test_a_descheduled_spawner_publishes_no_partial_marker(self):
+        """Existence must not be read as completeness.
+
+        The spawner holds an empty pending file for ``published_after`` seconds
+        before writing both PIDs and replacing the marker -- the window a reader
+        polling on the marker's existence used to fall into.  The marker path
+        must be absent for that whole window and hold both complete values
+        afterwards, and the owner value it carries must be the process this test
+        started while the child it carries is the live process the walk finds,
+        rather than a half-written file.
+        """
+        marker = self.root / "spawned"
+        pending = self.root / "spawned.pending"
+        kwargs = {} if os.name == "nt" else {"start_new_session": True}
+        process = subprocess.Popen([FIXTURE_INTERPRETER, "-I", "-c", SPAWNER,
+                                    str(marker), FIXTURE_INTERPRETER, "0.4"], **kwargs)
+        self.addCleanup(kill, process.pid)
+        partial, published = [], None
+        deadline = time.monotonic() + 12.0
+        while time.monotonic() < deadline:
+            try:
+                fields = marker.read_text(encoding="ascii").split()
+            except FileNotFoundError:
+                fields = []
+            if len(fields) == 2 and all(field.isdigit() for field in fields):
+                published = (int(fields[0]), int(fields[1]))
+                break
+            if fields:
+                partial.append(fields)
+            time.sleep(0.02)
+        self.assertEqual(partial, [], "a partial marker was visible to a reader")
+        self.assertIsNotNone(published,
+                             "the descheduled spawner never published both PIDs")
+        owner, child = published
+        self.assertEqual(owner, process.pid,
+                         "the spawned process must be the one running the spawner")
+        self.assertFalse(pending.exists(), "the pending file is replaced, not left behind")
+        identity = process_health.process_health_identity(child)
+        self.addCleanup(self.clean_member, child, identity)
+        self.assertEqual(process_health.process_status(child), "alive")
+        claim = process_tree.tree_claim(process.pid)
+        self.assertIsNotNone(claim)
+        self.addCleanup(self.clean_tree, claim)
+        self.assertEqual(process_tree.live_pids(claim).pids, (child,))
 
     def test_a_stopped_tree_reports_no_descendants(self):
         """The owner's absence and the tree's emptiness are separate questions.

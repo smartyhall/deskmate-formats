@@ -32,13 +32,40 @@ The initial supplemental receipt contract (schema version 1) includes:
 
 ## Receipts
 
-- [Supervisor process-tree correction 001 startup](freebuff-supervisor-process-tree-correction-001-20261129-startup.json)
-  and [completion](freebuff-supervisor-process-tree-correction-001-20261129-completion.json)
+- [Supervisor process-tree correction 001 startup](freebuff-supervisor-process-tree-correction-001-20261129-startup.json),
+  [completion](freebuff-supervisor-process-tree-correction-001-20261129-completion.json)
+  and [reconciliation](freebuff-supervisor-process-tree-correction-001-20261129-reconciliation.json)
   — receipts for the
-  [correction record](../../research/supervisor-process-tree-correction-001-20261129.md).
-  Runs are counted from the campaign's own command history, and the three topology
-  probe cases are the campaign's own measurements; model identity, tokens and
-  quota remain unknown and are recorded as null.
+  [correction record](../../research/supervisor-process-tree-correction-001-20261129.md),
+  which now supersedes the A1 fixture change of the portable test optimization 002
+  campaign and keeps that campaign's own records. Runs are counted from the
+  campaign's own command history, and the three topology probe cases are the
+  campaign's own measurements; model identity, tokens and quota remain unknown
+  and are recorded as null.
+- [Portable test optimization 002 startup](freebuff-portable-test-optimization-002-20261129-startup.json)
+  and [completion](freebuff-portable-test-optimization-002-20261129-completion.json)
+  — receipts for the
+  [A1 fixture topology report](../../research/portable-test-optimization-002-a1-fixture-topology-20261129.md)
+  and its [A3 companion](../../research/portable-test-optimization-002-a3-head-resolution-20261129.md).
+  Measurements are the campaign's own focused harness runs, the traced Git call
+  counts and the repository checks; token, credit and allowance figures remain
+  unknown and absent rather than inferred. The bounded negative lock-contention
+  observation is recorded in the [A3 report's reliability
+  section](../../research/portable-test-optimization-002-a3-head-resolution-20261129.md#6-reliability-observation--cancellation-lock-contention),
+  which is where it belongs and where its scope is stated: it covers this
+  campaign's local focused runs only. The hosted Ubuntu Python 3.13 job for this
+  pull request's head did fail with `LockBusy` (job `141316382779`); the
+  integration-closure receipt below records that failure as preserved evidence
+  under separate investigation, and this campaign changed no locking or
+  cancellation behaviour.
+- [Portable test optimization 002 integration closure](freebuff-portable-test-optimization-002-20261129-integration-closure.json)
+  — receipt for the review-correction round on the same campaign ID: base
+  reconciliation with `597b59a` (preserving PR #242), atomic PID-marker
+  publication with its regression, dispositions for the Codex and CodeRabbit
+  findings, the hosted `LockBusy` failure preserved as evidence, and the
+  independent Antigravity Research 004 cross-reference. Measurements are the
+  correction round's focused runs and the repository checks; token, credit and
+  allowance figures remain unknown and absent rather than inferred.
 - [Portable test performance and reliability 001](freebuff-portable-test-performance-001-20261129-completion.json)
 - [Portable test performance 001 review corrections](freebuff-portable-test-performance-001-20261129-review-corrections.json)
   — completion receipt for the
@@ -121,6 +148,21 @@ The initial supplemental receipt contract (schema version 1) includes:
   and the zero-byte native transfer attempt come from the relay journals and the
   FAT extraction receipts; emulated guest time is null because the stations were
   left running at handoff, and model identity and quota remain unknown.
+- [Filer lifecycle startup](freebuff-format-fr01-filer-lifecycle-001-startup.json),
+  [completion](freebuff-format-fr01-filer-lifecycle-001-completion.json) and
+  [review corrections](freebuff-format-fr01-filer-lifecycle-001-review-corrections.json)
+  and [integration closure](freebuff-format-fr01-filer-lifecycle-001-integration-closure.json)
+  and [final closure](freebuff-format-fr01-filer-lifecycle-001-final-closure.json) —
+  the [FR-01 Filer lifecycle campaign](../../research/filer-lifecycle-20261129.md).
+  Emulated guest time, native sessions, captures and published fixtures are
+  measured; model identity and provider quota remain unknown and are recorded
+  as null. The correction round launched no guest and recovered its specimens
+  from the campaign's own stopped extracts. The closure round launched no guest
+  and records the Linux `LockBusy` observation without changing the lock code.
+  The final round launched no guest and re-ran the focused portable, website and
+  generated-site checks after pinning the declared column width, correcting the
+  diagnostic row terminator and the same-date chronology, and reconciling with
+  main.
 
 - [Worksheet encoding and writer startup](freebuff-fr06-worksheet-encoding-startup.json),
   [native checkpoint](freebuff-fr06-worksheet-encoding-checkpoint-native.json) and

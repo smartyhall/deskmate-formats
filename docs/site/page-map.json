@@ -340,6 +340,19 @@
       "source": "docs/research/filer-native-20261117.md"
     },
     {
+      "id": "research.filer-lifecycle",
+      "slug": "research/filer-lifecycle",
+      "title": "Filer lifecycle, allocator and bounded writer",
+      "section": "research",
+      "subsection": "Format experiments",
+      "order": 12,
+      "summary": "Dated lifecycle and allocator measurements, the published CARMAINT specimens, and an opt-in one-record writer that native Filer accepted.",
+      "date": "2026-11-29",
+      "is_hub": false,
+      "role": "dated-research",
+      "source": "docs/research/filer-lifecycle-20261129.md"
+    },
+    {
       "id": "research.historical-utilities",
       "slug": "research/historical-utilities",
       "title": "Historical DeskMate utility qualification",

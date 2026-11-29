@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff native desktop agent",
+  "campaign_id": "format-FR01-filer-lifecycle",
+  "checkpoint": "completion",
+  "observed_at_utc": "2026-11-29",
+  "observed_at_note": "Host local date 2026-11-28 EST during execution; the exact UTC instant is unknown to agent tools.",
+  "git_revision": null,
+  "git_revision_note": "The receipt ships with the commit it describes; branch freebuff/format-fr01-filer-lifecycle and the pull request carry the exact head.",
+  "execution_mode": "native desktop agent; dedicated worktree and branch; own 86Box machine directories and port 8771; headless Qt launch; authenticated socket only; one guest at a time; no host input injection; no MCP server",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools. No paid provider was connected, no credits were purchased and no usage reset was redeemed.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "deskmate_formats.automation.client protocol 1",
+    "detail": "Per-session socket journals, stopped-image extraction with 7-Zip, and the campaign summarizer over those receipts."
+  },
+  "coverage": "G10-G12 and G15-G21 measured natively; G13/G14 blocked on an unqualified Find operator control; a bounded opt-in Filer record appender implemented with portable tests and one native acceptance.",
+  "attribution_limits": "Measured for DeskMate 3.05.00 Filer on the pinned Tandy 1000 RSX profile with a two- and three-row CARMAINT corpus and a one-field QRECORD schema; record counts above 255, second DATA index pages and GRAPHICS payloads are unmeasured.",
+  "status": "campaign complete with two recorded blocked experiments and one unexecuted schema control",
+  "measurements": [
+    {"name": "emulated_guest_time_total", "value": 1266317, "unit": "ms",
+     "scope": "campaign", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
+    {"name": "native_sessions", "value": 33, "unit": "launches",
+     "scope": "campaign", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
+    {"name": "native_framebuffer_captures", "value": 107, "unit": "images",
+     "scope": "campaign", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
+    {"name": "published_native_fixtures", "value": 1, "unit": "files",
+     "scope": "campaign", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null}
+  ],
+  "measurement_note": "Provider allowance, tokens, context size and quota remain unobservable to the agent. No figure is estimated.",
+  "private_evidence": "Journals, raw captures, stopped disks, CARMAINT-derived specimens and launch receipts are retained outside Git."
+}

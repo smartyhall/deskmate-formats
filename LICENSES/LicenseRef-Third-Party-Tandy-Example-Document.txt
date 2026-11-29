@@ -1,0 +1,33 @@
+The CARMAINT Automotive Maintenance and Repair Records database is an
+example document distributed with Tandy DeskMate. Tandy Corporation, Radio
+Shack or their successors retain whatever rights they hold in the
+document, its form layout, its GRAPHICS artwork and its example records.
+This project claims no copyright in that material and does not offer it
+under GPL-3.0-or-later, CC-BY-4.0, CC-BY-SA-4.0, Apache-2.0 or any other
+project license.
+
+The published specimens are native saves of that example document made in
+an emulated DeskMate 3.05 guest during the 2026-11-29 Filer lifecycle
+campaign. They are reproduced so the campaign's structural findings can be
+checked independently: section preservation, record relocation, identifier
+reassignment, DATA page allocation, index expansion and sorting. Each
+file's manifest entry states its trial, the edits applied in the native
+form and its digest.
+
+The project operator's publication authorization of 2026-11-29, recorded in
+LICENSING.md, permits these derived research specimens and documentary
+captures of the example document. It is an editorial publication
+authorization; it is not an express license from a rightsholder, not a
+public-domain determination and not a claim that third-party rights have
+been extinguished. Retained artwork is not project-authored and must not be
+presented as relicensed by this project.
+
+The prohibition on publishing commercial executables, ROMs, complete
+original distribution media, installed proprietary software trees and
+guest disk images is unaffected. Extracted artwork must not be stripped
+from a specimen: doing so would destroy the evidence the specimen exists to
+preserve.
+
+A documented rightsholder correction or removal request must be honored.
+The project's selection, manifest metadata, tests and independently
+authored commentary retain their own stated licenses.
