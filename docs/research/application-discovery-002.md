@@ -64,8 +64,10 @@ One deliberate limit is recorded for this session. The documents were **not** ty
 DeskMate Text here: character keys produced no text in the editor during this headless run,
 so the text was generated for the campaign as ASCII at the host and copied in on a disk. The
 later [visible repeat](#visible-qualification-repeat) reproduced the same editor, typed into
-it successfully, and saved a document from it, so the headless null result is a property of
-that session, not of DeskMate. Second, the guest contains Tandy's bundled components only; no
+it successfully, and saved a document from it. That shows the editor accepts this input; it
+does not show why the headless session produced no text, and the two sessions were not varied
+one factor at a time. The headless result therefore stands as an unexplained null result for
+that session. Second, the guest contains Tandy's bundled components only; no
 third-party application is present, because a family machine that bundled DeskMate needs
 none, and adding one would have required an unqualified registration.
 
@@ -90,7 +92,9 @@ Two observations from the repeat that the headless session could not make. The D
 list is a snapshot taken at launch: after `VISIT.DOC` was written and Text closed, the list
 still showed four files, while Text's own Open File dialog listed five. And `Text - VISIT.DOC`
 in the title bar, with the document's text intact after a full emulator restart, is the first
-document this laboratory created inside a bundled DeskMate application and reopened cold.
+document **in this campaign** that was created inside a bundled DeskMate application and
+reopened cold. Other native campaigns have written and reopened documents in Calendar,
+Corkboard, Filer and elsewhere; nothing here is a first for the laboratory.
 
 Three launch receipts exist for `appd002-visible`. The first two are discarded: the clone was
 copied without its parent's `nvr` directory, so the BIOS reported `Invalid configuration
@@ -158,13 +162,23 @@ partial results.
 | A mounted, non-bootable floppy in `A:` stopped the BIOS at the memory test on a hard reset. | Two failed boots until the image was ejected; boot resumed immediately afterwards |
 | A hard reset restores the host clock. | `09-cold-desktop` reads 2026 after a reset until `DATE` is set again at the prompt |
 
-The third row was too broad and the visible repeat corrected it. In the visible session the
-same Text editor accepted `HELLO 1992` at 200 ms per key and `FAST30` at 30 ms per key, one of
-the pacings that had produced nothing headless, and the saved document reopened cold. A
-character in the Open File field cleared with Backspace and drove the file selection, and a
-letter while the File menu was open moved the highlight to `Save as...`. So characters do
-reach the bundled editors and dialogs; what the headless session recorded is a null result
-whose cause was not established, and this campaign no longer attributes it to the input path.
+The third row overstated what the headless evidence could show, and the visible repeat
+separated two questions that the first pass had run together.
+
+- **Observed response.** In the visible session the same Text editor rendered `HELLO 1992` at
+  200 ms per key and `FAST30` at 30 ms per key, one of the pacings that had produced nothing
+  headless; the title bar took the saved name; a Backspace in the Open File field shortened
+  its text; a typed letter while the File menu was open moved the highlight to `Save as...`.
+- **Delivery.** None of that proves a path. The socket accepted every request in both modes,
+  the device was handed every event, and no sample of the guest's translated keystrokes was
+  taken here, so acceptance and delivery are equal in both sessions as far as this campaign
+  measured them.
+
+Nor does the visible success explain the headless failure: the two sessions differed in
+display mode, in what had already run on the guest, in the document state, and in the order of
+commands, and the campaign varied none of them singly. `VISIT.DOC` proves that characters can
+reach this editor and be saved; it does not prove that the headless session's characters
+arrived and were discarded, and it does not show that headless operation caused anything.
 
 The layers are worth separating, as the input-delivery qualification does:
 

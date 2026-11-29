@@ -64,11 +64,12 @@ be loaded first, and nothing was worked around by patching the emulator or its c
 
 The character-input finding was corrected by the visible repeat and is no longer a claim about
 delivery. In the headless sessions no text appeared in Text at 4, 8 or 30 ms pacing. In the
-visible session the same editor accepted text at both 30 and 200 ms, a document was saved from
-it, and it reopened cold, so the headless result is recorded as an unexplained null result
-rather than as characters failing to reach the application. Its cause was not established, and
-this campaign used no BIOS-ring or `INT 09h` instrumentation that could have separated arrival
-from consumption.
+visible session the same editor rendered text at both 30 and 200 ms, a document was saved from
+it, and it reopened cold. That is an observed visible response; it is not evidence of a delivery
+path, and it does not identify why the headless session produced nothing. The two sessions
+differed in display mode, guest history, document state and command order, and none was varied
+singly. The headless result is recorded as an unexplained null result, and this campaign used no
+BIOS-ring or `INT 09h` instrumentation that could have separated arrival from consumption.
 
 ## Reproducing the family result
 

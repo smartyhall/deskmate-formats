@@ -702,7 +702,7 @@
   "failed_or_blocked": [
     {
       "attempt": "Type a letter inside DeskMate Text (headless sessions)",
-      "outcome": "No text appeared in the editor at 4 ms, 8 ms or 30 ms pacing; the visible repeat below produced text at both 30 ms and 200 ms, so that null result was not reproduced and is not a character-delivery failure"
+      "outcome": "No text appeared in the editor at 4 ms, 8 ms or 30 ms pacing. The visible repeat below rendered text at both 30 ms and 200 ms, which is an observed response, not proof of a delivery path, and it does not explain the headless result"
     },
     {
       "attempt": "Add a Calendar event through Event > Add",
@@ -738,7 +738,7 @@
   "limitations": [
     "No application was installed and no Desktop registration was performed",
     "Only a Tandy 1000 RSX with internal video at 640x480 was exercised",
-    "The headless Text-entry null result was not reproduced in visible operation and is withdrawn as an input-delivery explanation; the earlier session did not establish where its characters went",
+    "The headless Text-entry null result was not reproduced in visible operation and is withdrawn as an input-delivery explanation: the visible session shows the editor accepts this input, not why the headless one produced nothing, and the two sessions were not varied one factor at a time",
     "Independent canonical qualification was not attempted"
   ]
 }
