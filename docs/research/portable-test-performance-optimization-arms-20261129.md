@@ -6,6 +6,14 @@ Arm A is test-fixture work inside this campaign's area. Arm B touches
 production Supervisor code and needs its own design review before any code
 exists, not after.
 
+**Execution status (2026-11-29).** A1 and A3 were executed in
+`freebuff/portable-test-optimization-002`; the findings, measurements and the
+decision to keep the fixture's `HEAD` resolution are recorded in
+[A1 — fixture topology](portable-test-optimization-002-a1-fixture-topology-20261129.md)
+and [A3 — the fixture's `HEAD` resolution](portable-test-optimization-002-a3-head-resolution-20261129.md).
+A2, A4 and Arm B are not started. Nothing in this plan is restated by those
+reports; where they differ, the reports carry the measured evidence.
+
 Base evidence: `portable-test-performance-001-20261129.md` §5 (instrumentation
 qualification) and §6 (the Git-call inventory and its reconciled arithmetic:
 396 observed calls, 81 `cat-file`, ≈ 16 eligible batching pairs).

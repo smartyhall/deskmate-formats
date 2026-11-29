@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff desktop coding agent",
+  "campaign_id": "freebuff/portable-test-optimization-002-20261129",
+  "checkpoint": "completion",
+  "observed_at_utc": "2026-11-29T10:35:50Z",
+  "observed_at_note": "The end of the last recorded focused run of this campaign. The receipt was written after that run; the timestamp is the last observed measurement time, not a clock reading taken while writing.",
+  "git_revision": null,
+  "git_revision_note": "The receipt ships with the commit it describes, so it cannot contain that commit's own identity; the branch freebuff/portable-test-optimization-002 and the pull request carry it. The campaign continued from 97d23df42bc2bd6b9ee35d76a011eca4a5280a3d (origin/main).",
+  "execution_mode": "local desktop agent in one isolated worktree on the shared laboratory VM, with a disposable copied virtual environment in the system temporary directory as the second interpreter; only that worktree, that temporary directory and the campaign's private evidence directory were written",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools and not independently verified. No paid provider was connected, no credits purchased, no additional worker dispatched, and no interpreter or package installed globally.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "deskmate_formats.perf report schema 2; unittest; Ruff; REUSE",
+    "detail": "Fifteen focused harness runs through tools/test_performance.py (three of them with --trace-processes and --trace-git-commands), two direct unittest single-test controls, the repository audit module, Ruff over src/tests/tools and REUSE over the tree. JSON reports were kept in the campaign's private evidence directory."
+  },
+  "coverage": "Arm A1: the #215 fixture topology corrected in tests/portable/test_supervisor_process_tree.py, with a new regression that leaves the owner running and a topology assertion that fails if an extra interpreter level reappears. Arm A3: the fixture's HEAD resolution investigated and kept, with the code-path argument, traced counts and a measured call cost recorded. No production module was changed, no test skipped or weakened, no timeout increased, no full portable suite was run, no quiet-host baseline was taken, no emulator or guest was operated and no hosted CI was polled.",
+  "attribution_limits": "Host CPU, memory and process counts describe a shared VM with other campaigns active and are not provider consumption. Suite wall-clock is instrumented test execution, not agent session time. Token and credit counters were not observable, so they are absent rather than inferred. Focused-module figures are not suite-wide results. Per-subcommand Git durations are not recorded by the harness, so the rev-parse share rests on a direct microbenchmark.",
+  "status": "complete: A1 corrected and controlled; A3 investigated and kept with the reason recorded; A2, A4 and Arm B not started",
+  "measurements": [
+    {
+      "name": "focused_harness_runs",
+      "value": 15,
+      "unit": "runs",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "campaign",
+      "reset_boundary": null
+    },
+    {
+      "name": "instrumented_harness_runs",
+      "value": 3,
+      "unit": "runs",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "campaign",
+      "reset_boundary": null
+    },
+    {
+      "name": "test_executions_through_harness",
+      "value": 163,
+      "unit": "test executions",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "campaign",
+      "reset_boundary": null
+    },
+    {
+      "name": "direct_unittest_control_executions",
+      "value": 2,
+      "unit": "test executions",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "campaign",
+      "reset_boundary": null
+    },
+    {
+      "name": "posix_skip_records",
+      "value": 14,
+      "unit": "skipped test executions",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "campaign",
+      "reset_boundary": null
+    },
+    {
+      "name": "repository_audit_test_executions",
+      "value": 38,
+      "unit": "test executions",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "campaign",
+      "reset_boundary": null
+    },
+    {
+      "name": "production_modules_changed",
+      "value": 0,
+      "unit": "modules",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "campaign",
+      "reset_boundary": null
+    },
+    {
+      "name": "fixture_files_changed",
+      "value": 1,
+      "unit": "files",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "campaign",
+      "reset_boundary": null
+    },
+    {
+      "name": "full_portable_suite_runs",
+      "value": 0,
+      "unit": "runs",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "campaign",
+      "reset_boundary": null
+    },
+    {
+      "name": "git_calls_observed_in_the_traced_pair",
+      "value": 532,
+      "unit": "Git calls",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "campaign",
+      "reset_boundary": null
+    },
+    {
+      "name": "rev_parse_calls_observed_in_the_traced_pair",
+      "value": 38,
+      "unit": "Git calls",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "campaign",
+      "reset_boundary": null
+    }
+  ],
+  "measurement_note": "focused_harness_runs counts the fifteen harness invocations: one pre-change baseline, two post-change module runs on the system and copied-environment interpreters, the four A1 pair arms, three A3 traced runs, and the five final verification runs (changed module twice, isolation, task_git, repository audit). test_executions_through_harness sums the records those runs executed, which includes the repeated and pre-change arms and therefore exceeds any single suite's test count. The two direct unittest controls are the negative controls that reproduced #215 and the forced-extra-level topology failure; their failures were intended and are not counted as green evidence. posix_skip_records is two POSIX-only skips in each of the seven process-tree module runs. git_calls and rev_parse counts are the sum of the matched A/A pair, not a single run. Token, credit and provider-allowance measurements are unknown to the agent and therefore absent; the zero-valued entries are work explicitly not performed.",
+  "private_evidence": "All fifteen JSON reports, the topology records, the negative-control transcripts, the microbenchmark output and the compare output remain outside Git in the campaign's private evidence directory and the system temporary directory. Only the fixture change, the two research reports, the plan pointer and this reviewed receipt are published."
+}

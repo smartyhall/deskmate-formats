@@ -32,6 +32,16 @@ The initial supplemental receipt contract (schema version 1) includes:
 
 ## Receipts
 
+- [Portable test optimization 002 startup](freebuff-portable-test-optimization-002-20261129-startup.json)
+  and [completion](freebuff-portable-test-optimization-002-20261129-completion.json)
+  — receipts for the
+  [A1 fixture topology report](../../research/portable-test-optimization-002-a1-fixture-topology-20261129.md)
+  and its [A3 companion](../../research/portable-test-optimization-002-a3-head-resolution-20261129.md).
+  Measurements are the campaign's own focused harness runs, the traced Git call
+  counts and the repository checks; token, credit and allowance figures remain
+  unknown and absent rather than inferred. The receipt also records the
+  cancellation lock contention the integration campaigns reported, which did not
+  occur in this campaign's focused runs.
 - [Portable test performance and reliability 001](freebuff-portable-test-performance-001-20261129-completion.json)
 - [Portable test performance 001 review corrections](freebuff-portable-test-performance-001-20261129-review-corrections.json)
   — completion receipt for the
