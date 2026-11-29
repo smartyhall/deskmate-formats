@@ -99,7 +99,7 @@
   "correction": "An earlier summary reported 20 bytes. The retained log contains 22 one-byte data events and the same 22 bytes in the skipped history, so the intended text and the transmitted payload agree; 20 was a counting error in the report, not transport loss."
  },
  "transport_qualification": {
-  "qualified_by": "135 portable telecom tests plus the preserved image; no new native session",
+  "qualified_by": "138 portable telecom tests plus the preserved image; no new native session",
   "escape": {
    "model": "data-mode +++ requires guard_ms silence before the first plus (anchored at that first plus, not the third) and after the third",
    "payload_rule": "when either guard is unsatisfied the plus run is forwarded to the peer in order with no local echo",
@@ -210,7 +210,7 @@
  ],
  "checks": {
   "portable_tests": "python -m unittest discover -s tests/portable -p 'test_telecom*.py'",
-  "portable_tests_result": "135 tests, all passing",
+  "portable_tests_result": "138 tests, all passing",
   "automation_tests": "python -m unittest tests.portable.test_86box_client tests.portable.test_automation23_mock",
   "automation_tests_result": "27 tests, all passing",
   "live_image_recheck": "TELECOM.PDM still reads 35661 bytes with the recorded SHA-256 at partition offset 13312 after FAT hardening"

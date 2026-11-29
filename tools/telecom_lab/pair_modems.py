@@ -24,6 +24,11 @@ aborted session withholds buffered payload instead of offering it to the failed
 destination; the receipt reports it under ``termination.undelivered`` with its
 hex identity.
 
+Every exit writes a receipt.  A setup failure, a failed baseline read and an
+initial guest action that raises all end the run before the relay loop and
+produce `status: "incomplete"`; no Autolog or Ctrl-chord input follows a failed
+baseline.
+
 Nothing here invents application behaviour: the modem is a Hayes-style subset
 documented in ``deskmate_formats.telecom.modem``, and every byte either guest
 sent or received is journaled.
@@ -103,71 +108,156 @@ def main(argv=None):
     parser.add_argument('--receipt', required=True)
     args = parser.parse_args(argv)
 
-    station_a = build_station(args.a_machine, args.a_port, args.a_com,
-                              args.a_number, args.baud, args.a_auto_answer, 'a')
-    station_b = build_station(args.b_machine, args.b_port, args.b_com,
-                              args.b_number, args.baud, args.b_auto_answer, 'b')
     events = []
 
     def journal(event):
         events.append(event)
         print(json.dumps(event), flush=True)
 
+    began = time.time()
+    station_a = None
+    station_b = None
+    pair = None
+    aborted = False
     baseline_error = None
-    for station in (station_a, station_b):
-        journal_modem_output(station, journal)
-        # Attach at the port's current position: bytes a guest wrote before this
-        # session belong to an earlier trial and are already recorded there.
-        # The first read also establishes the taken-counter baseline and the
-        # input-queue depth; if it fails there is no baseline to qualify, so the
-        # session is not started rather than silently observing from nowhere.
-        try:
-            history, meta = station['serial'].receive_all()
-        except LinkError as exc:
-            baseline_error = f"{station['label']}: initial baseline read failed: {exc}"
-            journal({'event': 'baseline_failed', 'station': station['label'],
-                     'error': str(exc)})
-            break
-        journal({'event': 'baseline', 'station': station['label'],
-                 'from': meta['from'], 'next': meta['next'], 'pos': meta['pos'],
-                 'lost': meta['lost'], 'taken': meta['initial_taken'],
-                 'pending': meta['initial_pending'], 'reads': meta['reads'],
-                 'drained': meta['drained']})
-        if history:
-            journal({'event': 'skipped_history', 'station': station['label'],
-                     'bytes': len(history), 'data': history.hex(),
-                     'next': meta['next'], 'reads': meta['reads'],
-                     'drained': meta['drained']})
+    last_error = None
 
-    pair = ModemPair(station_a['modem'], station_b['modem'], journal=journal)
-    if args.execute_autolog:
-        time.sleep(2.0)
-        client = station_a['client']
-        client.key('down', 0x1D)          # left Ctrl
-        client.key('down', 0x12)          # E
-        client.key('up', 0x12)
-        client.key('up', 0x1D)
-        journal({'event': 'autolog_execute_requested', 'station': 'a'})
-    if args.a_ctrl_chords:
-        client = station_a['client']
-        for field in args.a_ctrl_chords.split(','):
-            code = int(field, 16)
-            time.sleep(1.5)
-            client.key('down', 0x1D)
-            client.key('down', code)
-            client.key('up', code)
-            client.key('up', 0x1D)
-            journal({'event': 'ctrl_chord', 'station': 'a', 'code': hex(code)})
-    started = time.time()
-    last_error = baseline_error
-    aborted = baseline_error is not None
-    next_capture = started if args.capture_dir else None
-    # Typing and terminal switching must follow the connection: a guest that is
-    # still in its Autolog editor would otherwise receive them as edits.
-    due = []
-    connected_at = None
-    post_actions = []
+    def write_receipt():
+        """Write a receipt for every exit, including setup and action failures."""
+        if pair is not None:
+            termination = pair.termination
+        else:
+            termination = {'status': 'incomplete' if aborted else 'complete',
+                           'accepted': 0, 'pending': None, 'port_consumed': 0,
+                           'verified': 0, 'undelivered': [],
+                           'undelivered_bytes': 0, 'reason': last_error}
+
+        def station_view(station, number, com):
+            if station is None:
+                return None
+            return {'number': number, 'com': com,
+                    'modem': station['modem'].events,
+                    'capabilities': station['modem'].capabilities()}
+
+        if baseline_error:
+            baseline_status = 'failed'
+        elif station_a is None or station_b is None:
+            baseline_status = 'not_reached'
+        else:
+            baseline_status = 'established'
+        receipt = {
+            'a': station_view(station_a, args.a_number, args.a_com),
+            'b': station_view(station_b, args.b_number, args.b_com),
+            'totals': dict(pair.totals) if pair is not None else {'a_to_b': 0, 'b_to_a': 0},
+            'offered': dict(pair.offered) if pair is not None else {'a_to_b': 0, 'b_to_a': 0},
+            'accounting': pair.accounting_summary() if pair is not None else None,
+            'termination': termination,
+            'baseline': {'status': baseline_status, 'error': baseline_error},
+            'timing': {'clock': 'host monotonic milliseconds',
+                       'guest_ms_role': 'provenance only; guests are independently clocked',
+                       'receipt_granularity': 'one guest timestamp per batch'},
+            'events': events,
+            'elapsed_s': round(time.time() - began, 3),
+            'aborted': aborted or termination['status'] != 'complete',
+            'status': ('incomplete' if aborted or termination['status'] != 'complete'
+                       else 'complete'),
+            'last_error': last_error,
+        }
+        Path(args.receipt).write_text(json.dumps(receipt, indent=1), encoding='utf-8')
+        print(f"receipt {args.receipt}: {len(events)} events, totals {receipt['totals']}, "
+              f"status {receipt['status']}")
+        return receipt
+
     try:
+        try:
+            station_a = build_station(args.a_machine, args.a_port, args.a_com,
+                                      args.a_number, args.baud, args.a_auto_answer, 'a')
+            station_b = build_station(args.b_machine, args.b_port, args.b_com,
+                                      args.b_number, args.baud, args.b_auto_answer, 'b')
+        except Exception as exc:
+            aborted = True
+            last_error = f'setup failed: {exc}'
+            journal({'event': 'setup_failed', 'error': str(exc)})
+
+        if not aborted:
+            for station in (station_a, station_b):
+                journal_modem_output(station, journal)
+                # Attach at the port's current position: bytes a guest wrote
+                # before this session belong to an earlier trial and are already
+                # recorded there.  The first read also establishes the
+                # taken-counter baseline and input-queue depth; if it fails there
+                # is no baseline to qualify, so no guest action or session starts.
+                try:
+                    history, meta = station['serial'].receive_all()
+                except LinkError as exc:
+                    baseline_error = (f"{station['label']}: initial baseline "
+                                      f"read failed: {exc}")
+                    journal({'event': 'baseline_failed',
+                             'station': station['label'], 'error': str(exc)})
+                    aborted = True
+                    last_error = baseline_error
+                    break
+                journal({'event': 'baseline', 'station': station['label'],
+                         'from': meta['from'], 'next': meta['next'], 'pos': meta['pos'],
+                         'lost': meta['lost'], 'taken': meta['initial_taken'],
+                         'pending': meta['initial_pending'], 'reads': meta['reads'],
+                         'drained': meta['drained']})
+                if history:
+                    journal({'event': 'skipped_history', 'station': station['label'],
+                             'bytes': len(history), 'data': history.hex(),
+                             'next': meta['next'], 'reads': meta['reads'],
+                             'drained': meta['drained']})
+
+        if not aborted:
+            try:
+                pair = ModemPair(station_a['modem'], station_b['modem'], journal=journal)
+            except Exception as exc:
+                aborted = True
+                last_error = f'session setup failed: {exc}'
+                journal({'event': 'session_setup_failed', 'error': str(exc)})
+
+        # No initial guest action may follow a setup or baseline failure.  An
+        # action that does fail is recorded and ends the run before the loop, so
+        # the receipt still describes the incomplete session.
+        if not aborted and args.execute_autolog:
+            try:
+                time.sleep(2.0)
+                client = station_a['client']
+                client.key('down', 0x1D)          # left Ctrl
+                client.key('down', 0x12)          # E
+                client.key('up', 0x12)
+                client.key('up', 0x1D)
+                journal({'event': 'autolog_execute_requested', 'station': 'a'})
+            except Exception as exc:
+                aborted = True
+                last_error = f'initial action failed: {exc}'
+                journal({'event': 'initial_action_failed',
+                         'action': 'execute_autolog', 'error': str(exc)})
+
+        if not aborted and args.a_ctrl_chords:
+            try:
+                client = station_a['client']
+                for field in args.a_ctrl_chords.split(','):
+                    code = int(field, 16)
+                    time.sleep(1.5)
+                    client.key('down', 0x1D)
+                    client.key('down', code)
+                    client.key('up', code)
+                    client.key('up', 0x1D)
+                    journal({'event': 'ctrl_chord', 'station': 'a', 'code': hex(code)})
+            except Exception as exc:
+                aborted = True
+                last_error = f'initial action failed: {exc}'
+                journal({'event': 'initial_action_failed',
+                         'action': 'a_ctrl_chords', 'error': str(exc)})
+
+        started = time.time()
+        next_capture = started if args.capture_dir else None
+        # Typing and terminal switching must follow the connection: a guest that
+        # is still in its Autolog editor would otherwise receive them as edits.
+        due = []
+        connected_at = None
+        post_actions = []
         while not aborted and time.time() - started < args.seconds:
             now = host_ms()
             for event in events:
@@ -230,36 +320,15 @@ def main(argv=None):
         # A healthy session forwards anything a modem still holds so an
         # interrupted plus run is not lost.  An aborted one records those bytes
         # as undelivered instead of writing them to the failed destination.
-        try:
-            pair.close(host_ms(), aborted=aborted)
-        except LinkError as exc:
-            last_error = str(exc)
-            aborted = True
-        termination = pair.termination
-        receipt = {
-            'a': {'number': args.a_number, 'com': args.a_com, 'modem': station_a['modem'].events,
-                  'capabilities': station_a['modem'].capabilities()},
-            'b': {'number': args.b_number, 'com': args.b_com, 'modem': station_b['modem'].events,
-                  'capabilities': station_b['modem'].capabilities()},
-            'totals': pair.totals,
-            'offered': pair.offered,
-            'accounting': pair.accounting_summary(),
-            'termination': termination,
-            'baseline': {'status': 'failed' if baseline_error else 'established',
-                         'error': baseline_error},
-            'timing': {'clock': 'host monotonic milliseconds',
-                       'guest_ms_role': 'provenance only; guests are independently clocked',
-                       'receipt_granularity': 'one guest timestamp per batch'},
-            'events': events,
-            'elapsed_s': round(time.time() - started, 3),
-            'aborted': pair.aborted,
-            'status': termination['status'],
-            'last_error': last_error,
-        }
-        Path(args.receipt).write_text(json.dumps(receipt, indent=1), encoding='utf-8')
-        print(f"receipt {args.receipt}: {len(events)} events, totals {pair.totals}, "
-              f"status {receipt['status']}")
+        if pair is not None:
+            try:
+                pair.close(host_ms(), aborted=aborted)
+            except LinkError as exc:
+                last_error = str(exc)
+                aborted = True
+        receipt = write_receipt()
+    return 0 if receipt['status'] == 'complete' else 1
 
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())

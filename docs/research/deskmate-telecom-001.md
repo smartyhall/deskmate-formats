@@ -402,7 +402,7 @@ buffer with on/off, load, save-as, display, clear and print, and Help F1.
   was captured byte-exactly in the earlier pass; a single clean bidirectional
   null-modem receipt through the host relay was not re-taken before this report.
 - **The hardened transport was qualified portably, not natively.** Escape,
-  lifecycle, command and accounting behaviour is covered by the 135 portable
+  lifecycle, command and accounting behaviour is covered by the 138 portable
   `test_telecom_*` tests and by the preserved image; this pass did not run a new
   native session, so it adds no new guest observation.
 - **Port-level consumption is observable; application consumption is not.** The

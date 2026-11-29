@@ -155,7 +155,9 @@ silently claim a configuration it did not apply.
 | A second client times out | The automation endpoint serves one client at a time; keep observation inside the relay. |
 | `session_aborted` with lost bytes | The guest's UART dropped bytes before the relay read them; the transfer is unverifiable, so start a new session. |
 | `session_aborted` at a write | The destination device only partly queued or rejected the bytes, or did not report acceptance; do not treat the run as a transfer. |
-| `baseline_failed` before any traffic | The first read could not establish the taken-counter baseline or queue depth; the runner refuses to start rather than observe from an unknown state. |
+| `baseline_failed` before any traffic | The first read could not establish the taken-counter baseline or queue depth; the runner refuses to start rather than observe from an unknown state, and sends no Autolog or Ctrl-chord input. |
+| `setup_failed` with no station state | A station could not be built (automation token, client or attached backend); the runner still writes an incomplete receipt. |
+| `initial_action_failed` | Sending the initial Autolog or Ctrl-chord input raised; the run stops before the relay loop and the receipt is marked incomplete. |
 | `payload_withheld` in the receipt | The session was aborted, so buffered payload was recorded as undelivered instead of being offered to the failed destination. |
 | Payload arrives late, or a plus run reaches the peer | A `+++` run held for the guard interval is payload unless the escape is validated; a healthy `close` forwards anything still held, an aborted one withholds it. |
 | A selector has no effect | It was accepted and recorded only (`X`, `M`, `Q`, `S7`, `S10`, ampersand selectors); read the station's `capabilities` block. |
