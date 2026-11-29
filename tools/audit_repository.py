@@ -45,6 +45,8 @@ SYNTHETIC_NOTE_STORAGE = {
     'corkboard/rsx-cleared/DMCORKBD',
     'corkboard/305-alternate/DMCORKBD',
     'corkboard/freebuff-rsx-three-lines/DMCORKBD',
+    'corkboard/accounting-paced/DMCORKBD',
+    'corkboard/accounting-pressure/DMCORKBD',
     'corkboard/rsx-caret-selection-20261128/DMCORKBD',
     'corkboard/rsx-cp437-20261128/DMCORKBD',
     'corkboard/rsx-maximum-2794-20261128/DMCORKBD',

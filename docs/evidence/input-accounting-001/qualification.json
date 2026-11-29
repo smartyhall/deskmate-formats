@@ -1,0 +1,562 @@
+{
+  "upstream": "855258da966f1594f568350be59e8e1eca082ed1",
+  "original_patch_sha256": "213d668cb1862973a5397966f5bd00f751a8a2ebc2024d3aff1624b7c494a133",
+  "archived_source_matches_patch": {
+    "src/automation.c": true,
+    "src/device/keyboard.c": true,
+    "src/include/86box/keyboard.h": true
+  },
+  "revised_patch_sha256": "5624c5feecc5baebf16266c6fab95325b56120dfe223b34fb230caaba53dc147",
+  "revised_source_blob": "e12680af13640d71590ffc8724fdd966b1a8fadf",
+  "production_source_blob": "0c491de0c0639dfdd7ceed185c67bff0eb08225b",
+  "production_exe_sha256": "e7e1244588ea721aa239564a43fa2636611ae965ea8431672fdc06d8c12c280d",
+  "experimental_exe_sha256": "3e56b6e9b89ac95a555b88ba875614359d63cf432d17a3dd33d2ab5520035fe1",
+  "campaign": "c7d24b91",
+  "owner": "Codex",
+  "mode": "interactive Windows, visible, authenticated loopback",
+  "source_checkpoint": "00884e3f8d31f749809c7d5a4056cf6c02354e15",
+  "reconciled_main": "0d4c1283f6d8b652e3cb3f47e40b15414a9360a6",
+  "original_pr_head": "1d64a3a633e769c24a42b2783b88e3a2ee5a62f4",
+  "revised_exe_sha256": "4360c333cd2696761694d70e21debcee657880d3568ef1e406b14952ea59d74b",
+  "machine": "Tandy 1000 RSX, DOS 5, DeskMate 03.04.04",
+  "rom_sha256": "17984fe7c31ab6b51c96272ba8ee89580eb139aab01399a1b865f6743f3334f2",
+  "sealed_inputs": {
+    "86box.cfg": "ccdfb129802cdee9467c1316ca1cbedeb30a83192d0ffdec7a57fad64d55b8b9",
+    "nvr\\tandy1000rsx.nvr": "e3ad097bc778d2be320b6f9a01e662eda1ba4ed4bcb9f4e41071d236f84368ac",
+    "rsx-dos5-working.img": "3085c68955b7fcad648995a40ff30f8f3a799e943710bd43cc0326c69a107fc1"
+  },
+  "automation_seed": 1,
+  "gap_ms": 2,
+  "trial_start_ms": 0,
+  "arms": [
+    {
+      "arm": "production",
+      "opened": {
+        "png": "open.png",
+        "sha256": "4b2ef13bc463de9c5962e18f7752c19f108ae5dedd6e3b8c14a8a534da562394"
+      },
+      "typed": {
+        "png": "typed.png",
+        "sha256": "a3168a078bddcb9083a2f57e7b3bd709fb98761cbc0edc2b1f8ad54abd72c49a"
+      },
+      "lines": [
+        {
+          "text": "FF INPUT 01",
+          "requested": 36,
+          "start_ms": 25508,
+          "end_ms": 26270,
+          "before": null,
+          "after": null,
+          "depth_after_char": [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "drain": {
+            "start": 30,
+            "end": 62,
+            "head": 56,
+            "tail": 56,
+            "size": 32,
+            "depth": 0,
+            "valid": true,
+            "reason": null,
+            "peak": 0
+          },
+          "wire_key_requests": 36,
+          "wire_events": 36
+        },
+        {
+          "text": "ALPHA BRAVO CHARLIE",
+          "requested": 72,
+          "start_ms": 26394,
+          "end_ms": 27548,
+          "before": null,
+          "after": null,
+          "depth_after_char": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "drain": {
+            "start": 30,
+            "end": 62,
+            "head": 32,
+            "tail": 32,
+            "size": 32,
+            "depth": 0,
+            "valid": true,
+            "reason": null,
+            "peak": 0
+          },
+          "wire_key_requests": 72,
+          "wire_events": 72
+        }
+      ],
+      "final_ms": 29052,
+      "capabilities": [],
+      "executable_sha256": "e7e1244588ea721aa239564a43fa2636611ae965ea8431672fdc06d8c12c280d",
+      "effective_cfg_sha256": "6ca4790855365979935934c6c51e6d59989035cc6f498c33baeb08dbc6fccc9b",
+      "document_sha256": "97747bf724e91c00632d8b5c2b7778eaebc5a0cefdc9b6bf8e3f65f2e0ce0c41",
+      "document_size": 2864,
+      "document_text_hex": "464620494e5055542030310d414c50484120425241564f20434841524c4945",
+      "stopped_disk_sha256": "e482e16163c3b3234dcca5a5e65d2870d6c27111ab1a340143e3cd65baf0e0f0",
+      "trial_receipt_sha256": "bd489f4257e9ab74377ec6bb31c5425dd6011339a615c71ba21c18d5c6ed9a06",
+      "journal_sha256": "bc3ae4472bcb6f183c0f5795f97cbc681b92f5bcc0c11eb9990bdfe83e12e9bf",
+      "launch_receipt_sha256": "9d00b20b30efc17f6bb68c37d1d331ee4e06085f7a66ac9b5778cee118c48cf2"
+    },
+    {
+      "arm": "paced",
+      "opened": {
+        "png": "open.png",
+        "sha256": "4b2ef13bc463de9c5962e18f7752c19f108ae5dedd6e3b8c14a8a534da562394"
+      },
+      "typed": {
+        "png": "typed.png",
+        "sha256": "a3168a078bddcb9083a2f57e7b3bd709fb98761cbc0edc2b1f8ad54abd72c49a"
+      },
+      "lines": [
+        {
+          "text": "FF INPUT 01",
+          "requested": 36,
+          "start_ms": 25508,
+          "end_ms": 26270,
+          "before": {
+            "seq": 54,
+            "generation": 2,
+            "capacity": 64,
+            "accepted": 54,
+            "forwarded": 54,
+            "dropped": 0,
+            "pending": 0,
+            "queue": 0
+          },
+          "after": {
+            "seq": 90,
+            "generation": 2,
+            "capacity": 64,
+            "accepted": 90,
+            "forwarded": 90,
+            "dropped": 0,
+            "pending": 0,
+            "queue": 0
+          },
+          "depth_after_char": [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "drain": {
+            "start": 30,
+            "end": 62,
+            "head": 56,
+            "tail": 56,
+            "size": 32,
+            "depth": 0,
+            "valid": true,
+            "reason": null,
+            "peak": 0
+          },
+          "wire_key_requests": 36,
+          "wire_events": 36
+        },
+        {
+          "text": "ALPHA BRAVO CHARLIE",
+          "requested": 72,
+          "start_ms": 26394,
+          "end_ms": 27548,
+          "before": {
+            "seq": 92,
+            "generation": 2,
+            "capacity": 64,
+            "accepted": 92,
+            "forwarded": 92,
+            "dropped": 0,
+            "pending": 0,
+            "queue": 0
+          },
+          "after": {
+            "seq": 164,
+            "generation": 2,
+            "capacity": 64,
+            "accepted": 164,
+            "forwarded": 164,
+            "dropped": 0,
+            "pending": 0,
+            "queue": 0
+          },
+          "depth_after_char": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "drain": {
+            "start": 30,
+            "end": 62,
+            "head": 32,
+            "tail": 32,
+            "size": 32,
+            "depth": 0,
+            "valid": true,
+            "reason": null,
+            "peak": 0
+          },
+          "wire_key_requests": 72,
+          "wire_events": 72
+        }
+      ],
+      "final_ms": 29052,
+      "capabilities": [
+        "input_queue",
+        "event_seq",
+        "wait_queue",
+        "input_accounting",
+        "queue_pump",
+        "key_cancel",
+        "targeted_recovery"
+      ],
+      "executable_sha256": "4360c333cd2696761694d70e21debcee657880d3568ef1e406b14952ea59d74b",
+      "effective_cfg_sha256": "6ca4790855365979935934c6c51e6d59989035cc6f498c33baeb08dbc6fccc9b",
+      "document_sha256": "97747bf724e91c00632d8b5c2b7778eaebc5a0cefdc9b6bf8e3f65f2e0ce0c41",
+      "document_size": 2864,
+      "document_text_hex": "464620494e5055542030310d414c50484120425241564f20434841524c4945",
+      "stopped_disk_sha256": "e482e16163c3b3234dcca5a5e65d2870d6c27111ab1a340143e3cd65baf0e0f0",
+      "trial_receipt_sha256": "573e76d08565b2bc0239246b6c55a02899ddf99b75b3ab6ebfa4634c32b31463",
+      "journal_sha256": "53cca3630c489225992ef8ca2f144191af5507acb1f2b0ee011254e8f67e7ada",
+      "launch_receipt_sha256": "f701296024277e55f9dfec9b8c46638639e81489c1e20d31e67761730d1662cc"
+    },
+    {
+      "arm": "pressure",
+      "opened": {
+        "png": "open.png",
+        "sha256": "4b2ef13bc463de9c5962e18f7752c19f108ae5dedd6e3b8c14a8a534da562394"
+      },
+      "typed": {
+        "png": "typed.png",
+        "sha256": "0aa782ebe10615407f5db6874243e6843042be9f1d23ab15016a89a9c2c46d0c"
+      },
+      "lines": [
+        {
+          "text": "FF INPUT 01",
+          "requested": 36,
+          "start_ms": 25508,
+          "end_ms": 26280,
+          "before": {
+            "seq": 54,
+            "generation": 2,
+            "capacity": 64,
+            "accepted": 54,
+            "forwarded": 54,
+            "dropped": 0,
+            "pending": 0,
+            "queue": 0
+          },
+          "after": {
+            "seq": 90,
+            "generation": 2,
+            "capacity": 64,
+            "accepted": 90,
+            "forwarded": 90,
+            "dropped": 0,
+            "pending": 0,
+            "queue": 0
+          },
+          "depth_after_char": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "drain": {
+            "start": 30,
+            "end": 62,
+            "head": 56,
+            "tail": 56,
+            "size": 32,
+            "depth": 0,
+            "valid": true,
+            "reason": null,
+            "peak": 9
+          },
+          "wire_key_requests": 36,
+          "wire_events": 36
+        },
+        {
+          "text": "ALPHA BRAVO CHARLIE",
+          "requested": 72,
+          "start_ms": 26404,
+          "end_ms": 27698,
+          "before": {
+            "seq": 92,
+            "generation": 2,
+            "capacity": 64,
+            "accepted": 92,
+            "forwarded": 92,
+            "dropped": 0,
+            "pending": 0,
+            "queue": 0
+          },
+          "after": {
+            "seq": 164,
+            "generation": 2,
+            "capacity": 64,
+            "accepted": 164,
+            "forwarded": 164,
+            "dropped": 0,
+            "pending": 0,
+            "queue": 0
+          },
+          "depth_after_char": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            11,
+            12,
+            13,
+            14,
+            15,
+            15
+          ],
+          "drain": {
+            "start": 30,
+            "end": 62,
+            "head": 30,
+            "tail": 30,
+            "size": 32,
+            "depth": 0,
+            "valid": true,
+            "reason": null,
+            "peak": 15
+          },
+          "wire_key_requests": 72,
+          "wire_events": 72
+        }
+      ],
+      "final_ms": 29202,
+      "capabilities": [
+        "input_queue",
+        "event_seq",
+        "wait_queue",
+        "input_accounting",
+        "queue_pump",
+        "key_cancel",
+        "targeted_recovery"
+      ],
+      "executable_sha256": "4360c333cd2696761694d70e21debcee657880d3568ef1e406b14952ea59d74b",
+      "effective_cfg_sha256": "6ca4790855365979935934c6c51e6d59989035cc6f498c33baeb08dbc6fccc9b",
+      "document_sha256": "c763746223df5424616ce45665e82fa1f0b3852c11d42b26a117d386a7d4d607",
+      "document_size": 2864,
+      "document_text_hex": "464620494e5055542030310d414c50484120425241564f20434841524c49",
+      "stopped_disk_sha256": "8759106addb147a2cf84b05a51f984d108e213cb1af2eb6acbc02f1555a462d5",
+      "trial_receipt_sha256": "d6c9e15901a0f616e4575de0790ac983a430890b687dc869f8378328e4ac480f",
+      "journal_sha256": "30cce31643f102a65b95ca4049440e5ac6bdcc36911f58a65410b5425458d5ee",
+      "launch_receipt_sha256": "039a196a6ab02ee7bc0d490fadc9b7c6b9aa630d14e548849cfb4d48af8020c0"
+    }
+  ],
+  "native_boundaries": {
+    "baseline": {
+      "seq": 0,
+      "generation": 2,
+      "capacity": 64,
+      "accepted": 0,
+      "forwarded": 0,
+      "dropped": 0,
+      "pending": 0,
+      "queue": 0
+    },
+    "oversize": "too many keys in one request",
+    "at_capacity": {
+      "ok": true,
+      "ms": 8678,
+      "frames": 590,
+      "held": true,
+      "queue": 0,
+      "capacity": 64,
+      "accepted": 64,
+      "forwarded": 64,
+      "dropped": 0,
+      "pending": 0,
+      "generation": 2,
+      "events": 64,
+      "seq": 1,
+      "replaced": 0
+    },
+    "after_capacity": {
+      "seq": 1,
+      "generation": 2,
+      "capacity": 64,
+      "accepted": 64,
+      "forwarded": 64,
+      "dropped": 0,
+      "pending": 0,
+      "queue": 0
+    },
+    "empty_cancel": {
+      "ok": true,
+      "cancelled": 0,
+      "seq": 1,
+      "dropped": 0,
+      "generation": 2,
+      "ms": 8678,
+      "frames": 590,
+      "held": true
+    },
+    "empty_wait": {
+      "ok": true,
+      "ms": 8678,
+      "frames": 590,
+      "held": true,
+      "matched": true,
+      "queue": 0,
+      "capacity": 64,
+      "accepted": 64,
+      "forwarded": 64,
+      "dropped": 0,
+      "pending": 0,
+      "generation": 2,
+      "seq": 1
+    },
+    "stale_sequence": "queue target required or stale",
+    "reconnected": {
+      "seq": 2,
+      "generation": 2,
+      "capacity": 64,
+      "accepted": 128,
+      "forwarded": 128,
+      "dropped": 0,
+      "pending": 0,
+      "queue": 0
+    },
+    "before_cad": {
+      "seq": 3,
+      "generation": 2,
+      "capacity": 64,
+      "accepted": 130,
+      "forwarded": 130,
+      "dropped": 0,
+      "pending": 0,
+      "queue": 0
+    },
+    "cad_request": {
+      "ok": true,
+      "ms": 8938,
+      "frames": 608,
+      "held": true,
+      "queue": 0,
+      "capacity": 64,
+      "accepted": 194,
+      "forwarded": 194,
+      "dropped": 0,
+      "pending": 0,
+      "generation": 2,
+      "events": 64,
+      "seq": 4,
+      "replaced": 0
+    },
+    "after_cad": {
+      "seq": 4,
+      "generation": 2,
+      "capacity": 64,
+      "accepted": 194,
+      "forwarded": 194,
+      "dropped": 0,
+      "pending": 0,
+      "queue": 0
+    },
+    "before_hard_reset": {
+      "seq": 5,
+      "generation": 2,
+      "capacity": 64,
+      "accepted": 198,
+      "forwarded": 198,
+      "dropped": 0,
+      "pending": 0,
+      "queue": 0
+    },
+    "reset_reply": {
+      "ok": true,
+      "ms": 8946,
+      "frames": 609,
+      "held": true
+    },
+    "after_reset": {
+      "seq": 5,
+      "generation": 3,
+      "capacity": 64,
+      "accepted": 198,
+      "forwarded": 198,
+      "dropped": 0,
+      "pending": 0,
+      "queue": 0
+    },
+    "stale_generation": "queue target required or stale",
+    "final_ms": 8946
+  },
+  "boundary_receipt_sha256": "9d9975cd77a6e520266db414b50e4a723316ddf6ae263dd83bb6a6bb894ec0a2",
+  "historical_burst_receipt_sha256": "fb7c3a4e48a015c8c1d5825eda8e458dc3696bdfd14b8030d3ea9d6c96086c27"
+}

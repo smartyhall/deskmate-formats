@@ -2419,6 +2419,38 @@
       "caption": "Historically informed reconstruction, not a period screenshot: the F7 Desktop menu of DeskMate 3.05 on a Tandy 1000 RSX lists Install first, then Display, Move, Remove, Create, Create quick load, Redefine and Delete. This is the menu that leads to the Create Menu dialog, not the dialog itself.",
       "alt": "Teal DeskMate 3.05 desktop with the F7 Desktop menu open below the menu bar, listing Install, Display, Move, Remove, Create, Create quick load, Redefine and Delete, beside a TEXT file list of four documents and the November 1992 calendar.",
       "rights_note": "Native guest framebuffer, unaltered. Historical UI documentation under the operator's 2026-11-21 documentary-image authorization. Original interface: Tandy Corporation. Original vendor rights are retained."
+    },
+    {
+      "id": "ui.corkboard.accounting-paced",
+      "path": "input-accounting-001/paced.png",
+      "sha256": "a3168a078bddcb9083a2f57e7b3bd709fb98761cbc0edc2b1f8ad54abd72c49a",
+      "source_sha256": "a3168a078bddcb9083a2f57e7b3bd709fb98761cbc0edc2b1f8ad54abd72c49a",
+      "size": 19349,
+      "width": 640,
+      "height": 480,
+      "origin": "documentary-software-ui-capture",
+      "source_id": "c7d24b91-a3168a078bddcb90",
+      "caption": "Paced entry in RSX DeskMate 03.04.04 Corkboard displays the complete second line. Production and experimental captures matched byte for byte.",
+      "alt": "Corkboard shows FF INPUT 01 on the first line and ALPHA BRAVO CHARLIE on the second line.",
+      "rights_note": "Unmodified native frame with synthetic text. Underlying DeskMate interface rights remain with Tandy and other rights holders. Operator documentary grant of 2026-11-21.",
+      "page_id": "applications.note-pad-corkboard",
+      "section_heading": "Other native states"
+    },
+    {
+      "id": "ui.corkboard.accounting-pressure",
+      "path": "input-accounting-001/pressure.png",
+      "sha256": "0aa782ebe10615407f5db6874243e6843042be9f1d23ab15016a89a9c2c46d0c",
+      "source_sha256": "0aa782ebe10615407f5db6874243e6843042be9f1d23ab15016a89a9c2c46d0c",
+      "size": 19327,
+      "width": 640,
+      "height": 480,
+      "origin": "documentary-software-ui-capture",
+      "source_id": "c7d24b91-0aa782ebe1061540",
+      "caption": "Without a settle step, the second line ends one character early in RSX DeskMate 03.04.04 Corkboard. The stopped disk contained the same shortened text.",
+      "alt": "Corkboard shows FF INPUT 01 on the first line and ALPHA BRAVO CHARLI on the second line.",
+      "rights_note": "Unmodified native frame with synthetic text. Underlying DeskMate interface rights remain with Tandy and other rights holders. Operator documentary grant of 2026-11-21.",
+      "page_id": "applications.note-pad-corkboard",
+      "section_heading": "Other native states"
     }
   ]
 }
