@@ -515,8 +515,8 @@ distinguishable from the repeats after it.
 
 | Check | Result |
 | --- | --- |
-| `test_perf_harness` uninstrumented (campaign venv) | 114 tests, `OK (skipped=1)`, exit 0, 69.0 s |
-| `test_perf_harness` instrumented `--trace-processes` | 114 tests, `OK (skipped=18)`, **0 errors**, 114/114 records, exit 0, 40.6 s |
+| `test_perf_harness` uninstrumented (campaign venv) | 116 tests, `OK (skipped=1)`, exit 0, 52.5 s |
+| `test_perf_harness` instrumented `--trace-processes` | 116 tests, `OK (skipped=18)`, **0 errors**, 116/116 records, exit 0, 35.8 s |
 | Same module on unmodified code (§5.1 before arm) | 84 discovered, 76 recorded, 6 errors, exit 1 |
 | `test_campaign_env` instrumented through the harness | 88/88 records, 81 success, 7 skipped, 0 errors, 76.6 s |
 | Process-tree lifetime probes | 3 passes, two interpreters, records preserved privately |
@@ -644,6 +644,14 @@ no longer uses `PathFinder` at all.
 | Finding | Disposition |
 | --- | --- |
 | `PathFinder.find_spec()` can invoke `sys.path_hooks` and cached path-entry finders, so recording them as gaps did not prevent their execution | Entries are resolved by finders this code builds: `FileFinder` with the standard loader details for a directory, `zipimport.zipimporter` for an archive or archive subpath. `PathFinder`, `sys.path_hooks` and `sys.path_importer_cache` are never consulted, and `PathFinder.find_spec` is patched to fail in the regression that proves it. Three mechanisms can still change what a *real* import resolves, so each withholds certainty by position and category: `meta-path-finder`, `path-hook`, and the new `cached-finder` (a non-standard finder cached for an inspected path). Two spy regressions fail if a hook or a cached finder is invoked, and one asserts that a cached non-standard finder yields `certain: false` with exactly that gap. The explicitly scoped verdict, the semantics value and the uncertainty reporting are unchanged. |
+
+The path-entry probe also carried a platform assumption the Ubuntu job exposed:
+`os.stat("archive.zip/member")` raises `NotADirectoryError` on POSIX and
+`FileNotFoundError` on Windows. Both are now read as "no stat of its own, ask the
+archive finder", which is what makes the subpath case work on either platform,
+while every other stat failure — a permission error, a malformed path — still
+reports `uninspectable` with certainty withheld. Two regressions cover those two
+exception paths, and the real subpath regression now holds on both.
 
 ## 12. Private evidence and publication
 

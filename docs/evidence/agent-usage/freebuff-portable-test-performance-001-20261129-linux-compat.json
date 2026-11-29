@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff desktop coding agent",
+  "campaign_id": "freebuff-portable-test-performance-001-20261129",
+  "checkpoint": "POSIX archive-subpath compatibility",
+  "observed_at_utc": "2026-11-29T13:10:00Z",
+  "git_revision": null,
+  "git_revision_note": "The receipt ships with the commit it describes, so it cannot contain that commit's own identity; the branch freebuff/portable-test-performance-001 and pull request #241 carry it. The correction continues from 095d441abc5f3b34a7bbdc74382744ec5f1f23d7 on base cfdf642 (origin/main after the worksheet encoding and publication policy merges).",
+  "execution_mode": "local desktop agent in one dedicated sibling checkout on the shared laboratory VM, with a campaign-owned Python virtual environment; only this checkout, its own local-results directory, its temporary directories and its private evidence directory were written",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools and not independently verified. No paid provider was connected, no credits purchased, no additional worker dispatched, and no interpreter or package was installed globally.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "deskmate_formats.perf report schema 2; unittest; Ruff; REUSE",
+    "detail": "Two recorded focused runs of one portable module on Windows, one without and one with --trace-processes, through tools/test_performance.py; the repository audit module, Ruff over the touched trees and REUSE over the tree. No Linux interpreter was available locally, so the POSIX exception path is covered by regression with an injected NotADirectoryError rather than by a Linux run."
+  },
+  "coverage": "Narrow compatibility correction in test infrastructure. The path-entry probe treated only FileNotFoundError as \"no stat of its own\"; on POSIX an archive member path such as packages.zip/vendor raises NotADirectoryError instead, so the zip subpath regression failed on Ubuntu. Both exceptions are now handled as a possible archive subpath whose contents the zipimporter decides, and every other stat failure (permission, malformed path) still reports uninspectable with certainty withheld. Two regressions cover the two exception paths; the explicitly scoped verdict, the semantics value and the earlier findings are unchanged. No production Supervisor module was changed, no native work was repeated, no full portable suite was run, no hosted CI was polled and no emulator or guest was operated.",
+  "attribution_limits": "Host CPU, memory, process and thread counts describe a shared VM with other campaigns active and are not provider consumption. Suite wall-clock is instrumented test execution, not agent session time. Token and credit counters were not observable to the agent, so they are recorded as measurements the collector could not obtain rather than inferred. Focused-module figures are not suite-wide results, and the POSIX behaviour was not observed on a Linux host in this checkpoint.",
+  "status": "correction: the Linux archive-subpath failure addressed with two regressions and green focused checks; no production change; no suite-wide claim",
+  "measurements": [
+    {
+      "name": "focused_harness_runs",
+      "value": 3,
+      "unit": "runs",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "linux-compat checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "instrumented_harness_runs",
+      "value": 1,
+      "unit": "runs",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "linux-compat checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "regression_test_executions",
+      "value": 232,
+      "unit": "test executions",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "linux-compat checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "repository_audit_test_executions",
+      "value": 38,
+      "unit": "test executions",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "linux-compat checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "full_portable_suite_runs",
+      "value": 0,
+      "unit": "runs",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "linux-compat checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "production_modules_changed",
+      "value": 0,
+      "unit": "modules",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "linux-compat checkpoint",
+      "reset_boundary": null
+    }
+  ],
+  "measurement_note": "focused_harness_runs counts the three invocations made for this checkpoint: one class-only run of the path-resolution tests (18 tests) and the two recorded runs reported here. regression_test_executions counts the final green pair (116 uninstrumented + 116 instrumented). The instrumented run skipped 18 self-measurement tests, which is the harness's documented behaviour under tracing. The Windows host cannot raise ENOTDIR for an archive member path, so the POSIX branch is exercised by a regression that injects the exception; the hosted Ubuntu job owns the real-platform confirmation and was not polled. Token, credit and provider-allowance measurements are unknown to the agent and therefore absent; none is recorded as zero except the work explicitly not performed.",
+  "private_evidence": "Both recorded run reports, their Markdown summaries and the run logs remain outside Git under the campaign's local-results and private-evidence directories. Only the harness change, the documentation and this reviewed receipt are published."
+}

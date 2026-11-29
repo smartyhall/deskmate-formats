@@ -119,7 +119,10 @@ source is resolved by a standard finder this code constructs itself: an
 `importlib.machinery.FileFinder` built with the loader details the standard path
 hook installs (extension, source and bytecode), or `zipimport.zipimporter` for an
 archive or an archive subpath. Each resolves a spec and stops; nothing is
-imported, and no hook or cached finder runs. `package.source_shadowing`
+imported, and no hook or cached finder runs. An entry with no stat of its own —
+`ENOENT`, or `ENOTDIR` on POSIX for an archive member path — is passed to
+`zipimport`, which is what makes the subpath case work on both platforms; any
+other stat failure stays `uninspectable`. `package.source_shadowing`
 records, for each entry that could interfere, its position and a category:
 `package-directory` (`__init__.py` or its bytecode), `module-file`
 (`deskmate_formats.py`), `extension-module` and `extension-package` (an extension
