@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff desktop coding agent",
+  "campaign_id": "freebuff-upstream-cpython-venv-process-semantics-001-20261129",
+  "checkpoint": "completion",
+  "observed_at_utc": "2026-11-29T12:13:34Z",
+  "observed_at_note": "Recorded at the completion checkpoint, after every measurement and check.",
+  "git_revision": null,
+  "git_revision_note": "A receipt that ships with its own commit cannot contain that commit's identity; branch freebuff/upstream-cpython-venv-process-semantics-001 and the pull request carry it. The base revision is cddb7ef39c9e6aeb86993797beaef241b095ff94.",
+  "execution_mode": "local desktop agent in one dedicated worktree; private evidence in the campaign's evidence directory; no global Python installation modified and no package installed",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools and not independently verified. No paid provider was connected and no additional worker dispatched.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "campaign probe journal schema 1; repository audit; Ruff; REUSE",
+    "detail": "Five probe runs against four interpreter configurations plus one enclosing Job Object run, each journal retained privately; the published results are sanitized and role-based."
+  },
+  "coverage": "Completed: upstream landscape (CPython issues, source, docs, contribution policy), standalone stdlib reproducer, ten case observations across CPython 3.13.17 and 3.14.10 in system and copy-mode virtual-environment configurations, one enclosing Job Object run, three workaround scenarios, and a documentation proposal. Three qualification cells are recorded unavailable (symlink-mode environment, current development revision, POSIX control). No upstream issue or PR was submitted.",
+  "attribution_limits": "Provider token, credit and allowance figures are not exposed to the agent. The measurements below are this campaign's own observation counts and repository checks, not provider consumption. No other campaign's evidence is attributed here.",
+  "status": "complete: reproducer, measurements, classification and proposal prepared; upstream submission deliberately withheld pending human review",
+  "measurements": [
+    {
+      "metric": "probe_runs",
+      "value": 5,
+      "unit": "runs",
+      "scope": "campaign",
+      "semantics": "incremental",
+      "observed_at_utc": "2026-11-29T12:13:34Z"
+    },
+    {
+      "metric": "case_observations",
+      "value": 10,
+      "unit": "cases",
+      "scope": "campaign",
+      "semantics": "incremental",
+      "observed_at_utc": "2026-11-29T12:13:34Z",
+      "note": "natural exit and forced termination, per interpreter configuration"
+    },
+    {
+      "metric": "workaround_scenarios",
+      "value": 3,
+      "unit": "scenarios",
+      "scope": "campaign",
+      "semantics": "incremental",
+      "observed_at_utc": "2026-11-29T12:13:34Z"
+    },
+    {
+      "metric": "interpreters_measured",
+      "value": 4,
+      "unit": "interpreters",
+      "scope": "campaign",
+      "semantics": "incremental",
+      "observed_at_utc": "2026-11-29T12:13:34Z",
+      "note": "3.13.17 and 3.14.10, each as a base installation and as a copy-mode environment"
+    },
+    {
+      "metric": "host_process_cleanup",
+      "value": 0,
+      "unit": "leftover processes",
+      "scope": "campaign",
+      "semantics": "incremental",
+      "observed_at_utc": "2026-11-29T12:13:34Z",
+      "note": "verified after the final run with a Win32_Process query"
+    }
+  ],
+  "measurement_note": "Token, credit, quota and wall-clock figures remain unknown and absent rather than inferred. The zero above is a measured count, not an assumed value.",
+  "private_evidence": "Campaign evidence directory outside Git: five probe journals, interpreter and redirector SHA-256 digests, the venv creation commands and the recorded --symlinks failure, and the unpacked standalone 3.14.10 build."
+}
