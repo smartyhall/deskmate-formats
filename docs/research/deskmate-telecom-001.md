@@ -176,9 +176,13 @@ Result codes are `OK`, `ERROR`, `RING`, `BUSY`, `NO ANSWER`, `NO DIALTONE`,
 Two behaviours were added only because the native client required them, and both
 are covered by portable tests:
 
-- a leading `NUL` and the `LF` of a `CR LF` line ending are inert, because
-  Telecom sends them; the `LF` is consumed even when the command that ended the
-  line (`ATO`) changes mode before the ending arrives;
+- a leading `NUL` is inert, and an `LF` immediately following a command `CR`
+  in the same serial receipt is consumed, because Telecom sends `CR LF` even
+  when the command (`ATO`) changes mode before the ending arrives. An `LF` that
+  arrives in a later receipt is payload: it is never assumed to belong to the
+  previous command. Within one receipt the optional line ending and a binary
+  payload byte `LF` are indistinguishable; that is a stated transport-granularity
+  limitation, not a silent drop;
 - an escape run at the start of a command line is consumed before the command is
   parsed, because Telecom sends `+++AT H` as one burst. In command mode this is
   reported as `escape_in_command_mode`; a shorter run is restored to the command
@@ -222,11 +226,13 @@ What the evidence supports, stated at its own level:
 | The virtual modem auto-answered on B's first ring | Observed in the telemetry; not a native B-side action |
 | Carrier was established | Observed; `CONNECT 300` to both guests and DCD raised |
 | The serial port delivered 22 bytes to B's device | Observed; 22 one-byte writes each reported `queued: 1` |
-| B's guest consumed those bytes | Not observable through the automation device |
+| B's guest consumed those bytes | Not captured in the retained receipt. The pinned automation device exposes a cumulative `taken` counter, which current tooling records, but that log predates it |
 | B's receiving terminal displayed the text | **Not verified**; B's screen still showed its Autolog editor when the last captures were taken |
 
-"Consumed" and "verified" are therefore absent from the claim, and the explicit
-limitation below keeps B's display unconfirmed.
+That historical claim therefore stops at queued bytes. Current tooling can now
+report port-level consumption from `taken`, but even that is not proof that the
+application processed or displayed the bytes, so `verified` remains absent and
+the explicit limitation below keeps B's display unconfirmed.
 
 ## Transport integrity in the reviewed implementation
 
@@ -238,9 +244,12 @@ native observations above are unchanged.
 ### Guarded escape
 
 A data-mode escape now requires silence of `guard_ms` before the first `+` and
-silence of `guard_ms` after the third. If either guard is unsatisfied, the plus
-run is ordinary payload and is forwarded to the peer, in order, with no local
-echo. The only bytes intentionally not forwarded are those of a validated
+silence of `guard_ms` after the third. The pre-guard is judged at the first plus
+of the run, not at the third, so splitting a run across receipts cannot invent
+silence it did not have. A new connection and the `ATO` transition both anchor
+the last-payload time at the transition, so an immediate `+++` has no qualifying
+silence and stays payload. If either guard is unsatisfied, the plus run is
+ordinary payload and is forwarded to the peer, in order, with no local echo. The only bytes intentionally not forwarded are those of a validated
 escape, and that decision is journaled with the consumed count.
 
 | Case | Result |
@@ -248,10 +257,11 @@ escape, and that decision is journaled with the consumed count.
 | `A++B` inside payload | Forwarded as four bytes; nothing echoed locally |
 | One or two trailing pluses, no next byte | Held for at most one guard interval, then forwarded as payload |
 | Three pluses immediately after payload | Payload, because the pre-guard is unsatisfied |
-| Four or more consecutive pluses | All payload, because the post-guard is unsatisfied |
-| `+++` split across feed calls within the guard | Escape candidate, then command mode once the post-guard elapses |
-| Plus run split by more than the guard | First part forwarded, later part treated as a new run |
+| Four or more consecutive pluses | All payload: either the pre-guard is unsatisfied, or the fourth plus arrives before the post-guard elapses |
+| `+++` split across feed calls | Payload if the first plus had no qualifying silence; splitting a run cannot manufacture a guard |
+| Plus run split by more than the guard | First part forwarded, later part only an escape if its own first plus has a qualifying guard |
 | `+++` interrupted before the post-guard | Run and interrupting byte both forwarded as payload |
+| `+++` immediately after `CONNECT` or `ATO` | Payload until a full guard interval follows the transition |
 | Valid guarded escape | Three pluses consumed, `OK` emitted, command mode entered |
 | Payload still held at session end | Forwarded by `flush`, reported as unresolved |
 | `ATO` after an escape | Returns to data mode and payload resumes |
@@ -265,7 +275,15 @@ call cancels it at both ends; `ATZ` during an established call drops carrier on
 the peer and reports it. Hanging up after connection clears connection, carrier
 and escape state on both endpoints, and a redial after a cancelled call
 succeeds. The busy path rejects a second call while either endpoint is connected
-or already ringing.
+or already ringing, and both a failed dial and a busy dial clear the stale
+`dialing` flag; only an existing call of that station's own keeps it set.
+
+A single receipt may contain several complete command lines. The modem parses
+them in order and the pair applies each resulting request in that same order, so
+`ATD<number>` followed by `ATH` or `ATZ` in one receipt settles as a dial
+followed by a cancellation, never as a permanently pending call. `ATZ` now also
+clears recorded selectors and S-registers and restores `S0` from the profile, so
+a reset endpoint does not keep advertising a configuration it no longer has.
 
 Portable cases cover pending outgoing calls, incoming ring, manual and automatic
 answer, cancellation before answer, hangup after connection, reset in both
@@ -282,15 +300,23 @@ The transport now distinguishes, in its journal and receipt:
 | `retained` | Bytes the transport still holds for a reader | Yes |
 | `offered` | Bytes the relay asked the destination to accept | Yes |
 | `accepted` | Bytes the destination's device reported queued | Yes |
-| `consumed` | Bytes the destination guest demonstrably took | **No** |
+| `partial` | Offered bytes in a write the device only partly queued | Yes, from the receipt |
+| `rejected` | Offered bytes a write refused outright | Yes, from the receipt |
+| `unknown` | Offered bytes whose acceptance the device did not report | Yes, as unknown |
+| `consumed` | Bytes the destination UART demonstrably took, from the cumulative `taken` counter | Yes, at port level; application processing not proven |
 | `verified` | Bytes confirmed in the native application or a saved artifact | Only by an external check |
 
-A read whose positions do not account for exactly the bytes returned is refused.
-A read that reports loss, a write the destination only partly queued, a rejected
-write, and a write whose acceptance the device did not report all abort the
-session with the receipt preserved. Attempted writes are never counted as
-delivery, and `consumed` and `verified` are recorded as unknown rather than
-guessed.
+Reads are validated against the pinned protocol, not merely decoded: `from <= next
+<= pos`, `next - from` equals the returned byte count, a nonzero `lost` equals the
+skipped span, counters are non-negative integers, `last_ms` does not follow `ms`,
+and `taken` and `pos` never move backwards. A read that reports loss, a write the
+destination only partly queued, a rejected write, and a write whose acceptance
+the device did not report all abort the session with the receipt preserved. The
+pinned write command either queues every offered byte or fails; a partial or
+unreported success therefore indicates a protocol mismatch and is classified as
+such rather than treated as delivery. Attempted writes are never counted as
+delivery. `consumed` is derived from `taken`; `verified` stays zero unless an
+external check sets it.
 
 Timing is also stated at its real resolution. Each serial receipt is one batch
 with one guest timestamp, so bytes inside a batch are treated as arriving
@@ -355,13 +381,15 @@ buffer with on/off, load, save-as, display, clear and print, and Help F1.
   was captured byte-exactly in the earlier pass; a single clean bidirectional
   null-modem receipt through the host relay was not re-taken before this report.
 - **The hardened transport was qualified portably, not natively.** Escape,
-  lifecycle, command and accounting behaviour is covered by the 93 portable
+  lifecycle, command and accounting behaviour is covered by the 111 portable
   `test_telecom_*` tests and by the preserved image; this pass did not run a new
   native session, so it adds no new guest observation.
-- **Consumption is not observable.** The automation device shows what a guest
-  transmitted and what the destination queued, not what the destination guest
-  took. The report therefore claims delivery to the port, never consumption by
-  the application.
+- **Port-level consumption is observable; application consumption is not.** The
+  pinned automation device exposes a cumulative `taken` counter, so current
+  tooling reports how many bytes the destination UART took from its input queue.
+  It does not show that the native application read, processed or displayed them,
+  and the retained 2026-11-28 receipt predates `taken` capture. The report
+  therefore keeps queued and consumed distinct from verified.
 - **Timing resolution is a batch.** One guest timestamp covers a whole serial
   receipt, and the two guests are independently clocked, so guard and ring timing
   comes from the host clock and guest timestamps are provenance only.

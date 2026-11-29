@@ -117,9 +117,11 @@ typed line. Each `data` event is one byte offered to the destination, and its
 
 Read the counters at their own level. `observed` is what a guest transmitted,
 `offered` is what the relay asked the destination to accept, and `accepted` is
-what the destination device reported queued. `consumed` is not observable through
-the automation device and `verified` only counts bytes confirmed outside the
-transport, so neither is inferred from `accepted`.
+what the destination device reported queued. `partial`, `rejected` and `unknown`
+keep failed attempts out of `accepted`. `consumed` is derived from the pinned
+cumulative `taken` counter and therefore means port-level consumption only; it
+is never inferred from `accepted`, and `verified` stays zero unless something
+outside the transport confirms the bytes.
 
 The session fails closed. A read that reports dropped bytes, a partial or
 rejected write, or a write whose acceptance was not reported ends the run with

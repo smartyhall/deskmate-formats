@@ -1,29 +1,48 @@
 """Serial channel and null-modem relay over the 86Box automation serial backend.
 
 The emulator's ``automation`` character device exposes one guest COM port as a
-byte stream with positions, plus the modem status lines the guest sees.  A
-``SerialPort`` is that endpoint; the two stations of a paired experiment are
+byte stream with absolute positions, plus the modem status lines the guest sees.
+A ``SerialPort`` is that endpoint; the two stations of a paired experiment are
 joined by host code in this module, not by the emulator.
 
-Nothing here infers an application action.  ``SerialPort.receive`` returns what
-the guest character device transmitted, byte for byte, with the emulator's own
-loss counter; ``SerialPort.send`` returns a receipt that says whether the
-emulator accepted every offered byte, and the relay refuses to continue when it
-cannot establish that.  Attempted writes are never counted as delivery.
+Receipt semantics are pinned to the automation implementation in the tested
+86Box build (``src/automation.c``, protocol 1), not invented here:
+
+``serial read <port> [<from> [<max>]]``
+    ``from`` is clamped to the oldest retained byte (reporting ``lost``) and to
+    ``pos`` when the request is ahead of the guest.  ``next`` is ``from`` plus
+    the returned byte count, and ``from <= next <= pos`` always holds.
+    ``lost`` counts bytes the transport had already dropped before ``from``, and
+    is exactly ``from - requested`` when it is non-zero.  ``taken`` is the
+    cumulative count of bytes the guest UART has taken from the input queue;
+    ``pending`` is the input queue depth.  ``last_ms`` is the emulated time of
+    the last guest-transmitted byte and ``ms`` is the emulated time of the read.
+
+``serial write <port> <hex>``
+    Either the whole string is queued (``queued`` equals its length) or the
+    command fails.  A partial or unreported success is therefore a protocol
+    mismatch, classified explicitly rather than treated as delivery.
+
+Nothing here infers an application action.  ``receive`` returns what the guest
+character device transmitted, byte for byte, with the emulator's own loss and
+consumption counters; ``send`` returns a receipt that says whether the emulator
+accepted every offered byte, and the relay refuses to continue when it cannot
+establish that.  Attempted writes are never counted as delivery.
 
 Delivery vocabulary used by the journal and the campaign report:
 
 ``observed``
     Bytes the guest's UART transmitted, as reported by the automation device.
 ``retained``
-    Bytes still held by the transport for a reader (``pos - position``).
+    Bytes still held by the transport for a reader (``pos - next``).
 ``offered``
     Bytes the relay asked the destination's device to accept.
 ``accepted``
     Bytes the destination's device reported as queued.
 ``consumed``
-    Bytes the destination guest demonstrably took.  The automation device does
-    not expose this, so the transport reports it as unknown rather than guessing.
+    Bytes the destination guest's UART demonstrably took, from the pinned
+    ``taken`` counter.  This is port-level consumption, not proof that the
+    application processed them.
 ``verified``
     Bytes independently confirmed in the native application or a saved artifact.
     Only an external check can set this; the transport never does.
@@ -31,7 +50,9 @@ Delivery vocabulary used by the journal and the campaign report:
 from dataclasses import dataclass, field
 
 MAX_CHUNK = 4096
-READ_FIELDS = ('port', 'data', 'from', 'next', 'pos', 'ms')
+READ_FIELDS = ('ok', 'port', 'attached', 'data', 'from', 'next', 'pos', 'lost',
+               'last_ms', 'pending', 'taken', 'ms')
+INT_FIELDS = ('from', 'next', 'pos', 'lost', 'last_ms', 'pending', 'taken', 'ms')
 
 #: Byte-accounting states a write receipt can carry.
 ACCEPTED = 'accepted'
@@ -45,7 +66,15 @@ class LinkError(RuntimeError):
 
 
 class DeliveryError(LinkError):
-    """Byte delivery cannot be established, so continuing would corrupt data."""
+    """Byte delivery cannot be established, so continuing would corrupt data.
+
+    ``receipt`` carries the destination's write receipt when one was observed,
+    so callers can account for a partial or refused write before stopping.
+    """
+
+    def __init__(self, message, receipt=None):
+        super().__init__(message)
+        self.receipt = receipt
 
 
 @dataclass(frozen=True)
@@ -55,13 +84,15 @@ class SendReceipt:
     offered: int
     queued: int | None
     status: str
+    pending: int | None = None
 
     @property
     def accepted(self):
         return self.queued if self.queued is not None else 0
 
     def as_dict(self):
-        return {'offered': self.offered, 'queued': self.queued, 'status': self.status}
+        return {'offered': self.offered, 'queued': self.queued,
+                'status': self.status, 'pending': self.pending}
 
 
 @dataclass
@@ -75,6 +106,7 @@ class DeliveryAccounting:
     partial: int = 0
     rejected: int = 0
     unknown: int = 0
+    consumed: int = 0
     refused_by_guest: int = 0
     verified: int = 0
 
@@ -87,12 +119,21 @@ class DeliveryAccounting:
             'partial': self.partial,
             'rejected': self.rejected,
             'unknown': self.unknown,
+            'consumed': self.consumed,
             'refused_by_guest': self.refused_by_guest,
-            'consumed': None,
             'verified': self.verified,
-            'note': ('consumed is not observable through the automation device; '
-                     'verified counts only bytes confirmed outside the transport'),
+            'consumed_semantics': ('port-level bytes the destination UART took, '
+                                   'from the pinned taken counter; not proof of '
+                                   'application processing'),
+            'verified_semantics': 'only bytes confirmed outside the transport count',
         }
+
+
+def _require_int(reply, name, port):
+    value = reply.get(name)
+    if type(value) is not int or value < 0:
+        raise LinkError(f'COM{port} read returned an invalid {name!r}')
+    return value
 
 
 @dataclass
@@ -103,6 +144,8 @@ class SerialPort:
     port: int = 1
     name: str = ''
     _position: int | None = None
+    _taken: int | None = None
+    _pos: int | None = None
     _lines: dict = field(default_factory=lambda: {'cts': 1, 'dsr': 1, 'dcd': 1, 'ri': 0})
 
     def __post_init__(self):
@@ -123,17 +166,15 @@ class SerialPort:
             raise LinkError(f'COM{self.port} read failed: {exc}') from exc
         if not isinstance(reply, dict):
             raise LinkError(f'COM{self.port} read returned a non-object reply')
-        missing = [field_name for field_name in READ_FIELDS if field_name not in reply]
+        missing = [name for name in READ_FIELDS if name not in reply]
         if missing:
             raise LinkError(f'COM{self.port} read reply lacks {", ".join(missing)}')
-        if reply.get('ok') is False:
+        if reply.get('ok') is not True:
             raise LinkError(f'COM{self.port} read was refused by the emulator')
         if reply.get('port') != self.port:
             raise LinkError(f'COM{self.port} read answered for port {reply.get("port")!r}')
-        if not isinstance(reply.get('lost', 0), int) or reply.get('lost', 0) < 0:
-            raise LinkError(f'COM{self.port} read reported an invalid loss counter')
-        if not isinstance(reply.get('ms'), int) or reply['ms'] < 0:
-            raise LinkError(f'COM{self.port} read reported an invalid guest timestamp')
+        if reply.get('attached') is not True:
+            raise LinkError(f'COM{self.port} is not attached to a guest serial device')
         return reply
 
     def position(self):
@@ -141,40 +182,68 @@ class SerialPort:
         return self._read(0)['pos']
 
     def pending(self):
-        """Bytes the transport still retains for this port."""
+        """Input bytes the device still holds for this guest."""
         if self._position is None:
-            return self._read(0)['pos']
-        return max(0, self._read(self._position)['pos'] - self._position)
+            return self._read(0)['pending']
+        return self._read(self._position)['pending']
 
     def receive(self):
         """Bytes the guest transmitted since the previous call.
 
-        ``meta['lost']`` is non-zero when the emulator had already dropped older
-        bytes; that is reported, never hidden.  A reply whose positions do not
-        account for exactly the bytes returned is refused, because a relay
-        cannot reconstruct what it was not told about.
+        The reply is validated against the pinned protocol: positions must be
+        ordered, the byte span must equal the returned data, ``lost`` must equal
+        the skipped span, and the loss, consumption, input-queue and timestamp
+        counters must be non-negative integers.  ``meta['lost']`` is non-zero
+        when the emulator had already dropped older bytes; that is reported,
+        never hidden.  ``meta['consumed_delta']`` is how many previously queued
+        bytes the guest UART took since the previous read.  The first read
+        establishes the cumulative counter's baseline, so bytes taken before
+        observation began are reported as ``taken_total`` but are not counted as
+        consumption of relayed bytes.
         """
         start = 0 if self._position is None else self._position
         reply = self._read(start)
+        values = {name: _require_int(reply, name, self.port) for name in INT_FIELDS}
+        from_, next_, pos = values['from'], values['next'], values['pos']
+        lost = values['lost']
         try:
             data = bytes.fromhex(reply['data'])
         except (TypeError, ValueError) as exc:
             raise LinkError(f'COM{self.port} read returned malformed hex') from exc
-        if reply['next'] < reply['from'] or reply['next'] < start:
-            raise LinkError(f'COM{self.port} read moved its position backwards')
-        if len(data) != reply['next'] - reply['from']:
+        if len(data) != next_ - from_:
             raise LinkError(
                 f'COM{self.port} read returned {len(data)} bytes for a span of '
-                f'{reply["next"] - reply["from"]}')
-        if reply['from'] < start:
+                f'{next_ - from_}')
+        if next_ < from_ or pos < next_:
             raise LinkError(
-                f'COM{self.port} read started before the requested position')
-        if reply['from'] > start and not reply.get('lost'):
-            skipped = reply['from'] - start
-            raise LinkError(
-                f'COM{self.port} read skipped {skipped} bytes without reporting loss')
-        reply['retained'] = max(0, reply['pos'] - reply['next'])
-        self._position = reply['next']
+                f'COM{self.port} read reported an impossible span '
+                f'from={from_} next={next_} pos={pos}')
+        if start > pos:
+            # The protocol clamps a read past the end of what the guest sent.
+            if from_ != pos or next_ != pos or lost:
+                raise LinkError(
+                    f'COM{self.port} read past pos {pos} did not clamp to {pos}')
+        else:
+            if from_ < start:
+                raise LinkError(
+                    f'COM{self.port} read started before the requested position')
+            if from_ - start != lost:
+                raise LinkError(
+                    f'COM{self.port} read reported loss {lost} for a skipped span '
+                    f'of {from_ - start}')
+        if values['last_ms'] > values['ms']:
+            raise LinkError(f'COM{self.port} read reported last_ms after ms')
+        if self._pos is not None and pos < self._pos:
+            raise LinkError(f'COM{self.port} read moved pos backwards')
+        if self._taken is not None and values['taken'] < self._taken:
+            raise LinkError(f'COM{self.port} read moved taken backwards')
+        consumed_delta = 0 if self._taken is None else values['taken'] - self._taken
+        self._pos = pos
+        self._taken = values['taken']
+        self._position = next_
+        reply['retained'] = pos - next_
+        reply['consumed_delta'] = consumed_delta
+        reply['taken_total'] = values['taken']
         return data, reply
 
     def send(self, data):
@@ -191,25 +260,26 @@ class SerialPort:
     def _receipt(self, payload, reply):
         if not isinstance(reply, dict):
             raise LinkError(f'COM{self.port} write returned a non-object reply')
-        if reply.get('ok') is False:
+        if reply.get('ok') is not True:
             raise LinkError(f'COM{self.port} write was refused by the emulator')
         if reply.get('port') not in (None, self.port):
             raise LinkError(f'COM{self.port} write answered for port {reply.get("port")!r}')
+        pending = reply.get('pending')
+        if pending is not None and (type(pending) is not int or pending < 0):
+            raise LinkError(f'COM{self.port} write returned an invalid pending count')
         queued = reply.get('queued')
         if queued is None:
-            return SendReceipt(len(payload), None, UNKNOWN)
-        if not isinstance(queued, int) or queued < 0:
+            return SendReceipt(len(payload), None, UNKNOWN, pending)
+        if type(queued) is not int or queued < 0:
             raise LinkError(f'COM{self.port} write reported an invalid queue count')
-        if queued >= len(payload):
-            # A device that reports more than offered is not trustworthy either;
-            # count only the offered bytes and refuse to treat it as accepted.
-            if queued != len(payload):
-                raise LinkError(
-                    f'COM{self.port} write reported {queued} queued for {len(payload)} offered')
-            return SendReceipt(len(payload), queued, ACCEPTED)
+        if queued > len(payload):
+            raise LinkError(
+                f'COM{self.port} write reported {queued} queued for {len(payload)} offered')
+        if queued == len(payload):
+            return SendReceipt(len(payload), queued, ACCEPTED, pending)
         if queued == 0:
-            return SendReceipt(len(payload), 0, REJECTED)
-        return SendReceipt(len(payload), queued, PARTIAL)
+            return SendReceipt(len(payload), 0, REJECTED, pending)
+        return SendReceipt(len(payload), queued, PARTIAL, pending)
 
     def set_lines(self, cts=None, dsr=None, dcd=None, ri=None):
         """Drive the modem status lines; omitted lines keep their last value."""
@@ -223,7 +293,7 @@ class SerialPort:
                 f"{values['dcd']} {values['ri']}")
         except Exception as exc:
             raise LinkError(f'COM{self.port} line control failed: {exc}') from exc
-        if isinstance(reply, dict) and reply.get('ok') is False:
+        if isinstance(reply, dict) and reply.get('ok') is not True:
             raise LinkError(f'COM{self.port} line control was refused by the emulator')
         self._lines = values
         return reply
@@ -260,6 +330,11 @@ class NullModem:
     device did not report raises :class:`DeliveryError` after journaling the
     condition.  Continuing past that point would silently corrupt a transfer, so
     callers that cannot recover must stop the session and keep the receipt.
+
+    In this two-station topology each guest has exactly one counterpart, so the
+    pinned ``taken`` counter gives consumed bytes per direction: what station B
+    took came from A, and what A took came from B.  Application processing is
+    still not observable.
     """
 
     def __init__(self, station_a, station_b, journal=None, strict=True):
@@ -269,6 +344,7 @@ class NullModem:
         self.strict = strict
         self.totals = {'a_to_b': 0, 'b_to_a': 0}
         self.offered = {'a_to_b': 0, 'b_to_a': 0}
+        self.consumed = {'a': 0, 'b': 0}
         self.accounting = DeliveryAccounting()
         self.events = []
 
@@ -295,11 +371,14 @@ class NullModem:
                     raise
                 continue
             self.accounting.observed += len(data)
+            delta = meta.get('consumed_delta') or 0
+            self.accounting.consumed += delta
+            self.consumed[source.name] += delta
             lost = meta.get('lost') or 0
             if lost:
                 self.accounting.observed_lost += lost
                 self._fail(source, label, 'transmitted bytes were dropped before the relay read them',
-                           lost=lost, guest_ms=meta.get('ms'))
+                           lost=lost, last_ms=meta.get('last_ms'))
             if not data:
                 continue
             self.accounting.offered += len(data)
@@ -315,6 +394,7 @@ class NullModem:
             if receipt.status == ACCEPTED:
                 self.accounting.accepted += receipt.accepted
             elif receipt.status == PARTIAL:
+                self.accounting.accepted += receipt.accepted
                 self.accounting.partial += receipt.offered
             elif receipt.status == REJECTED:
                 self.accounting.rejected += receipt.offered
@@ -323,11 +403,14 @@ class NullModem:
             if receipt.status != ACCEPTED:
                 self._fail(target, label, f'destination reported {receipt.status} acceptance',
                            offered=receipt.offered, queued=receipt.queued, data=data.hex())
+                if receipt.accepted:
+                    self.totals[label] += receipt.accepted
                 continue
-            self.totals[label] += len(data)
+            self.totals[label] += receipt.accepted
             event = {'event': 'relay', 'direction': label, 'bytes': len(data),
                      'data': data.hex(), 'from_position': meta['from'],
-                     'to_position': meta['next'], 'guest_ms': meta['ms'],
+                     'to_position': meta['next'], 'last_ms': meta['last_ms'],
+                     'read_ms': meta['ms'], 'consumed_delta': delta,
                      'queued': receipt.queued, 'status': receipt.status,
                      'retained': meta.get('retained')}
             delivered.append(event)
@@ -335,4 +418,7 @@ class NullModem:
         return delivered
 
     def accounting_summary(self):
-        return self.accounting.to_dict()
+        summary = self.accounting.to_dict()
+        summary['consumed_by_direction'] = {'a_to_b': self.consumed['b'],
+                                            'b_to_a': self.consumed['a']}
+        return summary

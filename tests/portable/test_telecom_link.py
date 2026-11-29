@@ -22,6 +22,7 @@ class FakeClient:
         self.write_reply = write_reply
         self.calls = []
         self.pos = 0
+        self.taken = 0
         self.writes = []
 
     def info(self):
@@ -33,12 +34,19 @@ class FakeClient:
             _, _, _, start, _maximum = command.split()
             start = int(start)
             chunk = self.chunks.pop(0) if self.chunks else {'data': ''}
+            lost = chunk.get('lost', 0)
+            from_ = chunk.get('from', start + lost)
             raw = bytes.fromhex(chunk['data'])
-            self.pos = chunk.get('pos', self.pos + len(raw))
-            return {'ok': True, 'port': self.port, 'data': chunk['data'],
-                    'from': start, 'next': start + len(raw), 'pos': self.pos,
-                    'ms': chunk.get('ms', 1), 'lost': chunk.get('lost', 0),
-                    'taken': chunk.get('taken', 0)}
+            next_ = chunk.get('next', from_ + len(raw))
+            self.pos = chunk.get('pos', max(next_, self.pos))
+            self.taken = chunk.get('taken', self.taken)
+            return {'ok': True, 'port': self.port,
+                    'attached': chunk.get('attached', True),
+                    'data': chunk['data'], 'from': from_, 'next': next_,
+                    'pos': self.pos, 'lost': lost,
+                    'last_ms': chunk.get('last_ms', 0),
+                    'pending': chunk.get('pending', 0), 'taken': self.taken,
+                    'ms': chunk.get('ms', 1)}
         if command.startswith('serial write'):
             payload = bytes.fromhex(command.rsplit(' ', 1)[1])
             self.writes.append(payload)
@@ -93,11 +101,64 @@ class SerialPortTests(unittest.TestCase):
     def test_inconsistent_read_span_is_refused(self):
         class Short(FakeClient):
             def _call(self, command):
-                return {'ok': True, 'port': 2, 'data': '414243', 'from': 0,
-                        'next': 2, 'pos': 2, 'ms': 1, 'lost': 0}
+                return {'ok': True, 'port': 2, 'attached': True,
+                        'data': '414243', 'from': 0, 'next': 2, 'pos': 2,
+                        'ms': 1, 'last_ms': 0, 'lost': 0, 'pending': 0,
+                        'taken': 0}
 
         with self.assertRaises(LinkError):
             SerialPort(Short(), port=2).receive()
+
+    def test_position_behind_next_is_refused(self):
+        with self.assertRaises(LinkError):
+            SerialPort(FakeClient(chunks=[{'data': '41', 'pos': 0}]), port=2).receive()
+
+    def test_start_before_oldest_must_report_its_loss(self):
+        with self.assertRaises(LinkError):
+            SerialPort(FakeClient(chunks=[{'data': '41', 'from': 1, 'lost': 0}]),
+                       port=2).receive()
+
+    def test_loss_count_must_match_the_skipped_span(self):
+        with self.assertRaises(LinkError):
+            SerialPort(FakeClient(chunks=[{'data': '41', 'lost': 9, 'from': 0}]),
+                       port=2).receive()
+
+    def test_negative_or_non_integer_counters_are_refused(self):
+        for chunk in ({'data': '', 'taken': -1}, {'data': '', 'pending': '2'},
+                      {'data': '', 'ms': True}):
+            with self.assertRaises(LinkError):
+                SerialPort(FakeClient(chunks=[chunk]), port=2).receive()
+
+    def test_last_ms_after_read_time_is_refused(self):
+        with self.assertRaises(LinkError):
+            SerialPort(FakeClient(chunks=[{'data': '', 'last_ms': 5, 'ms': 4}]),
+                       port=2).receive()
+
+    def test_taken_cannot_move_backwards(self):
+        port = SerialPort(FakeClient(chunks=[{'data': '41', 'taken': 5},
+                                             {'data': '', 'taken': 4}]), port=2)
+        port.receive()
+        with self.assertRaises(LinkError):
+            port.receive()
+
+    def test_read_ahead_of_pos_is_clamped_by_the_protocol(self):
+        port = SerialPort(FakeClient(), port=2)
+        port._position = 5
+        port.client.chunks = [{'data': '', 'from': 1, 'next': 1, 'pos': 1, 'lost': 0}]
+        data, meta = port.receive()
+        self.assertEqual(data, b'')
+        self.assertEqual(meta['next'], 1)
+
+    def test_consumed_delta_comes_from_the_taken_counter(self):
+        port = SerialPort(FakeClient(chunks=[{'data': '41', 'taken': 2},
+                                             {'data': '', 'taken': 5}]), port=2)
+        _, first = port.receive()
+        _, second = port.receive()
+        # The first read is the cumulative counter's baseline; only later
+        # movement is consumption of bytes relayed during this observation.
+        self.assertEqual(first['consumed_delta'], 0)
+        self.assertEqual(first['taken_total'], 2)
+        self.assertEqual(second['consumed_delta'], 3)
 
     def test_reported_loss_is_surfaced_not_hidden(self):
         _, meta = SerialPort(FakeClient(chunks=[{'data': '41', 'lost': 7}]), port=2).receive()
@@ -125,6 +186,10 @@ class SerialPortTests(unittest.TestCase):
     def test_send_rejects_empty_payloads(self):
         with self.assertRaises(ValueError):
             SerialPort(FakeClient()).send(b'')
+
+    def test_detached_port_is_refused(self):
+        with self.assertRaises(LinkError):
+            SerialPort(FakeClient(chunks=[{'data': '', 'attached': False}]), port=2).receive()
 
     def test_missing_port_is_a_link_error(self):
         class NoPort(FakeClient):
@@ -161,7 +226,7 @@ class NullModemTests(unittest.TestCase):
         summary = bridge.accounting_summary()
         self.assertEqual(summary['observed'], 13)
         self.assertEqual(summary['accepted'], 13)
-        self.assertIsNone(summary['consumed'])
+        self.assertEqual(summary['consumed'], 0)
         self.assertEqual(summary['verified'], 0)
 
     def test_reported_loss_fails_closed_and_is_journaled(self):
@@ -182,14 +247,25 @@ class NullModemTests(unittest.TestCase):
         self.assertEqual(bridge.accounting.observed_lost, 2)
         self.assertEqual(b.client.writes, [b'AB'])
 
-    def test_partial_write_fails_closed_and_is_not_counted_as_delivery(self):
+    def test_partial_write_is_accounted_but_not_counted_as_delivery(self):
         a, b = ports([{'data': '41424344'}], [], write_reply={'ok': True, 'port': 2, 'queued': 2})
         bridge = NullModem(a, b)
         with self.assertRaises(DeliveryError):
             bridge.pump()
         self.assertEqual(bridge.totals['a_to_b'], 0)
         self.assertEqual(bridge.accounting.partial, 4)
-        self.assertEqual(bridge.accounting.accepted, 0)
+        self.assertEqual(bridge.accounting.accepted, 2)
+        self.assertEqual(bridge.accounting.offered, 4)
+
+    def test_consumed_bytes_are_attributed_to_the_counterpart(self):
+        a, b = ports([{'data': '41'}], [{'data': '', 'taken': 0}, {'data': '', 'taken': 3}])
+        bridge = NullModem(a, b)
+        bridge.pump()
+        bridge.pump()
+        summary = bridge.accounting_summary()
+        self.assertEqual(summary['consumed'], 3)
+        self.assertEqual(summary['consumed_by_direction'],
+                         {'a_to_b': 3, 'b_to_a': 0})
 
     def test_rejected_write_fails_closed(self):
         a, b = ports([{'data': '41'}], [], write_reply={'ok': True, 'port': 2, 'queued': 0})

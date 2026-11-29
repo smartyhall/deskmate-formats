@@ -93,20 +93,24 @@
   "bytes_b_to_a": 0,
   "destination_queued_bytes": 22,
   "destination_consumed_bytes": null,
+  "destination_consumed_note": "The retained 2026-11-28 receipt predates capture of the pinned cumulative taken counter. Current tooling records port-level consumption, but not application processing.",
   "destination_verified_bytes": null,
   "station_b_terminal_view_confirmed": false,
   "correction": "An earlier summary reported 20 bytes. The retained log contains 22 one-byte data events and the same 22 bytes in the skipped history, so the intended text and the transmitted payload agree; 20 was a counting error in the report, not transport loss."
  },
  "transport_qualification": {
-  "qualified_by": "93 portable telecom tests plus the preserved image; no new native session",
+  "qualified_by": "111 portable telecom tests plus the preserved image; no new native session",
   "escape": {
-   "model": "data-mode +++ requires guard_ms silence before the first plus and after the third",
+   "model": "data-mode +++ requires guard_ms silence before the first plus (anchored at that first plus, not the third) and after the third",
    "payload_rule": "when either guard is unsatisfied the plus run is forwarded to the peer in order with no local echo",
    "held_payload": "a run shorter than three is held at most one guard interval, then forwarded",
    "session_end": "flush forwards held payload and reports an unresolved escape as payload",
    "command_mode_prefix": "a three-plus run at the start of a command line is consumed and reported",
    "covered_cases": ["embedded plus sequences", "one and two trailing pluses",
-                     "three and more consecutive pluses", "split across feed calls",
+                     "three and more consecutive pluses",
+                     "split across feed calls does not manufacture silence",
+                     "immediate escape after connection or ATO",
+                     "CRLF after ATO within one receipt and across receipts",
                      "interrupted escape", "valid guarded escape",
                      "buffered payload with no subsequent byte", "return to data mode"]
   },
@@ -117,10 +121,16 @@
    "reset_connected": "ATZ drops carrier on the peer and reports it",
    "busy": "a second call is refused while either endpoint is connected or ringing",
    "redial": "succeeds after a cancelled call",
+   "failed_dial": "clears the station's stale dialing flag",
+   "busy_dial": "clears a stale dialing flag while preserving an existing own call",
+   "batched_commands": "multiple complete command lines in one receipt are applied in order",
+   "reset_config": "ATZ clears recorded selectors and S-registers and restores S0 from the profile",
    "covered_cases": ["pending outgoing call", "incoming ring", "manual answer",
                      "automatic answer", "cancellation before answer",
                      "hangup after connection", "reset while pending",
-                     "reset while established", "busy", "subsequent redial"]
+                     "reset while established", "busy", "subsequent redial",
+                     "failed dial", "busy dial", "dial and hangup in one receipt",
+                     "dial and reset in one receipt", "reset clears recorded configuration"]
   },
   "commands": {
    "applied": ["A", "D", "E", "H", "I", "O", "S0", "V", "Z"],
@@ -135,16 +145,22 @@
    "retained": "bytes the transport still holds",
    "offered": "bytes offered to the destination device",
    "accepted": "bytes the destination device reported queued",
-   "consumed": null,
+   "partial": "offered bytes in a write the device only partly queued",
+   "rejected": "offered bytes a write refused outright",
+   "unknown": "offered bytes whose acceptance was not reported",
+   "consumed": "port-level bytes the destination UART took, from the pinned cumulative taken counter; not proof of application processing",
    "verified": null,
    "fail_closed": ["reported read loss", "partial write acceptance", "rejected write",
-                   "unreported write acceptance", "inconsistent read span"],
-   "note": "Attempted writes are never counted as delivery."
+                   "unreported write acceptance", "impossible read span",
+                   "inconsistent loss count", "non-integer or negative counters",
+                   "taken moving backwards", "last_ms after ms", "detached port"],
+   "note": "Attempted writes are never counted as delivery; only full acceptance increments totals."
   },
   "timing": {
    "host_clock": "one monotonic millisecond clock for guard and ring timers",
    "guest_ms": "provenance only; the two guests boot independently",
    "receipt_granularity": "one guest timestamp per batch; no sub-batch timing is inferred",
+   "guest_last_ms": "emulated time of the last guest-transmitted byte, recorded as provenance; the read ms is the observation time",
    "previous_behaviour": "max(guest_a_ms, guest_b_ms) was not a shared timeline and is no longer used"
   },
   "fat": {
@@ -180,7 +196,7 @@
   "No file transfer was completed, so no framing, checksum or byte-exactness claim is made.",
   "No cross-version trial was run.",
   "Station B's terminal view was not captured; its bytes were queued to the port but its screen showed the Autolog editor.",
-  "Bytes queued to the destination port are not proof that the destination guest consumed them, and no saved artifact verifies them.",
+  "Bytes queued to the destination port are not proof that the destination application consumed or displayed them; current tooling reports port-level taken deltas, but no saved artifact verifies application processing.",
   "Autolog execution is timing-sensitive and is silently dropped when a modal dialog is open.",
   "Layer A direct serial has one direction captured byte-exactly; one bidirectional null-modem receipt is outstanding.",
   "The hardened transport was qualified portably, not in a new native session.",
@@ -190,7 +206,7 @@
  ],
  "checks": {
   "portable_tests": "python -m unittest discover -s tests/portable -p 'test_telecom*.py'",
-  "portable_tests_result": "93 tests, all passing",
+  "portable_tests_result": "111 tests, all passing",
   "automation_tests": "python -m unittest tests.portable.test_86box_client tests.portable.test_automation23_mock",
   "automation_tests_result": "27 tests, all passing",
   "live_image_recheck": "TELECOM.PDM still reads 35661 bytes with the recorded SHA-256 at partition offset 13312 after FAT hardening"

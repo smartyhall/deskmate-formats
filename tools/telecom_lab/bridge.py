@@ -10,7 +10,9 @@ The relay is strict.  A report that the guest's UART dropped bytes, or a write
 the destination device did not fully queue, aborts the session with its receipt
 instead of continuing over a transfer that can no longer be verified.  The
 receipt's accounting states exactly which bytes were observed, offered and
-accepted; consumed and verified bytes are not observable through this transport.
+accepted, and derives port-level ``consumed`` bytes from the pinned ``taken``
+counter.  ``verified`` stays zero: only an external check can confirm that the
+native application processed the bytes.
 """
 import argparse
 import json

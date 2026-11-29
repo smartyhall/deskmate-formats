@@ -35,7 +35,8 @@ logged with the consumed byte count.
 """
 from dataclasses import dataclass, field
 
-from .link import ACCEPTED, PARTIAL, REJECTED, UNKNOWN, DeliveryError
+from .link import (ACCEPTED, PARTIAL, REJECTED, UNKNOWN, DeliveryAccounting,
+                   DeliveryError, SendReceipt)
 
 COMMAND = 'command'
 DATA = 'data'
@@ -143,10 +144,14 @@ class VirtualModem:
         if status is None and isinstance(result, dict):
             status = result.get('status')
         if status in (PARTIAL, REJECTED, UNKNOWN):
-            self._log('guest_write_refused', bytes=len(data), status=status)
+            self._log('guest_write_refused', bytes=len(data), status=status,
+                      queued=getattr(result, 'queued', None))
+            receipt = result if isinstance(result, SendReceipt) else SendReceipt(
+                len(data), getattr(result, 'queued', None), status,
+                getattr(result, 'pending', None))
             raise DeliveryError(
                 f'{self.name or self.number}: guest write was {status} for '
-                f'{len(data)} offered bytes')
+                f'{len(data)} offered bytes', receipt=receipt)
         if status == ACCEPTED:
             return int(getattr(result, 'accepted', len(data)))
         return len(data)
@@ -220,6 +225,9 @@ class VirtualModem:
         self.ringing = False
         self._escape_pending_reset()
         self._line.clear()
+        # The connection itself starts a fresh guard window: an immediate +++
+        # after CONNECT has no qualifying silence and is therefore payload.
+        self._last_payload_ms = now_ms
         self._carrier(True)
         self._result(RESULT_CONNECT[0], f'CONNECT {self.config.baud}')
         self._log('connected', baud=self.config.baud, ms=now_ms)
@@ -283,6 +291,9 @@ class VirtualModem:
                 self._feed_data(value, now_ms, requests)
             else:
                 self._feed_command(value, now_ms, requests)
+        # A CRLF line ending is contiguous: an LF in a later receipt is not
+        # assumed to belong to the previous command, so it cannot vanish.
+        self._expect_lf = False
         return requests
 
     def flush(self, now_ms):
@@ -316,12 +327,21 @@ class VirtualModem:
                     self._abort_escape(now_ms, requests, 'plus_run_continued')
                 return
             if len(self._payload_plus) == 3:
-                if (self._last_payload_ms is None
-                        or now_ms - self._last_payload_ms >= self.config.guard_ms):
+                # The pre-guard is measured at the first plus of the run, not at
+                # the third: splitting a run across receipts must not manufacture
+                # silence that the guest did not send.
+                anchor = self._payload_plus_ms
+                if (anchor is not None and self._last_payload_ms is not None
+                        and anchor - self._last_payload_ms >= self.config.guard_ms):
                     self._escape_candidate = True
                     self._escape_ms = now_ms
                     self._log('escape_candidate', ms=now_ms,
                               guard_ms=self.config.guard_ms, timing='batch')
+                else:
+                    # Three pluses without a qualifying pre-guard can never be
+                    # an escape: forward the run now instead of holding it.
+                    requests.append(self._flush_payload_plus(
+                        now_ms, 'pre_guard_not_satisfied'))
             return
 
         if self._escape_candidate:
@@ -363,7 +383,7 @@ class VirtualModem:
         self._log('escape', bytes=count, reason=reason, ms=now_ms,
                   timing='batch')
         self._escape_pending_reset()
-        self._last_payload_ms = None
+        self._last_payload_ms = now_ms
         self.state = COMMAND
         self._code(RESULT_OK)
 
@@ -540,7 +560,9 @@ class VirtualModem:
                     return []
                 self.state = DATA
                 self._escape_pending_reset()
-                self._last_payload_ms = None
+                # Returning online starts a fresh guard window, exactly as a new
+                # connection does; no immediate escape without silence.
+                self._last_payload_ms = now_ms
                 self.implemented.add('O')
                 self._log('online', ms=now_ms)
                 continue
@@ -590,9 +612,12 @@ class VirtualModem:
         self._escape_pending_reset()
         self._last_payload_ms = None
         self._expect_lf = False
+        self.registers.clear()
+        self.selectors.clear()
         self.config.echo = self._defaults['echo']
         self.config.verbose = self._defaults['verbose']
         self.config.auto_answer = self._defaults['auto_answer']
+        self.registers['S0'] = self.config.auto_answer
         self._carrier(False)
         self._log('reset')
 
@@ -606,6 +631,7 @@ class ModemPair:
         self.journal = journal
         self.totals = {'a_to_b': 0, 'b_to_a': 0}
         self.offered = {'a_to_b': 0, 'b_to_a': 0}
+        self.accounting = DeliveryAccounting()
         self.events = []
         self.pending_call = None
         a.on_answer = self._auto_answered
@@ -626,23 +652,49 @@ class ModemPair:
         return 'a_to_b' if modem is self.a else 'b_to_a'
 
     def _transfer(self, direction, data):
+        """Record a write the destination's device accepted in full."""
         self.totals[direction] += len(data)
-        self.offered[direction] += len(data)
         self._record({'event': 'data', 'direction': direction, 'bytes': len(data),
                       'data': data.hex()})
+
+    def _account_write(self, receipt):
+        """Account for a destination write receipt without counting attempts."""
+        if receipt.status == ACCEPTED:
+            self.accounting.accepted += receipt.accepted
+        elif receipt.status == PARTIAL:
+            self.accounting.accepted += receipt.accepted
+            self.accounting.partial += receipt.offered
+        elif receipt.status == REJECTED:
+            self.accounting.rejected += receipt.offered
+        else:
+            self.accounting.unknown += receipt.offered
+
+    def accounting_summary(self):
+        summary = self.accounting.to_dict()
+        summary['totals'] = dict(self.totals)
+        summary['offered_by_direction'] = dict(self.offered)
+        return summary
 
     def dial(self, modem, number, now_ms):
         number = ''.join(ch for ch in number if ch.isdigit())
         if not number:
+            modem.dialing = False
             modem._code(RESULT_NO_DIALTONE)
             return
         peer = self._peer(modem)
         if modem.connected or self.pending_call is not None:
+            # The command parser already set dialing for this attempt; a busy
+            # outcome must not leave the station permanently "dialling".  An
+            # existing call of this station's own stays pending, so its flag
+            # remains set; any other busy result clears it.
+            pending = self.pending_call
+            modem.dialing = pending is not None and pending['caller'] is modem
             modem._code(RESULT_BUSY)
             self._record({'event': 'busy', 'from': modem.number, 'number': number,
                           'reason': 'originating station is already in a call'})
             return
         if not number.lstrip('0') == peer.number.lstrip('0'):
+            modem.dialing = False
             modem._code(RESULT_NO_ANSWER)
             self._record({'event': 'dial_failed', 'from': modem.number, 'number': number})
             return
@@ -660,7 +712,10 @@ class ModemPair:
         pending = self.pending_call
         if pending is None or pending['callee'] is not modem:
             # No live call to answer; do not let a stale RING become a link.
-            modem.answer(now_ms)
+            # Clear any stale ring state and answer with NO CARRIER rather than
+            # silently doing nothing, which would leave the caller pending.
+            modem.cancel_incoming(now_ms, reason='no_pending_call')
+            modem._code(RESULT_NO_CARRIER)
             return
         if not modem.answer(now_ms):
             return
@@ -707,13 +762,30 @@ class ModemPair:
         kind, value = payload
         if kind == 'data':
             direction = self._direction(modem)
-            accepted = self._peer(modem).deliver(value)
-            self._transfer(direction, value)
-            if accepted != len(value):
+            peer = self._peer(modem)
+            offered = len(value)
+            self.offered[direction] += offered
+            self.accounting.offered += offered
+            try:
+                accepted = peer.deliver(value)
+            except DeliveryError as exc:
+                if exc.receipt is not None:
+                    self._account_write(exc.receipt)
+                else:
+                    self.accounting.refused_by_guest += offered
+                self._record({'event': 'delivery_failed', 'direction': direction,
+                              'offered': offered,
+                              'receipt': exc.receipt.as_dict() if exc.receipt else None,
+                              'error': str(exc)})
+                raise
+            if accepted != offered:
+                self.accounting.refused_by_guest += offered
                 self._record({'event': 'delivery_refused', 'direction': direction,
-                              'offered': len(value), 'accepted': accepted})
+                              'offered': offered, 'accepted': accepted})
                 raise DeliveryError(
-                    f'{direction}: destination accepted {accepted} of {len(value)} bytes')
+                    f'{direction}: destination accepted {accepted} of {offered} bytes')
+            self.accounting.accepted += accepted
+            self._transfer(direction, value)
         elif kind == 'dial':
             self.dial(modem, value, now_ms)
         elif kind == 'answer':
@@ -751,11 +823,16 @@ class ModemPair:
         for modem, port in ((self.a, ports[0]), (self.b, ports[1])):
             data, meta = port.receive()
             lost = meta.get('lost') or 0
+            delta = meta.get('consumed_delta') or 0
+            self.accounting.observed += len(data)
+            self.accounting.consumed += delta
             self._record({'event': 'observed', 'station': modem.name or modem.number,
                           'bytes': len(data), 'data': data.hex(),
                           'guest_ms': meta.get('ms'), 'host_ms': now_ms,
-                          'from': meta.get('from'), 'next': meta.get('next'),
-                          'lost': lost, 'taken': meta.get('taken')})
+                          'last_ms': meta.get('last_ms'), 'from': meta.get('from'),
+                          'next': meta.get('next'), 'lost': lost,
+                          'taken': meta.get('taken'), 'consumed_delta': delta,
+                          'pending': meta.get('pending')})
             if lost:
                 self._record({'event': 'observed_loss', 'station': modem.name or modem.number,
                               'lost': lost, 'guest_ms': meta.get('ms'), 'host_ms': now_ms})

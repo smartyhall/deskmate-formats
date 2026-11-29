@@ -18,8 +18,8 @@
     "detail": "Automation quit receipts for emulated guest time, relay receipts for modem events and per-byte transfer counts, native framebuffer captures for screenshots."
   },
   "coverage": "Two-station setup: DeskMate Setup communications persistence, native Telecom startup, Hayes prologue and dial bytes, virtual modem ring, answer and connect, one originate session with 22 typed bytes offered and queued to the answerer's port, and three documentary exemplars.",
-  "attribution_limits": "File transfer and cross-version behaviour were inventoried but not exercised, so no protocol claim is made for either. Bytes queued to the answerer's port are not proof that its guest consumed or displayed them.",
-  "status": "campaign handed off: paired modem infrastructure, native connection and text receipt, hardened transport and FAT verification, three documentary exemplars, qualification matrix, runbook and 93 portable tests; file transfer, cross-version trials and the answerer's terminal view outstanding",
+  "attribution_limits": "File transfer and cross-version behaviour were inventoried but not exercised, so no protocol claim is made for either. Bytes queued to the answerer's port are not proof that its guest consumed or displayed them. Current tooling reports port-level consumption from the pinned taken counter, but the retained receipt predates that measurement and no saved artifact verifies application processing.",
+  "status": "campaign handed off: paired modem infrastructure, native connection and text receipt, hardened transport, pinned-protocol read validation and port-level taken accounting, FAT verification, three documentary exemplars, qualification matrix, runbook and 111 portable tests; file transfer, cross-version trials and the answerer's terminal view outstanding",
   "measurements": [
     {"name": "emulated_guest_time_station_a", "value": 1989951, "unit": "ms",
      "scope": "campaign", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
@@ -35,6 +35,6 @@
     {"name": "published_native_exemplars", "value": 3, "unit": "images",
      "scope": "campaign", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null}
   ],
-  "measurement_note": "Provider allowance, tokens, context size and quota remain unobservable to the agent. Emulated guest time comes from each emulator's quit receipt, not from host wall clock; host elapsed time was not instrumented and is not reported. The typed-byte measurement counts bytes queued to the destination port, not bytes demonstrably consumed by its guest.",
+  "measurement_note": "Provider allowance, tokens, context size and quota remain unobservable to the agent. Emulated guest time comes from each emulator's quit receipt, not from host wall clock; host elapsed time was not instrumented and is not reported. The typed-byte measurement counts bytes queued to the destination port; the retained receipt did not capture the pinned taken counter, so it does not measure consumption by the guest or its application.",
   "private_evidence": "Relay receipts, per-byte journals, raw capture sequences and the two guest images are retained outside Git."
 }

@@ -15,8 +15,11 @@ receipt is one batch: the modem sees those bytes as arriving together.
 Byte accounting is explicit.  A guest receipt's loss counter, a write the
 destination only partly queued, and a write whose acceptance was not reported
 all abort the session with the receipt preserved; the runner never continues a
-transfer over a delivery it cannot establish.  ``consumed`` and ``verified`` are
-not observable here and are reported as such.
+transfer over a delivery it cannot establish.  ``consumed`` is derived from the
+pinned ``taken`` counter and is therefore port-level consumption: bytes the
+destination UART demonstrably took, not proof that its application processed
+them.  Only an external check can set ``verified``, so the transport reports it
+as zero.
 
 Nothing here invents application behaviour: the modem is a Hayes-style subset
 documented in ``deskmate_formats.telecom.modem``, and every byte either guest
@@ -60,7 +63,8 @@ def journal_modem_output(station, journal):
         receipt = serial.send(data)
         journal({'event': 'modem_to_guest', 'station': station['label'],
                  'bytes': len(data), 'data': bytes(data).hex(),
-                 'queued': receipt.queued, 'status': receipt.status})
+                 'queued': receipt.queued, 'status': receipt.status,
+                 'pending': receipt.pending})
         return receipt
 
     station['modem'].sink = sink
@@ -219,6 +223,7 @@ def main(argv=None):
                   'capabilities': station_b['modem'].capabilities()},
             'totals': pair.totals,
             'offered': pair.offered,
+            'accounting': pair.accounting_summary(),
             'timing': {'clock': 'host monotonic milliseconds',
                        'guest_ms_role': 'provenance only; guests are independently clocked',
                        'receipt_granularity': 'one guest timestamp per batch'},

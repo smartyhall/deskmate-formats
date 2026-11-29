@@ -6,7 +6,9 @@ runs are payload, never local echo and never silently dropped.
 """
 import unittest
 
-from deskmate_formats.telecom.link import ACCEPTED, REJECTED, DeliveryError, SendReceipt
+from deskmate_formats.telecom.link import (
+    ACCEPTED, PARTIAL, REJECTED, UNKNOWN, DeliveryError, SendReceipt,
+)
 from deskmate_formats.telecom.modem import ModemConfig, ModemPair, VirtualModem
 
 GUARD = 1000
@@ -91,8 +93,8 @@ class DialTests(unittest.TestCase):
         self.assertTrue(a.connected)
         # A dial is only a command after the guard-time escape returns the
         # modem to command mode; in data mode the same bytes are payload.
-        pair.feed(a, b'+++', 20)
-        a.tick(20 + GUARD)
+        pair.feed(a, b'+++', 5 + GUARD)
+        a.tick(5 + 2 * GUARD)
         pair.feed(a, b'AT D5550100\r\n', 5000)
         self.assertIn(b'BUSY\r\n', bytes(out['a']))
 
@@ -134,20 +136,46 @@ class EscapePayloadTests(unittest.TestCase):
     def test_four_consecutive_pluses_are_all_payload(self):
         pair, a, b, out = connected()
         pair.feed(a, b'++++', 20)
+        # Three pluses without a qualifying pre-guard are forwarded at once; the
+        # fourth is a fresh one-plus run, flushed when its guard window ends.
+        pair.tick(20 + GUARD)
         self.assertEqual(pair.totals['a_to_b'], 4)
         self.assertTrue(bytes(out['b']).endswith(b'++++'))
 
-    def test_plus_run_split_across_feeds_becomes_a_guarded_escape(self):
+    def test_plus_run_split_across_feeds_does_not_manufacture_silence(self):
         pair, a, b, out = connected()
         pair.feed(a, b'+', 20)
         pair.feed(a, b'+', 40)
         pair.feed(a, b'+', 60)
-        self.assertTrue(a.escape_pending)
+        self.assertFalse(a.escape_pending)
         self.assertEqual(a.tick(60 + GUARD), [])
+        self.assertEqual(a.state, 'data')
+        self.assertNotIn(b'OK\r\n', bytes(out['a']))
+        self.assertEqual(pair.totals['a_to_b'], 3)
+        self.assertTrue(bytes(out['b']).endswith(b'+++'))
+
+    def test_escape_immediately_after_connect_is_payload(self):
+        pair, a, b, out = connected()
+        pair.feed(a, b'+++', 2)
+        a.tick(2 + GUARD)
+        self.assertEqual(a.state, 'data')
+        self.assertEqual(pair.totals['a_to_b'], 3)
+        self.assertTrue(bytes(out['b']).endswith(b'+++'))
+        self.assertNotIn(b'OK\r\n', bytes(out['a']))
+
+    def test_escape_immediately_after_ato_is_payload_until_the_guard_elapses(self):
+        pair, a, b, out = connected()
+        at = 1 + GUARD
+        pair.feed(a, b'+++', at)
+        a.tick(at + GUARD)
         self.assertEqual(a.state, 'command')
-        self.assertIn(b'OK\r\n', bytes(out['a']))
-        self.assertEqual(pair.totals['a_to_b'], 0)
-        self.assertNotIn(b'+++', bytes(out['a']))
+        pair.feed(a, b'ATO\r\n', 5000)
+        self.assertEqual(a.state, 'data')
+        pair.feed(a, b'+++', 5001)
+        a.tick(5001 + GUARD)
+        self.assertEqual(a.state, 'data')
+        self.assertEqual(pair.totals['a_to_b'], 3)
+        self.assertTrue(bytes(out['b']).endswith(b'+++'))
 
     def test_plus_run_split_beyond_the_guard_is_forwarded_in_order(self):
         pair, a, b, out = connected()
@@ -203,8 +231,8 @@ class EscapePayloadTests(unittest.TestCase):
 
     def test_return_from_command_mode_resumes_data(self):
         pair, a, b, out = connected()
-        pair.feed(a, b'+++', 20)
-        pair.tick(20 + 2 * GUARD)
+        pair.feed(a, b'+++', 1 + GUARD)
+        pair.tick(1 + 3 * GUARD)
         self.assertEqual(a.state, 'command')
         pair.feed(a, b'ATO\r\n', 4000)
         self.assertEqual(a.state, 'data')
@@ -265,8 +293,8 @@ class LifecycleTests(unittest.TestCase):
 
     def test_reset_during_established_call_drops_carrier_on_both_ends(self):
         pair, a, b, out = connected()
-        pair.feed(a, b'+++', 20)
-        pair.tick(20 + 2 * GUARD)
+        pair.feed(a, b'+++', 1 + GUARD)
+        pair.tick(1 + 3 * GUARD)
         pair.feed(a, b'ATZ\r\n', 4000)
         self.assertFalse(a.connected)
         self.assertFalse(b.connected)
@@ -276,8 +304,8 @@ class LifecycleTests(unittest.TestCase):
 
     def test_hangup_after_connection_clears_both_ends(self):
         pair, a, b, out = connected()
-        pair.feed(a, b'+++', 20)
-        pair.tick(20 + 2 * GUARD)
+        pair.feed(a, b'+++', 1 + GUARD)
+        pair.tick(1 + 3 * GUARD)
         pair.feed(a, b'ATH\r\n', 4000)
         self.assertFalse(a.connected)
         self.assertFalse(b.connected)
@@ -491,6 +519,125 @@ class BatchedTimingTests(unittest.TestCase):
         self.assertEqual(pair.totals['a_to_b'], 11)
         self.assertEqual(a.state, 'data')
         self.assertFalse(a.escape_pending)
+
+
+class AtoLineEndingTests(unittest.TestCase):
+    def escaped(self):
+        pair, a, b, out = connected()
+        at = 1 + GUARD
+        pair.feed(a, b'+++', at)
+        a.tick(at + GUARD)
+        self.assertEqual(a.state, 'command')
+        return pair, a, b, out
+
+    def test_ato_with_crlf_in_one_batch_consumes_the_optional_lf(self):
+        pair, a, b, out = self.escaped()
+        pair.feed(a, b'ATO\r\n', 5000)
+        self.assertEqual(a.state, 'data')
+        self.assertEqual(pair.totals['a_to_b'], 0)
+
+    def test_lf_in_a_later_batch_is_payload_and_cannot_disappear(self):
+        pair, a, b, out = self.escaped()
+        pair.feed(a, b'ATO\r', 5000)
+        pair.feed(a, b'\n', 5001)
+        self.assertEqual(a.state, 'data')
+        self.assertEqual(pair.totals['a_to_b'], 1)
+        self.assertTrue(bytes(out['b']).endswith(b'\n'))
+
+
+class BatchedLifecycleTests(unittest.TestCase):
+    def test_dial_and_hangup_in_one_batch_are_applied_in_order(self):
+        pair, a, b, _ = build(auto_answer=0)
+        pair.feed(a, b'AT D5550100\r\nATH\r\n', 0)
+        self.assertIsNone(pair.pending_call)
+        self.assertFalse(a.dialing)
+        self.assertFalse(a.connected)
+        self.assertFalse(b.ringing)
+        b.tick(5000)
+        self.assertFalse(b.connected)
+
+    def test_dial_and_reset_in_one_batch_leave_no_stale_call(self):
+        pair, a, b, _ = build(auto_answer=0)
+        pair.feed(a, b'AT D5550100\r\nATZ\r\n', 0)
+        self.assertIsNone(pair.pending_call)
+        self.assertFalse(a.dialing)
+        self.assertFalse(b.ringing)
+
+    def test_failed_dial_clears_the_dialing_flag(self):
+        pair, a, _, out = build(numbers=('5550100', '5550199'))
+        pair.feed(a, b'AT D5550100\r\n', 0)
+        self.assertIn(b'NO ANSWER\r\n', bytes(out['a']))
+        self.assertFalse(a.dialing)
+        self.assertIsNone(pair.pending_call)
+
+    def test_busy_dial_clears_the_dialing_flag(self):
+        pair, a, b, out = connected()
+        at = 1 + GUARD
+        pair.feed(a, b'+++', at)
+        a.tick(at + GUARD)
+        pair.feed(a, b'AT D5550100\r\n', 5000)
+        self.assertIn(b'BUSY\r\n', bytes(out['a']))
+        self.assertFalse(a.dialing)
+        self.assertTrue(a.connected)
+
+    def test_reset_clears_recorded_registers_and_selectors(self):
+        pair, a, _, out = build()
+        pair.feed(a, b'AT S10=20 X1\r\n', 0)
+        self.assertEqual(a.registers, {'S10': 20})
+        self.assertEqual(a.selectors, {'X': 1})
+        pair.feed(a, b'ATZ\r\n', 10)
+        self.assertEqual(a.registers, {'S0': 0})
+        self.assertEqual(a.selectors, {})
+
+
+class DeliveryAccountingTests(unittest.TestCase):
+    def test_full_write_is_accepted_but_not_independently_verified(self):
+        pair, a, b, _ = connected()
+        b.sink = lambda data: SendReceipt(len(data), len(data), ACCEPTED)
+        pair._handle(a, ('data', b'ABCD'), 20)
+        self.assertEqual(pair.totals['a_to_b'], 4)
+        self.assertEqual(pair.accounting.accepted, 4)
+        self.assertEqual(pair.accounting.verified, 0)
+
+    def test_partial_write_counts_only_the_queued_bytes(self):
+        pair, a, b, _ = connected()
+        b.sink = lambda data: SendReceipt(len(data), 2, PARTIAL)
+        with self.assertRaises(DeliveryError) as caught:
+            pair._handle(a, ('data', b'ABCD'), 20)
+        self.assertEqual(caught.exception.receipt.status, PARTIAL)
+        self.assertEqual(pair.accounting.offered, 4)
+        self.assertEqual(pair.accounting.accepted, 2)
+        self.assertEqual(pair.accounting.partial, 4)
+        self.assertEqual(pair.totals['a_to_b'], 0)
+
+    def test_rejected_write_is_not_delivery(self):
+        pair, a, b, _ = connected()
+        b.sink = lambda data: SendReceipt(len(data), 0, REJECTED)
+        with self.assertRaises(DeliveryError):
+            pair._handle(a, ('data', b'ABCD'), 20)
+        self.assertEqual(pair.accounting.rejected, 4)
+        self.assertEqual(pair.accounting.accepted, 0)
+        self.assertEqual(pair.totals['a_to_b'], 0)
+
+    def test_unknown_acceptance_is_not_delivery(self):
+        pair, a, b, _ = connected()
+        b.sink = lambda data: SendReceipt(len(data), None, UNKNOWN)
+        with self.assertRaises(DeliveryError):
+            pair._handle(a, ('data', b'ABCD'), 20)
+        self.assertEqual(pair.accounting.unknown, 4)
+        self.assertEqual(pair.accounting.accepted, 0)
+        self.assertEqual(pair.totals['a_to_b'], 0)
+
+    def test_discarded_peer_bytes_are_offered_but_not_accepted(self):
+        pair, a, b, _ = connected()
+        b.connected = False
+        b.state = 'command'
+        with self.assertRaises(DeliveryError):
+            pair._handle(a, ('data', b'ABCD'), 20)
+        self.assertEqual(pair.accounting.offered, 4)
+        self.assertEqual(pair.accounting.refused_by_guest, 4)
+        self.assertEqual(pair.accounting.accepted, 0)
+        self.assertEqual(pair.totals['a_to_b'], 0)
 
 
 if __name__ == '__main__':
