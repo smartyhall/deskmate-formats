@@ -61,13 +61,27 @@ def _direct_interpreter():
     executable names the interpreter the environment was created from, so it adds
     no such level.
 
-    The fallback is deliberate: ``sys._base_executable`` is absent outside a
-    virtual environment, a recorded path can no longer exist, and for a system
-    interpreter it already equals ``sys.executable``.  In each of those cases the
-    current interpreter is the honest answer, and only a path that is really on
-    disk and really different is preferred, so this changes nothing off Windows
-    and nothing outside a virtual environment.
+    The substitution is restricted to Windows deliberately.  It corrects one
+    measured wrapper, it is not a general "prefer the base interpreter" rule:
+    the extra level exists because a copy-mode environment cannot copy the real
+    interpreter, and that is the only configuration in which it has been
+    measured.  On POSIX the environment's ``bin/python`` is a symbolic link to
+    the base executable, or a copy of the real binary, so executing either one is
+    executing the interpreter itself -- no second level appears and
+    ``sys.executable`` already names the process that runs the code.  Selecting
+    ``sys._base_executable`` there would change which interpreter the fixtures
+    run under without evidence that anything needed changing, which is why it is
+    not done.
+
+    Within Windows the fallback is deliberate: ``sys._base_executable`` is
+    missing on interpreters older than 3.11, a recorded path can no longer
+    exist, and outside a virtual environment it already equals
+    ``sys.executable``.  In each of those cases the current interpreter is the
+    honest answer, and only a path that is really on disk and really different
+    is preferred.
     """
+    if os.name != "nt":
+        return sys.executable
     base = getattr(sys, "_base_executable", None)
     if base and base != sys.executable and os.path.exists(base):
         return base
@@ -99,6 +113,33 @@ FIXTURE_INTERPRETER = _direct_interpreter()
 POSIX = unittest.skipIf(os.name == "nt", "POSIX session semantics")
 
 
+ABSENT = "absent"
+PARTIAL = "partial"
+COMPLETE = "complete"
+
+
+def read_marker(path):
+    """One read of the marker path, as ``(status, value)``.
+
+    ``ABSENT`` means nothing is at the path.  ``PARTIAL`` means a file is there
+    and does not yet hold two integers -- and that includes the empty file,
+    which is the case worth naming: creation and completion are separate events,
+    so an existing file with no payload is a publication that has started and
+    not finished.  Reading it as absence is how a non-atomic writer can pass a
+    check that believes it counts partial publications.  ``COMPLETE`` carries
+    the ``(owner, child)`` pair, both values derived from this one read so a
+    pair can never be assembled from two different publications.
+    """
+    try:
+        text = path.read_text(encoding="ascii")
+    except FileNotFoundError:
+        return ABSENT, ()
+    fields = tuple(text.split())
+    if len(fields) == 2 and all(field.isdigit() for field in fields):
+        return COMPLETE, (int(fields[0]), int(fields[1]))
+    return PARTIAL, fields
+
+
 def await_marker(path, timeout=12.0):
     """Return the ``(owner, child)`` PIDs the spawner published, or ``None``.
 
@@ -107,19 +148,15 @@ def await_marker(path, timeout=12.0):
     descheduled mid-publication produces a wait instead of a ``ValueError``.
     The spawner's atomic replacement means a real marker is already complete;
     this loop is the second guard, and the bound is the fixture's original one
-    (600 polls at 20 ms).
-
-    Each poll reads the file once and derives both values from that one read, so
-    the pair can never be assembled from two different publications.
+    (600 polls at 20 ms).  A partial publication is waited on -- not accepted,
+    and not folded back into absence: the regression below is where the
+    difference between those two is counted.
     """
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
-        try:
-            fields = path.read_text(encoding="ascii").split()
-        except FileNotFoundError:
-            fields = []
-        if len(fields) == 2 and all(field.isdigit() for field in fields):
-            return int(fields[0]), int(fields[1])
+        status, value = read_marker(path)
+        if status == COMPLETE:
+            return value
         time.sleep(0.02)
     return None
 
@@ -155,7 +192,12 @@ class ProcessTreeTests(unittest.TestCase):
         process = subprocess.Popen([FIXTURE_INTERPRETER, "-I", "-c", SPAWNER,
                                     str(marker), FIXTURE_INTERPRETER,
                                     str(published_after)], **kwargs)
-        self.addCleanup(kill, process.pid)
+        # The spawner is ours and sleeps 30 s, so its number is worth ending only
+        # while the creation stamp still names the process just started.  That
+        # stamp is taken here, the only point at which that is known; the read
+        # and a later kill are not one atomic step (see clean_member).
+        self.addCleanup(self.clean_member, process.pid,
+                        process_health.process_health_identity(process.pid))
         published = await_marker(marker)
         self.assertIsNotNone(published,
                              "the synthetic spawner never published both PIDs")
@@ -189,10 +231,22 @@ class ProcessTreeTests(unittest.TestCase):
         """End one member this fixture started, and only while it is still that one.
 
         The recorded number may carry a different instance by the time cleanup
-        runs, so the creation stamp taken while the child was known to be ours
-        decides.  A mismatched or unreadable stamp is left alone: the synthetic
-        child sleeps only long enough to expire by itself, which is not worth a
+        runs, so the creation stamp taken while the process was known to be ours
+        decides.  A mismatched or unreadable stamp is left alone: every synthetic
+        member sleeps only long enough to expire by itself, which is not worth a
         stranger's process.
+
+        This is identity *checking*, not race-free termination.  Nothing in the
+        portable interface kills a number only if it still names a given
+        instance, so the instance can in principle be replaced between
+        ``verify_process`` and ``kill``.  Closing that window needs a handle
+        retained from creation -- ``OpenProcess`` and then ``TerminateProcess``
+        on Windows, ``pidfd_send_signal`` on Linux -- and this fixture starts its
+        members with ``Popen`` and does not take a platform dependency to hold
+        one.  What the stamp changes is the size of the exposure: instead of
+        killing whatever wears the number for as long as the test ran, the
+        fixture kills only a process that still matches, within two adjacent
+        calls.
         """
         if identity is not None and process_health.verify_process(pid, identity) == "alive":
             kill(pid)
@@ -260,25 +314,31 @@ class ProcessTreeTests(unittest.TestCase):
         afterwards, and the owner value it carries must be the process this test
         started while the child it carries is the live process the walk finds,
         rather than a half-written file.
+
+        An existing empty marker is a partial publication, not absence, and the
+        poll below counts it: the two were once conflated here, so a non-atomic
+        writer that created the marker before filling it satisfied the
+        "no partial marker" assertion while producing exactly one.  The two-PID
+        payload widens the same window -- a writer that emits the owner before
+        the child leaves a readable single value -- and both shapes are counted
+        against the same assertion, so the regression bites on either.
         """
         marker = self.root / "spawned"
         pending = self.root / "spawned.pending"
         kwargs = {} if os.name == "nt" else {"start_new_session": True}
         process = subprocess.Popen([FIXTURE_INTERPRETER, "-I", "-c", SPAWNER,
                                     str(marker), FIXTURE_INTERPRETER, "0.4"], **kwargs)
-        self.addCleanup(kill, process.pid)
+        self.addCleanup(self.clean_member, process.pid,
+                        process_health.process_health_identity(process.pid))
         partial, published = [], None
         deadline = time.monotonic() + 12.0
         while time.monotonic() < deadline:
-            try:
-                fields = marker.read_text(encoding="ascii").split()
-            except FileNotFoundError:
-                fields = []
-            if len(fields) == 2 and all(field.isdigit() for field in fields):
-                published = (int(fields[0]), int(fields[1]))
+            status, value = read_marker(marker)
+            if status == COMPLETE:
+                published = value
                 break
-            if fields:
-                partial.append(fields)
+            if status == PARTIAL:
+                partial.append(value)
             time.sleep(0.02)
         self.assertEqual(partial, [], "a partial marker was visible to a reader")
         self.assertIsNotNone(published,
@@ -380,7 +440,8 @@ class ProcessTreeTests(unittest.TestCase):
             [sys.executable, "-I", "-c", owner_script, str(paths["middle"]),
              str(paths["leaf"]), str(leaf_pid), str(middle_pid)],
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-        self.addCleanup(kill, owner.pid)
+        self.addCleanup(self.clean_member, owner.pid,
+                        process_health.process_health_identity(owner.pid))
         claim = process_tree.tree_claim(owner.pid)
         self.assertIsNotNone(claim)
         for _ in range(600):
@@ -390,10 +451,16 @@ class ProcessTreeTests(unittest.TestCase):
         self.assertTrue(all(path.exists() and path.read_text()
                             for path in (leaf_pid, middle_pid)),
                         "the synthetic chain never reported its members")
-        self.addCleanup(kill, int(leaf_pid.read_text()))
+        leaf = int(leaf_pid.read_text())
+        self.addCleanup(self.clean_member, leaf,
+                        process_health.process_health_identity(leaf))
         self.assertEqual(process_tree.tree_state(claim)["descendants"], "alive")
         middle = int(middle_pid.read_text())
-        leaf = int(leaf_pid.read_text())
+        # This kill is the test's own act, not cleanup: it removes the level
+        # that hides the leaf.  Checking that the number is still alive narrows
+        # the reuse window; it cannot close it (see clean_member).
+        self.assertEqual(process_health.process_status(middle), "alive",
+                         "the intermediate parent is the process just waited for")
         kill(middle)
         for _ in range(250):
             if process_health.process_status(middle) in ("stopped", "not-found"):
