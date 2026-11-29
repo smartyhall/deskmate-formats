@@ -1,71 +1,81 @@
 Candidate reStructuredText for CPython
-======================================
+=======================================
 
 Prepared by DeskMate upstream contribution qualification 001, 2026-11-29.
-Checked against python/cpython `main` as read on that date. Nothing here has
-been submitted.
+Checked against python/cpython ``main`` at commit
+``0423fc6ca4e689c82b038133bb8a3717306f140c``, read on that date.  Nothing here
+has been submitted.
 
-Both hunks are self-contained. The `venv.rst` hunk is a new subsection of
-"How venvs work", placed after the paragraph that explains `sys.prefix` and
-`sys.base_prefix` and before the activation-script paragraph. The
-`subprocess.rst` hunk extends the existing `Popen.pid` entry.
+Both hunks are self-contained.  Neither documents ``sys._base_executable`` (a
+private attribute, absent from ``Doc/library/sys.rst``) or recommends setting
+``__PYVENV_LAUNCHER__`` (an internal variable the maintainer declines to
+support; see gh-83086).
 
-Neither hunk documents `sys._base_executable` (a private attribute, absent from
-`Doc/library/sys.rst`) or recommends setting `__PYVENV_LAUNCHER__` (an internal
-variable the maintainer declines to support; see gh-83086).
+Every statement below is qualified as behaviour that CPython's Windows launcher
+is observed to produce, not as a guarantee that holds regardless of the process
+arrangement around it.  An enclosing job object, or another supervisor, can
+keep a descendant visible or end it where the text says neither happens; that
+qualification is part of the proposed wording, not a footnote to it.
 
 
 ----------------------------------------------------------------------------
 1. Doc/library/venv.rst — new subsection in "How venvs work"
 ----------------------------------------------------------------------------
 
+Insertion point: immediately after the paragraph ending "running from a virtual
+environment." and immediately before the paragraph beginning "A virtual
+environment may be ``activated``".  In the file at the pinned revision those
+are lines 213-219 and 221.
+
 .. _venv-windows-redirector:
 
 Windows and the ``python.exe`` redirector
 -----------------------------------------
 
-On Windows, unless the environment was created with symbolic links, the
-:file:`Scripts\\python.exe` of a virtual environment is not a copy of the
-interpreter.  It is a small launcher, :file:`venvlauncher.exe`, which reads
-``home`` from :file:`pyvenv.cfg`, starts that installation's interpreter as a
-child process, waits for it, and exits with the child's exit status.  This is
-why the environment keeps working when the base installation is upgraded in
-place.
+On Windows, unless the environment was created with symbolic links,
+:file:`Scripts\\python.exe` is not a copy of the interpreter.  It is a small
+launcher, :file:`venvlauncher.exe`, which reads ``home`` from
+:file:`pyvenv.cfg`, starts that installation's interpreter as a child process,
+waits for it, and exits with the child's exit status.  This is why the
+environment keeps working when the base installation is upgraded in place.
 
-The interpreter that executes Python code is therefore the *base* installation's
-executable, while :data:`sys.executable` reports the virtual environment's
-launcher.  Both are intentional, and together they have consequences for code
-that reasons about processes:
+The interpreter that executes Python code is therefore the *base*
+installation's executable, while :data:`sys.executable` reports the
+environment's launcher.  That is a property of the launcher ``venv`` ships on
+Windows, not of :mod:`subprocess`.  What follows is what that launcher is
+observed to do when no other supervisor constrains the processes: an enclosing
+Windows job object, or another supervisor, can keep a descendant visible, or
+end it, where this description says neither happens.
 
 * :attr:`subprocess.Popen.pid` is the identifier of the launcher, not of the
   process that runs the code.  Inside that process, :func:`os.getpid` returns a
   different number.
 
-* Requesting termination of the launcher terminates the interpreter that is
-  running the code.  Processes that the code started are not terminated, and
-  once the intermediate interpreter has exited they can no longer be reached by
-  following parent process identifiers from the launcher.
+* Terminating the launcher ends the interpreter that is running the code, which
+  exits with status 0.  Processes that the code started are not terminated by
+  that, and once the intermediate interpreter has exited they can no longer be
+  found by following parent process identifiers from the launcher.  They do
+  keep running, and a job object that contains them still accounts for them.
 
 * The launcher exits with the interpreter's status, so a normal exit is
-  indistinguishable from that of a single-process interpreter by exit status
-  alone.
+  indistinguishable, by exit status alone, from that of a single-process
+  interpreter.
 
-To associate a launched interpreter with a process, have the child report
-:func:`os.getpid` to the parent over a pipe or another channel, rather than
-inferring its identity from the identifier that :class:`subprocess.Popen`
-returns.
+Code that needs the identity of the interpreter it started should have the
+child report :func:`os.getpid` to the parent over a pipe or another channel,
+rather than inferring it from the identifier :class:`subprocess.Popen` returns.
 
 .. seealso::
 
-   :issue:`83086` discusses why the launcher exists and the constraints it
-   places on process identity.
+   :gh:`83086` discusses why the launcher exists and the constraints it places
+   on process identity.
 
 
 ----------------------------------------------------------------------------
 2. Doc/library/subprocess.rst — note on Popen.pid
 ----------------------------------------------------------------------------
 
-Existing text::
+Existing text (lines 953-958 at the pinned revision)::
 
    .. attribute:: Popen.pid
 
@@ -74,39 +84,65 @@ Existing text::
       Note that if you set the *shell* argument to ``True``, this is the process ID
       of the spawned shell.
 
-Add::
+Add the following note at the end of that attribute block, indented to the
+block's own three spaces::
 
       .. note::
 
-         On Windows, a virtual environment's ``python.exe`` is a launcher that
-         starts the base installation's interpreter as a child process.  When the
-         launched program is such a launcher, this attribute is the process ID of
-         the launcher, not of the interpreter that runs the code.  See
-         :ref:`venv-windows-redirector`.
+         On Windows, unless the virtual environment was created with symbolic
+         links, its :file:`Scripts\\python.exe` is a launcher that starts the
+         base installation's interpreter as a child process.  When the program
+         named by *args* or *executable* is such a launcher, this attribute is
+         the process ID of the launcher, not of the interpreter that runs the
+         code.  See :ref:`venv-windows-redirector`.
 
 
 ----------------------------------------------------------------------------
 Notes for the reviewer
 ----------------------------------------------------------------------------
 
-* The first paragraph deliberately says "unless the environment was created with
-  symbolic links".  Symlink-mode environments could not be measured on the
-  preparing host (no SeCreateSymbolicLinkPrivilege), so the text does not
-  describe them beyond that qualifier.
+* Revision and sources.  `PC/venvlauncher.c`, `Doc/library/venv.rst`,
+  `Doc/library/subprocess.rst`, `Doc/library/sys.rst`,
+  `Lib/multiprocessing/popen_spawn_win32.py` and
+  `Doc/tools/extensions/issue_role.py` were read at
+  `0423fc6ca4e689c82b038133bb8a3717306f140c`.  Relevant lines in
+  `PC/venvlauncher.c`: `smuggle_path()` at 325, the job limit flags at 415-416,
+  `CreateProcessW` at 445, `AssignProcessToJobObject` at 451,
+  `GetExitCodeProcess` at 454, and the comment "We do not update argv[0] ..."
+  at 485-486 with the `smuggle_path()` call at 487.
+
+* `:gh:` rather than `:issue:`.  `Doc/tools/extensions/issue_role.py` registers
+  `:issue:` for bugs.python.org identifiers and `:gh:` for GitHub ones, and the
+  `:issue:` role raises for an identifier above 47261.  gh-83086 is a GitHub
+  identifier, so `:gh:`83086`` is the correct role; `:issue:`83086`` would
+  produce a documentation build error rather than a link.
+
+* Why "unless the environment was created with symbolic links".  Symlink-mode
+  environments were not measured on the preparing host (no
+  `SeCreateSymbolicLinkPrivilege`; `python -m venv --symlinks` fell back to
+  copies with WinError 1314).  The text therefore does not describe them at
+  all rather than describing them by inference.
 
 * "exits with the child's exit status" is what `PC/venvlauncher.c` returns and
-  what the probe measured (status 7 propagated through both processes).
+  what the probe measured: status 7 propagated through both processes, in 3.13
+  and in 3.14.
 
-* The bullet about termination is the measured kernel behaviour: the launcher
-  assigns the interpreter to a job object created with
-  `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`, so closing the launcher's handle ends the
-  interpreter with status 0.  The text states the user-visible consequence and
-  deliberately omits the job-object mechanism, which is an implementation
-  detail.
+* The bullet about termination is measured kernel behaviour of the launcher's
+  own job object (`JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`, lines 415-416).  The
+  text states the user-visible consequence and deliberately omits the mechanism,
+  which is an implementation detail.  Status 0 is measured, not inferred.
 
-* "can no longer be reached by following parent process identifiers" is exact:
-  Windows keeps the dead process's identifier in the children's parent field, so
-  a walk that starts at the launcher finds nothing.  The processes still exist.
+* "can no longer be found by following parent process identifiers" is exact for
+  this arrangement: Windows keeps the dead process's identifier in its
+  children's parent field, so a walk that starts at the launcher finds nothing,
+  while the processes themselves still exist and remain visible to an enclosing
+  job object.  Both facts are measured in results.json.
 
-* The `:issue:` role and the `.. seealso::` form follow the conventions already
-  used elsewhere in the library reference.
+* Version applicability is stated in the repository report, not in the proposed
+  documentation text.  The redirector appears in 3.7.2 per the existing
+  `versionchanged` notes in `Doc/library/venv.rst` (lines 521-529); the
+  measurements cover 3.13.17 and 3.14.10 only, and the text therefore makes no
+  version claim.
+
+* The `.. seealso::` form and the `:attr:`/`:class:` roles follow the
+  conventions already used in the library reference.

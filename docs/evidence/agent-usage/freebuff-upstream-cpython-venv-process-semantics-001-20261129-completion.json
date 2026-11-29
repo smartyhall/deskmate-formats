@@ -5,7 +5,10 @@
   "campaign_id": "freebuff-upstream-cpython-venv-process-semantics-001-20261129",
   "checkpoint": "completion",
   "observed_at_utc": "2026-11-29T12:13:34Z",
-  "observed_at_note": "Recorded at the completion checkpoint, after every measurement and check.",
+  "observed_at_note": "Recorded at the completion checkpoint, after every measurement and check. The totals below were revised at the review-correction checkpoint, 2026-11-29T17:01:48Z, which is recorded in its own receipt rather than back-dated here.",
+  "revision": "review-corrections",
+  "revised_at_utc": "2026-11-29T17:01:48Z",
+  "revision_note": "An independent review of PR #250 raised eleven findings, all addressed without waiver. The probe was corrected and re-run in six configurations, and the published results were regenerated from those journals; see freebuff-upstream-cpython-venv-process-semantics-001-20261129-review-corrections.json.",
   "git_revision": null,
   "git_revision_note": "A receipt that ships with its own commit cannot contain that commit's identity; branch freebuff/upstream-cpython-venv-process-semantics-001 and the pull request carry it. The base revision is cddb7ef39c9e6aeb86993797beaef241b095ff94.",
   "execution_mode": "local desktop agent in one dedicated worktree; private evidence in the campaign's evidence directory; no global Python installation modified and no package installed",
@@ -14,16 +17,16 @@
   "model_note": "Not exposed to agent tools and not independently verified. No paid provider was connected and no additional worker dispatched.",
   "source": {
     "kind": "local allowlisted collector",
-    "version": "campaign probe journal schema 1; repository audit; Ruff; REUSE",
-    "detail": "Five probe runs against four interpreter configurations plus one enclosing Job Object run, each journal retained privately; the published results are sanitized and role-based."
+    "version": "campaign probe journal schema 2; repository audit; Ruff; REUSE",
+    "detail": "Eleven probe runs: five from the first round against four interpreter configurations plus one enclosing Job Object run, and six re-runs of the corrected reproducer (system and copy-mode environment for each version, plus an enclosing Job Object run for each). Each journal is retained privately; the published results are sanitized and role-based."
   },
-  "coverage": "Completed: upstream landscape (CPython issues, source, docs, contribution policy), standalone stdlib reproducer, ten case observations across CPython 3.13.17 and 3.14.10 in system and copy-mode virtual-environment configurations, one enclosing Job Object run, three workaround scenarios, and a documentation proposal. Three qualification cells are recorded unavailable (symlink-mode environment, current development revision, POSIX control). No upstream issue or PR was submitted.",
+  "coverage": "Completed: upstream landscape (CPython issues, source, docs and contribution policy, re-verified at pinned CPython commit 0423fc6), a standalone stdlib announcement-free reproducer restricted to Windows, twenty-two case observations across CPython 3.13.17 and 3.14.10 in system, copy-mode virtual-environment and enclosing Job Object configurations, nine workaround scenarios, identity-verification negative controls, and a documentation proposal. Three qualification cells are recorded unavailable (symlink-mode environment, current development revision, POSIX control). No upstream issue or PR was submitted.",
   "attribution_limits": "Provider token, credit and allowance figures are not exposed to the agent. The measurements below are this campaign's own observation counts and repository checks, not provider consumption. No other campaign's evidence is attributed here.",
-  "status": "complete: reproducer, measurements, classification and proposal prepared; upstream submission deliberately withheld pending human review",
+  "status": "complete after review corrections: reproducer, measurements, classification and proposal prepared and qualified; upstream submission deliberately withheld pending human review and operator authorization",
   "measurements": [
     {
       "metric": "probe_runs",
-      "value": 5,
+      "value": 11,
       "unit": "runs",
       "scope": "campaign",
       "semantics": "incremental",
@@ -31,16 +34,16 @@
     },
     {
       "metric": "case_observations",
-      "value": 10,
+      "value": 22,
       "unit": "cases",
       "scope": "campaign",
       "semantics": "incremental",
       "observed_at_utc": "2026-11-29T12:13:34Z",
-      "note": "natural exit and forced termination, per interpreter configuration"
+      "note": "natural exit and forced termination, per interpreter configuration; ten in the first round and twelve in the correction round"
     },
     {
       "metric": "workaround_scenarios",
-      "value": 3,
+      "value": 9,
       "unit": "scenarios",
       "scope": "campaign",
       "semantics": "incremental",
@@ -56,6 +59,24 @@
       "note": "3.13.17 and 3.14.10, each as a base installation and as a copy-mode environment"
     },
     {
+      "metric": "job_object_configurations",
+      "value": 2,
+      "unit": "configurations",
+      "scope": "campaign",
+      "semantics": "incremental",
+      "observed_at_utc": "2026-11-29T17:01:48Z",
+      "note": "3.13.17 and 3.14.10 copy-mode environments, launch suspended and assigned before resume"
+    },
+    {
+      "metric": "identity_guard_checks",
+      "value": 24,
+      "unit": "checks",
+      "scope": "campaign",
+      "semantics": "incremental",
+      "observed_at_utc": "2026-11-29T17:01:48Z",
+      "note": "four controls per correction-round run: no handle, no creation stamp, mismatched stamp and correct stamp"
+    },
+    {
       "metric": "host_process_cleanup",
       "value": 0,
       "unit": "leftover processes",
@@ -65,6 +86,6 @@
       "note": "verified after the final run with a Win32_Process query"
     }
   ],
-  "measurement_note": "Token, credit, quota and wall-clock figures remain unknown and absent rather than inferred. The zero above is a measured count, not an assumed value.",
+  "measurement_note": "Totals cover both rounds: five probe runs and ten case observations from the first, six probe runs and twelve from the review-correction round. The correction round's own counts, guard checks and containment checks are itemized in its receipt so the split stays traceable. Token, credit, quota and wall-clock figures remain unknown and absent rather than inferred; the zero above is a measured count, not an assumed value.",
   "private_evidence": "Campaign evidence directory outside Git: five probe journals, interpreter and redirector SHA-256 digests, the venv creation commands and the recorded --symlinks failure, and the unpacked standalone 3.14.10 build."
 }

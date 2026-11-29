@@ -5,6 +5,13 @@ No third-party packages, no project imports, standard library only.  The file
 is deliberately self-contained so it can be attached to an upstream issue and
 run against any CPython installation.
 
+Windows only
+------------
+Every measurement in this file is a Windows measurement.  On any other platform
+the probe exits with status 3 before it measures anything: it has no POSIX
+implementation and makes no POSIX claim.  A POSIX branch that has never been
+executed is not evidence of portability, so there is none here.
+
 What it measures
 ----------------
 1. ``Popen.pid`` versus the ``os.getpid()`` of the interpreter actually running
@@ -22,19 +29,32 @@ What it measures
 
 Safety
 ------
-* Every child self-expires after ``CHILD_LIFETIME`` seconds.
-* A PID is only signalled after its creation stamp matches the stamp observed
-  while the process was known to be ours; a mismatch leaves it alone.
+* Every process this file starts is started suspended and only resumed after
+  it has been assigned to the optional Job Object, so job membership is never
+  decided by a race with the process it is meant to contain.
+* The probe keeps the process handle returned by ``CreateProcessW`` and acts on
+  that handle.  A handle cannot be re-used for a recycled process identifier.
+* Descendants it did not start are claimed only if they appear in its own
+  descendant tree and still have the image recorded in that snapshot; the
+  creation stamp is read from the retained handle and re-checked before any
+  signal is sent.
+* Termination fails closed.  A missing handle, a missing creation stamp and an
+  unreadable or mismatched stamp all leave the process alone.  Anything the
+  probe cannot claim is left to its own 90-second self-expiry.
+* Every child self-expires after ``CHILD_LIFETIME`` seconds anyway.
 * Nothing outside the tracked set is enumerated destructively or signalled.
-* The whole run is bounded and writes its journal incrementally.
+* The whole run is bounded and writes its journal after every case.
+* ``--job-object`` closes the Job Object at the end, which terminates whatever
+  is still in it: only processes this probe launched are ever put there.
 
 Usage
 -----
     python venv_process_probe.py --out results.json
-    python venv_process_probe.py --out results.json --interpreter C:\\venv\\Scripts\\python.exe
+    python venv_process_probe.py --out results.json --interpreter C:\\\\venv\\\\Scripts\\\\python.exe
     python venv_process_probe.py --out results.json --job-object
 
-Exit status is 0 when every case completed, 2 when an environment is unusable.
+Exit status: 0 when every case completed, 2 when an interpreter is unusable,
+3 on an unsupported platform.
 """
 
 from __future__ import annotations
@@ -50,6 +70,8 @@ from pathlib import Path
 
 CHILD_LIFETIME = 90.0
 MARKER_TIMEOUT = 20.0
+LAUNCH_TIMEOUT = 30.0
+MAX_RUN_SECONDS = 420.0
 SAMPLE_DELAYS = (0.0, 0.2, 1.0)
 
 IS_WINDOWS = os.name == "nt"
@@ -138,14 +160,21 @@ def _same(left: str | None, right: str | None) -> bool:
 
 
 def _under(path: str | None, prefix: str | None) -> bool:
+    """True only when ``path`` is ``prefix`` itself or inside it.
+
+    A plain ``startswith`` would accept ``C:\\venv2`` for ``C:\\venv``, which is
+    how a containment check silently becomes a lie.
+    """
     if not path or not prefix:
         return False
     try:
-        return os.path.normcase(os.path.abspath(path)).startswith(
-            os.path.normcase(os.path.abspath(prefix))
-        )
+        candidate = os.path.normcase(os.path.abspath(path))
+        base = os.path.normcase(os.path.abspath(prefix))
     except (OSError, ValueError):
         return False
+    if candidate == base:
+        return True
+    return candidate.startswith(base + os.sep)
 
 
 # --------------------------------------------------------------------------
@@ -163,6 +192,16 @@ if IS_WINDOWS:
     _PROCESS_SET_QUOTA = 0x0100
     _SYNCHRONIZE = 0x00100000
     _TH32CS_SNAPPROCESS = 0x00000002
+    _CREATE_SUSPENDED = 0x00000004
+    _CREATE_UNICODE_ENVIRONMENT = 0x00000400
+    _STARTF_USESTDHANDLES = 0x00000100
+    _STD_INPUT_HANDLE = -10
+    _STD_OUTPUT_HANDLE = -11
+    _STD_ERROR_HANDLE = -12
+    _WAIT_OBJECT_0 = 0x00000000
+    _JOB_OBJECT_BASIC_ACCOUNTING_INFORMATION = 1
+    _JOB_OBJECT_EXTENDED_LIMIT_INFORMATION = 9
+    _JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE = 0x2000
     _INVALID_HANDLE_VALUE = _ct.c_void_p(-1).value
 
     class _PROCESSENTRY32W(_ct.Structure):
@@ -177,6 +216,36 @@ if IS_WINDOWS:
             ("pcPriClassBase", _wt.LONG),
             ("dwFlags", _wt.DWORD),
             ("szExeFile", _wt.WCHAR * 260),
+        ]
+
+    class _STARTUPINFOW(_ct.Structure):
+        _fields_ = [
+            ("cb", _wt.DWORD),
+            ("lpReserved", _wt.LPWSTR),
+            ("lpDesktop", _wt.LPWSTR),
+            ("lpTitle", _wt.LPWSTR),
+            ("dwX", _wt.DWORD),
+            ("dwY", _wt.DWORD),
+            ("dwXSize", _wt.DWORD),
+            ("dwYSize", _wt.DWORD),
+            ("dwXCountChars", _wt.DWORD),
+            ("dwYCountChars", _wt.DWORD),
+            ("dwFillAttribute", _wt.DWORD),
+            ("dwFlags", _wt.DWORD),
+            ("wShowWindow", _wt.WORD),
+            ("cbReserved2", _wt.WORD),
+            ("lpReserved2", _ct.c_void_p),
+            ("hStdInput", _wt.HANDLE),
+            ("hStdOutput", _wt.HANDLE),
+            ("hStdError", _wt.HANDLE),
+        ]
+
+    class _PROCESS_INFORMATION(_ct.Structure):
+        _fields_ = [
+            ("hProcess", _wt.HANDLE),
+            ("hThread", _wt.HANDLE),
+            ("dwProcessId", _wt.DWORD),
+            ("dwThreadId", _wt.DWORD),
         ]
 
     class _JOBOBJECT_BASIC_LIMIT_INFORMATION(_ct.Structure):
@@ -226,14 +295,35 @@ if IS_WINDOWS:
 
     _kernel32.CreateToolhelp32Snapshot.argtypes = (_wt.DWORD, _wt.DWORD)
     _kernel32.CreateToolhelp32Snapshot.restype = _wt.HANDLE
-    _kernel32.Process32FirstW.argtypes = (_wt.HANDLE, _ct.POINTER(_PROCESSENTRY32W))
+    _kernel32.Process32FirstW.argtypes = (
+        _wt.HANDLE, _ct.POINTER(_PROCESSENTRY32W)
+    )
     _kernel32.Process32FirstW.restype = _wt.BOOL
-    _kernel32.Process32NextW.argtypes = (_wt.HANDLE, _ct.POINTER(_PROCESSENTRY32W))
+    _kernel32.Process32NextW.argtypes = (
+        _wt.HANDLE, _ct.POINTER(_PROCESSENTRY32W)
+    )
     _kernel32.Process32NextW.restype = _wt.BOOL
     _kernel32.OpenProcess.argtypes = (_wt.DWORD, _wt.BOOL, _wt.DWORD)
     _kernel32.OpenProcess.restype = _wt.HANDLE
     _kernel32.CloseHandle.argtypes = (_wt.HANDLE,)
     _kernel32.CloseHandle.restype = _wt.BOOL
+    _kernel32.GetStdHandle.argtypes = (_wt.DWORD,)
+    _kernel32.GetStdHandle.restype = _wt.HANDLE
+    _kernel32.CreateProcessW.argtypes = (
+        _wt.LPCWSTR,
+        _wt.LPWSTR,
+        _ct.c_void_p,
+        _ct.c_void_p,
+        _wt.BOOL,
+        _wt.DWORD,
+        _ct.c_void_p,
+        _wt.LPCWSTR,
+        _ct.POINTER(_STARTUPINFOW),
+        _ct.POINTER(_PROCESS_INFORMATION),
+    )
+    _kernel32.CreateProcessW.restype = _wt.BOOL
+    _kernel32.ResumeThread.argtypes = (_wt.HANDLE,)
+    _kernel32.ResumeThread.restype = _wt.DWORD
     _kernel32.TerminateProcess.argtypes = (_wt.HANDLE, _wt.UINT)
     _kernel32.TerminateProcess.restype = _wt.BOOL
     _kernel32.GetExitCodeProcess.argtypes = (_wt.HANDLE, _ct.POINTER(_wt.DWORD))
@@ -269,202 +359,356 @@ if IS_WINDOWS:
     )
     _kernel32.IsProcessInJob.restype = _wt.BOOL
 
+    def _open_process(pid: int, access: int):
+        return _kernel32.OpenProcess(access, False, pid)
 
-def _open(pid: int, access: int = _PROCESS_QUERY_LIMITED_INFORMATION | _SYNCHRONIZE):
-    return _kernel32.OpenProcess(access, False, pid)
+    def _creation_stamp(handle) -> int | None:
+        created, exited, kernel, user = (_wt.FILETIME() for _ in range(4))
+        if not _kernel32.GetProcessTimes(
+            handle, _ct.byref(created), _ct.byref(exited), _ct.byref(kernel),
+            _ct.byref(user),
+        ):
+            return None
+        return (created.dwHighDateTime << 32) | created.dwLowDateTime
 
+    def _exit_code(handle) -> int | None:
+        code = _wt.DWORD(0)
+        if not _kernel32.GetExitCodeProcess(handle, _ct.byref(code)):
+            return None
+        return int(code.value)
 
-def _creation_stamp(handle) -> int | None:
-    created, exited, kernel, user = (_wt.FILETIME() for _ in range(4))
-    if not _kernel32.GetProcessTimes(
-        handle, _ct.byref(created), _ct.byref(exited), _ct.byref(kernel),
-        _ct.byref(user),
-    ):
-        return None
-    return (created.dwHighDateTime << 32) | created.dwLowDateTime
+    def _status(handle) -> str:
+        """Liveness of the process behind ``handle``.
 
+        ``STILL_ACTIVE`` is also a legal exit code, so the object's signalled
+        state decides between "still running" and "exited with 259".
+        """
+        if handle is None:
+            return "no-handle"
+        code = _exit_code(handle)
+        if code is None:
+            return "unreadable"
+        if code != STILL_ACTIVE:
+            return "exit:%d" % code
+        if _kernel32.WaitForSingleObject(handle, 0) == _WAIT_OBJECT_0:
+            return "exit:259"
+        return "alive"
 
-def _status(handle) -> str:
-    code = _wt.DWORD(0)
-    if not _kernel32.GetExitCodeProcess(handle, _ct.byref(code)):
-        return "unreadable"
-    return "alive" if code.value == STILL_ACTIVE else "exit:%d" % code.value
+    def _image(handle) -> str | None:
+        buffer = _ct.create_unicode_buffer(32768)
+        size = _wt.DWORD(len(buffer))
+        if not _kernel32.QueryFullProcessImageNameW(
+            handle, 0, buffer, _ct.byref(size)
+        ):
+            return None
+        return buffer.value
 
+    class _Launched:
+        """A process the probe started, held by its own process handle.
 
-def _image(handle) -> str | None:
-    buffer = _ct.create_unicode_buffer(32768)
-    size = _wt.DWORD(len(buffer))
-    if not _kernel32.QueryFullProcessImageNameW(handle, 0, buffer,
-                                                _ct.byref(size)):
-        return None
-    return buffer.value
+        Identity never depends on a re-opened process identifier: the handle
+        comes from ``CreateProcessW``, so a recycled PID cannot be acted on by
+        mistake.
+        """
 
+        def __init__(self, pid: int, handle, creation: int | None) -> None:
+            self.pid = int(pid)
+            self.handle = handle
+            self.creation = creation
+            self._closed = False
 
+        def status(self) -> str:
+            return _status(self.handle)
 
-def snapshot():
-    """Return ``pid -> {ppid, image}`` from the operating system."""
-    if IS_WINDOWS:
-        return _snapshot_windows()
-    return _snapshot_posix()
+        def wait(self, timeout: float) -> int | None:
+            deadline = time.monotonic() + timeout
+            while True:
+                if _kernel32.WaitForSingleObject(self.handle, 0) == 0:
+                    return _exit_code(self.handle)
+                if time.monotonic() >= deadline:
+                    return None
+                time.sleep(0.02)
 
+        def terminate(self) -> str:
+            return terminate_verified(self.handle, self.creation)
 
-def _snapshot_windows() -> dict[int, dict]:
-    snap = _kernel32.CreateToolhelp32Snapshot(_TH32CS_SNAPPROCESS, 0)
-    if not snap or snap == _INVALID_HANDLE_VALUE:
-        raise OSError(_ct.get_last_error(), "CreateToolhelp32Snapshot failed")
-    entries: dict[int, dict] = {}
-    try:
-        entry = _PROCESSENTRY32W()
-        entry.dwSize = _ct.sizeof(_PROCESSENTRY32W)
-        ok = _kernel32.Process32FirstW(snap, _ct.byref(entry))
-        while ok:
-            pid = int(entry.th32ProcessID)
-            entries[pid] = {
-                "ppid": int(entry.th32ParentProcessID),
-                "image": entry.szExeFile,
-            }
-            ok = _kernel32.Process32NextW(snap, _ct.byref(entry))
-    finally:
-        _kernel32.CloseHandle(snap)
-    return entries
+        def close(self) -> None:
+            if not self._closed:
+                _kernel32.CloseHandle(self.handle)
+                self._closed = True
 
+    def _launch(argv, env, job):
+        """Start ``argv`` suspended, optionally join ``job``, then resume it.
 
-def _snapshot_posix() -> dict[int, dict]:
-    entries: dict[int, dict] = {}
-    proc = Path("/proc")
-    if not proc.is_dir():
+        Starting suspended is what removes the assignment race: the process
+        cannot create a child of its own before its job membership is decided.
+        """
+        command_line = subprocess.list2cmdline(argv)
+        command_buffer = _ct.create_unicode_buffer(command_line)
+        env_block = "".join("%s=%s\0" % item for item in env.items()) + "\0"
+        env_buffer = _ct.create_unicode_buffer(env_block)
+
+        startup = _STARTUPINFOW()
+        startup.cb = _ct.sizeof(_STARTUPINFOW)
+        std_handles = (
+            _kernel32.GetStdHandle(_STD_INPUT_HANDLE),
+            _kernel32.GetStdHandle(_STD_OUTPUT_HANDLE),
+            _kernel32.GetStdHandle(_STD_ERROR_HANDLE),
+        )
+        inherit = all(
+            handle not in (None, 0, _INVALID_HANDLE_VALUE)
+            for handle in std_handles
+        )
+        if inherit:
+            startup.dwFlags = _STARTF_USESTDHANDLES
+            (
+                startup.hStdInput,
+                startup.hStdOutput,
+                startup.hStdError,
+            ) = std_handles
+
+        info = _PROCESS_INFORMATION()
+        ok = _kernel32.CreateProcessW(
+            argv[0],
+            command_buffer,
+            None,
+            None,
+            inherit,
+            _CREATE_SUSPENDED | _CREATE_UNICODE_ENVIRONMENT,
+            env_buffer,
+            None,
+            _ct.byref(startup),
+            _ct.byref(info),
+        )
+        if not ok:
+            raise OSError(
+                _ct.get_last_error(),
+                "CreateProcessW failed for %s" % (argv[0],),
+            )
+
+        launched = _Launched(
+            info.dwProcessId, info.hProcess, _creation_stamp(info.hProcess)
+        )
+        try:
+            if launched.creation is None:
+                raise OSError(
+                    0, "process creation stamp unreadable for %s" % (argv[0],)
+                )
+            if job is not None and not _kernel32.AssignProcessToJobObject(
+                job, info.hProcess
+            ):
+                raise OSError(
+                    _ct.get_last_error(), "AssignProcessToJobObject failed"
+                )
+            if _kernel32.ResumeThread(info.hThread) == 0xFFFFFFFF:
+                raise OSError(_ct.get_last_error(), "ResumeThread failed")
+        except OSError:
+            # Still suspended and still ours: this handle came from
+            # CreateProcessW, so terminating through it cannot hit anything
+            # else.  Note that this is a handle, never a re-opened PID.
+            _kernel32.TerminateProcess(info.hProcess, 1)
+            _kernel32.CloseHandle(info.hThread)
+            launched.close()
+            raise
+        _kernel32.CloseHandle(info.hThread)
+        return launched
+
+    def snapshot() -> dict[int, dict]:
+        """Return ``pid -> {ppid, image}`` from the operating system."""
+        snap = _kernel32.CreateToolhelp32Snapshot(_TH32CS_SNAPPROCESS, 0)
+        if not snap or snap == _INVALID_HANDLE_VALUE:
+            raise OSError(
+                _ct.get_last_error(), "CreateToolhelp32Snapshot failed"
+            )
+        entries: dict[int, dict] = {}
+        try:
+            entry = _PROCESSENTRY32W()
+            entry.dwSize = _ct.sizeof(_PROCESSENTRY32W)
+            ok = _kernel32.Process32FirstW(snap, _ct.byref(entry))
+            while ok:
+                pid = int(entry.th32ProcessID)
+                entries[pid] = {
+                    "ppid": int(entry.th32ParentProcessID),
+                    "image": entry.szExeFile,
+                }
+                ok = _kernel32.Process32NextW(snap, _ct.byref(entry))
+        finally:
+            _kernel32.CloseHandle(snap)
         return entries
-    for path in proc.iterdir():
-        if not path.name.isdigit():
-            continue
-        try:
-            fields = (path / "stat").read_text().rsplit(") ", 1)[1].split()
-            name = (path / "comm").read_text().strip()
-        except (OSError, IndexError):
-            continue
-        entries[int(path.name)] = {"ppid": int(fields[1]), "image": name}
-    return entries
 
+    def _claim(pid: int, expected_image: str | None):
+        """Open and retain a handle for a discovered descendant.
 
-def identity(pid: int) -> dict:
-    """Return liveness plus a creation stamp for ``pid``, or an error string."""
-    if IS_WINDOWS:
-        handle = _open(pid)
+        The caller has already placed ``pid`` in its own descendant tree.  The
+        image recorded in that snapshot must still match, and the creation
+        stamp is read from this handle so the later signal cannot reach a
+        recycled identifier.
+        """
+        handle = _open_process(
+            pid,
+            _PROCESS_QUERY_LIMITED_INFORMATION
+            | _PROCESS_TERMINATE
+            | _SYNCHRONIZE,
+        )
         if not handle:
-            return {"pid": pid, "status": "not-found",
-                    "error": _ct.get_last_error()}
-        try:
-            return {
-                "pid": pid,
-                "status": _status(handle),
-                "creation": _creation_stamp(handle),
-                "image": _image(handle),
-            }
-        finally:
+            return None, "open-failed:%d" % _ct.get_last_error()
+        creation = _creation_stamp(handle)
+        image = _image(handle)
+        if creation is None:
             _kernel32.CloseHandle(handle)
-    try:
-        fields = Path("/proc/%d/stat" % pid).read_text().rsplit(") ", 1)[1].split()
-        return {"pid": pid, "status": "alive", "creation": int(fields[19])}
-    except OSError:
-        return {"pid": pid, "status": "not-found", "creation": None}
+            return None, "creation-unreadable"
+        if (
+            expected_image
+            and image
+            and os.path.basename(expected_image).lower()
+            != os.path.basename(image).lower()
+        ):
+            _kernel32.CloseHandle(handle)
+            return None, "image-mismatch"
+        return (pid, handle, creation), "verified"
 
+    def terminate_verified(handle, creation: int | None) -> str:
+        """Terminate the process behind ``handle`` only if it is the same one.
 
-def terminate_verified(pid: int, creation: int | None) -> str:
-    """Terminate ``pid`` only if it is still the same process we observed."""
-    if IS_WINDOWS:
-        handle = _open(pid, _PROCESS_QUERY_LIMITED_INFORMATION
-                       | _PROCESS_TERMINATE | _SYNCHRONIZE)
-        if not handle:
+        Fails closed: no handle, no creation stamp, an unreadable stamp or a
+        mismatch all refuse to signal anything.
+        """
+        if handle is None:
+            return "refused:no-handle"
+        if creation is None:
+            return "refused:no-creation-stamp"
+        actual = _creation_stamp(handle)
+        if actual is None:
+            return "refused:creation-unreadable"
+        if actual != creation:
+            return "refused:identity-mismatch"
+        if _kernel32.WaitForSingleObject(handle, 0) == _WAIT_OBJECT_0:
             return "already-gone"
-        try:
-            if creation is not None and _creation_stamp(handle) != creation:
-                return "identity-mismatch"
-            if _kernel32.WaitForSingleObject(handle, 0) == 0:
+        if not _kernel32.TerminateProcess(handle, 1):
+            error = _ct.get_last_error()
+            # TerminateProcess reports ERROR_ACCESS_DENIED for a process that
+            # exited between the check above and the call, so the signalled
+            # state decides whether this was a failure at all.
+            if _kernel32.WaitForSingleObject(handle, 0) == _WAIT_OBJECT_0:
                 return "already-gone"
-            if not _kernel32.TerminateProcess(handle, 1):
-                return "terminate-failed:%d" % _ct.get_last_error()
-            _kernel32.WaitForSingleObject(handle, 5000)
-            return "terminated"
-        finally:
-            _kernel32.CloseHandle(handle)
-    try:
-        fields = Path("/proc/%d/stat" % pid).read_text().rsplit(") ", 1)[1].split()
-        if creation is not None and int(fields[19]) != creation:
-            return "identity-mismatch"
-        os.kill(pid, 9)
+            return "terminate-failed:%d" % error
+        _kernel32.WaitForSingleObject(handle, 5000)
         return "terminated"
-    except OSError:
-        return "already-gone"
 
+    def walk(entries: dict[int, dict], root: int) -> list[tuple[int, int]]:
+        by_parent: dict[int, list[int]] = {}
+        for pid, record in entries.items():
+            by_parent.setdefault(record["ppid"], []).append(pid)
+        edges: list[tuple[int, int]] = []
+        seen = {root}
+        frontier = [root]
+        while frontier:
+            current = frontier.pop()
+            for child in by_parent.get(current, ()):
+                if child in seen:
+                    continue
+                seen.add(child)
+                edges.append((current, child))
+                frontier.append(child)
+        return edges
 
-def walk(entries: dict[int, dict], root: int) -> list[tuple[int, int]]:
-    by_parent: dict[int, list[int]] = {}
-    for pid, record in entries.items():
-        by_parent.setdefault(record["ppid"], []).append(pid)
-    edges: list[tuple[int, int]] = []
-    seen = {root}
-    frontier = [root]
-    while frontier:
-        current = frontier.pop()
-        for child in by_parent.get(current, ()):
-            if child in seen:
-                continue
-            seen.add(child)
-            edges.append((current, child))
-            frontier.append(child)
-    return edges
+    # ----------------------------------------------------------------------
+    # Job object support
+    # ----------------------------------------------------------------------
 
+    def create_job():
+        job = _kernel32.CreateJobObjectW(None, None)
+        if not job:
+            raise OSError(_ct.get_last_error(), "CreateJobObjectW failed")
+        info = _JOBOBJECT_EXTENDED_LIMIT_INFORMATION()
+        info.BasicLimitInformation.LimitFlags = (
+            _JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+        )
+        if not _kernel32.SetInformationJobObject(
+            job,
+            _JOB_OBJECT_EXTENDED_LIMIT_INFORMATION,
+            _ct.byref(info),
+            _ct.sizeof(info),
+        ):
+            raise OSError(_ct.get_last_error(), "SetInformationJobObject failed")
+        return job
 
-# --------------------------------------------------------------------------
-# Job object support
-# --------------------------------------------------------------------------
+    def job_active(job) -> int | None:
+        info = _JOBOBJECT_BASIC_ACCOUNTING_INFORMATION()
+        written = _wt.DWORD(0)
+        if not _kernel32.QueryInformationJobObject(
+            job,
+            _JOB_OBJECT_BASIC_ACCOUNTING_INFORMATION,
+            _ct.byref(info),
+            _ct.sizeof(info),
+            _ct.byref(written),
+        ):
+            return None
+        return int(info.ActiveProcesses)
 
-
-def create_job():
-    job = _kernel32.CreateJobObjectW(None, None)
-    if not job:
-        raise OSError(_ct.get_last_error(), "CreateJobObjectW failed")
-    info = _JOBOBJECT_EXTENDED_LIMIT_INFORMATION()
-    info.BasicLimitInformation.LimitFlags = 0x2000  # KILL_ON_JOB_CLOSE
-    if not _kernel32.SetInformationJobObject(job, 9, _ct.byref(info),
-                                             _ct.sizeof(info)):
-        raise OSError(_ct.get_last_error(), "SetInformationJobObject failed")
-    return job
-
-
-def assign_job(job, pid: int) -> str:
-    handle = _open(pid, _PROCESS_SET_QUOTA | _PROCESS_TERMINATE)
-    if not handle:
-        return "open-failed:%d" % _ct.get_last_error()
-    try:
-        if not _kernel32.AssignProcessToJobObject(job, handle):
-            return "assign-failed:%d" % _ct.get_last_error()
-        return "assigned"
-    finally:
-        _kernel32.CloseHandle(handle)
-
-
-def job_active(job) -> int | None:
-    info = _JOBOBJECT_BASIC_ACCOUNTING_INFORMATION()
-    written = _wt.DWORD(0)
-    if not _kernel32.QueryInformationJobObject(job, 1, _ct.byref(info),
-                                               _ct.sizeof(info),
-                                               _ct.byref(written)):
-        return None
-    return int(info.ActiveProcesses)
-
-
-def in_job(job, pid: int) -> bool | None:
-    handle = _open(pid)
-    if not handle:
-        return None
-    try:
+    def in_job(job, handle) -> bool | None:
+        if handle is None:
+            return None
         flag = _wt.BOOL(0)
         if not _kernel32.IsProcessInJob(handle, job, _ct.byref(flag)):
             return None
         return bool(flag.value)
-    finally:
-        _kernel32.CloseHandle(handle)
+
+    # ----------------------------------------------------------------------
+    # Identity-verification negative controls
+    # ----------------------------------------------------------------------
+
+    def identity_guards() -> dict:
+        """Prove that the ownership rule refuses the cases it claims to.
+
+        A live process must survive every request whose identity cannot be
+        established, and must be signalled once it can.
+        """
+        guards: dict = {"termination": [], "path_containment": []}
+        env = {k: v for k, v in os.environ.items()
+               if k != "__PYVENV_LAUNCHER__"}
+        launched = _launch(
+            [sys.executable, "-I", "-c", "import time; time.sleep(120)"],
+            env,
+            None,
+        )
+        try:
+            stamp = launched.creation or 0
+            attempts = (
+                ("no-handle", None, stamp),
+                ("no-creation-stamp", launched.handle, None),
+                ("mismatched-creation-stamp", launched.handle, stamp ^ 1),
+            )
+            for label, handle, creation in attempts:
+                outcome = terminate_verified(handle, creation)
+                guards["termination"].append({
+                    "guard": label,
+                    "outcome": outcome,
+                    "refused": outcome.startswith("refused:"),
+                    "status_after": launched.status(),
+                })
+            outcome = terminate_verified(launched.handle, launched.creation)
+            guards["termination"].append({
+                "guard": "verified-creation-stamp",
+                "outcome": outcome,
+                "refused": outcome.startswith("refused:"),
+                "status_after": launched.status(),
+            })
+            base = os.path.join(tempfile.gettempdir(), "venvprobe-containment")
+            for candidate, expected in (
+                (base + "2", False),
+                (os.path.join(base, "child"), True),
+                (base, True),
+            ):
+                guards["path_containment"].append({
+                    "candidate_suffix": os.path.basename(candidate),
+                    "under": _under(candidate, base),
+                    "expected": expected,
+                })
+        finally:
+            terminate_verified(launched.handle, launched.creation)
+            launched.close()
+        return guards
 
 
 # --------------------------------------------------------------------------
@@ -474,125 +718,157 @@ def in_job(job, pid: int) -> bool | None:
 
 def _case(interpreter, spawn, lifetime, exit_code, kill, job, label):
     """Launch one worker, observe it, end it, and observe what is left."""
+    record = {
+        "case": label,
+        "interpreter": interpreter,
+        "spawn": spawn,
+        "lifetime": lifetime,
+        "job_object": job is not None,
+        "samples": [],
+    }
     with tempfile.TemporaryDirectory(prefix="venvprobe_") as tmp:
         marker = Path(tmp) / "marker.json"
         env = {k: v for k, v in os.environ.items()
                if k != "__PYVENV_LAUNCHER__"}
-        process = subprocess.Popen(
+        launched = _launch(
             [interpreter, "-I", os.path.abspath(__file__), "worker",
              str(marker), spawn, lifetime, str(exit_code), ""],
-            env=env, stdin=subprocess.DEVNULL,
+            env,
+            job,
         )
-        tracked: dict[int, int | None] = {}
-        initial: dict[int, dict] = {}
-        held: dict[int, object] = {}
-        first = identity(process.pid)
-        tracked[process.pid] = first.get("creation")
-        initial[process.pid] = first
-        if job is not None:
-            assignment = assign_job(job, process.pid)
-        else:
-            assignment = None
+        claims: dict[int, tuple] = {}
+        record["launched_pid"] = launched.pid
+        record["launcher_creation"] = launched.creation
         try:
             payload = _read_marker(marker)
             if payload is None:
-                return {"case": label, "error": "marker never published",
-                        "interpreter": interpreter}
+                record["error"] = "marker never published"
+                record["kill"] = (
+                    launched.terminate() if kill else "none (natural exit)"
+                )
+                record["launcher_returncode"] = launched.wait(LAUNCH_TIMEOUT)
+                return record
+
             before = snapshot()
-            chain = walk(before, process.pid)
+            chain = walk(before, launched.pid)
             child = payload.get("child")
-            discovered = ([payload["self"]["pid"]] + ([child["pid"]] if child else [])
-                          + [p for _, p in chain])
-            for pid in discovered:
-                info = identity(pid)
-                initial.setdefault(pid, info)
-                tracked.setdefault(pid, info.get("creation"))
+            expected: dict[int, str | None] = {}
+            expected[payload["self"]["pid"]] = before.get(
+                payload["self"]["pid"], {}
+            ).get("image")
+            if child:
+                expected[child["pid"]] = before.get(child["pid"], {}).get("image")
+            for _, pid in chain:
+                expected.setdefault(pid, before.get(pid, {}).get("image"))
 
-            # Hold a handle on every tracked member so that its exit code
-            # survives the exit.  A PID that has exited and lost its last
-            # handle can no longer be opened, which would reduce the record to
-            # "not-found" exactly where the post-mortem detail matters.
-            if IS_WINDOWS:
-                for pid, creation in tracked.items():
-                    handle = _open(pid)
-                    if handle and (creation is None
-                                   or _creation_stamp(handle) == creation):
-                        held[pid] = handle
+            claim_outcomes: dict[str, str] = {}
+            for pid, image in expected.items():
+                if pid == launched.pid:
+                    continue
+                claim, outcome = _claim(pid, image)
+                claim_outcomes[str(pid)] = outcome
+                if claim is not None:
+                    claims[pid] = claim
 
-            record = {
-                "case": label,
-                "interpreter": interpreter,
-                "spawn": spawn,
-                "lifetime": lifetime,
-                "job_object": assignment,
-                "launched_pid": process.pid,
+            record.update({
                 "worker_self": payload["self"],
                 "worker_child": child,
-                "tracked_initial": {str(pid): info
-                                    for pid, info in initial.items()},
-                "pid_matches_worker": process.pid == payload["self"]["pid"],
+                "launcher_image": _image(launched.handle),
+                "claimed_images": {
+                    str(pid): _image(claim[1])
+                    for pid, claim in claims.items()
+                },
                 "chain_before": [
                     {"parent": a, "child": b,
                      "child_image": before.get(b, {}).get("image")}
                     for a, b in chain
                 ],
+                "pid_matches_worker": launched.pid
+                == payload["self"]["pid"],
+                "claim_outcomes": claim_outcomes,
                 "in_job_before": (
-                    {str(pid): in_job(job, pid) for pid in tracked}
+                    {
+                        "launcher": in_job(job, launched.handle),
+                        **{
+                            str(pid): in_job(job, claim[1])
+                            for pid, claim in claims.items()
+                        },
+                    }
                     if job is not None else None
                 ),
-                "samples": [],
-            }
+            })
 
             # End it: kill only the process the caller holds, or let it exit.
             if kill:
-                killed = terminate_verified(process.pid, tracked[process.pid])
-                record["kill"] = killed
+                record["kill"] = launched.terminate()
             else:
                 record["kill"] = "none (natural exit)"
-            try:
-                record["launcher_returncode"] = process.wait(timeout=30)
-            except subprocess.TimeoutExpired:
+            code = launched.wait(LAUNCH_TIMEOUT)
+            if code is None:
                 record["launcher_returncode"] = "timeout"
-                terminate_verified(process.pid, tracked[process.pid])
+                record["kill_after_timeout"] = launched.terminate()
+                code = launched.wait(5.0)
+                record["launcher_returncode"] = (
+                    code if code is not None else "timeout"
+                )
+            else:
+                record["launcher_returncode"] = code
 
             for delay in SAMPLE_DELAYS:
                 if delay:
                     time.sleep(delay)
                 after = snapshot()
-                reached = walk(after, process.pid)
+                reached = walk(after, launched.pid)
                 record["samples"].append({
                     "delay_s": delay,
-                    "tracked": {str(pid): identity(pid) for pid in tracked},
-                    "held_status": {str(pid): _status(handle)
-                                    for pid, handle in held.items()},
+                    "launcher": launched.status(),
+                    # Statuses come from the retained handles, not from a
+                    # re-opened identifier.
+                    "claimed": {
+                        str(pid): _status(claim[1])
+                        for pid, claim in claims.items()
+                    },
                     "reachable_from_launcher": [
                         {"parent": a, "child": b,
                          "child_image": after.get(b, {}).get("image")}
                         for a, b in reached
                     ],
                     "in_job": (
-                        {str(pid): in_job(job, pid) for pid in tracked}
+                        {
+                            "launcher": in_job(job, launched.handle),
+                            **{
+                                str(pid): in_job(job, claim[1])
+                                for pid, claim in claims.items()
+                            },
+                        }
                         if job is not None else None
                     ),
                     "job_active": job_active(job) if job is not None else None,
                 })
             return record
         finally:
-            for pid, creation in reversed(list(tracked.items())):
-                terminate_verified(pid, creation)
-            for handle in held.values():
+            record["cleanup"] = {}
+            # Deepest first: ending a parent can end its descendants through
+            # the job object their own launcher created.
+            for pid in reversed(list(claims)):
+                _, handle, creation = claims[pid]
+                record["cleanup"][str(pid)] = terminate_verified(
+                    handle, creation
+                )
                 _kernel32.CloseHandle(handle)
+            record["cleanup"]["launcher"] = launched.terminate()
+            launched.close()
 
 
 def workaround_cases(venv_interpreter, base_interpreter):
     """Compare direct base invocation with venv semantics preserved."""
     results = []
     venv_prefix = os.path.dirname(os.path.dirname(venv_interpreter))
-    scenarios = [
+    scenarios = (
         ("venv_launcher", venv_interpreter, None),
         ("base_direct", base_interpreter, None),
         ("base_with_launcher_env", base_interpreter, venv_interpreter),
-    ]
+    )
     for label, interpreter, launcher_env in scenarios:
         if not interpreter:
             results.append({"scenario": label, "available": False,
@@ -604,27 +880,37 @@ def workaround_cases(venv_interpreter, base_interpreter):
             env["__PYVENV_LAUNCHER__"] = launcher_env
         with tempfile.TemporaryDirectory(prefix="venvprobe_env_") as tmp:
             marker = Path(tmp) / "marker.json"
-            process = subprocess.Popen(
-                [interpreter, os.path.abspath(__file__), "worker",
-                 str(marker), "none", "exit", "0", venv_prefix],
-                env=env, stdin=subprocess.DEVNULL,
-            )
-            payload = _read_marker(marker)
             try:
-                code = process.wait(timeout=30)
-            except subprocess.TimeoutExpired:
-                terminate_verified(process.pid, identity(process.pid).get("creation"))
-                code = "timeout"
-            results.append({
-                "scenario": label,
-                "available": payload is not None,
-                "launched_pid": process.pid,
-                "returncode": code,
-                "self": payload["self"] if payload else None,
-                "pid_matches_worker": bool(
-                    payload and process.pid == payload["self"]["pid"]
-                ),
-            })
+                launched = _launch(
+                    [interpreter, os.path.abspath(__file__), "worker",
+                     str(marker), "none", "exit", "0", venv_prefix],
+                    env,
+                    None,
+                )
+            except OSError as exc:
+                results.append({"scenario": label, "available": False,
+                                "reason": str(exc)})
+                continue
+            try:
+                payload = _read_marker(marker)
+                code = launched.wait(LAUNCH_TIMEOUT)
+                cleanup = None
+                if code is None:
+                    cleanup = launched.terminate()
+                    code = "timeout"
+                results.append({
+                    "scenario": label,
+                    "available": payload is not None,
+                    "launched_pid": launched.pid,
+                    "returncode": code,
+                    "cleanup": cleanup,
+                    "self": payload["self"] if payload else None,
+                    "pid_matches_worker": bool(
+                        payload and launched.pid == payload["self"]["pid"]
+                    ),
+                })
+            finally:
+                launched.close()
     return results
 
 
@@ -632,6 +918,7 @@ def host_record() -> dict:
     return {
         "platform": sys.platform,
         "os_name": os.name,
+        "is_windows": IS_WINDOWS,
         "python_version": sys.version.split()[0],
         "python_implementation": sys.implementation.name,
         "python_build": sys.version,
@@ -654,9 +941,23 @@ def main(argv=None) -> int:
                         help="do not test the interpreter running this file")
     args = parser.parse_args(argv)
 
+    if not IS_WINDOWS:
+        sys.stderr.write(
+            "venv_process_probe.py measures Windows virtual-environment "
+            "process semantics only. It has no POSIX implementation and "
+            "makes no POSIX claim; nothing was measured.\n"
+        )
+        return 3
+
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    journal = {"host": host_record(), "cases": [], "workarounds": []}
+    journal = {
+        "schema": "venv-process-probe/2",
+        "host": host_record(),
+        "guards": {},
+        "cases": [],
+        "workarounds": [],
+    }
 
     def flush():
         out.write_text(json.dumps(journal, indent=2), encoding="utf-8")
@@ -668,8 +969,11 @@ def main(argv=None) -> int:
         interpreters.append(sys.executable)
     interpreters.extend(args.interpreter)
 
+    started = time.monotonic()
     job = create_job() if args.job_object else None
     try:
+        journal["guards"] = identity_guards()
+        flush()
         for interpreter in interpreters:
             if not os.path.isfile(interpreter):
                 journal["cases"].append({"case": "unavailable",
@@ -681,21 +985,38 @@ def main(argv=None) -> int:
                 ("natural_exit", "venv", "exit", 7, False),
                 ("forced_launcher", "venv", "sleep", 0, True),
             ):
-                journal["cases"].append(
-                    _case(interpreter, spawn, lifetime, exit_code, kill,
-                          job, label)
-                )
+                if time.monotonic() - started > MAX_RUN_SECONDS:
+                    journal["cases"].append({
+                        "case": label,
+                        "interpreter": interpreter,
+                        "error": "skipped: run deadline reached",
+                    })
+                    flush()
+                    continue
+                try:
+                    case = _case(interpreter, spawn, lifetime, exit_code,
+                                 kill, job, label)
+                except Exception as exc:  # noqa: BLE001 - recorded, bounded
+                    case = {
+                        "case": label,
+                        "interpreter": interpreter,
+                        "error": "%s: %s" % (type(exc).__name__, exc),
+                    }
+                journal["cases"].append(case)
                 flush()
 
         venv_candidate = getattr(sys, "_base_executable", None)
         if venv_candidate and os.path.isfile(venv_candidate) and \
-                os.path.normcase(venv_candidate) != os.path.normcase(sys.executable):
+                os.path.normcase(venv_candidate) != os.path.normcase(
+                    sys.executable):
             journal["workarounds"] = workaround_cases(
                 sys.executable, venv_candidate
             )
             flush()
     finally:
-        if job is not None and IS_WINDOWS:
+        if job is not None:
+            # KILL_ON_JOB_CLOSE: closing the last handle ends whatever is left
+            # in the job.  Only this probe's own launches were ever assigned.
             _kernel32.CloseHandle(job)
 
     return 0

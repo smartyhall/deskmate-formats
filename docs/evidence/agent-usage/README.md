@@ -32,14 +32,18 @@ The initial supplemental receipt contract (schema version 1) includes:
 
 ## Receipts
 
-- [Upstream CPython venv process semantics startup](freebuff-upstream-cpython-venv-process-semantics-001-20261129-startup.json)
-  and [completion](freebuff-upstream-cpython-venv-process-semantics-001-20261129-completion.json)
+- [Upstream CPython venv process semantics startup](freebuff-upstream-cpython-venv-process-semantics-001-20261129-startup.json),
+  [completion](freebuff-upstream-cpython-venv-process-semantics-001-20261129-completion.json)
+  and [review corrections](freebuff-upstream-cpython-venv-process-semantics-001-20261129-review-corrections.json)
   — receipts for the
   [upstream contribution qualification](../../research/upstream-cpython-venv-process-semantics-001.md).
-  Measurements are the campaign's own probe runs, case observations, measured interpreters
-  and the verified zero left-over processes; token, credit and allowance figures remain
-  unknown and absent rather than inferred. The startup receipt is explicitly reconstructed
-  with a null timestamp, because no clock reading was taken at startup.
+  Measurements are the campaign's own probe runs, case observations, measured interpreters,
+  identity-guard checks and the verified zero left-over processes; token, credit and allowance
+  figures remain unknown and absent rather than inferred. The startup receipt is explicitly
+  reconstructed with a null timestamp, because no clock reading was taken at startup. The
+  review-corrections receipt covers the round prompted by independent review of PR #250:
+  eleven findings dispositioned, the probe re-run in six configurations, and the published
+  results regenerated, with the Antigravity Research 004 and Freebuff attributions recorded.
 - [Portable test optimization 002 startup](freebuff-portable-test-optimization-002-20261129-startup.json)
   and [completion](freebuff-portable-test-optimization-002-20261129-completion.json)
   — receipts for the
