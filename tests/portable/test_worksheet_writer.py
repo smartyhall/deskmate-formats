@@ -120,6 +120,30 @@ class WriterCapacityTest(unittest.TestCase):
             writer.build(cells)
         self.assertIn('pointer range', str(raised.exception))
 
+    @staticmethod
+    def _labels(count):
+        return [writer.LabelCell(row, column, 'A')
+                for column in range(1, 100) for row in range(1, 100)][:count]
+
+    def test_the_0x10000_end_pointer_boundary_is_refused(self):
+        # 6,050 one-byte labels plus two numbers put the last end pointer at
+        # exactly 65536, which the 16-bit pack cannot encode.
+        cells = self._labels(6050) + [writer.NumberCell(99, 99, 1.0),
+                                      writer.NumberCell(98, 99, 2.0)]
+        with self.assertRaises(writer.WorksheetWriteError) as raised:
+            writer.build(cells)
+        self.assertIn('pointer range', str(raised.exception))
+        self.assertIn('65536', str(raised.exception))
+
+    def test_the_adjacent_representable_end_pointer_builds(self):
+        cells = self._labels(6049) + [writer.NumberCell(99, 99, 1.0),
+                                      writer.NumberCell(98, 99, 2.0)]
+        data = writer.build(cells)
+        sheet = worksheet.parse_bytes(data)
+        self.assertEqual(sheet.toplists[-1].end_pointer, 65_530)
+        self.assertLessEqual(sheet.toplists[-1].end_pointer, 0xFFFF)
+        self.assertEqual(writer.check_pointers(data), writer.POINTER_BASE)
+
     def test_refusal_happens_before_anything_is_written(self):
         with TemporaryDirectory() as directory:
             path = Path(directory) / 'refused.wks'
@@ -146,6 +170,14 @@ class PointerHelperTest(unittest.TestCase):
             corrupted[at:at + 2] = (int.from_bytes(corrupted[at:at + 2], 'little') + 2).to_bytes(2, 'little')
             with self.subTest(list=index), self.assertRaises(worksheet.WorksheetFormatError):
                 writer.check_pointers(bytes(corrupted))
+
+    def test_check_pointers_rejects_a_wrapped_end_pointer(self):
+        built = bytearray(writer.build([writer.NumberCell(1, 1, 1.0)]))
+        at = 126 + 10
+        start = int.from_bytes(built[at:at + 2], 'little')
+        built[at + 2:at + 4] = ((start - 100) & 0xFFFF).to_bytes(2, 'little')
+        with self.assertRaises(worksheet.WorksheetFormatError):
+            writer.check_pointers(bytes(built))
 
     def test_check_pointers_rejects_a_corrupted_start_pointer(self):
         built = writer.build([writer.NumberCell(2, 3, 12.5)])

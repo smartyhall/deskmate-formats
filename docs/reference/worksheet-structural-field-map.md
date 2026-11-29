@@ -51,6 +51,10 @@ Two invariants hold in every one of the 44 specimens and every list:
 1. `end − start = count × size`.
 2. `start = 0x71E0 + (cells_start − 176)`, where `0x71E0` is 29,152 decimal.
 
+The span is not interpreted modulo 64 KiB. No measured list ends below its own
+start pointer, and the final end pointer never exceeds `0xFFFF`; a wrapped pair
+is refused rather than reinterpreted.
+
 The second is the **pointer rebasing rule**. All five lists share one base per
 file, so the five stored addresses are a total function of the layout. The
 2026-11-17 campaign showed that the base is a property of the saving session,
@@ -154,7 +158,9 @@ byte-identical W00.
 Every length-bearing field is 16 bit: the pad-size word, both pointers, the
 string offsets, the list counts and the spans. A serialized worksheet therefore
 cannot exceed 65,557 bytes, and no cell region can start beyond the addressable
-pointer window. A dense 99 by 99 grid of numbers would need 137,214 bytes of
+pointer window. The end pointer is the hardest bound: a list whose last record
+would end at 65,536 cannot be encoded, even when the whole file is still under
+the pad-size limit. A dense 99 by 99 grid of numbers would need 137,214 bytes of
 cell region alone, so the container is a **sparse** format by construction. No
 native specimen came near the cap; the largest measured case is 5,094 bytes with
 three clusters.

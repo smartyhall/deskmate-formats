@@ -253,6 +253,12 @@ pointer are 16 bit, so the container cannot hold a dense 99 by 99 grid at all:
 pad limit. The writer preflights the layout and refuses anything that would
 overflow instead of emitting a truncated file.
 
+The end pointer is the tightest bound, because it is the largest emitted word:
+its last value may be 65,535 but not 65,536. A sheet of 6,050 one-byte labels
+plus two numbers stays under the pad-size limit yet would end its text-block
+list at exactly 65,536, so that workload is refused; one label fewer ends at
+65,530 and builds. Both cases are regression tests.
+
 Emitted structure: the constant 22-byte prefix, 100 default widths, the extent
 from the real cells, the pad-size word, five descriptors with the measured
 status words and the rebasing rule, cells sorted by column then row per list,
@@ -317,10 +323,12 @@ Portable tests: `tests/portable/test_worksheet_writer.py` (26 cases) covers
 byte-exact empty and label reproduction, numeric and multi-cell semantic
 equality against W02/W03/W04/WNUM, canonical ordering, the sparse boundary, the
 pointer rule, the three committed tool-generated fixtures, every refusal above,
-the capacity preflight (an over-large pool, a list past the pointer window, and a
-representable sheet that still builds), corrupted end, start and size words
-through the public `check_pointers` helper, malformed structures, and a
-regression that all 44 native specimens still parse and rebase.
+the capacity preflight (an over-large pool, a list past the pointer window, the
+exact 65,536 end-pointer boundary and the adjacent 65,530 sheet, and a
+representable large sheet that still builds), corrupted, wrapped, and
+size-mismatched words through the public `check_pointers` helper, malformed
+structures, and a regression that all 44 native specimens still parse and
+rebase.
 `tests/portable/test_worksheet_native.py` continues to pass unchanged.
 
 ## Remaining limitations

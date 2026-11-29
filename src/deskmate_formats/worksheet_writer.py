@@ -178,8 +178,9 @@ def _preflight(records, pool_offsets, pool_length):
         _require(count <= 0xFFFF, f'{category} list would be too long for a 16-bit count')
         span = size * count
         start = POINTER_BASE + (position - CELL_REGION_START)
-        _require(span <= 0xFFFF and start + span <= 0x10000,
-                 f'{category} list spans {span} bytes, beyond the 16-bit pointer range')
+        _require(span <= 0xFFFF and start + span <= 0xFFFF,
+                 f'{category} list would end at pointer {start + span}, beyond the '
+                 '16-bit pointer range (65535)')
         position += span
 
 
@@ -281,8 +282,9 @@ def check_pointers(data):
     optional validation: every list's declared size must be the canonical
     record size, ``end - start`` must equal ``count * size`` for that list, and
     all five start pointers must share one base under
-    ``start = base + (cells_start - 176)``. The span test wraps at 64 KiB
-    because the end pointer is a 16-bit word.
+    ``start = base + (cells_start - 176)``. The span test does not wrap: no
+    native specimen shows a list whose end pointer is below its start pointer,
+    so a wrapped pair is refused rather than reinterpreted.
     """
     sheet = parse_bytes(data)
     bases = set()
@@ -290,7 +292,7 @@ def check_pointers(data):
         if entry.cell_size != expected_size:
             raise WorksheetFormatError(
                 f'{category} list declares size {entry.cell_size}, expected {expected_size}')
-        span = (entry.end_pointer - entry.start_pointer) % 0x10000
+        span = entry.end_pointer - entry.start_pointer
         if span != expected_size * entry.count:
             raise WorksheetFormatError(
                 f'{category} end pointer spans {span} bytes but {entry.count} records of '
