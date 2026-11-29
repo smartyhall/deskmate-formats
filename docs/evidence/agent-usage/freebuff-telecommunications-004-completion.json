@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff native desktop agent",
+  "campaign_id": "telecommunications-004",
+  "checkpoint": "completion",
+  "observed_at_utc": "2026-11-29",
+  "observed_at_note": "Host date 2026-11-29; exact UTC instant unknown to agent tools.",
+  "git_revision": null,
+  "git_revision_note": "The receipt ships with the commit it describes; the branch freebuff/telecommunications-004 and the pull request carry the exact head.",
+  "execution_mode": "native desktop agent; two simultaneously visible 86Box sessions; guest control only over the authenticated loopback automation socket; pointer clicks through the guest INT 33h diagnostic while the emulated machine is held; no host input injection; no MCP server",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools. No paid provider was connected, no credits were purchased and no reset was redeemed.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "deskmate_formats.automation.client protocol 1; deskmate_formats.telecom relay; campaign boot and prepare scripts",
+    "detail": "Relay receipts and per-byte journals for six sessions, FAT extraction receipts for the source and every destination, native framebuffer captures sampled about twice a second on the sender, and the guest's own memory oracle for pointer liveness."
+  },
+  "coverage": "Two-station campaign executing the Telecommunications 004 procedure: the connection gate reproduced with captured markers, one transfer row executed per station per session, the caller's second row proven to execute, the answerer's row after Wait proven not to execute, and two sessions that carried the first genuine native file-transfer exchange.",
+  "attribution_limits": "The transfer is qualified, not whole-file identical. The sender's row executed and streamed the complete 64-byte source unframed at 300 baud, beginning 2.17 s after CONNECT and ending about 4.47 s after it, with no instruction after the execute chords. The receiver's single row wrote the payload byte-identically but prefixed it with 19 bytes of the virtual modem's own RING and CONNECT 300 result text, because the row opened before the carrier answered; RCV009.BIN is therefore 83 bytes and only its offset-19 payload matches the source. One byte crossed back, 0x06, reproducible within about 55 ms of the sender's 0x1b in both sessions; it is application-originated (no chord was sent) and its mechanism is unresolved. Control-looking payload bytes 0x05, 0x1b, 0x02, 0x0d and 0x0a are file data, not chord codes. No timeout message was observed; the configured 20 seconds is not shown to bound anything. The row field A remains unresolved and no XMODEM row was created. The answerer's list ending at a completed Wait row is described, not explained. S2 has no session receipt because the harness was terminated by the 295 s command cap; its measurement rests on the preserved journal.",
+  "status": "campaign complete with a qualified transfer: sender-row execution established, first native exchange captured and reproduced, payload byte-verified at offset 19, and the residual prefix and 0x06 specified for a 005 procedure",
+  "measurements": [
+    {
+      "name": "sessions_executed",
+      "value": 6,
+      "unit": "sessions",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "S1 attempt 1, S1, S2, S3, S4 and S5; each has its own journal, and all but S2 have a session receipt."
+    },
+    {
+      "name": "connection_events_total",
+      "value": 6,
+      "unit": "events",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "One measured dial and one measured carrier per session."
+    },
+    {
+      "name": "s1_marker_bytes_a_to_b",
+      "value": 10,
+      "unit": "bytes",
+      "scope": "session",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": "connection event of S1",
+      "note": "The marker FROM A 004, displayed on station B."
+    },
+    {
+      "name": "s1_marker_bytes_b_to_a",
+      "value": 10,
+      "unit": "bytes",
+      "scope": "session",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": "connection event of S1",
+      "note": "The marker FROM B 004, displayed on station A."
+    },
+    {
+      "name": "transfer_protocol_bytes_a_to_b",
+      "value": 128,
+      "unit": "bytes",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "64 bytes in S4 and the same 64 in S5; each is the complete source file."
+    },
+    {
+      "name": "transfer_protocol_bytes_b_to_a",
+      "value": 2,
+      "unit": "bytes",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "One 0x06 in S4 and one in S5; application-originated, mechanism unresolved."
+    },
+    {
+      "name": "destinations_with_payload",
+      "value": 1,
+      "unit": "files",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "RCV009.BIN, 83 bytes, payload identical to SND004.BIN at offset 19."
+    },
+    {
+      "name": "verified_payload_bytes",
+      "value": 64,
+      "unit": "bytes",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "The source's 64 bytes, compared byte for byte after extraction from the stopped image."
+    },
+    {
+      "name": "emulated_guest_time_accounted",
+      "value": 5304619,
+      "unit": "ms",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "Sum of eight quit receipts from S2 to S5: S2 1496994 and 1431244, S3 444474 and 374981, S4 462093 and 380893, S5 397955 and 315985. This is emulator lifetime at stop, not an observation interval; the S1 sessions were reset rather than quit and have no quit receipt."
+    }
+  ],
+  "measurement_note": "Provider allowance, tokens, context size and quota remain unobservable to the agent. Wire byte counts come from the relay journals, payload identity from the hardened FAT reader on the stopped images, byte instants from interpolation between observation receipts, and emulated time from the quit receipts. Per-session observation windows are recorded in docs/evidence/telecom-004-activity.json.",
+  "private_evidence": "Relay receipts, per-byte journals, raw capture sequences, the two guest images, the campaign control and driver scripts, and the extracted files are retained outside Git under private-evidence/telecom-004-20261129.",
+  "verification": {
+    "json_validity": "activity receipt, this receipt, page map and reference-image manifest parse",
+    "portable_tests": "tests/portable suite unaffected; no tooling changed, so no portable test was added",
+    "repository_audit": "python tools/audit_repository.py",
+    "licensing": "python -m reuse lint",
+    "website_unit_tests": "npm test in website",
+    "website_build": "npm run build in website"
+  }
+}

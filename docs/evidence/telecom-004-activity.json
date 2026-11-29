@@ -1,0 +1,210 @@
+{
+  "schema": "deskmate-telecom-activity/1",
+  "campaign": "telecommunications-004",
+  "observed": "2026-11-29 host local time; exact UTC instant not recorded",
+  "branch": "freebuff/telecommunications-004",
+  "base_commit": "3dded51",
+  "status": "transfer qualified with one known prefix: the sender's row executes and streams the file unframed, the receiver writes the payload, and the destination carries 19 bytes of modem result text before the byte-identical payload",
+  "stations": {
+    "a": {
+      "role": "caller in every session; receiver in S2 and S3; sender in S4 and S5",
+      "guest_os": "MS-DOS 5.00",
+      "deskmate": "3.05 nine-disk installation on a tandy1000rsx guest",
+      "automation_endpoint": "127.0.0.1:8781",
+      "telecom_port": "COM2 (automation character device)",
+      "image_bytes": 54525952,
+      "disk_image_sha256_at_setup": "1ed04aed1127144a7642beea3110e1493315ddbaa18a03348755556c4bf70df7",
+      "source_image": "telecom-003-20261129/station-a/telecom-003-a.img",
+      "pointer_diagnostic": "MDIAG.COM present in the image root; resident and live (ticks_delta 2 over 120 ms) in every boot"
+    },
+    "b": {
+      "role": "answerer in every session; sender in S2 to S4; receiver in S5",
+      "guest_os": "MS-DOS 5.00",
+      "deskmate": "3.05 nine-disk installation on a tandy1000rsx guest",
+      "automation_endpoint": "127.0.0.1:8782",
+      "telecom_port": "COM2 (automation character device)",
+      "image_bytes": 54525952,
+      "disk_image_sha256_at_setup": "67bbbb04ef39d95d6031147062184517c484d70fad2a19b8892114e004e07a2b",
+      "source_image": "telecom-003-20261129/station-b/telecom-003-b.img",
+      "pointer_diagnostic": "MDIAG.COM present in the image root (installed in-guest during 003); resident and live in every boot"
+    }
+  },
+  "source_file": {
+    "guest_path": "DESKMATE/SND004.BIN",
+    "present_on": ["a", "b"],
+    "generator": "DOS DEBUG, payload (i * 11 + 5) mod 256 for i in 0..63",
+    "bytes": 64,
+    "sha256": "35adfd924e4644ec7a1075af2a9f152434b51d3fe2b0d92ce9da41d3e9541db6",
+    "matches_intended_payload": true
+  },
+  "sessions": [
+    {
+      "id": "S1-attempt1",
+      "purpose": "connection reproduction, markers typed while the Wait row was still executing",
+      "rows": {"a": ["Call 5550100"], "b": ["Wait For \"\", 30 seconds"]},
+      "dial_events": 1,
+      "connection_events": 1,
+      "application_bytes": {"a_to_b": 24, "b_to_a": 0},
+      "emulated_elapsed_ms": {"a": 124507, "b": 124350},
+      "typed_at_s_after_connect": {"a": 3.416, "b": 3.416},
+      "outcome": "24 of 26 characters reached the wire; station B originated nothing while its terminal displayed Processing ...",
+      "stop_condition": "relay budget of 100 s expired"
+    },
+    {
+      "id": "S1",
+      "purpose": "connection gate with one row per station, markers typed after the row completed",
+      "rows": {"a": ["Call 5550100"], "b": ["Wait For \"\", 30 seconds"]},
+      "dial_events": 1,
+      "connection_events": 1,
+      "application_bytes": {"a_to_b": 10, "b_to_a": 10},
+      "emulated_at_connect_ms": {"a": 1022599, "b": 956086},
+      "emulated_elapsed_ms": {"a": 73570, "b": 73244},
+      "first_byte_after_connect": {"a_to_b_s": 39.071},
+      "last_byte_after_connect": {"b_to_a_s_lower": 43.844, "b_to_a_s_upper": 43.899},
+      "outcome": "both terminals show the peer's marker with On Line: FROM A 004 on B and FROM B 004 on A",
+      "stop_condition": "relay budget of 100 s expired"
+    },
+    {
+      "id": "S2",
+      "purpose": "row-execution probe: caller's receive row plus answerer's send row naming an absent source",
+      "rows": {
+        "a": ["Call 5550100", "Transfer \"RCV006.BIN\",R,A,20 seconds"],
+        "b": ["Wait For \"\", 30 seconds", "Transfer \"NOSUCH4.BIN\",S,A,20 seconds"]
+      },
+      "destination_verified_absent_at_boot": true,
+      "application_bytes": {"a_to_b": 0, "b_to_a": 0},
+      "emulated_elapsed_ms": {"a": 79439, "b": 79441},
+      "destination_created": {"a": "RCV006.BIN, 0 bytes", "b": "none"},
+      "outcome": "the caller's second row executed; the answerer's second row did not",
+      "stop_condition": "harness terminated by the 295 s command cap; journal preserved, no session receipt"
+    },
+    {
+      "id": "S3",
+      "purpose": "genuine send row on the answerer, behind the Wait row",
+      "rows": {
+        "a": ["Call 5550100", "Transfer \"RCV007.BIN\",R,A,20 seconds"],
+        "b": ["Wait For \"\", 30 seconds", "Transfer \"SND004.BIN\",S,A,20 seconds"]
+      },
+      "application_bytes": {"a_to_b": 0, "b_to_a": 0},
+      "emulated_at_connect_ms": {"a": 216819, "b": 147020},
+      "emulated_elapsed_ms": {"a": 128973, "b": 128974},
+      "destination_created": {"a": "RCV007.BIN, 0 bytes", "b": "none"},
+      "outcome": "no exchange; the answerer's send row behind Wait did not execute",
+      "stop_condition": "relay budget of 150 s expired"
+    },
+    {
+      "id": "S4",
+      "purpose": "send row moved to the caller, whose second row is proven to execute",
+      "rows": {
+        "a": ["Call 5550100", "Transfer \"SND004.BIN\",S,A,20 seconds"],
+        "b": ["Wait For \"\", 30 seconds", "Transfer \"RCV008.BIN\",R,A,20 seconds"]
+      },
+      "application_bytes": {"a_to_b": 64, "b_to_a": 1},
+      "b_to_a_bytes": ["06"],
+      "emulated_at_connect_ms": {"a": 229855, "b": 148072},
+      "emulated_elapsed_ms": {"a": 126954, "b": 127159},
+      "first_byte_after_connect": {"a_to_b_s": 2.176},
+      "last_byte_after_connect": {"a_to_b_s": 4.463},
+      "ack_byte_after_connect": {"b_to_a_s_lower": 2.232, "b_to_a_s_upper": 2.286},
+      "destination_created": {"a": "none", "b": "none"},
+      "outcome": "the whole 64-byte source crossed; the answerer's receive row never ran, so the bytes reached the terminal view, the application left Telecom, and station A reported NO CARRIER at about 55 s",
+      "stop_condition": "relay budget of 150 s expired; carrier already dropped"
+    },
+    {
+      "id": "S5",
+      "purpose": "receive-only row on the answerer, opened before the carrier exists",
+      "rows": {
+        "a": ["Call 5550100", "Transfer \"SND004.BIN\",S,A,20 seconds"],
+        "b": ["Transfer \"RCV009.BIN\",R,A,20 seconds"]
+      },
+      "application_bytes": {"a_to_b": 64, "b_to_a": 1},
+      "b_to_a_bytes": ["06"],
+      "emulated_at_connect_ms": {"a": 224090, "b": 141943},
+      "emulated_elapsed_ms": {"a": 126941, "b": 126805},
+      "first_byte_after_connect": {"a_to_b_s": 2.173},
+      "last_byte_after_connect": {"a_to_b_s": 4.481},
+      "ack_byte_after_connect": {"b_to_a_s_lower": 2.229, "b_to_a_s_upper": 2.284},
+      "destination_created": {"b": "RCV009.BIN, 83 bytes"},
+      "outcome": "the receive row wrote the modem result text and then the exact payload; the application stayed On Line",
+      "stop_condition": "relay budget of 150 s expired"
+    }
+  ],
+  "wire": {
+    "s4_a_to_b_hex": "05101b26313c47525d68737e89949faab5c0cbd6e1ecf7020d18232e39444f5a65707b86919ca7b2bdc8d3dee9f4ff0a15202b36414c57626d78838e99a4afba",
+    "s4_b_to_a_hex": "06",
+    "s5_a_to_b_matches_s4": true,
+    "s5_b_to_a_hex": "06",
+    "direction_evidence": "each data record names its direction and the receiving station's own modem delivery confirms where the byte landed; the 64 bytes are a_to_b into station B, the 0x06 is b_to_a into station A",
+    "instruction_after_execute_chords": "none: only framebuffer reads followed the two Ctrl+E chords"
+  },
+  "transfer_result": {
+    "destination": {
+      "guest_path": "DESKMATE/RCV009.BIN",
+      "bytes": 83,
+      "sha256": "67edc02b3e5cffe59f12593157e3731614c3c9c0b8fded7b250db01103574451",
+      "prefix_bytes": 19,
+      "prefix_text": "RING\\r\\nCONNECT 300\\r\\n",
+      "payload_offset": 19,
+      "payload_bytes": 64,
+      "payload_sha256": "35adfd924e4644ec7a1075af2a9f152434b51d3fe2b0d92ce9da41d3e9541db6",
+      "payload_identical_to_source": true,
+      "whole_file_identical_to_source": false
+    },
+    "verified_transfer": true,
+    "verified_field": "payload at offset 19",
+    "prefix_origin": "the virtual modem's verbose result text was delivered into the guest after the receive row opened, so the row wrote it to the destination; it is transport text, not file payload"
+  },
+  "protocol_properties": {
+    "framing": "none observed: no SOH, STX, block number, checksum, CRC, EOT, or padding byte was transmitted",
+    "mode_observed": "unframed byte stream of the file content in order",
+    "block_size": "not applicable in the observed mode: the whole 64-byte file crossed continuously",
+    "transfer_duration": "2.29 s of emulated time for 64 bytes at 300 baud, consistent with line-rate streaming",
+    "acknowledgment": "one application-originated 0x06 from the receiver, reproducible in S4 and S5, ~55 ms after the sender's 0x1b; mechanism unresolved",
+    "termination": "the stream ended after the last file byte; no terminator was transmitted",
+    "row_third_field": {"value": "A", "meaning": "unresolved: every row was built with the dialog default"}
+  },
+  "byte_attribution": {
+    "principle": "control-looking bytes are classified by origin, never by value",
+    "payload_control_codes": "0x05, 0x1b, 0x02, 0x0d, and 0x0a occur inside the source file and are file data; in S5 they were written verbatim",
+    "terminal_forwarded_chords": "none in S4 or S5: no control chord was sent after the execute chords",
+    "application_originated": "the single 0x06 from the receiver; it is not framing (it occurs once) and is not a chord (none was sent)",
+    "prior_campaign_contrast": "003's 0x05 and 0x14 were the ASCII codes of Ctrl+E and Ctrl+T forwarded by a terminal view; the 004 sequence starts with the file's own 0x05 followed by 0x10 and 0x1b at line rate"
+  },
+  "row_execution_findings": {
+    "caller_second_row": "executes: S2 and S3 created 0-byte destinations before the carrier existed",
+    "answerer_second_row_after_wait": "does not execute: S2, S3 and S4 created no destination on the answerer",
+    "answerer_single_transfer_row": "executes: S5 opened RCV009.BIN and wrote 83 bytes",
+    "send_row_when_reached": "transmits the file immediately: 64 bytes in 2.29 s with no handshake",
+    "typed_input": "accepted only after the executing row completes; while the Wait row ran, station B showed Processing and originated nothing, and the caller's 26-character marker reached the wire as 24 bytes"
+  },
+  "resolved_explanations": {
+    "003_explanation_1": "excluded as a general rule and refined by role: the caller's list continues past the dial row, while the answerer's list ends at the completed Wait row",
+    "003_explanation_2": "not supported: when the send row is reached the sender transmits immediately with no handshake",
+    "003_explanation_3": "not supported for the observed default path: the 64-byte file completes in 2.29 s",
+    "residual": "why the answerer's list ends at a completed Wait row, and what the single 0x06 is"
+  },
+  "open_questions": {
+    "dial_list_continuation": "answered by role: caller yes, answerer no",
+    "single_row_transfer": "answered: a single receive row executes and writes",
+    "row_timeout_scope": "unresolved: no timeout message was observed, and no proven running row waited",
+    "view_after_ctrl_t": "not exercised in 004; no chord was sent",
+    "row_field_a": "unresolved; no Xmodem-selected row was created"
+  },
+  "documentary_exemplars": {
+    "telecom-004/caller-terminal-marker.png": {"source": "S1 station A framebuffer showing FROM B 004"},
+    "telecom-004/answerer-terminal-marker.png": {"source": "S1 station B framebuffer showing FROM A 004"},
+    "telecom-004/sender-autolog.png": {"source": "S5 station A Autolog list with Call and send rows"},
+    "telecom-004/receiver-autolog.png": {"source": "S5 station B Autolog list with the single receive row"},
+    "telecom-004/receiver-on-line.png": {"source": "S5 station B framebuffer after the payload was written"}
+  },
+  "limitations": [
+    "the destination carries a 19-byte modem-text prefix, so only the payload is byte-identical",
+    "the single 0x06 is measured and reproducible but unexplained",
+    "no timeout was signalled, and none is claimed to have fired",
+    "the row field A remains unresolved and no XMODEM transfer was attempted",
+    "the Wait string still does not persist",
+    "why the answerer's list ends at Wait is described, not explained",
+    "the guests are independently clocked and data records carry no host timestamp, so byte instants are bracketed",
+    "S2 has no session receipt because the harness was terminated by the command cap"
+  ]
+}
