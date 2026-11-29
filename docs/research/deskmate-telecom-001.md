@@ -15,6 +15,10 @@ ran the nine-disk DeskMate 3.05 installation under MS-DOS 5.00
 ([release atlas](release-installation-atlas-001.md)). The production 86Box 7.0
 build was used unchanged.
 
+The campaign's native observations are preserved as recorded. A later,
+portable-only pass hardened the reusable transport and the FAT verifier; it did
+not run a new native session, and its results are reported separately below.
+
 The campaign proved, in the guests themselves:
 
 1. DeskMate's Setup accessory is reachable from the **F10 accessory menu**, and
@@ -61,18 +65,24 @@ campaign's host programs — not 86Box — joined the two stations.
 
 ## 86Box communications facilities, as inspected
 
-The build's serial character devices are `serial_passthrough`, `pipe`, `file`,
-`stdio`, `loopback`, `fujinet` and `automation`. Its Hayes modem
-(`net_modem`) is a SLIP/PPP-over-TCP device; it is not a raw Hayes data
-pass-through, so it cannot carry a native terminal session between two guests.
-That finding is why Layer B is a campaign-owned host facility rather than an
-emulator feature.
+In the tested 86Box 7.0 build, the serial character devices are
+`serial_passthrough`, `pipe`, `file`, `stdio`, `loopback`, `fujinet` and
+`automation`. Its Hayes modem entry (`net_modem`) is implemented as SLIP/PPP over
+TCP: it is not a raw Hayes data pass-through, so in this build and the
+`tandy1000rsx` configuration used here it cannot carry a native terminal session
+between two guests. That finding is scoped to the inspected implementation and
+configuration, not to every 86Box build or to the device's future revisions, and
+it is why Layer B is a campaign-owned host facility rather than an emulator
+feature.
 
-The `automation` device provides what a terminal experiment needs: byte-exact
-guest transmit positions, injected receive bytes paced by the guest's own baud
-rate, and settable CTS, DSR, DCD and RI. It also serves exactly one client at a
-time; an attempt to read a station from a second process while a relay held the
-connection timed out.
+In the same build and configuration, the `automation` device provides what a
+terminal experiment needs: byte-exact guest transmit positions, injected receive
+bytes paced by the guest's own baud rate, and settable CTS, DSR, DCD and RI. It
+also serves exactly one client at a time; an attempt to read a station from a
+second process while a relay held the connection timed out. Its read receipt
+carries a loss counter and its write receipt carries a queue count, and both are
+now accounted for by the relay rather than ignored (see
+[Serial delivery accounting](#serial-delivery-accounting)).
 
 ## Application inventory on the preserved media
 
@@ -142,21 +152,38 @@ answering modem it returned to the terminal with the status **Off Line**.
 
 ## Layer B: the virtual modem pair
 
-The campaign's modem is a deliberately small Hayes subset: command and data
-modes, `AT`, `ATZ`, `ATE`, `ATV`, `ATI3`, `ATS<n>=<value>`, `ATX`, `ATH`, `ATA`,
-`ATD`, guard-time `+++` escape, ring cadence and auto-answer. Result codes are
-`OK`, `ERROR`, `RING`, `BUSY`, `NO ANSWER`, `NO DIALTONE`, `NO CARRIER` and
-`CONNECT <baud>`.
+The campaign's modem is a deliberately small Hayes subset, not a claim of general
+Hayes compatibility. Its capability report separates three classes, and the
+session receipt records which one each command fell into:
+
+| Class | Commands | Behaviour |
+| --- | --- | --- |
+| Applied | `A`, `D`, `E`, `H`, `I`, `O`, `S0`, `V`, `Z` | Change the modem's actual state or profile |
+| Accepted, recorded only | `X`, `M`, `Q`, `&C`, `&D`, `&K`, `S7`, `S10` | Stored and journaled as recorded-only; no modelled effect |
+| Unsupported | anything else, including `&F` | `ERROR`, with the token recorded |
+
+`ATE0`/`ATE1` really disable and enable command echo, and `ATV0`/`ATV1` really
+switch between numeric and verbose result codes. Both settings survive a
+connection, a guard-time escape and a hangup; `ATZ` restores the profile the
+endpoint was created with, which is what a Hayes reset does. `S0` really drives
+auto-answer; other S-registers and the `X`, `M`, `Q` and ampersand selectors are
+accepted so a terminal program can finish its setup sequence, but they are not
+implemented and are never reported as if they were.
+
+Result codes are `OK`, `ERROR`, `RING`, `BUSY`, `NO ANSWER`, `NO DIALTONE`,
+`NO CARRIER` and `CONNECT <baud>`, or their numeric equivalents under `ATV0`.
 
 Two behaviours were added only because the native client required them, and both
 are covered by portable tests:
 
-- a leading `NUL` and stray `LF` characters are inert, because Telecom sends
-  them;
-- an escape run is consumed before the command is parsed, because Telecom sends
-  `+++AT H` as one burst, and a run shorter than three pluses is payload that
-  belongs to the peer (a bug the tests caught: it had been echoed to the local
-  guest instead).
+- a leading `NUL` and the `LF` of a `CR LF` line ending are inert, because
+  Telecom sends them; the `LF` is consumed even when the command that ended the
+  line (`ATO`) changes mode before the ending arrives;
+- an escape run at the start of a command line is consumed before the command is
+  parsed, because Telecom sends `+++AT H` as one burst. In command mode this is
+  reported as `escape_in_command_mode`; a shorter run is restored to the command
+  line when the next byte arrives, and any run still held at the end of a
+  session is reported rather than dropped.
 
 A complete recorded session ran originate, answer, connect, and typed
 communication:
@@ -168,8 +195,123 @@ communication:
 | B rings | B receives `RING` CR LF |
 | B answers | both receive `CONNECT 300` |
 | Carrier | DCD raised on both ports; A's Telecom shows **On Line** |
-| Typed text | A's `STATION A TO STATION B` crossed as 20 separate data events |
-| Totals | `a_to_b` 20 bytes, `b_to_a` 0 in that run |
+| Typed text | A's `STATION A TO STATION B` crossed as 22 one-byte data events |
+| Totals | `a_to_b` 22 bytes, `b_to_a` 0 in that run |
+
+### Reconciling the recorded text
+
+The campaign receipt `layer-c-text-06` records the typed string
+`STATION A TO STATION B`, which is 22 ASCII characters, and the retained log
+contains exactly 22 bytes:
+
+```
+53 54 41 54 49 4f 4e 20 41 20 54 4f 20 53 54 41 54 49 4f 4e 20 42
+S  T  A  T  I  O  N     A     T  O     S  T  A  T  I  O  N     B
+```
+
+The log shows 22 separate `data` events, each one byte, each with `queued: 1`.
+An earlier summary reported 20 bytes; that figure was a counting error in the
+report, not a transport loss, and it is corrected here. The retained history
+also contains the same 22 bytes, so two independent readings of the log agree.
+
+What the evidence supports, stated at its own level:
+
+| Claim | Status |
+| --- | --- |
+| Native Telecom on A originated the text | Observed; typed through the native window and echoed in A's guest transmit log |
+| The virtual modem auto-answered on B's first ring | Observed in the telemetry; not a native B-side action |
+| Carrier was established | Observed; `CONNECT 300` to both guests and DCD raised |
+| The serial port delivered 22 bytes to B's device | Observed; 22 one-byte writes each reported `queued: 1` |
+| B's guest consumed those bytes | Not observable through the automation device |
+| B's receiving terminal displayed the text | **Not verified**; B's screen still showed its Autolog editor when the last captures were taken |
+
+"Consumed" and "verified" are therefore absent from the claim, and the explicit
+limitation below keeps B's display unconfirmed.
+
+## Transport integrity in the reviewed implementation
+
+This pass did **not** run a new native session. It hardened the reusable
+facility and the verifier that the Telecommunications 002 experiments will rely
+on, and it qualified both with portable tests and the preserved images. The
+native observations above are unchanged.
+
+### Guarded escape
+
+A data-mode escape now requires silence of `guard_ms` before the first `+` and
+silence of `guard_ms` after the third. If either guard is unsatisfied, the plus
+run is ordinary payload and is forwarded to the peer, in order, with no local
+echo. The only bytes intentionally not forwarded are those of a validated
+escape, and that decision is journaled with the consumed count.
+
+| Case | Result |
+| --- | --- |
+| `A++B` inside payload | Forwarded as four bytes; nothing echoed locally |
+| One or two trailing pluses, no next byte | Held for at most one guard interval, then forwarded as payload |
+| Three pluses immediately after payload | Payload, because the pre-guard is unsatisfied |
+| Four or more consecutive pluses | All payload, because the post-guard is unsatisfied |
+| `+++` split across feed calls within the guard | Escape candidate, then command mode once the post-guard elapses |
+| Plus run split by more than the guard | First part forwarded, later part treated as a new run |
+| `+++` interrupted before the post-guard | Run and interrupting byte both forwarded as payload |
+| Valid guarded escape | Three pluses consumed, `OK` emitted, command mode entered |
+| Payload still held at session end | Forwarded by `flush`, reported as unresolved |
+| `ATO` after an escape | Returns to data mode and payload resumes |
+
+### Connection lifecycle
+
+A call is now a tracked object, not a side effect of a `RING`. Hanging up while
+the call is pending cancels the ring at the far end, and a later automatic or
+manual answer cannot connect a call the caller abandoned. `ATZ` during a pending
+call cancels it at both ends; `ATZ` during an established call drops carrier on
+the peer and reports it. Hanging up after connection clears connection, carrier
+and escape state on both endpoints, and a redial after a cancelled call
+succeeds. The busy path rejects a second call while either endpoint is connected
+or already ringing.
+
+Portable cases cover pending outgoing calls, incoming ring, manual and automatic
+answer, cancellation before answer, hangup after connection, reset in both
+states, busy, and subsequent redial, asserting that connection, carrier, ring and
+escape state stay coherent at both ends.
+
+### Serial delivery accounting
+
+The transport now distinguishes, in its journal and receipt:
+
+| Term | Meaning | Observable |
+| --- | --- | --- |
+| `observed` | Guest bytes read from the automation device | Yes |
+| `retained` | Bytes the transport still holds for a reader | Yes |
+| `offered` | Bytes the relay asked the destination to accept | Yes |
+| `accepted` | Bytes the destination's device reported queued | Yes |
+| `consumed` | Bytes the destination guest demonstrably took | **No** |
+| `verified` | Bytes confirmed in the native application or a saved artifact | Only by an external check |
+
+A read whose positions do not account for exactly the bytes returned is refused.
+A read that reports loss, a write the destination only partly queued, a rejected
+write, and a write whose acceptance the device did not report all abort the
+session with the receipt preserved. Attempted writes are never counted as
+delivery, and `consumed` and `verified` are recorded as unknown rather than
+guessed.
+
+Timing is also stated at its real resolution. Each serial receipt is one batch
+with one guest timestamp, so bytes inside a batch are treated as arriving
+together; the modem does not invent sub-batch timing. The two guests boot
+independently, so their `ms` counters are not comparable: the paired runner now
+timers guard and ring from one monotonic host clock and records guest timestamps
+only as provenance. The earlier `max(guest_a_ms, guest_b_ms)` figure was not a
+shared timeline and is no longer used.
+
+### FAT verification
+
+The read-only FAT12/FAT16 reader that will verify transferred files now fails
+closed. It checks MBR partition selection and bounds, BPB geometry and volume
+ends, sector-rounded root-directory allocation, FAT and cluster bounds, reserved,
+bad and free entries, cyclic and truncated chains, and the exact length in the
+directory entry. Empty files read as empty and have no cluster offset; FAT32 and
+VFAT are refused. A malformed image raises instead of yielding apparently valid
+bytes. The preserved `telecom-a.img` still reads `DESKMATE/TELECOM.PDM` as 35,661
+bytes with SHA-256 `492015d6d2bc51de123d61636cc97aacf4e78efd8576c23c3c2eab8061fb34b5`
+at partition offset 13,312, so the hardening did not change the recorded
+inventory.
 
 ## Native interface, as exercised
 
@@ -212,6 +354,17 @@ buffer with on/off, load, save-as, display, clear and print, and Help F1.
 - **Layer A direct serial is only partly recorded.** Station A's transmit path
   was captured byte-exactly in the earlier pass; a single clean bidirectional
   null-modem receipt through the host relay was not re-taken before this report.
+- **The hardened transport was qualified portably, not natively.** Escape,
+  lifecycle, command and accounting behaviour is covered by the 93 portable
+  `test_telecom_*` tests and by the preserved image; this pass did not run a new
+  native session, so it adds no new guest observation.
+- **Consumption is not observable.** The automation device shows what a guest
+  transmitted and what the destination queued, not what the destination guest
+  took. The report therefore claims delivery to the port, never consumption by
+  the application.
+- **Timing resolution is a batch.** One guest timestamp covers a whole serial
+  receipt, and the two guests are independently clocked, so guard and ring timing
+  comes from the host clock and guest timestamps are provenance only.
 - **One host client per station.** Relays must own the automation connection for
   the whole session, so observation has to happen inside the relay (the tools
   capture frames and journal every transfer for this reason).

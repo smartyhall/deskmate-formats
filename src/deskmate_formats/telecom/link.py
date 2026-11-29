@@ -6,17 +6,93 @@ byte stream with positions, plus the modem status lines the guest sees.  A
 joined by host code in this module, not by the emulator.
 
 Nothing here infers an application action.  ``SerialPort.receive`` returns what
-the guest character device transmitted, byte for byte, and
-``SerialPort.send`` queues bytes the guest will take at its own configured
-baud rate.
+the guest character device transmitted, byte for byte, with the emulator's own
+loss counter; ``SerialPort.send`` returns a receipt that says whether the
+emulator accepted every offered byte, and the relay refuses to continue when it
+cannot establish that.  Attempted writes are never counted as delivery.
+
+Delivery vocabulary used by the journal and the campaign report:
+
+``observed``
+    Bytes the guest's UART transmitted, as reported by the automation device.
+``retained``
+    Bytes still held by the transport for a reader (``pos - position``).
+``offered``
+    Bytes the relay asked the destination's device to accept.
+``accepted``
+    Bytes the destination's device reported as queued.
+``consumed``
+    Bytes the destination guest demonstrably took.  The automation device does
+    not expose this, so the transport reports it as unknown rather than guessing.
+``verified``
+    Bytes independently confirmed in the native application or a saved artifact.
+    Only an external check can set this; the transport never does.
 """
 from dataclasses import dataclass, field
 
 MAX_CHUNK = 4096
+READ_FIELDS = ('port', 'data', 'from', 'next', 'pos', 'ms')
+
+#: Byte-accounting states a write receipt can carry.
+ACCEPTED = 'accepted'
+PARTIAL = 'partial'
+REJECTED = 'rejected'
+UNKNOWN = 'unknown'
 
 
 class LinkError(RuntimeError):
     """The automation serial endpoint refused or lost a request."""
+
+
+class DeliveryError(LinkError):
+    """Byte delivery cannot be established, so continuing would corrupt data."""
+
+
+@dataclass(frozen=True)
+class SendReceipt:
+    """What the destination device reported for one offered byte string."""
+
+    offered: int
+    queued: int | None
+    status: str
+
+    @property
+    def accepted(self):
+        return self.queued if self.queued is not None else 0
+
+    def as_dict(self):
+        return {'offered': self.offered, 'queued': self.queued, 'status': self.status}
+
+
+@dataclass
+class DeliveryAccounting:
+    """Cumulative counters behind the delivery vocabulary above."""
+
+    observed: int = 0
+    observed_lost: int = 0
+    offered: int = 0
+    accepted: int = 0
+    partial: int = 0
+    rejected: int = 0
+    unknown: int = 0
+    refused_by_guest: int = 0
+    verified: int = 0
+
+    def to_dict(self):
+        return {
+            'observed': self.observed,
+            'observed_lost': self.observed_lost,
+            'offered': self.offered,
+            'accepted': self.accepted,
+            'partial': self.partial,
+            'rejected': self.rejected,
+            'unknown': self.unknown,
+            'refused_by_guest': self.refused_by_guest,
+            'consumed': None,
+            'verified': self.verified,
+            'note': ('consumed is not observable through the automation device; '
+                     'verified counts only bytes confirmed outside the transport'),
+        }
 
 
 @dataclass
@@ -45,34 +121,95 @@ class SerialPort:
             reply = self.client._call(f'serial read {self.port} {start} {MAX_CHUNK}')
         except Exception as exc:  # transport and command errors are both failures here
             raise LinkError(f'COM{self.port} read failed: {exc}') from exc
+        if not isinstance(reply, dict):
+            raise LinkError(f'COM{self.port} read returned a non-object reply')
+        missing = [field_name for field_name in READ_FIELDS if field_name not in reply]
+        if missing:
+            raise LinkError(f'COM{self.port} read reply lacks {", ".join(missing)}')
+        if reply.get('ok') is False:
+            raise LinkError(f'COM{self.port} read was refused by the emulator')
+        if reply.get('port') != self.port:
+            raise LinkError(f'COM{self.port} read answered for port {reply.get("port")!r}')
+        if not isinstance(reply.get('lost', 0), int) or reply.get('lost', 0) < 0:
+            raise LinkError(f'COM{self.port} read reported an invalid loss counter')
+        if not isinstance(reply.get('ms'), int) or reply['ms'] < 0:
+            raise LinkError(f'COM{self.port} read reported an invalid guest timestamp')
         return reply
 
     def position(self):
         """Absolute count of bytes this guest has transmitted."""
         return self._read(0)['pos']
 
+    def pending(self):
+        """Bytes the transport still retains for this port."""
+        if self._position is None:
+            return self._read(0)['pos']
+        return max(0, self._read(self._position)['pos'] - self._position)
+
     def receive(self):
         """Bytes the guest transmitted since the previous call.
 
-        The first call returns everything the port still retains.  ``lost`` in
-        the returned record is non-zero when the emulator had already dropped
-        older bytes; that is reported, never hidden.
+        ``meta['lost']`` is non-zero when the emulator had already dropped older
+        bytes; that is reported, never hidden.  A reply whose positions do not
+        account for exactly the bytes returned is refused, because a relay
+        cannot reconstruct what it was not told about.
         """
-        if self._position is None:
-            self._position = 0
-        reply = self._read(self._position)
-        data = bytes.fromhex(reply['data'])
+        start = 0 if self._position is None else self._position
+        reply = self._read(start)
+        try:
+            data = bytes.fromhex(reply['data'])
+        except (TypeError, ValueError) as exc:
+            raise LinkError(f'COM{self.port} read returned malformed hex') from exc
+        if reply['next'] < reply['from'] or reply['next'] < start:
+            raise LinkError(f'COM{self.port} read moved its position backwards')
+        if len(data) != reply['next'] - reply['from']:
+            raise LinkError(
+                f'COM{self.port} read returned {len(data)} bytes for a span of '
+                f'{reply["next"] - reply["from"]}')
+        if reply['from'] < start:
+            raise LinkError(
+                f'COM{self.port} read started before the requested position')
+        if reply['from'] > start and not reply.get('lost'):
+            skipped = reply['from'] - start
+            raise LinkError(
+                f'COM{self.port} read skipped {skipped} bytes without reporting loss')
+        reply['retained'] = max(0, reply['pos'] - reply['next'])
         self._position = reply['next']
         return data, reply
 
     def send(self, data):
-        """Queue bytes for the guest; delivery is paced by its UART settings."""
+        """Offer bytes to the guest and report exactly what the device accepted."""
         if not isinstance(data, (bytes, bytearray)) or not data:
             raise ValueError('send requires non-empty bytes')
+        payload = bytes(data)
         try:
-            return self.client._call(f'serial write {self.port} {bytes(data).hex()}')
+            reply = self.client._call(f'serial write {self.port} {payload.hex()}')
         except Exception as exc:
             raise LinkError(f'COM{self.port} write failed: {exc}') from exc
+        return self._receipt(payload, reply)
+
+    def _receipt(self, payload, reply):
+        if not isinstance(reply, dict):
+            raise LinkError(f'COM{self.port} write returned a non-object reply')
+        if reply.get('ok') is False:
+            raise LinkError(f'COM{self.port} write was refused by the emulator')
+        if reply.get('port') not in (None, self.port):
+            raise LinkError(f'COM{self.port} write answered for port {reply.get("port")!r}')
+        queued = reply.get('queued')
+        if queued is None:
+            return SendReceipt(len(payload), None, UNKNOWN)
+        if not isinstance(queued, int) or queued < 0:
+            raise LinkError(f'COM{self.port} write reported an invalid queue count')
+        if queued >= len(payload):
+            # A device that reports more than offered is not trustworthy either;
+            # count only the offered bytes and refuse to treat it as accepted.
+            if queued != len(payload):
+                raise LinkError(
+                    f'COM{self.port} write reported {queued} queued for {len(payload)} offered')
+            return SendReceipt(len(payload), queued, ACCEPTED)
+        if queued == 0:
+            return SendReceipt(len(payload), 0, REJECTED)
+        return SendReceipt(len(payload), queued, PARTIAL)
 
     def set_lines(self, cts=None, dsr=None, dcd=None, ri=None):
         """Drive the modem status lines; omitted lines keep their last value."""
@@ -86,6 +223,8 @@ class SerialPort:
                 f"{values['dcd']} {values['ri']}")
         except Exception as exc:
             raise LinkError(f'COM{self.port} line control failed: {exc}') from exc
+        if isinstance(reply, dict) and reply.get('ok') is False:
+            raise LinkError(f'COM{self.port} line control was refused by the emulator')
         self._lines = values
         return reply
 
@@ -114,20 +253,35 @@ class NullModem:
     Each ``pump`` call moves whatever either guest transmitted to the other
     guest's receiver, records the transfer and returns the events.  It performs
     no framing, interpretation or repair: what one station sent is what the
-    other station was given.
+    other station was offered.
+
+    ``strict`` (the default) fails closed: a read that reports dropped bytes, a
+    write the destination only partly queued, or a write whose acceptance the
+    device did not report raises :class:`DeliveryError` after journaling the
+    condition.  Continuing past that point would silently corrupt a transfer, so
+    callers that cannot recover must stop the session and keep the receipt.
     """
 
-    def __init__(self, station_a, station_b, journal=None):
+    def __init__(self, station_a, station_b, journal=None, strict=True):
         self.a = station_a
         self.b = station_b
         self.journal = journal
+        self.strict = strict
         self.totals = {'a_to_b': 0, 'b_to_a': 0}
+        self.offered = {'a_to_b': 0, 'b_to_a': 0}
+        self.accounting = DeliveryAccounting()
         self.events = []
 
     def _record(self, event):
         self.events.append(event)
         if self.journal is not None:
             self.journal(event)
+
+    def _fail(self, station, direction, reason, **fields):
+        self._record({'event': 'delivery_failure', 'station': station.name,
+                      'direction': direction, 'reason': reason, **fields})
+        if self.strict:
+            raise DeliveryError(f'{station.name}: {reason}')
 
     def pump(self):
         delivered = []
@@ -137,20 +291,48 @@ class NullModem:
             except LinkError as exc:
                 self._record({'event': 'receive_error', 'station': source.name,
                               'direction': label, 'error': str(exc)})
+                if self.strict:
+                    raise
                 continue
+            self.accounting.observed += len(data)
+            lost = meta.get('lost') or 0
+            if lost:
+                self.accounting.observed_lost += lost
+                self._fail(source, label, 'transmitted bytes were dropped before the relay read them',
+                           lost=lost, guest_ms=meta.get('ms'))
             if not data:
                 continue
+            self.accounting.offered += len(data)
+            self.offered[label] += len(data)
             try:
-                reply = target.send(data)
+                receipt = target.send(data)
             except LinkError as exc:
                 self._record({'event': 'send_error', 'station': target.name,
                               'direction': label, 'error': str(exc), 'data': data.hex()})
+                if self.strict:
+                    raise
+                continue
+            if receipt.status == ACCEPTED:
+                self.accounting.accepted += receipt.accepted
+            elif receipt.status == PARTIAL:
+                self.accounting.partial += receipt.offered
+            elif receipt.status == REJECTED:
+                self.accounting.rejected += receipt.offered
+            else:
+                self.accounting.unknown += receipt.offered
+            if receipt.status != ACCEPTED:
+                self._fail(target, label, f'destination reported {receipt.status} acceptance',
+                           offered=receipt.offered, queued=receipt.queued, data=data.hex())
                 continue
             self.totals[label] += len(data)
             event = {'event': 'relay', 'direction': label, 'bytes': len(data),
                      'data': data.hex(), 'from_position': meta['from'],
                      'to_position': meta['next'], 'guest_ms': meta['ms'],
-                     'queued': reply.get('queued')}
+                     'queued': receipt.queued, 'status': receipt.status,
+                     'retained': meta.get('retained')}
             delivered.append(event)
             self._record(event)
         return delivered
+
+    def accounting_summary(self):
+        return self.accounting.to_dict()

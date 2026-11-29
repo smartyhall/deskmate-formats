@@ -7,6 +7,17 @@ loop reads what each guest wrote, feeds it to its virtual modem, ticks the modem
 timers (guard time, ring cadence), and writes back everything the modem has to
 say.  Carrier and ring are driven onto the guest's modem status lines.
 
+Timing comes from one monotonic host clock.  The two guests boot independently
+and their ``ms`` counters are not comparable, so a guest timestamp is recorded
+as provenance only and is never used for guard or ring timing.  Each serial
+receipt is one batch: the modem sees those bytes as arriving together.
+
+Byte accounting is explicit.  A guest receipt's loss counter, a write the
+destination only partly queued, and a write whose acceptance was not reported
+all abort the session with the receipt preserved; the runner never continues a
+transfer over a delivery it cannot establish.  ``consumed`` and ``verified`` are
+not observable here and are reported as such.
+
 Nothing here invents application behaviour: the modem is a Hayes-style subset
 documented in ``deskmate_formats.telecom.modem``, and every byte either guest
 sent or received is journaled.
@@ -25,6 +36,11 @@ from deskmate_formats.telecom.link import LinkError, SerialPort  # noqa: E402
 from deskmate_formats.telecom.modem import ModemConfig, ModemPair, VirtualModem  # noqa: E402
 
 
+def host_ms():
+    """One monotonic millisecond clock shared by every modem timer."""
+    return int(time.monotonic() * 1000)
+
+
 def build_station(machine, port, com, number, baud, auto_answer, label):
     client = Client(Path(machine) / 'automation.token', port=port)
     client.execution_state(False)
@@ -41,11 +57,11 @@ def journal_modem_output(station, journal):
     serial = station['serial']
 
     def sink(data):
-        reply = serial.send(data)
+        receipt = serial.send(data)
         journal({'event': 'modem_to_guest', 'station': station['label'],
                  'bytes': len(data), 'data': bytes(data).hex(),
-                 'queued': reply.get('queued')})
-        return reply
+                 'queued': receipt.queued, 'status': receipt.status})
+        return receipt
 
     station['modem'].sink = sink
 
@@ -124,6 +140,7 @@ def main(argv=None):
             journal({'event': 'ctrl_chord', 'station': 'a', 'code': hex(code)})
     started = time.time()
     last_error = None
+    aborted = False
     next_capture = started if args.capture_dir else None
     # Typing and terminal switching must follow the connection: a guest that is
     # still in its Autolog editor would otherwise receive them as edits.
@@ -132,26 +149,7 @@ def main(argv=None):
     post_actions = []
     try:
         while time.time() - started < args.seconds:
-            now = max(station_a['client'].status()['ms'], station_b['client'].status()['ms'])
-            for station in (station_a, station_b):
-                try:
-                    data, meta = station['serial'].receive()
-                except LinkError as exc:
-                    last_error = str(exc)
-                    continue
-                if data:
-                    journal({'event': 'guest_to_modem', 'station': station['label'],
-                             'bytes': len(data), 'data': data.hex(), 'guest_ms': meta['ms']})
-                    pair.feed(station['modem'], data, meta['ms'])
-            for station in (station_a, station_b):
-                station['modem'].tick(now)
-            for station in (station_a, station_b):
-                modem = station['modem']
-                try:
-                    station['serial'].set_lines(dcd=modem.line_state()['dcd'],
-                                                ri=1 if modem.ringing else 0)
-                except LinkError as exc:
-                    last_error = str(exc)
+            now = host_ms()
             for event in events:
                 if event.get('event') == 'connection' and connected_at is None:
                     connected_at = time.time()
@@ -181,6 +179,15 @@ def main(argv=None):
                             time.sleep(1.0)
                 except Exception as exc:
                     journal({'event': 'action_error', 'action': action, 'error': str(exc)})
+            try:
+                pair.pump([station_a['serial'], station_b['serial']], now)
+            except LinkError as exc:
+                # A loss, partial acceptance or unverifiable write means the
+                # session can no longer be trusted; keep the receipt and stop.
+                last_error = str(exc)
+                journal({'event': 'session_aborted', 'error': last_error, 'host_ms': now})
+                aborted = True
+                break
             if next_capture is not None and time.time() >= next_capture:
                 next_capture = time.time() + args.capture_every
                 stamp = int(time.time() - started)
@@ -198,16 +205,32 @@ def main(argv=None):
                              'path': str(target), 'ms': frame.get('ms')})
             time.sleep(0.05)
     finally:
+        # Forward anything a modem still holds so an interrupted plus run is not
+        # lost; an unresolved escape is reported and treated as payload.
+        try:
+            pair.flush(host_ms())
+        except LinkError as exc:
+            last_error = str(exc)
+            aborted = True
         receipt = {
-            'a': {'number': args.a_number, 'com': args.a_com, 'modem': station_a['modem'].events},
-            'b': {'number': args.b_number, 'com': args.b_com, 'modem': station_b['modem'].events},
+            'a': {'number': args.a_number, 'com': args.a_com, 'modem': station_a['modem'].events,
+                  'capabilities': station_a['modem'].capabilities()},
+            'b': {'number': args.b_number, 'com': args.b_com, 'modem': station_b['modem'].events,
+                  'capabilities': station_b['modem'].capabilities()},
             'totals': pair.totals,
+            'offered': pair.offered,
+            'timing': {'clock': 'host monotonic milliseconds',
+                       'guest_ms_role': 'provenance only; guests are independently clocked',
+                       'receipt_granularity': 'one guest timestamp per batch'},
             'events': events,
             'elapsed_s': round(time.time() - started, 3),
+            'aborted': aborted,
+            'status': 'incomplete' if aborted else 'completed',
             'last_error': last_error,
         }
         Path(args.receipt).write_text(json.dumps(receipt, indent=1), encoding='utf-8')
-        print(f"receipt {args.receipt}: {len(events)} events, totals {pair.totals}")
+        print(f"receipt {args.receipt}: {len(events)} events, totals {pair.totals}, "
+              f"status {receipt['status']}")
 
 
 if __name__ == '__main__':

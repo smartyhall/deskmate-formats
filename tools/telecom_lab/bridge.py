@@ -5,6 +5,12 @@ uses it when both native terminals already believe they are online, so the
 application, not the transport, is what carries the conversation.  The emulator
 is not told anything about the peer: bytes one guest wrote are offered to the
 other guest's receiver unchanged, and every transfer is journaled.
+
+The relay is strict.  A report that the guest's UART dropped bytes, or a write
+the destination device did not fully queue, aborts the session with its receipt
+instead of continuing over a transfer that can no longer be verified.  The
+receipt's accounting states exactly which bytes were observed, offered and
+accepted; consumed and verified bytes are not observable through this transport.
 """
 import argparse
 import json
@@ -16,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'src'))
 
 from deskmate_formats.automation.client import Client  # noqa: E402
-from deskmate_formats.telecom.link import LinkError, NullModem, SerialPort  # noqa: E402
+from deskmate_formats.telecom.link import DeliveryError, LinkError, NullModem, SerialPort  # noqa: E402
 
 
 def station(machine, port, com, label):
@@ -59,9 +65,10 @@ def main(argv=None):
             history, meta = b'', None
         if history:
             journal({'event': 'skipped_history', 'station': name,
-                     'bytes': len(history), 'data': history.hex()})
+                     'bytes': len(history), 'data': history.hex(),
+                     'lost': None if meta is None else meta.get('lost')})
 
-    bridge = NullModem(serial_a, serial_b, journal=journal)
+    bridge = NullModem(serial_a, serial_b, journal=journal, strict=True)
     started = time.time()
     due = []
     for index, text in enumerate(args.a_line):
@@ -70,9 +77,15 @@ def main(argv=None):
         due.append((started + args.line_delay * (len(args.a_line) + index + 1),
                     client_b, text, 'b'))
     stamp = 0
+    aborted = False
     try:
         while time.time() - started < args.seconds:
-            bridge.pump()
+            try:
+                bridge.pump()
+            except DeliveryError as exc:
+                journal({'event': 'session_aborted', 'error': str(exc)})
+                aborted = True
+                break
             for when, client, text, label in list(due):
                 if time.time() < when:
                     continue
@@ -90,10 +103,14 @@ def main(argv=None):
                 stamp += 5
             time.sleep(0.05)
     finally:
-        receipt = {'totals': bridge.totals, 'events': events,
-                   'elapsed_s': round(time.time() - started, 3)}
+        receipt = {'totals': bridge.totals, 'offered': bridge.offered,
+                   'accounting': bridge.accounting_summary(),
+                   'events': events, 'elapsed_s': round(time.time() - started, 3),
+                   'aborted': aborted,
+                   'status': 'incomplete' if aborted else 'completed'}
         Path(args.receipt).write_text(json.dumps(receipt, indent=1), encoding='utf-8')
-        print(f'receipt {args.receipt}: totals {bridge.totals}')
+        print(f"receipt {args.receipt}: totals {bridge.totals}, "
+              f"status {receipt['status']}")
 
 
 if __name__ == '__main__':

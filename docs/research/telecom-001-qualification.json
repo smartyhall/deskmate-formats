@@ -3,6 +3,11 @@
  "branch": "freebuff/telecommunications-001",
  "base_commit": "731978a85c3979e437a36611971cfd62f84eb00f",
  "date": "2026-11-28",
+ "review_pass": {
+  "scope": "portable transport integrity and evidence qualification",
+  "native_session_rerun": false,
+  "note": "Original native observations, private evidence, machine identities, documentary captures and campaign receipts are preserved unchanged."
+ },
  "emulator": {
   "product": "86Box",
   "version": "7.0",
@@ -16,7 +21,8 @@
    "implementation": "net_modem.c",
    "transport": "SLIP/PPP over TCP",
    "usable_for_native_terminal_session": false,
-   "reason": "It is not a raw Hayes data pass-through, so it cannot carry a native terminal session between two guests."
+   "reason": "It is not a raw Hayes data pass-through, so it cannot carry a native terminal session between two guests.",
+   "scope": "The tested 86Box 7.0 build and tandy1000rsx configuration only; not a claim about every build or later revision."
   }
  },
  "stations": [
@@ -79,10 +85,77 @@
   "carrier_dcd": "raised on both ports",
   "native_status_after_connect": "On Line",
   "typed_line": "STATION A TO STATION B",
-  "typed_line_events": 20,
-  "bytes_a_to_b": 20,
+  "typed_line_characters": 22,
+  "typed_line_events": 22,
+  "observed_transmitted_hex": "53544154494f4e204120544f2053544154494f4e2042",
+  "queued_per_data_event": 1,
+  "bytes_a_to_b": 22,
   "bytes_b_to_a": 0,
-  "station_b_terminal_view_confirmed": false
+  "destination_queued_bytes": 22,
+  "destination_consumed_bytes": null,
+  "destination_verified_bytes": null,
+  "station_b_terminal_view_confirmed": false,
+  "correction": "An earlier summary reported 20 bytes. The retained log contains 22 one-byte data events and the same 22 bytes in the skipped history, so the intended text and the transmitted payload agree; 20 was a counting error in the report, not transport loss."
+ },
+ "transport_qualification": {
+  "qualified_by": "93 portable telecom tests plus the preserved image; no new native session",
+  "escape": {
+   "model": "data-mode +++ requires guard_ms silence before the first plus and after the third",
+   "payload_rule": "when either guard is unsatisfied the plus run is forwarded to the peer in order with no local echo",
+   "held_payload": "a run shorter than three is held at most one guard interval, then forwarded",
+   "session_end": "flush forwards held payload and reports an unresolved escape as payload",
+   "command_mode_prefix": "a three-plus run at the start of a command line is consumed and reported",
+   "covered_cases": ["embedded plus sequences", "one and two trailing pluses",
+                     "three and more consecutive pluses", "split across feed calls",
+                     "interrupted escape", "valid guarded escape",
+                     "buffered payload with no subsequent byte", "return to data mode"]
+  },
+  "lifecycle": {
+   "pending_call": "tracked explicitly by the pair",
+   "cancellation": "hangup during dial cancels the far-end ring and no later answer can connect",
+   "reset_pending": "ATZ cancels the call at both ends",
+   "reset_connected": "ATZ drops carrier on the peer and reports it",
+   "busy": "a second call is refused while either endpoint is connected or ringing",
+   "redial": "succeeds after a cancelled call",
+   "covered_cases": ["pending outgoing call", "incoming ring", "manual answer",
+                     "automatic answer", "cancellation before answer",
+                     "hangup after connection", "reset while pending",
+                     "reset while established", "busy", "subsequent redial"]
+  },
+  "commands": {
+   "applied": ["A", "D", "E", "H", "I", "O", "S0", "V", "Z"],
+   "recorded_only": ["X", "M", "Q", "&C", "&D", "&K", "S7", "S10"],
+   "unsupported": "ERROR, with the token recorded",
+   "echo": "ATE0/ATE1 apply to command echo and persist across connect, escape, and hangup; ATZ restores the profile",
+   "verbose": "ATV0/ATV1 select numeric or verbose result codes and persist the same way",
+   "claim": "campaign Hayes subset only; not general Hayes modem compatibility"
+  },
+  "accounting": {
+   "observed": "guest bytes read from the automation device",
+   "retained": "bytes the transport still holds",
+   "offered": "bytes offered to the destination device",
+   "accepted": "bytes the destination device reported queued",
+   "consumed": null,
+   "verified": null,
+   "fail_closed": ["reported read loss", "partial write acceptance", "rejected write",
+                   "unreported write acceptance", "inconsistent read span"],
+   "note": "Attempted writes are never counted as delivery."
+  },
+  "timing": {
+   "host_clock": "one monotonic millisecond clock for guard and ring timers",
+   "guest_ms": "provenance only; the two guests boot independently",
+   "receipt_granularity": "one guest timestamp per batch; no sub-batch timing is inferred",
+   "previous_behaviour": "max(guest_a_ms, guest_b_ms) was not a shared timeline and is no longer used"
+  },
+  "fat": {
+   "scope": "read-only FAT12/FAT16, with or without an MBR partition",
+   "checks": ["MBR slot selection and bounds", "BPB geometry and volume end",
+              "sector-rounded root directory", "FAT and cluster bounds",
+              "reserved, bad, and free clusters", "truncated and cyclic chains",
+              "exact file length", "empty files", "partitioned and unpartitioned images"],
+   "refused": "FAT32 and VFAT",
+   "failure_mode": "raises instead of returning apparently valid bytes"
+  }
  },
  "compatibility_matrix": [
   {"application": "TELECOM.PDM", "bytes": 35661, "edition": "DeskMate 3.05 nine-disk",
@@ -106,14 +179,20 @@
  "limitations": [
   "No file transfer was completed, so no framing, checksum or byte-exactness claim is made.",
   "No cross-version trial was run.",
-  "Station B's terminal view was not captured; its bytes were received but its screen showed the Autolog editor.",
+  "Station B's terminal view was not captured; its bytes were queued to the port but its screen showed the Autolog editor.",
+  "Bytes queued to the destination port are not proof that the destination guest consumed them, and no saved artifact verifies them.",
   "Autolog execution is timing-sensitive and is silently dropped when a modal dialog is open.",
   "Layer A direct serial has one direction captured byte-exactly; one bidirectional null-modem receipt is outstanding.",
-  "The automation endpoint serves one client at a time, so control and observation must share a process."
+  "The hardened transport was qualified portably, not in a new native session.",
+  "Guest timestamps are per batch and per independently booted guest, so they are provenance only.",
+  "The automation endpoint serves one client at a time, so control and observation must share a process.",
+  "The 86Box modem finding is scoped to the tested build and configuration."
  ],
  "checks": {
   "portable_tests": "python -m unittest discover -s tests/portable -p 'test_telecom*.py'",
-  "portable_tests_result": "26 tests, all passing",
-  "live_image_recheck": "TELECOM.PDM still reads 35661 bytes with the recorded SHA-256 after the FAT reader change"
+  "portable_tests_result": "93 tests, all passing",
+  "automation_tests": "python -m unittest tests.portable.test_86box_client tests.portable.test_automation23_mock",
+  "automation_tests_result": "27 tests, all passing",
+  "live_image_recheck": "TELECOM.PDM still reads 35661 bytes with the recorded SHA-256 at partition offset 13312 after FAT hardening"
  }
 }

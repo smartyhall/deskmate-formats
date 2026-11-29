@@ -1,21 +1,36 @@
 """The virtual modem pair must behave as the campaign report describes.
 
 Every case here is a synthetic byte exchange: no emulator, no guest, no files.
+The escape cases pin the two guard intervals and the rule that undecided plus
+runs are payload, never local echo and never silently dropped.
 """
 import unittest
 
+from deskmate_formats.telecom.link import ACCEPTED, REJECTED, DeliveryError, SendReceipt
 from deskmate_formats.telecom.modem import ModemConfig, ModemPair, VirtualModem
 
+GUARD = 1000
 
-def build(auto_answer=1, numbers=('5550100', '5550100')):
+
+def build(auto_answer=1, numbers=('5550100', '5550100'), a_echo=False, **config):
     out = {'a': bytearray(), 'b': bytearray()}
-    config_a = ModemConfig(baud=300, echo=False)
-    config_b = ModemConfig(baud=300, echo=False, auto_answer=auto_answer)
+    config_a = ModemConfig(baud=300, echo=a_echo, guard_ms=GUARD)
+    config_b = ModemConfig(baud=300, echo=False, guard_ms=GUARD, auto_answer=auto_answer)
+    for key, value in config.items():
+        setattr(config_b, key, value)
     a = VirtualModem(number=numbers[0], config=config_a, name='a')
     b = VirtualModem(number=numbers[1], config=config_b, name='b')
     a.sink = out['a'].extend
     b.sink = out['b'].extend
     return ModemPair(a, b), a, b, out
+
+
+def connected(auto_answer=1):
+    pair, a, b, out = build(auto_answer=auto_answer)
+    pair.feed(a, b'AT D5550100\r\n', 0)
+    b.tick(1)
+    assert a.connected and b.connected
+    return pair, a, b, out
 
 
 class PrologueTests(unittest.TestCase):
@@ -77,44 +92,406 @@ class DialTests(unittest.TestCase):
         # A dial is only a command after the guard-time escape returns the
         # modem to command mode; in data mode the same bytes are payload.
         pair.feed(a, b'+++', 20)
-        a.tick(20 + a.config.guard_ms)
+        a.tick(20 + GUARD)
         pair.feed(a, b'AT D5550100\r\n', 5000)
         self.assertIn(b'BUSY\r\n', bytes(out['a']))
 
 
-class DataModeTests(unittest.TestCase):
-    def connected_pair(self):
-        pair, a, b, out = build()
-        pair.feed(a, b'AT D5550100\r\n', 0)
-        b.tick(1)
-        return pair, a, b, out
+class EscapePayloadTests(unittest.TestCase):
+    def test_embedded_double_plus_is_forwarded_without_local_echo(self):
+        pair, a, b, out = connected()
+        pair.feed(a, b'A++B', 20)
+        self.assertEqual(pair.totals['a_to_b'], 4)
+        self.assertTrue(bytes(out['b']).endswith(b'A++B'))
+        self.assertNotIn(b'A++B', bytes(out['a']))
 
-    def test_bytes_cross_in_both_directions_unchanged(self):
-        pair, a, b, out = self.connected_pair()
-        payload = bytes(range(0x20, 0x7F))
-        pair.feed(a, payload, 20)
-        pair.feed(b, b'REPLY\r', 30)
-        # B already received its ring and result code; the payload follows it
-        # unchanged, and A receives the reply with no result code before it.
-        self.assertTrue(bytes(out['b']).endswith(payload))
-        self.assertTrue(bytes(out['a']).endswith(b'REPLY\r'))
-        self.assertEqual(pair.totals, {'a_to_b': len(payload), 'b_to_a': 6})
+    def test_one_trailing_plus_is_flushed_when_no_byte_follows(self):
+        pair, a, b, out = connected()
+        pair.feed(a, b'X+', 20)
+        self.assertEqual(a.pending_payload(), b'+')
+        pair.tick(20 + GUARD)
+        self.assertEqual(a.pending_payload(), b'')
+        self.assertEqual(pair.totals['a_to_b'], 2)
+        self.assertTrue(bytes(out['b']).endswith(b'X+'))
 
-    def test_guard_time_escape_returns_to_command_mode(self):
-        pair, a, b, out = self.connected_pair()
-        pair.feed(a, b'+++', 40)
-        self.assertTrue(a._escape_pending)
-        a.tick(40 + a.config.guard_ms)
+    def test_two_trailing_pluses_are_flushed_when_no_byte_follows(self):
+        pair, a, b, out = connected()
+        pair.feed(a, b'X++', 20)
+        self.assertEqual(a.pending_payload(), b'++')
+        pair.tick(20 + GUARD)
+        self.assertEqual(a.pending_payload(), b'')
+        self.assertEqual(pair.totals['a_to_b'], 3)
+        self.assertTrue(bytes(out['b']).endswith(b'X++'))
+
+    def test_three_pluses_are_payload_without_the_pre_guard(self):
+        pair, a, b, out = connected()
+        pair.feed(a, b'X+++Y', 20)
+        self.assertEqual(pair.totals['a_to_b'], 5)
+        self.assertTrue(bytes(out['b']).endswith(b'X+++Y'))
+        self.assertEqual(a.state, 'data')
+        self.assertFalse(a.escape_pending)
+
+    def test_four_consecutive_pluses_are_all_payload(self):
+        pair, a, b, out = connected()
+        pair.feed(a, b'++++', 20)
+        self.assertEqual(pair.totals['a_to_b'], 4)
+        self.assertTrue(bytes(out['b']).endswith(b'++++'))
+
+    def test_plus_run_split_across_feeds_becomes_a_guarded_escape(self):
+        pair, a, b, out = connected()
+        pair.feed(a, b'+', 20)
+        pair.feed(a, b'+', 40)
+        pair.feed(a, b'+', 60)
+        self.assertTrue(a.escape_pending)
+        self.assertEqual(a.tick(60 + GUARD), [])
         self.assertEqual(a.state, 'command')
         self.assertIn(b'OK\r\n', bytes(out['a']))
         self.assertEqual(pair.totals['a_to_b'], 0)
+        self.assertNotIn(b'+++', bytes(out['a']))
 
-    def test_hangup_clears_carrier_on_both_ends(self):
-        pair, a, b, out = self.connected_pair()
-        pair.feed(a, b'+++', 40)
-        a.tick(40 + a.config.guard_ms)
-        pair.feed(a, b'ATH\r\n', 2000)
+    def test_plus_run_split_beyond_the_guard_is_forwarded_in_order(self):
+        pair, a, b, out = connected()
+        pair.feed(a, b'+', 20)
+        pair.tick(20 + GUARD)
+        pair.feed(a, b'++', 20 + GUARD + 1)
+        pair.tick(20 + 2 * GUARD + 2)
+        self.assertEqual(pair.totals['a_to_b'], 3)
+        self.assertTrue(bytes(out['b']).endswith(b'+++'))
+
+    def test_interrupted_escape_forwards_plus_run_and_the_interrupting_byte(self):
+        pair, a, b, out = connected()
+        pair.feed(a, b'PAY', 20)
+        pair.feed(a, b'+++', 30 + GUARD)
+        self.assertTrue(a.escape_pending)
+        pair.feed(a, b'X', 40 + GUARD)
+        self.assertEqual(a.state, 'data')
+        self.assertEqual(pair.totals['a_to_b'], 7)
+        self.assertTrue(bytes(out['b']).endswith(b'PAY+++X'))
+        self.assertEqual(a.events[-1]['event'], 'escape_aborted')
+
+    def test_valid_guarded_escape_consumes_only_the_pluses(self):
+        pair, a, b, out = connected()
+        pair.feed(a, b'PAY', 20)
+        at = 20 + GUARD
+        pair.feed(a, b'+++', at)
+        pair.tick(at + GUARD)
+        self.assertEqual(a.state, 'command')
+        self.assertEqual(pair.totals['a_to_b'], 3)
+        pair.feed(a, b'ATH\r\n', at + GUARD + 100)
+        self.assertFalse(a.connected)
+        self.assertFalse(b.connected)
+        self.assertIn(b'NO CARRIER\r\n', bytes(out['b']))
+
+    def test_flush_forwards_payload_still_held_at_session_end(self):
+        pair, a, b, out = connected()
+        pair.feed(a, b'Z++', 20)
+        self.assertEqual(a.pending_payload(), b'++')
+        pair.flush(25)
+        self.assertEqual(a.pending_payload(), b'')
+        self.assertEqual(pair.totals['a_to_b'], 3)
+        self.assertTrue(bytes(out['b']).endswith(b'Z++'))
+
+    def test_three_pluses_after_guard_are_an_escape_even_though_previously_payload(self):
+        pair, a, b, out = connected()
+        pair.feed(a, b'X', 20)
+        at = 20 + GUARD
+        pair.feed(a, b'+++', at)
+        pair.tick(at + GUARD)
+        self.assertEqual(a.state, 'command')
+        self.assertEqual(pair.totals['a_to_b'], 1)
+        self.assertTrue(bytes(out['b']).endswith(b'X'))
+
+    def test_return_from_command_mode_resumes_data(self):
+        pair, a, b, out = connected()
+        pair.feed(a, b'+++', 20)
+        pair.tick(20 + 2 * GUARD)
+        self.assertEqual(a.state, 'command')
+        pair.feed(a, b'ATO\r\n', 4000)
+        self.assertEqual(a.state, 'data')
+        self.assertIn(b'OK\r\n', bytes(out['a']))
+        pair.feed(a, b'hello', 5000)
+        self.assertEqual(pair.totals['a_to_b'], 5)
+        self.assertTrue(bytes(out['b']).endswith(b'hello'))
+
+
+class LifecycleTests(unittest.TestCase):
+    def dial_pending(self):
+        pair, a, b, out = build(auto_answer=0)
+        pair.feed(a, b'AT D5550100\r\n', 0)
+        self.assertTrue(a.dialing)
+        self.assertTrue(b.ringing)
+        return pair, a, b, out
+
+    def test_caller_cancel_before_answer_prevents_connection(self):
+        pair, a, b, out = self.dial_pending()
+        pair.feed(a, b'ATH\r\n', 100)
+        self.assertIn(b'OK\r\n', bytes(out['a']))
+        self.assertFalse(a.dialing)
+        self.assertFalse(b.ringing)
+        b.tick(5000)
+        self.assertFalse(a.connected)
+        self.assertFalse(b.connected)
+        self.assertIsNone(pair.pending_call)
+        pair.feed(b, b'ATA\r\n', 6000)
+        self.assertFalse(b.connected)
+        self.assertIn(b'NO CARRIER\r\n', bytes(out['b']))
+
+    def test_auto_answer_after_caller_cancel_does_not_connect(self):
+        pair, a, b, out = build(auto_answer=1)
+        pair.feed(a, b'AT D5550100\r\n', 0)
+        pair.feed(a, b'ATH\r\n', 10)
+        for moment in range(20, 5000, 100):
+            b.tick(moment)
+        self.assertFalse(a.connected)
+        self.assertFalse(b.connected)
+        self.assertFalse(b.ringing)
+
+    def test_reset_during_pending_call_cancels_the_ring(self):
+        pair, a, b, _ = self.dial_pending()
+        pair.feed(a, b'ATZ\r\n', 100)
+        self.assertFalse(a.dialing)
+        self.assertFalse(b.ringing)
+        self.assertIsNone(pair.pending_call)
+        b.tick(5000)
+        self.assertFalse(b.connected)
+
+    def test_reset_on_the_callee_aborts_the_callers_dial(self):
+        pair, a, b, out = self.dial_pending()
+        pair.feed(b, b'ATZ\r\n', 100)
+        self.assertIsNone(pair.pending_call)
+        self.assertFalse(a.dialing)
+        self.assertFalse(b.ringing)
+        self.assertIn(b'NO CARRIER\r\n', bytes(out['a']))
+
+    def test_reset_during_established_call_drops_carrier_on_both_ends(self):
+        pair, a, b, out = connected()
+        pair.feed(a, b'+++', 20)
+        pair.tick(20 + 2 * GUARD)
+        pair.feed(a, b'ATZ\r\n', 4000)
+        self.assertFalse(a.connected)
+        self.assertFalse(b.connected)
+        self.assertEqual(a.line_state(), {'dcd': 0})
+        self.assertEqual(b.line_state(), {'dcd': 0})
+        self.assertIn(b'NO CARRIER\r\n', bytes(out['b']))
+
+    def test_hangup_after_connection_clears_both_ends(self):
+        pair, a, b, out = connected()
+        pair.feed(a, b'+++', 20)
+        pair.tick(20 + 2 * GUARD)
+        pair.feed(a, b'ATH\r\n', 4000)
         self.assertFalse(a.connected)
         self.assertFalse(b.connected)
         self.assertEqual(a.line_state(), {'dcd': 0})
         self.assertIn(b'NO CARRIER\r\n', bytes(out['b']))
+
+    def test_manual_answer_connects_and_auto_answer_is_off(self):
+        pair, a, b, out = self.dial_pending()
+        b.tick(3000)
+        self.assertFalse(b.connected)
+        self.assertIn(b'RING\r\n', bytes(out['b']))
+        pair.feed(b, b'ATA\r\n', 4000)
+        self.assertTrue(a.connected)
+        self.assertTrue(b.connected)
+        self.assertIn(b'CONNECT 300\r\n', bytes(out['a']))
+
+    def test_subsequent_redial_succeeds_after_a_cancelled_call(self):
+        pair, a, b, _ = build(auto_answer=1)
+        pair.feed(a, b'AT D5550100\r\n', 0)
+        pair.feed(a, b'ATH\r\n', 50)
+        self.assertFalse(a.dialing)
+        pair.feed(a, b'AT D5550100\r\n', 2000)
+        b.tick(2001)
+        self.assertTrue(a.connected)
+        self.assertTrue(b.connected)
+
+    def test_offer_call_is_refused_while_ringing(self):
+        pair, a, b, _ = self.dial_pending()
+        self.assertIsNone(b.offer_call(50, caller='5550199'))
+
+    def test_delivery_to_a_disconnected_guest_is_reported(self):
+        pair, a, b, _ = connected()
+        b.peer_hung_up(30)
+        accepted = b.deliver(b'LATE')
+        self.assertEqual(accepted, 0)
+        self.assertEqual(b.events[-1]['event'], 'discarded_peer_bytes')
+
+
+class CommandSemanticsTests(unittest.TestCase):
+    def test_ate0_disables_echo_and_ate1_restores_it(self):
+        pair, a, _, out = build()
+        pair.feed(a, b'ATE0\r\n', 0)
+        self.assertFalse(a.config.echo)
+        mark = len(out['a'])
+        pair.feed(a, b'AT\r\n', 1)
+        self.assertEqual(bytes(out['a'][mark:]), b'OK\r\n')
+        pair.feed(a, b'ATE1\r\n', 2)
+        self.assertTrue(a.config.echo)
+        mark = len(out['a'])
+        pair.feed(a, b'AT\r\n', 3)
+        self.assertEqual(bytes(out['a'][mark:]), b'AT\r\nOK\r\n')
+
+    def test_atv0_switches_to_numeric_result_codes(self):
+        pair, a, _, out = build()
+        pair.feed(a, b'ATV0\r\n', 0)
+        self.assertFalse(a.config.verbose)
+        mark = len(out['a'])
+        pair.feed(a, b'AT\r\n', 1)
+        self.assertEqual(bytes(out['a'][mark:]), b'0\r\n')
+
+    def test_numeric_result_codes_cover_connect_and_ring(self):
+        pair, a, b, out = build(auto_answer=0)
+        pair.feed(a, b'ATV0\r\n', 0)
+        pair.feed(b, b'ATV0\r\n', 0)
+        mark_a, mark_b = len(out['a']), len(out['b'])
+        pair.feed(a, b'ATD5550100\r\n', 10)
+        b.tick(11)
+        self.assertIn(b'2\r\n', bytes(out['b'][mark_b:]))
+        pair.feed(b, b'ATA\r\n', 20)
+        self.assertEqual(bytes(out['a'][mark_a:]), b'1\r\n')
+        self.assertIn(b'1\r\n', bytes(out['b'][mark_b:]))
+
+    def test_echo_and_verbose_survive_connection_escape_and_hangup(self):
+        pair, a, b, out = build()
+        pair.feed(a, b'ATE0V0\r\n', 0)
+        self.assertFalse(a.config.echo)
+        self.assertFalse(a.config.verbose)
+        pair.feed(a, b'ATD5550100\r\n', 10)
+        b.tick(11)
+        self.assertIn(b'1\r\n', bytes(out['a']))
+        pair.feed(a, b'+++', 20)
+        pair.tick(20 + 2 * GUARD)
+        self.assertFalse(a.config.echo)
+        self.assertFalse(a.config.verbose)
+        pair.feed(a, b'ATH\r\n', 4000)
+        self.assertFalse(a.config.echo)
+        self.assertFalse(a.config.verbose)
+
+    def test_atz_restores_the_profile_defaults(self):
+        pair, a, _, _ = build(a_echo=True)
+        pair.feed(a, b'ATE0V0\r\n', 0)
+        self.assertFalse(a.config.echo)
+        pair.feed(a, b'ATZ\r\n', 1)
+        self.assertTrue(a.config.echo)
+        self.assertTrue(a.config.verbose)
+
+    def test_invalid_echo_selector_is_an_error_and_changes_nothing(self):
+        pair, a, _, out = build(a_echo=True)
+        pair.feed(a, b'ATE2\r\n', 0)
+        self.assertIn(b'ERROR\r\n', bytes(out['a']))
+        self.assertTrue(a.config.echo)
+
+    def test_recorded_only_selectors_are_reported_and_have_no_effect(self):
+        pair, a, _, out = build()
+        pair.feed(a, b'ATX1M0Q1S7=60\r\n', 0)
+        self.assertEqual(a.selectors, {'X': 1, 'M': 0, 'Q': 1})
+        self.assertEqual(a.registers, {'S7': 60})
+        self.assertTrue(a.config.verbose)
+        self.assertIn(b'OK\r\n', bytes(out['a']))
+        self.assertEqual(a.accepted_unimplemented, {'X', 'M', 'Q', 'S7'})
+        self.assertNotIn('Q', a.capabilities()['declared_commands'])
+        self.assertNotIn('Q', a.capabilities()['applied_in_session'])
+
+    def test_unsupported_ampersand_command_is_refused(self):
+        pair, a, _, out = build()
+        pair.feed(a, b'AT&F\r\n', 0)
+        self.assertIn(b'ERROR\r\n', bytes(out['a']))
+        self.assertIn('&F', a.unsupported)
+
+    def test_atd_without_digits_after_a_previous_number_redials_it(self):
+        pair, a, _, _ = build(auto_answer=0)
+        pair.feed(a, b'ATD5550100\r\n', 0)
+        pair.feed(a, b'ATH\r\n', 10)
+        pair.feed(a, b'ATD\r\n', 20)
+        self.assertTrue(a.dialing)
+
+    def test_identity_is_emitted_for_ati(self):
+        pair, a, _, out = build()
+        pair.feed(a, b'ATI3\r\n', 0)
+        self.assertIn(b'TELECOM001 VIRTUAL MODEM\r\n', bytes(out['a']))
+
+    def test_capabilities_distinguishes_the_three_classes(self):
+        pair, a, _, _ = build()
+        pair.feed(a, b'ATE0X1Q1&F\r\n', 0)
+        report = a.capabilities()
+        self.assertIn('E', report['applied_in_session'])
+        self.assertIn('E', report['declared_commands'])
+        self.assertIn('X', report['accepted_unimplemented'])
+        self.assertIn('Q', report['accepted_unimplemented'])
+        self.assertIn('&F', report['unsupported'])
+        self.assertIn('not general Hayes compatibility', report['implementation'])
+
+
+class DeliveryAccountingTests(unittest.TestCase):
+    class FakePort:
+        def __init__(self, data=b'', lost=0, ms=7):
+            self.data = data
+            self.lost = lost
+            self.ms = ms
+            self.lines = None
+
+        def receive(self):
+            return self.data, {'lost': self.lost, 'ms': self.ms,
+                               'from': 0, 'next': len(self.data),
+                               'pos': len(self.data), 'taken': 0, 'retained': 0}
+
+        def set_lines(self, **values):
+            self.lines = values
+
+    def test_pump_drives_status_lines_from_modem_state(self):
+        pair, a, b, _ = build()
+        port_a, port_b = self.FakePort(), self.FakePort()
+        pair.pump([port_a, port_b], 100)
+        self.assertEqual(port_a.lines, {'dcd': 0, 'ri': 0})
+        self.assertEqual(port_b.lines, {'dcd': 0, 'ri': 0})
+        self.assertEqual(pair.events[-1]['event'], 'observed')
+
+    def test_pump_refuses_a_receipt_that_reports_loss(self):
+        pair, a, b, _ = build()
+        with self.assertRaises(DeliveryError):
+            pair.pump([self.FakePort(b'A', lost=4), self.FakePort()], 100)
+        self.assertEqual(pair.events[-1]['event'], 'observed_loss')
+
+    def test_pump_marks_a_command_mode_reply_as_offered_to_the_guest(self):
+        pair, a, b, out = build()
+        pair.pump([self.FakePort(b'AT\r\n'), self.FakePort()], 100)
+        self.assertIn(b'OK\r\n', bytes(out['a']))
+
+    def test_guest_write_rejection_fails_closed(self):
+        pair, a, b, _ = connected()
+        b.sink = lambda data: SendReceipt(len(data), 0, REJECTED)
+        with self.assertRaises(DeliveryError):
+            pair.feed(a, b'X', 10)
+
+    def test_connection_result_rejection_fails_closed(self):
+        pair, a, b, _ = build()
+        b.sink = lambda data: SendReceipt(len(data), 0, REJECTED)
+        pair.feed(a, b'AT D5550100\r\n', 0)
+        with self.assertRaises(DeliveryError):
+            pair.tick(1)
+
+    def test_guest_write_acceptance_is_counted(self):
+        pair, a, b, _ = build()
+        delivered = []
+        b.sink = lambda data: (delivered.append(bytes(data)),
+                               SendReceipt(len(data), len(data), ACCEPTED))[1]
+        pair.feed(a, b'AT D5550100\r\n', 0)
+        b.tick(1)
+        pair.feed(a, b'X', 10)
+        self.assertEqual(delivered[-1], b'X')
+        self.assertEqual(pair.totals['a_to_b'], 1)
+
+
+class BatchedTimingTests(unittest.TestCase):
+    def test_one_batch_shares_arrival_and_does_not_invent_a_guard(self):
+        pair, a, b, _ = connected()
+        pair.feed(a, b'TEXT+++MORE', 100)
+        # Payload and plus run arrived in one batch, so no pre-guard exists and
+        # every byte is payload.  The campaign report must not read a per-byte
+        # timestamp out of a batched receipt.
+        self.assertEqual(pair.totals['a_to_b'], 11)
+        self.assertEqual(a.state, 'data')
+        self.assertFalse(a.escape_pending)
+
+
+if __name__ == '__main__':
+    unittest.main()

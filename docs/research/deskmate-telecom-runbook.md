@@ -102,14 +102,33 @@ python tools/telecom_lab/pair_modems.py \
 
 What the run does, in order: skips bytes already on each port, sends Ctrl+E to
 station A, feeds everything each guest transmits to its virtual modem, ticks
-guard time and ring cadence, writes the modem's replies back to the guests, and
-drives DCD and RI from the modem's state. When the `connection` event appears it
-sends Ctrl+T to B after 8 s and types on A after 14 s.
+guard time and ring cadence from one monotonic host clock, writes the modem's
+replies back to the guests, and drives DCD and RI from the modem's state. When
+the `connection` event appears it sends Ctrl+T to B after 8 s and types on A
+after 14 s.
 
-Expect the receipt to contain, in this order: `guest_to_modem` for `AT S7=60`,
-`modem_to_guest` `OK`, `guest_to_modem` for `AT X1 S10=20 DT<number>`, `dial`,
-`RING` to B, `CONNECT 300` to both, `connection`, then per-character `data`
-events for the typed line.
+Expect the receipt to contain, in this order: `observed` and `modem_to_guest`
+`OK` for `AT S7=60`, `observed` for `AT X1 S10=20 DT<number>`, `dial`, `RING` to
+B, `CONNECT 300` to both, `connection`, then per-character `data` events for the
+typed line. Each `data` event is one byte offered to the destination, and its
+`queued` count says what that device accepted.
+
+### What the receipt proves
+
+Read the counters at their own level. `observed` is what a guest transmitted,
+`offered` is what the relay asked the destination to accept, and `accepted` is
+what the destination device reported queued. `consumed` is not observable through
+the automation device and `verified` only counts bytes confirmed outside the
+transport, so neither is inferred from `accepted`.
+
+The session fails closed. A read that reports dropped bytes, a partial or
+rejected write, or a write whose acceptance was not reported ends the run with
+`session_aborted`, `status: "incomplete"`, and the receipt preserved. Treat that
+receipt as the record of an incomplete session, not as a transfer.
+
+The per-station `capabilities` block lists which commands were applied, which
+selectors were only recorded, and which commands were rejected, so a run cannot
+silently claim a configuration it did not apply.
 
 ## 6. Failure signatures
 
@@ -120,6 +139,10 @@ events for the typed line.
 | Ctrl+E does nothing | The Autolog grid lacks focus, or a modal dialog (Disconnect, Call Progress) is open. |
 | A station stays on its Autolog editor | Its Terminal command is disabled until the application has processed a connection; switch it after `CONNECT` appears. |
 | A second client times out | The automation endpoint serves one client at a time; keep observation inside the relay. |
+| `session_aborted` with lost bytes | The guest's UART dropped bytes before the relay read them; the transfer is unverifiable, so start a new session. |
+| `session_aborted` at a write | The destination device only partly queued or rejected the bytes, or did not report acceptance; do not treat the run as a transfer. |
+| Payload arrives late, or a plus run reaches the peer | A `+++` run held for the guard interval is payload unless the escape is validated; `flush` forwards anything still held at exit. |
+| A selector has no effect | It was accepted and recorded only (`X`, `M`, `Q`, `S7`, `S10`, ampersand selectors); read the station's `capabilities` block. |
 | Pointer calls refuse | `MDIAG` is not resident, or the pointing device was set to none in Setup. |
 
 ## 7. Shut down
@@ -131,7 +154,10 @@ process the session started. Confirm the endpoints are closed before reporting.
 
 ## 8. Evidence to keep
 
-Keep the relay receipt (every byte, direction and guest timestamp), the frame
-captures for both stations, the images as read-only evidence, and the hashes of
-any file that crossed the link. Publish only reviewed, eligible screenshots and
-never the guest images, captured traffic or commercial program files.
+Keep the relay receipt (every byte, direction, host timestamp and guest
+timestamp as provenance), the frame captures for both stations, the images as
+read-only evidence, and the hashes of any file that crossed the link. A guest
+timestamp covers one batch and the two guests boot independently, so never
+compare timestamps across stations or read sub-batch timing out of them. Publish
+only reviewed, eligible screenshots and never the guest images, captured traffic
+or commercial program files.
