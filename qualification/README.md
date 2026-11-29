@@ -82,17 +82,19 @@ critical violations are findings; all violations are recorded.
 `--out` receives:
 
 - `<engine>-<profile>-<route>.png` full-page screenshots with SHA-256 digests;
-  device-pixel scale normally, CSS-pixel scale when a device-pixel dimension
-  would exceed 32,767 (for example, long mobile pages at DPR 3). The JSON
-  records capture scale and measured full-page CSS dimensions. The viewport
-  and device pixel ratio used for qualification are unchanged. If full-page
-  capture is impossible even at CSS scale, or the browser rejects capture,
-  record a failed rendering without a screenshot and continue the matrix.
-  No viewport-only crop is substituted and required checks are not bypassed;
+- `<engine>-<profile>-<route>-part-NN.png` overlapping viewport strips when a
+  page exceeds the engine's screenshot ceiling, with each strip's scroll offset
+  recorded in the summary;
 - `qualification-summary.json` — engines with versions, per-rendering status,
   observed dimensions, checks, console messages, failed requests, axe results;
 - `contact-sheet.html` — grouped by engine and profile, failures highlighted;
 - `summary.md` — a table suitable for a pull request comment.
+
+Firefox refuses a screenshot taller than 32,767 device pixels. A page above
+that ceiling is captured as overlapping strips at the profile's real viewport:
+the requested viewport, the checks and axe are unchanged, and the summary
+records `tiled`, the page height and every strip offset. Nothing is skipped and
+no content is altered to fit the image.
 
 Artifacts are temporary review material. They are uploaded as workflow
 artifacts, never committed.

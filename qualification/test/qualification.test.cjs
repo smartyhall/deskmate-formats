@@ -7,7 +7,7 @@ const test = require("node:test");
 
 const { parseEngineList, LINUX_ENGINES, WINDOWS_ENGINES, MACOS_ENGINES } = require("../lib/engines.cjs");
 const { parseProfileList, contextOptions, PROFILES } = require("../lib/profiles.cjs");
-const { canonicalMatches, normalizeRoute, pagesFromMap, validateRoute, parsePages, renderingState, slug, screenshotScale, captureFullPage } = require("../lib/qualify.cjs");
+const { canonicalMatches, normalizeRoute, pagesFromMap, validateRoute, parsePages, renderingState, slug, screenshotPlan } = require("../lib/qualify.cjs");
 const { contactSheet, markdownSummary, escape } = require("../lib/report.cjs");
 const { serve, resolveTarget } = require("../lib/serve.cjs");
 const { CHECKS } = require("../lib/checks.cjs");
@@ -75,6 +75,48 @@ test("document manifest adds its hub and routes to discovery", () => {
   } finally {
     fs.rmSync(directory, { recursive: true, force: true });
   }
+});
+
+test("screenshot plans bound the image without skipping page content", () => {
+  const direct = screenshotPlan({ pageHeight: 5400, viewportHeight: 900, deviceScaleFactor: 1 });
+  assert.equal(direct.tiled, false);
+  assert.equal(direct.tiles.length, 1);
+  const plan = screenshotPlan({ pageHeight: 10980, viewportHeight: 844, deviceScaleFactor: 3 });
+  assert.equal(plan.tiled, true);
+  assert.ok(plan.tiles.length > 1);
+  assert.equal(plan.tiles[0].offset, 0);
+  assert.ok(plan.tiles.at(-1).offset >= 10980 - 844);
+  for (let index = 0; index < plan.tiles.length; index += 1) {
+    const tile = plan.tiles[index];
+    assert.ok(tile.height * 3 <= 32767, "strip image stays under the engine ceiling");
+    if (index) assert.ok(tile.offset <= plan.tiles[index - 1].offset + plan.tiles[index - 1].height,
+      "strips overlap instead of leaving a gap");
+  }
+  assert.ok(plan.tiles.at(-1).offset + plan.tiles.at(-1).height >= 10980);
+  assert.equal(new Set(plan.tiles.map((tile) => tile.offset)).size, plan.tiles.length);
+  const edge = screenshotPlan({ pageHeight: 10752, viewportHeight: 844, deviceScaleFactor: 3 });
+  assert.equal(edge.tiled, true);
+  assert.ok(edge.tiles.at(-1).offset + edge.tiles.at(-1).height >= 10752);
+});
+
+test("contact sheet renders every tiled strip with its offset", () => {
+  const result = {
+    engine: "firefox", profile: "mobile", page: { route: "/applications/application-library/" },
+    observed: { width: 390, height: 844, devicePixelRatio: 3 }, status: 200, problems: [], checks: [],
+    screenshot: {
+      tiled: true, page_height_css: 10980,
+      tiles: [
+        { file: "a-part-01.png", offset: 0, bytes: 1024 },
+        { file: "a-part-02.png", offset: 10136, bytes: 1024 },
+      ],
+    },
+  };
+  const summary = { base: "http://x", generated_at: "now", totals: { renderings: 1, passed: 1, failed: 0 } };
+  const html = contactSheet([result], summary);
+  assert.match(html, /a-part-01\.png/);
+  assert.match(html, /a-part-02\.png/);
+  assert.match(html, /strip 2 of 2/);
+  assert.match(html, /tiled 2 strips/);
 });
 
 test("contact sheet marks failures and escapes content", () => {
@@ -247,44 +289,4 @@ test("a noninitial repeated focus stop is inconclusive, while body exit complete
   const ended = await CHECKS["focus-order"](focusPage(stops));
   assert.equal(ended.inconclusive, false);
   assert.equal(renderingState({ problems: [], checks: [ended] }), "passed");
-});
-
-test("full-page capture preserves device scale unless a dimension exceeds the pixel limit", () => {
-  assert.equal(screenshotScale({ width: 390, height: 10800, devicePixelRatio: 3 }), "device");
-  assert.equal(screenshotScale({ width: 390, height: 12994, devicePixelRatio: 3 }), "css");
-  assert.equal(screenshotScale({ width: 12000, height: 844, devicePixelRatio: 3 }), "css");
-  assert.equal(screenshotScale({ width: 390, height: 32767, devicePixelRatio: 1 }), "device");
-  assert.throws(() => screenshotScale({ width: 390, height: 32768, devicePixelRatio: 1 }), /capture limit/);
-  assert.throws(() => screenshotScale({ width: 0, height: 844, devicePixelRatio: 3 }), /invalid/);
-});
-
-test("oversized device capture remains full-page and records its CSS scale", async () => {
-  const problems = [];
-  let options;
-  const capture = await captureFullPage({
-    evaluate: async () => ({ width: 390, height: 12994, devicePixelRatio: 3 }),
-    screenshot: async (value) => { options = value; return Buffer.from("synthetic screenshot bytes"); },
-  }, "out", "atlas.png", problems);
-  assert.deepEqual(options, { path: path.join("out", "atlas.png"), fullPage: true, scale: "css" });
-  assert.equal(capture.fullPage, true);
-  assert.equal(capture.scale, "css");
-  assert.equal(capture.cssHeight, 12994);
-  assert.match(capture.sha256, /^[a-f0-9]{64}$/);
-  assert.deepEqual(problems, []);
-});
-
-test("capture failure is a reportable failed rendering, not a matrix exception", async () => {
-  for (const height of [12994, 32768]) {
-    const problems = [];
-    const screenshot = await captureFullPage({
-      evaluate: async () => ({ width: 390, height, devicePixelRatio: 3 }),
-      screenshot: async () => { throw new Error("capture refused"); },
-    }, "out", "atlas.png", problems);
-    assert.equal(screenshot, null);
-    assert.match(problems[0], /full-page screenshot failed/);
-    assert.equal(renderingState({ problems, checks: [] }), "failed");
-    const result = { engine: "firefox", profile: "mobile", page: { route: "/installation/evolution-atlas/" }, status: 200, problems, screenshot };
-    const summary = { base: "http://x", generated_at: "now", totals: { renderings: 1, passed: 0, failed: 1 } };
-    assert.match(contactSheet([result], summary), /No screenshot available/);
-  }
 });

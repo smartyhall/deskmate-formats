@@ -28,8 +28,13 @@ function contactSheet(results, summary) {
       const details = [
         `${result.observed?.width || "?"}x${result.observed?.height || "?"} @${result.observed?.devicePixelRatio || "?"}x`,
         `status ${result.status}`,
-        result.screenshot ? `${Math.round(result.screenshot.bytes / 1024)} KB${result.screenshot.scale ? ` · ${result.screenshot.scale}-pixel full page` : ""}` : "no screenshot",
+        result.screenshot
+          ? result.screenshot.tiled
+            ? `tiled ${result.screenshot.tiles.length} strips · ${result.screenshot.page_height_css}px page`
+            : `${Math.round(result.screenshot.bytes / 1024)} KB`
+          : "no screenshot",
       ].join(" · ");
+      const shots = result.screenshot ? (result.screenshot.tiles || [result.screenshot]) : [];
       const notes = [
         ...result.problems,
         ...(result.checks || []).filter((check) => check.inconclusive)
@@ -39,7 +44,7 @@ function contactSheet(results, summary) {
         ? `<ul>${notes.map((note) => `<li>${escape(note)}</li>`).join("")}</ul>`
         : "";
       return `<figure class="${state}">
-  ${result.screenshot ? `<a href="${escape(result.screenshot.file)}"><img src="${escape(result.screenshot.file)}" alt="${escape(result.page.route)} rendered in ${escape(result.engine)} at ${escape(result.profile)}"></a>` : "<p>No screenshot available</p>"}
+  ${shots.length ? `<div class="tiles">${shots.map((shot, index) => `<a href="${escape(shot.file)}"><img src="${escape(shot.file)}" alt="${escape(result.page.route)} rendered in ${escape(result.engine)} at ${escape(result.profile)}${shots.length > 1 ? `, strip ${index + 1} of ${shots.length}` : ""}"></a>`).join("\n")}</div>` : "<p>No screenshot available</p>"}
   <figcaption><strong>${escape(result.page.route)} — ${escape(state === "fail" ? "Failed" : state === "inconclusive" ? "Inconclusive" : "Passed")}</strong><br>${escape(details)}${findings}</figcaption>
 </figure>`;
     }).join("\n");
@@ -56,6 +61,8 @@ figure{margin:0;background:#1b1b1b;border:1px solid #333;border-radius:6px;overf
 figure.fail{border-color:#a33}
 figure.inconclusive{border-color:#bb8}
 figure img{display:block;width:100%;height:auto;background:#fff}
+.tiles a{display:block}
+.tiles a + a{margin-top:2px}
 figcaption{padding:.6rem;font-size:.8rem;color:#bbb}
 figcaption ul{margin:.4rem 0 0;padding-left:1rem;color:#f88}
 </style></head><body>

@@ -1,5 +1,34 @@
 # Project status — DeskMate formats
 
+## Format research readiness 001 — consolidation and roadmap — 2026-11-29
+
+The [format readiness campaign](docs/research/format-readiness/README.md) consolidated
+the accumulated format evidence into a [machine-readable matrix](docs/research/format-readiness-matrix.json)
+covering **41 release- or structure-specific profiles** in **22 families**, each scored on
+nine separate readiness dimensions. The matrix is validated by
+`tools/verify_format_readiness.py` and portable tests; it is planning data, not a support claim.
+
+No emulator, installation, Ghidra project or new native specimen was used. The campaign
+separates parsing from native-compatible writing, an installed application from a demonstrated
+document workflow, and static hypotheses from measured storage semantics. Eight executable
+[campaign specifications](docs/research/format-readiness/campaigns/) are published, led by
+Filer lifecycle boundaries, Address Book multicontact insertion, Home Organizer shared-container
+qualification and Text structured controls. One intentionally blinded allocator model is
+proposed with its exclusions and unblinding criteria.
+
+Nine stale capability descriptions were corrected against integrated source: Calendar
+multipage writing, Address Book second-contact support, the Corkboard writer in the
+compatibility profile, the Draw writer in the inventory, Express Publisher's later save
+workflow, the Calendar parser's SDK page scope, Filer's entry point and schema creation,
+the historical utilities' qualification, and the residual application-library statuses
+(MemoryMate's observed extensions, Print Magic's qualified launch, and the already-saved
+clean Express Publisher page). DBrepair is recorded as a bounded oracle on two healthy
+and six single-defect Filer inputs; Fil2dbf's export remains unverified. These are
+documentation corrections; no reader or writer changed. Application Library 002 (PR #232) merged during the campaign and its four
+application records are reconciled as integrated evidence at bounded
+native-specimen generation; Telecommunications 001 (PR #233) remains open and
+is excluded from the format counts.
+
 ## Corkboard interoperability and a native-qualified writer — 2026-11-28
 
 The [cross-edition Corkboard campaign](docs/research/corkboard-interoperability-002-20261128.md)
