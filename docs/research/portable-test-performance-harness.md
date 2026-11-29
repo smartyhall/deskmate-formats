@@ -100,19 +100,26 @@ apart.
 **What the verdict inspected, and what it did not.**
 `package.source_first_certain` says whether the recorded verdict covers every
 mechanism that could supply the package. `true` means every entry ahead of the
-source was inspected and no hook outside path resolution can answer for it;
-`false` means an uninspected mechanism remains, so no shadowing was observed but
-its absence is not proven. `package.source_scope_gaps` lists those mechanisms by
-position and category: `meta-path-finder` (a `sys.meta_path` entry ahead of
-`PathFinder`) and `path-hook` (a `sys.path_hooks` entry other than
-`zipimporter` or the `FileFinder` factory). Neither is called: running a
-third-party hook to answer a question about identity would perform the import the
-report exists to avoid. A report without `source_first_certain` recorded no
-coverage and must be read as unknown.
+source was inspected and nothing else can answer for it; `false` means an
+uninspected mechanism remains, so no shadowing was observed but its absence is
+not proven. `package.source_scope_gaps` lists those mechanisms by position and
+category: `meta-path-finder` (a `sys.meta_path` entry ahead of `PathFinder`),
+`path-hook` (a `sys.path_hooks` entry other than `zipimporter` or the
+`FileFinder` factory, which a real import would try on every entry), and
+`cached-finder` (a `sys.path_importer_cache` entry for an inspected path that is
+neither absent nor a standard finder, which a real import would use in place of
+the entry's contents). None of the three is executed: `PathFinder`,
+`sys.path_hooks` and `sys.path_importer_cache` are not consulted at all, because
+running third-party import code to answer a question about identity would perform
+the import the report exists to avoid. A report without `source_first_certain`
+recorded no coverage and must be read as unknown.
 
 **Earlier entries are resolved, not name-matched.** Each entry ahead of the
-source is handed to `importlib.machinery.PathFinder` on its own, which resolves a
-spec and stops without importing the competing module. `package.source_shadowing`
+source is resolved by a standard finder this code constructs itself: an
+`importlib.machinery.FileFinder` built with the loader details the standard path
+hook installs (extension, source and bytecode), or `zipimport.zipimporter` for an
+archive or an archive subpath. Each resolves a spec and stops; nothing is
+imported, and no hook or cached finder runs. `package.source_shadowing`
 records, for each entry that could interfere, its position and a category:
 `package-directory` (`__init__.py` or its bytecode), `module-file`
 (`deskmate_formats.py`), `extension-module` and `extension-package` (an extension

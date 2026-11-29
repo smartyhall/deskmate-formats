@@ -269,25 +269,33 @@ correction, selected by the same rule but inspected fewer mechanisms; those
 reports keep their value and lack `source_first_certain`, which is exactly the
 "coverage not recorded" reading.
 
-**Resolution is delegated to the standard path finder.** Each entry ahead of the
-source is handed to `importlib.machinery.PathFinder` on its own: it resolves a
-spec and stops, so the competing module is never imported. That is what makes the
-verdict cover what a hand-written name list missed - extension modules with any
-ABI tag, a package whose `__init__` is an extension module, zip archives and zip
-subpaths such as `packages.zip/vendor`, and bytecode - because they are the
-finder's own rules rather than a copy of them. A readability probe runs first:
-the finder treats an unreadable directory as an empty one, which would report "we
+**Resolution uses the standard finders directly.** Each entry ahead of the source
+is resolved by a finder this code constructs: `importlib.machinery.FileFinder`
+with the loader details the standard path hook installs (extension, source and
+bytecode) for a directory, and `zipimport.zipimporter` for an archive or an
+archive subpath. Each resolves a spec and stops, so the competing module is never
+imported. That is what makes the verdict cover what a hand-written name list
+missed - extension modules with any ABI tag, a package whose `__init__` is an
+extension module, zip archives and zip subpaths such as `packages.zip/vendor`,
+and bytecode - because they are the finders' own rules rather than a copy of
+them. `PathFinder`, `sys.path_hooks` and `sys.path_importer_cache` are never
+consulted: routing through them would execute a third-party hook, which a report
+about import identity must not do. A readability probe runs first, because
+`FileFinder` treats an unreadable directory as an empty one and would report "we
 could not look" as "nothing there".
 
 **Coverage is stated, not implied.** `package.source_first_certain` says whether
 an uninspected mechanism could still change the verdict, and
 `package.source_scope_gaps` names those mechanisms by position and category:
-`meta-path-finder` (a `sys.meta_path` entry ahead of `PathFinder`) and
-`path-hook` (a `sys.path_hooks` entry other than `zipimporter` or the
-`FileFinder` factory). Neither is executed to find out what it would supply;
-running a third-party hook would perform the import the report exists to avoid.
-So `source_first: true` with `source_first_certain: false` reads "no shadowing
-seen, absence not proven", not "clean".
+`meta-path-finder` (a `sys.meta_path` entry ahead of `PathFinder`), `path-hook`
+(a `sys.path_hooks` entry other than `zipimporter` or the `FileFinder` factory,
+which a real import would try on every entry), and `cached-finder` (a
+non-standard finder cached in `sys.path_importer_cache` for an inspected path,
+which a real import would use in place of that entry's contents). None of the
+three is executed to find out what it would supply: running a third-party hook
+would perform the import the report exists to avoid. So `source_first: true`
+with `source_first_certain: false` reads "no shadowing seen, absence not
+proven", not "clean".
 
 | Earlier entry holds | `source_shadowing` category | Verdict |
 | --- | --- | --- |
@@ -299,17 +307,19 @@ seen, absence not proven", not "clean".
 | anything the harness could not inspect | `uninspectable` | not first, and not certain |
 | a custom `sys.meta_path` finder ahead of `PathFinder` | — (a scope gap) | unchanged, not certain |
 | a custom `sys.path_hooks` entry | — (a scope gap) | unchanged, not certain |
+| a non-standard finder cached for an inspected path | — (a scope gap) | unchanged, not certain |
 | `deskmate_formats/` with no initialiser (a namespace portion) | — | harmless: a regular package later on the path still wins |
 | a plain file, or a path that does not exist | — | harmless: the finder resolves nothing |
 | the source is not on the path at all | `source-not-on-path` | not first |
 
 Each verdict is recorded as a position and a category, never a pathname, so the
-reason survives the public projection. Thirteen regressions in
+reason survives the public projection. Sixteen regressions in
 `PackagePathOrderingTests` cover the module file, an ABI-tagged extension module,
 an extension package initialiser, a populated and an empty archive, a zip
 subpath, an uninspectable entry, a namespace portion, a plain file, a custom
-meta-path finder, a custom path hook and the certainty link itself, beside the
-entry-ordering cases. The first implementation checked only
+meta-path finder, a custom path hook, a cached non-standard finder, the spies
+that fail the test if a hook or a cached finder is invoked, and the certainty
+link itself, beside the entry-ordering cases. The first implementation checked only
 `deskmate_formats/__init__.py`, which would have called a shadowing
 `deskmate_formats.py` or an importable zip harmless — the review's first finding;
 the second inspected only the file names it could think of, which is why the
@@ -505,8 +515,8 @@ distinguishable from the repeats after it.
 
 | Check | Result |
 | --- | --- |
-| `test_perf_harness` uninstrumented (campaign venv) | 111 tests, `OK (skipped=1)`, exit 0, 59.0 s |
-| `test_perf_harness` instrumented `--trace-processes` | 111 tests, `OK (skipped=18)`, **0 errors**, 111/111 records, exit 0, 40.9 s |
+| `test_perf_harness` uninstrumented (campaign venv) | 114 tests, `OK (skipped=1)`, exit 0, 69.0 s |
+| `test_perf_harness` instrumented `--trace-processes` | 114 tests, `OK (skipped=18)`, **0 errors**, 114/114 records, exit 0, 40.6 s |
 | Same module on unmodified code (§5.1 before arm) | 84 discovered, 76 recorded, 6 errors, exit 1 |
 | `test_campaign_env` instrumented through the harness | 88/88 records, 81 success, 7 skipped, 0 errors, 76.6 s |
 | Process-tree lifetime probes | 3 passes, two interpreters, records preserved privately |
@@ -623,6 +633,17 @@ corrections to the corrections: the figures in §5 and §6 are untouched.
 | 1. The verdict claimed import-resolution certainty while covering only the mechanisms the code named | Path entries are resolved by `importlib.machinery.PathFinder` (a spec, never the competing import), which covers ABI-tagged extensions, extension package initialisers, archives and zip subpaths by the interpreter's own rules, with a readability probe in front so an unreadable entry stays `uninspectable`. `source_first_semantics` is now `standard-path-inspection`, and the two mechanisms outside it (`meta-path-finder`, `path-hook`) are recorded per position in `source_scope_gaps` with `source_first_certain: false` rather than assumed absent; neither hook is executed. The imported-module origin checks (`origin`, `matches_source`) and the historical positional meaning are unchanged. Five regressions added, three extended. |
 | 2. Fixture phases were reported on hook invocation, final teardown was not identified, and the timed write excluded its own preparation | States are renamed as fixture *dispatches* (`module-fixture-dispatch`, `class-fixture-dispatch`), numbered per owner with `fixture_dispatch_index` so index 0 — the only dispatch that can run `setUpClass`/`setUpModule` — is distinguishable from unittest's guard returns; `class-teardown-dispatch` and `module-teardown-dispatch` are hooked, including the final teardown after the last test. The timed region is the whole write path (elapsed clock, `redact_text` with private-root resolution, truncation, JSON encoding, temporary write, atomic replace); only the clock reads and the in-memory append are excluded. A run that requests no progress file reports `0.0` with `progress_file: false` and `progress_overhead_unknown_iterations: 0`, so a single iteration and a merge present the same six fields. Three regressions added, two extended. |
 | 3. Integration | Reconciled with main after the address-book merge, preserving that campaign's usage-ledger entries and receipts. The Git batching arithmetic (§6), the #215 topology finding (§4.1) and both optimisation arms are unchanged. No production Supervisor change and no full-suite benchmark in this correction. Focused harness green with and without instrumentation, plus the repository audit, Ruff and REUSE; counts in §8. |
+
+### 11.2 Import-hook boundary
+
+The §11.1 verdict still reached each entry through `PathFinder`, which reads
+`sys.path_hooks` and `sys.path_importer_cache`: those mechanisms were recorded as
+scope gaps, but they ran anyway, so the stated boundary was wrong. The inspection
+no longer uses `PathFinder` at all.
+
+| Finding | Disposition |
+| --- | --- |
+| `PathFinder.find_spec()` can invoke `sys.path_hooks` and cached path-entry finders, so recording them as gaps did not prevent their execution | Entries are resolved by finders this code builds: `FileFinder` with the standard loader details for a directory, `zipimport.zipimporter` for an archive or archive subpath. `PathFinder`, `sys.path_hooks` and `sys.path_importer_cache` are never consulted, and `PathFinder.find_spec` is patched to fail in the regression that proves it. Three mechanisms can still change what a *real* import resolves, so each withholds certainty by position and category: `meta-path-finder`, `path-hook`, and the new `cached-finder` (a non-standard finder cached for an inspected path). Two spy regressions fail if a hook or a cached finder is invoked, and one asserts that a cached non-standard finder yields `certain: false` with exactly that gap. The explicitly scoped verdict, the semantics value and the uncertainty reporting are unchanged. |
 
 ## 12. Private evidence and publication
 

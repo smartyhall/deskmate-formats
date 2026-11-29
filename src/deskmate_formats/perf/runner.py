@@ -1036,6 +1036,16 @@ def _source_revision(directory: Path) -> dict[str, Any]:
 
 _PACKAGE_NAME = "deskmate_formats"
 
+#: The loader details ``FileFinder.path_hook`` installs, in the same order.
+#: Constructing a ``FileFinder`` with them resolves an entry exactly as the
+#: standard path hook would, without calling the hook or reading the importer
+#: cache.
+_STANDARD_FILE_LOADERS = (
+    (importlib.machinery.ExtensionFileLoader, importlib.machinery.EXTENSION_SUFFIXES),
+    (importlib.machinery.SourceFileLoader, importlib.machinery.SOURCE_SUFFIXES),
+    (importlib.machinery.SourcelessFileLoader, importlib.machinery.BYTECODE_SUFFIXES),
+)
+
 
 def _extension_suffix(name: str) -> bool:
     """Is ``name`` an extension module's file name, including its ABI tag?
@@ -1083,10 +1093,14 @@ def _path_entry_shadow(entry: str) -> str | None:
         the finder or the filesystem raised.  "We could not tell" must never be
         reported as "it cannot".
 
-    Resolution is delegated to ``importlib.machinery.PathFinder`` for one entry,
-    which is the mechanism a real import uses for this question and does not
-    import the competing module: it resolves a spec and stops there.  Only the
-    top level of an entry can shadow the top-level package.
+    Resolution uses the standard finders directly — an ``importlib.machinery
+    .FileFinder`` built with the standard loader details for a directory, and
+    ``zipimport.zipimporter`` for an archive or an archive subpath — so a spec
+    is resolved and nothing is imported.  ``PathFinder``, ``sys.path_hooks`` and
+    ``sys.path_importer_cache`` are deliberately not consulted: going through
+    them would execute a third-party hook, which is exactly the work these
+    reports must not perform to describe an import.  Only the top level of an
+    entry can shadow the top-level package.
     """
     try:
         return _inspect_path_entry(entry)
@@ -1102,9 +1116,20 @@ def _inspect_path_entry(entry: str) -> str | None:
         # no stat of its own but is still importable: ask the finder either way.
         mode = None
     if mode is not None and S_ISDIR(mode):
+        # Readability probe first: ``FileFinder`` treats an unreadable directory
+        # as an empty one and would report it as harmless.
         _entry_names(entry)
-    spec = importlib.machinery.PathFinder.find_spec(_PACKAGE_NAME, [entry])
-    return _spec_category(spec)
+        finder = importlib.machinery.FileFinder(entry, *_STANDARD_FILE_LOADERS)
+        return _spec_category(finder.find_spec(_PACKAGE_NAME))
+    try:
+        archive = zipimport.zipimporter(entry)
+    except zipimport.ZipImportError:
+        # The standard archive hook refuses this entry, and the import system
+        # caches that refusal as "no finder for this path": it cannot supply the
+        # package.  An absent path, a plain file and an archive subpath holding
+        # nothing all land here.
+        return None
+    return _spec_category(archive.find_spec(_PACKAGE_NAME))
 
 
 def _spec_category(spec: Any) -> str | None:
@@ -1141,22 +1166,33 @@ def _is_standard_path_hook(hook: object) -> bool:
         "FileFinder.path_hook.<locals>.")
 
 
-def _import_certainty_gaps() -> list[dict[str, Any]]:
-    """Mechanisms outside path-entry inspection, with their positions.
+def _import_certainty_gaps(entries: list[str]) -> list[dict[str, Any]]:
+    """Mechanisms a real import could use that this inspection did not.
 
-    The verdict is a standard-path statement: what ``sys.path`` resolution can
-    supply.  Two mechanisms are outside it — a finder on ``sys.meta_path`` ahead
-    of ``PathFinder``, and a ``sys.path_hooks`` entry other than ``zipimporter``
-    or the ``FileFinder`` factory — because either can answer without the path
-    entries that were inspected.  Neither is called: running a third-party hook
-    to answer a question about identity would perform the import the report
-    exists to avoid.
+    The verdict is produced by standard finders this code constructs itself, so
+    no hook and no cached finder is executed to reach it.  Three mechanisms can
+    still change what a *real* import would resolve, and their presence withholds
+    certainty instead of being assumed harmless:
+
+    ``meta-path-finder``
+        a ``sys.meta_path`` entry ahead of ``PathFinder``.
+    ``path-hook``
+        a ``sys.path_hooks`` entry other than ``zipimporter`` or the
+        ``FileFinder`` factory, which a real import would try on every entry.
+    ``cached-finder``
+        a ``sys.path_importer_cache`` entry for one of the inspected paths that
+        is neither absent nor a standard finder, which a real import would use
+        in place of the entry's contents.
+
+    None of the three is invoked here: executing third-party import code to
+    answer a question about identity would perform the import these reports
+    exist to avoid.
     """
     gaps: list[dict[str, Any]] = []
     for position, finder in enumerate(sys.meta_path):
         if finder is importlib.machinery.PathFinder or isinstance(
                 finder, importlib.machinery.PathFinder):
-            # Everything from here on is path resolution, which is inspected.
+            # Everything from here on is path resolution.
             break
         if (finder is importlib.machinery.BuiltinImporter
                 or finder is importlib.machinery.FrozenImporter):
@@ -1165,6 +1201,16 @@ def _import_certainty_gaps() -> list[dict[str, Any]]:
     for position, hook in enumerate(sys.path_hooks):
         if not _is_standard_path_hook(hook):
             gaps.append({"position": position, "category": "path-hook"})
+    positions = {os.path.normcase(entry): position
+                 for position, entry in enumerate(entries)}
+    if positions:
+        for key, finder in list(sys.path_importer_cache.items()):
+            if finder is None or isinstance(
+                    finder, (importlib.machinery.FileFinder, zipimport.zipimporter)):
+                continue
+            position = positions.get(os.path.normcase(str(key)))
+            if position is not None:
+                gaps.append({"position": position, "category": "cached-finder"})
     return gaps
 
 
@@ -1183,14 +1229,15 @@ def _import_shadowing(entries: list[str], source_root: str) -> _ShadowVerdict:
     candidate already settles "not first", while a clean scan is only certain
     when every entry and every import mechanism was inspected.
     """
-    gaps = _import_certainty_gaps()
     if source_root not in entries:
         return _ShadowVerdict(False, True,
                               [{"position": None, "category": "source-not-on-path"}],
-                              gaps)
+                              _import_certainty_gaps([]))
     index = entries.index(source_root)
+    earlier = entries[:index]
+    gaps = _import_certainty_gaps(earlier)
     shadowing = []
-    for position, entry in enumerate(entries[:index]):
+    for position, entry in enumerate(earlier):
         category = _path_entry_shadow(entry)
         if category is not None:
             shadowing.append({"position": position, "category": category})

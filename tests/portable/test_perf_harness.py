@@ -960,6 +960,66 @@ class PackagePathOrderingTests(unittest.TestCase):
             self.skipTest(f"this interpreter installs {len(verdict.gaps)} custom hook(s)")
         self.assertTrue(verdict.certain)
 
+    def test_a_spy_path_hook_is_never_invoked(self):
+        directory = self._scratch()
+        (directory / "deskmate_formats").mkdir()
+        (directory / "deskmate_formats" / "__init__.py").write_text("", encoding="utf-8")
+        calls = []
+
+        def _spy(path):
+            calls.append(path)
+            raise ImportError("this hook refuses every path")
+
+        entry = str(directory)
+        sys.path_importer_cache.pop(entry, None)
+        self.addCleanup(sys.path_importer_cache.pop, entry, None)
+        with mock.patch.object(sys, "path_hooks", [_spy, *sys.path_hooks]), \
+                mock.patch.object(importlib.machinery.PathFinder, "find_spec",
+                                  side_effect=AssertionError("PathFinder was used")):
+            category = runner_module._path_entry_shadow(entry)
+        # Resolution builds the standard finder directly.  Going through
+        # PathFinder would have run the hook on this path, which is the boundary
+        # the report states and this test pins.
+        self.assertEqual(category, "package-directory")
+        self.assertEqual(calls, [])
+
+    def test_a_spy_cached_finder_is_never_invoked(self):
+        directory = self._scratch()
+        (directory / "deskmate_formats.py").write_text("", encoding="utf-8")
+        calls = []
+
+        class _Spy:
+            def find_spec(self, fullname, path=None, target=None):
+                calls.append(fullname)
+                raise AssertionError("the cached finder must not be consulted")
+
+        entry = str(directory)
+        sys.path_importer_cache[entry] = _Spy()
+        self.addCleanup(sys.path_importer_cache.pop, entry, None)
+        category = runner_module._path_entry_shadow(entry)
+        self.assertEqual(category, "module-file")
+        self.assertEqual(calls, [])
+
+    def test_a_cached_nonstandard_finder_withholds_certainty(self):
+        directory = self._scratch()
+        source = self._source_root()
+        entry = str(directory)
+
+        class _Finder:
+            @staticmethod
+            def find_spec(fullname, path=None, target=None):
+                return None
+
+        sys.path_importer_cache[entry] = _Finder()
+        self.addCleanup(sys.path_importer_cache.pop, entry, None)
+        verdict = runner_module._import_shadowing([entry, source], source)
+        # Nothing was executed and nothing here can shadow the source, but a real
+        # import would consult that finder for that path instead of the entry's
+        # contents, so the absence is not proven.
+        self.assertTrue(verdict.wins)
+        self.assertFalse(verdict.certain)
+        self.assertEqual(verdict.gaps, [{"position": 0, "category": "cached-finder"}])
+
 
 @self_measurement_class
 class ReportTests(unittest.TestCase):
