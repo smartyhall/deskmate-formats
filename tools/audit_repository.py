@@ -74,6 +74,9 @@ SYNTHETIC_PRINT_COMPANION = {
     'print-companion/W0414359.NTG',
     'print-companion/card-ibm-graphic.prn',
     'print-companion/card-hp-laserjet.prn',
+    'print-companion/p11-card-inside-longer.CRD',
+    'print-companion/p12-card-front-longer.CRD',
+    'print-companion/p16-notice-third-line.NOT',
 }
 SYNTHETIC_DBF = 'fil2dbf/qrecord-data-20261127.dbf'
 SYNTHETIC_FF1 = 'draw/typography-lab-grid.ff1'

@@ -1,0 +1,76 @@
+{
+  "date": "2026-11-29",
+  "campaign": "fr05-print-companion-field-maps",
+  "version": "RSX OEM DeskMate 03.04.04",
+  "machine": "Tandy 1000 RSX, 386SX 25 MHz, 4096 KiB, internal VGA, PS/2, Tandy MS-DOS 5.00",
+  "86box_source": "855258da966f1594f568350be59e8e1eca082ed1",
+  "86box_executable_sha256": "e7e1244588ea721aa239564a43fa2636611ae965ea8431672fdc06d8c12c280d",
+  "visible": true,
+  "seed": {
+    "P11": 5,
+    "P12": 7,
+    "P16": 11
+  },
+  "base_machine": "rsx-print-companion-20261123",
+  "base_image_sha256": "0299ac2e1b549a56eb59209d4c03da757ff150f9c84e45fb8596e5394516ff95",
+  "control": "each trial started from a fresh copy of the sealed machine directory; the guest was driven only through the authenticated loopback socket",
+  "trials": {
+    "P11": {
+      "document": "Greeting Cards",
+      "changed_variable": "inside text FROM THE LAB -> FROM THE LAB PLUS",
+      "guest_path": "DESKMATE/DOCUMENT/CARDS/W0414155.CRD",
+      "size": 247,
+      "capture": {
+        "capture": "p11-inside-typed",
+        "png_sha256": "02a659b436fddf284ed5a5bede7244776dd8bcbb3ea971be5519b58d08b5d611",
+        "emulated_ms": null,
+        "bios_mode": null
+      },
+      "sha256": "dca9c8674d8703ea7acc2bfd10bd5d7a354ad0f31e9a7751afd9dbcb6b6578bb"
+    },
+    "P12": {
+      "document": "Greeting Cards",
+      "changed_variable": "front text HELLO MOON -> HELLO MOOBEAMN (caret landed inside the word)",
+      "guest_path": "DESKMATE/DOCUMENT/CARDS/W0414155.CRD",
+      "size": 246,
+      "capture": {
+        "capture": "p12-front-typed",
+        "png_sha256": "fea8c6e157cf2ab418db600b2b5c3301dfcdfcaf66fafdf18767df0fd3b44cdd",
+        "emulated_ms": null,
+        "bios_mode": null
+      },
+      "also_written": "DESKMATE/DOCUMENT/CARDS/W0415031.CRD (identical bytes, not published)",
+      "sha256": "811d2561e8d05a17aa54206339de1698c62942030eb587d79d132bdb8bc5b532"
+    },
+    "P16": {
+      "document": "Notices",
+      "changed_variable": "added third line BRING HELMETS",
+      "guest_path": "DESKMATE/DOCUMENT/NOTICES/W0415004.NOT",
+      "size": 141,
+      "capture": {
+        "capture": "p16b-typed",
+        "png_sha256": "f320c6c3946fdf09c922f6a029c20f5a8df2f735cfde3fac133cf04e5b809eec",
+        "emulated_ms": null,
+        "bios_mode": null
+      },
+      "sha256": "73888914b397f0ac35fb7871c9b27247f5e9819771ac761f6467933f4db4b7e6"
+    }
+  },
+  "reader": "src/deskmate_formats/print_companion.py",
+  "reader_tests": "tests/portable/test_print_companion.py",
+  "fixture_manifest": "tests/fixtures/application-generated/manifest.json",
+  "not_executed": [
+    "P13",
+    "P14",
+    "P15",
+    "P17",
+    "P18",
+    "P19"
+  ],
+  "discarded_sessions": "two sessions stalled after a menu mouse click; emulated time advanced while the framebuffer stopped changing. Both machine images were restored from the sealed copy and the published trials used keyboard menu selection.",
+  "printer_streams": "not captured; the LPT sink file was created empty by configuration only",
+  "limitations": [
+    "per-trial emulated durations were not surfaced by the driver; capture metadata records null rather than an estimate",
+    "P11, P12 and P16 only; P13-P15 and P17-P19 were not executed"
+  ]
+}

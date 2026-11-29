@@ -1,6 +1,7 @@
 # FR-05: Print Companion document-type field maps
 
-Status: **proposed, not authorized**. Planning document only.
+Status: **executed 2026-11-29** on branch `freebuff/format-fr05-print-companion-field-maps`.
+Results: [field-map report](../../print-companion-field-maps-20261129.md).
 
 Matrix campaign: `fr05-print-companion-field-maps`. Readiness row:
 `print-companion.documents.rsx-030404`.
@@ -145,6 +146,22 @@ media and installed modules remain private.
 
 One exclusive RSX guest. Offline diffs and the reader work may proceed in a
 separate worktree. Do not run another native campaign on the same guest.
+
+## Executed trials and outcome
+
+| ID | Executed | Result |
+| --- | --- | --- |
+| P11 | yes | The inside length word at `0xD8` is the inside string length including its NUL; only it and the tail changed. |
+| P12 | yes | The front length word at `0x6B` is the front string length including its NUL. The caret landed inside the word, so the front text is `HELLO MOOBEAMN`; published as recorded. |
+| P13–P15 | no | Not executed. |
+| P16 | yes | The Notice body has no length word; a third line appends `0D` plus text and the file otherwise stays byte-identical. |
+| P17 | no | Not executed; the Name Tag save path still wrote no body text in every measured specimen. |
+| P18, P19 | no | Not executed; the graphics span rule remains a two-specimen consistency check. |
+
+The bounded reader is `src/deskmate_formats/print_companion.py` with
+`tests/portable/test_print_companion.py`; the three new fixtures are committed
+and listed in the fixture manifest. Workbench integration is not warranted yet:
+read support is bounded and there is no writer.
 
 ## Deliverables
 
