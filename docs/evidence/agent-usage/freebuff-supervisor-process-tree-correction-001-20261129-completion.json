@@ -23,7 +23,7 @@
   "measurements": [
     {
       "name": "test_suite_invocations",
-      "value": 16,
+      "value": 26,
       "unit": "runs",
       "scope": "campaign",
       "semantics": "cumulative",
@@ -50,7 +50,7 @@
     },
     {
       "name": "aborted_invocations",
-      "value": 2,
+      "value": 5,
       "unit": "runs",
       "scope": "campaign",
       "semantics": "cumulative",
@@ -58,6 +58,6 @@
       "reset_boundary": null
     }
   ],
-  "measurement_note": "Runs are counted from this campaign's own command history: 16 invocations executed at least one test, and two negative-control invocations aborted on import without running a test. Provider allowance, tokens, context size, quota and paid spend remain unobservable and are recorded as unknown rather than zero. No elapsed-time or throughput claim is made from these counts.",
+  "measurement_note": "Runs are counted from this campaign's own command history and include every invocation that executed at least one test: sixteen focused runs under the system and environment interpreters, one supervisor wildcard, three module runs against a freshly built wheel, three against an environment that resolved the machine-wide install, and three single-test runs used to separate a stale-install artifact from a regression. Five further invocations aborted on import or module-path resolution and ran no test. Provider allowance, tokens, context size, quota and paid spend remain unobservable and are recorded as unknown rather than zero. No elapsed-time or throughput claim is made from these counts.",
   "private_evidence": "The copied Antigravity artifacts, the disposable virtual environment, probe scripts, probe JSON and control transcripts stay outside Git under the campaign's private evidence directory; the repository carries identities, hashes and measurements only."
 }
