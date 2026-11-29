@@ -13,14 +13,14 @@
   ],
   "outstanding_unmerged_evidence": [
     {
-      "reference": "pull request #233",
-      "campaign": "telecommunications-001",
-      "content": "Paired virtual modems, native Telecom connection and text transfer. Not a document-format capability and not counted here."
-    },
-    {
       "reference": "pull request #193",
       "campaign": "input-instrumentation-20261126",
       "content": "Instrumented emulator counters. Parked; not counted as integrated capability."
+    },
+    {
+      "reference": "pull request #240",
+      "campaign": "fr02-addressbook-multicontact",
+      "content": "Nine native multicontact specimens and the bounded 3.05 writer; the addressbook.personal.030500 profile describes them pending integration."
     }
   ],
   "readiness_levels": [
@@ -398,7 +398,8 @@
       "differential_experiments": [
         "A00-A04 single-field differentials",
         "native ZULU/ALPHA second-contact insertion",
-        "read-only reopen selection controls"
+        "read-only reopen selection controls",
+        "2026-11-29 B10-B20 matrix: third to fifth insertion, surname ties, same-length and growing updates, delete-plus-append, deletion compaction, insert-after-delete, repeated save and cold reopen"
       ],
       "known_tools": {
         "readers": [
@@ -407,7 +408,8 @@
         ],
         "writers": [
           "addressbook.writer.create_contact",
-          "addressbook.experimental_second.append_second_contact"
+          "addressbook.experimental_second.append_second_contact",
+          "addressbook.multicontact.append_contact/update_field/delete_contact (experimental, 3.05 measured domain)"
         ],
         "converters": [
           "Preservation Workbench vCard and interchange"
@@ -422,29 +424,31 @@
         "DBREAD/DBUPDATE resource identities"
       ],
       "independent_reader": "yes: ten-page profile",
-      "independent_writer": "yes, narrow: empty-to-one contact; exact-source ALPHA-only second contact",
+      "independent_writer": "yes, bounded: empty-to-one contact; exact-source second contact; 3.05 multicontact append, same-length or growing update, delete-plus-append and deletion, reproducing nine native specimens byte for byte inside the measured name domain",
       "known_regions": [
         "CONFIG",
         "NAMES",
         "DATA float fields",
         "counters",
-        "index ordering"
+        "index ordering",
+        "positional row ordinals",
+        "current-record digit"
       ],
       "unresolved": [
-        "general multicontact insertion",
-        "third and later contacts",
-        "tied and secondary collation",
+        "field shrinking and reordering renames (refused)",
+        "page growth and freed-space reuse",
+        "duplicate-name and non-ASCII or lower-case collation",
+        "sixth to ninth contacts (structural only)",
         "other phone fields and dates",
-        "field update and deletion",
-        "non-ASCII values"
+        "maintenance utilities on ADR"
       ],
       "cross_version": "not compared; DeskMate 3.3 field-width documentation difference is unresolved",
-      "native_acceptance": "bounded: two-contact pair and read-only reopen; one-contact writer reproduced four native hashes",
+      "native_acceptance": "bounded: two-contact pair and cold reopen; one-contact writer reproduced four native hashes; nine 3.05 transitions reproduced byte for byte but not yet opened natively",
       "blockers": [
-        "general insertion and collation unmeasured",
-        "no deletion or field-update writer"
+        "shrink and reordering-rename behaviour unmeasured",
+        "no native readback of writer output beyond the two-contact pair"
       ],
-      "next_experiment": "controlled third-contact and tied-surname insertions, then in-place field update and deletion",
+      "next_experiment": "qualify shrinking and reordering renames, then page growth and a sixth contact",
       "resources": [
         "exclusive 86Box guest",
         "private A01 seed and native saved pair"
@@ -455,10 +459,11 @@
       "evidence": [
         "docs/research/addressbook-codec.md",
         "docs/research/addressbook-two-contact-native-20261117.md",
+        "docs/research/addressbook-multicontact-20261129.md",
         "docs/research/addressbook-phase1.md",
         "docs/research/addressbook-phase2.md"
       ],
-      "uncertainty": "low for the measured four fields; high for ordering beyond one pair",
+      "uncertainty": "low for the nine measured transitions and four fields; high for shrink, reorder, page growth, collation beyond A-Z/space and six-to-nine contacts",
       "readiness": {
         "historical_identification": "repeatable",
         "native_environment": "repeatable",

@@ -59,7 +59,7 @@ for encoding and `evidence-acquired` for cross-version work.
 | Corkboard / Note Pad | Reader and writer reproduce native files byte-for-byte; accepted on two editions | Not in the Workbench; Information Center edit path unmeasured |
 | Draw | Reader, conservative writer and native readback of authored geometry | Unmeasured primitives, styles and Draw II-only objects |
 | Calendar | Bounded append, maintenance and multipage builder; native edit/save/reopen | Deletion, reclamation and non-ordinary event encodings |
-| Address Book | Ten-page reader; two-contact writer; native pair | General insertion, collation, update and deletion |
+| Address Book | Ten-page reader; bounded 3.05 writer reproducing nine byte-exact native transitions (third to fifth insertion, ties, same-length and growing updates, delete-plus-append, deletion compaction); three published captures | Shrinking, reordering renames, page growth and reuse, duplicate and non-ASCII collation; six to nine contacts are structural only |
 | Filer | Native schema creation, row lifecycle, sort, deletion/churn and page pressure; bounded decoding | No writer; pre-close timing, reversing sort, conditional Find and the allocation boundary |
 | Worksheet | Full decode of all five cell categories; 44 native specimens | No writer; pointer rebase unmeasured |
 | Text | Plain and formatted extraction; picture envelope | Headers, footers, fields, picture column; no writer |
@@ -196,7 +196,7 @@ outcomes rather than adding another observation:
 
 | Format | Current state | Change with one campaign |
 | --- | --- | --- |
-| Address Book `ADR` | Writer reproduces one pair | General ASCII contact writer with measured collation |
+| Address Book `ADR` | Bounded writer reproduces nine native transitions from the two-contact pair | Qualified shrinking and reordering renames, then page growth and a sixth contact |
 | Corkboard | Writer accepted on two editions | Workbench bundle plus Information Center round trip |
 | Print Companion `CRD`/`PER`/`NOT`/`NTG` | One specimen each | Real field maps and a parser |
 | FF1 | Writer accepted in Draw/Text | Acceptance in publishing applications |
