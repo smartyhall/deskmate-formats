@@ -32,6 +32,11 @@ The initial supplemental receipt contract (schema version 1) includes:
 
 ## Receipts
 
+- [Format research readiness 001](freebuff-format-research-readiness-001-completion.json)
+  — completion receipt for the
+  [readiness report](../../research/format-readiness/README.md). No emulator was
+  operated; usage measurements beyond the documented repository counts are
+  unknown and recorded as an empty or zero-guest scope, not inferred.
 - [Convergence checkpoint 05 canary execution](freebuff-convergence-checkpoint-05-20261127.json)
   — completion receipt for the
   [canary qualification report](../../research/convergence-checkpoint-05-canary-qualification-20261127.md).
