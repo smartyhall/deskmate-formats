@@ -103,8 +103,12 @@ campaign's evidence.
 
 ## Native files
 
-- `.WK1` — the application's worksheet format; the save dialog proposes
-  `HOMEBUY.WK1` from its sample files when browsing the program directory.
+- `.WK1` — a Lotus 1-2-3-compatible record stream rather than a DeskMate
+  container. The preserved specimen opens with a `0x0000` BOF record declaring
+  version `0x0406` at offset 0 and carries no `0E WKS` signature, no TOPLIST
+  descriptors and no pointer base ([FR-06](../research/worksheet-encoding-writer-20261129.md)).
+  The save dialog proposes `HOMEBUY.WK1` from its sample files when browsing the
+  program directory.
 - `LOTUS-DM.PDM` — the spreadsheet module.
 - `LOTUS-DM.EXE` — the standalone launcher.
 - `LOTUS-DM.CNF` and `LOTUS-DM.SET` — configuration and setup data.
@@ -119,8 +123,9 @@ campaign's evidence.
 
 ## Research opportunities
 
-- Compare `.WK1` output against DeskMate Worksheet documents and against
-  generic Lotus 1-2-3 release 2 files.
+- Compare `.WK1` output against generic Lotus 1-2-3 release 2 files at record
+  level, in a separate campaign. The DeskMate-container comparison is settled:
+  the two formats share no framing, cell record or pointer scheme.
 - Determine whether `LOTUS-DM.PDM` is the same module the Desktop loads, and
   whether the standalone launcher passes different configuration.
 - Establish whether files written by the standalone mode reopen from the
