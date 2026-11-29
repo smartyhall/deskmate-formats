@@ -368,7 +368,7 @@ Checks actually run in this campaign:
 | Full portable test suite | see the campaign handoff; the suite is long-running |
 | `ruff check tools tests/portable` | pass |
 | `reuse lint` | 2,190 files, compliant |
-| `audit_repository.py` | pass; 4,383 source files checked |
+| `audit_repository.py` | pass; 4,388 source files checked |
 | `catalog_verify.py --hashes` | ok; all 8,252 sources hashed, no missing, size or hash mismatch |
 | Resume with a five-page budget | 0 pages attempted, 0 pages recognized |
 | Snapshot integrity | 3 snapshots, `integrity_check: ok` for each |
