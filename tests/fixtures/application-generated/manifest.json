@@ -5622,7 +5622,7 @@
       "origin": "Tool-generated synthetic marker face; not application output.",
       "expected_content": "Single variant 'FR07 Marker', native ID 40, 224 slots from 32, 1000 em. Each glyph carries eight bars spelling its own character code in binary, a cap-height gauge and a baseline gauge that stops 20 units short of the advance. Advances alternate 620/700/780/860; 14 glyphs add deliberate ink past the advance and 56 add a descender.",
       "generation_method": "deskmate-font marker --family \"FR07 Marker\" --face-id 40 --output fr07-marker-base.ff1",
-      "evidence_class": "Independent, tool-generated; native acceptance recorded separately in docs/research/ff1-cross-application-20261129.md",
+      "evidence_class": "Independent, tool-generated; staged by DOS COPY into the Express Publisher font directory and verified byte-identical there, but not listed by Choose Font because Express Publisher requires registration in its own database. Rendering unmeasured. See docs/research/ff1-cross-application-20261129.md",
       "synthetic_data": true,
       "native_saved": false,
       "native_open_accepted": false
@@ -5637,7 +5637,7 @@
       "origin": "Tool-generated synthetic marker face in the extended signature profile; not application output.",
       "expected_content": "The base marker face with only the two measured signature bytes changed, so a consumer's acceptance of the second profile can be tested without commercial bytes. Family 'FR07 Marker X', native ID 41.",
       "generation_method": "deskmate-font marker --family \"FR07 Marker X\" --face-id 41 --profile extended --output fr07-marker-extended.ff1",
-      "evidence_class": "Independent, tool-generated; native acceptance recorded separately in docs/research/ff1-cross-application-20261129.md",
+      "evidence_class": "Independent, tool-generated; staged by DOS COPY into the Express Publisher font directory and verified byte-identical there, but not listed by Choose Font because Express Publisher requires registration in its own database. Rendering unmeasured. See docs/research/ff1-cross-application-20261129.md",
       "synthetic_data": true,
       "native_saved": false,
       "native_open_accepted": false

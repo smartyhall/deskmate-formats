@@ -1825,7 +1825,8 @@
       "platform": "DOS/DeskMate 3.x",
       "documentation": [
         "docs/research/typography-lab-20261119.md",
-        "docs/research/draw-fonts-20261119.md"
+        "docs/research/draw-fonts-20261119.md",
+        "docs/research/ff1-cross-application-20261129.md"
       ],
       "private_media": "retained",
       "native_environment": "installed",
@@ -1833,13 +1834,19 @@
       "input_navigation": "qualified via Draw and Text font selection",
       "native_creation": "qualified: native installation of a generated resource",
       "cold_reopen": "qualified",
-      "fixtures_committed": [],
+      "fixtures_committed": [
+        "tests/fixtures/application-generated/fonts/fr07-marker-base.ff1",
+        "tests/fixtures/application-generated/fonts/fr07-marker-extended.ff1"
+      ],
       "fixtures_private": 672,
       "differential_experiments": [
         "672-glyph outline walk",
         "oblique grids",
         "native install and byte map",
-        "SVG and raster comparison milestones"
+        "SVG and raster comparison milestones",
+        "2026-11-29 cross-application structural comparison of installed publisher faces",
+        "Express Publisher font-directory presence versus registered font list",
+        "marker face with per-slot binary identity and varied advances"
       ],
       "known_tools": {
         "readers": [
@@ -1854,12 +1861,14 @@
         "converters": [
           "SVG",
           "geometric face",
-          "interchange"
+          "interchange",
+          "font_profile.compare"
         ],
         "repair": []
       },
       "executable_analysis": [
-        "Draw font references; no dedicated consumer trace"
+        "Draw font references; no dedicated consumer trace",
+        "Express Publisher FONTINST.PDM and INSTALL.PDM font-install path strings"
       ],
       "independent_reader": "yes",
       "independent_writer": "yes: resource construction and editing",
@@ -1868,19 +1877,22 @@
         "descriptors",
         "bank descriptor",
         "glyph outlines",
-        "trailing data"
+        "trailing data",
+        "Express Publisher slvefont.dat and mstrfont.dat font database"
       ],
       "unresolved": [
         "exported (non-outline) font variants",
-        "First Publisher/Express face coverage",
+        "Express Publisher registration record and per-face metrics table",
+        "first-party acceptance of the extended bd7a010101 profile",
         "padding rules across tools"
       ],
-      "cross_version": "measured 3.05 and Draw II faces; not all FF1 producers",
-      "native_acceptance": "qualified: generated resource installed and rendered natively",
+      "cross_version": "measured 3.05 Draw/Text and Draw II faces; Express Publisher 1.00 ships and consumes both measured profiles; First Publisher 2.01 ships no FF1 and no DeskMate font module",
+      "native_acceptance": "qualified for Draw and Text 03.05; Express Publisher registration unmeasured",
       "blockers": [
+        "Express Publisher needs registration in slvefont.dat through Font Install",
         "not every third-party face is mapped"
       ],
-      "next_experiment": "install one generated face in Express Publisher and First Publisher and compare acceptance",
+      "next_experiment": "complete the Express Publisher Font Install registration with its media, then render, save and cold-reopen the marker face",
       "resources": [
         "one guest with publishing applications"
       ],
@@ -1888,7 +1900,8 @@
       "evidence": [
         "docs/research/typography-lab-20261119.md",
         "docs/research/draw-ii-20261119.md",
-        "docs/research/draw-font-style-word-20261120.md"
+        "docs/research/draw-font-style-word-20261120.md",
+        "docs/research/ff1-cross-application-20261129.md"
       ],
       "uncertainty": "low for outline resources; moderate for producer variants",
       "readiness": {
@@ -1899,7 +1912,7 @@
         "independent_decoding": "repeatable",
         "independent_encoding": "repeatable",
         "native_interoperability": "repeatable",
-        "cross_version_interoperability": "preliminary",
+        "cross_version_interoperability": "bounded",
         "workbench_integration": "bounded"
       }
     },
@@ -2343,7 +2356,8 @@
       ],
       "platform": "bundled DeskMate 03.05.00 runtime",
       "documentation": [
-        "docs/ecosystem/application-library-express-publisher.md"
+        "docs/ecosystem/application-library-express-publisher.md",
+        "docs/research/ff1-cross-application-20261129.md"
       ],
       "private_media": "retained",
       "native_environment": "installed",
@@ -2355,7 +2369,8 @@
       "fixtures_private": 2,
       "differential_experiments": [
         "clean application-written page and cold reopen (SYNTH02)",
-        "earlier duplicated-fragment save (SYNTH01)"
+        "earlier duplicated-fragment save (SYNTH01)",
+        "installed FF1 faces and registered font list (2026-11-29)"
       ],
       "known_tools": {
         "readers": [],
@@ -2370,12 +2385,15 @@
       ],
       "independent_reader": "no",
       "independent_writer": "no",
-      "known_regions": [],
+      "known_regions": [
+        "FF1 font directory, slvefont.dat and mstrfont.dat"
+      ],
       "unresolved": [
         "container layout",
         "page object model",
         "relationship to Draw and Text",
-        "EPT role"
+        "EPT role",
+        "FONTINST registration record layout and metrics units"
       ],
       "cross_version": "one release",
       "native_acceptance": "not applicable: no writer",
@@ -2392,7 +2410,8 @@
       ],
       "evidence": [
         "docs/ecosystem/application-library-express-publisher.md",
-        "docs/research/graphical-input-qualification-001.md"
+        "docs/research/graphical-input-qualification-001.md",
+        "docs/research/ff1-cross-application-20261129.md"
       ],
       "uncertainty": "high",
       "readiness": {
@@ -2723,7 +2742,9 @@
       "cold_reopen": "not established",
       "fixtures_committed": [],
       "fixtures_private": null,
-      "differential_experiments": [],
+      "differential_experiments": [
+        "five FNT libraries parsed and whole distribution searched for FF1 (2026-11-29)"
+      ],
       "known_tools": {
         "readers": [],
         "writers": [],
@@ -2743,14 +2764,14 @@
       "unresolved": [
         "PUB container",
         "WID role",
-        "FNT variant versus FF1"
+        "FNT glyph payload grammar"
       ],
       "cross_version": "one release",
       "native_acceptance": "not applicable",
       "blockers": [
         "no native document"
       ],
-      "next_experiment": "create one native publication, then compare its font resources with FF1",
+      "next_experiment": "create one native publication, then inventory the FNT and WID selection it stores",
       "resources": [
         "disposable RSX guest"
       ],
@@ -2759,15 +2780,16 @@
       ],
       "evidence": [
         "docs/ecosystem/catalog.json",
-        "docs/ecosystem/acquisitions.md"
+        "docs/ecosystem/acquisitions.md",
+        "docs/research/ff1-cross-application-20261129.md"
       ],
       "uncertainty": "high",
       "readiness": {
         "historical_identification": "bounded",
         "native_environment": "bounded",
         "native_specimen_generation": "not-investigated",
-        "structural_understanding": "not-investigated",
-        "independent_decoding": "not-investigated",
+        "structural_understanding": "bounded",
+        "independent_decoding": "preliminary",
         "independent_encoding": "not-investigated",
         "native_interoperability": "not-investigated",
         "cross_version_interoperability": "not-investigated",

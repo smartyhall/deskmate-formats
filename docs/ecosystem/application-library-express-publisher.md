@@ -86,6 +86,41 @@ The resource files also carry useful operational messages, including the
 runtime's 570K conventional-memory requirement and its expectation of
 `COBB.FF1`, `DIXON.FF1`, and `MARIN.FF1` in the font directory.
 
+## Font resources
+
+Measured in campaign `fr07-ff1-cross-application`
+([report](../research/ff1-cross-application-20261129.md)). `C:\EXPRESS\FONT`
+holds five FF1 resources:
+
+- `COBB.FF1`, `DIXON.FF1` and `MARIN.FF1` are **byte-identical** to the
+  DeskMate 03.05 copies (SHA-256 `891e9f07…`, `f6cd8ced…`, `6ecdba8a…`), in
+  the base outline profile `bd7a000101` / `1ef30101`.
+- `DINGBAT2.FF1` and `SPRINGER.FF1` use the second observed profile
+  `bd7a010101` / `1ef30001`, so this application ships and consumes both
+  measured FF1 profiles.
+
+Two databases sit beside the faces. `MSTRFONT.DAT` (257,278 bytes) is a
+catalogue of roughly forty name and filename pairs, including faces that are
+not installed, so it lists what *can* be installed. `SLVEFONT.DAT` (4,324
+bytes) holds one fixed-size record per **installed** face, keyed by the native
+ID word and name, and each record carries a per-character table of 16-bit
+words. Its units are not established, but it is the source of the Typeface
+list: after copying two structurally valid FF1 files into `C:\EXPRESS\FONT`
+and restarting, Choose Font… still offered only Cobb, Dixon, Marin and
+Springer, and both databases were unchanged afterwards.
+
+Registration therefore runs through `FONTINST.PDM`, which `INSTALL.PDM` calls
+with "setting up font installation call". Its strings require
+`COBB.FF1`, `DIXON.FF1` and `MARIN.FF1` to be present, enumerate `%s\*.FF1`
+in the configured font directory, address faces by `ID = %04d, Name = "%s",
+Filename = "%s"`, and report "Unsupported fonts were found and ignored."
+
+Reaching it without media is not yet solved: `INSTPDM FONTINST` ignores its
+argument and loads `INSTALL.PDM`, and a copy of the loader renamed
+`FONTINST.EXE` still loads `EPDM.PDM`, so the module name is embedded in the
+executable rather than derived from its name. Without its disks the installer
+reports "Express Publisher Installation is incomplete."
+
 ## Smoke test
 
 Qualification states: verified media, inspected installer, installed, native launch,
@@ -168,8 +203,9 @@ installation. This page records the observation for campaign
 
 - `.EPD` — Express Publisher document, the Save As default type.
 - `.EPB` — the distribution's packaged resource archives on the install media.
-- `.FF1` — bitmap font files (`COBB`, `DIXON`, `MARIN`, `DINGBAT2`,
-  `SPRINGER`), installed by the font installer.
+- `.FF1` — outline font resources (`COBB`, `DIXON`, `MARIN`, `DINGBAT2`,
+  `SPRINGER`), installed by the font installer. They are DeskMate FF1 faces,
+  not bitmap files; see [Font resources](#font-resources).
 - `.PDM` — application modules (`EPDM.PDM`, `EPMDM.PDM`, `EPDMACLN.PDM`).
 - `.PCX` and `.TIF` — art images supplied on Disk 1 for import.
 - `EPDM.INI` — runtime paths for fonts, documents, art, and text.
@@ -189,9 +225,12 @@ installation. This page records the observation for campaign
 
 ## Research opportunities
 
-- Compare Express Publisher's `.FF1` fonts and printer resources with First
-  Publisher and Print Magic to see which are shared and which are vendor
-  specific.
+- **Answered for First Publisher**: its `FNT` files are bitmap resource maps,
+  not FF1, and its distribution carries no FF1 resource and no DeskMate font
+  module. Print Magic is still uncompared. See the
+  [FF1 cross-application report](../research/ff1-cross-application-20261129.md).
+- Complete a measured Font Install registration so a project-built face can be
+  selected, rendered and saved in Express Publisher.
 - Analyse the existing qualified `SYNTH02.EPD` container against the `.EPB`
   package format, and compare it with additional controlled specimens written
   through the same save path, varying frame count, fonts, and page size rather
