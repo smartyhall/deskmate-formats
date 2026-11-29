@@ -117,9 +117,10 @@ optional and must not displace the native trials.
 
 ## Native utilities
 
-`Fil2dbf` advertises Address Book support. Use it only as an independent
-reading oracle after the native result is preserved; do not treat its output as
-ground truth for field semantics.
+`Fil2dbf` advertises Address Book support, but its only native run stopped at
+Select Table and no export is verified; use it as an independent reading oracle
+only, after the native result is preserved. `DBrepair` is qualified on Filer
+specimens, not on Address Book; do not extend that qualification by assumption.
 
 ## Portable implementation and test goals
 

@@ -113,9 +113,11 @@ data; those controls have not been exercised.
 
 ## Native utilities
 
-`DBrepair` may be offered a copied, deliberately damaged file **after** the
-primary results are preserved. It is not qualified; do not let it touch the
-only copy.
+`DBrepair` is qualified on Filer specimens for two healthy controls and six
+single-defect inputs, not on Calendar. It may be offered a copied, deliberately
+damaged Calendar file **after** the primary results are preserved, as an oracle
+comparison; never let it touch the only copy, and do not assume its Filer
+recovery behaviour transfers.
 
 ## Portable implementation and test goals
 

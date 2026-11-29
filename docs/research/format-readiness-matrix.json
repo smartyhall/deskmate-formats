@@ -168,8 +168,8 @@
           "Preservation Workbench iCalendar and strict interchange"
         ],
         "repair": [
-          "DBrepair (unqualified native oracle)",
-          "Fil2dbf (unqualified)"
+          "DBrepair (qualified on Filer specimens; not exercised on Calendar)",
+          "Fil2dbf 0.1 (export unverified)"
         ]
       },
       "executable_analysis": [
@@ -413,8 +413,8 @@
           "Preservation Workbench vCard and interchange"
         ],
         "repair": [
-          "Fil2dbf (advertised; unqualified on this profile)",
-          "DBrepair (unqualified)"
+          "Fil2dbf (advertised for Address Book; not exercised)",
+          "DBrepair (qualified on Filer specimens only)"
         ]
       },
       "executable_analysis": [
@@ -493,17 +493,22 @@
       "private_media": "retained",
       "native_environment": "installed",
       "native_launch": "qualified",
-      "input_navigation": "partially qualified: shipped CARMAINT sample opened; entry point for a new schema not observed",
-      "native_creation": "qualified for records and edits inside a shipped sample; not for a new database",
-      "cold_reopen": "qualified for the measured sample",
+      "input_navigation": "qualified: DESK FILER opens the shipped CARMAINT sample and its file picker lists forms; DESK FORMSET creates a new file, which Filer then opens",
+      "native_creation": "qualified: DESK FORMSET created QRECORD.FIL; Filer added, edited, sorted, deleted and reopened records, including the F01-F07 row series, a five-insertion page-pressure series and the HU002 form, sort and delete-then-insert series",
+      "cold_reopen": "qualified for CARMAINT, QRECORD and the four HU002 specimens",
       "fixtures_committed": [
         "tests/fixtures/application-generated/filer/"
       ],
       "fixtures_private": 46,
       "differential_experiments": [
-        "F00 baseline preservation",
-        "measured native deletions and renumbering",
-        "form and report graphics controls G00-G18"
+        "F00 no-edit baseline",
+        "F01-F07 insertion, terminal and nonterminal growth, first and last deletion, and ID reassignment",
+        "five-insertion DATA page-pressure series (page 8 to page 14)",
+        "native sort with Serviced by as the sole key, and its shorter directory descriptor",
+        "conditional Find dialog availability and cancellation",
+        "DESK FORMSET new schema and one-record save (QRECORD empty and one)",
+        "HU002 empty form, eight unsorted records, sort, and delete-then-insert churn",
+        "DBrepair two healthy controls and six single-defect inputs, re-opened in Filer"
       ],
       "known_tools": {
         "readers": [
@@ -516,16 +521,15 @@
           "Preservation Workbench records CSV and card/report SVG"
         ],
         "repair": [
-          "Fil2dbf PDM/DOS",
-          "DBrepair",
-          "early Filer BASIC utility"
+          "DBrepair (qualified oracle: two healthy and six single-defect Filer cases)",
+          "Fil2dbf 0.1 (export stopped at Select Table; not qualified)"
         ]
       },
       "executable_analysis": [
         "FILER.PDM 3.05 sha256 5c62bfcf9676",
         "DMMDSERI/DMMDB resources"
       ],
-      "independent_reader": "yes: bounded DMDB schema, rows, indexes and GRAPHICS",
+      "independent_reader": "yes: bounded DMDB schema, rows, indexes and GRAPHICS; accepts QRECORD and the measured page-growth profile, rejects the native shorter sort descriptor",
       "independent_writer": "no",
       "known_regions": [
         "LAYOUTS 13-column semantics",
@@ -536,19 +540,21 @@
       "unresolved": [
         "LAYOUTS TYPE code placement",
         "GRAPHICS ASCII encoding algorithm",
-        "new schema creation",
-        "record insertion and field ordering",
-        "PRINT record/report enablement (#54)",
-        "general allocator"
+        "nonterminal growth observed before close rather than after it",
+        "distinct-key ordering that reverses index order",
+        "conditional Find with a valid predicate",
+        "second and later DATA index pages",
+        "allocation boundary between page growth and hole reuse",
+        "PRINT record/report enablement (#54)"
       ],
       "cross_version": "not compared; 3.0 guide wording differs from installed 3.05 tables",
       "native_acceptance": "none for project output; native edits and deletions observed",
       "blockers": [
-        "Filer entry point and schema workflow unobserved",
-        "no writer",
-        "no measured empty/new database"
+        "no project writer",
+        "allocator trigger and index-page growth unmeasured",
+        "conditional Find and reversing sort unmeasured"
       ],
-      "next_experiment": "F00 no-edit launch, then F01 minimal empty schema, then F02 one record insertion",
+      "next_experiment": "snapshot a nonterminal growth before close, sort on a key that reverses index order, run a valid conditional Find, and measure the DATA and index allocation boundary",
       "resources": [
         "exclusive 86Box guest",
         "private F00 baseline and CARMAINT sample"
@@ -558,19 +564,20 @@
       ],
       "evidence": [
         "docs/research/filer-native-20261117.md",
+        "docs/research/historical-utility-qualification-002.md",
         "docs/research/filer-f00-f02.md",
         "docs/research/filer-native-runbook.md",
         "docs/research/graphics-native-20261117.md"
       ],
-      "uncertainty": "high for schema creation and encoded graphics",
+      "uncertainty": "moderate: lifecycle and reader are measured; allocator, ordering and encoded graphics remain open",
       "readiness": {
         "historical_identification": "repeatable",
         "native_environment": "repeatable",
-        "native_specimen_generation": "bounded",
+        "native_specimen_generation": "repeatable",
         "structural_understanding": "bounded",
         "independent_decoding": "bounded",
         "independent_encoding": "not-investigated",
-        "native_interoperability": "preliminary",
+        "native_interoperability": "not-investigated",
         "cross_version_interoperability": "evidence-acquired",
         "workbench_integration": "repeatable"
       }
@@ -1705,8 +1712,9 @@
         "writers": [],
         "converters": [],
         "repair": [
-          "DBrepair",
-          "DBrepair through Fil2dbf runtime"
+          "DBrepair (qualified on Filer specimens across six defect classes)",
+          "DBrepair through the Fil2dbf runtime (not exercised)",
+          "Fil2dbf 0.1 (export unverified)"
         ]
       },
       "executable_analysis": [
@@ -1729,7 +1737,7 @@
         "actual INT E0 vector and DS:2A62 callee (#25)",
         "record-operation consumer dispatch",
         "general allocator",
-        "deletion and compaction",
+        "deletion, compaction and reuse policy across applications",
         "collation and next-ID policy",
         "header map"
       ],
@@ -1737,10 +1745,10 @@
       "native_acceptance": "not applicable",
       "blockers": [
         "static dispatch edge unresolved",
-        "no allocator",
-        "DBrepair not yet qualified as an oracle"
+        "no general allocator",
+        "utility defect coverage limited to Filer specimens"
       ],
-      "next_experiment": "qualify DBrepair on a disposable damaged copy, then trace one record-operation call",
+      "next_experiment": "trace one record-operation call, then compare DBrepair's repaired outputs with native reopen across Filer, Calendar and Home Organizer",
       "resources": [
         "static tools; one disposable guest for DBrepair qualification"
       ],
@@ -2287,8 +2295,8 @@
       "product": "Power Up Software",
       "release": "1.00",
       "extensions": [
-        "EPD",
-        "EPT"
+        "EPD (observed document)",
+        "EPT (catalog only; not observed)"
       ],
       "signatures": [
         "unknown"
@@ -2304,9 +2312,10 @@
       "native_creation": "qualified in application-library-002: a clean page was saved as UNTITLED.EPD, renamed and cold reopened; an earlier bounded save contained a duplicated fragment",
       "cold_reopen": "qualified",
       "fixtures_committed": [],
-      "fixtures_private": 1,
+      "fixtures_private": 2,
       "differential_experiments": [
-        "one synthetic save and cold reopen"
+        "clean application-written page and cold reopen (SYNTH02)",
+        "earlier duplicated-fragment save (SYNTH01)"
       ],
       "known_tools": {
         "readers": [],
@@ -2332,9 +2341,9 @@
       "native_acceptance": "not applicable: no writer",
       "blockers": [
         "no parser",
-        "in-app menu arming remains unqualified"
+        "Save As does not accept socket key input"
       ],
-      "next_experiment": "produce one clean native page, then identify the container header offline",
+      "next_experiment": "identify the SYNTH02.EPD container header offline; vary frame count, fonts and page size through the same qualified save path",
       "resources": [
         "Express Publisher guest with pointer facility"
       ],
@@ -2365,7 +2374,7 @@
       "product": "Symantec",
       "release": "1.00",
       "extensions": [
-        "extension not recorded in the repository"
+        "no forced extension (observed: SYNTH01)"
       ],
       "signatures": [
         "unknown"
@@ -2377,9 +2386,9 @@
       "private_media": "retained",
       "native_environment": "installed by manual copy (application-library-002 (#232, integrated))",
       "native_launch": "qualified (application-library-002 (#232, integrated))",
-      "input_navigation": "qualified (application-library-002 (#232, integrated))",
-      "native_creation": "qualified (application-library-002 (#232, integrated))",
-      "cold_reopen": "qualified (application-library-002 (#232, integrated))",
+      "input_navigation": "qualified: Esc exit prompts Save As; Ctrl+O opens a file dialog (application-library-002)",
+      "native_creation": "qualified: one native letter, 1031 bytes at C:\\QWD\\SYNTH01 (application-library-002)",
+      "cold_reopen": "qualified after hard reset through the application (application-library-002)",
       "fixtures_committed": [],
       "fixtures_private": 1,
       "differential_experiments": [],
@@ -2403,10 +2412,9 @@
       "cross_version": "one release",
       "native_acceptance": "not applicable",
       "blockers": [
-        "evidence is integrated",
         "no structural inspection"
       ],
-      "next_experiment": "offline inspection of the preserved artifact once PR #232 is integrated",
+      "next_experiment": "offline inspection of the preserved 1031-byte SYNTH01 document",
       "resources": [
         "offline only"
       ],
@@ -2435,7 +2443,8 @@
       "product": "Broderbund",
       "release": "1.0",
       "extensions": [
-        "extension not recorded in the repository"
+        "XXT (observed record data)",
+        "KEY (observed keyword index)"
       ],
       "signatures": [
         "unknown"
@@ -2445,13 +2454,13 @@
         "docs/ecosystem/application-library-memorymate.md"
       ],
       "private_media": "retained",
-      "native_environment": "installed by manual copy (application-library-002 (#232, integrated))",
+      "native_environment": "installed by manual copy; requires FILES=20 (application-library-002)",
       "native_launch": "qualified (application-library-002 (#232, integrated))",
       "input_navigation": "qualified (application-library-002 (#232, integrated))",
-      "native_creation": "qualified: one synthetic record (application-library-002 (#232, integrated))",
-      "cold_reopen": "qualified (application-library-002 (#232, integrated))",
+      "native_creation": "qualified: one synthetic card verified in the extracted record file (application-library-002)",
+      "cold_reopen": "qualified after hard reset; F4 search returned Record 1 of 1 (application-library-002)",
       "fixtures_committed": [],
-      "fixtures_private": 1,
+      "fixtures_private": 2,
       "differential_experiments": [],
       "known_tools": {
         "readers": [],
@@ -2473,8 +2482,9 @@
       "cross_version": "one release",
       "native_acceptance": "not applicable",
       "blockers": [
-        "evidence is integrated",
-        "total record count not enumerated"
+        "one synthetic card only",
+        "total record count not enumerated",
+        "no structural inspection"
       ],
       "next_experiment": "offline header comparison against the measured DMDB profile; do not assume a shared implementation",
       "resources": [
@@ -2520,7 +2530,7 @@
       "native_environment": "installed by manual copy (application-library-002 (#232, integrated))",
       "native_launch": "qualified (application-library-002 (#232, integrated))",
       "input_navigation": "qualified (application-library-002 (#232, integrated))",
-      "native_creation": "qualified (application-library-002 (#232, integrated))",
+      "native_creation": "qualified: one form with one field, verified cold reopen (application-library-002)",
       "cold_reopen": "qualified (application-library-002 (#232, integrated))",
       "fixtures_committed": [],
       "fixtures_private": 1,
@@ -2545,10 +2555,9 @@
       "cross_version": "one release",
       "native_acceptance": "not applicable",
       "blockers": [
-        "evidence is integrated",
         "no structural inspection"
       ],
-      "next_experiment": "offline inspection of the preserved .FFD once PR #232 is integrated",
+      "next_experiment": "offline inspection of the preserved .FFD form",
       "resources": [
         "offline only"
       ],
@@ -2579,9 +2588,9 @@
       "product": "Epyx",
       "release": "1.1",
       "extensions": [
-        "PMP",
-        "PMF",
-        "PMG"
+        "PMP (observed on two historical pages)",
+        "PMF (catalog only)",
+        "PMG (catalog only)"
       ],
       "signatures": [
         "PMPAGE followed by NUL in two historical pages"
@@ -2591,9 +2600,9 @@
         "docs/ecosystem/application-library-print-magic.md"
       ],
       "private_media": "retained",
-      "native_environment": "installed by manual copy (application-library-002 (#232, integrated))",
-      "native_launch": "qualified (application-library-002 (#232, integrated))",
-      "input_navigation": "not qualified for document creation",
+      "native_environment": "installed by manual copy (application-library-002)",
+      "native_launch": "qualified: PM reached Print Magic's own editing screen",
+      "input_navigation": "not qualified: typing left the editor unchanged and pointer gestures opened menus that ignored the aimed row",
       "native_creation": "not established",
       "cold_reopen": "not established",
       "fixtures_committed": [],
@@ -2615,15 +2624,17 @@
       ],
       "unresolved": [
         "why no document was created",
-        "PMP/PMF/PMG roles"
+        "input path in Print Magic's own video mode",
+        "PMP/PMF/PMG roles",
+        "whether a printed page is the natural persistent artifact"
       ],
       "cross_version": "one release",
       "native_acceptance": "not applicable",
       "blockers": [
-        "no native document",
-        "unmerged evidence"
+        "no qualified native document",
+        "input path unresolved"
       ],
-      "next_experiment": "qualify document creation before any format work",
+      "next_experiment": "re-measure pointer calibration in Print Magic's own video mode, then create and cold-reopen one synthetic document",
       "resources": [
         "Print Magic guest"
       ],
@@ -3501,7 +3512,7 @@
         "filer.030500"
       ],
       "shared_structure": "DMDB + encoded GRAPHICS",
-      "note": "No writer; entry point for new schemas unobserved."
+      "note": "Reader, native schema creation and a measured row lifecycle; no project writer."
     },
     {
       "id": "text",
@@ -3602,7 +3613,7 @@
         "rightwriter.documents"
       ],
       "shared_structure": "Unproven",
-      "note": "Native creation qualified for HomeWord II and, in unmerged evidence, Q&A Write."
+      "note": "Native creation qualified for HomeWord II and Q&A Write."
     },
     {
       "id": "third-party-spreadsheet",
@@ -3623,7 +3634,7 @@
         "instant-pages.ipd.10"
       ],
       "shared_structure": "Unproven; FF1 font resources are a candidate shared element",
-      "note": "Native documents exist only for Express Publisher."
+      "note": "Express Publisher has a clean native EPD; Print Magic launches but has no qualified document."
     },
     {
       "id": "third-party-database",
@@ -3633,7 +3644,7 @@
         "filepro.database"
       ],
       "shared_structure": "Unproven",
-      "note": "Neither may use DeskMate's database implementation."
+      "note": "MemoryMate is installed with one verified card; filePro is not installed; shared storage is unproven."
     },
     {
       "id": "third-party-forms",
@@ -3642,7 +3653,7 @@
         "form-finisher.ffd.101"
       ],
       "shared_structure": "Unproven; Form Setup comparison is a hypothesis",
-      "note": "Unmerged native evidence only."
+      "note": "One native .FFD form qualified in application-library-002; no structural analysis."
     },
     {
       "id": "third-party-finance",
@@ -3701,7 +3712,8 @@
         "shared directory, schema, index header, six-byte entries and row framing in inspected files",
         "named DMDB binding sequences in all three principal applications",
         "separate per-application schemas",
-        "different deletion outcomes between Filer and Calendar"
+        "different deletion outcomes between Filer and Calendar",
+        "Filer create, insert, sort, delete and ID-reuse series with DBrepair outputs as a check"
       ],
       "competing": [
         "H1 common engine",
@@ -3716,7 +3728,7 @@
       "question": "Do MemoryMate and filePro use the DeskMate database implementation?",
       "evidence": [
         "both are native DeskMate applications with retained media",
-        "no specimen has been inspected",
+        "MemoryMate has one extracted record file and no structural inspection; filePro has no specimen",
         "catalog notes name no storage mechanism"
       ],
       "competing": [
@@ -3812,14 +3824,14 @@
     {
       "id": "fr01-filer-lifecycle",
       "rank": 1,
-      "title": "Filer and Form Setup record lifecycle and form creation",
+      "title": "Filer and Form Setup unresolved lifecycle boundaries and bounded writer",
       "spec": "docs/research/format-readiness/campaigns/01-filer-lifecycle.md",
-      "value": "First writer path for the shared database family and for Filer, the largest unqualified built-in document application.",
+      "value": "Extends the measured Filer lifecycle to the allocator, ordering and query boundaries that block a general writer, on the best-instrumented native database surface.",
       "readiness_gain": "Filer structural understanding, independent encoding and native interoperability; shared DMDB allocator evidence",
       "resources": [
         "exclusive 86Box guest",
-        "private F00 baseline",
-        "CARMAINT sample"
+        "committed F00-F07, QRECORD and HU002 fixtures",
+        "DBrepair outputs as behavioural oracles"
       ],
       "exclusive_resources": [
         "86Box guest",
@@ -3955,6 +3967,7 @@
       "Lotus artifact identification",
       "DMDB static dispatch tracing",
       "Matrix validation and Workbench regressions",
+      "MemoryMate header comparison against the measured DMDB profile",
       "Historical utility DBrepair static review"
     ],
     "documentation_only": [
@@ -3986,8 +3999,8 @@
     ],
     "blocked_or_deferred": [
       "Quicken until complete media",
-      "filePro, MemoryMate, Outliner, Business Graphs, RightWriter until an ecosystem installation campaign",
-      "Print Magic document creation",
+      "filePro, Outliner, Business Graphs, RightWriter until an ecosystem installation campaign",
+      "Print Magic document creation until its input path is qualified",
       "Music Studio edition identification"
     ]
   }

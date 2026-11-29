@@ -44,8 +44,8 @@ changing the FF1 writer's core profile.
 
 ## Required environment and media
 
-- Guest with Express Publisher 1.00 (installed, launched, `.EPD` save
-  qualified) and with First Publisher 2.01 media available.
+- Guest with Express Publisher 1.00 (installed, launched, clean `SYNTH02.EPD`
+  saved and cold-reopened) and with First Publisher 2.01 media available.
 - A disposable clone per application; the sealed baselines are read-only.
 - The project's own synthetic face, not a copied commercial face.
 

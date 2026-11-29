@@ -1,5 +1,13 @@
 # Filer reconnaissance: F00 prepared, native experiments blocked
 
+> **Superseded as a work plan (2026-11-17).** Filer was launched after this
+> reconnaissance was written. The F00 baseline, the F01–F07 row series, the
+> five-insertion pressure test, a native sort, the Find dialog and the QRECORD
+> DESK FORMSET creation were completed later; see
+> [Filer native records](filer-native-20261117.md). The F01/F02 labels below
+> were reused by that series. This page is retained as the record of the
+> earlier stop point, not as a description of current gaps.
+
 2026-11-01. This is a static inventory and an explicit experimental stop point.
 Filer was not launched. F00's no-edit control, F01's schema creation and F02's
 single insertion remain unperformed. No Filer parser or writer was implemented.

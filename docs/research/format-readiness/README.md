@@ -43,6 +43,10 @@ Three separations are enforced throughout:
 - **Static hypothesis versus measured storage semantics.** Named DMDB call
   thunks and resource identities are recorded as static evidence; they do not
   establish runtime dispatch, allocation policy or field meaning.
+- **Observed identity versus catalog or inferred identity.** Extensions and
+  signatures are recorded only where a specimen, save dialog or extracted file
+  shows them; catalog-only names such as Express Publisher's `EPT` and Print
+  Magic's `PMF`/`PMG` are labelled as such.
 
 Readiness is deliberately not collapsed into a percentage. Calendar, for
 example, is `repeatable` for decoding and native environment but only `bounded`
@@ -56,14 +60,14 @@ for encoding and `evidence-acquired` for cross-version work.
 | Draw | Reader, conservative writer and native readback of authored geometry | Unmeasured primitives, styles and Draw II-only objects |
 | Calendar | Bounded append, maintenance and multipage builder; native edit/save/reopen | Deletion, reclamation and non-ordinary event encodings |
 | Address Book | Ten-page reader; two-contact writer; native pair | General insertion, collation, update and deletion |
-| Filer | Bounded schema, rows, indexes and graphics decoding | No writer; schema creation and entry point unobserved |
+| Filer | Native schema creation, row lifecycle, sort, deletion/churn and page pressure; bounded decoding | No writer; pre-close timing, reversing sort, conditional Find and the allocation boundary |
 | Worksheet | Full decode of all five cell categories; 44 native specimens | No writer; pointer rebase unmeasured |
 | Text | Plain and formatted extraction; picture envelope | Headers, footers, fields, picture column; no writer |
 | Sound / Music | Decode and projection to WAV/MIDI/sampled audio | No SND or SNG container writer |
 | FF1 fonts | Reader, writer and native installation | Third-party producer variants |
 | Home Organizer | Read-only inspection of three databases | No typed fields, no writer, container identity unresolved |
 | Print Companion | Four native document types created and reopened | Only one specimen per type; no parser |
-| Third-party applications | HomeWord II save/reopen; Express Publisher clean-page save/reopen; Lotus restore; Q&A Write, Form Finisher, MemoryMate native documents | Almost no structural analysis of any third-party container |
+| Third-party applications | HomeWord II save/reopen; Express Publisher clean `SYNTH02.EPD`; Lotus restore; Q&A Write, Form Finisher and MemoryMate native documents; Print Magic launch only | Almost no structural analysis of any third-party container; no qualified Print Magic document |
 
 ## Discrepancies found and corrected
 
@@ -99,6 +103,30 @@ this campaign's scope:
 6. **Calendar parser scope in README.** "validated six-page layout" described
    the default profile only; the `sdk` profile reads 6–64 complete pages. The
    README sentence now states both.
+7. **Filer entry point and schema creation.** The matrix and FR-01 said Filer's
+   entry point and new-schema workflow were unobserved.
+   `docs/research/filer-native-20261117.md` records `DESK FILER` opening
+   CARMAINT, `DESK FORMSET` creating `QRECORD.FIL`, Filer inserting a record,
+   and the completed F00–F07 row series plus the pressure, sort, Find-dialog and
+   HU002 experiments. The matrix now records native specimen generation as
+   `repeatable`, and FR-01 targets only pre-close growth, distinct-key ordering,
+   a valid conditional Find, middle-row update and deletion, allocation
+   thresholds and the bounded writer.
+8. **Historical utilities.** FR-01, FR-03, FR-08 and two repair lists described
+   DBrepair and Fil2dbf as unqualified.
+   `historical-utility-qualification-002.md` qualified DBrepair on two healthy
+   controls and six single-defect Filer inputs, with every output cold-opened
+   and counted. Fil2dbf remains unqualified because its export stopped at
+   Select Table. The documents now state that split, and the campaigns use
+   DBrepair as a bounded oracle with a named corpus rather than as a general
+   repair service.
+9. **Application-library statuses.** The Express Publisher profile still asked
+   for a clean native page after `SYNTH02.EPD` had been saved and reopened;
+   MemoryMate's extension field said none was recorded although
+   `MEMODATA.KEY` and `MEMODATA.XXT` are observed; Print Magic's blocker still
+   said "unmerged evidence" and its qualified launch was not credited. The
+   matrix now records clean EPD creation, MemoryMate's installed state and one
+   verified card, and Print Magic's launch with no qualified native document.
 
 These are documentation corrections, not capability changes. No parser or
 writer was altered.
@@ -109,11 +137,24 @@ Application Library 002 (PR #232) merged into `main` as
 `ba39b6408ad01aa0157ce98dbbc1d884e0379c3c` while this campaign was in
 progress. Its Q&A Write 1.00, Form Finisher 1.01, Print Magic 1.1 and
 MemoryMate 1.0 records are now integrated evidence: native launch, native
-document and cold reopen are recorded per application, and Express Publisher
-gained a clean application-written page. The matrix therefore records those
+document and cold reopen are recorded per application except Print Magic, which
+launched but produced no document; Express Publisher gained a clean
+application-written page, and MemoryMate's one synthetic card is verified in its
+extracted record file. The matrix therefore records those
 profiles at `bounded` native-specimen generation, not `preliminary`, and
 points at the merged application pages. They are still **not** structural
 format capabilities: no third-party container has a parser.
+
+### Historical utilities as behavioural oracles
+
+`DBrepair` is qualified on the Filer corpus, not generally: two healthy controls
+and six single-defect inputs, every repaired output cold-opened in Filer and
+checked with Records → Count, with four defects restored byte-exactly and two
+losing records. Its recovery accounting is not a record count — the
+damaged-terminator case reported zero unrecovered bytes and still lost FOXTROT.
+`Fil2dbf` 0.1 is not qualified: its run reached Select Table and no export is
+verified. The campaign specifications use DBrepair only as an oracle after a
+primary result is preserved, and never as a substitute for a native save.
 
 Telecommunications 001 (PR #233) remains open. It is a communications
 capability, not a document format, and is excluded from the readiness counts.
@@ -125,9 +166,10 @@ capability.
 Ranked by expected information, existing native evidence, differential
 feasibility, static tractability, shared payoff and preservation value:
 
-1. [FR-01 Filer and Form Setup record lifecycle](campaigns/01-filer-lifecycle.md)
-   — the largest built-in application with no write path, and the best place to
-   measure a shared database allocator.
+1. [FR-01 Filer and Form Setup lifecycle boundaries](campaigns/01-filer-lifecycle.md)
+   — the largest built-in application without a writer; its lifecycle is
+   already measured, so the campaign targets the allocator, ordering and query
+   boundaries instead of repeating the controls.
 2. [FR-02 Address Book multicontact insertion and field updates](campaigns/02-addressbook-multicontact.md)
    — a small experiment that converts a one-pair writer into a general contact
    writer.
@@ -159,7 +201,7 @@ outcomes rather than adding another observation:
 | Print Companion `CRD`/`PER`/`NOT`/`NTG` | One specimen each | Real field maps and a parser |
 | FF1 | Writer accepted in Draw/Text | Acceptance in publishing applications |
 | Worksheet `WKS` | Decode only | Native-accepted one-cell writer and the pointer rule |
-| Filer `FIL` | Decode only | Lifecycle model and, if earned, a bounded writer |
+| Filer `FIL` | Native lifecycle measured, decode only | Allocator and ordering model and, if earned, a bounded writer |
 | Home Organizer DBs | Raw fields only | Typed schemas for three applications |
 
 ## Shared-structure hypotheses with the greatest expected payoff
@@ -205,9 +247,14 @@ criteria recorded there.
 
 - The empty 3.05 distribution lacks the audio and Home Organizer applications;
   those rows depend on the RSX OEM installation.
-- Filer's entry point is genuinely unobserved. FR-01 begins with a
-  qualification step rather than a guessed menu path.
-- Unmerged PR evidence (Application Library 002) is planning input only.
+- Filer's entry point and schema creation are observed. FR-01 starts from the
+  completed F00–F07, QRECORD and HU002 evidence and targets only the unmeasured
+  boundaries.
+- Application Library 002 is integrated. Its third-party records are
+  environment evidence, not structural parsers; Telecommunications 001
+  (PR #233) remains open and is excluded from the counts.
+- DBrepair is qualified only on the Filer corpus and Fil2dbf's export is
+  unverified; neither is a general repair or conversion capability.
 - No format has reached `independently-reproduced`; the project has no second
   party reproduction yet.
 - Ghidra findings are static. They are not treated as runtime behaviour, and

@@ -100,8 +100,9 @@ the states the registry records per application:
 
 A package can stop at any step without invalidating the earlier ones, and the
 registry records each state separately rather than as one label. Express
-Publisher is installed, launched, and partially tested, but has no native
-document; Lotus has a document but no verified cold reopen; HomeWord II reaches
+Publisher is installed, launched, and partially tested, but this campaign
+produced no native document (campaign 002 later saved a clean EPD, below);
+Lotus has a document but no verified cold reopen from this campaign; HomeWord II reaches
 native document creation and cold reopen. None is canonical.
 
 ### Follow-on observations from other campaigns

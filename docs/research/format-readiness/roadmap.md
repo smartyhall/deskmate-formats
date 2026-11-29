@@ -13,7 +13,7 @@ in parallel where the matrix marks no hard dependency.
 
 | Phase | Campaigns | Rationale |
 | --- | --- | --- |
-| 1 | FR-01 Filer, FR-02 Address Book | Both are database-family campaigns with retained controls. FR-01 measures the allocator; FR-02 is nearly complete and cheap. |
+| 1 | FR-01 Filer, FR-02 Address Book | Both are database-family campaigns with retained controls. FR-01 extends a measured lifecycle to the allocator and ordering boundaries; FR-02 is nearly complete and cheap. |
 | 2 | FR-03 Home Organizer, FR-04 Text | FR-03 generalises the database findings; FR-04 completes the text/graphics map. |
 | 3 | FR-05 Print Companion, FR-06 Worksheet | Small, high-certainty document work; FR-06 tests the last major built-in writer gap. |
 | 4 | FR-07 FF1, FR-08 Calendar | FF1 is a cheap cross-application win; Calendar is high value but has the most ambiguous-save risk, so it follows the allocator evidence from FR-01/FR-03. |
@@ -35,6 +35,15 @@ Calendar and Filer do not require each other, but both benefit from a common
 allocator finding; do not schedule both allocator experiments against the same
 guest.
 
+## Utilities as oracles
+
+`DBrepair` is qualified on the Filer corpus: two healthy controls and six
+single-defect inputs, outputs cold-opened and counted. FR-01, FR-03 and FR-08
+may use it on copies after a primary result is preserved, and must report a
+different result on another application as a measurement rather than extending
+the qualification. `Fil2dbf` 0.1 is not qualified — its export stopped at
+Select Table — so no campaign may treat it as a converter.
+
 ## What "done" looks like
 
 A campaign closes with a dated report, exact fixtures or hashes, a stated scope
@@ -53,10 +62,12 @@ only when its dimension's required evidence exists. In particular:
 
 Revisit this roadmap when any of these occurs:
 
-- Application Library 002 is integrated (PR #232, main `ba39b64`), adding
-  native documents for Q&A Write, Form Finisher, MemoryMate and Print Magic.
-  The matrix is already reconciled to it; re-check only if those pages gain
-  structural analysis rather than environment records.
+- A third-party application gains its first structural analysis. No
+  third-party container has a parser today, including the integrated
+  application-library records for Q&A Write, Form Finisher, MemoryMate and
+  Express Publisher.
+- MemoryMate's extracted store is compared with the DMDB container, supporting
+  or refuting H-DB2; that changes FR-03 and the third-party database statement.
 - A general DMDB allocator statement is accepted; that changes FR-01, FR-03 and
   FR-08 scope together.
 - A native Text writer becomes feasible; start the text-family interchange
@@ -73,13 +84,15 @@ These are recorded, not scheduled:
 
 - **Quicken 2.0** — installation blocked by incomplete preserved media. Media
   acquisition is an ecosystem task, not a format experiment.
-- **filePro, MemoryMate, Outliner, Business Graphs, RightWriter,
-  Financial Assistant, Thesaurus** — media retained but not installed. Defer
-  until an ecosystem installation campaign supplies native environments; the
-  shared-database question for MemoryMate and filePro should be answered by an
-  offline header comparison only after a specimen exists.
-- **Print Magic** — no native document. Qualify document creation before format
-  work.
+- **filePro, Outliner, Business Graphs, RightWriter, Financial Assistant,
+  Thesaurus** — media retained but not installed. Defer until an ecosystem
+  installation campaign supplies native environments.
+- **MemoryMate** — installed with one verified synthetic card, so no emulator
+  work is needed for identification; defer structural work until an offline
+  header comparison against the measured DMDB profile is scheduled.
+- **Print Magic** — launches but has no qualified native document; the editor
+  ignored the campaign's input paths. Qualify its own video-mode pointer path
+  before any format work.
 - **First Publisher, Instant Pages, ClipArt Editor** — resource inventories
   without native documents. Only the FF1 font relationship justifies early
   work.

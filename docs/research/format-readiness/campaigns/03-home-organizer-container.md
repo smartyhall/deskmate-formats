@@ -15,8 +15,9 @@ with per-application schemas or merely a shared container convention, using the
 three RSX Home Organizer applications already observed. Produce a generic
 container statement and one application-specific profile per program.
 
-Out of scope: installing retail Home Organizer, MemoryMate or filePro during
-this campaign; cookbook interchange; recovering deleted records; and any writer.
+Out of scope: installing further applications; cookbook interchange; recovering
+deleted records; and any writer. MemoryMate is already installed and contributes
+only an offline container comparison.
 
 ## Existing evidence
 
@@ -25,6 +26,9 @@ this campaign; cookbook interchange; recovering deleted records; and any writer.
   DBCOLS plus an application table; named fields; observed Type codes.
 - [Cross-application database study](../../cross-application-db.md):
   H1/H2/H3 hypotheses and the current support for H2.
+- [MemoryMate 1.0](../../../ecosystem/application-library-memorymate.md):
+  installed, one verified synthetic card, and an extracted record file available
+  for offline comparison.
 - [Database components](../../database-components.md) and
   [DMDB page allocator](../../dmdb-page-allocator.md).
 - Source: `src/deskmate_formats/database.py` (application-specific Information
@@ -42,8 +46,8 @@ this campaign; cookbook interchange; recovering deleted records; and any writer.
 4. Is the next-ID rule shared?
 5. Can one generic reader accept all three schemas without application-specific
    branches, while still rejecting unknown profiles?
-6. Does MemoryMate's store match the DMDB container at all? (Inspection only;
-   its installation is outside this campaign.)
+6. Does MemoryMate's store match the DMDB container at all? (Offline inspection
+   only; it is installed and one synthetic card is verified.)
 
 ## Required environment and media
 
@@ -115,9 +119,11 @@ the label in a qualification step first.
 
 ## Native utilities
 
-`DBrepair` advertises these database types. Its qualification is a **separate**
-bounded task; this campaign may preserve a candidate and state that the oracle
-is unqualified. Do not feed it the only copy of a specimen.
+`DBrepair` is qualified on Filer specimens for two healthy controls and six
+single-defect inputs; it advertises these Home Organizer database types but has
+not been exercised on them. Offer it only a copy of a preserved candidate, as
+an oracle comparison, and never the only copy. A different result on a Home
+Organizer file is a measurement, not a failure of the Filer qualification.
 
 ## Portable implementation and test goals
 
@@ -170,4 +176,5 @@ copies. Do not let the offline arm write into the guest's tree.
 1. Native report with H10–H18 results and the cross-application table.
 2. Exact eligible fixtures and hashes.
 3. A container statement that updates `dmdb.shared-framing` readiness.
-4. Explicit deferral notes for MemoryMate, filePro and retail Home Organizer.
+4. The MemoryMate offline comparison result, and explicit deferral notes for
+   filePro and retail Home Organizer.
