@@ -18,10 +18,25 @@ import unittest
 from deskmate_formats.observer import process_health
 from deskmate_formats.supervisor import process_tree
 
+#: The synthetic owner: start one long-lived child, publish its PID, sleep.
+#:
+#: The PID is published atomically -- written into a pending file, closed, then
+#: moved over the marker with :func:`os.replace`.  Directly opening the marker
+#: and writing into it makes its appearance and its contents two events, so a
+#: reader that polls on existence can land in between and read an empty file;
+#: that is an intermittent ``ValueError`` on a busy host, not a property of the
+#: observation code this module fences.  ``argv[3]`` widens the window between
+#: creating the pending file and filling it, and is zero everywhere except the
+#: marker regression below, which uses it to show the gap is not observable.
 SPAWNER = (
-    "import subprocess, sys, time\n"
+    "import os, subprocess, sys, time\n"
     "child = subprocess.Popen([sys.argv[2], '-c', 'import time; time.sleep(30)'])\n"
-    "open(sys.argv[1], 'w').write(str(child.pid))\n"
+    "pending = sys.argv[1] + '.pending'\n"
+    "handle = open(pending, 'w', encoding='ascii')\n"
+    "time.sleep(float(sys.argv[3]))\n"
+    "handle.write(str(child.pid))\n"
+    "handle.close()\n"
+    "os.replace(pending, sys.argv[1])\n"
     "time.sleep(30)\n"
 )
 
@@ -49,6 +64,31 @@ FIXTURE_INTERPRETER = getattr(sys, "_base_executable", None) or sys.executable
 POSIX = unittest.skipIf(os.name == "nt", "POSIX session semantics")
 
 
+def await_marker(path, timeout=12.0):
+    """Return the child PID the spawner published, or ``None`` within the bound.
+
+    Existence is not completeness: a marker that is empty or not yet an integer
+    is treated as not yet published rather than converted, so a writer that is
+    descheduled mid-publication produces a wait instead of a ``ValueError``.
+    The spawner's atomic replacement means a real marker is already complete;
+    this loop is the second guard, and the bound is the fixture's original one
+    (600 polls at 20 ms).
+    """
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        try:
+            text = path.read_text(encoding="ascii").strip()
+        except FileNotFoundError:
+            text = ""
+        if text:
+            try:
+                return int(text)
+            except ValueError:
+                pass
+        time.sleep(0.02)
+    return None
+
+
 def kill(pid):
     if os.name == "nt":
         subprocess.run(["taskkill", "/F", "/PID", str(pid)],
@@ -65,18 +105,21 @@ class ProcessTreeTests(unittest.TestCase):
     def setUp(self):
         self.root = Path(self.enterContext(TemporaryDirectory()))
 
-    def spawn(self):
+    def spawn(self, published_after=0.0):
+        """Start the synthetic owner and wait, within a bound, for its child PID.
+
+        ``published_after`` delays the spawner's write into the pending file; it
+        is zero for every test except the marker regression.
+        """
         marker = self.root / "spawned"
         kwargs = {} if os.name == "nt" else {"start_new_session": True}
         process = subprocess.Popen([FIXTURE_INTERPRETER, "-I", "-c", SPAWNER,
-                                    str(marker), FIXTURE_INTERPRETER], **kwargs)
+                                    str(marker), FIXTURE_INTERPRETER,
+                                    str(published_after)], **kwargs)
         self.addCleanup(kill, process.pid)
-        for _ in range(600):
-            if marker.exists():
-                break
-            time.sleep(0.02)
-        self.assertTrue(marker.exists(), "the synthetic spawner never reported")
-        child = int(marker.read_text(encoding="ascii"))
+        child = await_marker(marker)
+        self.assertIsNotNone(child,
+                             "the synthetic spawner never published a complete PID")
         claim = process_tree.tree_claim(process.pid)
         self.assertIsNotNone(claim)
         self.addCleanup(self.clean_tree, claim)
@@ -150,6 +193,40 @@ class ProcessTreeTests(unittest.TestCase):
         self.assertEqual(state["descendants"], "alive")
         self.assertEqual(process_tree.live_pids(claim).pids, (child,))
         self.assertFalse(process_tree.stopped(claim))
+
+    def test_a_descheduled_spawner_publishes_no_partial_marker(self):
+        """Existence must not be read as completeness.
+
+        The spawner holds an empty pending file for ``published_after`` seconds
+        before writing the PID and replacing the marker -- the window a reader
+        polling on the marker's existence used to fall into.  The marker path
+        must be absent for that whole window and hold the complete PID
+        afterwards, and the PID it carries must name the live child rather than
+        a half-written file.
+        """
+        marker = self.root / "spawned"
+        pending = self.root / "spawned.pending"
+        kwargs = {} if os.name == "nt" else {"start_new_session": True}
+        process = subprocess.Popen([FIXTURE_INTERPRETER, "-I", "-c", SPAWNER,
+                                    str(marker), FIXTURE_INTERPRETER, "0.4"], **kwargs)
+        self.addCleanup(kill, process.pid)
+        partial, child = [], None
+        for _ in range(600):
+            if marker.exists():
+                text = marker.read_text(encoding="ascii").strip()
+                if text:
+                    child = int(text)
+                    break
+                partial.append(text)
+            time.sleep(0.02)
+        self.assertEqual(partial, [], "a partial marker was visible to a reader")
+        self.assertIsNotNone(child, "the descheduled spawner never published its PID")
+        self.assertFalse(pending.exists(), "the pending file is replaced, not left behind")
+        self.assertEqual(process_health.process_status(child), "alive")
+        claim = process_tree.tree_claim(process.pid)
+        self.assertIsNotNone(claim)
+        self.addCleanup(self.clean_tree, claim)
+        self.assertEqual(process_tree.live_pids(claim).pids, (child,))
 
     def test_a_stopped_tree_reports_no_descendants(self):
         """The owner's absence and the tree's emptiness are separate questions.
