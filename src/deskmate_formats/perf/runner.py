@@ -1111,9 +1111,14 @@ def _path_entry_shadow(entry: str) -> str | None:
 def _inspect_path_entry(entry: str) -> str | None:
     try:
         mode = os.stat(entry).st_mode
-    except FileNotFoundError:
-        # Absent, or a zip archive subpath (``packages.zip/vendor``), which has
-        # no stat of its own but is still importable: ask the finder either way.
+    except (FileNotFoundError, NotADirectoryError):
+        # No stat of its own.  A path that does not exist raises ENOENT; a zip
+        # archive subpath (``packages.zip/vendor``) raises ENOENT on Windows and
+        # ENOTDIR on POSIX, because the archive's directory bit makes the kernel
+        # refuse the traversal.  Both still name an entry zipimport may serve, so
+        # the archive finder decides.  Every other failure — a permission
+        # error, a bad path — stays outside this and is reported as
+        # uninspectable rather than as "cannot".
         mode = None
     if mode is not None and S_ISDIR(mode):
         # Readability probe first: ``FileFinder`` treats an unreadable directory

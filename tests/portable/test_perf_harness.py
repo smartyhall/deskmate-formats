@@ -918,6 +918,47 @@ class PackagePathOrderingTests(unittest.TestCase):
         self.assertEqual(verdict.shadowing, [{"position": 0, "category": "archive-member"}])
         self.assertNotIn(str(directory), json.dumps(verdict.shadowing))
 
+    def test_a_not_a_directory_stat_is_treated_as_a_possible_archive_subpath(self):
+        # On POSIX, ``stat("archive.zip/member")`` raises ENOTDIR, not ENOENT.
+        # The entry is still importable through zipimport, so the archive finder
+        # must decide; treating the error as an inspection failure would make an
+        # importable subpath look uninspectable.
+        directory = self._scratch()
+        archive = directory / "packages.zip"
+        with zipfile.ZipFile(archive, "w") as bundle:
+            bundle.writestr("vendor/deskmate_formats/__init__.py", "")
+        entry = str(archive) + "/vendor"
+        original = os.stat
+
+        def _stat(path, *arguments, **keywords):
+            if os.path.normcase(str(path)) == os.path.normcase(entry):
+                raise NotADirectoryError(20, "Not a directory", str(path))
+            return original(path, *arguments, **keywords)
+
+        with mock.patch.object(os, "stat", side_effect=_stat):
+            category = runner_module._path_entry_shadow(entry)
+        self.assertEqual(category, "archive-member")
+
+    def test_a_stat_failure_that_is_not_a_missing_path_stays_uninspectable(self):
+        directory = self._scratch()
+        source = self._source_root()
+        entry = str(directory)
+        original = os.stat
+
+        def _stat(path, *arguments, **keywords):
+            if os.path.normcase(str(path)) == os.path.normcase(entry):
+                raise PermissionError(13, "Permission denied", str(path))
+            return original(path, *arguments, **keywords)
+
+        with mock.patch.object(os, "stat", side_effect=_stat):
+            verdict = runner_module._import_shadowing([entry, source], source)
+        # A permission failure is neither a missing path nor an archive subpath:
+        # "we could not look" stays uninspectable, and it withholds certainty.
+        self.assertFalse(verdict.wins)
+        self.assertFalse(verdict.certain)
+        self.assertEqual(verdict.shadowing,
+                         [{"position": 0, "category": "uninspectable"}])
+
     def test_a_custom_meta_path_finder_removes_certainty_without_being_called(self):
         calls = []
 
