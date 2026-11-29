@@ -1,0 +1,549 @@
+{
+  "schema_version": 1,
+  "campaign": "application-discovery-002",
+  "observed_date": "2026-11-29",
+  "emulator": {
+    "name": "86Box",
+    "version": "7.0",
+    "protocol": 1,
+    "executable_sha256": "e7e1244588ea721aa239564a43fa2636611ae965ea8431672fdc06d8c12c280d",
+    "mode": "headless, Qt offscreen, authenticated loopback socket only",
+    "ports": [
+      8765,
+      8766,
+      8767
+    ]
+  },
+  "machine_profile": {
+    "profile": "tandy1000rsx",
+    "cpu": "i386SX 25 MHz",
+    "ram_kib": 4096,
+    "video": "internal, 640x480",
+    "operating_system": "MS-DOS 5.00"
+  },
+  "machines": [
+    {
+      "role": "family and home",
+      "machine": "appd002-host-smoke",
+      "parent_baseline": "applib-001-host",
+      "parent_disk_sha256": "cd530f8f9cbb7fd550d5af69632bdb0480d5eca0a5426c654bcb58d40cb32e41",
+      "stopped_disk_sha256": "6718863096586481a6a992068a314ff3e2ee412a337ae0f276459b19dfd33c9f",
+      "stopped_disk_matches_parent": false
+    },
+    {
+      "role": "small business",
+      "machine": "appd002-business",
+      "parent_baseline": "applib-001-lotus",
+      "parent_disk_sha256": "fa626de115c9701df774b16a9cfe294ca1b8671a77ed1d94538af52a50728c9a",
+      "stopped_disk_sha256": "fa626de115c9701df774b16a9cfe294ca1b8671a77ed1d94538af52a50728c9a",
+      "stopped_disk_matches_parent": true
+    },
+    {
+      "role": "desktop publishing",
+      "machine": "appd002-publishing",
+      "parent_baseline": "applib-002-express",
+      "parent_disk_sha256": "a61e66eeadc086d7ecabe3ce8dd5fe6244870eba3d1b3799eaff5736c8e41448",
+      "stopped_disk_sha256": "64f36edcfc6eccb70d91bb2cc48a36b1b1b39b6a2e30074d29774816bb103120",
+      "stopped_disk_matches_parent": false
+    }
+  ],
+  "media": [
+    {
+      "name": "family-docs.img",
+      "bytes": 737280,
+      "sha256": "a0b51d3f52850adf15699becbf45f19959e2aac46aac555c154423fb06038c16",
+      "geometry": "720 KiB FAT12",
+      "label": "FAMILYDOCS",
+      "contents": [
+        "LETTER.DOC",
+        "RECIPE.DOC",
+        "SCHOOL.DOC"
+      ],
+      "documents": [
+        {
+          "name": "LETTER.DOC",
+          "bytes": 350,
+          "text": "November 14, 1992\r\n\r\nDear Aunt Ruth,\r\n\r\nThank you for the basket of apples. Sarah and I made two pies for the\r\nchurch supper, and Danny took the extras to school on Friday.\r\n\r\nWe hope you can join us for Thanksgiving on the twenty-sixth. Dinner\r\nwill be at two o clock. Bring your slides of the lake trip if you can\r\nfind them.\r\n\r\nWith love,\r\nEllen\r\n"
+        },
+        {
+          "name": "RECIPE.DOC",
+          "bytes": 155,
+          "text": "Pumpkin pie\r\n\r\nTwo cups pumpkin, one cup sugar, two eggs, one can milk.\r\nBake at 425 for fifteen minutes, then at 350 for forty minutes.\r\nMakes two pies.\r\n"
+        },
+        {
+          "name": "SCHOOL.DOC",
+          "bytes": 165,
+          "text": "Fairview Elementary - parent notes\r\n\r\nBook fair ends Friday.\r\nPicture day is the third. Order forms are in the front office.\r\nReturn the field trip slip by Monday.\r\n"
+        }
+      ],
+      "provenance": "Synthetic ASCII text authored for this campaign; built with tools/experimental/deskmate_install_media.py floppy()"
+    }
+  ],
+  "captures": [
+    {
+      "key": "business/01-lotus-launch",
+      "sha256": "a9750ad1fe9978020ca22749a5f8f7103c1808c6517f78a430c4d60ea2b4ac0d",
+      "width": 640,
+      "height": 480,
+      "shows": "Lotus Spreadsheet 1.0 standalone at 640x480"
+    },
+    {
+      "key": "business/02-lotus-file-menu",
+      "sha256": "781f6684974c9afec280aefc493969e0bf4170c058a939e45a61ce0b16ac624f",
+      "width": 640,
+      "height": 480,
+      "shows": "Lotus File menu including Open"
+    },
+    {
+      "key": "business/03-lotus-open-dialog",
+      "sha256": "781f6684974c9afec280aefc493969e0bf4170c058a939e45a61ce0b16ac624f",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "business/04-lotus-mouse",
+      "sha256": "a9750ad1fe9978020ca22749a5f8f7103c1808c6517f78a430c4d60ea2b4ac0d",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "business/05-ptr",
+      "sha256": "a9750ad1fe9978020ca22749a5f8f7103c1808c6517f78a430c4d60ea2b4ac0d",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "business/06-business-desktop",
+      "sha256": "64dd54c36a12001bcd80f02bdd17de6e9f652faf680e46ac48ab021e6295c578",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "business/07-ledger-labels",
+      "sha256": "f7c8fee721de2733cba3ff217ae27d15598fe416a528aae8476082bd307c9a8d",
+      "width": 640,
+      "height": 480,
+      "shows": "Invalid formula alert after cell navigation failed"
+    },
+    {
+      "key": "family/01-family-desktop",
+      "sha256": "0658b00207f66819cdc8f9954bf0088c931b92ef4c7534adfb740b1acd74fa0b",
+      "width": 640,
+      "height": 480,
+      "shows": "Populated 1992 Desktop with four documents, shortcut tiles, programs list and month calendar"
+    },
+    {
+      "key": "family/02-letter-open",
+      "sha256": "2308ec3454f08a1831824db93d1c005a96d32162bc8046bae73b8bec6b485e4a",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "family/03-letter",
+      "sha256": "7e6a6de975f1c30d3f3056f44601f140f7935b1d670afa0b75a035f185d9c455",
+      "width": 640,
+      "height": 480,
+      "shows": "LETTER.DOC rendered in DeskMate Text, ASCII mode"
+    },
+    {
+      "key": "family/04-letter-file-menu",
+      "sha256": "ff15c73f4f1efdeedfa67d83b5ca74aa8764b4df48d1aff571c51a018aab8368",
+      "width": 640,
+      "height": 480,
+      "shows": "Text File menu"
+    },
+    {
+      "key": "family/06-desktop-menu",
+      "sha256": "8d77c45388850fa74bef234e406fd97d879fe4517ae96746b67cda853336096e",
+      "width": 640,
+      "height": 480,
+      "shows": "Desktop menu with Install, Display, Move, Remove and Create commands"
+    },
+    {
+      "key": "family/07-cold-boot-desktop",
+      "sha256": "62fc7e29bd2bb538a4895ee54e3842f9b8abdcefa8c5dbc2e46a6d2af1e726ed",
+      "width": 720,
+      "height": 400,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "family/08-state",
+      "sha256": "62fc7e29bd2bb538a4895ee54e3842f9b8abdcefa8c5dbc2e46a6d2af1e726ed",
+      "width": 720,
+      "height": 400,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "family/09-cold-desktop",
+      "sha256": "e4a50ee26825b92258f3edd534572f17026471448fa1d159dd3fb8370334d9b9",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "family/10-cold-reopen-desktop",
+      "sha256": "c5b61586e81de8e614caf504527347b5d4b22babb524b45481ea3f88993d9ba1",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "family/11-cold-boot",
+      "sha256": "6c689c7c4e0bd40966038b8a391b155f8396b46ed97c70ca72d339fbf2bac93c",
+      "width": 720,
+      "height": 400,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "family/12-cold-boot",
+      "sha256": "a8234dbc1dd7731d1f2b13f4e50fe67108aec27ed19c9748643de0ba15e0ba2f",
+      "width": 640,
+      "height": 480,
+      "shows": "Desktop after a full reboot with the clock reset at the DOS prompt"
+    },
+    {
+      "key": "family/13-letter-cold-reopen",
+      "sha256": "18113a8cf6d9642435159b7ab1f854e146af3f905d60386f99f94c26101a8326",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "family/14-cursor",
+      "sha256": "42223904cf0d9c9846ee775ac6501a9a2156d24b66216158898b218e700f8860",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "family/15-letter-cold-reopen",
+      "sha256": "d405a20f3c2d00806d749885881fdfd418b75dbe5985e83250da695ddc07f9ae",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "family/16-select",
+      "sha256": "42223904cf0d9c9846ee775ac6501a9a2156d24b66216158898b218e700f8860",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "family/17-school-reopen",
+      "sha256": "108c94e831fa11b98dd6793f03571febb9fc475a026c14b6a5d6f41bda12522c",
+      "width": 640,
+      "height": 480,
+      "shows": "LETTER.DOC reopened after the reboot"
+    },
+    {
+      "key": "host-smoke/01-desktop",
+      "sha256": "e194bae25fd1f06f5b98beeab2d938d75d07ab202fbe8d1921dc4eb2e24d49e0",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "host-smoke/02-f10-exit",
+      "sha256": "d04c6f1513dc52da3dbd72f25fa9a8828da6f2f061cb747baa3b4ac5b670799f",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "host-smoke/03-f10-exit",
+      "sha256": "e194bae25fd1f06f5b98beeab2d938d75d07ab202fbe8d1921dc4eb2e24d49e0",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "host-smoke/04-f9-exit",
+      "sha256": "c5e935464cd00f30a3154f55d2f3e5303a238d8a527718d5417169c92bcecc4c",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "host-smoke/05-desktop-1992",
+      "sha256": "2bf24bb75bc43f60ea9d5b3dd092c3236e31adc4eb0a40daa7ba7f273d79d7fd",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "host-smoke/06a-tab",
+      "sha256": "ab93664674491413ee46d24c359067b8d6dd0d047a01dbd7e971f368bab79941",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "host-smoke/07-calendar-open",
+      "sha256": "96643b985890928235ad9db57b94f2e7f0f381c6bfd8035b61d433ac4eb06eec",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "host-smoke/08-after-escape",
+      "sha256": "2bf24bb75bc43f60ea9d5b3dd092c3236e31adc4eb0a40daa7ba7f273d79d7fd",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "host-smoke/09-state",
+      "sha256": "bb28ee05746cc145b78e502c8b9fcd9dc1eeef7afd50664041e1904e0fb687a5",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "host-smoke/10-letter-typed",
+      "sha256": "5cb43e316d6952d158361826b1c0668fa88a223889b6ca9ceffc604930286faa",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "host-smoke/11-letter-typed",
+      "sha256": "5cb43e316d6952d158361826b1c0668fa88a223889b6ca9ceffc604930286faa",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "host-smoke/12-key-test",
+      "sha256": "5cb43e316d6952d158361826b1c0668fa88a223889b6ca9ceffc604930286faa",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "host-smoke/13-enter",
+      "sha256": "5cb43e316d6952d158361826b1c0668fa88a223889b6ca9ceffc604930286faa",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "host-smoke/14-a",
+      "sha256": "5cb43e316d6952d158361826b1c0668fa88a223889b6ca9ceffc604930286faa",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "host-smoke/15-desktop-mouse",
+      "sha256": "e2a841bd2f26849db84c9efd41e145caf2e659e76101d35abc8f6224cd2785bb",
+      "width": 720,
+      "height": 400,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "host-smoke/16-state",
+      "sha256": "e2a841bd2f26849db84c9efd41e145caf2e659e76101d35abc8f6224cd2785bb",
+      "width": 720,
+      "height": 400,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "host-smoke/17-desktop-pointer",
+      "sha256": "f253fb1e12181e266273093b0bf29ceb1fa9ae27a2b976cd054e49432b55fde6",
+      "width": 720,
+      "height": 400,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "host-smoke/18-desktop-ptr",
+      "sha256": "b2d93624a1a77c950ffd30d4c9db342fa02b8e9fa60bc934147c991d6f25eb67",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "host-smoke/19-cal-x",
+      "sha256": "a9a4453cf62685f1c6b6e16b99a6f2c3cb6de0505c6273941382be5bf9d8467d",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "host-smoke/20-cal-pos",
+      "sha256": "4e084b47f42d7ec0d683bbafd0a21db50063a038dc9befe3dfcc7fe1df2999e8",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "host-smoke/21-calendar",
+      "sha256": "345002763e1c67c56aa37d66ce6172b5f77b8524f900ff929c4f39815858983b",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "host-smoke/22-calendar-dbl",
+      "sha256": "5ebb2dd293887f5f55103014df3f4eedb55023e0eb74581ef9303562cb469fe6",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "host-smoke/23-cal-day-open",
+      "sha256": "fb12637664e71381aea96c457ee21ac381abd94bc5d88f1440ca563aa788ad01",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "host-smoke/24-cal-event-menu",
+      "sha256": "f0a086793cdd32b91f916b555ef0e828876a4141def148799210ae6184f461c5",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "host-smoke/25-cal-add-dialog",
+      "sha256": "f0a086793cdd32b91f916b555ef0e828876a4141def148799210ae6184f461c5",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "host-smoke/26-menu-pos",
+      "sha256": "f0a086793cdd32b91f916b555ef0e828876a4141def148799210ae6184f461c5",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "host-smoke/27-menu-pos",
+      "sha256": "acd1fe7bcd74c23f7f797f92b32186284174e4aaeb48a50ad7461ab345b031af",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "host-smoke/28-cal-add",
+      "sha256": "5c36c39ea4d9a9bcdf748090509f39c9a934e7b780326cc4096d558639bc53e9",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "host-smoke/29-cal-add-ctrl",
+      "sha256": "5c36c39ea4d9a9bcdf748090509f39c9a934e7b780326cc4096d558639bc53e9",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "host-smoke/30-cal-add-ctrl",
+      "sha256": "0d65313d533a824949317fe498d8df0840999940980ca9c9f9bb9993e28d9807",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "host-smoke/31-cal-desc",
+      "sha256": "0203320dffed483ff8db2ffe340d21f1215fd8f5d793f08958530fbefd88bef1",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "host-smoke/32-key-test2",
+      "sha256": "0203320dffed483ff8db2ffe340d21f1215fd8f5d793f08958530fbefd88bef1",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "host-smoke/33-cal-desc30",
+      "sha256": "0203320dffed483ff8db2ffe340d21f1215fd8f5d793f08958530fbefd88bef1",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "host-smoke/34-cal-desc-reclick",
+      "sha256": "d7770523a589518b58a073b6e783f4f8f347848f4773fb5ed19d84a53ee170bc",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "host-smoke/35-back-desktop",
+      "sha256": "e4b315125f73c8af378b921ffc27c61e6b409fd9bf906d2612e76290754dc8f0",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "publishing/01-express-launch",
+      "sha256": "df1cebe7202c4d8e3075bdfea6fda0f69074b18e16bf8ef0d2ade962aad334b9",
+      "width": 720,
+      "height": 400,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "publishing/02-express-workspace",
+      "sha256": "e2b5485cce86201c8adacc4b1620d64243a65afacb4f2ac5031df4f754e3440e",
+      "width": 720,
+      "height": 400,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "publishing/03-express-workspace",
+      "sha256": "0051c8a26fcf90d0eae14d1b44799b25a32e678cfffb9903d7bf8528c8e6e912",
+      "width": 640,
+      "height": 480,
+      "shows": "Express Publisher 1.00 workspace in its bundled runtime"
+    }
+  ],
+  "capture_count": 61,
+  "launch_count": 4,
+  "published_figures": [
+    "ui.desktop.home-reconstruction-1992",
+    "ui.desktop.registration-menu"
+  ],
+  "failed_or_blocked": [
+    {
+      "attempt": "Type a letter inside DeskMate Text",
+      "outcome": "No characters reached the editor at 4 ms, 8 ms or 30 ms pacing; documents were supplied as files instead"
+    },
+    {
+      "attempt": "Add a Calendar event through Event > Add",
+      "outcome": "The Event menu opened, the Add Event dialog opened, its description field accepted focus but not characters"
+    },
+    {
+      "attempt": "Open SYNTH001.WK1 from Lotus File > Open",
+      "outcome": "Menu did not respond to arrow keys or Enter; the pointer was not yet loaded in that session"
+    },
+    {
+      "attempt": "Enter a ledger in Lotus cells using arrow navigation",
+      "outcome": "Entries accumulated in A1 and the module raised Invalid formula; nothing was saved"
+    },
+    {
+      "attempt": "Open SYNTH02.EPD in Express Publisher",
+      "outcome": "Not attempted after the worksheet menu result; the workspace launch was captured instead"
+    },
+    {
+      "attempt": "Boot with the document floppy still mounted",
+      "outcome": "BIOS stopped at the memory test on two hard resets until the image was ejected"
+    }
+  ],
+  "limitations": [
+    "No application was installed and no Desktop registration was performed",
+    "Only a Tandy 1000 RSX with internal video at 640x480 was exercised",
+    "Bundled DeskMate editors did not accept character input over this socket path",
+    "Independent canonical qualification was not attempted"
+  ]
+}

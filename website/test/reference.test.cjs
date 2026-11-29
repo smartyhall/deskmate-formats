@@ -436,8 +436,11 @@ test("the primary navigation keeps a focus indicator the theme would remove", ()
 test("application discovery separates editorial introduction, profiles, and laboratory evidence", () => {
   const hub = renderSource(byId.get("applications.overview"));
   assert.match(hub, /href="\/applications\/catalog\/"/);
-  assert.equal((hub.match(/CAPTURE PENDING/g) || []).length, 3);
+  assert.equal((hub.match(/CAPTURE PENDING/g) || []).length, 2);
   assert.match(hub, /not historical evidence/);
+  // The family role now carries a reviewed reconstruction; the other two roles stay pending.
+  assert.match(hub, /ui\.desktop\.home-reconstruction-1992\.png/);
+  assert.match(hub, /historically informed reconstruction|reconstruction made with original software/i);
   const catalog = renderSource(byId.get("applications.catalog"));
   for (const page of pages.filter((page) => page.id.startsWith("applications.profile-"))) {
     assert.ok(catalog.includes('href="/' + page.slug + '/"'), page.id);

@@ -417,6 +417,95 @@ threads are:
 - Printer driver and font resources shared between Print Magic, Print
   Companion, First Publisher, and Express Publisher.
 
+## Native icons and launcher representations
+
+This section inventories how each acquired product appears on a DeskMate desktop of the
+releases the laboratory has installed, what starts it, and what graphical representation it
+has in native evidence. Where the laboratory has no evidence, the field says unknown instead
+of a plausible value.
+
+### What the Desktop actually displays
+
+On DeskMate 03.05.00 the Desktop does not draw a grid of per-application icons. It draws
+four regions: a file list of the current directory in the top left; shortcut tiles for
+`ADDRESS`, `QUICK LINK`, `CALENDAR`, `PC-LINK`, and `Teach Me` on the right; a programs list
+of registered modules by file name in the bottom left; and the current month at the bottom
+right. The only per-destination glyphs are the shortcut tiles, and those destinations are
+Tandy's own modules.
+
+For this release, then, a third-party product appears either as a text entry in the programs
+list, as a document type in the file list, or not at all. A populated reconstruction of that
+desktop, dated November 1992 and made with original software, is published as the
+documentary figure `ui.desktop.home-reconstruction-1992`.
+
+### Launch and runtime per product
+
+| Product | Release observed | Runtime context | Launch | Native formats | Qualified state |
+| --- | --- | --- | --- | --- | --- |
+| DeskMate host | 03.05.00 | The host itself | `DESK` | `.PDM` modules, `.DOC`, `.CAL`, `.ADR` | Installed, sealed baseline |
+| Sierra HomeWord II | 1.20 | Native module on the host runtime | Own launcher inside the module | `.HMW` | Installed, save and cold reopen |
+| Lotus Spreadsheet | 1.0 | Native module plus standalone launcher | `lotus-dm` | `.WK1` | Installed, native save |
+| Express Publisher | 1.00, runtime 03.05.00 | Standalone distribution with its own DeskMate runtime | `EPDM` | `.EPD`, `.EPB`, `.FF1` | Installed, page edited, save and reopen |
+| Q&A Write | 1.00 | Native module on the host runtime | `QWD` | `.W` short names without a forced extension | Manual copy, letter and cold reopen |
+| MemoryMate | 1.0 | Native module with index and record files | `MEMODM` | `.KEY` index, `.XXT` records | Manual copy, one record, search and reopen |
+| Form Finisher | 1.01 | Native module with form files | `FF` | `.FFD` | Manual copy, one-field form, reopen |
+| Print Magic | 1.1 | Native module with artwork and font resources | `PM` | Not established | Manual copy, launch only |
+| Quicken 2 | 2.0 Release 4 | Standalone `INSTALL.COM` with runtime 03.02 | Not installed | `.PDM` | Blocked; program disk 2 missing |
+
+Two distinctions in that table matter for any desktop description.
+
+**Shared runtime versus bundled runtime.** HomeWord II, Lotus Spreadsheet, Q&A Write,
+MemoryMate, Form Finisher, and Print Magic run on the installed `C:\DESKMATE` runtime.
+Express Publisher installs its own copy of the runtime inside `C:\EXPRESS` and starts from
+`EPDM` without a host DeskMate. Quicken 2 would have installed runtime 03.02 of its own; it
+never completed.
+
+**Registration versus file installation.** DeskMate's Desktop → `Install` command writes a
+menu record; it copies no program files.
+
+### The Desktop Install command
+
+| Stage | Who performs it | Evidence |
+| --- | --- | --- |
+| Application registration | `DESKTOP.PDM`, Desktop → `Install` | `Create Menu`, `Menu title:`, `Program name:`, `Data file extension:`, and the maximum-applications message |
+| Installer invocation | The vendor module, for example `A:\INSTALL.PDM` | Q&A Write's own welcome and destination prompts |
+| Media selection and file copy | The vendor installer only | Q&A Write's disk-label check and `Copying files...` |
+| Runtime configuration | The vendor installer plus the Desktop menu definition | The floppy's `DESKTOPD.CFG` names `Q&A WRITE` and `QWD.PDM` |
+
+The registered record is 55 bytes inside `C:\DESKMATE\DESKTOP.CFG`. In the qualified trial
+the file grew from 1,070 to 1,125 bytes: seventeen defined menu records and one empty slot
+became the same seventeen, the filled `Q&A WRITE` slot, and one appended record of type
+`FE`. No directory was created and no program file was copied, which is why the Display Menu
+dialog afterwards showed `Q&A WRITE` beside an empty panel. The command itself is reproduced
+as the documentary figure `ui.desktop.registration-menu`; no application was registered in
+that campaign, and the exact graphical procedure remains unqualified.
+
+### What is not established
+
+- **Per-application icon resources.** No third-party module in this library has an extracted,
+  identified icon resource. Reading them would require tracing each module's resource
+  records, which has been done for Draw and font resources elsewhere but not for these
+  products.
+- **A registered third-party entry rendered with its own glyph.** The only registered
+  third-party menu observed had no program on the destination disk and therefore drew
+  nothing in its panel.
+- **Registration of the installed titles.** HomeWord II, Lotus Spreadsheet, MemoryMate,
+  Form Finisher, and Print Magic were qualified through their own launchers. Whether their
+  vendors' installers register a Desktop menu was not measured.
+- **Quicken 2 and Print Magic document flows.** Quicken never installed. Print Magic launched
+  but produced no document, and its editor input path is unresolved.
+
+### Representative captures
+
+The profiles and research pages carry the interface figures: `ui.qawrite.reopened-letter`,
+`ui.memorymate.find-result`, `ui.form-finisher.reopened-form`, `ui.homeword2.saved-memo`,
+`ui.lotus-spreadsheet.formula-sheet`, `ui.express-publisher.workspace`,
+`ui.print-companion.card-reopened`, and `ui.evolution.rsx-oem-automatic-house-entry`. Each is
+listed with its provenance in the site image manifest. The
+[machine-readable registry](application-library-registry.json) remains the authority for
+media hashes, destinations, and qualification states; this section adds only the launch and
+representation view.
+
 ## Sources
 
 - TVDog DeskMate archive index and file-set listings:

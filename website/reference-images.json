@@ -2338,6 +2338,36 @@
       "caption": "Express Publisher's File menu with the pointer resting on Save As... while Save carries the highlight one row above it.",
       "alt": "Express Publisher File menu open over a blank page, with Save highlighted in inverse video and the pointer drawn on the Save As... row below.",
       "rights_note": "Native guest framebuffer, unaltered; synthetic content only. Historical UI documentation under the operator's 2026-11-21 documentary-image authorization. Original interface: Power Up! Software Corporation and Tandy Corporation. Original vendor rights are retained."
+    },
+    {
+      "id": "ui.desktop.home-reconstruction-1992",
+      "path": "application-discovery-002/ui.desktop.home-reconstruction-1992.png",
+      "sha256": "0658b00207f66819cdc8f9954bf0088c931b92ef4c7534adfb740b1acd74fa0b",
+      "source_sha256": "0658b00207f66819cdc8f9954bf0088c931b92ef4c7534adfb740b1acd74fa0b",
+      "size": 18335,
+      "width": 640,
+      "height": 480,
+      "origin": "documentary-software-ui-capture",
+      "source_id": "appd002-family-desktop",
+      "page_id": "applications.overview",
+      "section_heading": "Desktops in everyday use",
+      "caption": "Historically informed reconstruction, not a period screenshot: DeskMate 3.05 running with original software on a Tandy 1000 RSX shows a fictional family desktop dated November 1992, with three synthetic documents in the file list.",
+      "alt": "Teal DeskMate desktop with a TEXT file list holding DMVID.DOC, LETTER.DOC, RECIPE.DOC, and SCHOOL.DOC, four blue shortcut buttons, a Teach Me tile, a programs list, and a November 1992 calendar.",
+      "rights_note": "Native guest framebuffer, unaltered; synthetic content only, made with original software. Original interface: Tandy Corporation. Original vendor rights are retained; this is not a period photograph."
+    },
+    {
+      "id": "ui.desktop.registration-menu",
+      "path": "application-discovery-002/ui.desktop.registration-menu.png",
+      "sha256": "8d77c45388850fa74bef234e406fd97d879fe4517ae96746b67cda853336096e",
+      "source_sha256": "8d77c45388850fa74bef234e406fd97d879fe4517ae96746b67cda853336096e",
+      "size": 19199,
+      "width": 640,
+      "height": 480,
+      "origin": "documentary-software-ui-capture",
+      "source_id": "appd002-desktop-menu",
+      "caption": "The 3.05 Desktop menu separates application registration (Install), menu display, and shortcut management; it copies no program files.",
+      "alt": "Desktop menu open below the F7 key label, listing Install, Display, Move, Remove, Create, Create quick load, Redefine, and Delete.",
+      "rights_note": "Native guest framebuffer, unaltered. Historical UI documentation under the operator's 2026-11-21 documentary-image authorization. Original interface: Tandy Corporation. Original vendor rights are retained."
     }
   ]
 }
