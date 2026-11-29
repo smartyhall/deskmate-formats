@@ -20,18 +20,23 @@ The [Tandy Appendix A format crosswalk](reference/tandy-format-crosswalk.md) con
 
 | Application/family | Evidence status | Implemented capabilities |
 |---|---|---|
-| Calendar 3.05 PERSONAL.CLN | E00–E19, Phase III-A and SDK-derived ordinary time/date profile | Measured read/index/append, bounded additional-page reading, 29-event/14-day offline sample; no multipage writer |
-| Address Book 3.05 PERSONAL.ADR | [Phase I](research/addressbook-phase1.md) and [Phase II](research/addressbook-phase2.md) native field differentials; [codec report](research/addressbook-codec.md) | Ten-page reader and one-contact writer (four exact native whole-file SHA matches); no multicontact insertion |
+| Calendar 3.05 PERSONAL.CLN | E00–E19, Phase III-A and SDK-derived ordinary time/date profile | Measured read/index/append, bounded additional-page reading, 29-event/14-day offline sample. An opt-in eight-page builder exists but is tool-generated with native acceptance pending; there is no native-accepted general multipage writer. |
+| Address Book 3.05 PERSONAL.ADR | [Phase I](research/addressbook-phase1.md) and [Phase II](research/addressbook-phase2.md) native field differentials; [codec report](research/addressbook-codec.md) | Ten-page reader and one-contact writer (four exact native whole-file SHA matches); an exact-source second-contact append reproduces one native pair. General multicontact insertion, arbitrary collation and deletion remain unsupported. |
 | Filer 3.05 | [Native records](research/filer-native-20261117.md) and [controlled forms](research/graphics-native-20261117.md) | Bounded schema, index and DATA inspection. Decodes card and report GRAPHICS chunks. |
 | Print Companion (RSX OEM 03.04.04) | [Native five-part survey](research/print-companion-20261123.md) | Greeting Cards, Personal Letters, Notices, Name Tags, and Graphics Manager. Observed CRD, PER, NOT, NTG, and FIG files. Verified IBM Graphic and HP LaserJet printer streams. |
-| Corkboard | [Native writes on the RSX, SL/2, and generic 3.05](research/deskmate-corkboard-20261123.md#corkboard-storage) | Read-only inspection of the ASCII-and-CR `DMCORKBD` buffer, including residual bytes after Clear. |
+| Corkboard | [Native writes on the RSX, SL/2, and generic 3.05](research/deskmate-corkboard-20261123.md#corkboard-storage); [header, capacity and cross-edition campaigns](research/corkboard-interoperability-002-20261128.md) | Reader and construction API for the ASCII-and-CR `DMCORKBD` buffer, including residual bytes after Clear. Tool-built notes opened, edited and saved in two original editions; not yet a Workbench profile. |
 | Information Center 3.61, Financial Notebook, and Collections | [RSX Home Organizer records and storage comparisons](research/deskmate-corkboard-20261123.md#shared-database-framing) | Shared page, schema, row, and index inspection. The Information Center database has a separate directory profile. |
 | Text 3.05 | [Native text corpus](research/text-native-20261117.md) and [clipboard-pasted pictures](research/graphics-native-20261117.md) | Plain and default-header formatted text extraction. Bounded picture envelope inspection preserves binary payloads. |
 | Worksheet 3.05 installation | [Native WKS controls and all five categories](research/worksheet-native-20261117.md) | Bounded read-only TOPLIST, cell, string-pool and cached-value inspection |
-| Draw 3.05 installation | [Native FIG files and comparative controls](research/graphics-native-20261117.md) | Bounded `14 FIG` reader and SVG geometry preview for supported primitives. |
+| Draw 3.05 installation | [Native FIG files and comparative controls](research/graphics-native-20261117.md); [Draw campaign](research/draw-campaign-20261119.md) | Bounded `14 FIG` reader and SVG geometry preview for supported primitives, plus a conservative FIG writer whose authored geometry native Draw opened, moved, saved and reopened. Unmeasured objects are omitted rather than rewritten. |
 | Sound, RSX OEM 3.04 module | [Native synthetic tone and historical SND profiles](research/sound-native-20261118.md) | Original table and later linked readers, bounded music and speech decompression, one WAV per sample. |
 | Music, RSX OEM 3.04 module | [Native SNG score controls](research/music-native-20261118.md) | Three voice streams and conductor, ordered event JSON and MIDI for supported linear scores. |
 | Supporting DeskMate database structures | DMDB components, common DBCOLS/index framing and code-backed service thunks studied | Bounded read-only [shared parser](../src/deskmate_formats/database.py); no universal allocator or runtime loader binding proved |
+
+The [format research readiness report](research/format-readiness/README.md) and its
+[authoritative machine-readable matrix](research/format-readiness-matrix.json) record
+which families can support deeper investigation now, which need narrowly scoped
+enabling work, and which remain deferred. That planning source is not a support claim.
 
 The [DeskMate Preservation Workbench](preservation-workbench.md) uses these
 readers to produce verifiable bundles and modern previews. Practical exports

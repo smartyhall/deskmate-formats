@@ -48,7 +48,7 @@ automated GitHub Pages publication. This is a growing evidence-based reference,
 | **Calendar 3.05** (`PERSONAL.CLN`) | **Experimental tools** | Measured default plus SDK multipage/multicalendar reader; exact-source SECOND creation and first-event writers reproduce both native two-calendar byte oracles; general creation/allocation remains unsupported |
 | **Calendar storage research** | **Ongoing** | E15–E19 document page growth, retained deletion data, and append behavior; no general allocator or deleted-record recovery implementation |
 | **DeskMate screen-state research** | **Exploratory** | Partial Calendar schedule text recovered from read-only emulator RAM captures; not a general screen reader or automation interface |
-| **Address Book 3.05** (`PERSONAL.ADR`) | **Conservative codec** | Schema-aware reader and experimental empty-to-one writer; all four A01–A04 native hashes reproduced offline; multicontact insertion remains unsupported |
+| **Address Book 3.05** (`PERSONAL.ADR`) | **Conservative codec** | Schema-aware reader and experimental empty-to-one writer; all four A01–A04 native hashes reproduced offline; an exact-source second-contact append reproduces one native pair, while general multicontact insertion remains unsupported |
 | **Note Pad/Corkboard** | **Measured format and construction API** | Fixed 2,864-byte ASCII/CR/NUL buffer, two header words, and preserved residual text; matched Personal DeskMate 2, RSX, and SL/2 native note bytes. [Format reference](docs/reference/deskmate-corkboard-format.md) |
 | **RSX household databases** | **Bounded read-only inspection** | Information Center 3.61 messages, Financial Notebook, and Collections use measured DMDB-style framing and separate schemas; the dashboard shares Corkboard text, not its message database. [Native report](docs/research/deskmate-corkboard-20261123.md) |
 | **Cross-application database architecture** | **Offline structural and call evidence** | Named DMDB binding/call thunks in all three applications and a conditional DESK INT E0 dispatch path; actual runtime vector, callback selection and record-operation dispatch remain unresolved |
@@ -69,8 +69,9 @@ for exact limits and [format inventory](docs/inventory.md) for scope.
 See the [Draw, Text and Filer graphics study](docs/research/graphics-native-20261117.md)
 for native fixture provenance and commands to inspect the three containers.
 
-* A read-only DeskMate 3.05 Calendar PERSONAL.CLN parser: validated six-page layout,
-  indexed record enumeration, opaque internal row, raw fields and text/JSON output.
+* A read-only DeskMate 3.05 Calendar PERSONAL.CLN parser: validated six-page default
+  layout and a bounded `sdk` profile that reads 6–64 complete pages, indexed record
+  enumeration, opaque internal rows, raw fields and text/JSON output.
 * An experimental bounded append writer: measured date/time mappings, printable
   ASCII descriptions, capacity checks and atomic no-overwrite new output.
 * A five-appointment generated sample was visually accepted by DeskMate. After

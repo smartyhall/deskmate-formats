@@ -82,10 +82,19 @@ critical violations are findings; all violations are recorded.
 `--out` receives:
 
 - `<engine>-<profile>-<route>.png` full-page screenshots with SHA-256 digests;
+- `<engine>-<profile>-<route>-part-NN.png` overlapping viewport strips when a
+  page exceeds the engine's screenshot ceiling, with each strip's scroll offset
+  recorded in the summary;
 - `qualification-summary.json` — engines with versions, per-rendering status,
   observed dimensions, checks, console messages, failed requests, axe results;
 - `contact-sheet.html` — grouped by engine and profile, failures highlighted;
 - `summary.md` — a table suitable for a pull request comment.
+
+Firefox refuses a screenshot taller than 32,767 device pixels. A page above
+that ceiling is captured as overlapping strips at the profile's real viewport:
+the requested viewport, the checks and axe are unchanged, and the summary
+records `tiled`, the page height and every strip offset. Nothing is skipped and
+no content is altered to fit the image.
 
 Artifacts are temporary review material. They are uploaded as workflow
 artifacts, never committed.
