@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff native desktop agent",
+  "campaign_id": "format-FR01-filer-lifecycle",
+  "checkpoint": "startup",
+  "observed_at_utc": "2026-11-29",
+  "observed_at_note": "Host local date 2026-11-28 EST during execution; the exact UTC instant is unknown to agent tools.",
+  "git_revision": "00884e3",
+  "git_revision_note": "Branch freebuff/format-fr01-filer-lifecycle cut from origin/main 00884e3; the pull request carries the exact head.",
+  "execution_mode": "native desktop agent; dedicated worktree and branch; separate campaign environment; own 86Box machine directories and port 8771; headless Qt launch; authenticated socket only; no host input injection; no MCP server",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools. No paid provider was connected, no credits were purchased and no usage reset was redeemed.",
+  "source": {
+    "kind": "manual UI observation",
+    "version": null,
+    "detail": "Repository state from the local Git checkout; no provider telemetry collector applies to this agent."
+  },
+  "coverage": "Campaign start: FR-01 specification read, readiness matrix and Filer evidence reviewed, worktree and guest ownership established.",
+  "attribution_limits": "Repository-only observation. Provider quota, tokens and context size are unobservable and recorded as unknown.",
+  "status": "campaign started",
+  "measurements": [],
+  "measurement_note": "No observation source exists for provider usage. The list is empty rather than estimated.",
+  "private_evidence": "Trial receipts, stopped disks, screenshots and the private campaign registry entry stay outside Git."
+}

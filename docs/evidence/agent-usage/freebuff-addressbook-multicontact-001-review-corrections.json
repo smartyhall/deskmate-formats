@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff native desktop agent",
+  "campaign_id": "fr02-addressbook-multicontact",
+  "checkpoint": "review-corrections",
+  "observed_at_utc": "2026-11-29",
+  "observed_at_note": "Host date 2026-11-29; exact UTC instant unknown to agent tools.",
+  "git_revision": null,
+  "git_revision_note": "The receipt ships with the commit it describes; the pull request carries the exact head.",
+  "execution_mode": "native desktop agent; no emulator launched in this round; repository, documentation and website work only",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools. No paid provider was connected.",
+  "source": {
+    "kind": "repository evidence and published reports",
+    "version": "integrated main after PR #234",
+    "detail": "Filer native records (QRECORD, F01-F07, page pressure), Filer static inventory and Historical Utility Qualification 002 were read from the integrated repository; the concurrently running FR-01 campaign was not consulted."
+  },
+  "coverage": "Independent-review corrections for PR #240: comparative accuracy, writer scope and validation, update boundaries, publication of exemplars, readiness and ledger registration, and the applicable website and browser checks.",
+  "attribution_limits": "No new native evidence; every behavioural statement remains bounded by the B10-B20 specimens and the earlier campaigns.",
+  "status": "corrections complete: writer now enforces the measured name domain, refuses shrinking and reordering renames, verifies every unrelated contact, and documents the five-contact native maximum separately from the nine-contact structural limit",
+  "measurements": [
+    {"name": "focused_portable_tests", "value": 21, "unit": "tests",
+     "scope": "corrections", "semantics": "final", "observed_at": "completion", "reset_boundary": null},
+    {"name": "published_documentary_captures", "value": 3, "unit": "files",
+     "scope": "corrections", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
+    {"name": "website_tests", "value": 56, "unit": "tests",
+     "scope": "corrections", "semantics": "final", "observed_at": "completion", "reset_boundary": null},
+    {"name": "native_sessions", "value": 0, "unit": "launches",
+     "scope": "corrections", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null}
+  ],
+  "measurement_note": "No emulator was operated. Provider allowance, tokens, context size and quota remain unobservable; an empty or zero-guest scope is reported rather than inferred.",
+  "private_evidence": "The curated captures were copied from the campaign's private trial directories; raw journals, machines and unreviewed screenshots remain outside Git."
+}

@@ -11,9 +11,23 @@ before starting. Historical provider-specific decisions remain in effect;
 the general rules below supplement them, not expand their grants.
 
 - Assign each writing campaign an owner, opaque campaign ID, base commit,
-  dedicated branch (`codex/<campaign>`, `freebuff/<campaign>`,
-  `chatgpt/<campaign>`, or another explicitly identified provider prefix),
-  and a separate worktree or checkout. Read-only audits may use an existing
+  dedicated provider-namespaced branch and a separate worktree or checkout.
+  Operator naming convention (2026-11-29): use `chatgpt/<campaign>`,
+  `codex/<campaign>`, `freebuff/<campaign>`, or `antigravity/<campaign>`;
+  other providers use an explicitly identified, consistent provider prefix.
+  Name agent-created worktree/checkout directories `chatgpt-<campaign>`,
+  `codex-<campaign>`, `freebuff-<campaign>`, `antigravity-<campaign>`, or
+  the corresponding other provider prefix. Prefer short, descriptive,
+  lowercase hyphenated campaign slugs. When a provider offers multiple model
+  families, an optional model slug may aid attribution (e.g.,
+  `antigravity/opus46-instrumentation-review-001`); record actual observed
+  model and effort separately in the usage receipt, not by inference from
+  the name. Provider-managed directories or branches that cannot safely be
+  named at creation may retain their generated names; use the convention for
+  subsequent agent-created campaign branches and record actual branch/path
+  privately with provider and campaign identity. Do not rename, move, or
+  reset active or historical worktrees/branches solely to retrofit this policy.
+  Inspect ownership and provider associations before any naming operation. Read-only audits may use an existing
   checkout with the operator's knowledge; record HEAD/status before and
   after and flag concurrent changes. Never switch another campaign's branch,
   stage its files, reset its work or assume ignored files are unchanged.
@@ -204,6 +218,22 @@ Challenge scope drift: evidence, consequence, rollback, minimum control.
   multi-agent governance rules above. This does NOT authorize producing agents
   to merge their own PRs, bypass tests, operate a VM, spend model quota or
   publish private/commercial inputs.
+- Standing example-derived research specimen permission (operator, 2026-11-29):
+  Bundled example documents (e.g. CARMAINT) and controlled native saves or
+  modified descendants may be selected for publication in a review PR where
+  necessary to substantiate format, preservation or interoperability findings.
+  Embedded original artwork, layouts and sample data are not by themselves
+  exclusions. Preserve intact sections when alteration would invalidate evidence.
+  Inspect actual bytes and pixels, select only relevant exemplars, document the
+  originating edition, lineage, modifications, hashes, research necessity and
+  case-specific rights basis; retain third-party notices and distinguish original
+  material from project contributions in REUSE metadata. This operator grant is
+  editorial authorization, not a license from the rights holder. Escalate disputed
+  terms or uncertain rights; do not publish standalone extracted proprietary assets,
+  unrelated works, personal data, commercial executables, ROMs, original distribution
+  media, installed software trees or guest disks. See LICENSING.md. Independent
+  review and passing gates remain mandatory; if fixture-audit support is needed,
+  use a narrow reviewed classification and regression, not a blanket exemption.
 - Standing documentary-image publication permission (operator, 2026-11-21):
   The operator authorizes **ordinary representative screenshots of DeskMate
   and its ecosystem running with synthetic/public sample data**, the project's

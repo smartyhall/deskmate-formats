@@ -13,14 +13,14 @@
   ],
   "outstanding_unmerged_evidence": [
     {
-      "reference": "pull request #233",
-      "campaign": "telecommunications-001",
-      "content": "Paired virtual modems, native Telecom connection and text transfer. Not a document-format capability and not counted here."
-    },
-    {
       "reference": "pull request #193",
       "campaign": "input-instrumentation-20261126",
       "content": "Instrumented emulator counters. Parked; not counted as integrated capability."
+    },
+    {
+      "reference": "pull request #240",
+      "campaign": "fr02-addressbook-multicontact",
+      "content": "Nine native multicontact specimens and the bounded 3.05 writer; the addressbook.personal.030500 profile describes them pending integration."
     }
   ],
   "readiness_levels": [
@@ -398,7 +398,8 @@
       "differential_experiments": [
         "A00-A04 single-field differentials",
         "native ZULU/ALPHA second-contact insertion",
-        "read-only reopen selection controls"
+        "read-only reopen selection controls",
+        "2026-11-29 B10-B20 matrix: third to fifth insertion, surname ties, same-length and growing updates, delete-plus-append, deletion compaction, insert-after-delete, repeated save and cold reopen"
       ],
       "known_tools": {
         "readers": [
@@ -407,7 +408,8 @@
         ],
         "writers": [
           "addressbook.writer.create_contact",
-          "addressbook.experimental_second.append_second_contact"
+          "addressbook.experimental_second.append_second_contact",
+          "addressbook.multicontact.append_contact/update_field/delete_contact (experimental, 3.05 measured domain)"
         ],
         "converters": [
           "Preservation Workbench vCard and interchange"
@@ -422,29 +424,31 @@
         "DBREAD/DBUPDATE resource identities"
       ],
       "independent_reader": "yes: ten-page profile",
-      "independent_writer": "yes, narrow: empty-to-one contact; exact-source ALPHA-only second contact",
+      "independent_writer": "yes, bounded: empty-to-one contact; exact-source second contact; 3.05 multicontact append, same-length or growing update, delete-plus-append and deletion, reproducing nine native specimens byte for byte inside the measured name domain",
       "known_regions": [
         "CONFIG",
         "NAMES",
         "DATA float fields",
         "counters",
-        "index ordering"
+        "index ordering",
+        "positional row ordinals",
+        "current-record digit"
       ],
       "unresolved": [
-        "general multicontact insertion",
-        "third and later contacts",
-        "tied and secondary collation",
+        "field shrinking and reordering renames (refused)",
+        "page growth and freed-space reuse",
+        "duplicate-name and non-ASCII or lower-case collation",
+        "sixth to ninth contacts (structural only)",
         "other phone fields and dates",
-        "field update and deletion",
-        "non-ASCII values"
+        "maintenance utilities on ADR"
       ],
       "cross_version": "not compared; DeskMate 3.3 field-width documentation difference is unresolved",
-      "native_acceptance": "bounded: two-contact pair and read-only reopen; one-contact writer reproduced four native hashes",
+      "native_acceptance": "bounded: two-contact pair and cold reopen; one-contact writer reproduced four native hashes; nine 3.05 transitions reproduced byte for byte but not yet opened natively",
       "blockers": [
-        "general insertion and collation unmeasured",
-        "no deletion or field-update writer"
+        "shrink and reordering-rename behaviour unmeasured",
+        "no native readback of writer output beyond the two-contact pair"
       ],
-      "next_experiment": "controlled third-contact and tied-surname insertions, then in-place field update and deletion",
+      "next_experiment": "qualify shrinking and reordering renames, then page growth and a sixth contact",
       "resources": [
         "exclusive 86Box guest",
         "private A01 seed and native saved pair"
@@ -455,10 +459,11 @@
       "evidence": [
         "docs/research/addressbook-codec.md",
         "docs/research/addressbook-two-contact-native-20261117.md",
+        "docs/research/addressbook-multicontact-20261129.md",
         "docs/research/addressbook-phase1.md",
         "docs/research/addressbook-phase2.md"
       ],
-      "uncertainty": "low for the measured four fields; high for ordering beyond one pair",
+      "uncertainty": "low for the nine measured transitions and four fields; high for shrink, reorder, page growth, collation beyond A-Z/space and six-to-nine contacts",
       "readiness": {
         "historical_identification": "repeatable",
         "native_environment": "repeatable",
@@ -508,7 +513,14 @@
         "conditional Find dialog availability and cancellation",
         "DESK FORMSET new schema and one-record save (QRECORD empty and one)",
         "HU002 empty form, eight unsorted records, sort, and delete-then-insert churn",
-        "DBrepair two healthy controls and six single-defect inputs, re-opened in Filer"
+        "DBrepair two healthy controls and six single-defect inputs, re-opened in Filer",
+        "G10 no-edit reopen of F04 and F07: byte-identical disks",
+        "G11 paused pre-close image equal to the parent: no write before clean close",
+        "G12 sole-key sort reversing index tuple order while rows and identifiers stay put",
+        "G15-G16 middle-row growth and deletion, including compaction and identifier renumbering",
+        "G17-G20 fit-in-page allocation and a second index page across 175 records",
+        "G18-G19 delete-then-insert with no reuse of the freed span",
+        "G21 native acceptance of a tool-built record"
       ],
       "known_tools": {
         "readers": [
@@ -516,7 +528,9 @@
           "src/deskmate_formats/filer_graphics.py",
           "deskmate-preserve"
         ],
-        "writers": [],
+        "writers": [
+          "src/deskmate_formats/filer_writer.py (bounded, opt-in one-record appender)"
+        ],
         "converters": [
           "Preservation Workbench records CSV and card/report SVG"
         ],
@@ -530,7 +544,7 @@
         "DMMDSERI/DMMDB resources"
       ],
       "independent_reader": "yes: bounded DMDB schema, rows, indexes and GRAPHICS; accepts QRECORD and the measured page-growth profile, rejects the native shorter sort descriptor",
-      "independent_writer": "no",
+      "independent_writer": "bounded: opt-in one-record appender pinned to the measured QRECORD K-column profile (one DATA page, one index page); reproduces the native one-record file byte-for-byte, re-reads and verifies its own output, and refuses unmeasured schemas, page counts, retired rows, ordinal and counter states, index routing, field types and collation",
       "known_regions": [
         "LAYOUTS 13-column semantics",
         "DATA records",
@@ -540,21 +554,19 @@
       "unresolved": [
         "LAYOUTS TYPE code placement",
         "GRAPHICS ASCII encoding algorithm",
-        "nonterminal growth observed before close rather than after it",
-        "distinct-key ordering that reverses index order",
-        "conditional Find with a valid predicate",
-        "second and later DATA index pages",
-        "allocation boundary between page growth and hole reuse",
+        "conditional Find operator has no qualified input path (blocked 2026-11-29)",
+        "second DATA index page is unmeasured for writing",
+        "record identifiers above 255 live rows",
         "PRINT record/report enablement (#54)"
       ],
       "cross_version": "not compared; 3.0 guide wording differs from installed 3.05 tables",
-      "native_acceptance": "none for project output; native edits and deletions observed",
+      "native_acceptance": "one tool-generated one-record QRECORD database opened in native Filer, counted 1 of 1 and saved with no byte changed (2026-11-29)",
       "blockers": [
-        "no project writer",
-        "allocator trigger and index-page growth unmeasured",
-        "conditional Find and reversing sort unmeasured"
+        "conditional Find operator has no qualified input path",
+        "second DATA index page unmeasured for writing",
+        "append placement in a nonempty sorted index is extrapolated, not native-accepted"
       ],
-      "next_experiment": "snapshot a nonterminal growth before close, sort on a key that reverses index order, run a valid conditional Find, and measure the DATA and index allocation boundary",
+      "next_experiment": "qualify a direction-symmetric pointer or a documented Find accelerator, then run the conditional Find controls; otherwise measure the index routing rule with a controlled second page",
       "resources": [
         "exclusive 86Box guest",
         "private F00 baseline and CARMAINT sample"
@@ -563,21 +575,24 @@
         "dmdb.shared-framing"
       ],
       "evidence": [
-        "docs/research/filer-native-20261117.md",
+        "docs/research/filer-lifecycle-20261129.md",
+        "docs/evidence/fr01-filer-lifecycle-20261129.json",
+        "tests/fixtures/example-derived/manifest.json",
         "docs/research/historical-utility-qualification-002.md",
         "docs/research/filer-f00-f02.md",
         "docs/research/filer-native-runbook.md",
-        "docs/research/graphics-native-20261117.md"
+        "docs/research/graphics-native-20261117.md",
+        "docs/research/filer-native-20261117.md"
       ],
-      "uncertainty": "moderate: lifecycle and reader are measured; allocator, ordering and encoded graphics remain open",
+      "uncertainty": "low for the measured single-page lifecycle and allocator; moderate for the index routing rule, conditional Find and record counts above 255",
       "readiness": {
         "historical_identification": "repeatable",
         "native_environment": "repeatable",
         "native_specimen_generation": "repeatable",
         "structural_understanding": "bounded",
         "independent_decoding": "bounded",
-        "independent_encoding": "not-investigated",
-        "native_interoperability": "not-investigated",
+        "independent_encoding": "bounded",
+        "native_interoperability": "bounded",
         "cross_version_interoperability": "evidence-acquired",
         "workbench_integration": "repeatable"
       }
@@ -699,7 +714,7 @@
         "0E WKS at 0",
         "TOPLIST",
         "packed dummies",
-        "rebased memory pointers"
+        "rebasing rule start = 0x71E0 + (cells_start - 176)"
       ],
       "platform": "DOS/DeskMate 3.05",
       "documentation": [
@@ -720,14 +735,18 @@
       "differential_experiments": [
         "44 native WKS controls",
         "W01-W29 single-field and boundary trials",
-        "formula copy relative versus absolute"
+        "formula copy relative versus absolute",
+        "W40 no-op Save As of a disk-loaded native file",
+        "W49 native acceptance of five tool-built sheets"
       ],
       "known_tools": {
         "readers": [
           "src/deskmate_formats/worksheet.py",
           "deskmate-preserve"
         ],
-        "writers": [],
+        "writers": [
+          "src/deskmate_formats/worksheet_writer.py (empty, single-line labels and plain numbers only)"
+        ],
         "converters": [
           "Preservation Workbench grid, values CSV and cells CSV"
         ],
@@ -737,27 +756,35 @@
         "not identified in the retained Ghidra receipts"
       ],
       "independent_reader": "yes: all five cell categories, string pool, cached values",
-      "independent_writer": "no",
+      "independent_writer": "yes, bounded: empty, single-line labels and plain numbers at measured coordinates; formulas, inputs, text blocks, formats and widths refused",
       "known_regions": [
         "TOPLIST",
         "cell record layouts",
         "string pool",
-        "rebased in-memory pointers",
-        "one-based grid"
+        "rebasing rule",
+        "one-based grid",
+        "counted dummies"
       ],
       "unresolved": [
-        "memory-pointer rebase rule for writing",
+        "formula, input and text-block serialization",
+        "non-default number formats and column widths",
+        "Page Setup bytes 4-21",
+        "native display of non-ASCII CP437 labels",
+        "extreme numeric values and their display strings",
+        "native pool ordering and dummy residue",
         "formula evaluation (never performed)",
         "chart/graph objects",
         "multi-sheet behaviour",
         "row/column insertion and deletion"
       ],
       "cross_version": "not compared; 3.05 only",
-      "native_acceptance": "not applicable: no writer",
+      "native_acceptance": "yes, byte-identical: five tool-built sheets opened and re-saved by native Worksheet (N01-N05); N03-N05 cold-reopened",
       "blockers": [
-        "pointer rebase and TOPLIST growth must be measured before a writer is safe"
+        "no measured serialization for formulas, inputs or text blocks",
+        "no non-default format or width profile",
+        "one guest and one installation only"
       ],
-      "next_experiment": "single-cell boundary differentials (first/last cell, row and column limits) and an empty-document control, then a minimal one-cell writer",
+      "next_experiment": "type into a tool-built sheet to isolate dummy residue, measure text-block pad capacity at a second extent, and vary Page Setup bytes 4-21",
       "resources": [
         "exclusive 86Box guest",
         "native WKS corpus"
@@ -765,17 +792,20 @@
       "depends_on": [],
       "evidence": [
         "docs/research/worksheet-native-20261117.md",
-        "docs/evidence/worksheet-native-20261117.json"
+        "docs/evidence/worksheet-native-20261117.json",
+        "docs/research/worksheet-encoding-writer-20261129.md",
+        "docs/reference/worksheet-structural-field-map.md",
+        "docs/evidence/fr06-worksheet-encoding-20261129.json"
       ],
-      "uncertainty": "moderate: decoding is strong, encoding is unstarted",
+      "uncertainty": "low for the measured label and numeric examples; moderate for other CP437 text and extreme values; high for formula and input writing",
       "readiness": {
         "historical_identification": "repeatable",
         "native_environment": "repeatable",
         "native_specimen_generation": "repeatable",
-        "structural_understanding": "bounded",
+        "structural_understanding": "repeatable",
         "independent_decoding": "repeatable",
-        "independent_encoding": "not-investigated",
-        "native_interoperability": "not-investigated",
+        "independent_encoding": "bounded",
+        "native_interoperability": "bounded",
         "cross_version_interoperability": "not-investigated",
         "workbench_integration": "repeatable"
       }
@@ -1703,7 +1733,8 @@
         "E15-E19 allocation and reuse",
         "Filer deletion and chain growth",
         "Home Organizer schema comparison",
-        "Calendar index repartition"
+        "Calendar index repartition",
+        "Filer positional identifiers and fit-in-page allocation (2026-11-29)"
       ],
       "known_tools": {
         "readers": [
@@ -1754,6 +1785,7 @@
       ],
       "depends_on": [],
       "evidence": [
+        "docs/research/filer-lifecycle-20261129.md",
         "docs/research/cross-application-db.md",
         "docs/research/database-components.md",
         "docs/research/database-call-review.md",
@@ -2221,10 +2253,11 @@
       "product": "Lotus Development",
       "release": "1.0",
       "extensions": [
-        "extension not recorded in the repository"
+        "WK1"
       ],
       "signatures": [
-        "unknown"
+        "Lotus 1-2-3 record stream: record type 0x0000 BOF with version 0x0406 at offset 0",
+        "no 0E WKS signature"
       ],
       "platform": "DeskMate 3.05 host plus standalone launcher",
       "documentation": [
@@ -2238,7 +2271,9 @@
       "cold_reopen": "qualified through the application file list",
       "fixtures_committed": [],
       "fixtures_private": 1,
-      "differential_experiments": [],
+      "differential_experiments": [
+        "offline container comparison against the WKS corpus (FR-06, W50)"
+      ],
       "known_tools": {
         "readers": [],
         "writers": [],
@@ -2252,19 +2287,23 @@
       ],
       "independent_reader": "no",
       "independent_writer": "no",
-      "known_regions": [],
+      "known_regions": [
+        "record framing",
+        "BOF record",
+        "RANGE record"
+      ],
       "unresolved": [
-        "container and extension",
-        "relationship to DeskMate WKS",
-        "formula model"
+        "full WK1 record decoding",
+        "formula model",
+        "implementation identity of LOTUS-DM.PDM"
       ],
       "cross_version": "one release",
       "native_acceptance": "not applicable",
       "blockers": [
-        "no structural inspection",
+        "no WK1 record decoder",
         "artifact private only"
       ],
-      "next_experiment": "extract the existing worksheet specimen and attempt identification against WKS",
+      "next_experiment": "decode the WK1 record stream against public 1-2-3 documentation in a separate campaign; no Lotus reinstall",
       "resources": [
         "offline only for identification"
       ],
@@ -2273,14 +2312,15 @@
       ],
       "evidence": [
         "docs/ecosystem/application-library-lotus-spreadsheet.md",
-        "docs/research/graphical-input-qualification-001.md"
+        "docs/research/graphical-input-qualification-001.md",
+        "docs/research/worksheet-encoding-writer-20261129.md"
       ],
-      "uncertainty": "high",
+      "uncertainty": "moderate: container identified, contents undecoded",
       "readiness": {
         "historical_identification": "bounded",
         "native_environment": "repeatable",
         "native_specimen_generation": "bounded",
-        "structural_understanding": "not-investigated",
+        "structural_understanding": "identified",
         "independent_decoding": "not-investigated",
         "independent_encoding": "not-investigated",
         "native_interoperability": "not-investigated",
@@ -3530,8 +3570,8 @@
         "worksheet.030500",
         "lotus.spreadsheet.100"
       ],
-      "shared_structure": "TOPLIST and cell records",
-      "note": "Lotus relationship is unproven and must be tested, not assumed."
+      "shared_structure": "none demonstrated between DeskMate WKS and Lotus WK1",
+      "note": "Tested 2026-11-29 (FR-06, W50): Lotus Spreadsheet writes a 1-2-3 WK1 record stream, not the DeskMate container; H-SS1 refuted."
     },
     {
       "id": "draw",

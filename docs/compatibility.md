@@ -17,11 +17,33 @@ and hash and preserves the original document. The RSX raster and
 offline FIG editor have their own measured profiles. See
 [Draw II evidence](research/draw-ii-20261119.md).
 
+## Worksheet construction
+
+`deskmate_formats.worksheet_writer` is an experimental, opt-in builder, not a
+Workbench profile. It emits the measured empty, single-line label and plain
+number profiles at any coordinate from 1 to 99, with the measured counted
+dummies and the rebasing rule, and it refuses formulas, inputs, text blocks,
+non-default number formats and column widths, out-of-range or duplicate
+coordinates, labels that are empty, oversize or not representable in code page
+437, and any layout that would overflow a 16-bit field. Its numeric values,
+display strings and label glyphs beyond the measured samples are extrapolations
+from the record layout, not observed native display results, and the container
+cannot hold a dense 99 by 99 grid. Native Worksheet 3.05 opened five tool-built files and re-saved each
+one byte-identically, and three of the results were cold-reopened. That is
+byte-exact acceptance on one installation, not a general writer claim: pool
+ordering and dummy residue still differ from a typed native save.
+`parse_bytes(..., expect_pointer_base=0x71E0)` validates both descriptor
+invariants on request; default reading is unchanged. See the
+[field map](reference/worksheet-structural-field-map.md) and the
+[FR-06 report](research/worksheet-encoding-writer-20261129.md).
+
 ## Note Pad/Corkboard and RSX household data
 
 The reader `corkboard.parse_bytes()` inspects the measured **2,864-byte** ASCII/CR/NUL file and preserves both header words and residual bytes. The separate construction API (`create_note`, `update_note`, `clear_note`) reproduces published application-created notes byte for byte; every construction policy, including residual-byte preservation and the explicit above-capacity override, is a documented choice. Neither path infers an unknown header word. The matched two-line file was byte-identical for Personal DeskMate 2 **01.00.00** (`DMNOTEPD`), RSX OEM DeskMate **03.04.04** (`DMCORKBD`), and the tested SL/2 ROM Desktop with **03.03.01** program disks. Generic **03.05.00** produced a separate longer specimen with the same fixed layout. This is bounded edition evidence, not general cross-version support. [Format reference](reference/deskmate-corkboard-format.md)
 
 The RSX Information Center **3.61** dashboard and Corkboard share `DMCORKBD`, but its pinned messages live in a distinct `INFOCNTR.DB` DMDB-style database. The measured Information Center, Financial Notebook `NOTEBOOK.DB`, Collections `.COL`, and Filer files have common low-level indexed framing and distinct schemas. The Information Center parser uses an application-specific profile; the generic reader does not automatically accept its nonzero directory tail. Static DMDB call sites do **not** prove runtime dispatch or identical deletion, sorting, or allocation semantics. [Native experiments](research/deskmate-corkboard-20261123.md)
+
+Filer 3.05 keeps edits in memory until a clean close, numbers records by row position rather than identity, compacts after a delete without reusing freed space, and refuses nothing at the framing level that the shared reader now has evidence for. Its optional writer, `deskmate_formats.filer_writer`, is pinned to the measured QRECORD `K`-column profile; it reproduces the native one-record file byte-for-byte, its output was accepted by native Filer with no byte changed, and it refuses every other schema, page count, retired-row state, index state, field type and collation. Appending to a nonempty table remains structural extrapolation. Eleven published CARMAINT specimens document the native lifecycle states, and the shared parser's default acceptance is unchanged. [Lifecycle and allocator report](research/filer-lifecycle-20261129.md)
 
 ## Multimedia profiles
 
@@ -147,8 +169,19 @@ The separate exact-A01, ALPHA-only second-contact API in
 `addressbook.experimental_second` reproduces a newly controlled native
 ZULU/ALPHA/555-0100 save and byte-invariant read-only reopen. Physical append,
 ALPHA-before-USER-A index ordering and the two counters are native-observed for
-that pair; arbitrary names, secondary/tied collation and third insertions stay
-unsupported. See [native evidence, exact fixtures and API limits](research/addressbook-two-contact-native-20261117.md).
+that pair. See [native evidence, exact fixtures and API limits](research/addressbook-two-contact-native-20261117.md).
+
+The 2026-11-29 multicontact matrix extended that to three, four and five
+contacts, surname ties on both sides of an existing first name, same-length
+edits, in-place final-row growth, delete-plus-append for other growth, deletion
+compaction and insertion after deletion. `addressbook.multicontact` implements
+`append_contact`, `update_field` and `delete_contact` behind `experimental=True`
+for one to nine upper-case ASCII contacts using First Name, Last Name, City and
+Work Phone only, and reproduces all nine published specimens byte for byte. The
+measured prefix bytes are positional ordinals, not identifiers: deletions and
+non-final growth renumber them. Unknown: page growth past the DATA page,
+non-ASCII and duplicate-name collation, a tenth contact, and any other edition.
+See [the multicontact report](research/addressbook-multicontact-20261129.md).
 
 [Version 1 interchange](interoperability.md) provides strict Python/JSON semantic
 values and explicit loss reporting. It does not provide byte-preserving native

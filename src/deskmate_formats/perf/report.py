@@ -223,6 +223,8 @@ def summarize(report: dict[str, Any], *, top: int = 25, pareto_target: float = 0
             "git_run_seconds": round(git_run_seconds, 3),
         },
         "git_commands": git_commands,
+        "instrumentation": meta.get("instrumentation") or {},
+        "diagnostics": meta.get("diagnostics") or {},
         "modules": ordered_modules,
         "ranking": ranking,
         "pareto": {
@@ -320,6 +322,29 @@ def _describe_identity(meta: dict[str, Any]) -> str:
     return f"`{str(revision)[:12]}` ({state}, dirty={source.get('dirty')})"
 
 
+def _describe_shadowing(package: dict[str, Any]) -> str:
+    """The package's import verdict in one line, naming no pathname."""
+    first = package.get("source_first")
+    if first is None:
+        return "not recorded"
+    if first:
+        certain = package.get("source_first_certain")
+        if certain is False:
+            return ("the named source is selected first, but not every import"
+                    " mechanism could be inspected")
+        if certain is None:
+            return "the named source is selected first; mechanism coverage not recorded"
+        return "the named source is selected first"
+    entries = package.get("source_shadowing") or []
+    if not entries:
+        return "not first; the reason was not recorded"
+    described = ", ".join(
+        f"{entry.get('category')} at position {entry.get('position')}"
+        for entry in entries
+    )
+    return f"not first: {described}"
+
+
 def to_markdown(summary: dict[str, Any]) -> str:
     """Human-readable qualification summary."""
     meta = summary.get("meta", {})
@@ -341,6 +366,7 @@ def to_markdown(summary: dict[str, Any]) -> str:
         f"- Imported package: {package.get('name') or 'unknown'}"
         f" version {package.get('version') or 'unknown'}"
         f" (matches the named source: {package.get('matches_source')})",
+        f"- Import shadowing: {_describe_shadowing(package)}",
         f"- Python: {environment.get('python_implementation')}"
         f" {environment.get('python_version')}",
         f"- Platform: {environment.get('platform')} ({environment.get('cpu_count')} CPUs)",
@@ -421,6 +447,35 @@ def to_markdown(summary: dict[str, Any]) -> str:
         f" Git call duration: {_format_seconds(subprocess.get('git_run_seconds'))}",
     ]
 
+    instrumentation = summary.get("instrumentation") or {}
+    bookkeeping = instrumentation.get("hook_bookkeeping_seconds")
+    lines += [
+        "",
+        "## Instrumentation",
+        "",
+        f"- Process tracing: {instrumentation.get('process_tracing')}"
+        f" (Git subcommand counting: {instrumentation.get('git_commands')})",
+        f"- Per-test host sample: {instrumentation.get('per_test_host_sample')}",
+        f"- Events recorded by the hooks: {instrumentation.get('events_observed')}"
+        f" (process-creation {instrumentation.get('spawn_events_observed')},"
+        f" `subprocess.run` {instrumentation.get('run_events_observed')})",
+        f"- Hook bookkeeping: "
+        f"{_format_seconds(bookkeeping) if bookkeeping is not None else 'not traced'}"
+        f" — {instrumentation.get('overhead_boundary')}",
+    ]
+    diagnostics = summary.get("diagnostics") or {}
+    if diagnostics.get("progress_file"):
+        states = ", ".join(diagnostics.get("progress_states") or ()) or "no state recorded"
+        lines += [
+            f"- Progress diagnostics: on;"
+            f" {diagnostics.get('progress_file_iterations') or 0} iteration(s) wrote"
+            f" {states}, costing"
+            f" {_format_seconds(diagnostics.get('progress_overhead_seconds'))}"
+            " inside the suite wall clock (before each test's own clock)",
+        ]
+    elif diagnostics.get("progress_file") is False:
+        lines.append("- Progress diagnostics: off")
+
     if summary.get("git_commands"):
         lines += ["", "## Git command mix", "",
                   "| Subcommand | Calls |", "| --- | --- |"]
@@ -495,6 +550,12 @@ def _run_identity(report: dict[str, Any]) -> dict[str, Any]:
         "trace_git_commands": bool(meta.get("trace_git_commands")),
         "sample_tests": bool(meta.get("sample_tests")),
         "sample_interval": meta.get("sample_interval"),
+        # ``None`` means the run predates progress diagnostics, which is not the
+        # same as "did not use them": a comparison must say unknown.
+        "progress_diagnostics": ((meta.get("diagnostics") or {}).get("progress_file")),
+        "progress_overhead_seconds": (
+            (meta.get("diagnostics") or {}).get("progress_overhead_seconds")
+        ),
         "iterations": meta.get("iterations") or 1,
         "suite_wall_seconds": meta.get("wall_seconds"),
         "host_cpu_mean": cpu.get("mean"),
@@ -695,6 +756,7 @@ def compare(before: dict[str, Any], after: dict[str, Any]) -> dict[str, Any]:
 
     # -- instrumentation ---------------------------------------------------
     instrumentation_differences = []
+    instrumentation_unknown = []
     for key, label in (("trace_processes", "process tracing"),
                        ("trace_git_commands", "Git command sampling"),
                        ("sample_tests", "per-test host sampling")):
@@ -702,6 +764,29 @@ def compare(before: dict[str, Any], after: dict[str, Any]) -> dict[str, Any]:
             instrumentation_differences.append(
                 f"{label} ({before_ident[key]} vs {after_ident[key]})"
             )
+    earlier_progress = before_ident["progress_diagnostics"]
+    later_progress = after_ident["progress_diagnostics"]
+    instrumentation_notes = []
+    if earlier_progress is None and later_progress is None:
+        # A report written before this field existed came from code that wrote
+        # no progress file at all, so both sides paid nothing for it.  Stated
+        # rather than assumed silently: the field separates the two eras, and a
+        # report that names neither is one of them.
+        instrumentation_notes.append(
+            "neither run records progress diagnostics; reports predating the"
+            " field were produced by code that wrote no progress file"
+        )
+    elif earlier_progress is None or later_progress is None:
+        # One side recorded it and the other did not: neither the same nor
+        # known to differ, so the dimension cannot be qualified.
+        recorded = "later" if earlier_progress is None else "earlier"
+        instrumentation_unknown.append(
+            f"progress diagnostics were recorded only for the {recorded} run"
+        )
+    elif bool(earlier_progress) != bool(later_progress):
+        instrumentation_differences.append(
+            f"progress diagnostics ({earlier_progress} vs {later_progress})"
+        )
     earlier_interval, later_interval = before_ident["sample_interval"], after_ident["sample_interval"]
     if (isinstance(earlier_interval, (int, float)) and isinstance(later_interval, (int, float))
             and float(earlier_interval) != float(later_interval)):
@@ -712,9 +797,12 @@ def compare(before: dict[str, Any], after: dict[str, Any]) -> dict[str, Any]:
         note("instrumentation", "different",
              "; ".join(instrumentation_differences)
              + "; one side paid instrumentation overhead the other did not")
+    elif instrumentation_unknown:
+        note("instrumentation", "unknown", "; ".join(instrumentation_unknown))
     else:
         note("instrumentation", "matched",
-             "both runs traced and sampled in the same way")
+             "; ".join(["both runs traced, sampled and diagnosed in the same way",
+                        *instrumentation_notes]))
 
     # -- host conditions ---------------------------------------------------
     earlier_cpu, later_cpu = before_ident["host_cpu_mean"], after_ident["host_cpu_mean"]

@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff native desktop agent",
+  "campaign_id": "fr02-addressbook-multicontact",
+  "checkpoint": "startup",
+  "observed_at_utc": "2026-11-29",
+  "observed_at_note": "Host date 2026-11-29; exact UTC instant unknown to agent tools.",
+  "git_revision": "00884e3f8d31f749809c7d5a4056cf6c02354e15",
+  "git_revision_note": "origin/main at campaign start; branch freebuff/addressbook-multicontact-001 in a dedicated worktree.",
+  "execution_mode": "native desktop agent; dedicated worktree; exclusive disposable 86Box guests; visible windows; authenticated loopback socket; no host input injection; no MCP server",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools. No paid provider was connected, no credits purchased and no reset redeemed.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "deskmate_formats.automation.client protocol 1",
+    "detail": "Pinned 86Box automation build and ROM checkout; per-trial socket journals; stopped-image extraction by 7-Zip and the repository FAT16 walker."
+  },
+  "coverage": "Startup only: campaign registered, base reconciled, matrix B10-B20 planned from the FR-02 plan document.",
+  "attribution_limits": "Findings cover DeskMate 3.05 Address Book on the Tandy 1000 RSX DOS 5.00 profile only.",
+  "status": "campaign started",
+  "measurements": [],
+  "measurement_note": "No usage meter is observable to the agent at startup; no value is estimated.",
+  "private_evidence": "Campaign registry, worktree locators, guest machines and trial layout are recorded privately outside Git."
+}

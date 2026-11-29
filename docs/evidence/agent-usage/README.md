@@ -32,6 +32,51 @@ The initial supplemental receipt contract (schema version 1) includes:
 
 ## Receipts
 
+- [Portable test optimization 002 startup](freebuff-portable-test-optimization-002-20261129-startup.json)
+  and [completion](freebuff-portable-test-optimization-002-20261129-completion.json)
+  — receipts for the
+  [A1 fixture topology report](../../research/portable-test-optimization-002-a1-fixture-topology-20261129.md)
+  and its [A3 companion](../../research/portable-test-optimization-002-a3-head-resolution-20261129.md).
+  Measurements are the campaign's own focused harness runs, the traced Git call
+  counts and the repository checks; token, credit and allowance figures remain
+  unknown and absent rather than inferred. The bounded negative lock-contention
+  observation is recorded in the [A3 report's reliability
+  section](../../research/portable-test-optimization-002-a3-head-resolution-20261129.md#6-reliability-observation--cancellation-lock-contention),
+  which is where it belongs and where its scope is stated: it covers this
+  campaign's local focused runs only. The hosted Ubuntu Python 3.13 job for this
+  pull request's head did fail with `LockBusy` (job `141316382779`); the
+  integration-closure receipt below records that failure as preserved evidence
+  under separate investigation, and this campaign changed no locking or
+  cancellation behaviour.
+- [Portable test optimization 002 integration closure](freebuff-portable-test-optimization-002-20261129-integration-closure.json)
+  — receipt for the review-correction round on the same campaign ID: base
+  reconciliation with `597b59a` (preserving PR #242), atomic PID-marker
+  publication with its regression, dispositions for the Codex and CodeRabbit
+  findings, the hosted `LockBusy` failure preserved as evidence, and the
+  independent Antigravity Research 004 cross-reference. Measurements are the
+  correction round's focused runs and the repository checks; token, credit and
+  allowance figures remain unknown and absent rather than inferred.
+- [Portable test performance and reliability 001](freebuff-portable-test-performance-001-20261129-completion.json)
+- [Portable test performance 001 review corrections](freebuff-portable-test-performance-001-20261129-review-corrections.json)
+  — completion receipt for the
+  [performance and reliability report](../../research/portable-test-performance-001-20261129.md).
+  Measurements are the campaign's own focused-run and traced-process counts;
+  token, credit and allowance figures are unknown and absent rather than inferred.
+- [Portable test performance 001 final boundary](freebuff-portable-test-performance-001-20261129-final-boundary.json)
+  — checkpoint receipt for the same report's final correction round (import scope
+  and progress boundary). Measurements are the focused harness pair and the
+  repository checks run for it; token, credit and allowance figures remain
+  unknown and absent rather than inferred.
+- [Portable test performance 001 import-hook boundary](freebuff-portable-test-performance-001-20261129-import-hook-boundary.json)
+  — checkpoint receipt for the review finding that path-entry resolution could
+  invoke `sys.path_hooks` and cached finders. Measurements are the focused
+  harness pair and the repository checks run for it; token, credit and allowance
+  figures remain unknown and absent rather than inferred.
+- [Portable test performance 001 POSIX archive subpaths](freebuff-portable-test-performance-001-20261129-linux-compat.json)
+  — checkpoint receipt for the Ubuntu failure on the ZIP subpath regression. The
+  POSIX exception path is covered by an injected exception because no Linux
+  interpreter was available locally; the focused pair and repository checks are
+  the measurements, and token, credit and allowance figures remain unknown.
 - [Format research readiness 001](freebuff-format-research-readiness-001-completion.json)
   — completion receipt for the
   [readiness report](../../research/format-readiness/README.md). No emulator was
@@ -73,13 +118,49 @@ The initial supplemental receipt contract (schema version 1) includes:
   [campaign report](../../research/native-installer-navigation-002.md). Session,
   capture and clone counts are measured; emulated time and quota are unknown and
   recorded as such.
+- [Address Book multicontact startup](freebuff-addressbook-multicontact-001-startup.json),
+  [native checkpoint](freebuff-addressbook-multicontact-001-checkpoint-native.json),
+  [completion](freebuff-addressbook-multicontact-001-completion.json) and
+  [review corrections](freebuff-addressbook-multicontact-001-review-corrections.json) —
+  the [FR-02 multicontact campaign](../../research/addressbook-multicontact-20261129.md).
+  Emulated guest time, session count and published fixture count are measured from the
+  socket journals and the repository; model identity and quota remain unknown and are
+  recorded as null.
 - [Corkboard storage startup](freebuff-corkboard-storage-001-startup.json),
   [checkpoint](freebuff-corkboard-storage-001-checkpoint-native.json) and
   [completion](freebuff-corkboard-storage-001-completion.json) — the
   [Corkboard storage campaign](../../research/corkboard-storage-001-20261128.md).
   Emulated guest time and session counts are measured from the socket journals;
   model identity and quota remain unknown and are recorded as null.
+- [Telecommunications 002 completion](freebuff-telecommunications-002-completion.json)
+  — completion receipt for the
+  [Telecom 002 campaign](../../research/deskmate-telecom-002.md). Payload bytes
+  and the zero-byte native transfer attempt come from the relay journals and the
+  FAT extraction receipts; emulated guest time is null because the stations were
+  left running at handoff, and model identity and quota remain unknown.
+- [Filer lifecycle startup](freebuff-format-fr01-filer-lifecycle-001-startup.json),
+  [completion](freebuff-format-fr01-filer-lifecycle-001-completion.json) and
+  [review corrections](freebuff-format-fr01-filer-lifecycle-001-review-corrections.json)
+  and [integration closure](freebuff-format-fr01-filer-lifecycle-001-integration-closure.json)
+  and [final closure](freebuff-format-fr01-filer-lifecycle-001-final-closure.json) —
+  the [FR-01 Filer lifecycle campaign](../../research/filer-lifecycle-20261129.md).
+  Emulated guest time, native sessions, captures and published fixtures are
+  measured; model identity and provider quota remain unknown and are recorded
+  as null. The correction round launched no guest and recovered its specimens
+  from the campaign's own stopped extracts. The closure round launched no guest
+  and records the Linux `LockBusy` observation without changing the lock code.
+  The final round launched no guest and re-ran the focused portable, website and
+  generated-site checks after pinning the declared column width, correcting the
+  diagnostic row terminator and the same-date chronology, and reconciling with
+  main.
 
+- [Worksheet encoding and writer startup](freebuff-fr06-worksheet-encoding-startup.json),
+  [native checkpoint](freebuff-fr06-worksheet-encoding-checkpoint-native.json) and
+  [completion](freebuff-fr06-worksheet-encoding-completion.json) — the
+  [FR-06 campaign](../../research/worksheet-encoding-writer-20261129.md).
+  Emulated guest time, socket sessions and captures are measured from the socket
+  journals and the private capture set; model identity and quota remain unknown
+  and are recorded as null.
 Freebuff's initial read-only evaluation reported that its agent tools did not
 expose model identity, context size or quota. The desktop model selector and
 usage UI are possible manual observation sources, but API/collector support,

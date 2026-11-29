@@ -13,6 +13,7 @@ to OpenAI, Codex or any other party.
 | Formal technical specifications | `GPL-3.0-or-later OR CC-BY-4.0` | docs/formats/calendar/CALENDAR_FORMAT.md, docs/containers/README.md, docs/compatibility.md |
 | General documentation and explanatory metadata | `GPL-3.0-or-later OR CC-BY-SA-4.0` | Other authored Markdown, evidence/provenance JSON and GitHub issue templates/configuration |
 | Application-generated synthetic-data fixtures | `GPL-3.0-or-later OR CC-BY-4.0`, to the extent rights exist in contributed test content | tests/fixtures/application-generated/; no ownership claim over native structural facts |
+| Example-document research specimens | `LicenseRef-Third-Party-Tandy-Example-Document`; no project license in the retained document, layout, artwork or records | tests/fixtures/example-derived/ under the 2026-11-29 publication authorization |
 | Manifest-verified musical comparisons | `GPL-3.0-or-later OR CC-BY-4.0` for the project's original composition and performance contributions | examples/music-listening/v1/ WAVs; underlying Tandy instrument material retains its separate rights |
 | Manifest-verified Draw comparisons | `GPL-3.0-or-later OR CC-BY-4.0` for the original synthetic drawings and derived comparisons | Manifest-listed drawing-area PNGs and independent SVGs in examples/draw-comparison/v1/ |
 | Curated reference-site illustrations | Project-authored image/caption/edit contributions are licensed as indicated by each REUSE sidecar; no grant of rights in underlying vendor UI or third-party art | Manifest-listed PNGs in website/src/assets/reference/ |
@@ -215,6 +216,40 @@ preserved with their native structure; this does not claim copyright in format
 facts. Require a documented rights basis for actual third-party content. Preserve their original
 notices/terms rather than substituting the project attribution. Flag uncertainty
 for human review before incorporation or redistribution.
+
+### Bundled example-derived research specimens
+
+The operator's 2026-11-29 editorial authorization permits selected native
+example-derived research documents (including CARMAINT) to be considered for
+publication in independently reviewed PRs. Intact embedded sample artwork,
+form layouts, and original example content may be necessary to demonstrate
+byte preservation, record lifecycle, format structure, or interoperability.
+Their presence alone is not a reason to discard a specimen or strip evidence.
+Choose only the relevant before/after files and documentary captures; record
+originating product and edition, lineage, exact hashes, modifications, research
+purpose, attribution, and a case-specific rights basis. Preserve existing
+notices and distinguish third-party rights from project-created test data;
+project licenses cover only rights the project can grant. This authorization
+is not a copyright license, blanket fair-use determination, or permission to
+redistribute extracted proprietary artwork separately, software, ROMs, media,
+installed trees, private data, or guest images. Escalate contrary terms and
+uncertain rights before publication. Use truthful mixed-rights REUSE metadata
+and a narrowly reviewed fixture classification where necessary; do not apply
+the synthetic-only grant to original vendor content. Research fixtures remain
+excluded from software packages. Existing rights-holder correction/removal
+procedures apply.
+
+The FR-01 Filer campaign publishes eleven CARMAINT specimens under this
+policy. Their REUSE classification is
+`LicenseRef-Third-Party-Tandy-Example-Document`, defined in
+`LICENSES/LicenseRef-Third-Party-Tandy-Example-Document.txt`, and
+`tests/fixtures/example-derived/manifest.json` records each file's
+originating edition, lineage, native edits, digest and research purpose.
+The retained card artwork and form layout are not project-authored and are
+not relicensed, and they are not stripped because removing them would
+destroy the section-preservation evidence. The standing prohibition on
+commercial executables, ROMs, complete distribution media, installed
+software trees and guest disk images is unchanged.
 
 Standard license texts retain their Free Software Foundation / Creative Commons
 notices. Exact sources and hashes are in docs/evidence/license-texts.json. DOSLAB

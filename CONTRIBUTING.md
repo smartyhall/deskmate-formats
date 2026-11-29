@@ -41,6 +41,12 @@ Preserve byte-exact application-generated files from controlled synthetic-data
 experiments in `tests/fixtures/application-generated/`, with SHA-256 and experiment
 provenance. Native schemas, indexes and metadata are valuable evidence; do not
 replace a genuine application-created file with an approximation from our writer.
+Selected bundled-example descendants (such as CARMAINT) are also eligible for
+case-specific review under the 2026-11-29 operator authorization in LICENSING.md
+and AGENTS.md. Keep necessary embedded original sections intact; document lineage,
+research necessity, hashes, attribution and applicable rights separately from
+project-generated material. Do not extract vendor artwork for redistribution or
+claim project ownership of it. Independent review and audit gates still apply.
 Do not attach executables, ROMs, install media, complete installed snapshots,
 disk images, credentials, private paths, real user data or raw RAM dumps.
 Keep paid services and AI-dependent CI out of required verification.
@@ -62,6 +68,15 @@ switch, reset, stage or clean another worker's checkout. A read-only campaign
 does not need a new worktree if its observations identify the inspected
 revision and any concurrent changes. Worktrees isolate indexes and checked-out
 files, not credentials, Git refs, host files or external services.
+
+Follow the provider naming convention in AGENTS.md: new agent-created branches
+use `<provider>/<campaign>` and worktree or checkout directories use
+`<provider>-<campaign>` (including `antigravity/` and `antigravity-`).
+Optional model slugs supplement, not replace, recorded model/effort attribution.
+Provider-managed names may be retained when changing them is unsafe; record
+actual identities in the private registry and use the convention for new
+agent-created campaign branches. Do not retrofit names on active or historical
+resources merely for consistency.
 
 Ordinary read access across project resources is unrestricted, except for
 explicitly blinded experiments with documented rationale and unblinding

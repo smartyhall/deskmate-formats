@@ -1,11 +1,22 @@
 """Exercise the inspector against exact Form Setup and Filer output."""
+import importlib.util
 from pathlib import Path
 from struct import unpack_from
 import unittest
 
-from deskmate_formats import database, filer
+from deskmate_formats import database, filer, filer_writer
 
 FIXTURES = Path(__file__).resolve().parents[1] / 'fixtures/application-generated/filer'
+RAWREPORT = (Path(__file__).resolve().parents[2]
+             / 'experiments/fr01-filer-lifecycle/rawreport.py')
+
+
+def load_rawreport():
+    """Load the campaign's diagnostic reader without packaging the experiment."""
+    spec = importlib.util.spec_from_file_location('fr01_rawreport', RAWREPORT)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 class FilerNativeTest(unittest.TestCase):
@@ -46,3 +57,36 @@ class FilerNativeTest(unittest.TestCase):
         calendar = FIXTURES.parent / 'calendar/e02-86box-historical-match.cln'
         with self.assertRaisesRegex(database.DatabaseError, 'expected Filer'):
             filer.parse_file(calendar)
+
+
+@unittest.skipUnless(RAWREPORT.is_file(), 'the experiment tree is not packaged')
+class FilerRawReportTest(unittest.TestCase):
+    """The diagnostic reader keeps the row and list terminators distinct."""
+
+    def setUp(self):
+        self.rawreport = load_rawreport()
+
+    def test_rows_end_at_the_row_terminator_not_the_list_terminator(self):
+        empty = self.rawreport.report((FIXTURES / 'qrecord-empty.fil').read_bytes())
+        self.assertEqual(empty['rows'], [])
+        self.assertEqual(empty['row_list_end'],
+                         {'offset': 0x1800, 'byte': '0x03', 'terminator': True})
+
+        one = self.rawreport.report((FIXTURES / 'qrecord-one.fil').read_bytes())
+        self.assertEqual(len(one['rows']), 1)
+        row = one['rows'][0]
+        self.assertNotIn('error', row)
+        self.assertEqual((row['offset'], row['length'], row['fields']),
+                         (0x1800, 8, ['F7Q9']))
+        self.assertEqual(row['raw_hex'], b'\x80\x10F7Q9\x01\x02'.hex())
+        self.assertEqual(one['row_list_end'],
+                         {'offset': 0x1808, 'byte': '0x03', 'terminator': True})
+
+    def test_a_second_row_is_not_swallowed_and_the_list_still_ends(self):
+        source = filer_writer.append_record((FIXTURES / 'qrecord-one.fil').read_bytes(),
+                                            ['M9K2'], index_position=1)
+        result = self.rawreport.report(source)
+        self.assertEqual([row['fields'] for row in result['rows']], [['F7Q9'], ['M9K2']])
+        self.assertEqual([row['raw_hex'][-4:] for row in result['rows']], ['0102', '0102'])
+        self.assertEqual(result['row_list_end'],
+                         {'offset': 0x1810, 'byte': '0x03', 'terminator': True})

@@ -50,7 +50,8 @@ including the parts that were later revised.
 
 The groups above answer "what do I want to know about?" This list answers "in
 what order did the project learn it?" It uses the date each source records for
-its run, oldest first.
+its run, oldest first. Reports that record the same date keep the page map's
+reading order, so the chronology and the section navigation do not disagree.
 
 - **October 31, 2026** — [Repository transition verification](../verification.md)
 - **November 1, 2026** — [Database components research](../research/database-components.md)
@@ -67,6 +68,8 @@ its run, oldest first.
 - **November 27, 2026** — [Historical DeskMate utility qualification](../research/historical-utility-qualification-20261127.md)
 - **November 28, 2026** — [Release Installation Atlas 001: the nine-disk DeskMate 3.05](../research/release-installation-atlas-001.md)
 - **November 28, 2026** — [DeskMate Telecom and paired virtual modems](../research/deskmate-telecom-001.md)
+- **November 29, 2026** — [Filer lifecycle, allocator and bounded writer](../research/filer-lifecycle-20261129.md)
+- **November 29, 2026** — [DeskMate Telecom: bidirectional terminals and an attempted transfer](../research/deskmate-telecom-002.md)
 
 Three entries in this section carry no run date. The
 [TVDog descriptive directory index review](../ecosystem/tvdog-directory-index-review.md)

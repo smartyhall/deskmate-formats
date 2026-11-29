@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff native desktop agent",
+  "campaign_id": "format-FR01-filer-lifecycle",
+  "checkpoint": "integration-closure",
+  "observed_at_utc": "2026-11-29",
+  "observed_at_note": "Host local date 2026-11-29; the exact UTC instant is unknown to agent tools.",
+  "git_revision": null,
+  "git_revision_note": "The receipt ships with the commit it describes; the pull request carries the exact head.",
+  "execution_mode": "native desktop agent; no emulator launched in this round; repository, documentation, packaging and website work only",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools. No paid provider was connected and no usage reset was redeemed.",
+  "source": {
+    "kind": "repository evidence and stopped-guest extracts",
+    "version": "integrated main at cfdf642, including the example-derived publication policy and FR-06 Worksheet",
+    "detail": "The closure round rebased the campaign onto current main, reconciled the example-derived classification with the repository-wide policy, and changed no native evidence."
+  },
+  "coverage": "Integration closure for PR #242: base reconciliation, packaged-audit byte identity, negative example-derived audit regressions, browser-qualification image-settling correction, writer field-argument refusals and width boundary, and the stale pull-request description.",
+  "attribution_limits": "No new native evidence. Behavioural statements remain bounded by the 16 recorded trials, the eleven published specimens and the earlier campaigns; nonempty appends are not native-accepted.",
+  "status": "closure complete: packaged audit synchronized, eight negative audit regressions added, the WebKit/Firefox image-settling artefact corrected in the harness, writer field-argument types and the exact 22-byte column boundary enforced and documented",
+  "measurements": [
+    {"name": "focused_portable_tests", "value": 79, "unit": "tests",
+     "scope": "closure", "semantics": "final", "observed_at": "completion", "reset_boundary": null},
+    {"name": "audit_negative_regressions", "value": 8, "unit": "tests",
+     "scope": "closure", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
+    {"name": "filer_page_renderings_passed_locally", "value": 6, "unit": "renderings",
+     "scope": "closure", "semantics": "final", "observed_at": "completion", "reset_boundary": null},
+    {"name": "native_sessions", "value": 0, "unit": "launches",
+     "scope": "closure", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null}
+  ],
+  "measurement_note": "The six local renderings are Chromium and WebKit at desktop, mobile and no-js profiles for /research/filer-lifecycle/. Firefox could not launch on this host because Playwright reported missing host dependencies, so Firefox coverage rests on the hosted qualification run, which reported the same single pending image before the harness correction. Provider allowance, tokens, context size and quota remain unobservable.",
+  "private_evidence": "Stopped disks, journals, unreviewed captures and the remaining CARMAINT trials stay outside Git; only the curated specimens and four captures are published.",
+  "test_environment_note": "One separate Linux portable-test run hit the deterministic cancellation LockBusy failure in the supervisor lock tests. It is recorded as a harness-ordering observation; neither the test nor the Supervisor locking code was modified in this campaign."
+}

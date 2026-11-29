@@ -167,9 +167,70 @@ def _merge(results: list[RunResult]) -> RunResult:
             sum(float(entry.get(key) or 0.0) for entry in timings), 6
         )
 
+    per_iteration_instrumentation = [result.meta.get("instrumentation") or {}
+                                     for result in results]
+    per_iteration_diagnostics = [result.meta.get("diagnostics") or {}
+                                 for result in results]
+
+    def _known(entries: list[dict], key: str) -> tuple[float | None, int]:
+        """Sum the known values and count the iterations that measured nothing.
+
+        An untraced iteration has no bookkeeping figure; treating that as zero
+        would turn "not measured" into a measurement.  When no iteration
+        measured it, the total stays ``None``; otherwise the total is the sum of
+        what was measured, with the unknown iterations counted beside it.
+        """
+        values = [entry.get(key) for entry in entries]
+        missing = sum(1 for value in values if value is None)
+        if missing == len(values):
+            return None, missing
+        return round(sum(float(value) for value in values if value is not None), 6), missing
+
+    bookkeeping, bookkeeping_unknown = _known(per_iteration_instrumentation,
+                                              "hook_bookkeeping_seconds")
+    instrumentation = {
+        "process_tracing": any(bool(entry.get("process_tracing"))
+                               for entry in per_iteration_instrumentation),
+        "git_commands": any(bool(entry.get("git_commands"))
+                            for entry in per_iteration_instrumentation),
+        "per_test_host_sample": all(bool(entry.get("per_test_host_sample"))
+                                    for entry in per_iteration_instrumentation),
+        "spawn_events_observed": sum(int(entry.get("spawn_events_observed") or 0)
+                                     for entry in per_iteration_instrumentation),
+        "run_events_observed": sum(int(entry.get("run_events_observed") or 0)
+                                   for entry in per_iteration_instrumentation),
+        "events_observed": sum(int(entry.get("events_observed") or 0)
+                               for entry in per_iteration_instrumentation),
+        # Every observed event's bookkeeping is summed, not averaged: the cost
+        # is paid once per event, so a mean across iterations would describe a
+        # workload that never ran.
+        "hook_bookkeeping_seconds": bookkeeping,
+        "hook_bookkeeping_unknown_iterations": bookkeeping_unknown,
+        "overhead_boundary": per_iteration_instrumentation[0].get("overhead_boundary"),
+    }
+    progress_overhead, progress_unknown = _known(per_iteration_diagnostics,
+                                                 "progress_overhead_seconds")
+    diagnostics = {
+        "progress_file": any(bool(entry.get("progress_file"))
+                             for entry in per_iteration_diagnostics),
+        "progress_file_iterations": sum(1 for entry in per_iteration_diagnostics
+                                        if entry.get("progress_file")),
+        "progress_overhead_seconds": progress_overhead,
+        "progress_overhead_unknown_iterations": progress_unknown,
+        "progress_states": sorted({state
+                                   for entry in per_iteration_diagnostics
+                                   for state in (entry.get("progress_states") or ())}),
+        # Any iteration's statement will do, but take the first that made one: a
+        # merge may include a report written before the field existed.
+        "boundary": next((entry.get("boundary") for entry in per_iteration_diagnostics
+                          if entry.get("boundary")), None),
+    }
+
     meta = dict(first.meta)
     meta.update({
         "iterations": len(results),
+        "instrumentation": instrumentation,
+        "diagnostics": diagnostics,
         "iteration_wall_seconds": [round(result.wall_seconds, 3) for result in results],
         "timing": timing,
         "iteration_outcomes": [result.outcomes for result in results],
@@ -239,6 +300,8 @@ def _command_run(arguments: argparse.Namespace) -> int:
                 stream=sys.stderr,
                 source_directory=source,
                 iteration=iteration,
+                progress=(Path(arguments.progress_file)
+                          if getattr(arguments, "progress_file", None) else None),
             )
         except ValueError as error:
             raise SystemExit(f"invalid measurement configuration: {error}") from None
@@ -333,6 +396,9 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--sample-interval", type=float, default=5.0,
                      help="seconds between background host samples (positive)")
     run.add_argument("--verbosity", type=int, default=1, choices=(0, 1, 2))
+    run.add_argument("--progress-file",
+                     help="overwrite this file with the test currently running "
+                          "(diagnostics for a blocked suite; not a measurement)")
     run.add_argument("--json-out", help="write the machine-readable run report (private)")
     run.add_argument("--public-out",
                      help="write the sanitized projection of the run report (publishable)")

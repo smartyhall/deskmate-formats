@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff desktop coding agent",
+  "campaign_id": "freebuff-portable-test-performance-001-20261129",
+  "checkpoint": "import-hook boundary (inspection without hooks)",
+  "observed_at_utc": "2026-11-29T11:15:00Z",
+  "git_revision": null,
+  "git_revision_note": "The receipt ships with the commit it describes, so it cannot contain that commit's own identity; the branch freebuff/portable-test-performance-001 and pull request #241 carry it. The correction continues from 73d1ac735ef55dda4dc66cafb2b141f0b6acee00 on base 5ed1659546373a6a2b2e4540ea60e1d45222f3d7 (origin/main).",
+  "execution_mode": "local desktop agent in one dedicated sibling checkout on the shared laboratory VM, with a campaign-owned Python virtual environment; only this checkout, its own local-results directory, its temporary directories and its private evidence directory were written",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools and not independently verified. No paid provider was connected, no credits purchased, no additional worker dispatched, and no interpreter or package was installed globally.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "deskmate_formats.perf report schema 2; unittest; Ruff; REUSE",
+    "detail": "Two recorded focused runs of one portable module, one without and one with --trace-processes, through tools/test_performance.py with JSON reports kept in the campaign's local-results directory; the repository audit module, Ruff over the touched trees and REUSE over the tree."
+  },
+  "coverage": "Narrow correction of one implementation inconsistency in test infrastructure. The package-identity verdict no longer reaches path entries through importlib.machinery.PathFinder: entries are resolved by finders this code constructs (FileFinder with the standard loader details for a directory, zipimport.zipimporter for an archive or archive subpath), so sys.path_hooks and sys.path_importer_cache are never consulted or executed. A new cached-finder scope gap withholds certainty when a non-standard finder is cached for an inspected path, and spy regressions fail if a hook or a cached finder is invoked while a third patches PathFinder.find_spec to fail if it is reached. The explicitly scoped verdict, the semantics value, the uncertainty reporting and every earlier finding are unchanged. No production Supervisor module was changed, no native work was repeated, no full portable suite was run, no hosted CI was polled and no emulator or guest was operated.",
+  "attribution_limits": "Host CPU, memory, process and thread counts describe a shared VM with other campaigns active and are not provider consumption. Suite wall-clock is instrumented test execution, not agent session time. Token and credit counters were not observable to the agent, so they are recorded as measurements the collector could not obtain rather than inferred. Focused-module figures are not suite-wide results.",
+  "status": "correction: the import-hook boundary finding addressed with spy regressions and green focused checks; no production change; no suite-wide claim",
+  "measurements": [
+    {
+      "name": "focused_harness_runs",
+      "value": 3,
+      "unit": "runs",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "import-hook-boundary checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "instrumented_harness_runs",
+      "value": 1,
+      "unit": "runs",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "import-hook-boundary checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "regression_test_executions",
+      "value": 228,
+      "unit": "test executions",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "import-hook-boundary checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "repository_audit_test_executions",
+      "value": 38,
+      "unit": "test executions",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "import-hook-boundary checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "full_portable_suite_runs",
+      "value": 0,
+      "unit": "runs",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "import-hook-boundary checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "production_modules_changed",
+      "value": 0,
+      "unit": "modules",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "import-hook-boundary checkpoint",
+      "reset_boundary": null
+    }
+  ],
+  "measurement_note": "focused_harness_runs counts the three invocations made for this checkpoint: one class-only run of the path-resolution tests (16 tests) and the two recorded runs reported here. regression_test_executions counts the final green pair (114 uninstrumented + 114 instrumented). The instrumented run skipped 18 self-measurement tests, which is the harness's documented behaviour under tracing; its report records source_first with source_first_certain true, no shadowing and no scope gaps, so the standard finders found the earlier entries without any non-standard mechanism in this interpreter. Token, credit and provider-allowance measurements are unknown to the agent and therefore absent; none is recorded as zero except the work explicitly not performed.",
+  "private_evidence": "Both recorded run reports, their Markdown summaries and the run logs remain outside Git under the campaign's local-results and private-evidence directories. Only the harness change, the documentation and this reviewed receipt are published."
+}

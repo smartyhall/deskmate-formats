@@ -72,9 +72,70 @@ operator can tell why without the report naming a private pathname.
 **Imported package identity.** `--source` names a checkout; it does not prove
 that the interpreter imported code from it. The report records the resolved
 `deskmate_formats` package directory, whether it is the `src/` directory of the
-named source, whether that directory is on `sys.path` and whether it comes
-first, plus the installed distribution version. On this VM another campaign's
-wheel sits in site-packages, so the two can differ without any visible symptom.
+named source, whether that directory is on `sys.path`, its index there
+(`source_index`), and whether anything earlier on the path could supply the
+package at all (`source_first`), plus the installed distribution version.
+
+`source_first` is a question about the path, not about position. Discovery
+inserts the start directory (`tests/portable`) at `sys.path[0]` so the suite can
+import its fixtures, and that directory holds no package; a gate that demanded
+index zero was therefore unsatisfiable for a run whose import origin was correct.
+It is `true` exactly when the named `src/` directory is on the path and no
+earlier entry, resolved by the standard path finder, can supply an importable
+`deskmate_formats`. The index stays in the report so a reader can see both
+numbers. On this VM another campaign's wheel sits in site-packages, so the two
+can differ without any visible symptom.
+
+**The gate has two recorded meanings, and they are not interchangeable.**
+`package.source_first_semantics` is `standard-path-inspection` for reports this
+code writes. Reports that lack the field were written by the earlier code, where
+`source_first` meant "the source is at `sys.path[0]`"; a `false` in one of them
+is a positional statement and must not be read as an import failure. Reports
+carrying the earlier value `import-resolution` (one revision of this correction)
+selected by the same rule but inspected fewer mechanisms; they are not
+reinterpreted, and they do not record `source_first_certain`. Nothing here
+rewrites an existing report — the field is what lets a reader tell the eras
+apart.
+
+**What the verdict inspected, and what it did not.**
+`package.source_first_certain` says whether the recorded verdict covers every
+mechanism that could supply the package. `true` means every entry ahead of the
+source was inspected and nothing else can answer for it; `false` means an
+uninspected mechanism remains, so no shadowing was observed but its absence is
+not proven. `package.source_scope_gaps` lists those mechanisms by position and
+category: `meta-path-finder` (a `sys.meta_path` entry ahead of `PathFinder`),
+`path-hook` (a `sys.path_hooks` entry other than `zipimporter` or the
+`FileFinder` factory, which a real import would try on every entry), and
+`cached-finder` (a `sys.path_importer_cache` entry for an inspected path that is
+neither absent nor a standard finder, which a real import would use in place of
+the entry's contents). None of the three is executed: `PathFinder`,
+`sys.path_hooks` and `sys.path_importer_cache` are not consulted at all, because
+running third-party import code to answer a question about identity would perform
+the import the report exists to avoid. A report without `source_first_certain`
+recorded no coverage and must be read as unknown.
+
+**Earlier entries are resolved, not name-matched.** Each entry ahead of the
+source is resolved by a standard finder this code constructs itself: an
+`importlib.machinery.FileFinder` built with the loader details the standard path
+hook installs (extension, source and bytecode), or `zipimport.zipimporter` for an
+archive or an archive subpath. Each resolves a spec and stops; nothing is
+imported, and no hook or cached finder runs. An entry with no stat of its own —
+`ENOENT`, or `ENOTDIR` on POSIX for an archive member path — is passed to
+`zipimport`, which is what makes the subpath case work on both platforms; any
+other stat failure stays `uninspectable`. `package.source_shadowing`
+records, for each entry that could interfere, its position and a category:
+`package-directory` (`__init__.py` or its bytecode), `module-file`
+(`deskmate_formats.py`), `extension-module` and `extension-package` (an extension
+module with any ABI tag, or a package whose initialiser is one — the names come
+from the interpreter's own suffix list, so `.cp313-win_amd64.pyd` and `.abi3.so`
+are recognised without a hand-written list), `archive-member` (a zip/egg whose
+root holds the package or module, including a subpath such as
+`packages.zip/vendor`), and `uninspectable` (the finder or the filesystem raised,
+so the entry cannot be called harmless). A directory holding `deskmate_formats/`
+*without* an initialiser is a namespace portion and does not shadow a regular
+package later on the path, and a plain file or an absent path resolves to
+nothing; both are recorded as no interference. Categories and positions are
+reported, never pathnames, so the reason survives the public projection.
 
 **Invocation.** The program name, the argument count and the argument string
 with path-like tokens redacted. The raw working directory is not recorded.
@@ -114,10 +175,42 @@ every spawn, so a report can say whether time goes into `cat-file`, `ls-tree`,
 by default because it retains a short string per spawn; it changes no argument,
 pipe or environment either way.
 
+**Instrumentation metadata.** `meta.instrumentation` states the measurement
+conditions so a reader does not infer them: whether process tracing and Git
+subcommand counting were on, whether a host sample was taken per test
+(`--sample-tests`), how many events the hooks recorded — split into
+`spawn_events_observed`, `run_events_observed` and their sum `events_observed`,
+because one `subprocess.run` produces both kinds and a single total would
+overstate process launches — and `hook_bookkeeping_seconds`, the wall time the
+tracer's own recording cost. That last figure is a **lower bound**: the two clock
+reads that measure it do not include the wrapper call or the retained events, and
+`overhead_boundary` says so in the report. Total tracing overhead is established
+by a matched uninstrumented control, not by this field.
+
+**Unmeasured stays unknown.** Merging repeated iterations sums the bookkeeping
+that was measured and reports `hook_bookkeeping_seconds: null` when none was, with
+`hook_bookkeeping_unknown_iterations` counting the iterations that contributed
+nothing measurable. An untraced iteration is not a zero-cost one. The same rule
+applies to `meta.diagnostics.progress_overhead_seconds`.
+
+**Progress diagnostics are metadata too.** `meta.diagnostics` records whether a
+progress file was written, which lifecycle states appeared, how many iterations
+wrote one, and the wall time those writes cost. That cost is paid inside the
+suite clock but before each test's own clock, so it is stated separately rather
+than attributed to a test or silently included in the suite total.
+
+**Self-measurement.** The hooks are process-wide and a second concurrent claim
+is refused, so the harness's own tests cannot start an instrumented run from
+inside one. They skip with a stated reason when `runner.instrumentation_active()`
+is true, which produces a record rather than an error, keeps discovery reconciled
+with execution, and leaves `successful` meaningful. The ordinary hosted checks
+run them uninstrumented, so nothing is skipped there.
+
 **Counting rules that are easy to get wrong:**
 
 - a `subprocess.run` call produces one *call* event and one *spawn* event, so
-  spawns and calls are different totals, not a duplicate count;
+  `spawn_events_observed` and `run_events_observed` are different totals and
+  `events_observed` is their sum, not a process count;
 - `spawn_seconds` is process creation only, `subprocess_seconds` is the whole
   call (creation plus child execution);
 - the summed call duration adds overlapping calls together, so it is not a wall
@@ -171,7 +264,36 @@ python tools/test_performance.py microbench --iterations 8 \
 # Before/after
 python tools/test_performance.py compare --before perf/base.json \
     --after perf/after.json --print-markdown
+
+# Name the test that is running, as a stall diagnostic (opt-in, not a measurement)
+python tools/test_performance.py run --profile portable \
+    --progress-file perf/running.json
 ```
+
+`--progress-file` rewrites one small JSON document per test with the test id, its
+lifecycle state, its iteration and the elapsed seconds since the run started,
+atomically, so a suite that blocks leaves behind the name of the test that has not
+returned instead of a row of dots. It carries no path, stays under 512 bytes,
+never fails a run it cannot write to, and is excluded from every per-test
+measurement — though its writes do sit inside the suite wall clock, which is why
+their accumulated cost is reported in `meta.diagnostics` and why `compare` treats
+a run with progress diagnostics and one without as differently instrumented.
+
+States are `running` for a test body; `module-fixture-dispatch` and
+`class-fixture-dispatch` when unittest has dispatched the suite to its module or
+class fixture handler (a blocked `setUpClass` would otherwise leave the file
+naming the previous test); `class-teardown-dispatch` and
+`module-teardown-dispatch` for the same handlers on teardown, including the final
+teardown unittest runs after the last test; and `finished` once the suite
+returns, carrying the success flag and test count. A crash or a kill leaves the
+last state visible, which is the question the file exists to answer.
+
+The fixture states are dispatch states on purpose: unittest calls the handler for
+every test that reaches it, and the handler returns immediately when the fixture
+already ran for that owner, when the class is skipped, or when the module's setup
+failed. The file therefore cannot say "a fixture body is running"; it says which
+fixture path the suite is in, and `fixture_dispatch_index` separates the dispatch
+that can run `setUpClass`/`setUpModule` (index 0) from the repeats after it.
 
 `python -m deskmate_formats.perf …` and the `deskmate-test-perf` script reach the
 same entry point as the wrapper.
@@ -203,12 +325,18 @@ exactly like a measurement and is the most dangerous outcome of a typo.
 | `platform` | same platform string and CPU count |
 | `source` | both runs established their revision and the checkout did not change during either run |
 | `package` | both runs imported `deskmate_formats` from the checkout named by `--source` |
-| `instrumentation` | same tracing flags, per-test sampling and host sample interval |
+| `instrumentation` | same tracing flags, per-test sampling, host sample interval and progress-diagnostics state |
 | `host` | mean host CPU within 15 points, available memory within a 0.75–1.33 ratio, and complete host sampling on both sides |
 
 Two different but *identified* revisions are allowed: measuring a change is the
 point of a comparison. An unidentified revision, or a package imported from
 outside the named checkout, is not.
+
+Progress diagnostics follow the same rule with one wrinkle: a report with no
+`diagnostics` block predates the field, so a pair of such reports is comparable
+(the earlier code wrote no progress file at all) and the dimension states that
+inference. A pair in which only one side records the field is `unknown`, because
+neither "the same" nor "different" can be established from the record.
 
 `comparable` is true only when every dimension is `matched`. Otherwise every
 per-identity delta is still reported, but `delta_label` is `observation` and the
@@ -254,7 +382,28 @@ duration does not show that the same wall time is reclaimable.
   is excluded from reported time. `setUpClass` time happens inside the clock but
   outside any test, and appears as unattributed time.
 - Subprocess tracing adds a Python-level wrapper around process creation. It is
-  small but not zero; use the same flag on both sides of a comparison.
+  small but not zero; use the same flag on both sides of a comparison. On a
+  focused 36 s workload it was below the resolution of a three-iteration matched
+  pair (the traced arm read 0.6 s faster overall), so treat any claim about it as
+  needing a control pair of its own, not an assumption either way.
+- `hook_bookkeeping_seconds` is the tracer's own recording cost, a lower bound on
+  tracing overhead, and absent (`null`) when nothing was traced — including after
+  a merge whose untraced iterations are counted in
+  `hook_bookkeeping_unknown_iterations` rather than costed at zero.
+- Progress-file writes are inside the suite wall clock but before each test's
+  clock; `diagnostics.progress_overhead_seconds` states their cost, and a
+  comparison across a change in progress diagnostics is not like-for-like. The
+  timed region is the whole write path: payload preparation (the elapsed clock,
+  `redact_text` of the identifier including resolving the private roots, and its
+  truncation), JSON encoding, the temporary write and the atomic replace. Only
+  the two `perf_counter` reads and the in-memory state append are excluded. A run
+  that requests no progress file wrote none and reports `0.0` beside
+  `progress_file: false`; `progress_overhead_unknown_iterations` counts only
+  iterations whose report cannot say whether a file was written, which is what a
+  report predating `diagnostics` looks like after a merge.
+- Instrumented runs skip the harness's own self-measurement tests (§3), which is
+  visible in the report as skipped records with a reason; an uninstrumented run
+  executes them.
 - Host CPU comes from `GetSystemTimes`, whose kernel counter includes idle
   time; the sampler separates them before taking a delta. Getting this wrong
   overstates the busy share while still looking plausible, so the regression
