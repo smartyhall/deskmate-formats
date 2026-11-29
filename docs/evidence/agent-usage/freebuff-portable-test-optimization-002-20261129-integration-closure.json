@@ -1,0 +1,157 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff desktop coding agent",
+  "campaign_id": "freebuff-portable-test-optimization-002-20261129",
+  "checkpoint": "integration-closure",
+  "observed_at_utc": "2026-11-29T11:20:54Z",
+  "observed_at_note": "The end of the last recorded focused harness run of this correction round, read from that run's own report. The receipt was written after it; the timestamp marks the end of the measured window, not a clock reading taken while writing.",
+  "git_revision": null,
+  "git_revision_note": "The receipt ships with the commit it describes, so it cannot contain that commit's own identity; the branch freebuff/portable-test-optimization-002 and the pull request carry it. The correction round started from 6c277f399acd147c184504f92e14ddc1b6c01edc and merged origin/main 597b59a (PR #242) before any edit.",
+  "execution_mode": "local desktop agent in one isolated worktree on the shared laboratory VM, with a disposable copied virtual environment in the system temporary directory as the second interpreter; only that worktree, that temporary directory and the campaign's private evidence directory were written",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools and not independently verified. No paid provider was connected, no credits purchased, no additional worker dispatched, and no interpreter or package installed globally.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "deskmate_formats.perf report schema 2; unittest; Ruff; REUSE",
+    "detail": "One focused harness run through tools/test_performance.py (label corrections-post-merge), direct unittest runs of the process-tree module under the system interpreter and the copied environment, the new marker regression three times, two controls outside the repository, the isolation and task-Git modules, the job-object module, the repository audit module, Ruff over src/tests/tools and REUSE over the tree."
+  },
+  "coverage": "Integration closure for PR #247: base reconciliation with origin/main 597b59a preserving the merged FR-01 Filer work, atomic publication of the process-tree fixture's PID marker with a regression that widens the race window, dispositions for the Codex finding and all seven CodeRabbit findings, preservation of the hosted Ubuntu Python 3.13 cancellation LockBusy failure, and the independent Antigravity Research 004 cross-reference. No production module was changed, no test skipped or weakened, no timeout increased, no full portable suite was run, and no hosted CI was polled after submission.",
+  "attribution_limits": "Host CPU, memory and process counts describe a shared VM with other campaigns active and are not provider consumption. Suite wall-clock is instrumented test execution, not agent session time. Token and credit counters were not observable, so they are absent rather than inferred. The process-tree figures are module-scoped and the controls ran outside the repository; neither is a suite-wide result. The hosted LockBusy failure is reproduced from the job log, not from a local reproduction, and is not attributed to this campaign's change.",
+  "status": "closure complete: reconciled with 597b59a, PID marker published atomically with a regression and two controls, eight review findings dispositioned, hosted LockBusy evidence preserved for separate investigation, Antigravity Research 004 credited",
+  "measurements": [
+    {
+      "name": "focused_harness_runs",
+      "value": 1,
+      "unit": "runs",
+      "scope": "correction",
+      "semantics": "delta",
+      "observed_at": "2026-11-29T11:20:54Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "process_tree_module_tests",
+      "value": 14,
+      "unit": "test executions",
+      "scope": "correction",
+      "semantics": "final",
+      "observed_at": "2026-11-29T11:20:54Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "process_tree_module_runs",
+      "value": 2,
+      "unit": "runs",
+      "scope": "correction",
+      "semantics": "delta",
+      "observed_at": "2026-11-29T11:20:54Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "marker_regression_repetitions",
+      "value": 3,
+      "unit": "runs",
+      "scope": "correction",
+      "semantics": "delta",
+      "observed_at": "2026-11-29T11:20:54Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "nonatomic_writer_control_partial_observations",
+      "value": 19,
+      "unit": "observations",
+      "scope": "control",
+      "semantics": "delta",
+      "observed_at": "2026-11-29T11:20:54Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "extra_level_control_failures",
+      "value": 1,
+      "unit": "failures",
+      "scope": "control",
+      "semantics": "delta",
+      "observed_at": "2026-11-29T11:20:54Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "task_fixture_isolation_tests",
+      "value": 4,
+      "unit": "test executions",
+      "scope": "correction",
+      "semantics": "final",
+      "observed_at": "2026-11-29T11:20:54Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "supervisor_task_git_tests",
+      "value": 5,
+      "unit": "test executions",
+      "scope": "correction",
+      "semantics": "final",
+      "observed_at": "2026-11-29T11:20:54Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "supervisor_job_object_tests",
+      "value": 4,
+      "unit": "test executions",
+      "scope": "correction",
+      "semantics": "final",
+      "observed_at": "2026-11-29T11:20:54Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "repository_audit_test_executions",
+      "value": 46,
+      "unit": "test executions",
+      "scope": "correction",
+      "semantics": "final",
+      "observed_at": "2026-11-29T11:20:54Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "reuse_compliant_files",
+      "value": 2354,
+      "unit": "files",
+      "scope": "repository",
+      "semantics": "final",
+      "observed_at": "2026-11-29T11:20:54Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "production_modules_changed",
+      "value": 0,
+      "unit": "modules",
+      "scope": "correction",
+      "semantics": "delta",
+      "observed_at": "2026-11-29T11:20:54Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "hosted_lockbusy_job_failures",
+      "value": 1,
+      "unit": "jobs",
+      "scope": "pull request head 6c277f3",
+      "semantics": "observed",
+      "observed_at": "2026-11-29T10:41:16Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "review_findings_dispositioned",
+      "value": 8,
+      "unit": "findings",
+      "scope": "review",
+      "semantics": "final",
+      "observed_at": "2026-11-29T11:20:54Z",
+      "reset_boundary": null
+    }
+  ],
+  "measurement_note": "focused_harness_runs is the single correction-round harness invocation (label corrections-post-merge, 2026-11-29T11:20:46Z to 11:20:54Z, 7.932 s wall, 14 tests, host CPU mean 33.83 % over 3 samples, 238 processes). process_tree_module_runs is the final system and copied-environment unittest runs of the same module (9.061 s and 8.026 s, both 14 tests with the same 2 POSIX skips). marker_regression_repetitions is the new regression run three times on the system interpreter (0.929 s, 0.912 s, 0.959 s). The two controls ran outside the repository: the non-atomic writer was caught 19 times, and the forced extra interpreter level failed the topology assertion once. review_findings_dispositioned counts one Codex finding and seven CodeRabbit findings. hosted_lockbusy_job_failures is evidence preserved from job 141316382779, not a local reproduction. token, credit and provider-allowance measurements are unknown to the agent and therefore absent; the zero-valued entry is work explicitly not performed.",
+  "test_environment_note": "The hosted Ubuntu Python 3.13 job for head 6c277f399acd147c184504f92e14ddc1b6c01edc failed in test_authorized_cancellation_interrupts_a_running_attempt with 'LockBusy: event journal is busy' from journal_lock through deterministic.cancel (job 141316382779, run 46253350259, 'Ran 2035 tests in 98.508s', errors=1, skipped=16). Ubuntu Python 3.14 and both Windows legs passed the same head. It is recorded as preserved evidence under separate investigation; neither the test nor the Supervisor locking or cancellation code was modified in this campaign.",
+  "cross_references": {
+    "antigravity_research_004": "Independent investigation campaign antigravity/gemini-pro-process-tree-001, performed by Gemini 4 Hydrogen (High), corroborates the Windows process-topology diagnosis: venvlauncher.exe starts the base interpreter as an intermediate inside a Job Object with KILL_ON_JOB_CLOSE | SILENT_BREAKAWAY_OK, so killing the launcher ends the intermediate and silently orphans its child. Credited in the A1 report section 7; no file from that campaign is published here."
+  },
+  "private_evidence": "The correction round's harness JSON report, the two control scripts and their outputs, and the Antigravity Research 004 report remain outside Git in the campaign's private evidence directory and the system temporary directory. Only the fixture change, the corrected reports, the plan pointer and this receipt are published."
+}

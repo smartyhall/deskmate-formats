@@ -2,7 +2,7 @@
   "schema_version": 1,
   "provider": "Freebuff",
   "agent": "Freebuff desktop coding agent",
-  "campaign_id": "freebuff/portable-test-optimization-002-20261129",
+  "campaign_id": "freebuff-portable-test-optimization-002-20261129",
   "checkpoint": "completion",
   "observed_at_utc": "2026-11-29T10:35:50Z",
   "observed_at_note": "The end of the last recorded focused run of this campaign. The receipt was written after that run; the timestamp is the last observed measurement time, not a clock reading taken while writing.",
@@ -27,7 +27,7 @@
       "unit": "runs",
       "scope": "campaign",
       "semantics": "delta",
-      "observed_at": "campaign",
+      "observed_at": "2026-11-29T10:35:50Z",
       "reset_boundary": null
     },
     {
@@ -36,7 +36,7 @@
       "unit": "runs",
       "scope": "campaign",
       "semantics": "delta",
-      "observed_at": "campaign",
+      "observed_at": "2026-11-29T10:35:50Z",
       "reset_boundary": null
     },
     {
@@ -45,7 +45,7 @@
       "unit": "test executions",
       "scope": "campaign",
       "semantics": "delta",
-      "observed_at": "campaign",
+      "observed_at": "2026-11-29T10:35:50Z",
       "reset_boundary": null
     },
     {
@@ -54,7 +54,7 @@
       "unit": "test executions",
       "scope": "campaign",
       "semantics": "delta",
-      "observed_at": "campaign",
+      "observed_at": "2026-11-29T10:35:50Z",
       "reset_boundary": null
     },
     {
@@ -63,7 +63,7 @@
       "unit": "skipped test executions",
       "scope": "campaign",
       "semantics": "delta",
-      "observed_at": "campaign",
+      "observed_at": "2026-11-29T10:35:50Z",
       "reset_boundary": null
     },
     {
@@ -72,7 +72,7 @@
       "unit": "test executions",
       "scope": "campaign",
       "semantics": "delta",
-      "observed_at": "campaign",
+      "observed_at": "2026-11-29T10:35:50Z",
       "reset_boundary": null
     },
     {
@@ -81,7 +81,7 @@
       "unit": "modules",
       "scope": "campaign",
       "semantics": "delta",
-      "observed_at": "campaign",
+      "observed_at": "2026-11-29T10:35:50Z",
       "reset_boundary": null
     },
     {
@@ -90,7 +90,7 @@
       "unit": "files",
       "scope": "campaign",
       "semantics": "delta",
-      "observed_at": "campaign",
+      "observed_at": "2026-11-29T10:35:50Z",
       "reset_boundary": null
     },
     {
@@ -99,7 +99,7 @@
       "unit": "runs",
       "scope": "campaign",
       "semantics": "delta",
-      "observed_at": "campaign",
+      "observed_at": "2026-11-29T10:35:50Z",
       "reset_boundary": null
     },
     {
@@ -108,7 +108,7 @@
       "unit": "Git calls",
       "scope": "campaign",
       "semantics": "delta",
-      "observed_at": "campaign",
+      "observed_at": "2026-11-29T10:35:50Z",
       "reset_boundary": null
     },
     {
@@ -117,10 +117,11 @@
       "unit": "Git calls",
       "scope": "campaign",
       "semantics": "delta",
-      "observed_at": "campaign",
+      "observed_at": "2026-11-29T10:35:50Z",
       "reset_boundary": null
     }
   ],
+  "measurement_observation": "Each aggregate measurement below inherits this receipt's observed_at_utc, 2026-11-29T10:35:50Z, which marks the end of the campaign's recorded window; the window opens at the startup receipt's observed_at_utc, 2026-11-29T10:21:22Z. None is an independent clock reading taken at its own instant: a count is only complete at the end of the window it sums, and per-run timestamps are in the private harness reports rather than here.",
   "measurement_note": "focused_harness_runs counts the fifteen harness invocations: one pre-change baseline, two post-change module runs on the system and copied-environment interpreters, the four A1 pair arms, three A3 traced runs, and the five final verification runs (changed module twice, isolation, task_git, repository audit). test_executions_through_harness sums the records those runs executed, which includes the repeated and pre-change arms and therefore exceeds any single suite's test count. The two direct unittest controls are the negative controls that reproduced #215 and the forced-extra-level topology failure; their failures were intended and are not counted as green evidence. posix_skip_records is two POSIX-only skips in each of the seven process-tree module runs. git_calls and rev_parse counts are the sum of the matched A/A pair, not a single run. Token, credit and provider-allowance measurements are unknown to the agent and therefore absent; the zero-valued entries are work explicitly not performed.",
   "private_evidence": "All fifteen JSON reports, the topology records, the negative-control transcripts, the microbenchmark output and the compare output remain outside Git in the campaign's private evidence directory and the system temporary directory. Only the fixture change, the two research reports, the plan pointer and this reviewed receipt are published."
 }

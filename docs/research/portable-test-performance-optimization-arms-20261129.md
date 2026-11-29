@@ -11,8 +11,14 @@ exists, not after.
 decision to keep the fixture's `HEAD` resolution are recorded in
 [A1 — fixture topology](portable-test-optimization-002-a1-fixture-topology-20261129.md)
 and [A3 — the fixture's `HEAD` resolution](portable-test-optimization-002-a3-head-resolution-20261129.md).
-A2, A4 and Arm B are not started. Nothing in this plan is restated by those
-reports; where they differ, the reports carry the measured evidence.
+A review-correction round then reconciled the branch with `origin/main` `597b59a`
+(preserving PR #242), made the fixture's PID marker publication atomic with its own
+regression, and corrected the reports' claims; it is recorded in the
+[integration-closure receipt](../evidence/agent-usage/freebuff-portable-test-optimization-002-20261129-integration-closure.json).
+A hosted Ubuntu Python 3.13 job on the pull request failed with the separately
+investigated cancellation `LockBusy`; no locking or cancellation behaviour was
+changed here. A2, A4 and Arm B are not started. Nothing in this plan is restated by
+those reports; where they differ, the reports carry the measured evidence.
 
 Base evidence: `portable-test-performance-001-20261129.md` §5 (instrumentation
 qualification) and §6 (the Git-call inventory and its reconciled arithmetic:

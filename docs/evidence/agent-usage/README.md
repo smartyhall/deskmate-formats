@@ -39,9 +39,23 @@ The initial supplemental receipt contract (schema version 1) includes:
   and its [A3 companion](../../research/portable-test-optimization-002-a3-head-resolution-20261129.md).
   Measurements are the campaign's own focused harness runs, the traced Git call
   counts and the repository checks; token, credit and allowance figures remain
-  unknown and absent rather than inferred. The receipt also records the
-  cancellation lock contention the integration campaigns reported, which did not
-  occur in this campaign's focused runs.
+  unknown and absent rather than inferred. The bounded negative lock-contention
+  observation is recorded in the [A3 report's reliability
+  section](../../research/portable-test-optimization-002-a3-head-resolution-20261129.md#6-reliability-observation--cancellation-lock-contention),
+  which is where it belongs and where its scope is stated: it covers this
+  campaign's local focused runs only. The hosted Ubuntu Python 3.13 job for this
+  pull request's head did fail with `LockBusy` (job `141316382779`); the
+  integration-closure receipt below records that failure as preserved evidence
+  under separate investigation, and this campaign changed no locking or
+  cancellation behaviour.
+- [Portable test optimization 002 integration closure](freebuff-portable-test-optimization-002-20261129-integration-closure.json)
+  — receipt for the review-correction round on the same campaign ID: base
+  reconciliation with `597b59a` (preserving PR #242), atomic PID-marker
+  publication with its regression, dispositions for the Codex and CodeRabbit
+  findings, the hosted `LockBusy` failure preserved as evidence, and the
+  independent Antigravity Research 004 cross-reference. Measurements are the
+  correction round's focused runs and the repository checks; token, credit and
+  allowance figures remain unknown and absent rather than inferred.
 - [Portable test performance and reliability 001](freebuff-portable-test-performance-001-20261129-completion.json)
 - [Portable test performance 001 review corrections](freebuff-portable-test-performance-001-20261129-review-corrections.json)
   — completion receipt for the
