@@ -118,15 +118,27 @@ typed line. Each `data` event is one byte offered to the destination, and its
 Read the counters at their own level. `observed` is what a guest transmitted,
 `offered` is what the relay asked the destination to accept, and `accepted` is
 what the destination device reported queued. `partial`, `rejected` and `unknown`
-keep failed attempts out of `accepted`. `consumed` is derived from the pinned
-cumulative `taken` counter and therefore means port-level consumption only; it
-is never inferred from `accepted`, and `verified` stays zero unless something
-outside the transport confirms the bytes.
+keep failed attempts out of `accepted`. `port_consumed` is derived from the
+pinned cumulative `taken` counter and is one aggregate port-level domain: it
+also includes `CONNECT`, `RING`, command echo and bytes queued before the
+session baseline. Do not compare it with `observed`, `offered` or `accepted` as
+if it were the peer payload; the receipt's `port_consumed_domain` says so
+explicitly. `verified` stays zero unless something outside the transport
+confirms the bytes.
+
+The first read of each port is its baseline. The runner journals `baseline`
+with `initial_taken`/`pending` and stops before the session if that read fails;
+a failure is not treated as an empty baseline. A single read is also not assumed
+to drain the port: the relay reads until no retained history remains.
 
 The session fails closed. A read that reports dropped bytes, a partial or
 rejected write, or a write whose acceptance was not reported ends the run with
 `session_aborted`, `status: "incomplete"`, and the receipt preserved. Treat that
-receipt as the record of an incomplete session, not as a transfer.
+receipt as the record of an incomplete session, not as a transfer. On that path
+buffered payload is never offered to the failed destination; `termination`
+reports it under `undelivered` with its hex identity, and separates `accepted`,
+`pending` (destination queue depth at the last write), `port_consumed` and
+`verified`.
 
 The per-station `capabilities` block lists which commands were applied, which
 selectors were only recorded, and which commands were rejected, so a run cannot
@@ -143,7 +155,9 @@ silently claim a configuration it did not apply.
 | A second client times out | The automation endpoint serves one client at a time; keep observation inside the relay. |
 | `session_aborted` with lost bytes | The guest's UART dropped bytes before the relay read them; the transfer is unverifiable, so start a new session. |
 | `session_aborted` at a write | The destination device only partly queued or rejected the bytes, or did not report acceptance; do not treat the run as a transfer. |
-| Payload arrives late, or a plus run reaches the peer | A `+++` run held for the guard interval is payload unless the escape is validated; `flush` forwards anything still held at exit. |
+| `baseline_failed` before any traffic | The first read could not establish the taken-counter baseline or queue depth; the runner refuses to start rather than observe from an unknown state. |
+| `payload_withheld` in the receipt | The session was aborted, so buffered payload was recorded as undelivered instead of being offered to the failed destination. |
+| Payload arrives late, or a plus run reaches the peer | A `+++` run held for the guard interval is payload unless the escape is validated; a healthy `close` forwards anything still held, an aborted one withholds it. |
 | A selector has no effect | It was accepted and recorded only (`X`, `M`, `Q`, `S7`, `S10`, ampersand selectors); read the station's `capabilities` block. |
 | Pointer calls refuse | `MDIAG` is not resident, or the pointing device was set to none in Setup. |
 

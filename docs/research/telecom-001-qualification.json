@@ -99,12 +99,12 @@
   "correction": "An earlier summary reported 20 bytes. The retained log contains 22 one-byte data events and the same 22 bytes in the skipped history, so the intended text and the transmitted payload agree; 20 was a counting error in the report, not transport loss."
  },
  "transport_qualification": {
-  "qualified_by": "113 portable telecom tests plus the preserved image; no new native session",
+  "qualified_by": "135 portable telecom tests plus the preserved image; no new native session",
   "escape": {
    "model": "data-mode +++ requires guard_ms silence before the first plus (anchored at that first plus, not the third) and after the third",
    "payload_rule": "when either guard is unsatisfied the plus run is forwarded to the peer in order with no local echo",
    "held_payload": "a run shorter than three is held at most one guard interval, then forwarded",
-   "session_end": "flush forwards held payload and reports an unresolved escape as payload",
+   "session_end": "a healthy close forwards held payload and reports an unresolved escape as payload; an aborted close withholds it with its hex identity under termination.undelivered",
    "command_mode_prefix": "a three-plus run at the start of a command line is consumed and reported",
    "covered_cases": ["embedded plus sequences", "one and two trailing pluses",
                      "three and more consecutive pluses",
@@ -149,7 +149,10 @@
    "partial": "offered bytes in a write the device only partly queued",
    "rejected": "offered bytes a write refused outright",
    "unknown": "offered bytes whose acceptance was not reported",
-   "consumed": "port-level bytes the destination UART took, from the pinned cumulative taken counter; not proof of application processing",
+   "port_consumed": "aggregate bytes the destination UART took from its input queue, from the pinned cumulative taken counter; includes modem-generated responses and any queue present at the baseline, so it is not a peer-payload total and is not compared with observed/offered/accepted; not proof of application processing",
+   "port_baseline": "first read records the cumulative taken and pending depth; earlier consumption is excluded, the pre-existing queue is not",
+   "retained_history": "receive_all drains until pos is reached or fails explicitly rather than assuming one bounded read drained the port",
+   "termination": "accepted, pending (destination queue depth at its last write receipt), port_consumed and verified are reported separately; buffered bytes are never offered to a failed destination",
    "verified": null,
    "fail_closed": ["reported read loss", "partial write acceptance", "rejected write",
                    "unreported write acceptance", "impossible read span",
@@ -207,7 +210,7 @@
  ],
  "checks": {
   "portable_tests": "python -m unittest discover -s tests/portable -p 'test_telecom*.py'",
-  "portable_tests_result": "113 tests, all passing",
+  "portable_tests_result": "135 tests, all passing",
   "automation_tests": "python -m unittest tests.portable.test_86box_client tests.portable.test_automation23_mock",
   "automation_tests_result": "27 tests, all passing",
   "live_image_recheck": "TELECOM.PDM still reads 35661 bytes with the recorded SHA-256 at partition offset 13312 after FAT hardening"

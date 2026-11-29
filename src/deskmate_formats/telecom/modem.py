@@ -36,7 +36,7 @@ logged with the consumed byte count.
 from dataclasses import dataclass, field
 
 from .link import (ACCEPTED, PARTIAL, REJECTED, UNKNOWN, DeliveryAccounting,
-                   DeliveryError, SendReceipt)
+                   DeliveryError, LinkError, SendReceipt)
 
 COMMAND = 'command'
 DATA = 'data'
@@ -101,6 +101,7 @@ class VirtualModem:
     _rings: int = 0
     _incoming: dict | None = None
     _last_number: str = ''
+    last_pending: int | None = None
     on_answer: object = None
 
     def __post_init__(self):
@@ -136,13 +137,23 @@ class VirtualModem:
         """Payload bytes held for an undecided escape, oldest first."""
         return bytes(self._payload_plus)
 
+    def pending_command(self):
+        """Command-line bytes received but not yet terminated, oldest first."""
+        return bytes(self._line)
+
     # ---- output helpers -------------------------------------------------
     def _write(self, data):
         """Offer bytes to the guest and refuse to continue on a failed write."""
         result = self.sink(bytes(data))
         status = getattr(result, 'status', None)
-        if status is None and isinstance(result, dict):
-            status = result.get('status')
+        pending = getattr(result, 'pending', None)
+        if isinstance(result, dict):
+            status = status if status is not None else result.get('status')
+            pending = pending if pending is not None else result.get('pending')
+        if pending is not None:
+            # The device's input-queue depth after this offer.  Kept for the
+            # session-end report; it is not a claim about application processing.
+            self.last_pending = pending
         if status in (PARTIAL, REJECTED, UNKNOWN):
             self._log('guest_write_refused', bytes=len(data), status=status,
                       queued=getattr(result, 'queued', None))
@@ -634,6 +645,12 @@ class ModemPair:
         self.accounting = DeliveryAccounting()
         self.events = []
         self.pending_call = None
+        self.port_baseline = {}
+        self.undelivered = []
+        self.termination = None
+        self.failed = False
+        self.aborted = False
+        self._withheld = set()
         a.on_answer = self._auto_answered
         b.on_answer = self._auto_answered
 
@@ -673,7 +690,94 @@ class ModemPair:
         summary = self.accounting.to_dict()
         summary['totals'] = dict(self.totals)
         summary['offered_by_direction'] = dict(self.offered)
+        summary['port_baseline'] = {key: dict(value)
+                                    for key, value in self.port_baseline.items()}
+        summary['port_baseline_note'] = (
+            'cumulative taken and input-queue depth at each port\'s first read; '
+            'bytes taken before that baseline are not in port_consumed, but bytes '
+            'already queued then are, so port_consumed is not a peer-payload count')
         return summary
+
+    def abort(self, now_ms, reason):
+        """End a failed session without offering anything still buffered."""
+        self._record({'event': 'session_aborted', 'reason': str(reason), 'ms': now_ms})
+        return self.close(now_ms, aborted=True)
+
+    def close(self, now_ms, aborted=False):
+        """Terminate the session and return its four-population accounting.
+
+        A healthy session flushes held payload so an interrupted plus run is not
+        lost.  An aborted session never writes that payload to the destination
+        that already failed: it is recorded byte for byte as undelivered.  The
+        distinction between accepted, pending, consumed and verified bytes is
+        kept in the termination report; none of them implies application processing.
+        """
+        if self.termination is not None:
+            return self.termination
+        self.aborted = bool(aborted or self.failed)
+        if self.aborted:
+            self.failed = True
+            for modem in (self.a, self.b):
+                self._withhold(modem, 'session_aborted', now_ms)
+        else:
+            for modem in (self.a, self.b):
+                try:
+                    for payload in modem.flush(now_ms):
+                        self._handle(modem, payload, now_ms)
+                except (DeliveryError, LinkError) as exc:
+                    self.failed = True
+                    self.aborted = True
+                    self._record({'event': 'flush_failed',
+                                  'station': self._key(modem),
+                                  'error': str(exc), 'ms': now_ms})
+                    for other in (self.a, self.b):
+                        self._withhold(other, 'flush_failed', now_ms)
+                    break
+        self.termination = self._termination()
+        return self.termination
+
+    def _termination(self):
+        return {
+            'status': 'incomplete' if self.aborted else 'complete',
+            'accepted': self.accounting.accepted,
+            'pending': {'a': self.a.last_pending, 'b': self.b.last_pending},
+            'pending_semantics': ('destination device input-queue depth at its last '
+                                  'write receipt; not application processing'),
+            'port_consumed': self.accounting.port_consumed,
+            'port_consumed_semantics': (
+                'aggregate destination UART taken; includes modem-generated '
+                'responses and pre-baseline queue, so it is not a peer-payload sum'),
+            'verified': self.accounting.verified,
+            'undelivered': list(self.undelivered),
+            'undelivered_bytes': sum(item['bytes'] for item in self.undelivered),
+            'undelivered_semantics': ('buffered bytes never offered to the peer; '
+                                      'identities are preserved in the receipt'),
+        }
+
+    def _key(self, modem):
+        return 'a' if modem is self.a else 'b'
+
+    def _withhold(self, modem, reason, now_ms):
+        """Record buffered bytes without delivering them to the failed peer."""
+        key = self._key(modem)
+        payload = modem.pending_payload()
+        command = modem.pending_command()
+        if payload and (key, 'payload') not in self._withheld:
+            self._withheld.add((key, 'payload'))
+            self.undelivered.append({'station': key, 'kind': 'payload',
+                                     'bytes': len(payload), 'data': payload.hex(),
+                                     'reason': reason})
+            self._record({'event': 'payload_withheld', 'station': key,
+                          'bytes': len(payload), 'data': payload.hex(),
+                          'reason': reason, 'ms': now_ms})
+        if command and (key, 'command') not in self._withheld:
+            self._withheld.add((key, 'command'))
+            self.undelivered.append({'station': key, 'kind': 'unterminated_command',
+                                     'bytes': len(command), 'data': command.hex(),
+                                     'reason': reason})
+            self._record({'event': 'command_withheld', 'station': key,
+                          'bytes': len(command), 'data': command.hex(),
+                          'reason': reason, 'ms': now_ms})
 
     def dial(self, modem, number, now_ms):
         number = ''.join(ch for ch in number if ch.isdigit())
@@ -769,8 +873,10 @@ class ModemPair:
             try:
                 accepted = peer.deliver(value)
             except DeliveryError as exc:
+                self.failed = True
                 if exc.receipt is not None:
                     self._account_write(exc.receipt)
+                    peer.last_pending = exc.receipt.pending
                 else:
                     self.accounting.refused_by_guest += offered
                 self._record({'event': 'delivery_failed', 'direction': direction,
@@ -779,6 +885,7 @@ class ModemPair:
                               'error': str(exc)})
                 raise
             if accepted != offered:
+                self.failed = True
                 self.accounting.refused_by_guest += offered
                 self._record({'event': 'delivery_refused', 'direction': direction,
                               'offered': offered, 'accepted': accepted})
@@ -808,7 +915,17 @@ class ModemPair:
                 self._handle(modem, payload, now_ms)
 
     def flush(self, now_ms):
-        """Resolve bytes still held by either modem at the end of a session."""
+        """Resolve bytes still held by either modem at the end of a session.
+
+        After a failure there is no healthy destination to receive them, so held
+        bytes are recorded as undelivered instead of being offered.
+        """
+        if self.termination is not None:
+            return
+        if self.failed:
+            for modem in (self.a, self.b):
+                self._withhold(modem, 'session_aborted', now_ms)
+            return
         for modem in (self.a, self.b):
             for payload in modem.flush(now_ms):
                 self._handle(modem, payload, now_ms)
@@ -820,20 +937,36 @@ class ModemPair:
         recorded as provenance only: the two guests boot independently and their
         clocks are not comparable, so they are never used for modem timing.
         """
+        if self.failed:
+            raise DeliveryError('session already failed; refusing further delivery')
         for modem, port in ((self.a, ports[0]), (self.b, ports[1])):
-            data, meta = port.receive()
+            key = self._key(modem)
+            try:
+                data, meta = port.receive_all()
+            except LinkError:
+                self.failed = True
+                raise
             lost = meta.get('lost') or 0
             delta = meta.get('consumed_delta') or 0
+            if meta.get('baseline'):
+                self.port_baseline[key] = {'taken': meta.get('initial_taken'),
+                                           'pending': meta.get('initial_pending')}
             self.accounting.observed += len(data)
-            self.accounting.consumed += delta
+            self.accounting.port_consumed += delta
             self._record({'event': 'observed', 'station': modem.name or modem.number,
                           'bytes': len(data), 'data': data.hex(),
                           'guest_ms': meta.get('ms'), 'host_ms': now_ms,
                           'last_ms': meta.get('last_ms'), 'from': meta.get('from'),
                           'next': meta.get('next'), 'lost': lost,
                           'taken': meta.get('taken'), 'consumed_delta': delta,
-                          'pending': meta.get('pending')})
+                          'pending': meta.get('pending'),
+                          'reads': meta.get('reads'),
+                          'drained': meta.get('drained'),
+                          'baseline': meta.get('baseline'),
+                          'initial_taken': meta.get('initial_taken'),
+                          'initial_pending': meta.get('initial_pending')})
             if lost:
+                self.failed = True
                 self._record({'event': 'observed_loss', 'station': modem.name or modem.number,
                               'lost': lost, 'guest_ms': meta.get('ms'), 'host_ms': now_ms})
                 raise DeliveryError(

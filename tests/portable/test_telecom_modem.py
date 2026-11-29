@@ -7,7 +7,7 @@ runs are payload, never local echo and never silently dropped.
 import unittest
 
 from deskmate_formats.telecom.link import (
-    ACCEPTED, PARTIAL, REJECTED, UNKNOWN, DeliveryError, SendReceipt,
+    ACCEPTED, PARTIAL, REJECTED, UNKNOWN, DeliveryError, LinkError, SendReceipt,
 )
 from deskmate_formats.telecom.modem import ModemConfig, ModemPair, VirtualModem
 
@@ -461,18 +461,37 @@ class CommandSemanticsTests(unittest.TestCase):
         self.assertIn('not general Hayes compatibility', report['implementation'])
 
 
-class DeliveryAccountingTests(unittest.TestCase):
+class PumpIntegrationTests(unittest.TestCase):
     class FakePort:
-        def __init__(self, data=b'', lost=0, ms=7):
+        def __init__(self, data=b'', lost=0, ms=7, taken=0, pending=0):
             self.data = data
             self.lost = lost
             self.ms = ms
+            self.taken = taken
+            self.pending = pending
             self.lines = None
+            self._first = True
+            self._initial_taken = None
+            self._initial_pending = None
+            self._last_taken = None
 
-        def receive(self):
+        def receive_all(self):
+            baseline = self._first
+            delta = 0 if baseline else self.taken - self._last_taken
+            if baseline:
+                self._first = False
+                self._initial_taken = self.taken
+                self._initial_pending = self.pending
+            self._last_taken = self.taken
             return self.data, {'lost': self.lost, 'ms': self.ms,
                                'from': 0, 'next': len(self.data),
-                               'pos': len(self.data), 'taken': 0, 'retained': 0}
+                               'pos': len(self.data), 'taken': self.taken,
+                               'taken_total': self.taken,
+                               'consumed_delta': delta, 'retained': 0,
+                               'pending': self.pending, 'reads': 1,
+                               'drained': True, 'baseline': baseline,
+                               'initial_taken': self._initial_taken,
+                               'initial_pending': self._initial_pending}
 
         def set_lines(self, **values):
             self.lines = values
@@ -519,6 +538,46 @@ class DeliveryAccountingTests(unittest.TestCase):
         pair.feed(a, b'X', 10)
         self.assertEqual(delivered[-1], b'X')
         self.assertEqual(pair.totals['a_to_b'], 1)
+
+    def test_pump_reports_the_baseline_queue_and_taken_counter(self):
+        pair, a, b, _ = build()
+        pair.pump([self.FakePort(taken=12, pending=3), self.FakePort()], 100)
+        baseline = pair.accounting_summary()['port_baseline']
+        self.assertEqual(baseline['a'], {'taken': 12, 'pending': 3})
+        self.assertEqual(baseline['b'], {'taken': 0, 'pending': 0})
+
+    def test_port_consumption_includes_modem_generated_bytes(self):
+        pair, a, b, _ = connected()
+        port = self.FakePort(taken=4)
+        pair.pump([port, self.FakePort()], 100)
+        port.taken = 37
+        pair.pump([port, self.FakePort()], 110)
+        # CONNECT and RING were already taken by the UARTs; that aggregate port
+        # population is not the peer-payload total and must not be compared
+        # with it as if the bytes were the same population.
+        summary = pair.accounting_summary()
+        self.assertEqual(summary['port_consumed'], 33)
+        self.assertEqual(summary['totals'], {'a_to_b': 0, 'b_to_a': 0})
+        self.assertIn('not the relayed peer-payload', summary['port_consumed_domain'])
+
+    def test_failed_baseline_read_fails_closed(self):
+        pair, a, b, _ = build()
+
+        class Broken(self.FakePort):
+            def receive_all(self):
+                raise LinkError('endpoint busy')
+
+        with self.assertRaises(LinkError):
+            pair.pump([Broken(), self.FakePort()], 100)
+        self.assertTrue(pair.failed)
+        self.assertEqual(pair.close(110, aborted=True)['status'], 'incomplete')
+
+    def test_pump_refuses_more_delivery_after_a_failure(self):
+        pair, a, b, _ = build()
+        with self.assertRaises(DeliveryError):
+            pair.pump([self.FakePort(b'A', lost=4), self.FakePort()], 100)
+        with self.assertRaises(DeliveryError):
+            pair.pump([self.FakePort(), self.FakePort()], 110)
 
 
 class BatchedTimingTests(unittest.TestCase):
@@ -650,6 +709,52 @@ class DeliveryAccountingTests(unittest.TestCase):
         self.assertEqual(pair.accounting.refused_by_guest, 4)
         self.assertEqual(pair.accounting.accepted, 0)
         self.assertEqual(pair.totals['a_to_b'], 0)
+
+    def test_aborted_close_withholds_payload_instead_of_delivering_it(self):
+        pair, a, b, _ = connected()
+        delivered = []
+        b.sink = lambda data: (delivered.append(bytes(data)), len(data))[1]
+        pair.feed(a, b'+', 20)
+        self.assertEqual(a.pending_payload(), b'+')
+        termination = pair.close(25, aborted=True)
+        self.assertEqual(delivered, [])
+        self.assertEqual(pair.totals['a_to_b'], 0)
+        self.assertEqual(termination['status'], 'incomplete')
+        self.assertEqual(termination['undelivered'], [
+            {'station': 'a', 'kind': 'payload', 'bytes': 1,
+             'data': '2b', 'reason': 'session_aborted'}])
+        self.assertEqual(termination['undelivered_bytes'], 1)
+        # The identity stays inspectable; withholding is not a silent discard.
+        self.assertEqual(a.pending_payload(), b'+')
+
+    def test_aborted_close_records_an_unterminated_command(self):
+        pair, a, b, _ = build()
+        pair.feed(a, b'AT', 0)
+        termination = pair.close(10, aborted=True)
+        kinds = [item['kind'] for item in termination['undelivered']]
+        self.assertIn('unterminated_command', kinds)
+        command = [item for item in termination['undelivered']
+                   if item['kind'] == 'unterminated_command'][0]
+        self.assertEqual(command['data'], b'AT'.hex())
+
+    def test_healthy_close_flushes_held_payload(self):
+        pair, a, b, out = connected()
+        pair.feed(a, b'Z+', 20)
+        termination = pair.close(25)
+        self.assertEqual(termination['status'], 'complete')
+        self.assertEqual(termination['undelivered_bytes'], 0)
+        self.assertEqual(pair.totals['a_to_b'], 2)
+        self.assertTrue(bytes(out['b']).endswith(b'Z+'))
+
+    def test_termination_separates_accepted_pending_consumed_and_verified(self):
+        pair, a, b, _ = connected()
+        b.sink = lambda data: SendReceipt(len(data), len(data), ACCEPTED, 4)
+        pair._handle(a, ('data', b'ABCD'), 20)
+        termination = pair.close(30)
+        self.assertEqual(termination['accepted'], 4)
+        self.assertEqual(termination['pending'], {'a': None, 'b': 4})
+        self.assertEqual(termination['port_consumed'], 0)
+        self.assertEqual(termination['verified'], 0)
 
 
 if __name__ == '__main__':

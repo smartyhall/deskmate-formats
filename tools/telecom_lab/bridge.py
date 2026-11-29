@@ -6,13 +6,15 @@ application, not the transport, is what carries the conversation.  The emulator
 is not told anything about the peer: bytes one guest wrote are offered to the
 other guest's receiver unchanged, and every transfer is journaled.
 
-The relay is strict.  A report that the guest's UART dropped bytes, or a write
-the destination device did not fully queue, aborts the session with its receipt
-instead of continuing over a transfer that can no longer be verified.  The
-receipt's accounting states exactly which bytes were observed, offered and
-accepted, and derives port-level ``consumed`` bytes from the pinned ``taken``
-counter.  ``verified`` stays zero: only an external check can confirm that the
-native application processed the bytes.
+The relay is strict.  A failed initial baseline read, a report that the guest's
+UART dropped bytes, or a write the destination device did not fully queue
+aborts the session with its receipt instead of continuing over a transfer that
+can no longer be verified.  The receipt's accounting states exactly which bytes
+were observed, offered and accepted, and derives aggregate ``port_consumed``
+bytes from the pinned ``taken`` counter.  That counter is port-level and
+includes any bytes queued before the baseline, so it is not compared with the
+peer-payload totals.  ``verified`` stays zero: only an external check can
+confirm that the native application processed the bytes.
 """
 import argparse
 import json
@@ -60,15 +62,27 @@ def main(argv=None):
         events.append(event)
         print(json.dumps(event), flush=True)
 
+    baseline_error = None
     for name, serial in (('a', serial_a), ('b', serial_b)):
+        # The first read establishes the position, taken-counter baseline and
+        # queue depth.  A failed baseline read is not an empty baseline: the
+        # relay is not started, because it could not qualify what it observes.
         try:
-            history, meta = serial.receive()
-        except LinkError:
-            history, meta = b'', None
+            history, meta = serial.receive_all()
+        except LinkError as exc:
+            baseline_error = f'{name}: initial baseline read failed: {exc}'
+            journal({'event': 'baseline_failed', 'station': name, 'error': str(exc)})
+            break
+        journal({'event': 'baseline', 'station': name,
+                 'from': meta['from'], 'next': meta['next'], 'pos': meta['pos'],
+                 'lost': meta['lost'], 'taken': meta['initial_taken'],
+                 'pending': meta['initial_pending'], 'reads': meta['reads'],
+                 'drained': meta['drained']})
         if history:
             journal({'event': 'skipped_history', 'station': name,
                      'bytes': len(history), 'data': history.hex(),
-                     'lost': None if meta is None else meta.get('lost')})
+                     'lost': meta['lost'], 'reads': meta['reads'],
+                     'drained': meta['drained']})
 
     bridge = NullModem(serial_a, serial_b, journal=journal, strict=True)
     started = time.time()
@@ -79,9 +93,11 @@ def main(argv=None):
         due.append((started + args.line_delay * (len(args.a_line) + index + 1),
                     client_b, text, 'b'))
     stamp = 0
-    aborted = False
+    aborted = baseline_error is not None
+    if aborted:
+        journal({'event': 'session_aborted', 'error': baseline_error})
     try:
-        while time.time() - started < args.seconds:
+        while not aborted and time.time() - started < args.seconds:
             try:
                 bridge.pump()
             except DeliveryError as exc:
@@ -105,11 +121,16 @@ def main(argv=None):
                 stamp += 5
             time.sleep(0.05)
     finally:
+        termination = bridge.termination(aborted=aborted)
         receipt = {'totals': bridge.totals, 'offered': bridge.offered,
                    'accounting': bridge.accounting_summary(),
+                   'termination': termination,
+                   'baseline': {'status': 'failed' if baseline_error else 'established',
+                                'error': baseline_error},
                    'events': events, 'elapsed_s': round(time.time() - started, 3),
-                   'aborted': aborted,
-                   'status': 'incomplete' if aborted else 'completed'}
+                   'aborted': termination['status'] != 'complete',
+                   'status': termination['status'],
+                   'last_error': baseline_error}
         Path(args.receipt).write_text(json.dumps(receipt, indent=1), encoding='utf-8')
         print(f"receipt {args.receipt}: totals {bridge.totals}, "
               f"status {receipt['status']}")

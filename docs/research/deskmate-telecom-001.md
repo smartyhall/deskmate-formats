@@ -303,20 +303,41 @@ The transport now distinguishes, in its journal and receipt:
 | `partial` | Offered bytes in a write the device only partly queued | Yes, from the receipt |
 | `rejected` | Offered bytes a write refused outright | Yes, from the receipt |
 | `unknown` | Offered bytes whose acceptance the device did not report | Yes, as unknown |
-| `consumed` | Bytes the destination UART demonstrably took, from the cumulative `taken` counter | Yes, at port level; application processing not proven |
+| `port_consumed` | Aggregate bytes the destination UART took from its input queue, from the cumulative `taken` counter | Yes, at port level; includes modem responses and pre-baseline queue; application processing not proven |
 | `verified` | Bytes confirmed in the native application or a saved artifact | Only by an external check |
+
+`port_consumed` is deliberately a separate accounting domain. It counts one
+port's input queue, whatever put bytes there: in a paired modem session the same
+`taken` counter includes `CONNECT`, `RING`, command echo and any bytes already
+queued when observation began. It is therefore not a peer-payload total and is
+not compared with `observed`, `offered` or `accepted` as if the populations were
+identical. The receipt states this in `port_consumed_domain` and
+`port_consumed_not_comparable_to`; per-station `port_baseline` records the
+cumulative `taken` and `pending` depth at the first read. That first read is the
+baseline, so bytes taken before it are excluded, while bytes already queued then
+are not.
 
 Reads are validated against the pinned protocol, not merely decoded: `from <= next
 <= pos`, `next - from` equals the returned byte count, a nonzero `lost` equals the
 skipped span, counters are non-negative integers, `last_ms` does not follow `ms`,
-and `taken` and `pos` never move backwards. A read that reports loss, a write the
-destination only partly queued, a rejected write, and a write whose acceptance
-the device did not report all abort the session with the receipt preserved. The
-pinned write command either queues every offered byte or fails; a partial or
-unreported success therefore indicates a protocol mismatch and is classified as
-such rather than treated as delivery. Attempted writes are never counted as
-delivery. `consumed` is derived from `taken`; `verified` stays zero unless an
-external check sets it.
+and `taken` and `pos` never move backwards. A bounded read can stop at the chunk
+limit while `pos` is still ahead, so the relays use `receive_all`, which reads
+until no retained history remains and fails explicitly if it cannot. A read that
+reports loss, a write the destination only partly queued, a rejected write, and a
+write whose acceptance the device did not report all abort the session with the
+receipt preserved. The pinned write command either queues every offered byte or
+fails; a partial or unreported success therefore indicates a protocol mismatch
+and is classified as such rather than treated as delivery. Attempted writes are
+never counted as delivery. `verified` stays zero unless an external check sets it.
+
+Session termination keeps the populations apart. `close()` flushes held payload
+on a healthy session, but an aborted session never writes buffered bytes to the
+destination that failed: `termination.undelivered` records each withheld buffer
+with its station, kind, length and hex identity, and the status is `incomplete`.
+`termination` also reports `accepted` (queued to the destination), `pending` (the
+destination device's queue depth at its last write receipt), `port_consumed`
+(aggregate UART taken) and `verified` (zero). Both runners now treat a failed
+initial baseline read as fatal; neither substitutes an empty baseline.
 
 Timing is also stated at its real resolution. Each serial receipt is one batch
 with one guest timestamp, so bytes inside a batch are treated as arriving
@@ -381,15 +402,18 @@ buffer with on/off, load, save-as, display, clear and print, and Help F1.
   was captured byte-exactly in the earlier pass; a single clean bidirectional
   null-modem receipt through the host relay was not re-taken before this report.
 - **The hardened transport was qualified portably, not natively.** Escape,
-  lifecycle, command and accounting behaviour is covered by the 113 portable
+  lifecycle, command and accounting behaviour is covered by the 135 portable
   `test_telecom_*` tests and by the preserved image; this pass did not run a new
   native session, so it adds no new guest observation.
 - **Port-level consumption is observable; application consumption is not.** The
   pinned automation device exposes a cumulative `taken` counter, so current
   tooling reports how many bytes the destination UART took from its input queue.
-  It does not show that the native application read, processed or displayed them,
-  and the retained 2026-11-28 receipt predates `taken` capture. The report
-  therefore keeps queued and consumed distinct from verified.
+  That counter is one aggregate population: it also includes modem responses and
+  anything queued before the baseline, so it is reported as `port_consumed`, not
+  as a peer-payload total. It does not show that the native application read,
+  processed or displayed them, and the retained 2026-11-28 receipt predates
+  `taken` capture. The report therefore keeps queued and consumed distinct from
+  verified.
 - **Timing resolution is a batch.** One guest timestamp covers a whole serial
   receipt, and the two guests are independently clocked, so guard and ring timing
   comes from the host clock and guest timestamps are provenance only.

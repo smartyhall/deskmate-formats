@@ -155,6 +155,55 @@ class SerialPortTests(unittest.TestCase):
         self.assertEqual(meta['last_ms'], 10)
         self.assertEqual(meta['ms'], 1000)
 
+    def test_receive_all_drains_more_than_one_read(self):
+        port = SerialPort(FakeClient(chunks=[{'data': '41', 'pos': 3},
+                                             {'data': '4242', 'from': 1, 'pos': 3}]),
+                          port=2)
+        data, meta = port.receive_all()
+        self.assertEqual(data, b'ABB')
+        self.assertEqual(meta['reads'], 2)
+        self.assertEqual(meta['from'], 0)
+        self.assertEqual(meta['next'], 3)
+        self.assertEqual(meta['retained'], 0)
+        self.assertTrue(meta['drained'])
+
+    def test_receive_all_refuses_history_it_cannot_drain(self):
+        port = SerialPort(FakeClient(chunks=[{'data': '41', 'pos': 9}]), port=2)
+        with self.assertRaises(LinkError):
+            port.receive_all(max_reads=3)
+
+    def test_baseline_reports_the_initial_queue_and_taken_counter(self):
+        port = SerialPort(FakeClient(chunks=[{'data': '', 'pending': 4, 'taken': 2},
+                                             {'data': '', 'pending': 1, 'taken': 2}]),
+                          port=2)
+        _, first = port.receive()
+        self.assertTrue(first['baseline'])
+        self.assertEqual(first['initial_pending'], 4)
+        self.assertEqual(first['initial_taken'], 2)
+        _, second = port.receive()
+        self.assertFalse(second['baseline'])
+        self.assertEqual(second['initial_pending'], 4)
+        self.assertEqual(second['initial_taken'], 2)
+
+    def test_failed_baseline_read_does_not_become_the_baseline(self):
+        class Flaky(FakeClient):
+            def _call(self, command):
+                if command.startswith('serial read') and not self.calls:
+                    self.calls.append(command)
+                    raise RuntimeError('endpoint busy')
+                return super()._call(command)
+
+        client = Flaky(chunks=[{'data': '41', 'taken': 3, 'pending': 2}])
+        port = SerialPort(client, port=2)
+        with self.assertRaises(LinkError):
+            port.receive()
+        self.assertIsNone(port._taken)
+        data, meta = port.receive()
+        self.assertEqual(data, b'A')
+        self.assertTrue(meta['baseline'])
+        self.assertEqual(meta['initial_taken'], 3)
+        self.assertEqual(meta['initial_pending'], 2)
+
     def test_consumed_delta_comes_from_the_taken_counter(self):
         port = SerialPort(FakeClient(chunks=[{'data': '41', 'taken': 2},
                                              {'data': '', 'taken': 5}]), port=2)
@@ -232,8 +281,9 @@ class NullModemTests(unittest.TestCase):
         summary = bridge.accounting_summary()
         self.assertEqual(summary['observed'], 13)
         self.assertEqual(summary['accepted'], 13)
-        self.assertEqual(summary['consumed'], 0)
+        self.assertEqual(summary['port_consumed'], 0)
         self.assertEqual(summary['verified'], 0)
+        self.assertNotIn('consumed', summary)
 
     def test_reported_loss_fails_closed_and_is_journaled(self):
         a, b = ports([{'data': '41', 'lost': 3}], [])
@@ -263,15 +313,53 @@ class NullModemTests(unittest.TestCase):
         self.assertEqual(bridge.accounting.accepted, 2)
         self.assertEqual(bridge.accounting.offered, 4)
 
-    def test_consumed_bytes_are_attributed_to_the_counterpart(self):
+    def test_port_consumed_bytes_are_attributed_to_the_counterpart(self):
         a, b = ports([{'data': '41'}], [{'data': '', 'taken': 0}, {'data': '', 'taken': 3}])
         bridge = NullModem(a, b)
         bridge.pump()
         bridge.pump()
         summary = bridge.accounting_summary()
-        self.assertEqual(summary['consumed'], 3)
-        self.assertEqual(summary['consumed_by_direction'],
+        self.assertEqual(summary['port_consumed'], 3)
+        self.assertEqual(summary['port_consumed_by_direction'],
                          {'a_to_b': 3, 'b_to_a': 0})
+
+    def test_pump_drains_retained_history_before_offering_it(self):
+        a, b = ports([{'data': '41', 'pos': 3},
+                      {'data': '4242', 'from': 1, 'pos': 3}], [{'data': ''}])
+        bridge = NullModem(a, b)
+        bridge.pump()
+        self.assertEqual(b.client.writes, [b'ABB'])
+        self.assertEqual(bridge.totals['a_to_b'], 3)
+        self.assertIn('retained_history_drained',
+                      [event['event'] for event in bridge.events])
+
+    def test_port_consumption_is_reported_as_an_aggregate_domain(self):
+        a, b = ports([{'data': '41'}], [{'data': '', 'taken': 0}])
+        summary = NullModem(a, b).accounting_summary()
+        self.assertIn('modem-generated', summary['port_consumed_semantics'])
+        self.assertIn('not the relayed peer-payload', summary['port_consumed_domain'])
+        self.assertEqual(summary['port_consumed_not_comparable_to'],
+                         ['observed', 'offered', 'accepted'])
+
+    def test_termination_separates_accepted_pending_consumed_and_verified(self):
+        a, b = ports([{'data': '414243'}], [],
+                     write_reply={'ok': True, 'port': 2, 'queued': 3, 'pending': 5})
+        bridge = NullModem(a, b)
+        bridge.pump()
+        termination = bridge.termination()
+        self.assertEqual(termination['status'], 'complete')
+        self.assertEqual(termination['accepted'], 3)
+        self.assertEqual(termination['pending'], {'a': None, 'b': 5})
+        self.assertEqual(termination['port_consumed'], 0)
+        self.assertEqual(termination['verified'], 0)
+        self.assertEqual(termination['undelivered'], [])
+
+    def test_failed_relay_terminates_incomplete(self):
+        a, b = ports([{'data': '41'}], [], write_reply={'ok': True, 'port': 2})
+        bridge = NullModem(a, b)
+        with self.assertRaises(DeliveryError):
+            bridge.pump()
+        self.assertEqual(bridge.termination()['status'], 'incomplete')
 
     def test_rejected_write_fails_closed(self):
         a, b = ports([{'data': '41'}], [], write_reply={'ok': True, 'port': 2, 'queued': 0})
