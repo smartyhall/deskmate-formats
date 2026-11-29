@@ -19,6 +19,10 @@ import struct
 PAGE = 1024
 INDEX_HEADER_SIZE = 40
 GROUP = 246
+ROW_MARKER = 0x80
+#: A row ends at `0x01 0x02`; the `0x03` after the last row ends the row list.
+ROW_TERMINATOR = b'\x01\x02'
+ROW_LIST_END = 0x03
 
 
 def sha256(data):
@@ -63,23 +67,34 @@ def index_page(data, page):
 
 
 def rows(data, page, count):
-    """Walk the packed row framing from the first record of a DATA page."""
+    """Walk the packed row framing from the first record of a DATA page.
+
+    A row ends at `0x01 0x02`, the measured row terminator, and the `0x03`
+    after the last row ends the row list. They are different delimiters: a
+    reader that searched for `0x01 0x03` would skip every row terminator and
+    report the list end as a missing terminator.
+
+    Returns the rows and a description of the byte that ends the row list.
+    """
     out, cursor = [], page * PAGE
     for _ in range(count):
-        if cursor + 2 > len(data) or data[cursor] != 0x80:
+        if cursor + 2 > len(data) or data[cursor] != ROW_MARKER:
             out.append({'offset': cursor, 'error': 'row marker missing'})
-            break
-        end = data.find(b'\x01\x03', cursor)
+            return out, {'offset': cursor, 'byte': None, 'terminator': False}
+        end = data.find(ROW_TERMINATOR, cursor + 2)
         if end < 0:
             out.append({'offset': cursor, 'error': 'row terminator missing'})
-            break
+            return out, {'offset': cursor, 'byte': None, 'terminator': False}
         end += 2
         fields = data[cursor + 2:end - 2].split(b'\x01')
         out.append({'offset': cursor, 'length': end - cursor,
                     'raw_hex': data[cursor:end].hex(),
                     'fields': [f.decode('ascii', 'replace') for f in fields]})
         cursor = end
-    return out
+    if cursor >= len(data):
+        return out, {'offset': cursor, 'byte': None, 'terminator': False}
+    return out, {'offset': cursor, 'byte': f'0x{data[cursor]:02x}',
+                 'terminator': data[cursor] == ROW_LIST_END}
 
 
 def report(data):
@@ -98,9 +113,10 @@ def report(data):
         tokens = data_table['tokens']
         data_page, index_page_number, count = int(tokens[2]), int(tokens[7]), int(tokens[4])
         groups, entries = index_page(data, index_page_number)
+        row_list, row_list_end = rows(data, data_page, count)
         result.update({'data_page': data_page, 'index_page': index_page_number,
                        'record_count': count, 'groups': groups, 'entries': entries,
-                       'rows': rows(data, data_page, count + 2)})
+                       'rows': row_list, 'row_list_end': row_list_end})
     return result
 
 
