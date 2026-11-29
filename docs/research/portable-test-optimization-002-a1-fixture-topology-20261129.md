@@ -281,3 +281,10 @@ The measurements, controls and limits above remain this campaign's own and are n
 restated. The directly measured mechanism, the interpreter identities and the
 reconciliation record are in the
 [correction 001 record](supervisor-process-tree-correction-001-20261129.md).
+
+PR #247 has since merged to `main` as `cddb7ef`. The final round on the reconciled
+fixture is recorded in that record's §12: an existing empty marker is now counted
+as a partial publication rather than folded into absence, the base-interpreter
+substitution is restricted to Windows, and the remaining fixture cleanup paths are
+identity-checked with the residual window stated. The history, measurements and
+controls above are unchanged.

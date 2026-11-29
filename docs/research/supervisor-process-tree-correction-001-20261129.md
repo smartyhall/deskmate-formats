@@ -136,13 +136,14 @@ reconciliation of this campaign's correction with the independent A1 change in
 `freebuff/portable-test-optimization-002` (§11), and each half is kept for the
 reason it was introduced.
 
-* `_direct_interpreter()` returns `sys._base_executable` when it exists on disk and
-  differs from `sys.executable`, and `sys.executable` otherwise. The base
-  executable is the interpreter the environment was created from, so starting it
-  adds no level; the existence check keeps a stale or absent value from becoming a
-  launch error, the equality check leaves a system interpreter untouched, and the
-  fallback is therefore the honest answer off Windows and outside a virtual
-  environment.
+* `_direct_interpreter()` returns `sys.executable` on every non-Windows platform,
+  and on Windows `sys._base_executable` when it exists on disk and differs from
+  `sys.executable`, falling back to `sys.executable` otherwise. The base executable
+  is the interpreter the environment was created from, so starting it adds no
+  level; the existence check keeps a stale or absent value from becoming a launch
+  error, and the equality check leaves a system interpreter untouched. The
+  substitution is Windows-only because that is the only place the extra level has
+  been measured (§8), not because the value is unavailable elsewhere.
 * `FIXTURE_INTERPRETER` is that value, used for the owner **and** passed to the
   spawner for the child.
 * The spawner publishes `"%d %d" % (os.getpid(), child.pid)` into a pending file,
@@ -167,9 +168,21 @@ production code was at fault, but the fixture had itself become a race.
 
 The reconciled form keeps A1's atomic publication and widens the payload, and the
 read is a single `read_text()` per poll: existence is never tested separately from
-the read it guards, and both values always come from the same publication. A
-control writing a single value, a non-numeric value or an empty file shows all
-three reading as “not yet published” rather than being converted or half-accepted.
+the read it guards, and both values always come from the same publication.
+
+The first form of that read still conflated two different facts. It caught
+`FileNotFoundError` and an empty file with the same `fields = []`, so the
+descheduled-spawner regression could not count an existing empty marker as a
+partial publication: a writer that created the marker and then filled it in place
+satisfied “no partial marker was visible to a reader” while producing exactly one.
+An existing file with no payload is now `PARTIAL`, distinct from `ABSENT`, and the
+regression counts it. A control runs the same deliberately non-atomic writer
+against both versions of the regression: the pre-correction form **passes** it (and
+19 of its polls during the 0.4 s pause saw an existing empty marker, which it did
+not count), while the corrected form **fails** it with
+`[()] != [] : a partial marker was visible to a reader`. A writer that emits the
+two-value payload in two writes fails both versions — that is the wider window this
+section opened — so both shapes are fenced.
 
 ### 5.2 Cleanup ownership
 
@@ -185,6 +198,28 @@ member below it — and no unconditional `kill()` of a recorded PID remains.
 The assertion that a genuinely surviving direct child must be reported `alive` is
 unchanged, and so is the rest of the test: the owner-gone assertion, the
 `stopped()` refusal, and the trailing clean-up and durable-scope check.
+
+Review of the remaining paths found four unconditional `kill()` calls on recorded
+numbers: the synthetic owner in `spawn()`, the owner in the descheduled-spawner
+regression, and the owner and leaf in the Windows grandchild test. All four are now
+identity-checked through the same `clean_member()`. The grandchild test's kill of
+the intermediate parent is the test's own act rather than cleanup — it creates the
+condition under test — and it now asserts that the number is still `alive`
+immediately before it: a narrowing, not a guarantee. `clean_tree()` keeps its
+documented authority over the tree it created and kills numbers returned by
+`live_pids()`, which verifies each member's identity first, so it too signals only
+what it recognises.
+
+This is identity checking, not race-free termination, and the record should not
+claim more. There is no portable “kill this number only if it still names instance
+X” operation, so an instance can in principle be replaced between
+`verify_process()` and `kill()`. Truly race-free termination needs a handle
+retained from creation — `OpenProcess` and then `TerminateProcess` on Windows,
+`pidfd_send_signal` on Linux — which `Popen` does not hand back and which the
+fixture deliberately does not take a platform dependency to obtain. What the
+creation stamp buys is that the exposure is two adjacent calls at cleanup instead
+of the whole test, and that a mismatch is left to expire instead of being
+signalled.
 
 The identity check is a PID comparison rather than a path comparison on purpose.
 A negative control that forces the launcher back was first written as a
@@ -238,31 +273,53 @@ running the spawner`.
 
 ## 8. Portability and interpreter selection
 
-* The selection is not Windows-specific: `sys._base_executable` is set for a virtual
-  environment on every platform, and the helper falls back to `sys.executable` when
-  it is absent, missing on disk or identical. On a system interpreter the fixture
-  behaves exactly as before.
-* In a POSIX environment `Scripts\python.exe` is a symbolic link rather than a
-  launcher, so the extra level does not exist and either path would work. The base
-  executable is still selected, which is the interpreter the environment was
-  created from; both scripts the fixture starts import only `os`, `subprocess`,
-  `sys` and `time`, and `-I` keeps the environment's site-packages out of the
-  picture, so no dependency on environment-provided packages is introduced.
-* The two POSIX-only tests skip on this host. No POSIX interpreter is available in
-  the laboratory, so the POSIX behaviour above rests on source inspection and on
-  the hosted CI matrix, not on a local run; this is a limitation, not a result.
+The substitution is restricted to Windows:
+
+```python
+if os.name != "nt":
+    return sys.executable
+```
+
+An earlier form of this record claimed the helper “changes nothing off Windows and
+nothing outside a virtual environment”. That was wrong, and the correction is worth
+keeping visible: a POSIX virtual environment also sets `sys._base_executable`, so a
+POSIX run inside one would have started the base interpreter in place of the
+environment's own. Nothing measured said that was needed. Swapping interpreters
+where the defect has never been observed is not a change the evidence supports, and
+it would have made the fixture's behaviour differ from its pre-correction behaviour
+on the platform where CI actually exercises both of the POSIX-only tests.
+
+* **Windows.** The launcher level is the measured configuration: a copy-mode
+  environment's `Scripts\python.exe` is `venvlauncher.exe`, which starts the base
+  interpreter one level down inside its job object (§4). Selecting the base
+  executable there removes exactly that level. The fallback still applies when
+  `sys._base_executable` is missing (older than 3.11), names a path no longer on
+  disk, or equals `sys.executable` (a system interpreter).
+* **POSIX.** The environment's `bin/python` is a symbolic link to the base
+  executable, or a copy of the real binary, so executing either is executing the
+  interpreter itself: no second level appears, and `sys.executable` already names
+  the process that runs the code. If some POSIX configuration ever did insert an
+  exec layer, selecting `sys._base_executable` would not be evidence that it had;
+  the PID premise in `spawn()` is what would fail, and it would fail by name.
+* **Not locally measured.** The two POSIX-only tests skip on this host and no POSIX
+  interpreter is available in the laboratory, so the POSIX paragraph rests on
+  source inspection and on the hosted CI matrix, not on a local run. This is a
+  limitation, not a result. What can be said precisely: the fixture now starts
+  `sys.executable` there, which is what it started before this campaign, so the
+  change cannot alter POSIX topology by construction rather than merely by
+  argument.
 * Not examined: Windows Store (Appx) Python, pyenv-win shims, conda environments
   and other distributions whose `sys.executable` is an indirection. For those the
-  new PID assertion would fail loudly rather than silently measuring the wrong
+  PID assertion would fail loudly rather than silently measuring the wrong
   topology, which is the intended failure mode.
 
 ## 9. Verification
 
 All runs used `PYTHONPATH=src` from the campaign worktree.
 
-Reconciled tree: 14 tests and the same two POSIX skips. Runs from the repository
-used `PYTHONPATH=src`; wheel runs resolved the package from an installed wheel, as
-CI does.
+Reconciled tree at `09ed678`, 14 tests and the same two POSIX skips. Runs from the
+repository used `PYTHONPATH=src`; wheel runs resolved the package from an installed
+wheel, as CI does. The final integration round's numbers are in §12.
 
 | Check | Result |
 | --- | --- |
@@ -308,7 +365,9 @@ conclusion independently, by measurement rather than by kernel-level probe, and 
 already been through its own review round. Its verified head, `c1b2db3`, was merged
 into this branch, so the fixture is a reconciliation of two implementations rather
 than a competing one; PR #249 is its identifiable successor and carries both
-histories and both campaigns' records.
+histories and both campaigns' records. #247 has since merged to `main` as
+`cddb7ef`; §12 records the final reconciliation against that main and the
+corrections made after review.
 
 Kept from A1, because each closes a gap this campaign did not:
 
@@ -349,12 +408,94 @@ child-only workaround, and the identification of `venvlauncher.exe` and the
 §4 was taken independently, on a virtual environment and interpreters created for
 this campaign. A1's measurements are cited as A1's and are not restated here.
 
+## 12. Final integration: #247 merged, and the corrections made after review
+
+#247 is merged to `main` as `cddb7ef` (parents `597b59a` and `c1b2db3`). This branch
+merged that `main` with an ordinary merge commit, so `origin/main` is an ancestor of
+the branch head and the pull request is no longer a successor to an open one: it
+carries the history that has merged and adds the corrections below.
+
+**No textual conflict was left to resolve.** This branch had already merged #247's
+exact head `c1b2db3`, so `main`'s only new content relative to the merge base was
+the merge commit itself; `git merge-tree --write-tree origin/main HEAD` reported no
+conflicted path and the merge produced a clean tree. What did need resolving was
+the record's own framing, which described #247 as open and this branch as its
+successor. Both the record and the receipt index now say the A1 change has merged
+and that this PR adds to it.
+
+Three fixture corrections followed review:
+
+1. **An existing empty marker is a partial publication (§5.1).** The read caught
+   `FileNotFoundError` and an empty file with the same empty field list, so the
+   descheduled-spawner regression could not see the one shape a non-atomic writer
+   produces first. `read_marker()` now returns `ABSENT`, `PARTIAL` or `COMPLETE`,
+   an existing file with no payload is `PARTIAL`, and the regression counts it.
+2. **The interpreter substitution is Windows-only (§8).** The earlier statement
+   that it “changes nothing off Windows” was wrong — a POSIX venv also sets
+   `sys._base_executable` — so the helper now returns `sys.executable` on every
+   non-Windows platform, and §8 states what that does and does not establish.
+3. **The remaining cleanup paths were re-reviewed for PID reuse (§5.2).** Four
+   unconditional kills on recorded numbers became identity-checked through
+   `clean_member()`, and the deliberate intermediate-parent kill now checks that
+   the number is alive first. The record distinguishes identity checking from
+   race-free termination instead of implying the latter.
+
+Control, using the reconciled two-value payload. Each writer ran the same
+regression — the pre-correction module (`09ed678`) and the current one — with the
+only difference being the poll's treatment of an existing empty marker:
+
+| Writer | Pre-correction regression | This regression |
+| --- | --- | --- |
+| Creates the marker, holds it empty 0.4 s, then writes both fields in place | **pass**, while 19 of its polls saw the existing empty marker and counted it as absence | **fail**: `[()] != [] : a partial marker was visible to a reader` |
+| Writes the owner, pauses, then the child (two values, two writes) | fail: `['13508']` | fail: `('13236',)` |
+| Atomic pending file and `os.replace` (this fixture) | pass | pass |
+
+The observation counts alongside the rows above come from polling the empty-hold
+writer exactly as the regression does: 6 absent, **19 existing-empty**, 1 complete.
+That is the window the earlier read could not see, reproduced with the payload this
+fixture actually uses.
+
+Verification at the submitted head:
+
+| Check | Result |
+| --- | --- |
+| `test_supervisor_process_tree`, system interpreter | 14 tests, `OK (skipped=2)`, 7.706 s |
+| `test_supervisor_process_tree`, copied environment | 14 tests, `OK (skipped=2)`, 7.482 s |
+| `test_supervisor_process_tree`, wheel installed in an environment | 14 tests, `OK (skipped=2)`, 8.156 s |
+| `test_supervisor_job_object`, system / copied / wheel environment | 4 tests `OK` each, 0.881 / 0.917 / 0.960 s |
+| `test_supervisor_driver`, wheel environment | 34 tests, `OK`, 98.838 s |
+| Control: non-atomic writers, both regression versions | 6 cases, as tabulated |
+| Control: launcher forced back, copied environment | 1 intended failure, `10624 != 14452`, owner-identity premise |
+| `ruff check src tests/portable tools` | all checks passed |
+| `python -m reuse lint` | 2 360 / 2 360 files compliant |
+| `python tools/audit_repository.py` | passed |
+| `python -m build` | wheel built and installed for qualification |
+| `git diff --name-only origin/main...HEAD -- src` | empty |
+
+One qualification detail is worth recording because it is the same hazard §9 names.
+A wheel placed only on `PYTHONPATH` (`pip install --target`) qualifies the test
+process, but not the processes the driver starts with `-I`: those ignore
+`PYTHONPATH` and loaded a machine-wide stale install, and
+`test_owner_termination_leaves_permanent_fence_and_read_only_restart` failed three
+times with “owner never durably observed acknowledgement”. Installed into the
+interpreter's own site-packages — a virtual environment with system site packages,
+so `jsonschema` is present — the same test passes and the whole module is 34/34.
+The failure is an artefact of the qualification method, not a result about this
+change, and it is recorded rather than retried until green.
+
+Limits of this round: one Windows host; the two POSIX-only tests skip, so the
+Windows-only restriction is verified by source inspection and by the hosted matrix,
+and its POSIX consequence is that the fixture starts `sys.executable` there — what
+it started before this campaign. Identity checks narrow the cleanup window; they do
+not close it.
+
 Usage accounting for this campaign is in the
 [startup](../evidence/agent-usage/freebuff-supervisor-process-tree-correction-001-20261129-startup.json),
 [completion](../evidence/agent-usage/freebuff-supervisor-process-tree-correction-001-20261129-completion.json)
 and [reconciliation](../evidence/agent-usage/freebuff-supervisor-process-tree-correction-001-20261129-reconciliation.json)
-receipts. Model identity, tokens, quota and paid spend are not observable from the
-agent's tools and are recorded as unknown.
+receipts, and the [final integration](../evidence/agent-usage/freebuff-supervisor-process-tree-correction-001-20261129-final-integration.json)
+receipt covers §12. Model identity, tokens, quota and paid spend are not observable
+from the agent's tools and are recorded as unknown.
 
 Visual exemplars: not applicable. The evidence is process identifiers, job flags
 and test output; there is no visual state to publish.
