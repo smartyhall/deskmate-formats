@@ -32,6 +32,13 @@ The initial supplemental receipt contract (schema version 1) includes:
 
 ## Receipts
 
+- [Supervisor process-tree correction 001 startup](freebuff-supervisor-process-tree-correction-001-20261129-startup.json)
+  and [completion](freebuff-supervisor-process-tree-correction-001-20261129-completion.json)
+  — receipts for the
+  [correction record](../../research/supervisor-process-tree-correction-001-20261129.md).
+  Runs are counted from the campaign's own command history, and the three topology
+  probe cases are the campaign's own measurements; model identity, tokens and
+  quota remain unknown and are recorded as null.
 - [Portable test performance and reliability 001](freebuff-portable-test-performance-001-20261129-completion.json)
 - [Portable test performance 001 review corrections](freebuff-portable-test-performance-001-20261129-review-corrections.json)
   — completion receipt for the

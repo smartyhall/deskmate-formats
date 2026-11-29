@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff coding agent (desktop client, Local browser target)",
+  "campaign_id": "supervisor-process-tree-correction-001",
+  "checkpoint": "completion",
+  "observed_at_utc": "2026-11-29",
+  "observed_at_note": "Host date 2026-11-29; exact UTC instant unknown to agent tools.",
+  "git_revision": null,
+  "git_revision_note": "Recorded in the pull request; this receipt ships with the branch that carries the correction.",
+  "execution_mode": "repository and test work in a dedicated campaign worktree named freebuff-supervisor-process-tree-correction-001; one disposable copy-mode virtual environment; three synthetic process-topology probe cases; focused process-tree, Job Object and Supervisor test runs under both the system interpreter and the environment's interpreter; repository, licensing and packaging checks; no emulator, guest or host-input work",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools; recorded as unknown rather than inferred.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": null,
+    "detail": "Test-run transcripts, probe records and check output summarised in the campaign report."
+  },
+  "coverage": "Issue #215's reported fixture failure reproduced under a copy-mode virtual environment and absent under the system interpreter; the launcher topology and the Job Object flags that end the intermediate level probed independently; the correction applied to the test fixture only; the same assertion and the conservative production behaviour left in place; a layered negative control that puts the launcher back and makes the fixture fail.",
+  "attribution_limits": "One Windows 10 laboratory host with CPython 3.13.17 (AMD64). The two POSIX-only tests skip there, so this campaign adds no local evidence about POSIX session scope; the hosted CI matrix decides that. Windows Store, pyenv-win and conda interpreters were not examined.",
+  "status": "fixture correction, regression fences, investigation record and receipts ready for independent review; no production behaviour changed; issue closure recommended only after integration",
+  "measurements": [
+    {
+      "name": "test_suite_invocations",
+      "value": 16,
+      "unit": "runs",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "negative_control_runs",
+      "value": 2,
+      "unit": "runs",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "topology_probe_cases",
+      "value": 3,
+      "unit": "cases",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "aborted_invocations",
+      "value": 2,
+      "unit": "runs",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null
+    }
+  ],
+  "measurement_note": "Runs are counted from this campaign's own command history: 16 invocations executed at least one test, and two negative-control invocations aborted on import without running a test. Provider allowance, tokens, context size, quota and paid spend remain unobservable and are recorded as unknown rather than zero. No elapsed-time or throughput claim is made from these counts.",
+  "private_evidence": "The copied Antigravity artifacts, the disposable virtual environment, probe scripts, probe JSON and control transcripts stay outside Git under the campaign's private evidence directory; the repository carries identities, hashes and measurements only."
+}

@@ -18,10 +18,38 @@ import unittest
 from deskmate_formats.observer import process_health
 from deskmate_formats.supervisor import process_tree
 
+
+def _direct_interpreter():
+    """The interpreter this fixture starts, which decides the topology it builds.
+
+    A Windows virtual environment created without symlink support copies
+    ``venvlauncher.exe`` to ``Scripts\\python.exe``. Starting that path does not
+    start the interpreter that runs the code: the launcher starts the base
+    executable one level down and holds it in a job object carrying both
+    ``KILL_ON_JOB_CLOSE`` and ``SILENT_BREAKAWAY_OK``, so ending the launcher ends
+    that level while what the level started survives, orphaned. A fixture that
+    starts the launcher therefore owns a chain it never meant to build, and a walk
+    from the launcher's number correctly finds nothing once the launcher is killed
+    (issue #215). The base executable names the interpreter the environment was
+    created from, so it adds no such level; it is absent outside a virtual
+    environment and is used only when it is really on disk, which keeps the
+    current interpreter as the fallback and the selection unchanged wherever no
+    launcher exists.
+    """
+    base = getattr(sys, "_base_executable", None)
+    if base and base != sys.executable and os.path.exists(base):
+        return base
+    return sys.executable
+
+
+#: The interpreter both the owner and the child are started with. Naming it once
+#: is what keeps the fixture's chain one level deep; see the helper above.
+INTERPRETER = _direct_interpreter()
+
 SPAWNER = (
-    "import subprocess, sys, time\n"
-    "subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(30)'])\n"
-    "open(sys.argv[1], 'w').write('spawned')\n"
+    "import os, subprocess, sys, time\n"
+    "child = subprocess.Popen([sys.argv[2], '-c', 'import time; time.sleep(30)'])\n"
+    "open(sys.argv[1], 'w').write('%d %d' % (os.getpid(), child.pid))\n"
     "time.sleep(30)\n"
 )
 
@@ -47,18 +75,30 @@ class ProcessTreeTests(unittest.TestCase):
     def spawn(self):
         marker = self.root / "spawned"
         kwargs = {} if os.name == "nt" else {"start_new_session": True}
-        process = subprocess.Popen([sys.executable, "-I", "-c", SPAWNER, str(marker)],
-                                   **kwargs)
+        process = subprocess.Popen([INTERPRETER, "-I", "-c", SPAWNER, str(marker),
+                                    INTERPRETER], **kwargs)
         self.addCleanup(kill, process.pid)
         for _ in range(600):
             if marker.exists():
                 break
             time.sleep(0.02)
         self.assertTrue(marker.exists(), "the synthetic spawner never reported")
+        running, child = (int(value) for value in
+                          marker.read_text(encoding="ascii").split())
+        self.addCleanup(kill, child)
+        # The claim names the PID this test started, so the process running the
+        # spawner has to be that process. A launcher in between would spend a
+        # level here and leave the claim describing something else (#215); the
+        # comparison is an operating-system identity rather than a path because
+        # a Windows venv launcher publishes its own path as ``sys.executable``
+        # inside the interpreter it starts, so paths agree in exactly the case
+        # this has to catch.
+        self.assertEqual(running, process.pid,
+                         "the spawned process must be the one running the spawner")
         claim = process_tree.tree_claim(process.pid)
         self.assertIsNotNone(claim)
         self.addCleanup(self.clean_tree, claim)
-        return process, claim
+        return process, claim, child
 
     def clean_tree(self, claim):
         """Fixture cleanup only, not the production path.
@@ -77,7 +117,18 @@ class ProcessTreeTests(unittest.TestCase):
             time.sleep(0.1)
 
     def test_an_owner_that_exited_still_reports_a_living_descendant(self):
-        process, claim = self.spawn()
+        """A dead owner says nothing about what it started.
+
+        The fixture establishes the premise it relies on first: the PID it claimed
+        is the process running the spawner, and exactly the direct child that
+        spawner reported is reachable from it, with no interpreter level in
+        between (see :data:`INTERPRETER`). The survivor after the kill is then that
+        same process, so ``alive`` cannot come from a deeper member the fixture
+        never meant to create.
+        """
+        process, claim, child = self.spawn()
+        self.assertEqual(process_tree.live_pids(claim).pids, (child,),
+                         "the owner must have exactly one reachable direct child")
         self.assertEqual(process_tree.tree_state(claim)["descendants"], "alive")
         kill(process.pid)
         process.wait(timeout=30)
@@ -90,6 +141,7 @@ class ProcessTreeTests(unittest.TestCase):
         self.assertIn(state["owner"], process_tree.OWNER_GONE)
         # The whole point: a dead owner says nothing about what it started.
         self.assertEqual(state["descendants"], "alive")
+        self.assertEqual(process_tree.live_pids(claim).pids, (child,))
         self.assertFalse(process_tree.stopped(claim))
         self.clean_tree(claim)
         if claim["scope"] in process_tree.DURABLE_SCOPES:
@@ -256,7 +308,7 @@ class ProcessTreeTests(unittest.TestCase):
     @POSIX
     def test_an_observation_bound_to_another_boot_is_not_evidence(self):
         """Start times are boot-relative; comparing across a reboot is unsound."""
-        _, claim = self.spawn()
+        _, claim, _ = self.spawn()
         self.assertEqual(claim["scope"], "session")
         stale = dict(claim, boot="00000000-0000-0000-0000-000000000000")
         state = process_tree.tree_state(stale)
@@ -270,7 +322,7 @@ class ProcessTreeTests(unittest.TestCase):
         self.assertEqual(process_health.identity_boot(claim["identity"]), claim["boot"])
 
     def test_enumeration_limits_are_never_reported_as_complete(self):
-        _, claim = self.spawn()
+        _, claim, _ = self.spawn()
         with mock.patch.object(process_tree, "MAX_PROCESSES", 1):
             state = process_tree.tree_state(claim)
         self.assertEqual(state["enumeration"], "truncated")
@@ -280,7 +332,7 @@ class ProcessTreeTests(unittest.TestCase):
         self.assertFalse(process_tree.stopped(claim))
 
     def test_live_pids_separates_findings_from_the_absence_of_findings(self):
-        process, claim = self.spawn()
+        process, claim, _ = self.spawn()
         scan = process_tree.live_pids(claim)
         self.assertTrue(scan.pids)
         self.assertNotIn(process.pid, scan.pids)
