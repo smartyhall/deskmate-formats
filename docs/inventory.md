@@ -66,6 +66,13 @@ record the DeskMate Sound instrument workflow for the Tandy 1000 TL and TL/2,
 respectively. These are third-party historical documents, not project-licensed
 technical references.
 
+The [historical documentation catalog 002
+report](research/historical-documentation-catalog-002.md) extends the private
+catalog's OCR coverage and publishes an evidence-linked
+[research lead index](research/documentation-research-leads.json) over all 8,252
+Faxback documents. The index records locators and evidence class only, so an
+unreviewed recognition result is never presented as a technical fact.
+
 ## Corkboard and Home Organizer
 
 [Illustrated Note Pad → Corkboard → Information Center comparison](history/note-pad-corkboard.md) · [Maintained format reference](reference/deskmate-corkboard-format.md).

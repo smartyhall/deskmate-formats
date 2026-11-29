@@ -129,7 +129,18 @@ documents the FaxMate workflow from DeskMate, catalog 250-3063, including the
 required IBM Graphics printer selection. Historical document pages state their
 own rights and text-quality status. The
 [historical documentation catalog 001 report](../research/historical-documentation-catalog-001.md)
-records the corpus reconciliation, OCR qualification and publication limits.
+records the corpus reconciliation, OCR qualification and publication limits. The
+[002 report](../research/historical-documentation-catalog-002.md) records the
+continued OCR backlog pass, difficult-page triage, the deferred catalog,
+newsletter and CompuServe collections, and the
+[research lead index](../research/documentation-research-leads.json) over the
+whole Faxback catalog.
+
+The [deferred collection
+inventory](../research/deferred-collections-inventory.json) records exact file
+identity for the Radio Shack and Tandy catalogs, the merchandising and user
+group newsletters, and the CompuServe captures. It is an inventory, not a
+publication: none of that material is reproduced by this project.
 
 Each guide carries a reviewed documentary capture where one is available;
 the captures show the environments running with fictional data. They document
