@@ -704,7 +704,7 @@
         "0E WKS at 0",
         "TOPLIST",
         "packed dummies",
-        "rebased memory pointers"
+        "rebasing rule start = 0x71E0 + (cells_start - 176)"
       ],
       "platform": "DOS/DeskMate 3.05",
       "documentation": [
@@ -725,14 +725,18 @@
       "differential_experiments": [
         "44 native WKS controls",
         "W01-W29 single-field and boundary trials",
-        "formula copy relative versus absolute"
+        "formula copy relative versus absolute",
+        "W40 no-op Save As of a disk-loaded native file",
+        "W49 native acceptance of five tool-built sheets"
       ],
       "known_tools": {
         "readers": [
           "src/deskmate_formats/worksheet.py",
           "deskmate-preserve"
         ],
-        "writers": [],
+        "writers": [
+          "src/deskmate_formats/worksheet_writer.py (empty, single-line labels and plain numbers only)"
+        ],
         "converters": [
           "Preservation Workbench grid, values CSV and cells CSV"
         ],
@@ -742,27 +746,35 @@
         "not identified in the retained Ghidra receipts"
       ],
       "independent_reader": "yes: all five cell categories, string pool, cached values",
-      "independent_writer": "no",
+      "independent_writer": "yes, bounded: empty, single-line labels and plain numbers at measured coordinates; formulas, inputs, text blocks, formats and widths refused",
       "known_regions": [
         "TOPLIST",
         "cell record layouts",
         "string pool",
-        "rebased in-memory pointers",
-        "one-based grid"
+        "rebasing rule",
+        "one-based grid",
+        "counted dummies"
       ],
       "unresolved": [
-        "memory-pointer rebase rule for writing",
+        "formula, input and text-block serialization",
+        "non-default number formats and column widths",
+        "Page Setup bytes 4-21",
+        "native display of non-ASCII CP437 labels",
+        "extreme numeric values and their display strings",
+        "native pool ordering and dummy residue",
         "formula evaluation (never performed)",
         "chart/graph objects",
         "multi-sheet behaviour",
         "row/column insertion and deletion"
       ],
       "cross_version": "not compared; 3.05 only",
-      "native_acceptance": "not applicable: no writer",
+      "native_acceptance": "yes, byte-identical: five tool-built sheets opened and re-saved by native Worksheet (N01-N05); N03-N05 cold-reopened",
       "blockers": [
-        "pointer rebase and TOPLIST growth must be measured before a writer is safe"
+        "no measured serialization for formulas, inputs or text blocks",
+        "no non-default format or width profile",
+        "one guest and one installation only"
       ],
-      "next_experiment": "single-cell boundary differentials (first/last cell, row and column limits) and an empty-document control, then a minimal one-cell writer",
+      "next_experiment": "type into a tool-built sheet to isolate dummy residue, measure text-block pad capacity at a second extent, and vary Page Setup bytes 4-21",
       "resources": [
         "exclusive 86Box guest",
         "native WKS corpus"
@@ -770,17 +782,20 @@
       "depends_on": [],
       "evidence": [
         "docs/research/worksheet-native-20261117.md",
-        "docs/evidence/worksheet-native-20261117.json"
+        "docs/evidence/worksheet-native-20261117.json",
+        "docs/research/worksheet-encoding-writer-20261129.md",
+        "docs/reference/worksheet-structural-field-map.md",
+        "docs/evidence/fr06-worksheet-encoding-20261129.json"
       ],
-      "uncertainty": "moderate: decoding is strong, encoding is unstarted",
+      "uncertainty": "low for the measured label and numeric examples; moderate for other CP437 text and extreme values; high for formula and input writing",
       "readiness": {
         "historical_identification": "repeatable",
         "native_environment": "repeatable",
         "native_specimen_generation": "repeatable",
-        "structural_understanding": "bounded",
+        "structural_understanding": "repeatable",
         "independent_decoding": "repeatable",
-        "independent_encoding": "not-investigated",
-        "native_interoperability": "not-investigated",
+        "independent_encoding": "bounded",
+        "native_interoperability": "bounded",
         "cross_version_interoperability": "not-investigated",
         "workbench_integration": "repeatable"
       }
@@ -2226,10 +2241,11 @@
       "product": "Lotus Development",
       "release": "1.0",
       "extensions": [
-        "extension not recorded in the repository"
+        "WK1"
       ],
       "signatures": [
-        "unknown"
+        "Lotus 1-2-3 record stream: record type 0x0000 BOF with version 0x0406 at offset 0",
+        "no 0E WKS signature"
       ],
       "platform": "DeskMate 3.05 host plus standalone launcher",
       "documentation": [
@@ -2243,7 +2259,9 @@
       "cold_reopen": "qualified through the application file list",
       "fixtures_committed": [],
       "fixtures_private": 1,
-      "differential_experiments": [],
+      "differential_experiments": [
+        "offline container comparison against the WKS corpus (FR-06, W50)"
+      ],
       "known_tools": {
         "readers": [],
         "writers": [],
@@ -2257,19 +2275,23 @@
       ],
       "independent_reader": "no",
       "independent_writer": "no",
-      "known_regions": [],
+      "known_regions": [
+        "record framing",
+        "BOF record",
+        "RANGE record"
+      ],
       "unresolved": [
-        "container and extension",
-        "relationship to DeskMate WKS",
-        "formula model"
+        "full WK1 record decoding",
+        "formula model",
+        "implementation identity of LOTUS-DM.PDM"
       ],
       "cross_version": "one release",
       "native_acceptance": "not applicable",
       "blockers": [
-        "no structural inspection",
+        "no WK1 record decoder",
         "artifact private only"
       ],
-      "next_experiment": "extract the existing worksheet specimen and attempt identification against WKS",
+      "next_experiment": "decode the WK1 record stream against public 1-2-3 documentation in a separate campaign; no Lotus reinstall",
       "resources": [
         "offline only for identification"
       ],
@@ -2278,14 +2300,15 @@
       ],
       "evidence": [
         "docs/ecosystem/application-library-lotus-spreadsheet.md",
-        "docs/research/graphical-input-qualification-001.md"
+        "docs/research/graphical-input-qualification-001.md",
+        "docs/research/worksheet-encoding-writer-20261129.md"
       ],
-      "uncertainty": "high",
+      "uncertainty": "moderate: container identified, contents undecoded",
       "readiness": {
         "historical_identification": "bounded",
         "native_environment": "repeatable",
         "native_specimen_generation": "bounded",
-        "structural_understanding": "not-investigated",
+        "structural_understanding": "identified",
         "independent_decoding": "not-investigated",
         "independent_encoding": "not-investigated",
         "native_interoperability": "not-investigated",
@@ -3535,8 +3558,8 @@
         "worksheet.030500",
         "lotus.spreadsheet.100"
       ],
-      "shared_structure": "TOPLIST and cell records",
-      "note": "Lotus relationship is unproven and must be tested, not assumed."
+      "shared_structure": "none demonstrated between DeskMate WKS and Lotus WK1",
+      "note": "Tested 2026-11-29 (FR-06, W50): Lotus Spreadsheet writes a 1-2-3 WK1 record stream, not the DeskMate container; H-SS1 refuted."
     },
     {
       "id": "draw",

@@ -2467,6 +2467,34 @@
       "caption": "Historically informed reconstruction, not a period screenshot: the F7 Desktop menu of DeskMate 3.05 on a Tandy 1000 RSX lists Install first, then Display, Move, Remove, Create, Create quick load, Redefine and Delete. This is the menu that leads to the Create Menu dialog, not the dialog itself.",
       "alt": "Teal DeskMate 3.05 desktop with the F7 Desktop menu open below the menu bar, listing Install, Display, Move, Remove, Create, Create quick load, Redefine and Delete, beside a TEXT file list of four documents and the November 1992 calendar.",
       "rights_note": "Native guest framebuffer, unaltered. Historical UI documentation under the operator's 2026-11-21 documentary-image authorization. Original interface: Tandy Corporation. Original vendor rights are retained."
+    },
+    {
+      "id": "ui.worksheet-fr06-mixed-tool-built",
+      "path": "worksheet-fr06/ui.worksheet-fr06-mixed-tool-built.png",
+      "sha256": "233d87849362fc010924d8fafec236cd4704a7a2d80c7b7010ad502659f9b5be",
+      "source_sha256": "233d87849362fc010924d8fafec236cd4704a7a2d80c7b7010ad502659f9b5be",
+      "size": 12453,
+      "width": 640,
+      "height": 480,
+      "origin": "documentary-software-ui-capture",
+      "source_id": "fr06c4-native-open",
+      "caption": "The tool-built mixed worksheet FR06C4.WKS open in DeskMate Worksheet 3.05, with 2.00 and 3.00 in row 1, MIX7 at row 3 and FNORD at row 5.",
+      "alt": "A DeskMate Worksheet grid titled FR06C4.WKS showing 2.00 in the highlighted first cell, 3.00 beside it, the label MIX7 two rows down and FNORD four rows down, with the NUMBER indicator lit.",
+      "rights_note": "Native guest framebuffer, unaltered; synthetic test data only. Historical UI documentation under the operator's 2026-11-21 documentary-image authorization. Original interface: Tandy Corporation. Original vendor rights are retained."
+    },
+    {
+      "id": "ui.worksheet-fr06-mixed-native-resave",
+      "path": "worksheet-fr06/ui.worksheet-fr06-mixed-native-resave.png",
+      "sha256": "152779c1f46064ae6a0ad5a21ffa587f8976bf47b60916e88ad5f25fc05a1f4a",
+      "source_sha256": "152779c1f46064ae6a0ad5a21ffa587f8976bf47b60916e88ad5f25fc05a1f4a",
+      "size": 12392,
+      "width": 640,
+      "height": 480,
+      "origin": "documentary-software-ui-capture",
+      "source_id": "fr06-n04-cold-reopen",
+      "caption": "The native re-save N04.WKS, cold-reopened in a fresh guest process, displaying the same four cells as the tool-built original.",
+      "alt": "A DeskMate Worksheet grid titled N04.WKS showing the same four values as the tool-built file, 2.00 and 3.00 in row 1, MIX7 at row 3 and FNORD at row 5, with the NUMBER indicator lit.",
+      "rights_note": "Native guest framebuffer, unaltered; synthetic test data only. Historical UI documentation under the operator's 2026-11-21 documentary-image authorization. Original interface: Tandy Corporation. Original vendor rights are retained."
     }
   ]
 }

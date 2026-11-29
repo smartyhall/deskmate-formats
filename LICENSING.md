@@ -216,6 +216,28 @@ facts. Require a documented rights basis for actual third-party content. Preserv
 notices/terms rather than substituting the project attribution. Flag uncertainty
 for human review before incorporation or redistribution.
 
+### Bundled example-derived research specimens
+
+The operator's 2026-11-29 editorial authorization permits selected native
+example-derived research documents (including CARMAINT) to be considered for
+publication in independently reviewed PRs. Intact embedded sample artwork,
+form layouts, and original example content may be necessary to demonstrate
+byte preservation, record lifecycle, format structure, or interoperability.
+Their presence alone is not a reason to discard a specimen or strip evidence.
+Choose only the relevant before/after files and documentary captures; record
+originating product and edition, lineage, exact hashes, modifications, research
+purpose, attribution, and a case-specific rights basis. Preserve existing
+notices and distinguish third-party rights from project-created test data;
+project licenses cover only rights the project can grant. This authorization
+is not a copyright license, blanket fair-use determination, or permission to
+redistribute extracted proprietary artwork separately, software, ROMs, media,
+installed trees, private data, or guest images. Escalate contrary terms and
+uncertain rights before publication. Use truthful mixed-rights REUSE metadata
+and a narrowly reviewed fixture classification where necessary; do not apply
+the synthetic-only grant to original vendor content. Research fixtures remain
+excluded from software packages. Existing rights-holder correction/removal
+procedures apply.
+
 Standard license texts retain their Free Software Foundation / Creative Commons
 notices. Exact sources and hashes are in docs/evidence/license-texts.json. DOSLAB
 is external, unchanged and not relicensed. Independently assembled synthetic fixture-generator code is software.
