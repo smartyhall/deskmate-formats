@@ -11,9 +11,23 @@ before starting. Historical provider-specific decisions remain in effect;
 the general rules below supplement them, not expand their grants.
 
 - Assign each writing campaign an owner, opaque campaign ID, base commit,
-  dedicated branch (`codex/<campaign>`, `freebuff/<campaign>`,
-  `chatgpt/<campaign>`, or another explicitly identified provider prefix),
-  and a separate worktree or checkout. Read-only audits may use an existing
+  dedicated provider-namespaced branch and a separate worktree or checkout.
+  Operator naming convention (2026-11-29): use `chatgpt/<campaign>`,
+  `codex/<campaign>`, `freebuff/<campaign>`, or `antigravity/<campaign>`;
+  other providers use an explicitly identified, consistent provider prefix.
+  Name agent-created worktree/checkout directories `chatgpt-<campaign>`,
+  `codex-<campaign>`, `freebuff-<campaign>`, `antigravity-<campaign>`, or
+  the corresponding other provider prefix. Prefer short, descriptive,
+  lowercase hyphenated campaign slugs. When a provider offers multiple model
+  families, an optional model slug may aid attribution (e.g.,
+  `antigravity/opus46-instrumentation-review-001`); record actual observed
+  model and effort separately in the usage receipt, not by inference from
+  the name. Provider-managed directories or branches that cannot safely be
+  named at creation may retain their generated names; use the convention for
+  subsequent agent-created campaign branches and record actual branch/path
+  privately with provider and campaign identity. Do not rename, move, or
+  reset active or historical worktrees/branches solely to retrofit this policy.
+  Inspect ownership and provider associations before any naming operation. Read-only audits may use an existing
   checkout with the operator's knowledge; record HEAD/status before and
   after and flag concurrent changes. Never switch another campaign's branch,
   stage its files, reset its work or assume ignored files are unchanged.
