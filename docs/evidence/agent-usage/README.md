@@ -32,6 +32,12 @@ The initial supplemental receipt contract (schema version 1) includes:
 
 ## Receipts
 
+- [Format FR-03 Home Organizer container completion](freebuff-format-fr03-home-organizer-container-20261129.json)
+  — receipt for the shared-container campaign. Measurements are the campaign's
+  own eight native sessions, the measured corpus size and the focused suite;
+  token, credit and allowance figures remain unknown and absent rather than
+  inferred. No startup receipt was written separately: the campaign ran inside
+  one agent turn, so this completion receipt is the only checkpoint.
 - [Portable test optimization 002 startup](freebuff-portable-test-optimization-002-20261129-startup.json)
   and [completion](freebuff-portable-test-optimization-002-20261129-completion.json)
   — receipts for the
