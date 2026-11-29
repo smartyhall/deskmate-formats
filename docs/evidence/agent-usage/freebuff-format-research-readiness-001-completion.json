@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff native desktop agent",
+  "campaign_id": "format-research-readiness-001",
+  "checkpoint": "completion",
+  "observed_at_utc": "2026-11-29",
+  "observed_at_note": "Host date 2026-11-29; exact UTC instant unknown to agent tools.",
+  "git_revision": null,
+  "git_revision_note": "The receipt ships with the commit it describes; the branch freebuff/format-research-readiness-001 and the pull request carry the exact head.",
+  "execution_mode": "native desktop agent; repository-only consolidation; no emulator, installer, Ghidra project, MCP server or delegated agent",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools. No paid provider was connected, no credits were purchased and no reset was redeemed.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "deskmate_formats.verify_format_readiness protocol 1; portable unittest",
+    "detail": "Deterministic repository inspection, matrix validation and portable tests. No native socket or guest journal exists for this campaign."
+  },
+  "coverage": "Read of governance, status, inventory, compatibility, ecosystem, application-library, Ghidra, historical-utility and format research material; construction of 41 profile records in 22 families, eight campaign specifications, one roadmap and one report; six documentation corrections; validator and portable tests.",
+  "attribution_limits": "Application Library 002 and Telecommunications 001 evidence is unmerged and recorded as planning input only. No native capability was exercised or re-verified.",
+  "status": "campaign complete for its documentation scope: matrix validated, focused tests, licensing and repository audits, and site checks performed; handoff with PR head and limitations",
+  "measurements": [
+    {"name": "format_profiles_assessed", "value": 41, "unit": "profiles",
+     "scope": "campaign", "semantics": "incremental", "observed_at": "completion", "reset_boundary": null},
+    {"name": "format_families_assessed", "value": 22, "unit": "families",
+     "scope": "campaign", "semantics": "incremental", "observed_at": "completion", "reset_boundary": null},
+    {"name": "campaign_specifications", "value": 8, "unit": "documents",
+     "scope": "campaign", "semantics": "incremental", "observed_at": "completion", "reset_boundary": null},
+    {"name": "documentation_corrections", "value": 6, "unit": "statements",
+     "scope": "campaign", "semantics": "incremental", "observed_at": "completion", "reset_boundary": null},
+    {"name": "emulated_guest_time", "value": 0, "unit": "ms",
+     "scope": "campaign", "semantics": "incremental", "observed_at": "completion", "reset_boundary": null}
+  ],
+  "measurement_note": "Emulated guest time is zero because no emulator was operated. Provider allowance, tokens, context size and quota remain unobservable to the agent and are not inferred.",
+  "private_evidence": "No private evidence was generated. The campaign read only repository files and existing public evidence."
+}
