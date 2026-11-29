@@ -1,8 +1,10 @@
 # FR-06: Worksheet cell encoding and native-compatible writer foundation
 
 Campaign `fr06-worksheet-encoding`, 2026-11-29, branch
-`freebuff/fr06-worksheet-encoding`, base `00884e3f8d31f749809c7d5a4056cf6c02354e15`
-(the merge of PR #237). One exclusive disposable guest. Machine-readable
+`freebuff/fr06-worksheet-encoding`, rebased onto main at
+`def3987098621330e7dfda516a4deba79a10b555`. The campaign specification is
+[campaigns/06-worksheet-encoding.md](../format-readiness/campaigns/06-worksheet-encoding.md),
+merged with PR #234. One exclusive disposable guest. Machine-readable
 evidence: [receipt](../evidence/fr06-worksheet-encoding-20261129.json).
 Consolidated storage map:
 [structural field map](../reference/worksheet-structural-field-map.md).
@@ -17,7 +19,7 @@ processes.
 
 The pointer question is settled as a **layout rule** rather than a remembered
 address: in all 44 native specimens, every start pointer equals
-`0x71E0 + (cells_start − 176)` and every `end − start` equals
+`0x71E0` (29,152 decimal) `+ (cells_start − 176)` and every `end − start` equals
 `count × size`. A single base per file explains all 220 measured descriptors.
 
 H-SS1 is **refuted**: Lotus Spreadsheet for DeskMate 1.0 writes a Lotus 1-2-3
@@ -220,13 +222,36 @@ or run.
 It is opt-in, has no Workbench or CLI contract beyond its own module, and does
 not touch the reader's default behaviour.
 
-Supported, because each is measured:
+Supported, and bounded by what was measured:
 
-- an empty sheet;
-- single-line labels at any coordinate in 1..99;
-- plain numbers at any coordinate in 1..99, with the native default two-decimal
-  display string;
-- any mix of those, at distinct coordinates, in any input order.
+- an empty sheet, which is byte-identical to the native save;
+- a single-line label at any coordinate in 1..99;
+- a plain number at any coordinate in 1..99, with the native default
+  two-decimal display string;
+- any mix of those at distinct coordinates in any input order.
+
+The **measured** evidence behind that list is narrow, and the writer is wider
+than the evidence in two places that must not be read as qualified support:
+
+| Property | Measured | Extrapolated |
+| --- | --- | --- |
+| Numeric values | `0`, `1`, `12.5`, `-7`, `123`, `123456789` | any finite binary64, including very large, very small and negative-zero values |
+| Display strings | the six two-decimal strings above | the fixed `%.2f` rendering of an arbitrary magnitude |
+| Labels | single-line ASCII samples up to 12 characters | any code-page-437 string up to 255 bytes |
+| Native display of the result | the five accepted candidates and three cold reopens | labels or values outside those samples |
+| Scale | 1-4 real cells per sheet, at most 293 bytes | any sparse set inside the 16-bit container limits |
+
+The binary64 field and the default status words are measured, so a value the
+application was never shown is a plausible record rather than a demonstrated
+one. In particular, nothing here establishes how native Worksheet displays a
+non-ASCII code-page-437 glyph, a value beyond the measured magnitudes, or a
+number long enough to overflow the column. Those are untested, not supported.
+
+Capacity is a separate bound. The pad-size word and every cell offset and
+pointer are 16 bit, so the container cannot hold a dense 99 by 99 grid at all:
+9,801 number cells alone need 137,214 bytes of cell region against a 65,535-byte
+pad limit. The writer preflights the layout and refuses anything that would
+overflow instead of emitting a truncated file.
 
 Emitted structure: the constant 22-byte prefix, 100 default widths, the extent
 from the real cells, the pad-size word, five descriptors with the measured
@@ -234,7 +259,7 @@ status words and the rebasing rule, cells sorted by column then row per list,
 zeroed counted dummies, and a deterministic pool with one entry per cell whose
 offsets are relative to file offset 126.
 
-Refused explicitly, with `WorksheetWriteError`:
+Refused explicitly, with `WorksheetWriteError`, before anything is packed:
 
 - formulas, inputs and text blocks (no serialized form is established well
   enough to claim support);
@@ -242,14 +267,25 @@ Refused explicitly, with `WorksheetWriteError`:
   coordinates;
 - empty labels, NUL, control characters, multi-line text and non-CP437 text;
 - labels longer than 255 bytes;
-- NaN, infinities, booleans, `None` and numeric strings;
+- NaN, infinities, booleans, `None`, numeric strings and integers too large to
+  convert to binary64;
+- objects that are not a `LabelCell` or `NumberCell`, and a cell argument that
+  is not iterable;
 - non-default number formats and column widths, because no measured writer
-  profile exists for them.
+  profile exists for them;
+- any layout whose total size, string-pool offsets, counted-list spans, pad-size
+  word or 16-bit pointer range would overflow.
+
+Every one of those is a deliberate error class. An out-of-scope workload cannot
+escape as a `struct.error`, an `OverflowError` or an `AttributeError` from the
+packing loop.
 
 The reader gained one optional argument, `expect_pointer_base`, which enforces
 both descriptor invariants. Called without it, `parse_bytes` is byte-for-byte
 behaviour-compatible with the previous release, including its tolerance of the
-shipped `0x6CE0` samples.
+shipped `0x6CE0` samples. The public `check_pointers` helper enforces both
+invariants on its own — canonical record size, `end − start = count × size`, and
+one shared base — so it does not depend on the reader being asked to validate.
 
 ### What a general writer still lacks
 
@@ -271,17 +307,21 @@ shipped `0x6CE0` samples.
 7. Pool ordering: the writer's order is deterministic and reader-valid, and the
    native application preserves it on save, but it does not match the
    edit-history ordering the application produces while typing.
-8. Scale: nothing above the 5,094-byte, three-cluster WGRW case was attempted.
+8. Scale: no native save above the 5,094-byte, three-cluster WGRW case was
+   attempted. The writer's own size limits are derived from the 16-bit fields,
+   not measured against native behaviour near the cap.
 
 ## Verification
 
-Portable tests: `tests/portable/test_worksheet_writer.py` (16 cases) covers
+Portable tests: `tests/portable/test_worksheet_writer.py` (26 cases) covers
 byte-exact empty and label reproduction, numeric and multi-cell semantic
 equality against W02/W03/W04/WNUM, canonical ordering, the sparse boundary, the
 pointer rule, the three committed tool-generated fixtures, every refusal above,
-malformed structures, and a regression that all 44 native specimens still parse
-under the pointer rule. `tests/portable/test_worksheet_native.py` continues to
-pass unchanged.
+the capacity preflight (an over-large pool, a list past the pointer window, and a
+representable sheet that still builds), corrupted end, start and size words
+through the public `check_pointers` helper, malformed structures, and a
+regression that all 44 native specimens still parse and rebase.
+`tests/portable/test_worksheet_native.py` continues to pass unchanged.
 
 ## Remaining limitations
 
@@ -294,6 +334,10 @@ pass unchanged.
   campaign will meet again.
 - No static analysis of `WRKSHEET.PDM` was performed; the rebasing rule is a
   measured layout property, not a code path.
+- The writer accepts more inputs than the native runs exercised: arbitrary
+  finite binary64 values, arbitrary code-page-437 labels and larger sparse
+  sheets. Those are extrapolations from the measured record layout, and native
+  display of them is unverified.
 
 ## Recommended next experiments
 

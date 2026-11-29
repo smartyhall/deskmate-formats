@@ -132,13 +132,13 @@
   "pointer_rule": {
     "specimens": 44,
     "descriptors": 220,
-    "start_pointer_base": 14304,
+    "start_pointer_base": 29152,
     "start_pointer_base_hex": "0x71E0",
     "distinct_bases": 1,
     "span_invariant": "end - start == count * size in every descriptor",
     "shipped_sample_base_hex": "0x6CE0",
     "rebased_copy_accepted_natively": true,
-    "note": "base 0x71E0 = 29152; earlier reports listed 14304 only after subtracting the 176-byte cell region start"
+    "helper": "worksheet_writer.check_pointers validates the canonical list sizes, end - start == count * size for each list, and one shared start-pointer base, independently of the reader option"
   },
   "lotus": {
     "specimen": "LOTUS-DM\\SYNTH001.WK1",
@@ -167,7 +167,7 @@
       "empty sheet",
       "single-line CP437 labels",
       "plain numbers with the native default display string",
-      "mixed cells at distinct coordinates 1..99"
+      "mixed cells at distinct coordinates 1..99 within the 16-bit container limits"
     ],
     "refused": [
       "formulas",
@@ -176,20 +176,58 @@
       "out-of-range and duplicate coordinates",
       "empty, NUL, control or non-CP437 labels",
       "labels over 255 bytes",
-      "NaN and infinities",
+      "NaN, infinities and integers too large for binary64",
+      "non-cell objects and non-iterable input",
       "non-default number formats",
-      "non-default column widths"
+      "non-default column widths",
+      "any layout whose total size, string offsets, spans, pad size or pointer range would overflow"
     ],
-    "reader_change": "parse_bytes gained an optional expect_pointer_base argument; default behaviour is unchanged"
+    "reader_change": "parse_bytes gained an optional expect_pointer_base argument; default behaviour is unchanged",
+    "preflight": "All serialized field values are validated before packing: total size, cell-region pointer bounds, string offsets, counted-list spans, pad size, string-pool capacity and integer conversion. Unsupported workloads raise WorksheetWriteError rather than struct.error, OverflowError or AttributeError.",
+    "qualification": {
+      "measured_numeric_values": [
+        0.0,
+        1.0,
+        12.5,
+        -7.0,
+        123.0,
+        123456789.0
+      ],
+      "measured_labels": [
+        "ALPHA7",
+        "BETA77",
+        "ALPHA7LONG",
+        "MIX7",
+        "FNORD"
+      ],
+      "measured_scale": "one to four real cells per sheet, at most 293 bytes",
+      "extrapolated": [
+        "any other finite binary64 value and its two-decimal display string",
+        "code-page-437 labels other than the measured ASCII samples",
+        "larger sparse cells sets inside the 16-bit limits",
+        "native display of any unmeasured value or glyph"
+      ],
+      "container_limit": "The pad-size word and every offset and pointer are 16 bit, so a serialized worksheet cannot exceed 65557 bytes; a dense 99 by 99 grid of numbers (137214 bytes of cell region) cannot be represented."
+    }
   },
   "portable_verification": {
-    "worksheet_writer_tests": 15,
+    "worksheet_writer_tests": 26,
     "worksheet_native_tests": 13,
     "native_corpus_files": 44,
     "tool_generated_fixtures": [
       "tests/fixtures/application-generated/worksheet/tool-generated/fr06c3.wks",
       "tests/fixtures/application-generated/worksheet/tool-generated/fr06c4.wks",
       "tests/fixtures/application-generated/worksheet/tool-generated/fr06c5.wks"
+    ],
+    "pointer_helper_regressions": [
+      "corrupted end pointer",
+      "corrupted start pointer",
+      "mismatched record size"
+    ],
+    "capacity_cases": [
+      "over-large pool",
+      "list past the pointer window",
+      "representable large sheet still builds"
     ]
   },
   "limitations": [
@@ -197,7 +235,8 @@
     "The R99C99 boundary rests on stored bytes and independent parsing, not on a viewport capture.",
     "The Search menu's Find cell searches values, not coordinates.",
     "No static analysis of WRKSHEET.PDM; the rebasing rule is a measured layout property.",
-    "Formula, input and text-block generation remain unsupported."
+    "Formula, input and text-block generation remain unsupported.",
+    "Native display of unmeasured numeric magnitudes and of non-ASCII CP437 labels is untested."
   ],
   "private_evidence": "Campaign captures, journals, the guest image and the staged floppy remain outside Git."
 }

@@ -13,6 +13,18 @@ multi-cell text blocks, number or alignment formats chosen through the native
 Cells dialog, column widths other than the default, and any cell whose value
 or address falls outside the measured profile.
 
+The whole layout is preflighted before anything is packed: total serialized
+size, string-pool offsets, counted-list spans, the pad-size word and the
+16-bit pointer bounds are validated, so an out-of-scope workload surfaces as
+``WorksheetWriteError`` instead of a struct, overflow or attribute error.
+
+Qualification: the writer reproduces the *measured* examples, which are six
+numeric values with the native two-decimal display string and single-line
+ASCII labels. Accepting any finite binary64, and any string that code page 437
+can encode, is extrapolated from the record layout and the codec rather than
+observed natively, and a dense 99 by 99 grid does not fit the 16-bit pad size
+at all. Those limits bound representability, not a tested capacity.
+
 The pointer rule is a property of the layout, not of a remembered session:
 ``start = 0x71E0 + (cells_start - 176)``, and ``end - start = count * size``.
 A tool-written file that uses another base still opens natively, but native
@@ -47,6 +59,8 @@ MIN_COORDINATE = 1
 MAX_COORDINATE = DUMMY_COORDINATE - 1
 MAX_LABEL_BYTES = 255
 MAX_CELLS = 0xFFFF - 1
+# The pad-size word is 16 bit, so no serialized file can exceed this length.
+MAX_FILE_SIZE = 0xFFFF + PAGE_SETUP_SIZE
 
 assert len(PAGE_SETUP) == PAGE_SETUP_SIZE
 assert CELL_REGION_START == 176
@@ -108,7 +122,11 @@ def _number(cell):
     _require(type(cell) is NumberCell, f'unsupported cell type {type(cell).__name__}')
     value = cell.value
     _require(type(value) in (int, float), 'number value must be an int or float')
-    value = float(value)
+    try:
+        value = float(value)
+    except (OverflowError, TypeError, ValueError) as error:
+        raise WorksheetWriteError(
+            'number value cannot be represented as a binary64 value') from error
     _require(math.isfinite(value), 'non-finite numbers are not a measured Worksheet value')
     return value
 
@@ -125,6 +143,46 @@ def _reject_known_unsupported(cells):
             raise WorksheetWriteError(f'{name} is outside the measured writable profile')
 
 
+def _cell_sequence(cells):
+    """Return the cells as a tuple, refusing a non-iterable input deliberately."""
+    if cells is None:
+        return ()
+    try:
+        return tuple(cells)
+    except TypeError as error:
+        raise WorksheetWriteError(
+            'cells must be an iterable of LabelCell and NumberCell') from error
+
+
+def _preflight(records, pool_offsets, pool_length):
+    """Refuse a layout whose 16-bit fields would overflow before packing.
+
+    Every emitted value is validated here so an out-of-scope workload surfaces
+    as ``WorksheetWriteError`` rather than as a struct, overflow or attribute
+    error from the packing loop. The measured profile has never exceeded a
+    handful of cells, so these limits bound *representability*, not a tested
+    capacity: a dense 99 by 99 grid does not fit in the 16-bit pad size at all.
+    """
+    body_length = sum(size * (len(records[category]) + 1) for category, size in CELL_SIZES)
+    total = CELL_REGION_START + body_length + pool_length
+    _require(total <= MAX_FILE_SIZE,
+             f'serialized worksheet would be {total} bytes, beyond the 16-bit pad-size '
+             f'limit of {MAX_FILE_SIZE}')
+    for offset in pool_offsets.values():
+        stored = body_length + offset + CELL_REGION_START - TOPLIST_START
+        _require(stored <= 0xFFFF,
+                 'string-pool offset does not fit the 16-bit cell field at this size')
+    position = CELL_REGION_START
+    for category, size in CELL_SIZES:
+        count = len(records[category]) + 1
+        _require(count <= 0xFFFF, f'{category} list would be too long for a 16-bit count')
+        span = size * count
+        start = POINTER_BASE + (position - CELL_REGION_START)
+        _require(span <= 0xFFFF and start + span <= 0x10000,
+                 f'{category} list spans {span} bytes, beyond the 16-bit pointer range')
+        position += span
+
+
 def build(cells=()):
     """Return the bytes of a worksheet holding the given cells.
 
@@ -133,9 +191,7 @@ def build(cells=()):
     native application use. A worksheet with no cells is the measured empty
     save and is byte-identical to the native ``W00`` profile.
     """
-    if cells is None:
-        cells = ()
-    cells = tuple(cells)
+    cells = _cell_sequence(cells)
     _reject_known_unsupported(cells)
     _require(len(cells) <= MAX_CELLS, 'too many cells for the counted lists')
 
@@ -143,6 +199,9 @@ def build(cells=()):
     pool, pool_offsets = bytearray(), {}
     seen = set()
     for cell in cells:
+        _require(type(cell) in (LabelCell, NumberCell),
+                 f'unsupported cell type {type(cell).__name__}; only LabelCell and '
+                 'NumberCell can be written')
         row, column = _coordinate(cell)
         _require((row, column) not in seen, f'duplicate cell at row {row} column {column}')
         seen.add((row, column))
@@ -165,6 +224,8 @@ def build(cells=()):
         pool_offsets[(category, column, row)] = len(pool)
         pool += text + b'\x00'
         records[category].append((row, column, pool_offsets[(category, column, row)]))
+
+    _preflight(records, pool_offsets, len(pool))
 
     extreme_row = max((c.row for c in cells), default=0)
     extreme_column = max((c.column for c in cells), default=0)
@@ -216,14 +277,25 @@ def write_new(path, cells=()):
 def check_pointers(data):
     """Return the shared pointer base, refusing a file that breaks the rule.
 
-    The measured rule is ``start = base + (cells_start - 176)`` with one base
-    per file and ``end - start = count * size`` for each of the five lists.
-    Pointers are otherwise opaque, so a file whose five bases disagree cannot
-    be explained by a single load address.
+    Both measured invariants are checked here independently of the reader's
+    optional validation: every list's declared size must be the canonical
+    record size, ``end - start`` must equal ``count * size`` for that list, and
+    all five start pointers must share one base under
+    ``start = base + (cells_start - 176)``. The span test wraps at 64 KiB
+    because the end pointer is a 16-bit word.
     """
     sheet = parse_bytes(data)
-    bases = {entry.start_pointer - (entry.cells_start - CELL_REGION_START)
-             for entry in sheet.toplists}
+    bases = set()
+    for (category, expected_size), entry in zip(CELL_SIZES, sheet.toplists):
+        if entry.cell_size != expected_size:
+            raise WorksheetFormatError(
+                f'{category} list declares size {entry.cell_size}, expected {expected_size}')
+        span = (entry.end_pointer - entry.start_pointer) % 0x10000
+        if span != expected_size * entry.count:
+            raise WorksheetFormatError(
+                f'{category} end pointer spans {span} bytes but {entry.count} records of '
+                f'{expected_size} require {expected_size * entry.count}')
+        bases.add(entry.start_pointer - (entry.cells_start - CELL_REGION_START))
     if len(bases) != 1:
         raise WorksheetFormatError(f'inconsistent pointer rebasing across lists: {sorted(bases)}')
     return bases.pop()

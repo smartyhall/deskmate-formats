@@ -24,8 +24,11 @@ Workbench profile. It emits the measured empty, single-line label and plain
 number profiles at any coordinate from 1 to 99, with the measured counted
 dummies and the rebasing rule, and it refuses formulas, inputs, text blocks,
 non-default number formats and column widths, out-of-range or duplicate
-coordinates, and labels that are empty, oversize or not representable in code
-page 437. Native Worksheet 3.05 opened five tool-built files and re-saved each
+coordinates, labels that are empty, oversize or not representable in code page
+437, and any layout that would overflow a 16-bit field. Its numeric values,
+display strings and label glyphs beyond the measured samples are extrapolations
+from the record layout, not observed native display results, and the container
+cannot hold a dense 99 by 99 grid. Native Worksheet 3.05 opened five tool-built files and re-saved each
 one byte-identically, and three of the results were cold-reopened. That is
 byte-exact acceptance on one installation, not a general writer claim: pool
 ordering and dummy residue still differ from a typed native save.

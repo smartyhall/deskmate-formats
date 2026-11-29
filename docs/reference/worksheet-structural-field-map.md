@@ -49,7 +49,7 @@ Each descriptor is five little-endian 16-bit words.
 Two invariants hold in every one of the 44 specimens and every list:
 
 1. `end − start = count × size`.
-2. `start = 0x71E0 + (cells_start − 176)`.
+2. `start = 0x71E0 + (cells_start − 176)`, where `0x71E0` is 29,152 decimal.
 
 The second is the **pointer rebasing rule**. All five lists share one base per
 file, so the five stored addresses are a total function of the layout. The
@@ -148,6 +148,16 @@ byte-identical W00.
 - The number of physical cells is the sum of `count − 1` over the five lists, so
   a "sparse" sheet and a "dense" sheet are not distinguishable from the header
   alone.
+
+## Capacity bounds
+
+Every length-bearing field is 16 bit: the pad-size word, both pointers, the
+string offsets, the list counts and the spans. A serialized worksheet therefore
+cannot exceed 65,557 bytes, and no cell region can start beyond the addressable
+pointer window. A dense 99 by 99 grid of numbers would need 137,214 bytes of
+cell region alone, so the container is a **sparse** format by construction. No
+native specimen came near the cap; the largest measured case is 5,094 bytes with
+three clusters.
 
 ## Unknown and reserved
 

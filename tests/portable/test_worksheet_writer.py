@@ -104,6 +104,69 @@ class WriterProfileTest(unittest.TestCase):
                                  sha256(writer.build(cells)).hexdigest())
 
 
+class WriterCapacityTest(unittest.TestCase):
+    def test_an_oversized_pool_is_refused_as_a_write_error(self):
+        cells = [writer.LabelCell(row, column, 'Y' * 250)
+                 for column in range(1, 21) for row in range(1, 21)][:300]
+        with self.assertRaises(writer.WorksheetWriteError) as raised:
+            writer.build(cells)
+        self.assertIn('pad-size limit', str(raised.exception))
+
+    def test_a_list_that_exceeds_the_16_bit_pointer_range_is_refused(self):
+        # Inside the pad-size limit but past the addressable pointer window.
+        cells = [writer.LabelCell(row, column, 'A')
+                 for column in range(1, 100) for row in range(1, 100)][:6500]
+        with self.assertRaises(writer.WorksheetWriteError) as raised:
+            writer.build(cells)
+        self.assertIn('pointer range', str(raised.exception))
+
+    def test_refusal_happens_before_anything_is_written(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / 'refused.wks'
+            with self.assertRaises(writer.WorksheetWriteError):
+                writer.write_new(path, [writer.NumberCell(1, 1, 10 ** 400)])
+            self.assertFalse(path.exists())
+
+    def test_a_large_but_representable_sheet_still_builds(self):
+        cells = [writer.LabelCell(row, column, 'Q' * 40)
+                 for column in range(1, 21) for row in range(1, 41)][:800]
+        data = writer.build(cells)
+        self.assertLessEqual(len(data), writer.MAX_FILE_SIZE)
+        sheet = worksheet.parse_bytes(data, expect_pointer_base=writer.POINTER_BASE)
+        self.assertEqual(len([c for c in sheet.cells if not c.dummy]), 800)
+        self.assertEqual(writer.check_pointers(data), writer.POINTER_BASE)
+
+
+class PointerHelperTest(unittest.TestCase):
+    def test_check_pointers_rejects_a_corrupted_end_pointer(self):
+        built = writer.build([writer.LabelCell(1, 1, 'ALPHA7')])
+        for index in range(5):
+            corrupted = bytearray(built)
+            at = 126 + index * 10 + 2
+            corrupted[at:at + 2] = (int.from_bytes(corrupted[at:at + 2], 'little') + 2).to_bytes(2, 'little')
+            with self.subTest(list=index), self.assertRaises(worksheet.WorksheetFormatError):
+                writer.check_pointers(bytes(corrupted))
+
+    def test_check_pointers_rejects_a_corrupted_start_pointer(self):
+        built = writer.build([writer.NumberCell(2, 3, 12.5)])
+        corrupted = bytearray(built)
+        corrupted[126:128] = (int.from_bytes(corrupted[126:128], 'little') + 4).to_bytes(2, 'little')
+        with self.assertRaises(worksheet.WorksheetFormatError):
+            writer.check_pointers(bytes(corrupted))
+
+    def test_check_pointers_rejects_a_mismatched_record_size(self):
+        built = writer.build([writer.LabelCell(1, 1, 'ALPHA7')])
+        corrupted = bytearray(built)
+        corrupted[130:132] = (8).to_bytes(2, 'little')
+        with self.assertRaises(worksheet.WorksheetFormatError):
+            writer.check_pointers(bytes(corrupted))
+
+    def test_check_pointers_accepts_every_native_specimen(self):
+        for path in sorted(FIXTURES.glob('*.wks')):
+            with self.subTest(name=path.name):
+                self.assertEqual(writer.check_pointers(path.read_bytes()), writer.POINTER_BASE)
+
+
 class WriterRefusalTest(unittest.TestCase):
     def test_unsupported_cell_types_are_refused(self):
         class FormulaCell:
@@ -140,6 +203,18 @@ class WriterRefusalTest(unittest.TestCase):
         for value in (float('nan'), float('inf'), float('-inf'), '123', True, None):
             with self.subTest(value=value), self.assertRaises(writer.WorksheetWriteError):
                 writer.build([writer.NumberCell(1, 1, value)])
+
+    def test_unsupported_objects_are_refused_without_incidental_errors(self):
+        for value in (42, None, 'label', b'X', object()):
+            with self.subTest(value=type(value).__name__), \
+                    self.assertRaises(writer.WorksheetWriteError):
+                writer.build([value])
+        with self.assertRaises(writer.WorksheetWriteError):
+            writer.build(42)
+
+    def test_oversized_integer_conversion_is_refused(self):
+        with self.assertRaises(writer.WorksheetWriteError):
+            writer.build([writer.NumberCell(1, 1, 10 ** 400)])
 
     def test_invalid_or_unresolved_pointer_relationships_are_refused(self):
         built = bytearray(writer.build([writer.LabelCell(1, 1, 'ALPHA7')]))

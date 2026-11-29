@@ -23,7 +23,11 @@ no Lotus conversion was attempted.
 
 Formulas, inputs, text blocks, number formats, column widths and Page Setup
 remain read-only profiles, and the writer is deliberately outside the Workbench
-contract. `tests/portable/test_worksheet_writer.py` covers the writer, its
+contract. Its measured evidence is narrow — six numeric samples, single-line
+ASCII labels and one to four cells per sheet — so accepting arbitrary finite
+values, other code-page-437 text or larger sparse sheets is an extrapolation
+from the record layout, and native display of those is unverified. The container
+is 16-bit throughout, so a dense 99 by 99 grid cannot be represented at all. `tests/portable/test_worksheet_writer.py` covers the writer, its
 refusals and all 44 native specimens; three tool-generated fixtures are
 committed under `tests/fixtures/application-generated/worksheet/tool-generated/`
 with their native-acceptance provenance.

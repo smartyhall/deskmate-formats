@@ -746,7 +746,7 @@
         "not identified in the retained Ghidra receipts"
       ],
       "independent_reader": "yes: all five cell categories, string pool, cached values",
-      "independent_writer": "yes, bounded: empty, single-line labels and plain numbers; formulas, inputs, text blocks, formats and widths refused",
+      "independent_writer": "yes, bounded: empty, single-line labels and plain numbers at measured coordinates; formulas, inputs, text blocks, formats and widths refused",
       "known_regions": [
         "TOPLIST",
         "cell record layouts",
@@ -759,6 +759,8 @@
         "formula, input and text-block serialization",
         "non-default number formats and column widths",
         "Page Setup bytes 4-21",
+        "native display of non-ASCII CP437 labels",
+        "extreme numeric values and their display strings",
         "native pool ordering and dummy residue",
         "formula evaluation (never performed)",
         "chart/graph objects",
@@ -785,7 +787,7 @@
         "docs/reference/worksheet-structural-field-map.md",
         "docs/evidence/fr06-worksheet-encoding-20261129.json"
       ],
-      "uncertainty": "low for labels and plain numbers; moderate for formats and text blocks; high for formula and input writing",
+      "uncertainty": "low for the measured label and numeric examples; moderate for other CP437 text and extreme values; high for formula and input writing",
       "readiness": {
         "historical_identification": "repeatable",
         "native_environment": "repeatable",
