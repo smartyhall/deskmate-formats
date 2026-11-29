@@ -260,6 +260,119 @@ with the client first.
   "was it drawn".
 * Emulated time, not host time, drives the driver. Advance time explicitly;
   host sleeps do nothing.
-* Express Publisher's menu highlight was not re-driven with `menu_drag`; treat
-  that menu recipe as unproven for that application.
+* Express Publisher's menu highlight is press-driven and can sit a row or two
+  from the pointer; its menu recipe is measured below, not driven by
+  `menu_drag`.
 * Text mode and other video geometries were not calibrated.
+
+## 10. Application-specific navigation recipes
+
+These recipes come from the [native installer and graphical navigation 002
+campaign](native-installer-navigation-002.md). Each is a measurement of one
+build at 640×480 with the qualified pointer; read them as starting geometry and
+re-measure every frame, not as protocol.
+
+### General rule: measure the panel, then aim
+
+The same absolute row is not the same menu item in two states. The Desktop
+drop-down opened by `F7` starts below the menu bar; the same menu opened by a
+pointer press can start higher, and a click at one fixed `y` then lands on the
+neighbouring item. That, not a lost pointer event, is the "activated the wrong
+row" result in earlier campaigns.
+
+```python
+frame, png = pointer.frame()             # fresh capture after opening the menu
+rows = text_bands(frame, x0, x1, y0, y1)  # local helper: contiguous red text rows
+item = rows[0]                            # first item in this menu
+y = (item[0] + item[1]) // 2
+```
+
+`text_bands` is a five-line scan of the panel region, not a library function;
+keep it in the experiment script.
+
+Then, before the activating event, confirm the intended row in another fresh
+frame: the row's margin changes to the highlight colour (`(129, 0, 0)` on the
+DeskMate Desktop, grey `(194, 194, 194)` otherwise). The activation target is
+the **highlighted** row, not the pointer position.
+
+### DeskMate Desktop: register an application (F7)
+
+This command registers a menu from the floppy; it does not install anything.
+Run the vendor installer separately, then register only when its program exists
+on the destination disk.
+
+```python
+client.floppy(0, media)                  # application disk in A:
+client.tap(0x41)                         # F7 opens the Desktop menu
+client.advance(900)
+frame, png = pointer.frame()
+rows = text_bands(frame, 350, 520, 58, 300)
+y = sum(rows[0]) // 2                    # Install
+pointer.click_at(400, y)                 # select
+client.advance(700)
+assert pointer.frame()[0].pixel(352, y) == (129, 0, 0)   # highlight verified
+pointer.double_click_at(400, y)          # activate: registration
+client.advance(1500)
+```
+
+Measured with the menu opened by `F7`: panel top border y=58; items
+`Install` 65–74, `Display...` 103–115, `Move` 122–131, `Remove` 141–150,
+`Create...` 179–188, `Create quick load...` 198–210, `Redefine...` 217–226,
+`Delete...` 236–245. Re-measure: a pointer-opened menu put `Display...` under
+the coordinates that selected `Install` in the `F7` state.
+
+Confirm what happened with the guest's own files, not the screen: a successful
+registration adds only the floppy's `DESKTOPD.CFG` (55 bytes in the Q&A Write
+case) to `C:\DESKMATE\DESKTOP.CFG` and copies no program files. An empty panel
+in `Display Menu` means the menu was registered but its program is absent.
+
+### DeskMate dialog and Desktop buttons
+
+Single click selects; **double-click activates**. Measured closing `Display
+Menu`'s `CANCEL` and opening Form Finisher's `Open File` dialog. Do not expect
+Enter or a single click to confirm a button.
+
+### Form Finisher: menus and Open
+
+```python
+pointer.click_at(22, 45)                 # File title: opens this menu
+pointer.click_at(60, 90)                 # selects Open... (highlight only)
+pointer.double_click_at(60, 90)          # activates: Open File dialog
+```
+
+Measured File rows: `New` 65–74, `Open...` 84–96, and the menu stays open
+after the selecting click. Receipts: 1 press/1 release for the selection,
+2 presses/2 releases for the activation.
+
+### Q&A Write: text entry
+
+Type with the keyboard only after the editor has focus; a pointer click in the
+page before typing inserted a stray glyph before the typed text in this build.
+If a click is unavoidable, type a two-character probe, capture, and check that
+no stray glyph precedes it before typing the real text.
+
+### Express Publisher: menus
+
+Open the menu with a **double-click on the title** (`File` at about (22, 45)).
+A single click on a row selects it but does not activate; the release behaves
+like a fresh selection, and the highlight follows presses rather than pointer
+motion. A second click activates the highlighted row, which can differ from the
+row aimed at. `Ctrl+S` as a two-key chord produced no dialog, with and without
+unsaved text, so the keyboard is not a shortcut to `Save As` here.
+
+Because the intended row could not be armed reliably, the Express `Save As`
+dialog was not reached in this campaign: do not click `Save As` or the filename
+field again without a highlight verified in a fresh frame.
+
+### Print Magic: menu bar
+
+`F2` opens `File`; `F3`–`F6` correspond to `Selections`, `Graphic`, `Text` and
+`Border`. Use the keyboard to open a menu. In this session a pointer
+double-click on the title did not open it, a pointer double-click on a menu row
+did not select it, and typing after a page click left the editor unchanged.
+The `F2` menu lists, in order, `About...`, `New`, `Open...`, `Save`, `Save
+As...`, `Delete...`, `Setup Printer...`, `Print`, `Exit` (accelerator `Esc`) and
+`Run...`, with separators between the groups. Row positions were not measured
+as text bands; measure them from a fresh frame before using them. Treat Print
+Magic's editor and menu pointer paths as unresolved and use keyboard
+navigation.

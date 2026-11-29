@@ -88,9 +88,16 @@ keyboard `Enter` does not activate it. That is an observation about this title
 in this configuration, not a claim about the pointer transport: the same
 transport activated menu rows on double-click in the Form Finisher session, and
 keyboard accelerators worked in [Express Publisher](application-library-express-publisher.md).
-Whether the application received a highlight state before the release is not
-established, because the campaign did not retain a per-gesture pointer receipt
-for that click; the
+A later campaign confirmed the behaviour with retained receipts: a click at
+`(60, 90)` delivered one press and one release, left the menu open and
+highlighted `Open`; a double-click at the same point delivered two presses and
+two releases and opened the `Open File` dialog. The selecting click is
+*selection only*; activation is the double-click, not the release of a single
+click. See the [native installer and graphical navigation 002
+report](../research/native-installer-navigation-002.md#what-the-receipts-establish).
+For the earlier session, whether the application received a highlight state
+before the release is not established, because that campaign did not retain a
+per-gesture pointer receipt for its click; the
 [graphical input record](../evidence/application-library-002/README.md#graphical-input-observations)
 states that limitation explicitly.
 

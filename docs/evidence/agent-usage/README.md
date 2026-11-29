@@ -51,6 +51,11 @@ The initial supplemental receipt contract (schema version 1) includes:
   [checkpoint](freebuff-native-emulator-20261126-checkpoint-native.json) and
   [completion](freebuff-native-emulator-20261126-completion.json) — the earlier
   Freebuff campaign.
+- [Native installer and graphical navigation 002 completion](freebuff-native-installer-navigation-002-completion.json)
+  — completion receipt for the
+  [campaign report](../../research/native-installer-navigation-002.md). Session,
+  capture and clone counts are measured; emulated time and quota are unknown and
+  recorded as such.
 - [Corkboard storage startup](freebuff-corkboard-storage-001-startup.json),
   [checkpoint](freebuff-corkboard-storage-001-checkpoint-native.json) and
   [completion](freebuff-corkboard-storage-001-completion.json) — the

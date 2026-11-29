@@ -41,14 +41,25 @@ the record:
 1. DeskMate's own F7 Desktop → Install accessory opened a menu slot and then
 returned to the desktop with an empty icon in this tested configuration.
 Repeated attempts produced the same result: the accessory registers a slot, but
-the vendor file copy never runs. 2. Running the application's installer module
+the vendor file copy never runs. A later campaign confirmed why: the Desktop's
+`Install` command is an application *registration*, and it adds only the
+floppy's 55-byte `DESKTOPD.CFG` to `C:\DESKMATE\DESKTOP.CFG` while copying no
+program files, so a registered menu without its program renders as an empty
+panel. See the [native installer and graphical navigation 002
+report](../research/native-installer-navigation-002.md#installer-investigation)
+for the byte-level diff. 2. Running the application's installer module
 directly, `INSTALL.PDM`, printed `Cannot find the installation disk in drive
 A:` although the media were mounted, writable, and the current drive was A:.
+That abort was reproduced in the later campaign with a second volume label and
+remains the blocking vendor-installer failure.
 
 With no working vendor path, the program files were copied from the working
 media into `C:\QWD` and the application was launched from there. That is a
 manual copy, not a completed vendor-installer qualification, and the registry
-records `installed: false` with `manual_copy_installation: true` for it.
+records `installed: false` with `manual_copy_installation: true` for it. The
+later campaign did not change this state: it preserved the manual-copy
+environment, qualified the registration step separately, and left the vendor
+installer blocked at its own disk-identity check.
 
 ## Native workflow
 
