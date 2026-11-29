@@ -190,6 +190,22 @@ Home Organizer databases, not the three laboratory files. Reading them answered
 the container question without new native sessions, and the native arm was used
 only for controls.
 
+### Review corrections (2026-11-29)
+
+The first submission failed two review findings against the inspector, both
+reproduced through its command line: JSON mode raised `TypeError` on the raw byte
+tokens in `raw_tokens` and `sort_ordinals`, and text mode raised `KeyError`
+for a table with no rows because `next_id_rule` was only computed when live rows
+existed. JSON mode now writes each byte string as `{"hex": "..."}`, text mode
+names the no-row case `empty` and prints tokens as hexadecimal, and
+command-line tests over committed fixtures pin both. The inspector's bounds were
+re-reviewed in the same round: the input size, header-page page-map slot and
+numeric token fields are now refused explicitly rather than raising. The hosted
+portable job's `test_packaged_audit_is_existing_project_audit` failure came from
+the fixture allowlist entry reaching only `tools/audit_repository.py`; the
+packaged copy was restored byte-identically. No new native sessions were run and
+the H11–H18 blocked rows are unchanged.
+
 ## Deliverables
 
 1. Native report with H10–H18 results and the cross-application table.

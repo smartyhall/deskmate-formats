@@ -3,8 +3,10 @@
 Every assertion reads a committed synthetic fixture. No commercial media,
 emulator or private path is required.
 """
+import json
 from pathlib import Path
 import struct
+import subprocess
 import sys
 import unittest
 
@@ -22,6 +24,8 @@ NOTEBOOK_TWO = FIXTURES / "notebook" / "rsx-two-loans.db"
 NOTEBOOK_EDITED = FIXTURES / "notebook" / "rsx-edited-loan.db"
 NOTEBOOK_BOOKMARK = FIXTURES / "notebook" / "rsx-open-bookmark-cleared.db"
 COLLECTION_TWO = FIXTURES / "collections" / "rsx-two-items.col"
+FILER_EMPTY = FIXTURES / "filer" / "qrecord-empty.fil"
+SCRIPT = ROOT / "tools" / "experimental" / "home_organizer_container.py"
 
 PAGE = 1024
 
@@ -230,6 +234,98 @@ class RejectionTests(unittest.TestCase):
     def test_no_writer_is_exposed(self):
         names = {name for name in dir(container) if not name.startswith("_")}
         self.assertFalse({n for n in names if "write" in n.lower() or "build" in n.lower()})
+
+    def test_oversized_input_is_rejected_before_any_parsing(self):
+        with self.assertRaisesRegex(container.ContainerError, "exceeds"):
+            container.summarize(bytes(container.MAX_BYTES + PAGE))
+
+    def test_page_map_entry_outside_the_header_page_is_rejected(self):
+        self.assertEqual(container.page_link(bytes(PAGE), 660), 0)
+        with self.assertRaisesRegex(container.ContainerError, "outside the header page"):
+            container.page_link(bytes(PAGE), 661)
+
+    def test_non_numeric_directory_number_is_rejected(self):
+        data = bytearray(NOTEBOOK_TWO.read_bytes())
+        entries, _, _ = container.directory(bytes(data))
+        offset, tokens = next(item for item in entries if item[1][1] == b"DATA")
+        cursor = offset
+        for index, token in enumerate(tokens):
+            if index == 4:  # the count token
+                data[cursor] = ord("*")
+            cursor += len(token) + 1
+        with self.assertRaisesRegex(container.ContainerError, "non-numeric count"):
+            container.summarize(bytes(data))
+
+
+class TableReportTests(unittest.TestCase):
+    """Every measured table states its own next-ID finding, empty ones included."""
+
+    def test_every_measured_table_reports_a_next_id_rule(self):
+        for path in (INFO_TWO, NOTEBOOK_TWO, COLLECTION_TWO, FILER_EMPTY):
+            with self.subTest(path=path.name):
+                for item in summary(path)["tables"]:
+                    self.assertIn("next_id_rule", item)
+                    self.assertIsInstance(item["next_id_matches_rule"], bool)
+
+    def test_empty_table_names_the_empty_rule_instead_of_omitting_it(self):
+        empty = table(summary(FILER_EMPTY), "DATA")
+        self.assertEqual(empty["live_rows"], 0)
+        self.assertEqual(empty["retired_rows"], 0)
+        self.assertEqual(empty["next_id_token"], container.BASE_ID)
+        self.assertEqual(empty["next_id_rule"], container.EMPTY_NEXT_ID_RULE)
+        self.assertTrue(empty["next_id_matches_rule"])
+
+    def test_tables_with_rows_keep_the_measured_rule_name(self):
+        for path in (INFO_TWO, NOTEBOOK_TWO, COLLECTION_TWO):
+            for item in summary(path)["tables"]:
+                if item["live_rows"]:
+                    self.assertEqual(item["next_id_rule"], "16+live+retired")
+
+
+class CommandLineTests(unittest.TestCase):
+    """Both output modes, exercised through the module's own command line."""
+
+    def run_cli(self, *arguments):
+        return subprocess.run([sys.executable, str(SCRIPT)] + [str(a) for a in arguments],
+                              capture_output=True, text=True, timeout=180)
+
+    def test_json_mode_serialises_byte_tokens_losslessly(self):
+        proc = self.run_cli(NOTEBOOK_TWO, "--json")
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        parsed = json.loads(proc.stdout)[NOTEBOOK_TWO.name]
+        direct = summary(NOTEBOOK_TWO)
+        self.assertEqual(len(parsed["tables"]), len(direct["tables"]))
+        for rendered, raw in zip(parsed["tables"], direct["tables"]):
+            self.assertEqual(rendered["raw_tokens"],
+                             [{"hex": token.hex()} for token in raw["raw_tokens"]])
+            self.assertEqual([bytes.fromhex(token["hex"]) for token in rendered["raw_tokens"]],
+                             list(raw["raw_tokens"]))
+            for token in rendered["raw_tokens"]:
+                self.assertEqual(set(token), {"hex"})
+            if "sort_ordinals" in raw:
+                self.assertEqual(rendered["sort_ordinals"],
+                                 [{"hex": token.hex()} for token in raw["sort_ordinals"]])
+        self.assertEqual(parsed["directory_tail"], direct["directory_tail"])
+
+    def test_text_mode_reports_an_empty_table_and_its_rule(self):
+        proc = self.run_cli(FILER_EMPTY)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(proc.stderr, "")
+        self.assertIn("DATA: 0+0 rows, next-ID 16 empty", proc.stdout)
+        self.assertIn("sort <none>", proc.stdout)
+
+    def test_text_mode_writes_tokens_as_hexadecimal(self):
+        proc = self.run_cli(NOTEBOOK_TWO)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn("sort 31 32 33", proc.stdout)
+        self.assertNotIn("b'", proc.stdout)
+
+    def test_a_rejected_file_does_not_stop_the_remaining_arguments(self):
+        proc = self.run_cli(FIXTURES / "absent.db", NOTEBOOK_TWO, "--json")
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        parsed = json.loads(proc.stdout)
+        self.assertIn("unreadable", parsed["absent.db"]["error"])
+        self.assertEqual(parsed[NOTEBOOK_TWO.name]["tables"][0]["name"], "DBCOLS")
 
 
 if __name__ == "__main__":

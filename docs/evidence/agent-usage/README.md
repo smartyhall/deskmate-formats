@@ -38,6 +38,12 @@ The initial supplemental receipt contract (schema version 1) includes:
   token, credit and allowance figures remain unknown and absent rather than
   inferred. No startup receipt was written separately: the campaign ran inside
   one agent turn, so this completion receipt is the only checkpoint.
+- [Format FR-03 review corrections](freebuff-format-fr03-home-organizer-container-20261129-review-corrections.json)
+  — receipt for the correction round: the JSON byte-token defect, the
+  empty-table next-ID rule, the bounds review and the restored packaged
+  repository-audit copy. Measurements are this round's focused runs and the
+  wheel-content comparison; token, credit and allowance figures remain unknown
+  and absent rather than inferred. No native session was run.
 - [Portable test optimization 002 startup](freebuff-portable-test-optimization-002-20261129-startup.json)
   and [completion](freebuff-portable-test-optimization-002-20261129-completion.json)
   — receipts for the

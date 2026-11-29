@@ -8,8 +8,9 @@ grammar, not in one shared schema:
   count 01 deleted 01 nextid 01 index [01 sort-ordinal ...] 01 02``;
 * one DBCOLS self-schema table with six columns and the fixed widths
   ``80/80/4/4/1/1``;
-* table rows framed ``80 id | field 01 ... field 01 02`` with the record ID
-  equal to ``16 + physical position``;
+* table rows framed ``80 id | field 01 ... field 01 02``, where the record ID
+  is a big-endian 16-bit field with the row type in the high bits
+  (``80 10`` is 16, ``81 10`` is 272), so an ID is not positional past 255;
 * retired rows framed ``44 id ...``, which stay in the chain and are counted
   in the directory's deleted token and the next-ID token;
 * a per-table index page with a 40-byte header and four 246-byte groups.
@@ -19,6 +20,32 @@ exact directory profile. This module deliberately does *not* validate or write:
 it reports the raw directory tokens, schemas, tails and counters so that
 differences between applications stay visible instead of being normalised away.
 Unknown bytes are retained and never interpreted.
+
+Output forms
+------------
+
+Both modes carry the same information; neither decodes, normalises or drops a
+token.
+
+* Text mode writes byte tokens as lowercase hexadecimal without separators,
+  space-separated between tokens (``sort 32 33``), and reports an empty token
+  list as ``<none>``.
+* JSON mode writes every byte string as an object ``{"hex": "<lowercase
+  hexadecimal>"}``, recursively through lists and mappings. An empty byte
+  string is ``{"hex": ""}``, which is distinct from the empty list. Decoding is
+  ``bytes.fromhex(value["hex"])``; no other JSON shape is used for byte data.
+
+Bounds and failure paths
+------------------------
+
+The inspector reads at most ``MAX_BYTES`` and accepts only whole files of at
+least six 1 KiB pages with one of the two measured header magics. It refuses,
+with :class:`ContainerError` rather than a traceback: a page reference outside
+the file, a cyclic page chain, a page-map entry that would fall outside the
+header page, an unterminated or missing directory descriptor, a missing DBCOLS
+descriptor, an unknown row prefix, an unterminated row, and a directory or
+schema number that is not plain decimal digits. A file it refuses is reported
+per file in both modes and the remaining arguments are still examined.
 
 Measured 2026-11-29 on the qualified RSX OEM DeskMate 03.04.04 installation;
 see ``docs/research/home-organizer-container-20261129.md``.
@@ -31,10 +58,12 @@ import json
 from pathlib import Path
 
 PAGE = 1024
+MAX_BYTES = 16 * 1024 * 1024
 SELF_SCHEMA = (('cname', 80, 'C'), ('owner', 80, 'C'), ('pos', 4, 'N'),
                ('len', 4, 'N'), ('type', 1, 'C'), ('uniq', 1, 'N'))
 ROW_LIVE, ROW_RETIRED = 0x80, 0x44
 BASE_ID = 16
+EMPTY_NEXT_ID_RULE = 'empty'
 
 
 class ContainerError(ValueError):
@@ -44,6 +73,9 @@ class ContainerError(ValueError):
 def page_link(data, page):
     """MSB-first packed 12-bit page-map entry (shared DMDB framing)."""
     at = 0x20 + page + page // 2
+    if at + 2 > PAGE:
+        raise ContainerError(
+            f'page map entry for page {page} lies outside the header page')
     word = int.from_bytes(data[at:at + 2], 'big')
     return word & 0xFFF if page % 2 else word >> 4
 
@@ -60,6 +92,14 @@ def chain(data, start):
         if link == 0xFF8:
             return pages
         page = link
+
+
+def _number(value, field):
+    """Plain decimal digits only; anything else is refused, not extrapolated."""
+    text = value.decode('ascii', 'replace') if isinstance(value, bytes) else value
+    if not text.isdigit():
+        raise ContainerError(f'non-numeric {field} token {value!r}')
+    return int(text)
 
 
 def directory(data):
@@ -105,7 +145,7 @@ def schema_rows(data, descriptors):
     """DBCOLS rows in physical order: (name, owner, pos, width, type, uniq)."""
     for _, tokens in descriptors:
         if len(tokens) > 7 and tokens[1] == b'DBCOLS':
-            pages = chain(data, int(tokens[2]))
+            pages = chain(data, _number(tokens[2], 'data page'))
             live, retired = framed_rows(data, pages, 6)
             return [{'offset': r['offset'], 'id': r['id'],
                      'columns': tuple(v.decode('ascii', 'replace') for v in r['values'])}
@@ -120,8 +160,22 @@ def _self_schema_ok(rows):
     return tuple((c[0], int(c[3]), c[4]) for c in own[:6]) == SELF_SCHEMA
 
 
+def next_id_rule(next_id, live, retired):
+    """Report how the next-ID token relates to the rows this inspector counted.
+
+    ``16+live+retired`` covers the identity measured for tables holding rows;
+    ``empty`` names the no-row case instead of leaving the rule undefined, and
+    the token is still reported so a base other than 16 stays visible.
+    """
+    if not live and not retired:
+        return EMPTY_NEXT_ID_RULE
+    return '16+live+retired' if next_id == BASE_ID + live + retired else 'differs'
+
+
 def summarize(data):
     """Report one snapshot without normalising unknown bytes."""
+    if len(data) > MAX_BYTES:
+        raise ContainerError(f'{len(data)} bytes exceeds the {MAX_BYTES}-byte bound')
     if len(data) % PAGE or len(data) < 6 * PAGE:
         raise ContainerError('not a whole number of at least six pages')
     if data[:4] not in (b'\x03FIL', b'\x03\x00\x00\x00'):
@@ -131,7 +185,7 @@ def summarize(data):
     owners = {}
     for row in rows:
         name, owner, pos = row['columns'][:3]
-        owners.setdefault(owner, {})[int(pos) if pos.isdigit() else pos] = row['columns']
+        owners.setdefault(owner, {})[_number(pos, 'schema position')] = row['columns']
     tables = []
     for offset, tokens in descriptors:
         name = tokens[1].decode('ascii', 'replace')
@@ -140,7 +194,9 @@ def summarize(data):
             tables.append(table)
             continue
         data_page, columns, count, deleted, next_id, index = (
-            int(tokens[i]) for i in (2, 3, 4, 5, 6, 7))
+            _number(tokens[i], field) for i, field in
+            zip((2, 3, 4, 5, 6, 7),
+                ('data page', 'column count', 'count', 'deleted', 'next-ID', 'index page')))
         pages = chain(data, data_page)
         live, retired = framed_rows(data, pages, columns)
         schema = [owners.get(name, {})[n] for n in sorted(owners.get(name, {}))]
@@ -150,15 +206,14 @@ def summarize(data):
             'sort_ordinals': list(tokens[8:]),
             'live_rows': len(live), 'retired_rows': len(retired),
             'full_row_widths': all(r['field_count'] == columns for r in live),
-            'schema': [(s[0], int(s[3]), s[4]) for s in schema],
+            'schema': [(s[0], _number(s[3], 'schema width'), s[4]) for s in schema],
             'row_offsets': [r['offset'] for r in live][:8],
             'ids': [r['id'] for r in live][:8],
             'contiguous': [r['id'] for r in live] == list(range(BASE_ID, BASE_ID + len(live))),
             'max_id': max((r['id'] for r in live), default=None),
+            'next_id_rule': next_id_rule(next_id, len(live), len(retired)),
+            'next_id_matches_rule': next_id == BASE_ID + len(live) + len(retired),
         })
-        if live:
-            table['next_id_rule'] = '16+live+retired' if (
-                next_id == BASE_ID + len(live) + len(retired)) else 'differs'
         tables.append(table)
     return {
         'sha256': hashlib.sha256(data).hexdigest(),
@@ -175,8 +230,45 @@ def summarize(data):
     }
 
 
+def jsonable(value):
+    """JSON projection: every byte string becomes ``{"hex": "..."}``."""
+    if isinstance(value, bytes):
+        return {'hex': value.hex()}
+    if isinstance(value, dict):
+        return {key: jsonable(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [jsonable(item) for item in value]
+    return value
+
+
+def _tokens(tokens):
+    return ' '.join(token.hex() for token in tokens) or '<none>'
+
+
+def describe(name, result):
+    """Text mode: one line per snapshot and two per measured table."""
+    if 'error' in result:
+        return [f'{name}: rejected: {result["error"]}']
+    lines = [f'{name}: {result["bytes"]} bytes, {result["pages"]} pages, '
+             f'magic {result["magic"]}, marker 0x{result["directory_marker"]:04X}, '
+             f'tail {result["directory_tail"] or "<empty>"}']
+    for table in result['tables']:
+        if 'count_token' not in table:
+            lines.append(f'  {table["name"]}: descriptor only, '
+                         f'tokens {_tokens(table["raw_tokens"])}')
+            continue
+        lines.append(f'  {table["name"]}: {table["live_rows"]}+{table["retired_rows"]} rows, '
+                     f'next-ID {table["next_id_token"]} {table["next_id_rule"]}, '
+                     f'pages {table["data_pages"]}, sort {_tokens(table["sort_ordinals"])}')
+        lines.append(f'    schema {table["schema"]}')
+    return lines
+
+
 def main():
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(
+        description=__doc__.splitlines()[0],
+        epilog='Byte tokens print as hexadecimal; JSON mode writes them as '
+               '{"hex": "..."} objects. See the module docstring.')
     parser.add_argument('snapshots', nargs='+', type=Path)
     parser.add_argument('--json', action='store_true')
     args = parser.parse_args()
@@ -186,24 +278,13 @@ def main():
             results[path.name] = summarize(path.read_bytes())
         except ContainerError as exc:
             results[path.name] = {'error': str(exc)}
+        except OSError as exc:
+            results[path.name] = {'error': f'unreadable: {exc.strerror or exc}'}
     if args.json:
-        print(json.dumps(results, indent=1))
+        print(json.dumps(jsonable(results), indent=1))
         return
     for name, result in results.items():
-        if 'error' in result:
-            print(f'{name}: rejected: {result["error"]}')
-            continue
-        print(f'{name}: {result["bytes"]} bytes, {result["pages"]} pages, '
-              f'magic {result["magic"]}, marker 0x{result["directory_marker"]:04X}, '
-              f'tail {result["directory_tail"] or "<empty>"}')
-        for table in result['tables']:
-            if 'count_token' not in table:
-                print(f'  {table["name"]}: descriptor only {table["raw_tokens"]}')
-                continue
-            print(f'  {table["name"]}: {table["live_rows"]}+{table["retired_rows"]} rows, '
-                  f'next-ID {table["next_id_token"]} {table["next_id_rule"]}, '
-                  f'pages {table["data_pages"]}, sort {table["sort_ordinals"]}')
-            print(f'    schema {table["schema"]}')
+        print('\n'.join(describe(name, result)))
 
 
 if __name__ == '__main__':

@@ -328,6 +328,9 @@ provenance.
 # Structural table over a private extraction of the installation tree
 python tools/experimental/home_organizer_container.py DESKMATE/*.DB DESKMATE/*.COL
 
+# The same measurement as JSON, with byte tokens as {"hex": "..."} objects
+python tools/experimental/home_organizer_container.py DESKMATE/*.DB --json
+
 # Portable regression over the committed synthetic fixtures
 python -m unittest discover -s tests/portable -p test_home_organizer_container.py -v
 
@@ -341,6 +344,45 @@ Native trials are
 each run clones its parent, launches the visible build on port 8773, replays one
 recorded sequence, stops the guest, extracts the tree and writes a private
 receipt under `local-results/fr03/`.
+
+## Inspector output, bounds and review corrections
+
+Two review findings against the inspector as first submitted are corrected here.
+Both were reproduced through the module's own command line before the fix and
+are pinned by command-line tests over committed fixtures.
+
+- **JSON mode** raised `TypeError: Object of type bytes is not JSON
+  serializable`, because `raw_tokens` and `sort_ordinals` hold raw byte tokens.
+  JSON mode now writes every byte string as `{"hex": "<lowercase hex>"}`,
+  recursively, so `bytes.fromhex(value["hex"])` returns the original token,
+  with the empty byte string as `{"hex": ""}`. Nothing is decoded, normalised
+  or dropped, and token boundaries stay those of the file.
+- **Text mode** raised `KeyError: 'next_id_rule'` for a table with no rows,
+  because the rule was computed only when live rows existed. The directory token
+  is still reported, and the rule now names the no-row case as `empty` —
+  `DATA: 0+0 rows, next-ID 16 empty` in `filer/qrecord-empty.fil`. Tables holding
+  rows keep the measured `16+live+retired` or `differs` names, and every table
+  also reports `next_id_matches_rule`.
+
+Text mode writes byte tokens as lowercase hexadecimal (`sort 31 32 33`) and an
+empty token list as `<none>`, so both modes show the same tokens.
+
+Bounds were re-reviewed in the same change. The inspector refuses, through
+`ContainerError` and the per-file `rejected:` report rather than a traceback:
+input above 16 MiB, a page-map entry whose header-page slot would fall past
+`0x400` (page 661 and above on this fixed header layout), and a directory or
+schema number that is not plain decimal digits. Page references outside the
+file, cyclic chains, missing terminators, a missing DBCOLS descriptor, unknown
+row prefixes and unterminated rows were already refused and stay refused. An
+unreadable path is reported as `unreadable:` for that file and does not stop the
+remaining arguments.
+
+The packaged supervisor copy of the repository audit
+(`src/deskmate_formats/supervisor/repository_audit.py`) is required to be
+byte-identical to `tools/audit_repository.py`. The new fixture allowlist entry
+had reached only the `tools/` copy, so `test_packaged_audit_is_existing_project_audit`
+failed on the hosted portable job. The copy was restored from the `tools/` file
+and the byte-identity test passes again.
 
 ## Publication and licensing
 
