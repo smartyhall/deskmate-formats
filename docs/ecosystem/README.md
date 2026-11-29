@@ -117,7 +117,11 @@ qualified environments, and each application has its own guide:
 [HomeWord II 1.20](application-library-homeword-ii.md),
 [Lotus Spreadsheet 1.0](application-library-lotus-spreadsheet.md),
 [Express Publisher 1.00](application-library-express-publisher.md), and the
-[blocked Quicken 2.0 attempt](application-library-quicken-2.md).
+[blocked Quicken 2.0 attempt](application-library-quicken-2.md). The second
+campaign added [Q&A Write 1.00](application-library-qawrite.md),
+[MemoryMate 1.0](application-library-memorymate.md),
+[Form Finisher 1.01](application-library-form-finisher.md), and
+[Print Magic 1.1](application-library-print-magic.md).
 
 Reviewed third-party Faxback reproductions are staged separately from the
 project-licensed documentation. [Faxback 5390](https://deskmate.retroconnect.org/historical-documents/faxback-5390/)

@@ -819,6 +819,58 @@
       "is_hub": false,
       "role": "current-guide",
       "source": "docs/research/deskmate-telecom-runbook.md"
+    },
+    {
+      "id": "applications.application-library-qawrite",
+      "slug": "applications/application-library/qawrite",
+      "title": "Q&A Write 1.00",
+      "section": "deskmate",
+      "subsection": "Application library environments",
+      "order": 170,
+      "summary": "Q&A Write 1.00: a manual-copy installation, a native letter, and a verified cold reopen through the exit-save route.",
+      "date": "2026-11-28",
+      "is_hub": false,
+      "role": "current-guide",
+      "source": "docs/ecosystem/application-library-qawrite.md"
+    },
+    {
+      "id": "applications.application-library-memorymate",
+      "slug": "applications/application-library/memorymate",
+      "title": "MemoryMate 1.0",
+      "section": "deskmate",
+      "subsection": "Application library environments",
+      "order": 180,
+      "summary": "MemoryMate 1.0: its installer failure, the FILES=20 requirement, two indexed notes, and a verified cold reopen and search.",
+      "date": "2026-11-28",
+      "is_hub": false,
+      "role": "current-guide",
+      "source": "docs/ecosystem/application-library-memorymate.md"
+    },
+    {
+      "id": "applications.application-library-form-finisher",
+      "slug": "applications/application-library/form-finisher",
+      "title": "Form Finisher 1.01",
+      "section": "deskmate",
+      "subsection": "Application library environments",
+      "order": 190,
+      "summary": "Form Finisher 1.01: a one-field native form, the exit-save route, and a cold reopen through the application file list.",
+      "date": "2026-11-28",
+      "is_hub": false,
+      "role": "current-guide",
+      "source": "docs/ecosystem/application-library-form-finisher.md"
+    },
+    {
+      "id": "applications.application-library-print-magic",
+      "slug": "applications/application-library/print-magic",
+      "title": "Print Magic 1.1, launched only",
+      "section": "deskmate",
+      "subsection": "Application library environments",
+      "order": 200,
+      "summary": "Print Magic 1.1: a manual-copy installation and a native launch, with the unresolved input path recorded rather than worked around.",
+      "date": "2026-11-28",
+      "is_hub": false,
+      "role": "current-guide",
+      "source": "docs/ecosystem/application-library-print-magic.md"
     }
   ]
 }

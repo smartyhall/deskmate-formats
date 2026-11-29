@@ -1,8 +1,8 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "campaign": "application-library-001",
   "updated": "2026-11-28",
-  "description": "Reusable DeskMate application environments qualified during campaign application-library-001. Commercial media, installed program trees, disk images, ROMs and raw captures are private; this file records opaque identifiers, hashes and observations only.",
+  "description": "Reusable DeskMate application environments qualified during campaigns application-library-001 and application-library-002. Commercial media, installed program trees, disk images, ROMs and raw captures are private; this file records opaque identifiers, hashes and observations only.",
   "evidence_page": "docs/evidence/application-library-001/README.md",
   "overview": "docs/ecosystem/application-library.md",
   "follow_on_campaigns": [
@@ -10,6 +10,11 @@
       "id": "graphical-input-qualification-001",
       "reference": "pull request #229",
       "note": "Separate campaign. Its qualified workflows are recorded as follow_on_observations on the affected applications; they are not accomplishments or states of application-library-001."
+    },
+    {
+      "id": "application-library-002",
+      "reference": "this campaign",
+      "note": "Second installation campaign. Its applications carry campaign application-library-002; its follow-on page workflow for Express Publisher is recorded as follow_on_observations on the 001 entry and does not change 001 states."
     }
   ],
   "qualification_state_definitions": {
@@ -54,21 +59,52 @@
         }
       ],
       "working_media": [
-        {"label": "DESKMATE_1", "sha256": "31305d3404c43124f0efa0fd5a628d9e3488e136637db92a2a49595f01995c5e"},
-        {"label": "DESKMATE_2", "sha256": "d799bff522047be092004e493016756a3bbfc583e16cb597cb526554868914b0"},
-        {"label": "DESKMATE_3", "sha256": "a760db22f66df3045014cf741d2ef60352713f32f94ef19b8e5778b5f64558e0"},
-        {"label": "DESKMATE_4", "sha256": "9c413bdc3f95ebe94e23674f6eb443e7561f2dcf4f0fd64b6baf33625bcebe15"},
-        {"label": "DESKMATE_5", "sha256": "dbd4f2ed518d902c577620332885d84786e7cee6247a8db3c22bfec239ee5154"},
-        {"label": "DESKMATE_6", "sha256": "145f112ddf3d5f643ba6bbe5797b8cf3642e5a507587c31c91c6f88be9c58207"},
-        {"label": "DESKMATE_7", "sha256": "e0c5f4911187fc166fd26cb622aeb18edc005b4c7b69ef88b691145fb6716f94"},
-        {"label": "DESKMATE_8", "sha256": "7e32e26ac0bf1b76f848cc62208e599b81b93c1b4ad1b5837cdf1ed305e92c0a"},
-        {"label": "DESKMATE_9", "sha256": "2484a3536da18a6f2816a8c879d1fa779502ff1155ccd6ca7acab7bfff91d3f8"}
+        {
+          "label": "DESKMATE_1",
+          "sha256": "31305d3404c43124f0efa0fd5a628d9e3488e136637db92a2a49595f01995c5e"
+        },
+        {
+          "label": "DESKMATE_2",
+          "sha256": "d799bff522047be092004e493016756a3bbfc583e16cb597cb526554868914b0"
+        },
+        {
+          "label": "DESKMATE_3",
+          "sha256": "a760db22f66df3045014cf741d2ef60352713f32f94ef19b8e5778b5f64558e0"
+        },
+        {
+          "label": "DESKMATE_4",
+          "sha256": "9c413bdc3f95ebe94e23674f6eb443e7561f2dcf4f0fd64b6baf33625bcebe15"
+        },
+        {
+          "label": "DESKMATE_5",
+          "sha256": "dbd4f2ed518d902c577620332885d84786e7cee6247a8db3c22bfec239ee5154"
+        },
+        {
+          "label": "DESKMATE_6",
+          "sha256": "145f112ddf3d5f643ba6bbe5797b8cf3642e5a507587c31c91c6f88be9c58207"
+        },
+        {
+          "label": "DESKMATE_7",
+          "sha256": "e0c5f4911187fc166fd26cb622aeb18edc005b4c7b69ef88b691145fb6716f94"
+        },
+        {
+          "label": "DESKMATE_8",
+          "sha256": "7e32e26ac0bf1b76f848cc62208e599b81b93c1b4ad1b5837cdf1ed305e92c0a"
+        },
+        {
+          "label": "DESKMATE_9",
+          "sha256": "2484a3536da18a6f2816a8c879d1fa779502ff1155ccd6ca7acab7bfff91d3f8"
+        }
       ],
       "machine_profile": "tandy1000rsx-dos500",
       "installed_directory": "C:\\DESKMATE",
       "directory_files": 142,
       "directory_bytes": 2602369,
-      "installer_root_files": ["AUTOEXEC.BAT", "CONFIG.SYS", "DMCSR.CFG"],
+      "installer_root_files": [
+        "AUTOEXEC.BAT",
+        "CONFIG.SYS",
+        "DMCSR.CFG"
+      ],
       "qualification": "candidate-baseline",
       "qualification_states": {
         "verified_media": true,
@@ -121,10 +157,22 @@
         }
       ],
       "working_media": [
-        {"name": "hw2dk1.img", "sha256": "4886d76932381aa4d89ab6807fe4d1e080cae10172194e9f6559a3dd20f42c64"},
-        {"name": "hw2dk2.img", "sha256": "424440c0dc68218b8bf773122120b37f9d5a127609b15216b5ae4a365cc70924"},
-        {"name": "hw2dk3.img", "sha256": "f597f3ab7ae5b34b3dfcfd89ffbdbfdcb027c826590e564ab73dc79882685d40"},
-        {"name": "hw2dk4.img", "sha256": "767645bdcee105008f6405e10b3a284be493a39cd09aafd22139ca939ca02885"}
+        {
+          "name": "hw2dk1.img",
+          "sha256": "4886d76932381aa4d89ab6807fe4d1e080cae10172194e9f6559a3dd20f42c64"
+        },
+        {
+          "name": "hw2dk2.img",
+          "sha256": "424440c0dc68218b8bf773122120b37f9d5a127609b15216b5ae4a365cc70924"
+        },
+        {
+          "name": "hw2dk3.img",
+          "sha256": "f597f3ab7ae5b34b3dfcfd89ffbdbfdcb027c826590e564ab73dc79882685d40"
+        },
+        {
+          "name": "hw2dk4.img",
+          "sha256": "767645bdcee105008f6405e10b3a284be493a39cd09aafd22139ca939ca02885"
+        }
       ],
       "architecture": "native application with bundled runtime resources",
       "runtime_dependencies": {
@@ -133,7 +181,9 @@
         "graphics": "VGA",
         "mouse": "PS/2",
         "printer": "IBM graphics",
-        "extra_resources": ["DMMDSERI.RES from installation Disk 2 on first launch"]
+        "extra_resources": [
+          "DMMDSERI.RES from installation Disk 2 on first launch"
+        ]
       },
       "machine_profile": "tandy1000rsx-dos500",
       "installed_directory": "C:\\HOMEWORD",
@@ -159,7 +209,9 @@
         "sha256": "204f2ab3fb932efd3757eda9599b3422638a98bdc2420eb5d66e0a2a32e3cdb3",
         "reopen_verified": true
       },
-      "native_formats": [".HMW"],
+      "native_formats": [
+        ".HMW"
+      ],
       "existing_research": "Ecosystem catalog entry for HomeWord II; TVDog reference library.",
       "research_opportunities": [
         "Compare .HMW with DeskMate Text and Q&A Write documents.",
@@ -180,12 +232,26 @@
       "release_basis": "Program files dated 1989-09-28 and 1990-09-26; installer directory LOTUS-DM",
       "category": "spreadsheet",
       "source_archives": [
-        {"path": "Lotus-Spreadsheet-for-DeskMate/123disk1.zip", "sha256": "7b927b4fd91a024d5a17420d3a1fc92a6429a422053c529ceb8c8518c2aae266", "bytes": 403666},
-        {"path": "Lotus-Spreadsheet-for-DeskMate/123disk2.zip", "sha256": "4252861db9ad749701a2ac02ca4060af4e05fc32a3f01950c9aba2651e552c68", "bytes": 381918}
+        {
+          "path": "Lotus-Spreadsheet-for-DeskMate/123disk1.zip",
+          "sha256": "7b927b4fd91a024d5a17420d3a1fc92a6429a422053c529ceb8c8518c2aae266",
+          "bytes": 403666
+        },
+        {
+          "path": "Lotus-Spreadsheet-for-DeskMate/123disk2.zip",
+          "sha256": "4252861db9ad749701a2ac02ca4060af4e05fc32a3f01950c9aba2651e552c68",
+          "bytes": 381918
+        }
       ],
       "working_media": [
-        {"name": "123dk1.img", "sha256": "d0de611d62eda7c0ad3a1fdad1b479b20a7635b0e9aff125bda565156e3bcc9e"},
-        {"name": "123dk2.img", "sha256": "d9c6a32b22f2199ca29f4cf62c90da1f3644e87dfc1de376c14c3e7fcd66ca40"}
+        {
+          "name": "123dk1.img",
+          "sha256": "d0de611d62eda7c0ad3a1fdad1b479b20a7635b0e9aff125bda565156e3bcc9e"
+        },
+        {
+          "name": "123dk2.img",
+          "sha256": "d9c6a32b22f2199ca29f4cf62c90da1f3644e87dfc1de376c14c3e7fcd66ca40"
+        }
       ],
       "architecture": "native module plus standalone launcher",
       "runtime_dependencies": {
@@ -236,7 +302,9 @@
         "reopen_verified": false,
         "reopen_note": "Open dialog kept focus in the file list, so a typed name was ignored; command-line filename also did not open."
       },
-      "native_formats": [".WK1"],
+      "native_formats": [
+        ".WK1"
+      ],
       "existing_research": "Ecosystem catalog entry for Lotus Spreadsheet; TVDog reference library.",
       "research_opportunities": [
         "Compare .WK1 output with DeskMate Worksheet documents and Lotus 1-2-3 release 2 files.",
@@ -257,14 +325,35 @@
       "release_basis": "1991 media set; installer and runtime copyright banners",
       "category": "desktop publishing",
       "source_archives": [
-        {"path": "Express-Publisher-for-DeskMate/EPDisk1.zip", "sha256": "9427a2f71d12c2bbb8a6c7b7fc2dfe8655d4bc14241fd1362d78992334c4bed2", "bytes": 661409},
-        {"path": "Express-Publisher-for-DeskMate/EPDisk2.zip", "sha256": "741a1e9b68df704562ef8df2780acf7776be97736da8fb680765e9e370ed9556", "bytes": 540301},
-        {"path": "Express-Publisher-for-DeskMate/EPDisk3.zip", "sha256": "9138249ce155c82507c9fa17a9db503f3f34ae18bae136a99bcaa3f9088e79b6", "bytes": 691674}
+        {
+          "path": "Express-Publisher-for-DeskMate/EPDisk1.zip",
+          "sha256": "9427a2f71d12c2bbb8a6c7b7fc2dfe8655d4bc14241fd1362d78992334c4bed2",
+          "bytes": 661409
+        },
+        {
+          "path": "Express-Publisher-for-DeskMate/EPDisk2.zip",
+          "sha256": "741a1e9b68df704562ef8df2780acf7776be97736da8fb680765e9e370ed9556",
+          "bytes": 540301
+        },
+        {
+          "path": "Express-Publisher-for-DeskMate/EPDisk3.zip",
+          "sha256": "9138249ce155c82507c9fa17a9db503f3f34ae18bae136a99bcaa3f9088e79b6",
+          "bytes": 691674
+        }
       ],
       "working_media": [
-        {"name": "epdk1.img", "sha256": "8e4c7a75d27bbab9136a651bd336b8817981ba113dc8c3b75535979fb1e9c0ad"},
-        {"name": "epdk2.img", "sha256": "5452fbdd6871372b7511779c0dbd7495c56593b0fa243a6cd63ab8dc6dd92f20"},
-        {"name": "epdk3.img", "sha256": "108025dbb11f18eb80d171230dc2c06f8089b5fcd38044098904d03692ed2c0b"}
+        {
+          "name": "epdk1.img",
+          "sha256": "8e4c7a75d27bbab9136a651bd336b8817981ba113dc8c3b75535979fb1e9c0ad"
+        },
+        {
+          "name": "epdk2.img",
+          "sha256": "5452fbdd6871372b7511779c0dbd7495c56593b0fa243a6cd63ab8dc6dd92f20"
+        },
+        {
+          "name": "epdk3.img",
+          "sha256": "108025dbb11f18eb80d171230dc2c06f8089b5fcd38044098904d03692ed2c0b"
+        }
       ],
       "architecture": "standalone distribution with bundled DeskMate runtime",
       "runtime_dependencies": {
@@ -272,7 +361,12 @@
         "dos": "5.00",
         "config_sys": "FILES=20 statement required by the runtime",
         "graphics": "VGA",
-        "extra_resources": ["COBB.FF1", "DIXON.FF1", "MARIN.FF1", "installed by the font installer"]
+        "extra_resources": [
+          "COBB.FF1",
+          "DIXON.FF1",
+          "MARIN.FF1",
+          "installed by the font installer"
+        ]
       },
       "machine_profile": "tandy1000rsx-dos500",
       "installed_directory": "C:\\EXPRESS",
@@ -306,6 +400,22 @@
             "note": "The two typed lines overlap at the frame origin, an application-side text-entry artefact. The result qualifies the save-and-reopen workflow, not a correctly composed document."
           },
           "affects_campaign_states": false
+        },
+        {
+          "campaign": "application-library-002",
+          "workflow": "Compose a single text frame, save, rename to a verified name, reopen cold",
+          "result": "The application wrote UNTITLED.EPD, the filename its Save As dialog offered; the campaign renamed that file to SYNTH02.EPD in DOS and reopened it cold. The stored text is the intended single line.",
+          "document": {
+            "path": "C:\\EXPRESS\\DOCS\\SYNTH02.EPD",
+            "bytes": 3572,
+            "sha256": "f19d88cd521b0bbf57f28801a4caa810cd9c4409f5768da83e8ec526d4c79d9e",
+            "stored_text": "SYNTHETIC PAGE TWO",
+            "stored_text_offset": 3345,
+            "note": "The Save As name field keeps a fixed caret position, so the file was renamed in DOS after the application wrote it."
+          },
+          "campaign_baseline": "applib-002-express-20261128",
+          "stopped_disk_sha256": "a61e66eeadc086d7ecabe3ce8dd5fe6244870eba3d1b3799eaff5736c8e41448",
+          "affects_campaign_states": false
         }
       ],
       "guide": "docs/ecosystem/application-library-express-publisher.md",
@@ -317,19 +427,26 @@
         "reopen_verified": false,
         "note": "Save As dialog ignored socket key events, so no .EPD document was written."
       },
-      "native_formats": [".EPD", ".EPB", ".FF1"],
+      "native_formats": [
+        ".EPD",
+        ".EPB",
+        ".FF1"
+      ],
       "existing_research": "Express Publisher native interface frames in the ecosystem catalog; TVDog reference library.",
       "research_opportunities": [
         "Compare .FF1 fonts and printer resources with First Publisher and Print Magic.",
-        "Capture an .EPD document with pointer input and compare its container with .EPB packages.",
+        "Analyse the existing qualified SYNTH02.EPD container against .EPB packages, with additional controlled specimens written through the same save path.",
         "Compare the bundled runtime with the generic 03.05.00 installation."
       ],
       "blockers": [],
       "limitations": [
-        "No document saved; smoke test stops at the Save As dialog.",
+        "Application Library 001 saved no document; its smoke test stops at the Save As dialog. A qualified specimen exists in campaign application-library-002 as SYNTH02.EPD, written under the offered name and renamed in DOS.",
         "Installer options kept at defaults; alternate printers and art-copy option untested.",
         "Bundled runtime must not be confused with the host DeskMate runtime."
-      ]
+      ],
+      "captures": {
+        "published_follow_on": 1
+      }
     },
     {
       "id": "quicken2.deskmate.200-release4",
@@ -339,16 +456,28 @@
       "release_basis": "Q.PDM member dated 1989-10-19 contains the string 'Version 2.0  Release 4'",
       "category": "personal finance",
       "source_archives": [
-        {"path": "Quicken-2-for-DeskMate/quicken2.zip", "sha256": "551ac18c69ce9ae38fa6f7d89f779229867311138ffd63d1948234f7f488da67", "bytes": 380185}
+        {
+          "path": "Quicken-2-for-DeskMate/quicken2.zip",
+          "sha256": "551ac18c69ce9ae38fa6f7d89f779229867311138ffd63d1948234f7f488da67",
+          "bytes": 380185
+        }
       ],
       "source_member_identities": {
-        "Q.PDM": {"bytes": 304192, "sha256": "80386dfe77ee2d3e4ab65ecd5ed29daf94b13c236000457ae93a8932b987470e", "embedded_version": "Version 2.0  Release 4"}
+        "Q.PDM": {
+          "bytes": 304192,
+          "sha256": "80386dfe77ee2d3e4ab65ecd5ed29daf94b13c236000457ae93a8932b987470e",
+          "embedded_version": "Version 2.0  Release 4"
+        }
       },
       "sibling_release": {
         "release": "2.0 Release 3",
         "archive": "Quicken-for-DeskMate/QDM.zip",
         "archive_sha256": "131d0e110827991a47e0eb49d45705fa238fece64ae92deb6972bb025ce73d2c",
-        "Q.PDM": {"bytes": 304096, "sha256": "affeb2c28f6f8a163291ac7c6f90b68075a0a4b26438065fd313b5c1977b4e45", "embedded_version": "Version 2.0  Release 3"},
+        "Q.PDM": {
+          "bytes": 304096,
+          "sha256": "affeb2c28f6f8a163291ac7c6f90b68075a0a4b26438065fd313b5c1977b4e45",
+          "embedded_version": "Version 2.0  Release 3"
+        },
         "note": "Not attempted. Releases are distinct builds; media are not assumed interchangeable."
       },
       "architecture": "standalone INSTALL.COM with DeskMate runtime 03.02",
@@ -383,7 +512,9 @@
       "baseline": "applib-001-quicken2",
       "stopped_disk_sha256": "40099ef1fdbb01935e78afe010169b10d907394420d35505c82cd97c151f02a0",
       "smoke_test": null,
-      "native_formats": [".PDM"],
+      "native_formats": [
+        ".PDM"
+      ],
       "existing_research": "Ecosystem catalog entry for Quicken; TVDog reference library.",
       "research_opportunities": [
         "Compare the two Q.PDM builds and whether QCHECKS.DAT stays readable across releases.",
@@ -406,29 +537,439 @@
         "No installation; baseline is a clean host clone retained for a retry.",
         "The observed splash stop and the missing-disk requirement are separate findings."
       ]
+    },
+    {
+      "id": "qawrite.deskmate.100",
+      "campaign": "application-library-002",
+      "product": "Q&A Write for DeskMate",
+      "publisher": "Symantec",
+      "observed_release": "1.00",
+      "release_basis": "Single program disk QWD.zip; observed application title bar",
+      "category": "word processing",
+      "source_archives": [
+        {
+          "path": "DeskMate-Q&A-Write/QWD.zip",
+          "sha256": "aa62e0288470af13b65d32c69414176b723ba5dabb591dd8824f5d82ad98200e",
+          "bytes": 223748
+        }
+      ],
+      "working_media": [
+        {
+          "name": "qwd-disk1.img",
+          "sha256": "aa87d870c83e66cb470d9ea5db9bddf05049a39349e8c04660863b6609885549",
+          "members": 19,
+          "geometry": "720 KiB FAT12"
+        }
+      ],
+      "architecture": "native DeskMate application module on the host runtime",
+      "runtime_dependencies": {
+        "deskmate_release": "03.05.00 host",
+        "dos": "5.00",
+        "graphics": "VGA",
+        "mouse": "PS/2"
+      },
+      "machine_profile": "tandy1000rsx-dos500",
+      "installed_directory": "C:\\QWD",
+      "launcher": "QWD",
+      "qualification": "manual-copy qualified",
+      "manual_copy_installation": true,
+      "qualification_states": {
+        "verified_media": true,
+        "inspected_installer": true,
+        "installed": false,
+        "native_launch": true,
+        "partial_functional_testing": true,
+        "native_document_creation": true,
+        "cold_reopen": true,
+        "candidate_baseline": true,
+        "independent_canonical": false
+      },
+      "guide": "docs/ecosystem/application-library-qawrite.md",
+      "baseline": "applib-002-qawrite-20261128",
+      "stopped_disk_sha256": "ca0af05d030d1ae3aa44fbfdfa8fe4d50b305b3a2f244720f9ae204a841daa5e",
+      "smoke_test": {
+        "workflow": "Typed a fictional letter, saved through the exit prompt, exited, reset, and relaunched.",
+        "artifact": "C:\\QWD\\SYNTH01",
+        "bytes": 1031,
+        "sha256": "74c5ddda23402400ea48ae0d8eef1c20c76fdf28c2cd11e017ebfa0ed0fa8a17",
+        "reopen_verified": true,
+        "reopen_title": "Q&A Write - C:\\\\QWD\\\\SYNTH01"
+      },
+      "native_formats": [
+        ".W style short names without a forced extension"
+      ],
+      "existing_research": "Ecosystem catalog entry; TVDog reference library.",
+      "research_opportunities": [
+        "Compare a Q&A Write document with DeskMate Text and HomeWord II 1.20 output.",
+        "Determine whether the module loads host runtime resources or its own copies.",
+        "Examine the DMQNAFNT.TXT font-import note carried over from the 001 queue."
+      ],
+      "blockers": [
+        "Vendor installer never ran: DeskMate F7 Install registered a menu slot, and INSTALL.PDM reported no installation disk in drive A:."
+      ],
+      "limitations": [
+        "Manual file copy, not a vendor-installer qualification.",
+        "No printing attempted."
+      ],
+      "captures": {
+        "retained": 76,
+        "published": 1
+      },
+      "baseline_state": "smoke-tested stopped image, not a clean installation",
+      "baseline_manifest_path": "baselines/applib-002-qawrite-20261128/baseline-manifest.json"
+    },
+    {
+      "id": "memorymate.deskmate.100",
+      "campaign": "application-library-002",
+      "product": "MemoryMate for DeskMate",
+      "publisher": "Broderbund",
+      "observed_release": "1.0",
+      "release_basis": "Single program disk MEMODM.zip; observed application launcher MEMODM",
+      "category": "notes and contact index",
+      "source_archives": [
+        {
+          "path": "Memorymate-for-DeskMate/MEMODM.zip",
+          "sha256": "ef1dc170a04479f60db43fc3dd89fd21b3cf160c2face5b0213544191d75228b",
+          "bytes": 349362
+        }
+      ],
+      "working_media": [
+        {
+          "name": "memorymate-disk1.img",
+          "sha256": "2ca3aa05e7e9cfc8b179797fb78dc10157e7ac61718cab6980fbea635efa3264",
+          "members": 34,
+          "geometry": "720 KiB FAT12",
+          "note": "Build-time identity, reproducible from MEMODM.zip. The working copy mounted during the installer attempt now hashes to b117618bee118c12ed4924be670c435860920588c44d86a492d92fadd809e2fa, which the receipts record as part of the installer outcome."
+        }
+      ],
+      "architecture": "native DeskMate application module with index and record files",
+      "runtime_dependencies": {
+        "deskmate_release": "03.05.00 host",
+        "dos": "5.00",
+        "config_sys": "FILES=20 required in the disposable clone; the sealed 001 host keeps FILES=10",
+        "graphics": "VGA"
+      },
+      "machine_profile": "tandy1000rsx-dos500",
+      "installed_directory": "C:\\MEMO",
+      "launcher": "MEMODM",
+      "qualification": "manual-copy qualified",
+      "manual_copy_installation": true,
+      "qualification_states": {
+        "verified_media": true,
+        "inspected_installer": true,
+        "installed": false,
+        "native_launch": true,
+        "partial_functional_testing": true,
+        "native_document_creation": true,
+        "cold_reopen": true,
+        "candidate_baseline": true,
+        "independent_canonical": false
+      },
+      "guide": "docs/ecosystem/application-library-memorymate.md",
+      "baseline": "applib-002-memorymate-20261128",
+      "stopped_disk_sha256": "57ef6bf72cebf6c4cd36172c98f00c6c874018fd826a2696d4ab74d1d1cdf2f8",
+      "smoke_test": {
+        "workflow": "Stored one synthetic indexed card, relaunched cold, then searched for the keyword QUILLFEATHER.",
+        "artifacts": [
+          {
+            "path": "C:\\MEMO\\MEMODATA.KEY",
+            "bytes": 3118,
+            "sha256": "7d04e56492c2fe70342f0329861d06c79f5b20eaedb6a370da8e87e744d6cfd7"
+          },
+          {
+            "path": "C:\\MEMO\\MEMODATA.XXT",
+            "bytes": 25292,
+            "sha256": "024ed0dea37a5029538f5b7bb103ea605c0540de7cd2e5af49b3e4ca9cf208a"
+          }
+        ],
+        "verified_text": "SYNTHETIC NOTE ONE  keyword QUILLFEATHER",
+        "reopen_verified": true,
+        "search_result": "Record 1 of 1 Found",
+        "record_counts": {
+          "matching_records_for_QUILLFEATHER": 1,
+          "independently_verified_synthetic_records": 1,
+          "total_records": "the packaged sample set plus one synthetic card; not enumerated",
+          "second_record_attempted": true,
+          "second_record_note": "A second card was attempted, but the text was typed at the DOS prompt, which answered 'Bad command or file name'; the attempt never reached the application."
+        }
+      },
+      "native_formats": [
+        ".KEY index",
+        ".XXT record data"
+      ],
+      "existing_research": "Ecosystem catalog entry; TVDog reference library.",
+      "research_opportunities": [
+        "Compare page structure with the DeskMate Address Book and Home Organizer records.",
+        "Test index tolerance for records written by another release."
+      ],
+      "blockers": [
+        "DOS installer MINSTALL reached all prompts and copied nothing, reporting \"Required parameter missing\" and \"File cannot be copied onto itself\"."
+      ],
+      "limitations": [
+        "Manual file copy, not a vendor-installer qualification.",
+        "One synthetic record is verified; a larger sample would say more about page layout and index behaviour.",
+        "Printing and label functions were not attempted."
+      ],
+      "captures": {
+        "retained": 24,
+        "published": 1
+      },
+      "baseline_state": "smoke-tested stopped image, not a clean installation",
+      "baseline_manifest_path": "baselines/applib-002-memorymate-20261128/baseline-manifest.json"
+    },
+    {
+      "id": "form-finisher.deskmate.101",
+      "campaign": "application-library-002",
+      "product": "Form Finisher for DeskMate",
+      "publisher": "Tandy Corporation",
+      "observed_release": "1.01",
+      "release_basis": "Program disk program.zip with the archived ffman.zip manual; observed application banner",
+      "category": "forms",
+      "source_archives": [
+        {
+          "path": "DeskMate-Form-Finisher/program.zip",
+          "sha256": "c5c6cef10a5f07fe536378f7024cf8d5b37d699e7fbd51954e02f7946d8996a7",
+          "bytes": 397744
+        },
+        {
+          "path": "DeskMate-Form-Finisher/ffman.zip",
+          "sha256": "2416fab3326643f85947093a81465f8ca77838147a45cc192599d904e4b20373",
+          "bytes": 2177174,
+          "note": "manual, not redistributed"
+        }
+      ],
+      "working_media": [
+        {
+          "name": "formfinisher-disk1.img",
+          "sha256": "3235ee2b4b0a0ed18c42b7495a225ce0fbb62384d9e7e62ad4fb2828dd7a742b",
+          "members": 38,
+          "geometry": "720 KiB FAT12"
+        }
+      ],
+      "architecture": "native DeskMate application module with .FFD form files",
+      "runtime_dependencies": {
+        "deskmate_release": "03.05.00 host",
+        "dos": "5.00",
+        "graphics": "VGA"
+      },
+      "machine_profile": "tandy1000rsx-dos500",
+      "installed_directory": "C:\\FORMFIN",
+      "launcher": "FF",
+      "qualification": "manual-copy qualified",
+      "manual_copy_installation": true,
+      "qualification_states": {
+        "verified_media": true,
+        "inspected_installer": true,
+        "installed": false,
+        "native_launch": true,
+        "partial_functional_testing": true,
+        "native_document_creation": true,
+        "cold_reopen": true,
+        "candidate_baseline": true,
+        "independent_canonical": false
+      },
+      "guide": "docs/ecosystem/application-library-form-finisher.md",
+      "baseline": "applib-002-formfinisher-20261128",
+      "stopped_disk_sha256": "b0d0ba3076059c273cbe3e43fd707de663083a333913cd9df06219a18fad082c",
+      "smoke_test": {
+        "workflow": "Added one field whose name SYNTH_NAME was accepted and stored in full, saved through the exit prompt, exited, reset, and reopened the form through File > Open.",
+        "artifact": "C:\\FORMFIN\\SYNTHFRM.FFD",
+        "bytes": 128,
+        "sha256": "d00531d916dbacfcdffc9ea5486066c793a7a17460ddb7f034a742ca3791e904",
+        "verified_text": "SYNTH_NAME",
+        "reopen_verified": true,
+        "reopen_title": "Form Finisher - C:\\\\FORMFIN\\\\SYNTHFRM.FFD",
+        "field_identity": {
+          "attempted_input": "SYNTH_NAME (10 characters)",
+          "accepted_field_name": "SYNTH_NAME",
+          "persisted_bytes": "SYNTH_NAME at offset 0x4B of the 128-byte form",
+          "displayed": "SYNTH_NA (8 characters) in the Add Field prompt, the form, and after cold reopen",
+          "note": "The eight-character view is a display width, not a field-name limit; the earlier limit claim is withdrawn."
+        }
+      },
+      "native_formats": [
+        ".FFD"
+      ],
+      "existing_research": "Ecosystem catalog entry; TVDog reference library.",
+      "research_opportunities": [
+        "Compare .FFD with the form resources used by Desktop accessories.",
+        "Determine whether a filled form is stored in the same file."
+      ],
+      "blockers": [
+        "Vendor installation accessory registered a menu slot without copying files."
+      ],
+      "limitations": [
+        "Manual file copy, not a vendor-installer qualification.",
+        "The preserved form contains one field; borders, pages, and end-user filling are untested.",
+        "The eight-character display of a longer field name is observed once; its scope is not established."
+      ],
+      "captures": {
+        "retained": 19,
+        "published": 1
+      },
+      "baseline_state": "smoke-tested stopped image, not a clean installation",
+      "baseline_manifest_path": "baselines/applib-002-formfinisher-20261128/baseline-manifest.json"
+    },
+    {
+      "id": "print-magic.deskmate.110",
+      "campaign": "application-library-002",
+      "product": "Print Magic for DeskMate",
+      "publisher": "Tandy Corporation",
+      "observed_release": "1.1",
+      "release_basis": "Program disk pm.zip; observed title bar \"Print Magic - (Untitled)\"",
+      "category": "desktop publishing",
+      "source_archives": [
+        {
+          "path": "DeskMate-Print-Magic/pm.zip",
+          "sha256": "3dc544dbd6d6c7ecaa61cfb64717d1895a4c38e983a3fd309132153b2b05c90b",
+          "bytes": 368836
+        }
+      ],
+      "working_media": [
+        {
+          "name": "printmagic-disk1.img",
+          "sha256": "63ba3b1f7c194cf477694455d34e7bbb6b9c68eb8163ca3e6044cb210162c132",
+          "members": 66,
+          "geometry": "720 KiB FAT12"
+        }
+      ],
+      "architecture": "native DeskMate application module with artwork and font resources",
+      "runtime_dependencies": {
+        "deskmate_release": "03.05.00 host",
+        "dos": "5.00",
+        "graphics": "VGA"
+      },
+      "machine_profile": "tandy1000rsx-dos500",
+      "installed_directory": "C:\\PRINTMAG",
+      "launcher": "PM",
+      "qualification": "launched only",
+      "manual_copy_installation": true,
+      "qualification_states": {
+        "verified_media": true,
+        "inspected_installer": true,
+        "installed": false,
+        "native_launch": true,
+        "partial_functional_testing": false,
+        "native_document_creation": false,
+        "cold_reopen": false,
+        "candidate_baseline": true,
+        "independent_canonical": false
+      },
+      "guide": "docs/ecosystem/application-library-print-magic.md",
+      "baseline": "applib-002-printmagic-20261128",
+      "stopped_disk_sha256": "2d96a7a40b3151b473c4150dd6b8eb8b13a923af1cce2ce5d1e022e49fb9f5e5",
+      "smoke_test": {
+        "workflow": "Launched PM from the program directory.",
+        "artifact": null,
+        "reopen_verified": false,
+        "note": "Socket typing and pointer menu selection produced no change in the editor; gestures were not repeated."
+      },
+      "native_formats": [
+        "card, banner and page output; document format not established"
+      ],
+      "existing_research": "Ecosystem catalog entry; TVDog reference library.",
+      "research_opportunities": [
+        "Re-measure pointer calibration in this title before another attempt.",
+        "Compare artwork and font resources with the .FF1 fonts used by Express Publisher.",
+        "Determine whether printed output, not a saved document, is the natural persistent artifact."
+      ],
+      "blockers": [
+        "Unresolved input path: keyboard and pointer events had no visible effect in the editor."
+      ],
+      "limitations": [
+        "Manual file copy, not a vendor-installer qualification.",
+        "No document; native document creation and cold reopen unverified."
+      ],
+      "captures": {
+        "retained": 14,
+        "published": 0
+      },
+      "baseline_state": "smoke-tested stopped image, not a clean installation",
+      "baseline_manifest_path": "baselines/applib-002-printmagic-20261128/baseline-manifest.json"
     }
   ],
   "queue": [
-    {"product": "Music Studio 3 for DeskMate", "status": "media verified, not attempted"},
-    {"product": "Q&A Write 1.00 for DeskMate", "status": "media verified, not attempted"},
-    {"product": "Print Magic 1.1", "status": "media verified, not attempted"},
-    {"product": "Form Finisher 1.01", "status": "media verified, not attempted"},
-    {"product": "Business Graphs", "status": "media verified, not attempted"},
-    {"product": "First Publisher 2.01 for DeskMate", "status": "media verified, not attempted"},
-    {"product": "MemoryMate 1.0", "status": "media verified, not attempted"},
-    {"product": "Outliner", "status": "media verified, not attempted"},
-    {"product": "RightWriter 3.2 for DeskMate", "status": "media verified, not attempted"},
-    {"product": "Personal Financial Assistant", "status": "media verified, not attempted"},
-    {"product": "Retail Home Organizer components", "status": "media verified, not attempted"},
-    {"product": "Workgroup Companion", "status": "media verified, not attempted"},
-    {"product": "Macro Companion", "status": "media verified, not attempted"},
-    {"product": "Thesaurus Companion", "status": "media verified, not attempted"},
-    {"product": "Mavis Beacon Teaches Typing 1.31T", "status": "media verified, not attempted"},
-    {"product": "Alge-Blaster Plus 1.3", "status": "media verified, not attempted"},
-    {"product": "StudyWare Physics", "status": "media verified, not attempted"},
-    {"product": "StudyWare GRE", "status": "media verified, not attempted"},
-    {"product": "StudyWare SAT variants", "status": "media verified, not attempted"},
-    {"product": "filePro for DeskMate", "status": "media verified, not attempted"},
-    {"product": "Quicken 2.0 Release 3 (QDM.zip)", "status": "verified media, not attempted; distinct from the blocked Release 4"}
+    {
+      "product": "Music Studio 3 for DeskMate",
+      "status": "media verified, not attempted"
+    },
+    {
+      "product": "Business Graphs",
+      "status": "media present; the campaign extraction produced no stageable directory"
+    },
+    {
+      "product": "First Publisher 2.01 for DeskMate",
+      "status": "media verified, not attached in campaign 002"
+    },
+    {
+      "product": "Outliner",
+      "status": "media verified, not attempted"
+    },
+    {
+      "product": "filePro for DeskMate",
+      "status": "two volume archives identified, not attached"
+    },
+    {
+      "product": "RightWriter 3.2 for DeskMate",
+      "status": "media verified, not attempted"
+    },
+    {
+      "product": "Personal Financial Assistant",
+      "status": "media verified, not attempted"
+    },
+    {
+      "product": "Retail Home Organizer components",
+      "status": "media verified, not attempted; distinct from the RSX OEM version"
+    },
+    {
+      "product": "Workgroup Companion",
+      "status": "media verified, not attempted"
+    },
+    {
+      "product": "Macro Companion",
+      "status": "media verified, not attempted"
+    },
+    {
+      "product": "Thesaurus Companion",
+      "status": "media verified, not attempted"
+    },
+    {
+      "product": "Mavis Beacon Teaches Typing 1.31T",
+      "status": "media verified, not attempted; installed copy and protected media are separate identities"
+    },
+    {
+      "product": "Alge-Blaster Plus 1.3",
+      "status": "media verified, not attempted"
+    },
+    {
+      "product": "StudyWare Physics",
+      "status": "media verified, not attempted"
+    },
+    {
+      "product": "StudyWare GRE",
+      "status": "media verified, not attempted"
+    },
+    {
+      "product": "StudyWare SAT variants",
+      "status": "media verified, not attempted"
+    },
+    {
+      "product": "Quicken 2.0 Release 3 (QDM.zip)",
+      "status": "verified media, not attempted; distinct from the blocked Release 4"
+    }
+  ],
+  "campaigns": [
+    "application-library-001",
+    "application-library-002"
+  ],
+  "evidence_pages": [
+    "docs/evidence/application-library-001/README.md",
+    "docs/evidence/application-library-002/README.md"
+  ],
+  "campaign_002_application_entries": [
+    "qawrite.deskmate.100",
+    "memorymate.deskmate.100",
+    "form-finisher.deskmate.101",
+    "print-magic.deskmate.110"
   ]
 }
