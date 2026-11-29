@@ -197,6 +197,7 @@ to work around it.
   one interpreter, a campaign-owned environment); the counts here are from two
   iterations and are not merged with them.
 - **The theoretical saving is not a plausible change.** §4 prices the call only to
-  show that the ceiling is small relative to the alternatives' fragility.
+  show that the estimated cost is small relative to the alternatives' fragility;
+  the figure is an estimate, not a measured upper bound.
 - **Scope.** One module was measured; nothing here is a suite-wide result, and Arm B
   (production blob batching) was not started.
