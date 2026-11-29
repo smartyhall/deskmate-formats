@@ -5614,6 +5614,42 @@
    "source_sha256": "c8da80395059f2b9d981bd7a1bae2a161a85670c781f479404c1a7a1ad4a37f6"
   },
     {
+      "path": "print-companion/p11-card-inside-longer.CRD",
+      "size": 247,
+      "sha256": "dca9c8674d8703ea7acc2bfd10bd5d7a354ad0f31e9a7751afd9dbcb6b6578bb",
+      "application": "Greeting Cards",
+      "version": "RSX OEM DeskMate 03.04.04 installation",
+      "experiment": "2026-11-29 FR-05 P11 single-variable trial",
+      "origin": "Native Save As in a fresh clone at DESKMATE/DOCUMENT/CARDS/W0414155.CRD; extracted once after the emulator exited.",
+      "expected_content": "LAB MOON. Front HELLO MOON. Inside FROM THE LAB PLUS.",
+      "native_saved": true,
+      "synthetic_data": true
+    },
+    {
+      "path": "print-companion/p12-card-front-longer.CRD",
+      "size": 246,
+      "sha256": "811d2561e8d05a17aa54206339de1698c62942030eb587d79d132bdb8bc5b532",
+      "application": "Greeting Cards",
+      "version": "RSX OEM DeskMate 03.04.04 installation",
+      "experiment": "2026-11-29 FR-05 P12 single-variable trial",
+      "origin": "Native Save As in a fresh clone at DESKMATE/DOCUMENT/CARDS/W0414155.CRD; the caret landed inside the word, so the front text is HELLO MOOBEAMN.",
+      "expected_content": "LAB MOON. Front HELLO MOOBEAMN. Inside FROM THE LAB.",
+      "native_saved": true,
+      "synthetic_data": true
+    },
+    {
+      "path": "print-companion/p16-notice-third-line.NOT",
+      "size": 141,
+      "sha256": "73888914b397f0ac35fb7871c9b27247f5e9819771ac761f6467933f4db4b7e6",
+      "application": "Notices",
+      "version": "RSX OEM DeskMate 03.04.04 installation",
+      "experiment": "2026-11-29 FR-05 P16 single-variable trial",
+      "origin": "Native Save As in a fresh clone at DESKMATE/DOCUMENT/NOTICES/W0415004.NOT; only a third body line was added.",
+      "expected_content": "MOON LAB NOTICE. MOON LAB, OPEN TODAY and BRING HELMETS separated by CR.",
+      "native_saved": true,
+      "synthetic_data": true
+    },
+    {
       "path": "text/t17-page-number.doc",
       "size": 41,
       "sha256": "fe895cb2912c8fc0eff1cbf7a8b1d340b940eda6f9fa1498c2f5389806471d3b",

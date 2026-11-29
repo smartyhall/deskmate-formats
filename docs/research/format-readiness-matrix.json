@@ -1375,7 +1375,7 @@
       "native_environment": "installed",
       "native_launch": "qualified",
       "input_navigation": "qualified: five-icon navigator, per-branch F2/F3/F4/F5 menus, Save as with description, file-list Open",
-      "native_creation": "qualified for one synthetic document per branch",
+      "native_creation": "qualified for one synthetic document per branch, plus P11, P12 and P16 single-variable text trials",
       "cold_reopen": "qualified for Cards, Notices, Personal Letters; Name Tag body was blank after explicit Open",
       "fixtures_committed": [
         "tests/fixtures/application-generated/print-companion/"
@@ -1384,11 +1384,15 @@
       "differential_experiments": [
         "one synthetic document per branch",
         "illustrated Notices control",
-        "IBM Graphic and HP LaserJet print streams"
+        "IBM Graphic and HP LaserJet print streams",
+        "P11 card inside text length",
+        "P12 card front text length",
+        "P16 notice third line"
       ],
       "known_tools": {
         "readers": [
-          "shared graphics reader for embedded forms; no document reader"
+          "src/deskmate_formats/print_companion.py for the four measured profiles",
+          "shared graphics reader for embedded forms"
         ],
         "writers": [],
         "converters": [],
@@ -1397,14 +1401,14 @@
       "executable_analysis": [
         "no dedicated static analysis"
       ],
-      "independent_reader": "partial: embedded graphics form only",
+      "independent_reader": "bounded: description, Card pane strings and lengths, Notice body and graphics span, Letter counted strings, Tag description and face name",
       "independent_writer": "no",
       "known_regions": [
-        "description",
-        "face name",
-        "string length prefixes",
-        "graphics block",
-        "trailing unverified bytes"
+        "description prefix 0x00-0x16",
+        "Card pane style blocks and length words",
+        "Notice header, graphics span and body",
+        "Letter style block and four-string table",
+        "Tag header and face name"
       ],
       "unresolved": [
         "field map for each of four document types",
@@ -1419,7 +1423,7 @@
         "single specimen per type",
         "no document-level parser"
       ],
-      "next_experiment": "one-field-at-a-time differentials per document type to produce field maps",
+      "next_experiment": "P17 Name Tag re-entry and P18/P19 second-graphic trials",
       "resources": [
         "exclusive RSX guest"
       ],
@@ -1430,13 +1434,13 @@
         "docs/research/print-companion-20261123.md",
         "docs/evidence/print-companion-20261123.json"
       ],
-      "uncertainty": "moderate for the leading layout; high for field semantics",
+      "uncertainty": "low for the leading text layout; high for Name Tag body persistence and graphics contents",
       "readiness": {
         "historical_identification": "bounded",
         "native_environment": "repeatable",
         "native_specimen_generation": "bounded",
-        "structural_understanding": "preliminary",
-        "independent_decoding": "preliminary",
+        "structural_understanding": "bounded",
+        "independent_decoding": "bounded",
         "independent_encoding": "not-investigated",
         "native_interoperability": "not-investigated",
         "cross_version_interoperability": "not-investigated",
