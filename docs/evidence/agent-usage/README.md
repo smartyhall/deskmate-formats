@@ -161,6 +161,23 @@ The initial supplemental receipt contract (schema version 1) includes:
   Emulated guest time, socket sessions and captures are measured from the socket
   journals and the private capture set; model identity and quota remain unknown
   and are recorded as null.
+- [Quiet-host portable performance qualification startup](freebuff-quiet-host-performance-qualification-001-20261129-startup.json)
+  and [completion](freebuff-quiet-host-performance-qualification-001-20261129-completion.json)
+  — receipts for the
+  [quiet-host qualification report](../../research/quiet-host-performance-qualification-001-20261129.md).
+  Measurements are the campaign's own idle-gate samples, six full-suite passes,
+  the recorded suite walls and the deterministic traced Git call count; token,
+  credit and allowance figures remain unknown and absent rather than inferred.
+  The campaign records a **failing qualification dimension** rather than a
+  qualified comparison: `host.sampling.complete` is false for two of the three
+  recorded iterations because the harness's expected sample count assumes a
+  sample costs nothing, so no before/after pair is eligible and no duration in
+  the campaign supports a speedup or slowdown claim. The Supervisor
+  cancellation `LockBusy` failure did not recur in any of the four full-suite
+  passes, which is a bounded negative observation for this host and revision,
+  not a fix; the hosted failure recorded above for job `141316382779` remains
+  open evidence under its own investigation. No production or harness code was
+  changed and no gate was weakened.
 Freebuff's initial read-only evaluation reported that its agent tools did not
 expose model identity, context size or quota. The desktop model selector and
 usage UI are possible manual observation sources, but API/collector support,
