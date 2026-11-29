@@ -5648,6 +5648,42 @@
       "expected_content": "MOON LAB NOTICE. MOON LAB, OPEN TODAY and BRING HELMETS separated by CR.",
       "native_saved": true,
       "synthetic_data": true
+    },
+    {
+      "path": "calendar/native-delete-save-20261129.cln",
+      "size": 8192,
+      "sha256": "27e3fa3d128f85d73e62a423f5845e58eda758c0332a8c03fbbf02700581ebd9",
+      "application": "Tandy DeskMate Calendar",
+      "version": "03.05.00",
+      "experiment": "2026-11-29 FR-08 native removal of one event from the published month",
+      "origin": "Exact application-written PERSONAL.CLN extracted after a clean DOS exit from a disposable E02 installation clone holding the published 8192-byte month candidate. The visible guest was driven only through the authenticated 86Box loopback socket: Event, Remove..., This event only, OK. Record 53 (2026-11-04 09:30-10:15, 'Plan 13 / allocator trial') was removed; the 14:15-15:15 event of the same day stayed visible. FAT16 decoding and 7-Zip extraction agreed on all 143 installed files, and only PERSONAL.CLN differed.",
+      "source_path": "calendar/sdk-30-days-allocator-tool-generated.cln",
+      "source_size": 8192,
+      "source_sha256": "d35b10c8e8f0b04e41cd6d16a27b9825531353b00ab503e94b7abd3a11499106",
+      "generation_method": "Native Calendar removal through the authenticated 86Box socket; not a tool-generated database. Exact action ledger, installation pins, byte runs and the retained-row analysis are in docs/research/calendar-record-lifecycle-20261129.md.",
+      "expected_appointments": "60 ordinary appointments. 39 byte positions change: the count 00062 -> 00061, the opaque descriptor token 000 -> 001, one index group slot removed with the group tail shifted, and the deleted row's prefix 80 35 -> 44 35. The row payload, its address, the next-ID candidate 00078 and every surviving row's bytes, address and ID are unchanged.",
+      "evidence_class": "controlled native application-saved synthetic-data fixture; retained 0x44 row and 40/21 index groups preserved",
+      "synthetic_data": true,
+      "native_opened": true,
+      "native_saved": true
+    },
+    {
+      "path": "calendar/native-annual-occasion-save-20261129.cln",
+      "size": 8192,
+      "sha256": "b6b8434ea8d05384152e1131fd1526e381ab6c0488126da411da7c7d583d840d",
+      "application": "Tandy DeskMate Calendar",
+      "version": "03.05.00",
+      "experiment": "2026-11-29 FR-08 native annual-occasion creation after the retained deletion",
+      "origin": "Exact application-written PERSONAL.CLN extracted after a clean DOS exit from a second sequential launch on the retained-deletion clone. Calendar showed the deleted state; Event, Annual occasion... saved date 11-4 with description 'FR08 ANNIV'. The day view then listed 'Annual Occasion FR08 ANNIV' above the surviving timed event. FAT16 decoding and 7-Zip extraction agreed on all 143 installed files, and only PERSONAL.CLN differed.",
+      "source_path": "calendar/native-delete-save-20261129.cln",
+      "source_size": 8192,
+      "source_sha256": "27e3fa3d128f85d73e62a423f5845e58eda758c0332a8c03fbbf02700581ebd9",
+      "generation_method": "Native Calendar Annual occasion entry through the authenticated 86Box socket; not a tool-generated database. Exact action ledger, byte runs, index split and field map are in docs/research/calendar-record-lifecycle-20261129.md.",
+      "expected_appointments": "60 ordinary appointments plus one annual occasion. The new row is ID 78 at 0x1E52: 80 4E, Date 61 6C 65 (1980 placeholder year, month 11, day 4), DayOfWeek 69, empty Duration, StartTime 80, EndTime BC, Protected 31, 'FR08 ANNIV'. The count advances 00061 -> 00062 and the next-ID candidate 00078 -> 00079. The retained 0x44 row at 0x1A28 is untouched and its span is not reused; the index repartitions 40/21/0/0 -> 20/21/21/0 with the measured finite route 8f6b80016801a801ab01.",
+      "evidence_class": "controlled native application-saved synthetic-data fixture; one measured annual-occasion record type and close-time index split",
+      "synthetic_data": true,
+      "native_opened": true,
+      "native_saved": true
     }
   ]
 }

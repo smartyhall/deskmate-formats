@@ -25,6 +25,16 @@ def format_listing(database):
             lines.append(f'  Undecoded {name}: {raw or "<empty>"}')
         for warning in record.warnings:
             lines.append(f'  Note: {warning}')
+    for record in database.annual_occasions:
+        lines.append(f'{record.calendar_name} ID 0x{record.record_id:02X} | annual occasion '
+                     f'{record.occasion_month:02d}-{record.occasion_day:02d} | '
+                     f'{record.description or "<undecoded>"}')
+        lines.append(f'  Record 0x{record.offset:04X}, {record.length} bytes; '
+                     f'index 0x{record.index_offset:04X}')
+        for name, raw in record.undecoded_fields.items():
+            lines.append(f'  Undecoded {name}: {raw or "<empty>"}')
+        for warning in record.warnings:
+            lines.append(f'  Note: {warning}')
     for record in database.internal_records:
         lines.append(f'{record.calendar_name} internal/control ID 0x{record.record_id:02X}: '
                      f'0x{record.offset:04X}, {record.length} bytes; opaque, excluded from appointments.')

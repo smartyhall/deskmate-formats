@@ -70,6 +70,8 @@ class Record:
     end_time: str | None = None
     description: str | None = None
     alarm_enabled: bool | None = None
+    occasion_month: int | None = None
+    occasion_day: int | None = None
     calendar_name: str = 'PERSONAL'
 
     def to_dict(self) -> dict:
@@ -92,6 +94,10 @@ class NamedCalendar:
     @property
     def internal_records(self) -> tuple[Record, ...]:
         return tuple(r for r in self.records if r.kind == 'internal/control')
+
+    @property
+    def annual_occasions(self) -> tuple[Record, ...]:
+        return tuple(r for r in self.records if r.kind == 'annual-occasion')
 
 
 @dataclass(frozen=True)
@@ -118,6 +124,10 @@ class CalendarDatabase:
     @property
     def internal_records(self) -> tuple[Record, ...]:
         return tuple(r for r in self.records if r.kind == 'internal/control')
+
+    @property
+    def annual_occasions(self) -> tuple[Record, ...]:
+        return tuple(r for r in self.records if r.kind == 'annual-occasion')
 
     def to_dict(self) -> dict:
         return {'source': self.source, 'sha256': self.sha256, 'size': self.size,
@@ -255,6 +265,19 @@ def _schema(data: bytes, table: dict):
     return tuple(columns['PERSONAL'][i][0] for i in range(1, 8))
 
 
+def _is_annual_occasion(raw: dict[str, bytes]) -> bool:
+    """Recognise the one measured native annual-occasion row (FR-08, 2026-11-29).
+
+    The stored date carries the 1980 zero-year placeholder, the DayOfWeek field
+    holds 0x69 (outside the ordinary 1..7 range) and the time fields hold the
+    native defaults 0x80/0xBC. Nothing else is admitted; other combinations keep
+    the ordinary decoding path and its warnings.
+    """
+    return (raw['Date'][:1] == b'\x61' and raw['DayOfWeek'] == b'\x69'
+            and raw['Duration'] == b'' and raw['StartTime'] == b'\x80'
+            and raw['EndTime'] == b'\xbc' and raw['Protected'] == b'1')
+
+
 def _decode(data: bytes, entry: IndexEntry, end: int, values: list[bytes], names, *, sdk=False) -> Record:
     raw = dict(zip(names, values))
     fields = {k: v.hex(' ') for k, v in raw.items()}
@@ -277,6 +300,23 @@ def _decode(data: bytes, entry: IndexEntry, end: int, values: list[bytes], names
              'invalid_record', 'field widths disagree with PERSONAL schema', entry.address)
     _require(len(raw['Description']) <= 120, 'unsupported_record',
              'description exceeds declared schema limit', entry.address)
+    if sdk and _is_annual_occasion(raw):
+        month, day = raw['Date'][1] - 0x61, raw['Date'][2] - 0x61
+        _require(1 <= month <= 12 and 1 <= day <= 31, 'invalid_date',
+                 'annual occasion month/day outside calendar bounds', entry.address)
+        text = (raw['Description'].decode('ascii')
+                if all(0x20 <= x < 0x7F for x in raw['Description']) else None)
+        unknown = {n: fields[n] for n in ('Date', 'DayOfWeek', 'Duration', 'StartTime',
+                                          'EndTime', 'Protected')}
+        warnings = ['Annual occasion: the stored year is the 1980 placeholder and the '
+                    'time fields are native defaults; only month and day are decoded.']
+        if text is None:
+            unknown['Description'] = fields['Description']
+            warnings.append('Non-printable/non-ASCII description retained raw; '
+                            'encoding/escaping unknown.')
+        return Record(kind='annual-occasion', occasion_month=month, occasion_day=day,
+                      description=text, undecoded_fields=unknown,
+                      warnings=tuple(warnings), **common)
     # Keep the complete Protected byte in the existing raw output.
     unknown = {n: fields[n] for n in ('Duration', 'Protected')}
     warnings = []
