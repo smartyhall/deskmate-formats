@@ -1,0 +1,179 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff native desktop agent",
+  "campaign_id": "telecommunications-003",
+  "checkpoint": "completion",
+  "observed_at_utc": "2026-11-29",
+  "observed_at_note": "Host date 2026-11-29; exact UTC instant unknown to agent tools.",
+  "git_revision": null,
+  "git_revision_note": "The receipt ships with the commit it describes; the branch freebuff/telecommunications-003 and the pull request carry the exact head.",
+  "execution_mode": "native desktop agent; two simultaneously visible 86Box sessions; guest control only over the authenticated loopback automation socket; pointer clicks through the guest INT 33h diagnostic while the emulated machine is held; no host input injection; no MCP server",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools. No paid provider was connected, no credits were purchased and no reset was redeemed.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "deskmate_formats.automation.client protocol 1; deskmate_formats.telecom relay; campaign boot and prepare scripts",
+    "detail": "Relay receipts and per-byte journals for every session, FAT extraction receipts for the source and the three destinations, native framebuffer captures for application state, and the guest's own memory oracle for pointer liveness."
+  },
+  "coverage": "Two-station campaign executing the Telecommunications 003 procedure: the bidirectional native terminal connection reproduced with both markers captured, Autolog list focus put on an explicit pointer step per station, the dial and carrier measured from the relay journal, one transfer row per station built through the native Transfer File dialog against a destination verified absent, and five sessions that measured where the transfer stops.",
+  "attribution_limits": "No native file transfer completed and no application-originated protocol byte was observed. The boundary is above the transport in the narrow sense that the modem pair carried every byte offered to it: the receiving application opened a 0-byte destination and waited while the sender transmitted nothing, measured over 96.6 to 182.9 s of emulated time per attempt. A sending row that never executed, two endpoints waiting for each other, and a stop condition this campaign did not observe all produce that measurement, and none is presented as the cause; an earlier version of this receipt and of the report treated the Autolog list stopping at the call row as established, and that claim is withdrawn. The two single bytes seen after CONNECT (0x05 and 0x14) equal the ASCII codes of the control chords sent in the same phase, measured 0.12 to 0.22 s later, so they are attributed to a terminal view forwarding keystrokes as data rather than to a protocol. Their directions come from the journals: 0x05 is logged b_to_a and delivered into station A, 0x14 is logged a_to_b and delivered into station B, so the phase-5 byte leaves the receiver and neither byte shows the sender transmitting. Framing, checksum, block size, acknowledgments, termination and padding are therefore unresolved, and the same Ctrl+T produced no byte in one phase and a byte in another. No timeout message was observed in any window 4.8 to 9.1 times the configured 20 s, which bounds what the applications displayed and does not establish that no internal timeout fired or that a timer was ever running while the sending row's execution state is unresolved. The Autolog row field A remains unresolved. Station B's image contained no MDIAG.COM, so the pointer focus gate there required the diagnostic to be installed in-guest from the read-only 001 station A image. Only dialog defaults were used, so ASCII and XMODEM were not compared.",
+  "status": "campaign corrected and handed off with the native transfer still incomplete: bidirectional native terminal reproduced with framebuffer evidence, Autolog focus verified per station, dial and carrier measured, the receiver's row executed and opened an empty destination, no protocol byte crossed in any emulated observation window of 96.6 to 182.9 s, and why the sender stayed silent remains unresolved; a 004 procedure is specified to separate the remaining explanations",
+  "measurements": [
+    {
+      "name": "paired_session_bytes_a_to_b",
+      "value": 26,
+      "unit": "bytes",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "The marker typed into station A, carried during the connection-reproduction session."
+    },
+    {
+      "name": "paired_session_bytes_b_to_a",
+      "value": 26,
+      "unit": "bytes",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "The marker typed into station B, carried during the same session."
+    },
+    {
+      "name": "native_terminal_peer_markers_displayed",
+      "value": 2,
+      "unit": "markers",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "One marker in each direction, each captured in the receiving application's framebuffer."
+    },
+    {
+      "name": "dial_events_total",
+      "value": 5,
+      "unit": "events",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "One per session in phases 1 to 5."
+    },
+    {
+      "name": "connection_events_total",
+      "value": 5,
+      "unit": "events",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "One per session in phases 1 to 5; each is a measured carrier, not an inferred one."
+    },
+    {
+      "name": "transfer_attempts",
+      "value": 4,
+      "unit": "attempts",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "Phases 2 to 5; phase 1 was the connection reproduction."
+    },
+    {
+      "name": "transfer_protocol_bytes_from_application",
+      "value": 0,
+      "unit": "bytes",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "Measured absence: the only post-CONNECT bytes are the two chord codes, attributed to the terminal rather than to a protocol."
+    },
+    {
+      "name": "destination_files_created",
+      "value": 3,
+      "unit": "files",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "RCV003.BIN, RCV004.BIN and RCV005.BIN, each 0 bytes, each created by the receiving application's row."
+    },
+    {
+      "name": "destination_files_with_payload",
+      "value": 0,
+      "unit": "files",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "Byte comparison against SND003.BIN (64 bytes, SHA-256 39e3d7b6b5d075d37d053ad89b24b41bef4f3c29760c84447cab3f3be1882241) is not applicable: every destination is empty."
+    },
+    {
+      "name": "emulated_guest_time",
+      "value": 4425220,
+      "unit": "ms",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "Sum of the two campaign quit receipts: station A 2241051 ms and station B 2184169 ms. Both stations were stopped by the campaign before handoff; the images were preserved. This is the combined emulator lifetime and is not an observation interval; per-attempt emulated intervals are recorded in the correction block and in the activity receipt."
+    }
+  ],
+  "measurement_note": "Provider allowance, tokens, context size and quota remain unobservable to the agent. Wire byte counts come from the relay journals, the source and destination identities from the FAT extraction receipts, and emulated guest time from the quit receipts recorded when both stations were stopped. The zeros for protocol bytes and payload destinations are measured values, not placeholders. Per-attempt observation intervals were recovered after review from the retained relay journals, which carry the host clock on every receipt and each station's emulated counter on every observation receipt.",
+  "private_evidence": "Relay receipts, per-byte journals, raw capture sequences, the two guest images, the campaign control scripts and the extracted files are retained outside Git under the campaign's private evidence directory.",
+  "correction": {
+    "round": "integration correction after review findings on the first submission",
+    "pull_request": "https://github.com/smartyhall/deskmate-formats/pull/248",
+    "reconciled_with_main": "597b59a, the merge of pull request #242 (FR-01 Filer lifecycle)",
+    "correction_head": "9f330e2022c77bf88beb2d7c4a8220f743799f5a",
+    "correction_head_note": "the head of the commit that carries every correction; the completion receipt is the only file changed after it, and the pull request records the exact submitted head",
+    "withdrawn": [
+      "that phase 4 established the Autolog list stopping at the row that completes the call",
+      "the page-map summary that described the transfer as failing above the transport"
+    ],
+    "preserved_as_unresolved": [
+      "interpreter termination after the call row",
+      "whether the sending row ever executed",
+      "mutually waiting endpoints",
+      "which view a station enters after Ctrl+T",
+      "the meaning of the row third field A"
+    ],
+    "recovered_intervals": "per-attempt emulated counters at CONNECT and at the last observation receipt, elapsed emulated time per station, transfer-initiation instants and stop conditions, recorded in docs/evidence/telecom-003-activity.json under observation_windows",
+    "timing_gap": "paired-p3 retained a journal but no session receipt, so its stop condition is recorded as unrecorded; no interval was replaced with host elapsed time or with the combined emulator lifetime",
+    "preview_fix": "the research hub now lists the report in the chronology, which restores the /research/telecom-003/ route the preview test requires",
+    "next_procedure": "docs/research/deskmate-telecom-004-procedure.md",
+    "verification": {
+      "website_unit_tests": "56 passed, 0 failed (npm test)",
+      "website_build": "eleventy build succeeded; _site/research/telecom-003/index.html generated",
+      "generated_site_link_audit": "99 HTML pages, 6028 internal references, 0 issues",
+      "reference_page_map": "91 valid staged pages",
+      "repository_audit": "passed; 162 documentary site images checked",
+      "licensing": "python -m reuse lint compliant with REUSE 3.3, 2358 of 2358 files",
+      "not_run": "no native experimentation in this round; no portable test added because no tooling changed"
+    },
+    "integration_correction_2": {
+      "round": "second integration correction after the direction and timeout review",
+      "reconciled_with_main": "cddb7ef, the merge of pull request #247",
+      "corrections_head": "407d8324979c6d7c022048c74f64e6238691e595",
+      "corrections_head_note": "the commit carrying the report, activity receipt and 004 procedure corrections; only this completion receipt and one wording fix in the report followed it, and both ride in the commit that ships this receipt, so the pull request records the exact submitted head",
+      "direction_audit": "The receipt recorded the paired-p5 0x14 byte as b_to_a in its transfer entry while its observation window had it a_to_b. The preserved journal is the authority: the byte's data record reads a_to_b and the journal's modem delivery places it in station B's guest, 0.124 s after the Ctrl+T that reached station A at 25.266 s. The paired-p3 0x05 was re-audited the same way and is unchanged: b_to_a, delivered into station A, 0.16 to 0.22 s after the Ctrl+E sent to B. Both transfer entries now carry the journal direction and the delivery record that confirms it. The consequence is recorded rather than glossed: in paired-p5 the transmitting station is the receiver, so no phase shows the sending application transmitting anything.",
+      "timeout_scope": "The earlier statement that no configured timeout was reached is narrowed to the absence of any visible timeout message, dialog or progress indicator over windows 4.8 to 9.1 times the configured 20 s. An internal timeout that writes nothing, or a timer that never started because the sending row never ran, cannot be excluded while the sending row's execution state is unresolved.",
+      "unchanged": "Per-attempt emulated observation intervals, CONNECT instants, transfer-initiation instants, stop conditions, the withdrawn interpreter claim, the unresolved sender-row and mutually-waiting explanations, and the original evidence and exemplar images are unchanged.",
+      "next_procedure": "docs/research/deskmate-telecom-004-procedure.md now states the same timeout limit and records the journal-plus-delivery direction check as an evidence requirement",
+      "verification": {
+        "website_unit_tests": "56 passed, 0 failed (npm test)",
+        "website_build": "eleventy build succeeded; _site/research/telecom-003/index.html generated",
+        "generated_site_link_audit": "99 HTML pages, 6028 internal references, 0 issues",
+        "reference_page_map": "91 valid staged pages",
+        "repository_audit": "passed; 162 documentary site images checked",
+        "licensing": "python -m reuse lint compliant with REUSE 3.3, 2363 of 2363 files",
+        "json_validity": "activity receipt, this receipt, page map and reference-image manifest all parse",
+        "not_run": "no native experimentation and no emulator launch in this round; no portable test added because no tooling changed"
+      },
+      "wording_fix": "the report's closing statement that the wire carried no application byte across the whole window became no protocol byte, since the two chord codes did cross the wire"
+    }
+  }
+}
