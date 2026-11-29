@@ -33,6 +33,7 @@ import sys
 import threading
 import time
 import unittest
+import zipfile
 from typing import Any, Iterable
 
 from .hostload import HostSample, HostTimeline, describe_environment, process_memory
@@ -63,40 +64,101 @@ def _basename(command: object) -> str:
     return ""
 
 
+def _fixture_owner(test: object) -> str:
+    """The module or class a suite-level fixture belongs to, for diagnostics."""
+    case = type(test)
+    module = getattr(case, "__module__", "") or ""
+    name = getattr(case, "__qualname__", None) or getattr(case, "__name__", "")
+    return f"{module}.{name}" if module else str(name)
+
+
 class _ProgressWriter:
-    """Overwrite one small file with the test that is running now.
+    """Rewrite one small file with the suite's diagnostic state.
 
     A blocked suite otherwise leaves nothing behind but a row of dots: the
     process is alive, nothing has failed, and the log cannot say where it
-    stopped.  Two campaigns reported exactly that and could not name the test.
-    The file is truncated and rewritten per test, so it stays small rather than
-    growing with the suite, and it carries no private path.
+    stopped.  The writer therefore records an explicit state, not only a test
+    id:
 
-    Writing it is diagnostic only: a failure to write never fails the run, and
-    the file is not part of any measurement.
+    ``running``
+        a test is executing; ``test_id`` names it.
+    ``module-fixture`` / ``class-fixture``
+        unittest is inside a suite-level fixture, which has no test of its own,
+        so ``test_id`` names the module or class whose fixture is running.  A
+        blocked ``setUpClass`` is otherwise indistinguishable from a blocked
+        first test.
+    ``finished``
+        the suite returned; ``tests_run`` and ``successful`` say what happened.
+        Keeping the last started test here would make a clean run look like a
+        suite that never came back.
+
+    The file is truncated and rewritten per state change, so it stays small
+    rather than growing with the suite, and it carries no private path.  Writing
+    it costs time inside the suite's wall clock; the writer accumulates that cost
+    so the report can state the boundary instead of leaving it implicit.  A write
+    that fails never fails the run, and the file is not part of any measurement.
     """
 
     def __init__(self, path: Path) -> None:
         self._path = path
         self._started = time.monotonic()
+        self._overhead_seconds = 0.0
+        self._states: list[str] = []
         try:
             path.parent.mkdir(parents=True, exist_ok=True)
         except OSError:
             pass
 
-    def __call__(self, identifier: str, iteration: int, started: float) -> None:
-        payload = {
-            "test_id": redact_text(identifier, roots=_private_roots())[:400],
-            "iteration": iteration,
-            "started_monotonic": round(started, 6),
+    @property
+    def overhead_seconds(self) -> float:
+        """Time this writer spent inside the suite wall clock."""
+        return self._overhead_seconds
+
+    @property
+    def states(self) -> list[str]:
+        """Every distinct state this run entered, in first-seen order."""
+        return list(dict.fromkeys(self._states))
+
+    def phase(self, state: str, identifier: str | None = None,
+              iteration: int | None = None) -> None:
+        payload: dict[str, Any] = {
+            "state": state,
             "elapsed_seconds": round(time.monotonic() - self._started, 3),
         }
+        if identifier is not None:
+            payload["test_id"] = redact_text(identifier, roots=_private_roots())[:400]
+        if iteration is not None:
+            payload["iteration"] = iteration
+        self._write(payload)
+
+    def __call__(self, identifier: str, iteration: int, started: float) -> None:
+        # The per-test clock starts immediately after this call, so the write is
+        # outside the test's own time and inside the suite's.
+        self.phase("running", identifier, iteration)
+
+    def finish(self, *, tests_run: int | None = None,
+               successful: bool | None = None) -> None:
+        payload: dict[str, Any] = {
+            "state": "finished",
+            "elapsed_seconds": round(time.monotonic() - self._started, 3),
+        }
+        if tests_run is not None:
+            payload["tests_run"] = int(tests_run)
+        if successful is not None:
+            payload["successful"] = bool(successful)
+        self._write(payload)
+
+    def _write(self, payload: dict[str, Any]) -> None:
+        started = time.perf_counter()
+        self._states.append(str(payload.get("state")))
         temporary = self._path.with_name(self._path.name + ".partial")
         try:
             temporary.write_text(json.dumps(payload) + "\n", encoding="utf-8")
             os.replace(temporary, self._path)
         except OSError:
-            return
+            pass
+        finally:
+            self._overhead_seconds += time.perf_counter() - started
 
 
 def _describe(err: object) -> str:
@@ -244,7 +306,11 @@ class SubprocessTracer:
         # the interpreter's dispatch through it and the retained events all
         # cost more than the two clock reads that measure the bookkeeping.
         self._bookkeeping_seconds = 0.0
-        self._recorded = 0
+        # Events are counted by kind.  ``subprocess.run`` produces one call and
+        # one spawn, so a total is not a process count; a name that says
+        # "spawns" has to count spawns.
+        self._spawn_events = 0
+        self._run_events = 0
 
     def install(self) -> None:
         if self._installed:
@@ -289,13 +355,26 @@ class SubprocessTracer:
             event["git_subcommand"] = _git_subcommand(command)
         with self._lock:
             self._events.append(event)
-            self._recorded += 1
+            if kind == "spawn":
+                self._spawn_events += 1
+            else:
+                self._run_events += 1
             self._bookkeeping_seconds += time.perf_counter() - started
 
     @property
+    def spawn_events(self) -> int:
+        """Process-creation events recorded so far."""
+        return self._spawn_events
+
+    @property
+    def run_events(self) -> int:
+        """``subprocess.run`` completion events recorded so far."""
+        return self._run_events
+
+    @property
     def recorded(self) -> int:
-        """Events the hooks have recorded so far."""
-        return self._recorded
+        """Every event recorded so far, of either kind."""
+        return self._spawn_events + self._run_events
 
     @property
     def bookkeeping_seconds(self) -> float:
@@ -534,11 +613,20 @@ class _TimedResult(unittest.TextTestResult):
 
 
 class _FixtureTimer:
-    """Time ``setUp``/``tearDown`` per test by wrapping the unittest hooks."""
+    """Time ``setUp``/``tearDown`` and report suite-level fixture phases.
+
+    The progress writer needs to know when unittest is inside a module or class
+    fixture, because that work has no test of its own: without it a blocked
+    ``setUpClass`` leaves the previous test's name in the file and reads as a
+    blocked test.  The hooks are the same private methods unittest itself uses
+    and are restored in ``uninstall``.
+    """
 
     def __init__(self) -> None:
         self._originals: list[tuple[str, object]] = []
+        self._suite_originals: list[tuple[str, object]] = []
         self._result: _TimedResult | None = None
+        self._progress: _ProgressWriter | None = None
 
     def install(self) -> None:
         timer = self
@@ -560,10 +648,28 @@ class _FixtureTimer:
 
             setattr(unittest.TestCase, name, wrapper)
 
+        for name, state in (("_handleModuleFixture", "module-fixture"),
+                            ("_handleClassSetUp", "class-fixture")):
+            original = getattr(unittest.TestSuite, name, None)
+            if original is None:
+                continue
+            self._suite_originals.append((name, original))
+
+            def suite_wrapper(suite, test, result, _original=original, _state=state):
+                progress = timer._progress
+                if progress is not None:
+                    progress.phase(_state, _fixture_owner(test))
+                return _original(suite, test, result)
+
+            setattr(unittest.TestSuite, name, suite_wrapper)
+
     def uninstall(self) -> None:
         for name, original in self._originals:
             setattr(unittest.TestCase, name, original)
         self._originals.clear()
+        for name, original in self._suite_originals:
+            setattr(unittest.TestSuite, name, original)
+        self._suite_originals.clear()
 
 
 @dataclass
@@ -848,28 +954,106 @@ def _source_revision(directory: Path) -> dict[str, Any]:
     return info
 
 
-def _provides_package(entry: str) -> bool:
-    """Could this ``sys.path`` entry supply an importable ``deskmate_formats``?"""
+_MODULE_MARKERS = ("deskmate_formats.py", "deskmate_formats.pyc",
+                   "deskmate_formats.pyd", "deskmate_formats.so",
+                   "deskmate_formats.dylib")
+
+
+def _entry_names(directory: str) -> list[str]:
+    """Names directly inside a path entry; raises ``OSError`` if unreadable.
+
+    A separate function so a test can make one entry uninspectable without
+    changing filesystem permissions.
+    """
+    return os.listdir(directory)
+
+
+def _archive_members(entry: str) -> list[str]:
+    """Member names of an importable archive entry (``zipimport``)."""
+    with zipfile.ZipFile(entry) as archive:
+        return archive.namelist()
+
+
+def _path_entry_shadow(entry: str) -> str | None:
+    """Could this ``sys.path`` entry supply the top-level ``deskmate_formats``?
+
+    ``None`` means it provably cannot, under the import rules that apply to a
+    regular package.  Anything else is a category and means it might:
+
+    ``package-directory``
+        a directory ``deskmate_formats`` holding ``__init__.py``/``.pyc``.  A
+        directory without one is a namespace portion, and a regular package
+        later on the path still wins, so it is not a candidate here.
+    ``module-file`` / ``extension-module``
+        ``deskmate_formats.py``, ``.pyc``, ``.pyd``, ``.so`` or ``.dylib`` in the
+        entry itself.
+    ``archive-member``
+        a zip/egg entry containing the package or module at its root.
+    ``uninspectable``
+        the entry exists but its contents could not be read.  "We could not
+        tell" must never be reported as "it cannot".
+
+    Only the top level of an entry can shadow the top-level package, so this
+    never walks deeper than one directory or one archive listing.
+    """
+    directory = Path(entry)
     try:
-        return (Path(entry) / "deskmate_formats" / "__init__.py").is_file()
-    except OSError:  # pragma: no cover - defensive
-        return False
+        if directory.is_dir():
+            for name in _entry_names(entry):
+                if name == "deskmate_formats":
+                    if any((directory / name / marker).is_file()
+                           for marker in ("__init__.py", "__init__.pyc")):
+                        return "package-directory"
+                    continue
+                if name == "deskmate_formats.py":
+                    return "module-file"
+                if name in _MODULE_MARKERS:
+                    return "extension-module"
+            return None
+        if zipfile.is_zipfile(entry):
+            for member in _archive_members(entry):
+                top = member.split("/", 1)[0]
+                if top == "deskmate_formats" or top in _MODULE_MARKERS:
+                    return "archive-member"
+            return None
+        # A regular file that is not an archive, or a path that does not exist:
+        # the import system skips both.
+        return None
+    except OSError:
+        return "uninspectable"
 
 
-def _source_wins_import(entries: list[str], source_root: str) -> bool:
-    """True when nothing earlier on ``sys.path`` could shadow the named source.
+def _import_shadowing(entries: list[str], source_root: str) -> tuple[bool, list[dict[str, Any]]]:
+    """Do the entries ahead of the source leave its import resolution certain?
 
     Position zero is the wrong test.  Discovery inserts the start directory
     (``tests/portable``) at ``sys.path[0]`` so the suite can import its
     fixtures, and that directory holds no package: a gate that demanded index
-    zero was unsatisfiable for a run whose import origin was in fact correct.
-    The question worth answering is whether the checkout being measured is the
-    ``deskmate_formats`` that would be imported, so this checks the entries
-    that precede it rather than its absolute position.
+    zero was unsatisfiable for a run whose import origin was correct.
+
+    Returns ``(wins, shadowing)``.  ``shadowing`` names only a position and a
+    category — never a pathname — so the verdict can be recorded in a report
+    that is later shared.
     """
     if source_root not in entries:
-        return False
-    return not any(_provides_package(entry) for entry in entries[:entries.index(source_root)])
+        return False, [{"position": None, "category": "source-not-on-path"}]
+    index = entries.index(source_root)
+    shadowing = []
+    for position, entry in enumerate(entries[:index]):
+        category = _path_entry_shadow(entry)
+        if category is not None:
+            shadowing.append({"position": position, "category": category})
+    return not shadowing, shadowing
+
+
+def _source_wins_import(entries: list[str], source_root: str) -> bool:
+    """True when nothing earlier on ``sys.path`` could shadow the named source."""
+    return _import_shadowing(entries, source_root)[0]
+
+
+def _provides_package(entry: str) -> bool:
+    """Could this entry supply ``deskmate_formats`` by any import mechanism?"""
+    return _path_entry_shadow(entry) is not None
 
 
 def _package_identity(source_directory: Path) -> dict[str, Any]:
@@ -891,6 +1075,8 @@ def _package_identity(source_directory: Path) -> dict[str, Any]:
         "source_on_path": None,
         "source_index": None,
         "source_first": None,
+        "source_first_semantics": "import-resolution",
+        "source_shadowing": [],
         "modules": {},
     }
     module_file = getattr(deskmate_formats, "__file__", None)
@@ -919,10 +1105,16 @@ def _package_identity(source_directory: Path) -> dict[str, Any]:
     identity["source_on_path"] = normalised_source in entries
     # The index is recorded for transparency; ``source_first`` is the gate and
     # means "no earlier entry could supply the package" (see
-    # :func:`_source_wins_import`).
+    # :func:`_import_shadowing`).
     identity["source_index"] = (entries.index(normalised_source)
                                if normalised_source in entries else None)
-    identity["source_first"] = _source_wins_import(entries, normalised_source)
+    wins, shadowing = _import_shadowing(entries, normalised_source)
+    identity["source_first"] = wins
+    # Reports written before this field existed used a *positional* reading
+    # (index zero).  The field states which meaning a report used, so the
+    # earlier reports are distinguishable rather than silently reinterpreted.
+    identity["source_first_semantics"] = "import-resolution"
+    identity["source_shadowing"] = shadowing
     for name in ("runner", "report", "hostload", "cli", "sanitize"):
         module = sys.modules.get(f"deskmate_formats.perf.{name}")
         identity["modules"][name] = getattr(module, "__file__", None)
@@ -1000,10 +1192,16 @@ def run_suite(
     timeline: HostTimeline | None = None
     if tracer is not None:
         tracer.install()
+    timer._progress = progress_writer
     timer.install()
     try:
         with HostTimeline(interval=sample_interval) as timeline:
             result = runner.run(suite)
+            # The closing state is written inside the suite clock as well, so
+            # the reported overhead covers every write this run made.
+            if progress_writer is not None:
+                progress_writer.finish(tests_run=result.testsRun,
+                                       successful=result.wasSuccessful())
         # After ``__exit__``, which appends the closing sample; copying inside
         # the block loses the last interval, and on a short run that is the only
         # sample carrying a CPU delta.
@@ -1056,7 +1254,23 @@ def run_suite(
             "trace_git_commands": trace_git_commands,
             "sample_interval": float(sample_interval),
             "sample_tests": sample_tests,
-            "diagnostics": {"progress_file": progress is not None},
+            "diagnostics": {
+                "progress_file": progress is not None,
+                "progress_overhead_seconds": (
+                    round(progress_writer.overhead_seconds, 6)
+                    if progress_writer is not None else None
+                ),
+                "progress_states": (progress_writer.states
+                                    if progress_writer is not None else []),
+                # This single run either wrote a progress file (cost measured)
+                # or did not: one iteration, nothing unknown.
+                "progress_overhead_unknown_iterations": (
+                    0 if progress_writer is not None else 1
+                ),
+                "boundary": "progress writes happen inside the suite wall clock, "
+                            "before each test's own clock; their cost is "
+                            "recorded in progress_overhead_seconds",
+            },
             "iteration": iteration,
             "iterations": 1,
             "discovered_tests": discovered,
@@ -1086,13 +1300,24 @@ def run_suite(
                 "process_tracing": tracer is not None,
                 "git_commands": bool(trace_git_commands),
                 "per_test_host_sample": bool(sample_tests),
-                "spawns_observed": tracer.recorded if tracer is not None else 0,
+                # A ``subprocess.run`` produces one call event *and* one spawn
+                # event, so these are separated rather than summed under a name
+                # that would then overstate process launches.
+                "spawn_events_observed": tracer.spawn_events if tracer is not None else 0,
+                "run_events_observed": tracer.run_events if tracer is not None else 0,
+                "events_observed": tracer.recorded if tracer is not None else 0,
                 "hook_bookkeeping_seconds": (
                     round(tracer.bookkeeping_seconds, 6) if tracer is not None else None
                 ),
-                "overhead_boundary": "hook bookkeeping only (the tracer's own "
-                                     "recording cost); total tracing overhead "
-                                     "requires a matched uninstrumented control",
+                # Untraced iterations are unknown, not free; a merge adds these
+                # up rather than inventing zeros.
+                "hook_bookkeeping_unknown_iterations": (
+                    0 if tracer is not None else 1
+                ),
+                "overhead_boundary": "a lower bound: the tracer's own recording cost, "
+                                     "not the wrapper call or the retained events; "
+                                     "total tracing overhead requires a matched "
+                                     "uninstrumented control",
             },
         },
     )

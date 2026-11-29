@@ -56,6 +56,7 @@ PUBLIC_META_KEYS: tuple[str, ...] = (
     "sample_interval",
     "sample_tests",
     "instrumentation",
+    "diagnostics",
     "host_sampling",
     "invocation",
     "source",
@@ -163,6 +164,11 @@ def _package_projection(package: object) -> object:
         "source_on_path": package.get("source_on_path"),
         "source_index": package.get("source_index"),
         "source_first": package.get("source_first"),
+        # The semantics field separates the positional gate used by earlier
+        # reports from the import-resolution gate used now; the shadowing list
+        # carries categories and positions, never pathnames.
+        "source_first_semantics": package.get("source_first_semantics"),
+        "source_shadowing": package.get("source_shadowing"),
         "modules_recorded": sorted(
             name for name, path in modules.items() if path is not None
         ),

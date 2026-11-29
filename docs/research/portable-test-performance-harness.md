@@ -81,9 +81,29 @@ Discovery inserts the start directory (`tests/portable`) at `sys.path[0]` so the
 suite can import its fixtures, and that directory holds no package; a gate that
 demanded index zero was therefore unsatisfiable for a run whose import origin
 was correct. It is `true` exactly when the named `src/` directory is on the path
-and no earlier entry contains an importable `deskmate_formats`. The index stays
+and no earlier entry can supply an importable `deskmate_formats`. The index stays
 in the report so a reader can see both numbers. On this VM another campaign's
 wheel sits in site-packages, so the two can differ without any visible symptom.
+
+**The gate has two recorded meanings, and they are not interchangeable.**
+`package.source_first_semantics` is `import-resolution` for reports this code
+writes. Reports that lack the field were written by the earlier code, where
+`source_first` meant "the source is at `sys.path[0]`"; a `false` in one of them
+is a positional statement and must not be read as an import failure. Nothing
+here reinterprets an existing report — the field is what lets a reader tell the
+eras apart.
+
+**Earlier entries are classified, not merely scanned.** `package.source_shadowing`
+lists, for each entry ahead of the source that could interfere, its position and a
+category: `package-directory` (`deskmate_formats/__init__.py` or its bytecode),
+`module-file` (`deskmate_formats.py`), `extension-module` (`.pyd`/`.so`/`.dylib`),
+`archive-member` (a zip/egg whose root holds the package or module), and
+`uninspectable` (the harness could not read the entry, so it cannot be called
+harmless). A directory holding `deskmate_formats/` *without* `__init__` is a
+namespace portion and does not shadow a regular package later on the path, and a
+plain file or an absent path is skipped by the import system; both are recorded as
+no interference. Categories and positions are reported, never pathnames, so the
+reason survives the public projection.
 
 **Invocation.** The program name, the argument count and the argument string
 with path-like tokens redacted. The raw working directory is not recorded.
@@ -126,12 +146,26 @@ pipe or environment either way.
 **Instrumentation metadata.** `meta.instrumentation` states the measurement
 conditions so a reader does not infer them: whether process tracing and Git
 subcommand counting were on, whether a host sample was taken per test
-(`--sample-tests`), how many events the hooks recorded, and
-`hook_bookkeeping_seconds` — the wall time the tracer's own recording cost. That
-last figure is a **lower bound**: the two clock reads that measure it do not
-include the wrapper call or the retained events, and `overhead_boundary` says so
-in the report. Total tracing overhead is established by a matched uninstrumented
-control, not by this field.
+(`--sample-tests`), how many events the hooks recorded — split into
+`spawn_events_observed`, `run_events_observed` and their sum `events_observed`,
+because one `subprocess.run` produces both kinds and a single total would
+overstate process launches — and `hook_bookkeeping_seconds`, the wall time the
+tracer's own recording cost. That last figure is a **lower bound**: the two clock
+reads that measure it do not include the wrapper call or the retained events, and
+`overhead_boundary` says so in the report. Total tracing overhead is established
+by a matched uninstrumented control, not by this field.
+
+**Unmeasured stays unknown.** Merging repeated iterations sums the bookkeeping
+that was measured and reports `hook_bookkeeping_seconds: null` when none was, with
+`hook_bookkeeping_unknown_iterations` counting the iterations that contributed
+nothing measurable. An untraced iteration is not a zero-cost one. The same rule
+applies to `meta.diagnostics.progress_overhead_seconds`.
+
+**Progress diagnostics are metadata too.** `meta.diagnostics` records whether a
+progress file was written, which lifecycle states appeared, how many iterations
+wrote one, and the wall time those writes cost. That cost is paid inside the
+suite clock but before each test's own clock, so it is stated separately rather
+than attributed to a test or silently included in the suite total.
 
 **Self-measurement.** The hooks are process-wide and a second concurrent claim
 is refused, so the harness's own tests cannot start an instrumented run from
@@ -143,7 +177,8 @@ run them uninstrumented, so nothing is skipped there.
 **Counting rules that are easy to get wrong:**
 
 - a `subprocess.run` call produces one *call* event and one *spawn* event, so
-  spawns and calls are different totals, not a duplicate count;
+  `spawn_events_observed` and `run_events_observed` are different totals and
+  `events_observed` is their sum, not a process count;
 - `spawn_seconds` is process creation only, `subprocess_seconds` is the whole
   call (creation plus child execution);
 - the summed call duration adds overlapping calls together, so it is not a wall
@@ -204,10 +239,19 @@ python tools/test_performance.py run --profile portable \
 ```
 
 `--progress-file` rewrites one small JSON document per test with the test id, its
-iteration and the elapsed seconds since the run started, atomically, so a suite
-that blocks leaves behind the name of the test that has not returned instead of a
-row of dots. It carries no path, stays under 512 bytes, never fails a run it
-cannot write to, and is excluded from every measurement.
+lifecycle state, its iteration and the elapsed seconds since the run started,
+atomically, so a suite that blocks leaves behind the name of the test that has not
+returned instead of a row of dots. It carries no path, stays under 512 bytes,
+never fails a run it cannot write to, and is excluded from every per-test
+measurement — though its writes do sit inside the suite wall clock, which is why
+their accumulated cost is reported in `meta.diagnostics` and why `compare` treats
+a run with progress diagnostics and one without as differently instrumented.
+
+States are `running` for a test body, `module-fixture` and `class-fixture` while
+those fixtures execute (a blocked `setUpClass` would otherwise leave the file
+naming the previous test), and `finished` once the suite returns, carrying the
+success flag and test count. A crash or a kill leaves the last started state
+visible, which is the question the file exists to answer.
 
 `python -m deskmate_formats.perf …` and the `deskmate-test-perf` script reach the
 same entry point as the wrapper.
@@ -239,12 +283,18 @@ exactly like a measurement and is the most dangerous outcome of a typo.
 | `platform` | same platform string and CPU count |
 | `source` | both runs established their revision and the checkout did not change during either run |
 | `package` | both runs imported `deskmate_formats` from the checkout named by `--source` |
-| `instrumentation` | same tracing flags, per-test sampling and host sample interval |
+| `instrumentation` | same tracing flags, per-test sampling, host sample interval and progress-diagnostics state |
 | `host` | mean host CPU within 15 points, available memory within a 0.75–1.33 ratio, and complete host sampling on both sides |
 
 Two different but *identified* revisions are allowed: measuring a change is the
 point of a comparison. An unidentified revision, or a package imported from
 outside the named checkout, is not.
+
+Progress diagnostics follow the same rule with one wrinkle: a report with no
+`diagnostics` block predates the field, so a pair of such reports is comparable
+(the earlier code wrote no progress file at all) and the dimension states that
+inference. A pair in which only one side records the field is `unknown`, because
+neither "the same" nor "different" can be established from the record.
 
 `comparable` is true only when every dimension is `matched`. Otherwise every
 per-identity delta is still reported, but `delta_label` is `observation` and the
@@ -295,7 +345,12 @@ duration does not show that the same wall time is reclaimable.
   pair (the traced arm read 0.6 s faster overall), so treat any claim about it as
   needing a control pair of its own, not an assumption either way.
 - `hook_bookkeeping_seconds` is the tracer's own recording cost, a lower bound on
-  tracing overhead, and absent (`null`) when nothing was traced.
+  tracing overhead, and absent (`null`) when nothing was traced — including after
+  a merge whose untraced iterations are counted in
+  `hook_bookkeeping_unknown_iterations` rather than costed at zero.
+- Progress-file writes are inside the suite wall clock but before each test's
+  clock; `diagnostics.progress_overhead_seconds` states their cost, and a
+  comparison across a change in progress diagnostics is not like-for-like.
 - Instrumented runs skip the harness's own self-measurement tests (§3), which is
   visible in the report as skipped records with a reason; an uninstrumented run
   executes them.

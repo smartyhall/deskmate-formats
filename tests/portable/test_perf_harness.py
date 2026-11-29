@@ -19,6 +19,7 @@ import sys
 import tempfile
 import time
 import unittest
+import zipfile
 from unittest import mock
 
 from deskmate_formats.perf import cli, hostload, microbench, report, sanitize
@@ -99,6 +100,18 @@ def _init_repository(directory):
 _CAPTURED: list[dict] = []
 
 
+class _BlockedClassProbe(unittest.TestCase):
+    """Its class fixture reads the progress file, as a blocked one would."""
+
+    @classmethod
+    def setUpClass(cls):
+        path = Path(os.environ["DESKMATE_PERF_PROGRESS"])
+        _CAPTURED.append(json.loads(path.read_text(encoding="utf-8")))
+
+    def run_probe(self):
+        return None
+
+
 class _ProgressProbe(unittest.TestCase):
     """Read the progress file from inside a running test.
 
@@ -139,7 +152,7 @@ def _report(tests, *, revision="a" * 40, digest="digest-1", dirty=False,
             python=("CPython", "3.13.17"), platform_name="Windows-10-10.0.19045-SP0",
             cpu=10.0, memory=3_000_000_000, interval=5.0, iterations=1, schema=2,
             wall=100.0, matches_source=True, trace=True, discovered=None,
-            suite_errors=None, untracked="untracked-1"):
+            suite_errors=None, untracked="untracked-1", progress=None):
     suite_errors = list(suite_errors or ())
     cpu_max = None if cpu is None else cpu + 5
     cpu_min = None if cpu is None else cpu - 5
@@ -157,6 +170,10 @@ def _report(tests, *, revision="a" * 40, digest="digest-1", dirty=False,
             "trace_git_commands": False,
             "sample_tests": False,
             "sample_interval": interval,
+            **({} if progress is None else {
+                "diagnostics": {"progress_file": progress,
+                                "progress_overhead_seconds": 0.01 if progress else None},
+            }),
             "iteration": 0,
             "iterations": iterations,
             "discovered_tests": len(tests) + len(suite_errors) if discovered is None else discovered,
@@ -489,11 +506,11 @@ class RunnerTests(unittest.TestCase):
         result = _run([cases.SpawnCase], trace=True)
         instrumentation = result.meta["instrumentation"]
         self.assertTrue(instrumentation["process_tracing"])
-        self.assertGreaterEqual(instrumentation["spawns_observed"], 1)
+        self.assertGreaterEqual(instrumentation["spawn_events_observed"], 1)
         self.assertGreater(instrumentation["hook_bookkeeping_seconds"], 0.0)
-        self.assertIn("lower bound", instrumentation["overhead_boundary"] + " lower bound")
+        self.assertIn("lower bound", instrumentation["overhead_boundary"])
         untraced = _run([cases.SpawnCase], trace=False)
-        self.assertEqual(untraced.meta["instrumentation"]["spawns_observed"], 0)
+        self.assertEqual(untraced.meta["instrumentation"]["events_observed"], 0)
         self.assertIsNone(untraced.meta["instrumentation"]["hook_bookkeeping_seconds"])
 
     def test_progress_file_names_the_test_that_is_running(self):
@@ -514,9 +531,57 @@ class RunnerTests(unittest.TestCase):
         # stalled suite needs: the name of the test that has not returned.
         self.assertEqual(_CAPTURED[0]["test_id"],
                          "test_perf_harness._ProgressProbe.run_probe")
+        self.assertEqual(_CAPTURED[0]["state"], "running")
         # A dotted identifier carries no path, and the file is small.
         self.assertNotIn(str(directory), json.dumps(_CAPTURED[0]))
         self.assertLess(path.stat().st_size, 512)
+        # After a clean run the file says so; keeping the last started test
+        # would make a finished suite look like one that never returned.
+        final = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(final["state"], "finished")
+        self.assertTrue(final["successful"])
+        self.assertEqual(final["tests_run"], 2)
+        # The write cost sits inside the suite clock and is stated, not implied.
+        diagnostics = result.meta["diagnostics"]
+        self.assertGreater(diagnostics["progress_overhead_seconds"], 0.0)
+        self.assertIn("running", diagnostics["progress_states"])
+        self.assertIn("finished", diagnostics["progress_states"])
+
+    def test_a_class_level_fixture_is_named_while_it_runs(self):
+        directory = Path(tempfile.mkdtemp(prefix="deskmate-perf-progress-"))
+        self.addCleanup(shutil.rmtree, directory, True)
+        path = directory / "progress.json"
+        _CAPTURED.clear()
+        os.environ["DESKMATE_PERF_PROGRESS"] = str(path)
+        self.addCleanup(os.environ.pop, "DESKMATE_PERF_PROGRESS", None)
+        result = run_suite(unittest.TestSuite([_BlockedClassProbe("run_probe")]),
+                           sample_interval=60.0, verbosity=0, stream=io.StringIO(),
+                           progress=path)
+        self.assertTrue(result.successful)
+        # A blocked setUpClass has no test of its own; without the fixture state
+        # the file would still name whatever ran before it.
+        self.assertEqual(_CAPTURED[0]["state"], "class-fixture")
+        self.assertIn("_BlockedClassProbe", _CAPTURED[0]["test_id"])
+        self.assertIn("class-fixture", result.meta["diagnostics"]["progress_states"])
+
+    def test_progress_diagnostics_are_reported_as_absent_when_unused(self):
+        result = _run([cases.FastCase])
+        diagnostics = result.meta["diagnostics"]
+        self.assertFalse(diagnostics["progress_file"])
+        self.assertIsNone(diagnostics["progress_overhead_seconds"])
+
+    @self_measurement
+    def test_spawn_and_run_events_are_counted_separately(self):
+        result = _run([cases.SpawnCase], trace=True)
+        instrumentation = result.meta["instrumentation"]
+        # One ``subprocess.run`` produces one call event *and* one spawn event;
+        # a single total would overstate process launches.
+        self.assertGreaterEqual(instrumentation["spawn_events_observed"], 1)
+        self.assertGreaterEqual(instrumentation["run_events_observed"], 1)
+        self.assertEqual(
+            instrumentation["events_observed"],
+            instrumentation["spawn_events_observed"] + instrumentation["run_events_observed"],
+        )
 
     def test_an_unwritable_progress_file_never_fails_the_run(self):
         directory = Path(tempfile.mkdtemp(prefix="deskmate-perf-progress-"))
@@ -690,6 +755,69 @@ class PackagePathOrderingTests(unittest.TestCase):
         self.assertFalse(runner_module._provides_package(str(directory)))
         (directory / "deskmate_formats" / "__init__.py").write_text("", encoding="utf-8")
         self.assertTrue(runner_module._provides_package(str(directory)))
+
+    def _source_root(self) -> str:
+        return str(Path(sys.modules["deskmate_formats"].__file__).resolve().parent.parent)
+
+    def _scratch(self) -> Path:
+        directory = Path(tempfile.mkdtemp(prefix="deskmate-perf-path-"))
+        self.addCleanup(shutil.rmtree, directory, True)
+        return directory
+
+    def test_a_module_file_ahead_of_the_source_shadows_it(self):
+        directory = self._scratch()
+        (directory / "deskmate_formats.py").write_text("", encoding="utf-8")
+        source = self._source_root()
+        wins, shadowing = runner_module._import_shadowing([str(directory), source], source)
+        self.assertFalse(wins)
+        self.assertEqual(shadowing, [{"position": 0, "category": "module-file"}])
+        # The verdict carries categories and positions, never pathnames.
+        self.assertNotIn(str(directory), json.dumps(shadowing))
+
+    def test_an_extension_module_ahead_of_the_source_shadows_it(self):
+        directory = self._scratch()
+        (directory / "deskmate_formats.pyd").write_text("", encoding="utf-8")
+        source = self._source_root()
+        # An entry *after* the source cannot shadow it.
+        self.assertTrue(runner_module._source_wins_import([source, str(directory)], source))
+        wins, shadowing = runner_module._import_shadowing([str(directory), source], source)
+        self.assertFalse(wins)
+        self.assertEqual(shadowing[0]["category"], "extension-module")
+
+    def test_an_archive_ahead_of_the_source_shadows_it(self):
+        directory = self._scratch()
+        source = self._source_root()
+        empty = directory / "empty.zip"
+        with zipfile.ZipFile(empty, "w") as archive:
+            archive.writestr("unrelated_module.py", "")
+        self.assertTrue(runner_module._source_wins_import([str(empty), source], source))
+        populated = directory / "packages.zip"
+        with zipfile.ZipFile(populated, "w") as archive:
+            archive.writestr("deskmate_formats/__init__.py", "")
+        wins, shadowing = runner_module._import_shadowing([str(populated), source], source)
+        self.assertFalse(wins)
+        self.assertEqual(shadowing[0]["category"], "archive-member")
+
+    def test_an_uninspectable_entry_is_not_read_as_harmless(self):
+        directory = self._scratch()
+        source = self._source_root()
+        with mock.patch.object(runner_module, "_entry_names",
+                               side_effect=PermissionError("denied")):
+            wins, shadowing = runner_module._import_shadowing([str(directory), source], source)
+        self.assertFalse(wins)
+        self.assertEqual(shadowing[0]["category"], "uninspectable")
+
+    def test_a_namespace_portion_does_not_shadow_a_regular_package(self):
+        directory = self._scratch()
+        (directory / "deskmate_formats").mkdir()
+        self.assertIsNone(runner_module._path_entry_shadow(str(directory)))
+
+    def test_a_plain_file_entry_is_not_a_candidate(self):
+        directory = self._scratch()
+        note = directory / "notes.txt"
+        note.write_text("", encoding="utf-8")
+        self.assertIsNone(runner_module._path_entry_shadow(str(note)))
+        self.assertIsNone(runner_module._path_entry_shadow(str(directory / "absent")))
 
 
 @self_measurement_class
@@ -893,6 +1021,34 @@ class ComparisonTests(unittest.TestCase):
         comparison = report.compare(before, after)
         self.assertFalse(comparison["comparable"])
         self.assertIn("instrumentation", _warnings(comparison))
+
+    def test_enabling_progress_diagnostics_is_not_comparable(self):
+        before = _report([_record("m.C.test_a", 1.0)], progress=False)
+        after = _report([_record("m.C.test_a", 1.0)], progress=True)
+        comparison = report.compare(before, after)
+        self.assertFalse(comparison["comparable"])
+        self.assertIn("progress diagnostics", _warnings(comparison))
+
+    def test_unrecorded_progress_diagnostics_are_unknown_not_equal(self):
+        before = _report([_record("m.C.test_a", 1.0)], progress=False)
+        after = _report([_record("m.C.test_a", 1.0)])
+        comparison = report.compare(before, after)
+        self.assertFalse(comparison["comparable"])
+        details = _warnings(comparison)
+        self.assertIn("instrumentation", details)
+        self.assertIn("progress diagnostics", details)
+
+    def test_two_pre_diagnostics_reports_stay_comparable(self):
+        # A report without the field came from code that wrote no progress file,
+        # so both sides paid nothing for it: the pair remains comparable, and the
+        # field's absence is still visible through _run_identity.
+        before = _report([_record("m.C.test_a", 1.0)])
+        after = _report([_record("m.C.test_a", 1.0)])
+        self.assertIsNone(report._run_identity(before)["progress_diagnostics"])
+        self.assertIsNone(report._run_identity(after)["progress_diagnostics"])
+        comparison = report.compare(before, after)
+        self.assertTrue(comparison["comparable"])
+        self.assertNotIn("progress diagnostics", _warnings(comparison))
 
     def test_different_sample_interval_is_not_comparable(self):
         before = _report([_record("m.C.test_a", 1.0)], interval=5.0)
@@ -1101,7 +1257,10 @@ class CommandLineTests(unittest.TestCase):
                          "--progress-file", str(path), "--verbosity", "0"])
         self.assertEqual(code, 0)
         recorded = json.loads(path.read_text(encoding="utf-8"))
-        self.assertTrue(recorded["test_id"].endswith("test_immediate"))
+        # One test ran, so the closing state is written and names the outcome.
+        self.assertEqual(recorded["state"], "finished")
+        self.assertEqual(recorded["tests_run"], 1)
+        self.assertTrue(recorded["successful"])
         self.assertIn("elapsed_seconds", recorded)
 
     def test_nonpositive_sample_interval_is_rejected(self):
@@ -1135,8 +1294,30 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(len(merged.meta["iteration_outcomes"]), 2)
         # An untraced merge still states its instrumentation rather than
         # omitting the field a reader uses to qualify it.
-        self.assertEqual(merged.meta["instrumentation"]["hook_bookkeeping_seconds"], 0.0)
+        # Unmeasured bookkeeping stays unknown, never zero.
+        self.assertIsNone(merged.meta["instrumentation"]["hook_bookkeeping_seconds"])
+        self.assertEqual(
+            merged.meta["instrumentation"]["hook_bookkeeping_unknown_iterations"], 2
+        )
         self.assertFalse(merged.meta["instrumentation"]["process_tracing"])
+        self.assertIsNone(merged.meta["diagnostics"]["progress_overhead_seconds"])
+        self.assertEqual(
+            merged.meta["diagnostics"]["progress_overhead_unknown_iterations"], 2
+        )
+
+    @self_measurement
+    def test_merge_keeps_measured_bookkeeping_and_counts_the_unknown(self):
+        traced = _run([cases.SpawnCase], trace=True)
+        untraced = _run([cases.SpawnCase], trace=False)
+        merged = cli._merge([traced, untraced])
+        instrumentation = merged.meta["instrumentation"]
+        self.assertAlmostEqual(
+            instrumentation["hook_bookkeeping_seconds"],
+            traced.meta["instrumentation"]["hook_bookkeeping_seconds"],
+            places=6,
+        )
+        self.assertEqual(instrumentation["hook_bookkeeping_unknown_iterations"], 1)
+        self.assertTrue(instrumentation["process_tracing"])
 
     def test_merge_of_nothing_is_rejected(self):
         with self.assertRaises(ValueError):

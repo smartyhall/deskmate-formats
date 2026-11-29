@@ -169,6 +169,25 @@ def _merge(results: list[RunResult]) -> RunResult:
 
     per_iteration_instrumentation = [result.meta.get("instrumentation") or {}
                                      for result in results]
+    per_iteration_diagnostics = [result.meta.get("diagnostics") or {}
+                                 for result in results]
+
+    def _known(entries: list[dict], key: str) -> tuple[float | None, int]:
+        """Sum the known values and count the iterations that measured nothing.
+
+        An untraced iteration has no bookkeeping figure; treating that as zero
+        would turn "not measured" into a measurement.  When no iteration
+        measured it, the total stays ``None``; otherwise the total is the sum of
+        what was measured, with the unknown iterations counted beside it.
+        """
+        values = [entry.get(key) for entry in entries]
+        missing = sum(1 for value in values if value is None)
+        if missing == len(values):
+            return None, missing
+        return round(sum(float(value) for value in values if value is not None), 6), missing
+
+    bookkeeping, bookkeeping_unknown = _known(per_iteration_instrumentation,
+                                              "hook_bookkeeping_seconds")
     instrumentation = {
         "process_tracing": any(bool(entry.get("process_tracing"))
                                for entry in per_iteration_instrumentation),
@@ -176,22 +195,39 @@ def _merge(results: list[RunResult]) -> RunResult:
                             for entry in per_iteration_instrumentation),
         "per_test_host_sample": all(bool(entry.get("per_test_host_sample"))
                                     for entry in per_iteration_instrumentation),
-        "spawns_observed": sum(int(entry.get("spawns_observed") or 0)
+        "spawn_events_observed": sum(int(entry.get("spawn_events_observed") or 0)
+                                     for entry in per_iteration_instrumentation),
+        "run_events_observed": sum(int(entry.get("run_events_observed") or 0)
+                                   for entry in per_iteration_instrumentation),
+        "events_observed": sum(int(entry.get("events_observed") or 0)
                                for entry in per_iteration_instrumentation),
         # Every observed event's bookkeeping is summed, not averaged: the cost
         # is paid once per event, so a mean across iterations would describe a
         # workload that never ran.
-        "hook_bookkeeping_seconds": round(
-            sum(float(entry.get("hook_bookkeeping_seconds") or 0.0)
-                for entry in per_iteration_instrumentation), 6
-        ),
+        "hook_bookkeeping_seconds": bookkeeping,
+        "hook_bookkeeping_unknown_iterations": bookkeeping_unknown,
         "overhead_boundary": per_iteration_instrumentation[0].get("overhead_boundary"),
+    }
+    progress_overhead, progress_unknown = _known(per_iteration_diagnostics,
+                                                 "progress_overhead_seconds")
+    diagnostics = {
+        "progress_file": any(bool(entry.get("progress_file"))
+                             for entry in per_iteration_diagnostics),
+        "progress_file_iterations": sum(1 for entry in per_iteration_diagnostics
+                                        if entry.get("progress_file")),
+        "progress_overhead_seconds": progress_overhead,
+        "progress_overhead_unknown_iterations": progress_unknown,
+        "progress_states": sorted({state
+                                   for entry in per_iteration_diagnostics
+                                   for state in (entry.get("progress_states") or ())}),
+        "boundary": per_iteration_diagnostics[0].get("boundary"),
     }
 
     meta = dict(first.meta)
     meta.update({
         "iterations": len(results),
         "instrumentation": instrumentation,
+        "diagnostics": diagnostics,
         "iteration_wall_seconds": [round(result.wall_seconds, 3) for result in results],
         "timing": timing,
         "iteration_outcomes": [result.outcomes for result in results],

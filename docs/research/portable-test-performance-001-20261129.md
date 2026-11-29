@@ -256,6 +256,36 @@ importable `deskmate_formats`.
 redefined gate; a competing package directory earlier on the path still makes it
 `false`, and there is a regression test for that.
 
+**Two meanings, both recorded.** The historical gate asked whether the source was
+at `sys.path[0]`; this one asks whether anything ahead of it could supply the
+package. Reports therefore carry `package.source_first_semantics`, whose value is
+`import-resolution` for reports written by this code. **Reports written before the
+field existed keep their positional meaning and are not reinterpreted**: a `false`
+in the convergence baseline still means "not at index zero", and nothing in this
+document reads it as an import failure. The field is what makes the two eras
+distinguishable.
+
+**The resolution is conservative in both directions.** A verifying earlier entry
+is only "provably harmless" when its contents were actually inspected:
+
+| Earlier entry holds | `source_shadowing` category | Verdict |
+| --- | --- | --- |
+| `deskmate_formats/__init__.py` (or `.pyc`) | `package-directory` | not first |
+| `deskmate_formats.py` | `module-file` | not first |
+| `deskmate_formats.pyd`/`.so`/`.dylib`/`.pyc` | `extension-module` | not first |
+| a zip/egg containing the package or module at its root | `archive-member` | not first |
+| anything the harness could not read | `uninspectable` | not first |
+| `deskmate_formats/` with no `__init__` (a namespace portion) | — | harmless: a regular package later on the path still wins |
+| a plain file, or a path that does not exist | — | harmless: the import system skips it |
+| the source is not on the path at all | `source-not-on-path` | not first |
+
+Each verdict is recorded as a position and a category, never a pathname, so the
+reason survives the public projection. Six regressions cover the module file, the
+extension module, a populated and an empty archive, an uninspectable entry, a
+namespace portion and a plain file. The earlier implementation checked only
+`deskmate_formats/__init__.py`, which would have called a shadowing `deskmate_formats.py`
+or an importable zip harmless — the review's first finding.
+
 ### 5.3 Instrumentation overhead — measured, not assumed
 
 Two additions make the overhead statable instead of argued:
@@ -269,7 +299,7 @@ Two additions make the overhead statable instead of argued:
 - **A matched uninstrumented control.** Same revision, same module, same
   interpreter, same window, three iterations per arm:
 
-| Arm | Iteration wall (s) | Total (s) | Spawns recorded | Git calls | Setup (s) | Host CPU mean / max |
+| Arm | Iteration wall (s) | Total (s) | Events recorded | Git calls | Setup (s) | Host CPU mean / max |
 | --- | --- | --- | --- | --- | --- | --- |
 | Traced (`--trace-processes --trace-git-commands`) | 12.344 / 11.360 / 12.377 | 36.081 | 792 | 396 | 1.318 | 45.3 % / 67.2 % |
 | Untraced control | 12.643 / 12.007 / 12.007 | 36.657 | 0 (not observed) | 0 | 1.195 | 46.8 % / 67.7 % |
@@ -283,6 +313,20 @@ that the load-independent quantities — 396 Git calls in 15 records, and the
 refuses to qualify the pair as comparable because the instrumentation dimension
 differs; that is the intended verdict, and the numbers above are reported as an
 observation of overhead, not as a speedup.
+
+**The event counts are now separated.** 792 was the total of two different
+event kinds: `subprocess.run` produces one *call* event **and** one *spawn*
+event, so a field named `spawns_observed` overstated process launches by the
+number of `run` calls. The report now carries `spawn_events_observed`,
+`run_events_observed` and `events_observed` (their sum), and the review's point
+holds unchanged: the 0.049 s is bookkeeping over both kinds, not over 792
+process launches.
+
+**Unmeasured stays unknown.** Merging iterations previously turned an untraced
+iteration's absent bookkeeping into `0.0`. A merge now reports `null` when no
+iteration measured it, and otherwise the sum of what was measured beside
+`hook_bookkeeping_unknown_iterations`. The same rule applies to
+`diagnostics.progress_overhead_seconds`.
 
 ### 5.4 Per-iteration host sampling
 
@@ -331,25 +375,60 @@ against those counts identifies the shape without a change:
   for one document, two of which (`-s` and the content read) can be a single
   `cat-file --batch` there is no reason to keep apart.
 
-**Ranked inventory of avoidable cost.** 1. Batched blob reads in `task_git.py`
-(≈ 105 calls per 15 records: the `-s` + content pairs → one process each).
-2. `_check_repository()` re-verified per call site instead of once per source
-   binding where the binding has not changed (≈ 74 `config` calls). 3. Fixture
-   `TaskRepo.commit()` re-reading `HEAD` with a second `rev-parse` (24 of the 28).
-   4. Per-environment construction in `test_campaign_env` (§3.1). 5. Repeated
-   `git config` in harness identity queries (9 of 396 here, negligible in the
-   suite). Items 1 and 2 are
-**production** Supervisor changes; this campaign did not make them, because the
-file belongs to another campaign's area, the semantics of the tip and
-repository checks are safety-critical, and the operator's priority list puts
-test-fixture efficiency first. Items 3–5 are measured but not implemented for the
-same reason: the fixture is already template-backed, and the remaining fixture
+**Reconciling 81 with "approximately 105".** The earlier draft claimed ≈ 105
+candidate `cat-file` calls while the same table measured 81, and the two cannot
+both be right. **The ≈ 105 figure is withdrawn.** It appears to have multiplied
+the 24 `ls-tree` calls by a per-record factor without checking the trace, and it
+is replaced by the derivation below, which starts from the observed counts and
+separates what was measured from what is only arithmetic.
+
+| Quantity | Value | Status |
+| --- | --- | --- |
+| Git calls in the traced arm (3 iterations, 15 records) | 396 | **observed** |
+| `cat-file` calls there | 81 | **observed** |
+| `merge-base` calls (one per ancestry check) | 24 | **observed** |
+| `ls-tree` calls (one per blob attempt) | 24 | **observed** |
+| `cat-file` accounted for by ancestry (2 `-t` per check) | 48 | derived |
+| blob attempts that reach `cat-file` | ≈ 16 | derived |
+| `cat-file` accounted for by blob reads (2 per read) | ≈ 32 | derived |
+| eligible batching pairs (one per blob read) | ≈ 16 | derived |
+| candidate process eliminations | ≈ 16 (≈ 4 % of 396) | predicted |
+| saving actually measured for batching | none — not implemented | **observed** |
+
+*How ≈ 16 is derived.* `require_descendant` issues two `cat-file -t` calls and
+one `merge-base`; its 24 `merge-base` calls therefore account for 48 of the 81.
+Each `_blob` issues one `ls-tree`, then `cat-file -s` and `cat-file blob`; 24
+`ls-tree` calls mean 24 blob attempts, of which ≈ 16 reach the two `cat-file`
+calls (the remainder are refusal cases that stop at the tree-entry check before
+any `cat-file`, and one `cat-file` call comes from test code invoking Git
+directly). That leaves ≈ 32 calls from blob reads, and each blob read contributes
+exactly one removable pair — the size query and the content read can be answered
+by a single bounded `cat-file --batch`. Hence ≈ 16 eligible pairs, not 105 and not
+27: the *observed* count is 81, the *eligible* count is ≈ 16, and only the latter
+bounds any predicted elimination.
+
+**Ranked inventory of avoidable cost**, ordered by eligible eliminations rather
+than by raw call count. 1. `_check_repository()` re-verified per call site instead
+of once per source binding where the binding has not changed (≈ 74 `config`
+calls, the largest eligible group). 2. Bounded blob-read batching in `task_git.py`
+(≈ 16 pairs). 3. Fixture `TaskRepo.commit()` re-reading `HEAD` with a second
+`rev-parse` (24 of the 28). 4. Per-environment construction in `test_campaign_env`
+(§3.1). 5. Repeated `git config` in harness identity queries (9 of 396 here,
+negligible in the suite). Items 1 and 2 are **production** Supervisor changes;
+this campaign did not make them, because the file belongs to another campaign's
+area, the semantics of the tip and repository checks are safety-critical, and the
+operator's priority list puts test-fixture efficiency first. Item 2 is scoped as
+arm B of the separate optimisation-arms plan
+(`portable-test-performance-optimization-arms-20261129.md`). Items 3–5 are
+measured but not implemented for
+the same reason: the fixture is already template-backed, and the remaining fixture
 cost is the commit sequence each test genuinely performs.
 
 **What the measurement does not say.** A `cat-file` batch is one process doing
-more work, not a free call; 105 calls is an arithmetic count of *candidacy*, not
+more work, not a free call; ≈ 16 pairs is an arithmetic count of *candidacy*, not
 a predicted saving. Only a measured pair can price it, and the earlier study's
-~99 ms per call is a per-call observation on a contended host, not a constant.
+~99 ms per call is a per-call observation on a contended host, not a constant
+that transfers to a batch. No batching was implemented or measured in this PR.
 
 ## 7. Implemented changes
 
@@ -357,22 +436,37 @@ All in test/measurement infrastructure; no production module changed.
 
 | File | Change | Why |
 | --- | --- | --- |
-| `src/deskmate_formats/perf/runner.py` | `instrumentation_active()` predicate; `_ProgressWriter`; `_source_wins_import()` and `source_index`; `meta.instrumentation` with bookkeeping lower bound and observed-event count; `run_suite(progress=…)` | #214 findings 1, 2, 4; stall diagnosis |
-| `src/deskmate_formats/perf/cli.py` | `--progress-file`; merged iterations sum bookkeeping and report instrumentation | same |
-| `src/deskmate_formats/perf/report.py` | summary carries `instrumentation`; Markdown gains an **Instrumentation** section stating the overhead boundary | readable, not hidden |
-| `src/deskmate_formats/perf/sanitize.py` | publish `source_index` and `instrumentation` in the projection | the new evidence survives projection |
-| `tests/portable/test_perf_harness.py` | `self_measurement` / `self_measurement_class` skips; lazy report fixture; progress-file, path-ordering, bookkeeping and instrumentation-state regressions | #214 findings 1 and 2 with coverage |
+| `src/deskmate_formats/perf/runner.py` | `instrumentation_active()` predicate; `_ProgressWriter` with lifecycle states; `_import_shadowing()`/`_path_entry_shadow()` and `source_index`, `source_first_semantics`, `source_shadowing`; split event counters; `diagnostics` block; `run_suite(progress=…)` | #214 findings 1, 2, 4; stall diagnosis; review corrections 1–3 |
+| `src/deskmate_formats/perf/cli.py` | `--progress-file`; merged iterations preserve unknown bookkeeping and progress overhead, sum split counters, merge `diagnostics` | same |
+| `src/deskmate_formats/perf/report.py` | summary carries `instrumentation` and `diagnostics`; progress diagnostics enter the comparison fingerprint and the instrumentation dimension (unknown when one side is unrecorded); Markdown states the overhead boundary, the event split and the progress cost | readable, not hidden; review corrections 2 and 3 |
+| `src/deskmate_formats/perf/sanitize.py` | publish `source_index`, `source_first_semantics`, `source_shadowing`, `instrumentation` and `diagnostics` in the projection | the new evidence survives projection |
+| `tests/portable/test_perf_harness.py` | `self_measurement` / `self_measurement_class` skips; lazy report fixture; regressions for path-entry shadowing (module file, extension module, archive member, uninspectable entry, namespace portion), progress lifecycle states, progress overhead, split event counters, unknown-preserving merge and progress-aware comparison | #214 findings 1 and 2 plus the review's first three findings, with coverage |
 
 The progress file is opt-in and diagnostic only: it is rewritten atomically per
 test, contains a dotted test id and no path, stays under 512 bytes, never fails a
-run when it cannot be written, and is not part of any measurement.
+run when it cannot be written, and is not part of any per-test measurement.
+
+**Where its cost lands.** The writes happen between tests, inside the suite's
+wall clock (which includes fixture setup and teardown) but *before* each test's
+own clock starts, so no individual test's duration absorbs them. That asymmetry is
+why the harness now sums them into `diagnostics.progress_overhead_seconds` and
+puts the number in the report: a comparison between a run that wrote a progress
+file and one that did not is not a like-for-like comparison, and `compare` treats
+the two as different instrumentation.
+
+**Lifecycle.** The file states `running` while a test body executes,
+`class-fixture` while `setUpClass` runs and `module-fixture` while module-level
+fixtures run — a blocked class fixture would otherwise leave the file naming the
+previous test. On a clean finish it is rewritten once more as `finished` with the
+run's success flag and test count; an omission or a crash leaves the last started
+state visible, which is the diagnostic question the file exists to answer.
 
 ## 8. Verification performed
 
 | Check | Result |
 | --- | --- |
-| `test_perf_harness` uninstrumented (campaign venv) | 91 tests, `OK (skipped=1)`, exit 0, 48.7 s |
-| `test_perf_harness` instrumented `--trace-processes` | 91 tests, `OK (skipped=16)`, **0 errors**, 91/91 records, exit 0, 33.1 s |
+| `test_perf_harness` uninstrumented (campaign venv) | 104 tests, `OK (skipped=1)`, exit 0, 60.5 s |
+| `test_perf_harness` instrumented `--trace-processes` | 104 tests, `OK (skipped=18)`, **0 errors**, 104/104 records, exit 0, 39.1 s |
 | Same module on unmodified code (§5.1 before arm) | 84 discovered, 76 recorded, 6 errors, exit 1 |
 | `test_campaign_env` instrumented through the harness | 88/88 records, 81 success, 7 skipped, 0 errors, 76.6 s |
 | Process-tree lifetime probes | 3 passes, two interpreters, records preserved privately |
@@ -380,8 +474,12 @@ run when it cannot be written, and is not part of any measurement.
 
 Repository checks on the working tree that produced these numbers: `ruff check
 src/deskmate_formats/perf tests/portable/test_perf_harness.py` — all checks
-passed; `reuse lint` — compliant, 2261/2261 files with copyright and licence
-information.
+passed; `test_repository_audit` — 38 tests, `OK`; `reuse lint` — compliant, every
+file carries copyright and licence information (count in the receipt).
+
+The focused pair above was re-run after the last correction (the unknown-iteration
+counters); wall time on this host moves by tens of percent between attempts
+because other campaigns share it, so the durations are context, not comparisons.
 
 Not run: the full portable suite, a quiet-host baseline, hosted CI,
 `test_draw_writer` (Node parity) and the live-provider modules.
@@ -423,14 +521,15 @@ demonstrated and process creation is the scarce resource.
 
 ## 10. Remaining issues and suggested next arms
 
-1. **Process-tree fixture topology (#215).** Make the fixture independent of the
-   interpreter's launcher: assert on the topology it actually created (a direct
-   child under a system interpreter, an intermediate under a venv), or spawn the
-   surviving member in a way that does not insert a launcher. Do not relax the
-   assertion to accept `unknown`.
-2. **Batched `cat-file` in `task_git.py`.** The largest measured candidacy
-   (§6): one process for size-and-content instead of two. Needs its own measured
-   pair, its own review, and the tip/ancestry guards kept exactly as they are.
+1. **Process-tree fixture topology (#215).** Arm A1 of
+   `portable-test-performance-optimization-arms-20261129.md`: assert on the
+   topology the fixture actually creates per interpreter, or spawn the surviving
+   member without a launcher. Do not relax the assertion to accept `unknown`.
+2. **Batched `cat-file` in `task_git.py`.** Arm B of the same plan: one bounded
+   process for size-and-content instead of two, with every identity, type, size,
+   tip, ancestry and TOCTOU safeguard preserved and independent review required
+   before adoption. The eligible candidacy is ≈ 16 pairs (§6), not the withdrawn
+   ≈ 105 figure, and no saving has been measured.
 3. **`_check_repository()` per binding.** Two `config` processes per call, ~4.9
    per record. A cached-but-revalidated binding is a design question for the
    Supervisor campaign, not a mechanical edit.
@@ -444,7 +543,31 @@ demonstrated and process creation is the scarce resource.
    instrumentation metadata now make the local report name the test and its
    bookkeeping cost.
 
-## 11. Private evidence and publication
+## 11. Measurement-integrity closure (review corrections)
+
+An independent review accepted the process-tree investigation, the focused
+measurements, the stall diagnostics and the instrumentation improvements, and
+raised six findings. Each is addressed below; the raw numbers in §5 and §6 are
+unchanged, and where a figure was wrong it is retracted here rather than quietly
+replaced.
+
+| Finding | Disposition |
+| --- | --- |
+| 1. Source identity checked only `__init__.py` | `_provides_package` now resolves path entries by category (`package-directory`, `module-file`, `extension-module`, `archive-member`, `uninspectable`, `source-not-on-path`); a namespace portion and a plain file are correctly harmless; verdicts record position and category, never pathnames. `package.source_first_semantics: "import-resolution"` separates the new meaning from the historical positional one, and prior reports are left as they are. Six regressions. |
+| 2. Progress writes inside the suite clock, no lifecycle, no comparison guard | Cost accumulated into `diagnostics.progress_overhead_seconds` and stated in the report and in Markdown; `compare` treats a change in progress diagnostics as different instrumentation and one-sided records as unknown while keeping two pre-diagnostics reports comparable (stated inference). States `running`, `module-fixture`, `class-fixture`, `finished` — the last with success flag and test count. Three regressions, including a fixture that reads the file from inside `setUpClass`. |
+| 3. Unmeasured bookkeeping became zero; `spawns_observed` mixed event kinds | Merges preserve `null` plus `*_unknown_iterations`; counters are now `spawn_events_observed`, `run_events_observed` and `events_observed` (their sum). Two regressions. |
+| 4. 81 observed versus ≈ 105 candidate `cat-file` calls | **≈ 105 withdrawn.** §6 now derives the figure from the observed counts: 81 observed, 48 from 24 ancestry checks, ≈ 16 blob reads, ≈ 16 eligible pairs (4 % of 396), predicted elimination only, measured saving none. Config re-verification (≈ 74 calls) is ranked first by eligible eliminations. |
+| 5. Subsequent optimisation plan | Separate plan document with two independently reviewable arms: A (fixture topology, reusable environment preparation, redundant fixture Git calls, the owner-termination investigation) and B (bounded production blob reads with the full safeguard list and independent review). |
+| 6. Verification | Focused harness module green in both arms (104 tests; `OK (skipped=1)` uninstrumented, `OK (skipped=18)` instrumented, 0 errors), plus `test_repository_audit`, `ruff` and `reuse lint`. No full-suite benchmark while native campaigns are active. |
+
+**One regression the corrections introduced and fixed.** The first version of
+the `_ProgressWriter` rewrite dropped `test_id` from the finished state, which
+`test_progress_file_option_records_the_running_test` caught at exactly the point
+it should — after the suite returns. The finished document keeps the outcome and
+count; the test now asserts that boundary instead of reading the last started
+test, which was the review's point.
+
+## 12. Private evidence and publication
 
 Retained outside Git under the private campaign directory: raw run JSON
 (`harness-before`, `harness-after*`, `overhead-traced`, `overhead-untraced`,

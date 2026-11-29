@@ -33,6 +33,7 @@ The initial supplemental receipt contract (schema version 1) includes:
 ## Receipts
 
 - [Portable test performance and reliability 001](freebuff-portable-test-performance-001-20261129-completion.json)
+- [Portable test performance 001 review corrections](freebuff-portable-test-performance-001-20261129-review-corrections.json)
   — completion receipt for the
   [performance and reliability report](../../research/portable-test-performance-001-20261129.md).
   Measurements are the campaign's own focused-run and traced-process counts;
