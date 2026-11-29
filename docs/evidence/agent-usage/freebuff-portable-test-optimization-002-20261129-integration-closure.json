@@ -113,7 +113,7 @@
     },
     {
       "name": "reuse_compliant_files",
-      "value": 2354,
+      "value": 2355,
       "unit": "files",
       "scope": "repository",
       "semantics": "final",

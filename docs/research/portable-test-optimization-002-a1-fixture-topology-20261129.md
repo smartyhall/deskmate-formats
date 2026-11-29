@@ -197,7 +197,7 @@ Correction round (after the merge with `597b59a`):
 | `test_supervisor_job_object` | 4 tests, OK |
 | `test_repository_audit` | 46 tests, OK |
 | `ruff check src tests tools` | all checks passed |
-| `reuse lint` | 2 354 / 2 354 files compliant |
+| `reuse lint` | 2 355 / 2 355 files compliant |
 
 Original round (base `97d23df`): the module passed 13/13 on both interpreters, the
 pre-change control reproduced #215, and the forced-extra-level control failed on
