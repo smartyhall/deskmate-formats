@@ -19,7 +19,7 @@
   },
   "coverage": "Desktop Install registration, a twice-reproduced vendor installer abort, Form Finisher and Express Publisher menu activation, Q&A Write click insertion, Print Magic menu and editor input at 640x480.",
   "attribution_limits": "Runtime observations of one DeskMate 3.05 build on a Tandy 1000 RSX; menu geometry is configuration-specific. The vendor installer's disk-identity check was not traced.",
-  "status": "graphical and registration observations complete; vendor installation blocked; report and receipts being prepared",
+  "status": "graphical and registration observations complete; vendor installation blocked; report, receipts and eight documentary figures published; the registration procedure is recorded as incomplete rather than qualified",
   "measurements": [
     {"name": "native_sessions", "value": 7, "unit": "launches",
      "scope": "campaign", "semantics": "cumulative", "observed_at": "checkpoint", "reset_boundary": null},
@@ -28,6 +28,8 @@
     {"name": "campaign_clones", "value": 7, "unit": "images",
      "scope": "campaign", "semantics": "cumulative", "observed_at": "checkpoint", "reset_boundary": null},
     {"name": "vendor_installer_attempts", "value": 2, "unit": "attempts",
+     "scope": "campaign", "semantics": "cumulative", "observed_at": "checkpoint", "reset_boundary": null},
+    {"name": "published_figures", "value": 8, "unit": "images",
      "scope": "campaign", "semantics": "cumulative", "observed_at": "checkpoint", "reset_boundary": null}
   ],
   "measurement_note": "Provider allowance, tokens, context size and quota remain unobservable. Emulated guest time was not summed across the seven sessions and is recorded as unknown rather than guessed.",

@@ -227,7 +227,8 @@ because it installs nothing. It reads the floppy's `DESKTOPD.CFG`, adds that
 menu definition to `DESKTOP.CFG`, and copies no program files; a menu whose
 program is absent therefore appears with an empty panel. Campaign
 `native-installer-navigation-002` measured the registration (1,070 → 1,125
-bytes, the 55-byte floppy definition) and separated it from vendor installer
+bytes: the floppy's menu fields written into an empty slot and one 55-byte
+record appended) and separated it from vendor installer
 invocation, media selection, file copying and runtime configuration in its
 [report](../research/native-installer-navigation-002.md#the-five-stages-separated).
 

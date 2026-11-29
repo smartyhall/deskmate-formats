@@ -10,6 +10,7 @@
     "version": "7.0",
     "protocol": 1,
     "executable_sha256": "e7e1244588ea721aa239564a43fa2636611ae965ea8431672fdc06d8c12c280d",
+    "executable_path_private": "builds/86box-automation/src/86Box.exe",
     "unchanged": true,
     "control": "authenticated loopback socket only; visible windows"
   },
@@ -28,13 +29,13 @@
     {"id": "applib-002-printmagic-20261128", "disk_sha256": "2d96a7a40b3151b473c4150dd6b8eb8b13a923af1cce2ce5d1e022e49fb9f5e5", "unchanged": true}
   ],
   "clones": [
-    {"name": "nin002-install", "parent": "applib-001-host-desk305-20261128", "purpose": "Desktop Install observation", "final_sha256": "123ccff3bb0648c8baba5e16c73ba42e623847fabd0787a5c5d4f0f226404230", "note": "registered the Q&A WRITE menu; no program files"},
-    {"name": "nin002-qawrite", "parent": "applib-001-host-desk305-20261128", "purpose": "vendor installer attempt", "final_sha256": null},
-    {"name": "nin002-qwapp", "parent": "applib-002-qawrite-20261128", "purpose": "Q&A Write click insertion", "final_sha256": null},
-    {"name": "nin002-ffapp", "parent": "applib-002-formfinisher-20261128", "purpose": "Form Finisher menu and Open dialog", "final_sha256": null},
-    {"name": "nin002-exapp", "parent": "applib-002-express-20261128", "purpose": "Express Publisher menus", "final_sha256": null},
-    {"name": "nin002-pmapp", "parent": "applib-002-printmagic-20261128", "purpose": "Print Magic menu and editor input", "final_sha256": null},
-    {"name": "nin002-reg", "parent": "applib-001-host-desk305-20261128", "purpose": "measured-geometry registration attempt", "final_sha256": "dd47702fcb4f286b00b253c2561b87f12fc026bc7ab57e2267e03d8791a75d31", "note": "row measurement experiment; ended in the Display Menu, not a registration"}
+    {"name": "nin002-install", "parent": "applib-001-host-desk305-20261128", "purpose": "Desktop Install observation", "final_sha256": "123ccff3bb0648c8baba5e16c73ba42e623847fabd0787a5c5d4f0f226404230", "note": "registered the Q&A WRITE menu; no program files; DESKTOP.CFG re-extracted as 92bf662e"},
+    {"name": "nin002-qawrite", "parent": "applib-001-host-desk305-20261128", "purpose": "vendor installer attempt", "final_sha256": "3f2c5b3bc4d24643b3496e6b0bc149b3d8436de20c9ac03ec480f54688fadda6", "note": "installer aborted before its welcome screen; no installation"},
+    {"name": "nin002-qwapp", "parent": "applib-002-qawrite-20261128", "purpose": "Q&A Write click insertion", "final_sha256": "ca0af05d030d1ae3aa44fbfdfa8fe4d50b305b3a2f244720f9ae204a841daa5e", "note": "disk unchanged from its parent; the unsaved page was not written"},
+    {"name": "nin002-ffapp", "parent": "applib-002-formfinisher-20261128", "purpose": "Form Finisher menu and Open dialog", "final_sha256": "b0d0ba3076059c273cbe3e43fd707de663083a333913cd9df06219a18fad082c", "note": "disk unchanged from its parent"},
+    {"name": "nin002-exapp", "parent": "applib-002-express-20261128", "purpose": "Express Publisher menus", "final_sha256": "5afba77212d458c338bd0bdd3af659998775092b1b33d9a492ffe1338e812250", "note": "post-session image; not qualified as a clean state"},
+    {"name": "nin002-pmapp", "parent": "applib-002-printmagic-20261128", "purpose": "Print Magic menu and editor input", "final_sha256": "2d96a7a40b3151b473c4150dd6b8eb8b13a923af1cce2ce5d1e022e49fb9f5e5", "note": "disk unchanged from its parent"},
+    {"name": "nin002-reg", "parent": "applib-001-host-desk305-20261128", "purpose": "measured-geometry registration attempt", "final_sha256": "dd47702fcb4f286b00b253c2561b87f12fc026bc7ab57e2267e03d8791a75d31", "note": "an earlier attempt in this clone registered the menu (config 92bf662e); the retained measured-geometry attempt selected Install and its activating double-click opened Display Menu"}
   ],
   "media": {
     "qawrite_disk": {
@@ -43,20 +44,63 @@
       "sha256": "aa87d870c83e66cb470d9ea5db9bddf05049a39349e8c04660863b6609885549",
       "label": "Q&A WRITE 1",
       "members": 19,
-      "desktopd_cfg": {"bytes": 55, "sha256": "a55a4aae3e367ff7683c40e03ccd84c27acdc5c69c2f1fe199cbfe2d64d2fee", "values": ["Q&A WRITE", "QWD.PDM"]}
+      "desktopd_cfg": {
+        "bytes": 55,
+        "sha256": "a55a4aae3e367ff7683c40c03eccd84c27acdc5c69c2f1fe199cbfe2d64d2fee",
+        "occurrences_in_image": 1,
+        "values": ["Q&A WRITE", "QWD.PDM"]
+      }
     },
-    "label_variants": ["Q&A WRITE 1 (operator FAT label)", "Q&A WRITE (rewritten label)"]
+    "label_variants": ["Q&A WRITE 1 (operator FAT label)", "Q&A WRITE (rewritten label)"],
+    "archive": {
+      "path_private": "tvdog-priority-20261119/QWD.zip",
+      "sha256": "aa62e0288470af13b65d32c69414176b723ba5dabb591dd8824f5d82ad98200e"
+    }
   },
   "registration": {
     "config": "C:\\DESKMATE\\DESKTOP.CFG",
     "before": {"bytes": 1070, "sha256": "456412de789cfe1680e2be9ae7ae057b10f7afa81548cc1e34f0e33cffed1899"},
     "after": {"bytes": 1125, "sha256": "92bf662eb4062e84497a09130d2c1a734f635fcbe294f70a636f32a854dda1ec"},
     "delta_bytes": 55,
-    "delta_equals_floppy_desktopd_cfg": true,
+    "delta_equals_floppy_desktopd_cfg": false,
+    "delta_note": "The +55 bytes are a new 55-byte record of type FE appended at offset 1052; the floppy's file is not copied. Its first 23 bytes (title and program fields) were written into a previously empty menu slot at offset 997.",
+    "delta": {
+      "header_length_word_offset": 8,
+      "header_length_before": 1060,
+      "header_length_after": 1115,
+      "differing_bytes_within_original": 23,
+      "filled_slot": {
+        "offset": 997,
+        "slot_bytes": 55,
+        "before_marker": "46 11 00 01 00 00 ff",
+        "before_note": "empty slot; title byte ff and the remaining bytes zero",
+        "title_field_offset": 1003,
+        "title_field_bytes": "51 26 41 20 57 52 49 54 45 00 00",
+        "program_field_offset": 1014,
+        "program_field_bytes": "51 57 44 2e 50 44 4d 00 00 00 00 00",
+        "matches_floppy_first_23_bytes": true
+      },
+      "appended_record": {
+        "offset": 1052,
+        "bytes": 55,
+        "content": "46 fe 00 01 00 00 ff 00 3a 5c then 45 zero bytes"
+      },
+      "floppy_trailing_block": "46 fe 03 01 00 00",
+      "appended_record_equals_floppy_trailing_block": false,
+      "trailing_zero_bytes": {"before_offset": 1052, "after_offset": 1107, "bytes": 18},
+      "unchanged_elsewhere": true
+    },
     "added_menu": {"title": "Q&A WRITE", "program": "QWD.PDM"},
     "program_files_copied": 0,
     "display_menu_observation": "Q&A WRITE listed with an empty menu panel",
-    "interpretation": "Desktop Install registers a menu from the floppy's DESKTOPD.CFG; it is not a file-copying installer"
+    "reproduced_on": ["nin002-install.img", "nin002-reg.img"],
+    "interpretation": "Desktop Install writes the floppy's menu fields into an existing empty slot of DESKTOP.CFG and appends one 55-byte record; it is not a file-copying installer",
+    "procedure_qualified": false,
+    "procedure_gaps": [
+      "session-b.json, the one receipt that recorded a highlight check immediately before the activating release, is absent from the evidence directory",
+      "the surviving check samples one panel-margin pixel (352, y) for (129, 0, 0); that colour does not identify a row",
+      "the retained sequence selected Install at (400, 72) and a double-click at the same point opened Display Menu"
+    ]
   },
   "vendor_installer": {
     "module": "A:\\INSTALL.PDM",
@@ -69,7 +113,7 @@
     "installed": false
   },
   "static_identities": {
-    "desktop_module": {"name": "DESKTOP.PDM", "sha256": "85e56146a4da122c6ac646ca76895dcd7375454d8d9e2067b5f25f160daa8c5d", "prompts": ["Please replace the disk containing the application you wish to install.", "Could not find new application on floppy disk.", "New application was not added to the Desktop. Maximum number of applications already exist."]},
+    "desktop_module": {"name": "DESKTOP.PDM", "bytes": 72681, "sha256": "85e56146a4da122c6ac646ca76895dcd7375454d8d9e2067b5f25f160daa8c5d", "prompts": ["Please replace the disk containing the application you wish to install.", "Could not find new application on floppy disk.", "New application was not added to the Desktop. Maximum number of applications already exist."]},
     "dos_install": {"name": "DOS\\INSTALL.PDM", "bytes": 11607, "sha256": "0d4236065003b64e2011cea1e25ce25b79f66c643681d5fc336db9e721ed18e2", "prompts": ["This program will install the MS-DOS utilities to the C:\\DOS directory.", "MS-DOS Install must be run from a floppy disk drive.", "Install Failed"], "interpretation": "MS-DOS utilities installer, not an application installer"}
   },
   "gestures": [
@@ -77,10 +121,11 @@
       "id": "desktop-menu-keyboard",
       "target": "DeskMate Desktop, F7 drop-down open",
       "action": "11 Down key presses",
-      "transport": "acknowledged, delivered",
-      "guest_driver": "keys accepted by the emulator, not by the open menu",
-      "native": "frames pixel-identical to the first (0 differing pixels)",
-      "interpretation": "application does not consume keys in this menu"
+      "transport": "acknowledged, delivered; guest key counters advanced",
+      "guest_driver": "keys accepted by the emulator",
+      "visible": "frames pixel-identical to the first (0 differing pixels)",
+      "interpretation": "no visible response",
+      "not_established": "whether the menu received the keys, or consumed them without a redraw"
     },
     {
       "id": "desktop-install-select",
@@ -90,7 +135,8 @@
       "highlight_before": [194, 194, 194],
       "highlight_after": [129, 0, 0],
       "delivered": true,
-      "interpretation": "selection only; the row selected depends on the panel origin"
+      "row_identity": "the capture shows the label Install carrying the highlight",
+      "interpretation": "selection of a row identified by its label in the frame; highlight colour alone does not identify a row"
     },
     {
       "id": "desktop-display-activate",
@@ -99,7 +145,7 @@
       "events": {"presses": 2, "releases": 2},
       "gap_ms": 90,
       "native": "Display Menu dialog opened",
-      "interpretation": "double-click activates; the panel origin differed, so Display... was under the coordinates"
+      "interpretation": "the activating event addressed a different row from the one the selecting click highlighted; the mechanism is not separated between a panel re-origin and a carried highlight"
     },
     {
       "id": "formfinisher-open",
@@ -108,14 +154,14 @@
         {"action": "click at (60, 90)", "events": {"presses": 1, "releases": 1}, "native": "Open highlighted, menu open"},
         {"action": "double click at (60, 90)", "events": {"presses": 2, "releases": 2}, "native": "Open File dialog"}
       ],
-      "interpretation": "single click selects, double-click activates"
+      "interpretation": "single click selects, double-click activates; the receiving dialog confirms the activation"
     },
     {
       "id": "qawrite-click-insertion",
       "target": "Q&A Write page",
       "sequence": ["click (300, 210), type ALPHA", "click (120, 140), type BETA"],
       "native": "second line begins with a stray glyph before BETA",
-      "interpretation": "application inserts at the click position; keyboard-only entry avoids it"
+      "interpretation": "visible response at the click position; that the application consumed the click as caret placement is inferred from the rendering"
     },
     {
       "id": "express-menu",
@@ -125,7 +171,7 @@
         {"action": "click (56, 185)", "native": "Close highlighted, menu open"},
         {"action": "double click (55, 186)", "native": "menu closed"}
       ],
-      "interpretation": "menu opens on title double-click; highlight follows presses; activation targets the highlighted row"
+      "interpretation": "menu opens on title double-click; the highlight follows presses and can sit a row from the pointer; activation is by a second press"
     },
     {
       "id": "printmagic-menu",
@@ -133,28 +179,72 @@
       "sequence": [
         {"action": "double click title (22, 45)", "native": "no menu"},
         {"action": "key F2", "native": "File menu opens"},
-        {"action": "double click (40, 108) on New", "native": "menu still open, no selection"},
-        {"action": "click (320, 200), type TEST", "native": "editor unchanged"}
+        {"action": "double click (40, 108) on New", "native": "menu still open, no visible selection"},
+        {"action": "click (320, 200), type TEST", "native": "no visible change in the editor"}
       ],
-      "interpretation": "keyboard reaches the menu bar; pointer selection and page typing unresolved"
+      "interpretation": "keyboard reaches the menu bar; pointer selection and page typing produced no visible response, and whether those events reached the application is not established"
     }
   ],
+  "figures": {
+    "directory": "website/src/assets/reference/native-installer-002/",
+    "manifest": "website/reference-images.json",
+    "published": [
+      {"id": "ui.native-installer-002.desktop-menu-install-highlighted", "source_capture": "install/captures/037-d7-after-install-click.png", "sha256": "b896d43290121a8351165b5435e5134c9a3b2d9213f363ea287e42fd77d9109c", "note": "byte-identical to reg/captures/005-r14-selected.png"},
+      {"id": "ui.native-installer-002.display-menu-empty-panel", "source_capture": "install/captures/100-dm6-dialog-closed.png", "sha256": "fbd9e16382bd6854d576d291f29bdc6958587e052c820e4e4bb41b0815105185"},
+      {"id": "ui.native-installer-002.display-menu-from-same-point", "source_capture": "reg/captures/007-r16-settle-00.png", "sha256": "8a16248fa115b7364e022f7d169dfd79ee8bda2029707324e3e37bc989cad8f0"},
+      {"id": "ui.native-installer-002.formfinisher-open-highlighted", "source_capture": "ffapp/captures/003-ff2-open-single.png", "sha256": "bd555df953d00a8aa98f33809993eb4e5fb9c19b1ba1f9c9473c140a773ad169"},
+      {"id": "ui.native-installer-002.formfinisher-open-dialog", "source_capture": "ffapp/captures/004-ff3-open-double.png", "sha256": "871260428e813e8e55b2b6a91741fbea4da2a713ee280d392e44f2be684b0be0"},
+      {"id": "ui.native-installer-002.qawrite-installer-cancelled", "source_capture": "qawrite/captures/009-q4-label-qawrite.png", "sha256": "3e3f8130a36f96149811ca54a837bc58cbdbb1addeea07fe00457e45f88bc33b"},
+      {"id": "ui.native-installer-002.qawrite-stray-glyph", "source_capture": "qwapp/captures/005-qw4-typed-beta.png", "sha256": "811851b3767983dbfd5a366a19b2fc4520c71b884915ed1120f88fb5186aa027"},
+      {"id": "ui.native-installer-002.express-highlight-off-row", "source_capture": "exapp/captures/017-ex11-one-row-below.png", "sha256": "e6c67dbc62658cab24acdd213f507fff68368bf50ab06eed50e2413e394e2aa9"}
+    ],
+    "note": "unmodified native framebuffer copies, 640x480, IHDR/IDAT/IEND only; each has a REUSE sidecar with LicenseRef-DeskMate-Documentary-Capture"
+  },
+  "identity_verification": {
+    "performed": "2026-11-29",
+    "method": "SHA-256 recomputed from the preserved file for every identity in this receipt; DESKTOP.CFG before and after re-extracted from the preserved guest images",
+    "results": [
+      {"item": "emulator executable", "path_private": "builds/86box-automation/src/86Box.exe", "matches": true},
+      {"item": "sealed host image", "path_private": "baselines/applib-001-host-desk305-20261128/applib-001-host.img", "matches": true},
+      {"item": "Q&A Write baseline image", "path_private": "baselines/applib-002-qawrite-20261128/applib-002-qawrite.img", "matches": true},
+      {"item": "Form Finisher baseline image", "path_private": "baselines/applib-002-formfinisher-20261128/applib-002-formfinisher.img", "matches": true},
+      {"item": "Express Publisher baseline image", "path_private": "baselines/applib-002-express-20261128/applib-002-express.img", "matches": true},
+      {"item": "Print Magic baseline image", "path_private": "baselines/applib-002-printmagic-20261128/applib-002-printmagic.img", "matches": true},
+      {"item": "nin002-install image", "path_private": "machines/nin002-install/nin002-install.img", "matches": true},
+      {"item": "nin002-reg image", "path_private": "machines/nin002-reg/nin002-reg.img", "matches": true},
+      {"item": "Q&A Write media image", "path_private": "application-library-002/media/qwd-disk1.img", "matches": true},
+      {"item": "Q&A Write archive", "path_private": "tvdog-priority-20261119/QWD.zip", "matches": true},
+      {"item": "55-byte DESKTOPD.CFG fragment", "path_private": "application-library-002/staging/qawrite/QWD/DESKTOPD.CFG", "matches": true, "note": "the previously published digest in this receipt was one character short; corrected here and in the report"},
+      {"item": "DESKTOP.CFG before", "path_private": "outputs/DESKTOP.CFG", "matches": true},
+      {"item": "DESKTOP.CFG after", "path_private": "outputs/DESKTOP-after-install.CFG", "matches": true, "note": "also re-extracted from nin002-install.img and nin002-reg.img"},
+      {"item": "DESKTOP.PDM", "path_private": "outputs/DESKTOP.PDM", "matches": true},
+      {"item": "DOS\\INSTALL.PDM", "path_private": "outputs/DOS-INSTALL.PDM", "matches": true},
+      {"item": "A:\\INSTALL.PDM", "path_private": "outputs/QWD-INSTALL.PDM", "matches": true}
+    ]
+  },
+  "receipts": {
+    "retained": ["session-a.json", "session-c.json", "dd1.json", "dd2.json", "dm1.json", "dm2.json", "td1.json", "registration3.json", "measured-install.json", "session-q.json", "state-hashes.json"],
+    "missing": ["session-b.json", "session-d.json", "registration.json", "registration2.json"],
+    "missing_note": "session_b.py is the only script that passes a highlight-verification callback to a pointer gesture; its receipt was not retained, which is why the registration procedure is not qualified"
+  },
   "counts": {
     "launches": 7,
     "captures_png": 184,
-    "gesture_receipts_published": 7
+    "gesture_receipts_published": 7,
+    "figures_published": 8
   },
   "blockers": [
     {"id": "qawrite-disk-identity", "summary": "vendor INSTALL.PDM aborts before its welcome on its own disk check", "do_not_repeat": "more labels or the same command without tracing the check"},
+    {"id": "registration-procedure", "summary": "the activating gesture's receipt is absent and the margin highlight cannot identify a row", "do_not_repeat": "presenting the (400, 72) select-and-double-click sequence as a registration recipe"},
     {"id": "menu-row-origin", "summary": "drop-down origin varies with open method; fixed rows mis-target", "do_not_repeat": "absolute rows reused across sessions"},
-    {"id": "desktop-menu-keys", "summary": "open Desktop menu ignores socket keys", "do_not_repeat": "repeated key presses"},
+    {"id": "desktop-menu-keys", "summary": "open Desktop menu shows no visible response to socket keys", "do_not_repeat": "repeated key presses"},
     {"id": "express-save-as", "summary": "Save As row could not be armed with a verified highlight; filename field not retested", "do_not_repeat": "blind clicks on Save As"},
-    {"id": "printmagic-input", "summary": "pointer selection and page typing do not reach the editor", "do_not_repeat": "the same pointer gestures"},
+    {"id": "printmagic-input", "summary": "pointer selection and page typing produce no visible response in the editor", "do_not_repeat": "the same pointer gestures"},
     {"id": "no-vendor-install", "summary": "no vendor installation completed; no clean post-installation state", "do_not_repeat": "claiming a manual copy as a vendor installation"}
   ],
   "private_evidence": {
     "root": "outside Git; the campaign's private evidence directory",
     "contents": ["184 PNG captures with text dumps", "session JSON receipts", "extracted vendor modules and configuration files", "guest images and launch receipts"],
-    "published": "hashes, identities, short vendor prompt strings and measurements only"
+    "published": "hashes, identities, short vendor prompt strings, measurements, and the eight selected figures listed above"
   }
 }

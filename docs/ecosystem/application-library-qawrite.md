@@ -42,10 +42,10 @@ the record:
 returned to the desktop with an empty icon in this tested configuration.
 Repeated attempts produced the same result: the accessory registers a slot, but
 the vendor file copy never runs. A later campaign confirmed why: the Desktop's
-`Install` command is an application *registration*, and it adds only the
-floppy's 55-byte `DESKTOPD.CFG` to `C:\DESKMATE\DESKTOP.CFG` while copying no
-program files, so a registered menu without its program renders as an empty
-panel. See the [native installer and graphical navigation 002
+`Install` command is an application *registration*, and it writes the floppy's
+`DESKTOPD.CFG` menu fields into `C:\DESKMATE\DESKTOP.CFG` — a previously empty
+menu slot plus one appended 55-byte record — while copying no program files, so
+a registered menu without its program renders as an empty panel. See the [native installer and graphical navigation 002
 report](../research/native-installer-navigation-002.md#installer-investigation)
 for the byte-level diff. 2. Running the application's installer module
 directly, `INSTALL.PDM`, printed `Cannot find the installation disk in drive

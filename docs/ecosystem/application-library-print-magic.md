@@ -52,9 +52,12 @@ this session retained no per-gesture receipt that would separate a wrong
 target from an ignored event. A later campaign added a receipted `F2` test:
 the File menu opened from the keyboard, a pointer double-click on `New` left
 the menu open with no selection, and typing after a page click left the editor
-unchanged. That narrows the failure to the application's own menu-row and
-editor event handling rather than to transport delivery; it does not resolve
-it. See the [native installer and graphical navigation 002
+unchanged. That separates the keyboard path, which opened the menu, from the
+pointer and typing paths, which produced no visible response; it does not show
+whether those events reached the application and were consumed without a
+visible effect, or never reached it. The failure stays an absence of visible
+response for those paths, not a proven application decision, and it remains
+unresolved. See the [native installer and graphical navigation 002
 report](../research/native-installer-navigation-002.md#what-the-receipts-establish). The session left no partially written document
 and no prompt that could have produced one, and the campaign did not repeat
 the gestures, because repeating an unresolved pointer state is exactly the

@@ -274,11 +274,11 @@ re-measure every frame, not as protocol.
 
 ### General rule: measure the panel, then aim
 
-The same absolute row is not the same menu item in two states. The Desktop
-drop-down opened by `F7` starts below the menu bar; the same menu opened by a
-pointer press can start higher, and a click at one fixed `y` then lands on the
-neighbouring item. That, not a lost pointer event, is the "activated the wrong
-row" result in earlier campaigns.
+A coordinate cannot be assumed to address the same row in another state, and a
+fixed `y` measured in one menu can land on a neighbour in another. In this
+campaign a point that highlighted `Install` later activated `Display Menu`.
+The retained frames do not show whether the panel's origin moved between those
+two events, so measure the panel in each state rather than assuming an anchor.
 
 ```python
 frame, png = pointer.frame()             # fresh capture after opening the menu
@@ -291,40 +291,51 @@ y = (item[0] + item[1]) // 2
 keep it in the experiment script.
 
 Then, before the activating event, confirm the intended row in another fresh
-frame: the row's margin changes to the highlight colour (`(129, 0, 0)` on the
-DeskMate Desktop, grey `(194, 194, 194)` otherwise). The activation target is
-the **highlighted** row, not the pointer position.
+frame. Check the row's **label**, not only the highlight colour: a margin pixel
+changes to `(129, 0, 0)` when any row in the panel is highlighted, so colour
+alone says that a row is selected, not which one. The activation target is the
+**highlighted** row, not the pointer position.
 
-### DeskMate Desktop: register an application (F7)
+### DeskMate Desktop: register an application (F7) — procedure incomplete
 
 This command registers a menu from the floppy; it does not install anything.
 Run the vendor installer separately, then register only when its program exists
 on the destination disk.
 
-```python
-client.floppy(0, media)                  # application disk in A:
-client.tap(0x41)                         # F7 opens the Desktop menu
-client.advance(900)
-frame, png = pointer.frame()
-rows = text_bands(frame, 350, 520, 58, 300)
-y = sum(rows[0]) // 2                    # Install
-pointer.click_at(400, y)                 # select
-client.advance(700)
-assert pointer.frame()[0].pixel(352, y) == (129, 0, 0)   # highlight verified
-pointer.double_click_at(400, y)          # activate: registration
-client.advance(1500)
-```
+**No qualified recipe is offered for this command.** The registration outcome
+was observed twice: the guest's `DESKTOP.CFG` moved from `456412de…` (1,070
+bytes) to `92bf662e…` (1,125 bytes), gaining `Q&A WRITE` / `QWD.PDM` and no
+program files, and the menu appeared in `Display Menu` with an empty panel. The
+retained evidence does not show a repeatable, highlight-verified gesture that
+produces it:
 
-Measured with the menu opened by `F7`: panel top border y=58; items
-`Install` 65–74, `Display...` 103–115, `Move` 122–131, `Remove` 141–150,
-`Create...` 179–188, `Create quick load...` 198–210, `Redefine...` 217–226,
-`Delete...` 236–245. Re-measure: a pointer-opened menu put `Display...` under
-the coordinates that selected `Install` in the `F7` state.
+- The run that recorded a highlight check immediately before its release wrote
+  `session-b.json`, which is not in the evidence directory.
+- The surviving check samples one panel-margin pixel, `(352, y) == (129, 0, 0)`.
+  That colour means "a row in this panel is highlighted"; it does not identify
+  the row.
+- In the retained sequence, a click at `(400, 72)` highlighted `Install` and a
+  double-click at the same point opened `Display Menu`.
 
-Confirm what happened with the guest's own files, not the screen: a successful
-registration adds only the floppy's `DESKTOPD.CFG` (55 bytes in the Q&A Write
-case) to `C:\DESKMATE\DESKTOP.CFG` and copies no program files. An empty panel
-in `Display Menu` means the menu was registered but its program is absent.
+A candidate recipe becomes qualified only when it reads the open panel from a
+fresh frame, takes the intended item's **label and band** from that frame, aims
+at the band, and re-reads the same label in another fresh frame immediately
+before the activating event. Two mechanisms are consistent with the retained
+pair — the double-click's first press dismissing the `F7` panel and the second
+press re-opening it at another origin, or a highlight carried from an earlier
+press — and the campaign did not separate them.
+
+Observed, not prescribed: with the menu opened by `F7`, the first item is
+`Install`. The campaign retained no comparable frame of a pointer-opened panel,
+so only the `F7` state is measured here; do not carry a row between states, and
+do not read the margin colour as row identity.
+
+Confirm the outcome with the guest's own files, not the screen:
+`C:\DESKMATE\DESKTOP.CFG` grows by 55 bytes, `Q&A WRITE` and `QWD.PDM` appear in
+it, and no program files are copied. The growth is one appended 55-byte record;
+the floppy's `DESKTOPD.CFG` supplies the menu fields, not a copied file. An
+empty panel in `Display Menu` means the menu was registered but its program is
+absent.
 
 ### DeskMate dialog and Desktop buttons
 
