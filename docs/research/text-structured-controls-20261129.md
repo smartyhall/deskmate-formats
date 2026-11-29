@@ -135,13 +135,22 @@ The envelope was re-measured offline over the native corpus (`TP01`–`TP09`,
 - Payloads already contain `0x1A` (`TP03`, `TP06`, `TP07`) and `0x02` (`TP01`
   and others), so length-bounded traversal — never a scan to the first `0x1A`
   — is required and is exercised by the committed corpus.
-- The byte after the closing `02` is a single trailer byte that counts toward
-  both envelope lengths. It is constant for identical payloads (`TP03` and
-  `TP07` both `0x50`, `TP01` and `TP02` both `0x11`), is unchanged by the
-  column edit, and matched none of the tested checksums: `sum8`, `sum16`,
-  16-bit XOR, signed sums, CRC-8 variants, word fold, the enclosing document
-  sum, and the Draw form sum. Its meaning remains unknown and it must be
-  preserved verbatim.
+- The closing `02` ends the envelope and the text stream resumes on the next
+  byte; nothing follows `02` inside the envelope. `TP01` occupies file offsets
+  `0x23`–`0x71`: payload `0x28`–`0x6E` (`71` bytes), mirrored length
+  `0x6F`–`0x70`, `02` at `0x71`, and the next byte is document text (`41`,
+  `A`). `TP03` has the same shape with payload `0x1B`–`0x65` and length `0x4B`.
+  This is exactly the grammar `_picture` enforces: `length, column` at
+  `offset + 1`, payload from `offset + 5` for `length` bytes, then the mirrored
+  length and `02`.
+- The final payload byte — the last byte `len` counts, immediately before the
+  mirrored length — is constant for identical payloads (`TP03`, `TP04` and
+  `TP07` all `0x50`; `TP01` and `TP02` both `0x11`), is unchanged by the column
+  edit, and matched none of the tested checksums: `sum8`, `sum16`, 16-bit XOR,
+  signed sums, CRC-8 variants, word fold, the enclosing document sum, and the
+  Draw form sum. Its meaning remains unknown and it must be preserved
+  verbatim. An earlier draft of this section called it a trailer after the
+  closing `02`; the specimen offsets above refute that placement.
 
 ## Hypothesis H-GFX1: Text picture payload versus Draw graphics form
 
@@ -174,7 +183,7 @@ coincidence):
 | Page Setup prefix and palette | present | absent |
 | Reserved header words at offsets 6–9 and 14–17 | Draw values | different values |
 | Stroke section | 2-byte terminator | zero-length section |
-| Trailing byte after the element stream | absent | one byte, unknown meaning |
+| Byte after the element stream, inside the payload | absent | final payload byte, unknown meaning |
 
 Header words 14–17 behave like 16.16 display-scale factors (`≈0x3ED5`,
 `≈0x3F05`), which is consistent with the translation above but unproven; no
@@ -182,8 +191,8 @@ experiment varied the scale.
 
 Coincidental versus confirmed: the element tags and ordering are confirmed on
 five independent pairs; the coordinate arithmetic is confirmed on four; the
-scale-factor interpretation and the trailer byte are **hypotheses**, listed as
-unresolved. Nothing observed supports a clipboard-only relationship: the saved
+scale-factor interpretation and the final payload byte are **hypotheses**,
+listed as unresolved. Nothing observed supports a clipboard-only relationship: the saved
 document holds the full element stream, so the paste path is a form transfer,
 not a bitmap or a rendered copy.
 
@@ -204,7 +213,11 @@ column would only re-confirm `TP01` → `TP02`.
   and `control_count` keep file-order spans for every recorded control.
 
 Fields and margins are removed from the text projection exactly as before, so
-default extraction output is unchanged for the committed corpus.
+default extraction output is unchanged for the committed corpus. The
+preservation converter renders each measured field as a static placeholder
+(`[page number field: ###]`, `[date field: MM-DD-YYYY]`) with a
+`text_field_placeholder` approximation diagnostic; it never evaluates a page
+number or a date.
 
 New fixtures: `t17-page-number.doc`, `t18-date-field.doc`,
 `t19-indent-three.doc`, `t20-indent-six.doc`, with portable regression tests for
@@ -215,11 +228,11 @@ subtypes.
 
 A Text writer is **not** warranted yet. A minimal writer for the plain profile
 plus attributes is already understood; the formatted profile additionally needs
-the header/footer section grammar, the Address Book field payload, the trailer
-byte, and confirmation that the Page Setup prefix survives round-trip on a
-different page setup. Writing a document with fields would require the trailer
-byte rule, since field-bearing documents were saved only under the default
-prefix.
+the header/footer section grammar, the Address Book field payload, the final
+picture payload byte, and confirmation that the Page Setup prefix survives
+round-trip on a different page setup. Writing a document with fields would
+require a rule for that final payload byte, since field-bearing documents were
+saved only under the default prefix.
 
 ## Remaining unknowns
 
@@ -227,14 +240,20 @@ prefix.
    `F`/`f`, `0D 0D` separators) — blocked by header-pane modality.
 2. Address Book field payload (`*name*`) — `Add field...` did not activate.
 3. The alternative date format `MMM DD, YYYY`.
-4. Meaning of the picture trailer byte.
+4. Meaning of the final payload byte (the byte `len` counts immediately before
+   the mirrored length).
 5. Whether header/footer documents also carry picture payloads and how To ASCII
    flattens fields and pictures (partially measured: paragraph records dropped).
 6. Behaviour at non-default page setups.
 
 ## Evidence locations
 
-Native captures, the disposable guest image, session plans (`plan-s9`–`plan-s19`)
-and screenshots are private, outside Git, under
+Native captures, the disposable guest image, session plans (`plan-s2`–
+`plan-s19`) and the remaining screenshots are private, outside Git, under
 `fr04-text-structured-controls-20261129`. The published fixtures carry exact
-hashes in `tests/fixtures/application-generated/manifest.json`.
+hashes in `tests/fixtures/application-generated/manifest.json`. Three eligible
+guest captures are published as reviewed site exemplars under `research.text`:
+`ui.text.page-number-field` (session s10, X16),
+`ui.text.date-field` (session s12, X17) and
+`ui.text.indent-dialog` (session s12, X14), with provenance and digests in
+`website/reference-images.json`.

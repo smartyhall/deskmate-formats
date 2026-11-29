@@ -39,11 +39,13 @@ graphics payload. The framing below describes the manufacturer prediction.
 
 **Native status (2026-11-29, FR-04):** confirmed with little-endian lengths and
 columns across `TP01`–`TP09`, `TPASCII` and the arc documents. The trailing
-length mirrors the leading length in every specimen, and the single trailer
-byte after the closing `02` counts toward both lengths; its meaning is unknown
-and none of `sum8`, `sum16`, 16-bit XOR, signed sums, CRC-8 variants or word
-folds reproduced it. `TP01` → `TP02` isolates the display column to one byte at
-file offset 38 with an unchanged payload. See
+length mirrors the leading length in every specimen and the closing `02` ends
+the envelope, so the text stream resumes immediately after it; the last payload
+byte — the final byte the length counts, sitting just before the mirrored
+length, not after `02` — is constant for identical payloads and its meaning is
+unknown. None of `sum8`, `sum16`, 16-bit XOR, signed sums, CRC-8 variants or
+word folds reproduced it. `TP01` → `TP02` isolates the display column to one
+byte at file offset 38 with an unchanged payload. See
 [the FR-04 report](../research/text-structured-controls-20261129.md).
 
 A picture is a paragraph preceded by CRLF or another picture end. The manufacturer gives this envelope, where `n` is the clipboard-picture length and `col` is the display column:

@@ -671,7 +671,7 @@
         "To ASCII per-case semantics",
         "non-CP437 encodings",
         "Address Book field payload",
-        "picture trailer byte meaning",
+        "picture final payload byte meaning",
         "header and footer section bytes (header-pane input blocker)",
         "To ASCII of field-bearing and picture-bearing documents"
       ],
@@ -695,7 +695,7 @@
         "docs/research/graphics-cross-application-plan-20261117.md",
         "docs/research/text-structured-controls-20261129.md"
       ],
-      "uncertainty": "moderate: fields, indent records and the picture envelope are measured; headers, footers and the trailer byte remain unknown",
+      "uncertainty": "moderate: fields, indent records and the picture envelope are measured; headers, footers and the picture's final payload byte remain unknown",
       "readiness": {
         "historical_identification": "repeatable",
         "native_environment": "repeatable",
@@ -1976,7 +1976,8 @@
         "Text picture payload is the Draw form re-serialized with a selection-bounds group and a uniform translation to (100, 110)"
       ],
       "unresolved": [
-        "whether Text picture payload equals the Draw form exactly",
+        "meaning of the final picture payload byte",
+        "reserved Text picture header words and the display scale",
         "ASCII encoding of Filer GRAPHICS",
         "CLP container",
         "unmeasured tags"
@@ -1986,7 +1987,7 @@
       "blockers": [
         "no Filer or Text graphics writer"
       ],
-      "next_experiment": "change only the Text picture display column and byte-compare the envelope",
+      "next_experiment": "copy a saved Text picture back into Draw, re-save it, and byte-compare the recovered form with the source form",
       "resources": [
         "exclusive guest"
       ],
@@ -3807,19 +3808,20 @@
     },
     {
       "id": "H-GFX1",
-      "question": "Is the Text embedded picture payload the Draw graphics form without the file header and palette?",
+      "question": "Is the Text picture payload a lossless re-serialization of the Draw form, and what do its reserved header words and final payload byte encode?",
       "evidence": [
         "native Draw-to-Text paste TP06",
         "manufacturer states the payload is passed to vid-draw-form",
         "the measured picture envelope has little-endian lengths and a display column",
-        "FR-04 five matched Draw/Text pairs: element grammar shared, byte identity refuted, coordinates uniformly translated"
+        "FR-04 five matched Draw/Text pairs: element grammar shared, byte identity refuted, coordinates uniformly translated",
+        "FR-04 varied neither the reserved header words nor the final payload byte"
       ],
       "competing": [
-        "identical inner form",
-        "converted form",
+        "lossless re-serialization of the same form",
+        "converted form with unmeasured normalization",
         "form plus clipboard-specific wrapper"
       ],
-      "discriminating_experiment": "Change only the display column of a pasted picture and byte-compare the envelope; separately compare the embedded span with the source Draw inner form.",
+      "discriminating_experiment": "Copy a saved Text picture back into Draw, re-save it, and byte-compare the recovered form with the source form; then vary one reserved header word and the final payload byte in a synthetic payload and check that both applications still render it.",
       "campaign": "fr04-text-structured-controls"
     },
     {
