@@ -5612,6 +5612,66 @@
    "native_saved": true,
    "source_path": "filer/qrecord-empty.fil",
    "source_sha256": "c8da80395059f2b9d981bd7a1bae2a161a85670c781f479404c1a7a1ad4a37f6"
-  }
+  },
+    {
+      "path": "text/t17-page-number.doc",
+      "size": 41,
+      "sha256": "fe895cb2912c8fc0eff1cbf7a8b1d340b940eda6f9fa1498c2f5389806471d3b",
+      "application": "Tandy DeskMate Text",
+      "version": "03.05.00",
+      "experiment": "2026-11-29 FR-04 Text structured controls; single-variable trials",
+      "origin": "Exact application-produced file saved by Text 3.39 on DeskMate 3.05, verified by 7-Zip extraction of the guest image.",
+      "expected_content": "ALPHA/BETA followed by the page-number field 05 09 \"###\" 06 inserted at the cursor, with the 22-byte formatted prefix and the native trailing padding.",
+      "generation_method": "Insert a page number with Layout > Page number in a plain document, then Save As S20.",
+      "evidence_class": "native application-produced synthetic data",
+      "synthetic_data": true,
+      "native_saved": true,
+      "native_opened": false
+    },
+    {
+      "path": "text/t18-date-field.doc",
+      "size": 48,
+      "sha256": "e1c9b239fded5e4ed01577258c783470be8d427baf2e3d7ec93a232aaa4980d4",
+      "application": "Tandy DeskMate Text",
+      "version": "03.05.00",
+      "experiment": "2026-11-29 FR-04 Text structured controls; single-variable trials",
+      "origin": "Exact application-produced file saved by Text 3.39 on DeskMate 3.05, verified by 7-Zip extraction of the guest image.",
+      "expected_content": "ALPHA/BETA followed by the date field 05 07 \"MM-DD-YYYY\" 06, the selected format string, with the formatted prefix.",
+      "generation_method": "Insert Today's date with the default MM-DD-YYYY format radio in a plain document, then Save As S21.",
+      "evidence_class": "native application-produced synthetic data",
+      "synthetic_data": true,
+      "native_saved": true,
+      "native_opened": false
+    },
+    {
+      "path": "text/t19-indent-three.doc",
+      "size": 40,
+      "sha256": "461c24b7a8682c090452fc387b26af1a9d62146bb62bac9b3ddb2fb5457820fc",
+      "application": "Tandy DeskMate Text",
+      "version": "03.05.00",
+      "experiment": "2026-11-29 FR-04 Text structured controls; single-variable trials",
+      "origin": "Exact application-produced file saved by Text 3.39 on DeskMate 3.05, verified by 7-Zip extraction of the guest image.",
+      "expected_content": "ALPHA/BETA with the paragraph record 03 03 00 00 04 before BETA: first-line indent 3, left 0, right 0.",
+      "generation_method": "Set Ctrl+I First line indent 3, left 0, right 0 on the second paragraph, then Save As S23.",
+      "evidence_class": "native application-produced synthetic data",
+      "synthetic_data": true,
+      "native_saved": true,
+      "native_opened": false
+    },
+    {
+      "path": "text/t20-indent-six.doc",
+      "size": 40,
+      "sha256": "9499131684b20f5998f5d085869d8fe579e67d189ad4ac8770afb2959ae39036",
+      "application": "Tandy DeskMate Text",
+      "version": "03.05.00",
+      "experiment": "2026-11-29 FR-04 Text structured controls; single-variable trials",
+      "origin": "Exact application-produced file saved by Text 3.39 on DeskMate 3.05, verified by 7-Zip extraction of the guest image.",
+      "expected_content": "ALPHA/BETA with 03 06 00 00 04 before BETA: the same dialog overwritten with first-line indent 6.",
+      "generation_method": "Reapply Ctrl+I with First line indent 6 on the same paragraph, then Save As S26.",
+      "evidence_class": "native application-produced synthetic data",
+      "synthetic_data": true,
+      "native_saved": true,
+      "native_opened": false
+    }
   ]
 }

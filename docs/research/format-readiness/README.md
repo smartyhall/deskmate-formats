@@ -220,8 +220,11 @@ a discriminating experiment. The highest-payoff ones:
 - **H-DB2 (MemoryMate/filePro).** No evidence supports shared storage. The
   experiment is an offline header and schema comparison, and must be able to
   refute the hypothesis.
-- **H-GFX1 (Text picture payload equals Draw inner form).** Cheap to test by
-  changing only the display column, and directly useful to both exporters.
+- **H-GFX1 (Text picture payload equals Draw inner form).** Tested by FR-04
+  (2026-11-29): the payload is the Draw form re-serialized with a
+  selection-bounds group and a uniform translation to `(100, 110)`; byte
+  identity is refuted, the element grammar is shared. See
+  [the FR-04 report](../text-structured-controls-20261129.md).
 - **H-TXT1 (Text/HomeWord II/Q&A Write interchange).** A clipboard test would
   establish whether the relationship is shared stream, converter or
   clipboard-only. It is worth doing only after FR-04 completes the Text map.

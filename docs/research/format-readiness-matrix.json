@@ -631,7 +631,8 @@
       "differential_experiments": [
         "T00-T11 one-operation controls",
         "Draw picture paste into Text TP06",
-        "To ASCII conversion T10"
+        "To ASCII conversion T10",
+        "FR-04 field, indent and To ASCII single-variable trials"
       ],
       "known_tools": {
         "readers": [
@@ -658,16 +659,21 @@
         "0x16 body start",
         "bold/underline controls",
         "centering/margin controls",
-        "length-delimited picture envelope"
+        "length-delimited picture envelope",
+        "measured page-number field 05 09 ### 06",
+        "measured date field 05 07 plus the selected format string 06",
+        "measured paragraph indent record with three verbatim bytes",
+        "picture display column isolated to one byte at file offset 38"
       ],
       "unresolved": [
         "header and footer sections",
-        "dynamic date, page and Address Book fields",
-        "picture display-column metadata",
         "EOF inside picture payload",
         "To ASCII per-case semantics",
-        "general paragraph margin values",
-        "non-CP437 encodings"
+        "non-CP437 encodings",
+        "Address Book field payload",
+        "picture trailer byte meaning",
+        "header and footer section bytes (header-pane input blocker)",
+        "To ASCII of field-bearing and picture-bearing documents"
       ],
       "cross_version": "03.03.01 and 03.04.04 exist; formatted-stream comparison not performed",
       "native_acceptance": "not applicable: no Text writer",
@@ -675,7 +681,7 @@
         "no writer",
         "structured controls beyond the measured subset undocumented by experiment"
       ],
-      "next_experiment": "single-variable header/footer, field and picture-column trials to complete the formatted-stream map before any writer",
+      "next_experiment": "header/footer section bytes through a working header-pane exit or pointer, Address Book field activation, and To ASCII of field and picture documents",
       "resources": [
         "exclusive 86Box guest",
         "native Text corpus"
@@ -686,9 +692,10 @@
       "evidence": [
         "docs/research/text-native-20261117.md",
         "docs/research/graphics-native-20261117.md",
-        "docs/research/graphics-cross-application-plan-20261117.md"
+        "docs/research/graphics-cross-application-plan-20261117.md",
+        "docs/research/text-structured-controls-20261129.md"
       ],
-      "uncertainty": "moderate: container framing measured, control semantics partial",
+      "uncertainty": "moderate: fields, indent records and the picture envelope are measured; headers, footers and the trailer byte remain unknown",
       "readiness": {
         "historical_identification": "repeatable",
         "native_environment": "repeatable",
@@ -1939,7 +1946,8 @@
         "draw-to-text paste TP06",
         "Filer card/report forms G00-G18",
         "Print Companion illustrated notice",
-        "browser-authored FIG readback"
+        "browser-authored FIG readback",
+        "FR-04 five-pair Draw/Text form comparison"
       ],
       "known_tools": {
         "readers": [
@@ -1964,7 +1972,8 @@
         "prefix",
         "display list",
         "stroke lists",
-        "opaque trailing bytes"
+        "opaque trailing bytes",
+        "Text picture payload is the Draw form re-serialized with a selection-bounds group and a uniform translation to (100, 110)"
       ],
       "unresolved": [
         "whether Text picture payload equals the Draw form exactly",
@@ -1987,7 +1996,8 @@
       "evidence": [
         "docs/research/graphics-native-20261117.md",
         "docs/research/draw-shared-graphics-20261119.md",
-        "docs/reference/deskmate-print-companion-formats.md"
+        "docs/reference/deskmate-print-companion-formats.md",
+        "docs/research/text-structured-controls-20261129.md"
       ],
       "uncertainty": "moderate",
       "readiness": {
@@ -3801,7 +3811,8 @@
       "evidence": [
         "native Draw-to-Text paste TP06",
         "manufacturer states the payload is passed to vid-draw-form",
-        "the measured picture envelope has little-endian lengths and a display column"
+        "the measured picture envelope has little-endian lengths and a display column",
+        "FR-04 five matched Draw/Text pairs: element grammar shared, byte identity refuted, coordinates uniformly translated"
       ],
       "competing": [
         "identical inner form",
