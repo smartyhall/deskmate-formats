@@ -1,0 +1,73 @@
+# Browse the application library
+
+Find a familiar program by name, what you used it for, its publisher, or the DeskMate edition you remember. This is a growing reader-facing index of documented profiles, not a complete inventory of everything ever released. The [wider ecosystem catalog](README.md) tracks additional known titles and [acquisition gaps](acquisition-gaps.md).
+
+## By application name
+
+| Application | Activity | Distribution |
+| --- | --- | --- |
+| [Address Book](profile-address-book.md) | Contacts | Bundled or OEM application family |
+| [Automatic House](profile-automatic-house.md) | Home automation | Bundled or OEM application family |
+| [Calendar](profile-calendar.md) | Planning | Bundled or OEM application family |
+| [Draw](profile-draw.md) | Drawing and publishing | Bundled or OEM application family |
+| [Express Publisher](profile-express-publisher.md) | Drawing and publishing | Separate application distribution |
+| [Filer](profile-filer.md) | Records and databases | Bundled or OEM application family |
+| [Form Finisher](profile-form-finisher.md) | Records and databases | Separate application distribution |
+| [HomeWord II](profile-homeword2.md) | Writing | Separate application distribution |
+| [Lotus Spreadsheet](profile-lotus-spreadsheet.md) | Spreadsheets | Separate application distribution |
+| [MemoryMate](profile-memorymate.md) | Notes and organization | Separate application distribution |
+| [Music](profile-music.md) | Music and sound | Bundled or OEM application family |
+| [Note Pad, Corkboard, and Information Center](profile-note-pad-corkboard.md) | Notes and organization | Bundled or OEM application family |
+| [Print Companion](profile-print-companion.md) | Drawing and publishing | Bundled or OEM application family |
+| [Print Magic](profile-print-magic.md) | Drawing and publishing | Separate application distribution |
+| [Q&A Write](profile-qawrite.md) | Writing | Separate application distribution |
+| [Quicken 2](profile-quicken2.md) | Finance | Separate application distribution |
+| [Sound](profile-sound.md) | Music and sound | Bundled or OEM application family |
+| [Text](profile-text.md) | Writing | Bundled or OEM application family |
+| [Worksheet](profile-worksheet.md) | Spreadsheets | Bundled or OEM application family |
+
+## By activity
+
+- **Contacts:** [Address Book](profile-address-book.md).
+- **Drawing and publishing:** [Draw](profile-draw.md), [Express Publisher](profile-express-publisher.md), [Print Companion](profile-print-companion.md), [Print Magic](profile-print-magic.md).
+- **Finance:** [Quicken 2](profile-quicken2.md).
+- **Home automation:** [Automatic House](profile-automatic-house.md).
+- **Music and sound:** [Music](profile-music.md), [Sound](profile-sound.md).
+- **Notes and organization:** [MemoryMate](profile-memorymate.md), [Note Pad, Corkboard, and Information Center](profile-note-pad-corkboard.md).
+- **Planning:** [Calendar](profile-calendar.md).
+- **Records and databases:** [Filer](profile-filer.md), [Form Finisher](profile-form-finisher.md).
+- **Spreadsheets:** [Lotus Spreadsheet](profile-lotus-spreadsheet.md), [Worksheet](profile-worksheet.md).
+- **Writing:** [HomeWord II](profile-homeword2.md), [Q&A Write](profile-qawrite.md), [Text](profile-text.md).
+
+## By publisher or bundled family
+
+The Tandy grouping includes bundled or OEM application families and separately distributed titles. It is not a claim about the original developer of every bundled application.
+
+- **Broderbund:** [MemoryMate](profile-memorymate.md).
+- **Intuit:** [Quicken 2](profile-quicken2.md).
+- **Lotus Development Corporation:** [Lotus Spreadsheet](profile-lotus-spreadsheet.md).
+- **Power Up! Software Corporation:** [Express Publisher](profile-express-publisher.md).
+- **Sierra:** [HomeWord II](profile-homeword2.md).
+- **Symantec:** [Q&A Write](profile-qawrite.md).
+- **Tandy:** [Address Book](profile-address-book.md), [Automatic House](profile-automatic-house.md), [Calendar](profile-calendar.md), [Draw](profile-draw.md), [Filer](profile-filer.md), [Music](profile-music.md), [Note Pad, Corkboard, and Information Center](profile-note-pad-corkboard.md), [Print Companion](profile-print-companion.md), [Sound](profile-sound.md), [Text](profile-text.md), [Worksheet](profile-worksheet.md).
+- **Tandy Corporation:** [Form Finisher](profile-form-finisher.md), [Print Magic](profile-print-magic.md).
+
+## By DeskMate release or runtime context
+
+The groupings below describe documented or observed contexts, not a complete compatibility matrix. A bundled runtime, blocked installer, and native launch are different evidence states; they do not establish coexistence. Each profile links to the underlying evidence. Earlier releases and machine-specific editions can be identified visually in the [Evolution Atlas](deskmate-evolution-atlas.md); their full application-to-release relationships remain to be cataloged.
+
+- **03.02 (bundled installer runtime):** [Quicken 2](profile-quicken2.md).
+- **03.05.00 host:** [Form Finisher](profile-form-finisher.md), [HomeWord II](profile-homeword2.md), [Lotus Spreadsheet](profile-lotus-spreadsheet.md), [MemoryMate](profile-memorymate.md), [Print Magic](profile-print-magic.md), [Q&A Write](profile-qawrite.md).
+- **bundled 03.05.00 runtime in C:\EXPRESS:** [Express Publisher](profile-express-publisher.md).
+- **Generic DeskMate 3.05:** [Address Book](profile-address-book.md), [Calendar](profile-calendar.md), [Draw](profile-draw.md), [Filer](profile-filer.md), [Text](profile-text.md), [Worksheet](profile-worksheet.md).
+- **RSX OEM 03.04.04:** [Print Companion](profile-print-companion.md).
+- **RSX OEM 3.04:** [Music](profile-music.md), [Sound](profile-sound.md).
+- **RSX OEM context; see dated study for boundaries:** [Automatic House](profile-automatic-house.md).
+- **RSX, SL/2, and generic 3.05 (Corkboard observations; not every component):** [Note Pad, Corkboard, and Information Center](profile-note-pad-corkboard.md).
+
+## Laboratory records and further reading
+
+- [Application installation library](application-library.md): evidence-backed procedures and separate campaign states.
+- [Built-in format inventory](../inventory.md): native files and implemented capabilities.
+- [DeskMate software ecosystem catalog](README.md): additional commercial and community titles.
+- [Discover DeskMate applications](../hubs/applications.md): return to the illustrated editorial introduction.

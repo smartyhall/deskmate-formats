@@ -16,7 +16,7 @@ SECTIONS = {
     "evidence", "recovery",
 }
 # Version 2 classifies navigation by reader question instead.
-SECTION_IDS = ("deskmate", "formats", "recovery", "research", "project")
+SECTION_IDS = ("deskmate", "applications", "formats", "recovery", "research", "project")
 ROLES = {
     "site-plan", "current-guide", "manufacturer-reference",
     "dated-research", "dated-snapshot",

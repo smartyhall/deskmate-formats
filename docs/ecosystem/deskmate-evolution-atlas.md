@@ -258,3 +258,7 @@ tracked loan cards in its own database. [Edition matrix and native trials](../re
 4. Seek identifiable media for Professional DeskMate, generic 3.01,
    and the RLX B floppy-only edition. The current scope is the
    verified collection and the references listed in the matrix.
+
+## Rediscover the applications
+
+Recognize a desktop? Continue to the [application library](application-catalog.md#by-deskmate-release-or-runtime-context) for documented application-to-release contexts. These observations are not a comprehensive compatibility matrix and do not imply that separately tested applications work together. Return to the [Applications overview](../hubs/applications.md) for an illustrated introduction to the ecosystem.
