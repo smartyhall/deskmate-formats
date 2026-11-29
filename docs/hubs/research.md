@@ -66,12 +66,15 @@ its run, oldest first.
 - **November 23, 2026** — [Print Companion and native printing](../research/print-companion-20261123.md)
 - **November 27, 2026** — [Historical DeskMate utility qualification](../research/historical-utility-qualification-20261127.md)
 - **November 28, 2026** — [Release Installation Atlas 001: the nine-disk DeskMate 3.05](../research/release-installation-atlas-001.md)
+- **November 28, 2026** — [DeskMate Telecom and paired virtual modems](../research/deskmate-telecom-001.md)
 
-Two entries in this section carry no run date. The
+Three entries in this section carry no run date. The
 [TVDog descriptive directory index review](../ecosystem/tvdog-directory-index-review.md)
 records the dates of the snapshot and the verification it reports, but not a
-date for the report itself, and [Public and private evidence](../evidence/README.md)
-is a maintained guide rather than a dated report.
+date for the report itself, [Public and private evidence](../evidence/README.md)
+is a maintained guide rather than a dated report, and the
+[paired DeskMate Telecom runbook](../research/deskmate-telecom-runbook.md) is a
+procedure rather than a dated experiment.
 
 ## Sources and evidence boundaries
 
