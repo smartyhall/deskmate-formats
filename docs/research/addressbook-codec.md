@@ -89,9 +89,12 @@ every output and synthetic value. Actual outputs/manifest are privately archived
 [public hashes](../evidence/database-campaign.json) preserve reproducibility.
 This is **not** a single 25-contact book; the minimum multicontact target is unmet.
 
-The writer rejects insertion into a nonempty book. A single observed index cannot
-establish multiplerow sort keys, tie/collation rules, counters or physical append
-policy. The descriptor's trailing 3/2 tokens are suggestive, not sufficient proof.
+`create_contact` still rejects insertion into a nonempty book, because a single
+observed index cannot establish multiplerow sort keys, tie/collation rules,
+counters or physical append policy. The descriptor's trailing 3/2 tokens are
+suggestive, not sufficient proof. That single-insertion entry point is unchanged
+and remains the empty-to-one path; multicontact work now lives in the successor
+module below.
 
 Smallest discriminating native trial, **not authorized/executed**: clone verified
 A01; add exactly First ZULU, Last ALPHA, City blank, Work Phone 555-0100, then
@@ -117,3 +120,17 @@ the 56-byte new row, append address, counters and preservation checks. The
 independent [read-only trial diagnostic](../../tools/experimental/database_trial_report.py)
 reports every byte delta, raw row/index/counter values, page hashes and policy
 mismatches without importing production codecs or guessing sorting rules.
+
+## Multicontact successor: measured insertion, updates and deletion
+
+The 2026-11-29 FR-02 matrix measured third, fourth and fifth contact insertion,
+field updates and deletion on the retained native two-contact book. The row
+prefix is a page-local ordinal `0x10 + position` rather than a persistent
+identifier, the ASCII counters are `count` and `16 + count`, same-length edits
+are in place, a length-changing edit of a non-final row is a delete plus tail
+append, and deletion compacts immediately. `addressbook.multicontact` implements
+`append_contact`, `update_field` and `delete_contact` for that profile behind an
+explicit opt-in, reproduces all nine published specimens byte for byte, and
+refuses unmeasured names, fields, collations, capacities and source profiles.
+See the [native report](addressbook-multicontact-20261129.md). The reader's own
+multicontact warning stays conservative; no parser behaviour changed here.

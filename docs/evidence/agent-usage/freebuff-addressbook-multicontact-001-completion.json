@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff native desktop agent",
+  "campaign_id": "fr02-addressbook-multicontact",
+  "checkpoint": "completion",
+  "observed_at_utc": "2026-11-29",
+  "observed_at_note": "Host date 2026-11-29; exact UTC instant unknown to agent tools.",
+  "git_revision": null,
+  "git_revision_note": "The receipt ships with the commit it describes; the branch freebuff/addressbook-multicontact-001 and the pull request carry the exact head.",
+  "execution_mode": "native desktop agent; dedicated worktree; 13 exclusive visible 86Box sessions; authenticated loopback socket; no host input injection; no MCP server",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools. No paid provider was connected, no credits purchased and no reset redeemed.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "deskmate_formats.automation.client protocol 1",
+    "detail": "Per-trial socket journals, staged framebuffer captures, stopped-disk extraction and an independent FAT16 walker."
+  },
+  "coverage": "B10-B20 matrix: selection-only control, third to fifth contact insertion, surname ties ordering both ways, same-length and length-changing field updates, last-row growth, deletion compaction, insertion after deletion, repeated identical save and a cold reopen.",
+  "attribution_limits": "One application build and machine profile; upper-case ASCII synthetic contacts only. Page growth, freed-space reuse, duplicate-name and non-ASCII collation, a tenth contact and other editions remain unmeasured.",
+  "status": "campaign complete: nine published native fixtures, one bounded multicontact writer, 15 portable tests, updated codec/compatibility/workplan statements, two corrected earlier over-readings",
+  "measurements": [
+    {"name": "emulated_guest_time_total", "value": 329156, "unit": "ms",
+     "scope": "campaign", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
+    {"name": "native_sessions", "value": 13, "unit": "launches",
+     "scope": "campaign", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
+    {"name": "native_framebuffer_captures", "value": 34, "unit": "images",
+     "scope": "campaign", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
+    {"name": "published_native_fixtures", "value": 9, "unit": "files",
+     "scope": "campaign", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
+    {"name": "exact_reproductions", "value": 9, "unit": "files",
+     "scope": "campaign", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
+    {"name": "focused_portable_tests", "value": 15, "unit": "tests",
+     "scope": "campaign", "semantics": "final", "observed_at": "completion", "reset_boundary": null},
+    {"name": "portable_suite_tests_run", "value": 1775, "unit": "tests",
+     "scope": "campaign", "semantics": "final", "observed_at": "completion", "reset_boundary": null}
+  ],
+  "measurement_note": "Provider allowance, tokens, context size and quota remain unobservable to the agent. No figure is estimated.",
+  "checks": {
+    "focused_suite": "python -m unittest tests.portable.test_addressbook_multicontact - 15 tests, OK",
+    "full_portable_suite": "python -m unittest discover -s tests/portable -v - 1775 tests, 1745.967 s, 1 failure, 40 skipped",
+    "full_portable_suite_failure": "test_supervisor_driver.DriverTests.test_owner_termination_leaves_permanent_fence_and_read_only_restart fails identically in a clean detached worktree at base 00884e3f8d31, so it is pre-existing and environment-dependent rather than caused by this campaign. It is not in the Address Book scope and was not modified.",
+    "ruff": "ruff check on the three touched Python files - all checks passed",
+    "reuse": "python -m reuse lint - compliant, 2255/2255 files",
+    "repository_audit": "python tools/audit_repository.py - passed, 352 application-generated fixtures",
+    "website_and_browser": "not applicable; no site content, route or build input changed"
+  },
+  "private_evidence": "13 trial directories with prepared, stage, quit and collected receipts, journals, screenshots, the campaign driver and the private registry remain outside Git."
+}
