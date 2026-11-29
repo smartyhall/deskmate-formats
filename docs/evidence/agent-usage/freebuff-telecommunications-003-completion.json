@@ -153,6 +153,26 @@
       "repository_audit": "passed; 162 documentary site images checked",
       "licensing": "python -m reuse lint compliant with REUSE 3.3, 2358 of 2358 files",
       "not_run": "no native experimentation in this round; no portable test added because no tooling changed"
+    },
+    "integration_correction_2": {
+      "round": "second integration correction after the direction and timeout review",
+      "reconciled_with_main": "cddb7ef, the merge of pull request #247",
+      "corrections_head": "407d8324979c6d7c022048c74f64e6238691e595",
+      "corrections_head_note": "the commit carrying the report, activity receipt and 004 procedure corrections; only this completion receipt changed after it, to record the round and its verification, so the pull request states the exact submitted head",
+      "direction_audit": "The receipt recorded the paired-p5 0x14 byte as b_to_a in its transfer entry while its observation window had it a_to_b. The preserved journal is the authority: the byte's data record reads a_to_b and the journal's modem delivery places it in station B's guest, 0.124 s after the Ctrl+T that reached station A at 25.266 s. The paired-p3 0x05 was re-audited the same way and is unchanged: b_to_a, delivered into station A, 0.16 to 0.22 s after the Ctrl+E sent to B. Both transfer entries now carry the journal direction and the delivery record that confirms it. The consequence is recorded rather than glossed: in paired-p5 the transmitting station is the receiver, so no phase shows the sending application transmitting anything.",
+      "timeout_scope": "The earlier statement that no configured timeout was reached is narrowed to the absence of any visible timeout message, dialog or progress indicator over windows 4.8 to 9.1 times the configured 20 s. An internal timeout that writes nothing, or a timer that never started because the sending row never ran, cannot be excluded while the sending row's execution state is unresolved.",
+      "unchanged": "Per-attempt emulated observation intervals, CONNECT instants, transfer-initiation instants, stop conditions, the withdrawn interpreter claim, the unresolved sender-row and mutually-waiting explanations, and the original evidence and exemplar images are unchanged.",
+      "next_procedure": "docs/research/deskmate-telecom-004-procedure.md now states the same timeout limit and records the journal-plus-delivery direction check as an evidence requirement",
+      "verification": {
+        "website_unit_tests": "56 passed, 0 failed (npm test)",
+        "website_build": "eleventy build succeeded; _site/research/telecom-003/index.html generated",
+        "generated_site_link_audit": "99 HTML pages, 6028 internal references, 0 issues",
+        "reference_page_map": "91 valid staged pages",
+        "repository_audit": "passed; 162 documentary site images checked",
+        "licensing": "python -m reuse lint compliant with REUSE 3.3, 2363 of 2363 files",
+        "json_validity": "activity receipt, this receipt, page map and reference-image manifest all parse",
+        "not_run": "no native experimentation and no emulator launch in this round; no portable test added because no tooling changed"
+      }
     }
   }
 }
