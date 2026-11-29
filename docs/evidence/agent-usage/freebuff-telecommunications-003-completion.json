@@ -18,8 +18,8 @@
     "detail": "Relay receipts and per-byte journals for every session, FAT extraction receipts for the source and the three destinations, native framebuffer captures for application state, and the guest's own memory oracle for pointer liveness."
   },
   "coverage": "Two-station campaign executing the Telecommunications 003 procedure: the bidirectional native terminal connection reproduced with both markers captured, Autolog list focus put on an explicit pointer step per station, the dial and carrier measured from the relay journal, one transfer row per station built through the native Transfer File dialog against a destination verified absent, and five sessions that measured where the transfer stops.",
-  "attribution_limits": "No native file transfer completed and no application-originated protocol byte was observed. The transfer boundary is above the transport: the receiving application opened a 0-byte destination and waited while the sender transmitted nothing. The sending row's non-execution and a receiver-first handshake are both consistent with the retained evidence and neither is presented as the cause. The two single bytes seen after CONNECT (0x05 and 0x14) equal the ASCII codes of the control chords sent to the same station in the same phase, so they are attributed to the terminal consuming keystrokes as data, not to a protocol; framing, checksum, block size, acknowledgments, termination and padding are therefore unresolved. The Autolog row field A remains unresolved: it was A for send and receive rows with ASCII selected, and no Xmodem-selected row was created. Station B's image contained no MDIAG.COM, so the pointer focus gate there required the diagnostic to be installed in-guest from the read-only 001 station A image; that modification is recorded in the campaign receipts and is unrelated to Telecom. Only dialog defaults were used, so ASCII and XMODEM were not compared.",
-  "status": "campaign handed off with the native transfer explicitly incomplete: reproduced bidirectional native terminal with framebuffer evidence, focus-verified Autolog execution per station, measured dial and carrier events, a documented transfer row and fresh destination, three extracted 0-byte destinations, sanitized activity receipt, four documentary exemplars and the report; native protocol observation, ASCII/XMODEM comparison and the separate-session transfer experiment outstanding",
+  "attribution_limits": "No native file transfer completed and no application-originated protocol byte was observed. The boundary is above the transport in the narrow sense that the modem pair carried every byte offered to it: the receiving application opened a 0-byte destination and waited while the sender transmitted nothing, measured over 96.6 to 182.9 s of emulated time per attempt. A sending row that never executed, two endpoints waiting for each other, and a stop condition this campaign did not observe all produce that measurement, and none is presented as the cause; an earlier version of this receipt and of the report treated the Autolog list stopping at the call row as established, and that claim is withdrawn. The two single bytes seen after CONNECT (0x05 and 0x14) equal the ASCII codes of the control chords sent to the same station in the same phase, measured 0.12 to 0.22 s later, so they are attributed to the terminal consuming keystrokes as data, not to a protocol; framing, checksum, block size, acknowledgments, termination and padding are therefore unresolved, and the same Ctrl+T produced no byte in one phase and a byte in another. The Autolog row field A remains unresolved. Station B's image contained no MDIAG.COM, so the pointer focus gate there required the diagnostic to be installed in-guest from the read-only 001 station A image. Only dialog defaults were used, so ASCII and XMODEM were not compared.",
+  "status": "campaign corrected and handed off with the native transfer still incomplete: bidirectional native terminal reproduced with framebuffer evidence, Autolog focus verified per station, dial and carrier measured, the receiver's row executed and opened an empty destination, no application byte crossed in any emulated observation window of 96.6 to 182.9 s, and why the sender stayed silent remains unresolved; a 004 procedure is specified to separate the remaining explanations",
   "measurements": [
     {
       "name": "paired_session_bytes_a_to_b",
@@ -119,9 +119,40 @@
       "semantics": "cumulative",
       "observed_at": "completion",
       "reset_boundary": null,
-      "note": "Sum of the two campaign quit receipts: station A 2241051 ms and station B 2184169 ms. Both stations were stopped by the campaign before handoff; the images were preserved."
+      "note": "Sum of the two campaign quit receipts: station A 2241051 ms and station B 2184169 ms. Both stations were stopped by the campaign before handoff; the images were preserved. This is the combined emulator lifetime and is not an observation interval; per-attempt emulated intervals are recorded in the correction block and in the activity receipt."
     }
   ],
-  "measurement_note": "Provider allowance, tokens, context size and quota remain unobservable to the agent. Wire byte counts come from the relay journals, the source and destination identities from the FAT extraction receipts, and emulated guest time from the quit receipts recorded when both stations were stopped. The zeros for protocol bytes and payload destinations are measured values, not placeholders.",
-  "private_evidence": "Relay receipts, per-byte journals, raw capture sequences, the two guest images, the campaign control scripts and the extracted files are retained outside Git under the campaign's private evidence directory."
+  "measurement_note": "Provider allowance, tokens, context size and quota remain unobservable to the agent. Wire byte counts come from the relay journals, the source and destination identities from the FAT extraction receipts, and emulated guest time from the quit receipts recorded when both stations were stopped. The zeros for protocol bytes and payload destinations are measured values, not placeholders. Per-attempt observation intervals were recovered after review from the retained relay journals, which carry the host clock on every receipt and each station's emulated counter on every observation receipt.",
+  "private_evidence": "Relay receipts, per-byte journals, raw capture sequences, the two guest images, the campaign control scripts and the extracted files are retained outside Git under the campaign's private evidence directory.",
+  "correction": {
+    "round": "integration correction after review findings on the first submission",
+    "pull_request": "https://github.com/smartyhall/deskmate-formats/pull/248",
+    "reconciled_with_main": "597b59a, the merge of pull request #242 (FR-01 Filer lifecycle)",
+    "correction_head": "9f330e2022c77bf88beb2d7c4a8220f743799f5a",
+    "correction_head_note": "the head of the commit that carries every correction; the completion receipt is the only file changed after it, and the pull request records the exact submitted head",
+    "withdrawn": [
+      "that phase 4 established the Autolog list stopping at the row that completes the call",
+      "the page-map summary that described the transfer as failing above the transport"
+    ],
+    "preserved_as_unresolved": [
+      "interpreter termination after the call row",
+      "whether the sending row ever executed",
+      "mutually waiting endpoints",
+      "which view a station enters after Ctrl+T",
+      "the meaning of the row third field A"
+    ],
+    "recovered_intervals": "per-attempt emulated counters at CONNECT and at the last observation receipt, elapsed emulated time per station, transfer-initiation instants and stop conditions, recorded in docs/evidence/telecom-003-activity.json under observation_windows",
+    "timing_gap": "paired-p3 retained a journal but no session receipt, so its stop condition is recorded as unrecorded; no interval was replaced with host elapsed time or with the combined emulator lifetime",
+    "preview_fix": "the research hub now lists the report in the chronology, which restores the /research/telecom-003/ route the preview test requires",
+    "next_procedure": "docs/research/deskmate-telecom-004-procedure.md",
+    "verification": {
+      "website_unit_tests": "56 passed, 0 failed (npm test)",
+      "website_build": "eleventy build succeeded; _site/research/telecom-003/index.html generated",
+      "generated_site_link_audit": "99 HTML pages, 6028 internal references, 0 issues",
+      "reference_page_map": "91 valid staged pages",
+      "repository_audit": "passed; 162 documentary site images checked",
+      "licensing": "python -m reuse lint compliant with REUSE 3.3, 2358 of 2358 files",
+      "not_run": "no native experimentation in this round; no portable test added because no tooling changed"
+    }
+  }
 }
