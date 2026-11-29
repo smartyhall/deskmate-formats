@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff coding agent (desktop client, Local browser target)",
+  "campaign_id": "supervisor-process-tree-correction-001",
+  "checkpoint": "final integration",
+  "observed_at_utc": "2026-11-29",
+  "observed_at_note": "Host date 2026-11-29; exact UTC instant unknown to agent tools.",
+  "git_revision": null,
+  "git_revision_note": "Recorded in the pull request; this receipt ships with the final-integration commit on PR #249.",
+  "execution_mode": "merge of origin/main cddb7ef (#247 merged) into the campaign branch, three fixture corrections and their records, focused test, control, packaging and repository checks; no emulator, guest or host-input work",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools; recorded as unknown rather than inferred.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": null,
+    "detail": "Test-run transcripts, control output and check output summarised in the correction record's section 12."
+  },
+  "coverage": "Merge of the already-merged A1 history, then three corrections: an existing empty marker is read as a partial publication rather than as absence, with a non-atomic control showing the pre-correction regression passes that writer and this one fails it; the base-interpreter substitution is restricted to Windows because it was only ever measured there; and the remaining fixture cleanup paths are identity-checked with the identity-check-versus-race-free distinction recorded. All prior research attribution, assertions, regressions and A1/A3 evidence are retained, and no production module changed.",
+  "attribution_limits": "One Windows 10 laboratory host with CPython 3.13.17 (AMD64). The two POSIX-only tests skip there, so the Windows-only interpreter restriction adds no local POSIX evidence; the hosted CI matrix decides that, and on POSIX the fixture starts sys.executable, which is what it started before this campaign. Identity checking narrows a PID-reuse window but is not race-free termination, and the record says so. A1's measurements are cited as A1's and were not re-run.",
+  "status": "reconciled with merged #247 on origin/main; corrections applied, verification reported, handed off for independent integration review",
+  "measurements": [
+    {
+      "name": "process_tree_module_runs",
+      "value": 3,
+      "unit": "runs",
+      "scope": "checkpoint",
+      "semantics": "incremental",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "process_tree_tests_in_module",
+      "value": 14,
+      "unit": "tests",
+      "scope": "checkpoint",
+      "semantics": "cumulative",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "job_object_tests_in_module",
+      "value": 4,
+      "unit": "tests",
+      "scope": "checkpoint",
+      "semantics": "cumulative",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "driver_tests_in_module",
+      "value": 34,
+      "unit": "tests",
+      "scope": "checkpoint",
+      "semantics": "cumulative",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "marker_control_cases",
+      "value": 6,
+      "unit": "cases",
+      "scope": "checkpoint",
+      "semantics": "incremental",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "existing_empty_marker_observations",
+      "value": 19,
+      "unit": "polls",
+      "scope": "checkpoint",
+      "semantics": "incremental",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    }
+  ],
+  "measurement_note": "Runs are counted from this round's own command history: the process-tree module under the system interpreter, the copied campaign environment and a wheel installed into a virtual environment; the Job Object module in the same three; the driver module in the wheel environment, where its own subprocesses resolve the same wheel; and three marker control writers against two regression versions, plus two observation counts. A wheel placed only on PYTHONPATH is excluded from the counted runs: the driver's -I subprocesses ignore PYTHONPATH, loaded a machine-wide stale install, and failed a test that passes 34/34 once the wheel is installed in the interpreter's site-packages. Provider allowance, tokens, context size, quota and paid spend remain unobservable and are recorded as unknown rather than zero.",
+  "private_evidence": "The merge worktree records, the control script, the private copy of the pre-correction module and the run transcripts stay outside Git under the campaign's private evidence directory."
+}
