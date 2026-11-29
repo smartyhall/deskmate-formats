@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff desktop coding agent",
+  "campaign_id": "freebuff-portable-test-performance-001-20261129",
+  "checkpoint": "completion",
+  "observed_at_utc": "2026-11-29T05:10:00Z",
+  "git_revision": null,
+  "git_revision_note": "The receipt ships with the commit it describes, so it cannot contain that commit's own identity; the branch freebuff/portable-test-performance-001 and its pull request carry it. The base revision was def3987098621330e7dfda516a4deba79a10b555 (origin/main).",
+  "execution_mode": "local desktop agent in one dedicated sibling checkout on the shared laboratory VM, with a campaign-owned Python virtual environment; only this checkout, its own local-results directory, its temporary directories and its private evidence directory were written",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools and not independently verified. No paid provider was connected, no credits purchased, no additional worker dispatched, and no interpreter or package was installed globally.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "deskmate_formats.perf report schema 2; deskmate_formats.campaign_env preflight and provisioning receipts",
+    "detail": "Focused instrumented and uninstrumented runs of individual portable modules with the campaign's own harness, three bounded process-tree observation scripts, one campaign-environment provisioning and preflight receipt pair, Ruff and REUSE over the working tree."
+  },
+  "coverage": "Investigation and bounded test-infrastructure work only. Measured: the Windows virtual-environment test module (88 tests), the harness's own module before and after the corrections (84/76 discovered/recorded versus 91/91), a traced/untraced matched pair of one Git-heavy module (3 iterations each), and three passes of a process-tree lifetime probe on two interpreters. Corrected: nested-instrumentation handling, source_first import semantics, instrumentation bookkeeping and progress-file diagnostics, each with regressions. No production Supervisor module was changed. No full portable suite was run, no quiet-host baseline was taken, no microbenchmark session was performed, no hosted CI was polled and no emulator or guest was operated.",
+  "attribution_limits": "Host CPU, memory, process and thread counts describe a shared VM with other campaigns active and are not provider consumption. Suite wall-clock is instrumented test execution, not agent session time. Token and credit counters were not observable to the agent, so they are recorded as an empty measurement list rather than inferred; no account-level allowance is claimed. Focused-module figures are not suite-wide results.",
+  "status": "completion: measurement-facility defects corrected with regressions and green focused checks; the reported stall class characterised as per-environment construction rather than deadlock and not reproduced as a stall; the Windows process-tree child lifetime and its interpreter-dependent topology established without changing the conservative contract; a ranked Git-call inventory produced; no production change, no suite-wide claim",
+  "measurements": [
+    {
+      "name": "focused_test_runs",
+      "value": 13,
+      "unit": "runs",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "campaign completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "instrumented_test_runs",
+      "value": 6,
+      "unit": "runs",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "campaign completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "full_portable_suite_runs",
+      "value": 0,
+      "unit": "runs",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "campaign completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "microbenchmark_iterations",
+      "value": 0,
+      "unit": "iterations",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "campaign completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "regression_test_executions",
+      "value": 182,
+      "unit": "test executions",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "campaign completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "git_calls_traced",
+      "value": 396,
+      "unit": "process calls",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "campaign completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "process_tree_probe_runs",
+      "value": 3,
+      "unit": "runs",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "campaign completion",
+      "reset_boundary": null
+    }
+  ],
+  "measurement_note": "focused_test_runs counts every harness 'run' invocation, including three that failed on a defect this campaign introduced in its own test module (a probe class discovered by unittest outside the test that constructs it); the defect was fixed and the module re-run green, and those runs are counted rather than discarded. regression_test_executions counts 91 tests in each of two arms (uninstrumented and instrumented). git_calls_traced is the traced arm of the matched pair; the untraced control records none by design. Token, credit and provider-allowance measurements are unknown to the agent and therefore absent; none is recorded as zero except the work explicitly not performed.",
+  "private_evidence": "Raw run JSON, provisioning and preflight receipts, child-lifetime observation records and the investigation scripts remain outside Git under the laboratory private-evidence directory for this campaign. Only the harness changes, the documentation and this reviewed receipt are published; run reports have a sanitised projection for any wider sharing."
+}

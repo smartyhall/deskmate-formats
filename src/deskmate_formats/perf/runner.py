@@ -21,18 +21,21 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 import hashlib
+import importlib.machinery
 import importlib.metadata
+import json
 import math
 import os
 from pathlib import Path
 import platform
-from stat import S_ISREG
+from stat import S_ISDIR, S_ISREG
 import subprocess
 import sys
 import threading
 import time
 import unittest
-from typing import Any, Iterable
+import zipimport
+from typing import Any, Iterable, NamedTuple
 
 from .hostload import HostSample, HostTimeline, describe_environment, process_memory
 from .sanitize import redact_text
@@ -60,6 +63,140 @@ def _basename(command: object) -> str:
     if isinstance(command, (list, tuple)) and command:
         return _basename(command[0])
     return ""
+
+
+def _fixture_owner(target: object) -> str:
+    """The module and class a suite-level fixture belongs to, for diagnostics.
+
+    Accepts the test instance (whose class fixture the suite is dispatching) or
+    the class itself, which is what unittest passes to the teardown dispatch for
+    a class the suite has already left.
+    """
+    case = target if isinstance(target, type) else type(target)
+    module = getattr(case, "__module__", "") or ""
+    name = getattr(case, "__qualname__", None) or getattr(case, "__name__", "")
+    return f"{module}.{name}" if module else str(name)
+
+
+class _ProgressWriter:
+    """Rewrite one small file with the suite's diagnostic state.
+
+    A blocked suite otherwise leaves nothing behind but a row of dots: the
+    process is alive, nothing has failed, and the log cannot say where it
+    stopped.  The writer therefore records an explicit state, not only a test
+    id:
+
+    ``running``
+        a test body is executing; ``test_id`` names it.
+    ``module-fixture-dispatch`` / ``class-fixture-dispatch``
+        unittest has dispatched the suite to the module or class *fixture
+        handler* for the named owner.  This is a dispatch state, not proof that
+        a fixture body is running: the handler returns immediately when the
+        fixture already ran for that owner, when the class is skipped, or when
+        the module's setup failed.  ``fixture_dispatch_index`` is 0 on the
+        dispatch that can run ``setUpModule``/``setUpClass`` and counts repeats
+        after it, so "the fixture is being entered" and "the suite is still
+        dispatching for an owner that already ran one" stay distinguishable.  A
+        blocked ``setUpClass`` is otherwise indistinguishable from a blocked
+        first test.
+    ``class-teardown-dispatch`` / ``module-teardown-dispatch``
+        the same dispatch states for ``tearDownClass``/``tearDownModule``,
+        including the final teardown unittest runs after the last test at the
+        top level of the suite.  Without them a block inside a final
+        ``tearDownClass`` left the file naming the last test that had started.
+    ``finished``
+        the suite returned; ``tests_run`` and ``successful`` say what happened.
+        Keeping the last started test here would make a clean run look like a
+        suite that never came back.
+
+    The file is truncated and rewritten per state change, so it stays small
+    rather than growing with the suite, and it carries no private path.  Writing
+    it costs time inside the suite's wall clock; the writer times the whole write
+    path (payload preparation, redaction, encoding, the temporary file and the
+    atomic replace) so the report can state that boundary instead of leaving it
+    implicit.  A write that fails never fails the run, and the file is not part
+    of any measurement.
+    """
+
+    def __init__(self, path: Path) -> None:
+        self._path = path
+        self._started = time.monotonic()
+        self._overhead_seconds = 0.0
+        self._states: list[str] = []
+        #: How many times each (state, owner) pair has been dispatched, so a
+        #: repeat dispatch is not mistaken for a fixture body starting.
+        self._dispatches: dict[tuple[str, str], int] = {}
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            pass
+
+    @property
+    def overhead_seconds(self) -> float:
+        """Time this writer spent inside the suite wall clock."""
+        return self._overhead_seconds
+
+    @property
+    def states(self) -> list[str]:
+        """Every distinct state this run entered, in first-seen order."""
+        return list(dict.fromkeys(self._states))
+
+    def __call__(self, identifier: str, iteration: int, started: float) -> None:
+        # The per-test clock starts immediately after this call, so the write is
+        # outside the test's own time and inside the suite's.
+        self._record("running", identifier, iteration)
+
+    def phase(self, state: str, identifier: str | None = None,
+              iteration: int | None = None) -> None:
+        self._record(state, identifier, iteration)
+
+    def fixture_dispatch(self, state: str, owner: str) -> None:
+        """Record a fixture-dispatch state, numbering repeats for one owner."""
+        key = (state, owner)
+        index = self._dispatches.get(key, 0)
+        self._dispatches[key] = index + 1
+        self._record(state, owner, None, {"fixture_dispatch_index": index})
+
+    def finish(self, *, tests_run: int | None = None,
+               successful: bool | None = None) -> None:
+        extra: dict[str, Any] = {}
+        if tests_run is not None:
+            extra["tests_run"] = int(tests_run)
+        if successful is not None:
+            extra["successful"] = bool(successful)
+        self._record("finished", None, None, extra)
+
+    def _record(self, state: str, identifier: str | None,
+                iteration: int | None, extra: dict[str, Any] | None = None) -> None:
+        """Prepare and write one state, timing the whole payload path.
+
+        The timed region covers everything this method does on behalf of the
+        diagnostic: the elapsed clock, redaction of the identifier (including
+        resolving the private roots), its truncation, JSON encoding, the write of
+        the temporary file and the atomic replace.  It excludes only the two
+        ``perf_counter`` reads and the in-memory state append, neither of which
+        touches the filesystem.
+        """
+        self._states.append(state)
+        started = time.perf_counter()
+        try:
+            payload: dict[str, Any] = {
+                "state": state,
+                "elapsed_seconds": round(time.monotonic() - self._started, 3),
+            }
+            if identifier is not None:
+                payload["test_id"] = redact_text(identifier, roots=_private_roots())[:400]
+            if iteration is not None:
+                payload["iteration"] = iteration
+            if extra:
+                payload.update(extra)
+            temporary = self._path.with_name(self._path.name + ".partial")
+            temporary.write_text(json.dumps(payload) + "\n", encoding="utf-8")
+            os.replace(temporary, self._path)
+        except OSError:
+            pass
+        finally:
+            self._overhead_seconds += time.perf_counter() - started
 
 
 def _describe(err: object) -> str:
@@ -201,6 +338,17 @@ class SubprocessTracer:
         self._installed = False
         self._originals: list[tuple[object, str, object]] = []
         self._sample_commands = sample_commands
+        # ``time.perf_counter`` reads taken inside the hooks are the *only*
+        # part of the tracing cost this class can observe about itself.  It is
+        # a lower bound on the overhead, not the overhead: the wrapper call,
+        # the interpreter's dispatch through it and the retained events all
+        # cost more than the two clock reads that measure the bookkeeping.
+        self._bookkeeping_seconds = 0.0
+        # Events are counted by kind.  ``subprocess.run`` produces one call and
+        # one spawn, so a total is not a process count; a name that says
+        # "spawns" has to count spawns.
+        self._spawn_events = 0
+        self._run_events = 0
 
     def install(self) -> None:
         if self._installed:
@@ -238,12 +386,38 @@ class SubprocessTracer:
         _release_instrumentation(self)
 
     def _record(self, kind: str, command: object, seconds: float) -> None:
+        started = time.perf_counter()
         executable = _basename(command)
         event: dict[str, Any] = {"kind": kind, "exe": executable, "seconds": seconds}
         if kind == "spawn" and self._sample_commands and executable in _GIT_EXECUTABLES:
             event["git_subcommand"] = _git_subcommand(command)
         with self._lock:
             self._events.append(event)
+            if kind == "spawn":
+                self._spawn_events += 1
+            else:
+                self._run_events += 1
+            self._bookkeeping_seconds += time.perf_counter() - started
+
+    @property
+    def spawn_events(self) -> int:
+        """Process-creation events recorded so far."""
+        return self._spawn_events
+
+    @property
+    def run_events(self) -> int:
+        """``subprocess.run`` completion events recorded so far."""
+        return self._run_events
+
+    @property
+    def recorded(self) -> int:
+        """Every event recorded so far, of either kind."""
+        return self._spawn_events + self._run_events
+
+    @property
+    def bookkeeping_seconds(self) -> float:
+        """Lower bound on the cost of recording events in this tracer."""
+        return self._bookkeeping_seconds
 
     def drain(self) -> list[dict[str, Any]]:
         with self._lock:
@@ -277,6 +451,19 @@ def _release_instrumentation(owner: object) -> None:
             _INSTRUMENTATION_OWNER = None
 
 
+def instrumentation_active() -> bool:
+    """Is a run currently holding this process's instrumentation hooks?
+
+    Read-only, and the only supported way to ask: the hooks are process-wide,
+    so a test that itself calls :func:`run_suite` cannot be measured from
+    inside an instrumented run (``_claim_instrumentation`` raises rather than
+    interleaving two runs' events).  Such a test has to notice the condition
+    and skip with a stated reason, instead of failing on a guard that is doing
+    its job.
+    """
+    return _INSTRUMENTATION_OWNER is not None
+
+
 @dataclass
 class _Active:
     record: TestRecord
@@ -288,13 +475,14 @@ class _TimedResult(unittest.TextTestResult):
     """Text result that additionally records per-test cost."""
 
     def __init__(self, stream, descriptions, verbosity, *, records, issues, tracer,
-                 sample_tests, iteration=0):
+                 sample_tests, iteration=0, progress=None):
         super().__init__(stream, descriptions, verbosity)
         self._records: list[TestRecord] = records
         self._issues: list[dict[str, Any]] = issues
         self._tracer = tracer
         self._sample_tests = sample_tests
         self._iteration = iteration
+        self._progress = progress
         self._active: _Active | None = None
         self._setup_seconds = 0.0
         self._teardown_seconds = 0.0
@@ -326,6 +514,10 @@ class _TimedResult(unittest.TextTestResult):
             self._tracer.drain()  # discard anything outside a test
         self._setup_seconds = 0.0
         self._teardown_seconds = 0.0
+        if self._progress is not None:
+            # Before the clock starts: the file names the test that is about to
+            # run, so a reader that finds it still there knows which one blocked.
+            self._progress(identifier, self._iteration, time.monotonic())
         self._active = _Active(record=record, started=time.perf_counter(),
                                cpu_started=time.process_time())
 
@@ -459,11 +651,25 @@ class _TimedResult(unittest.TextTestResult):
 
 
 class _FixtureTimer:
-    """Time ``setUp``/``tearDown`` per test by wrapping the unittest hooks."""
+    """Time ``setUp``/``tearDown`` and report fixture-dispatch phases.
+
+    The progress writer needs to know when unittest has reached a module or
+    class fixture, because that work has no test of its own: without it a blocked
+    ``setUpClass`` leaves the previous test's name in the file and reads as a
+    blocked test.  Four dispatch points are hooked: class and module setup, and
+    class and module teardown, the last of which is also how the *final* teardown
+    after the last test becomes visible.  Each is reported as a dispatch, with a
+    repeat count per owner, rather than as proof that a fixture body ran.
+
+    The hooks are the same private methods unittest itself uses and are restored
+    in ``uninstall``.
+    """
 
     def __init__(self) -> None:
         self._originals: list[tuple[str, object]] = []
+        self._suite_originals: list[tuple[str, object]] = []
         self._result: _TimedResult | None = None
+        self._progress: _ProgressWriter | None = None
 
     def install(self) -> None:
         timer = self
@@ -485,10 +691,65 @@ class _FixtureTimer:
 
             setattr(unittest.TestCase, name, wrapper)
 
+        for name, state in (("_handleModuleFixture", "module-fixture-dispatch"),
+                            ("_handleClassSetUp", "class-fixture-dispatch")):
+            original = getattr(unittest.TestSuite, name, None)
+            if original is None:
+                continue
+            self._suite_originals.append((name, original))
+
+            def setup_wrapper(suite, test, result, _original=original, _state=state):
+                progress = timer._progress
+                if progress is not None:
+                    owner = (getattr(type(test), "__module__", None)
+                             if _state == "module-fixture-dispatch"
+                             else _fixture_owner(test))
+                    if owner:
+                        progress.fixture_dispatch(_state, owner)
+                return _original(suite, test, result)
+
+            setattr(unittest.TestSuite, name, setup_wrapper)
+
+        # ``TestSuite.run`` dispatches class teardown before every test and once
+        # more with ``test=None`` after the last one, and module teardown on a
+        # module change and at the end of the run.  Hooking both is what makes a
+        # block inside a final ``tearDownClass``/``tearDownModule`` visible.
+        original = getattr(unittest.TestSuite, "_tearDownPreviousClass", None)
+        if original is not None:
+            self._suite_originals.append(("_tearDownPreviousClass", original))
+
+            def class_teardown_wrapper(suite, test, result, _original=original):
+                progress = timer._progress
+                if progress is not None:
+                    previous = getattr(result, "_previousTestClass", None)
+                    if previous is not None:
+                        progress.fixture_dispatch("class-teardown-dispatch",
+                                                  _fixture_owner(previous))
+                return _original(suite, test, result)
+
+            unittest.TestSuite._tearDownPreviousClass = class_teardown_wrapper
+
+        original = getattr(unittest.TestSuite, "_handleModuleTearDown", None)
+        if original is not None:
+            self._suite_originals.append(("_handleModuleTearDown", original))
+
+            def module_teardown_wrapper(suite, result, _original=original):
+                progress = timer._progress
+                if progress is not None:
+                    owner = suite._get_previous_module(result)
+                    if owner:
+                        progress.fixture_dispatch("module-teardown-dispatch", owner)
+                return _original(suite, result)
+
+            unittest.TestSuite._handleModuleTearDown = module_teardown_wrapper
+
     def uninstall(self) -> None:
         for name, original in self._originals:
             setattr(unittest.TestCase, name, original)
         self._originals.clear()
+        for name, original in self._suite_originals:
+            setattr(unittest.TestSuite, name, original)
+        self._suite_originals.clear()
 
 
 @dataclass
@@ -773,6 +1034,233 @@ def _source_revision(directory: Path) -> dict[str, Any]:
     return info
 
 
+_PACKAGE_NAME = "deskmate_formats"
+
+#: The loader details ``FileFinder.path_hook`` installs, in the same order.
+#: Constructing a ``FileFinder`` with them resolves an entry exactly as the
+#: standard path hook would, without calling the hook or reading the importer
+#: cache.
+_STANDARD_FILE_LOADERS = (
+    (importlib.machinery.ExtensionFileLoader, importlib.machinery.EXTENSION_SUFFIXES),
+    (importlib.machinery.SourceFileLoader, importlib.machinery.SOURCE_SUFFIXES),
+    (importlib.machinery.SourcelessFileLoader, importlib.machinery.BYTECODE_SUFFIXES),
+)
+
+
+def _extension_suffix(name: str) -> bool:
+    """Is ``name`` an extension module's file name, including its ABI tag?
+
+    ``.pyd`` on Windows, ``.cpython-313-x86_64-linux-gnu.so`` or ``.abi3.so``
+    elsewhere.  The list comes from the interpreter, so a tag or a platform that
+    did not exist when this was written is still recognised.
+    """
+    return any(name.endswith(suffix) for suffix in importlib.machinery.EXTENSION_SUFFIXES)
+
+
+def _entry_names(directory: str) -> list[str]:
+    """Names directly inside a path entry; raises ``OSError`` if unreadable.
+
+    Used as a readability probe, because the standard path finder treats an
+    unreadable directory as an empty one and would report the entry as harmless:
+    "we could not look" must never be recorded as "nothing there".  A separate
+    function so a test can make one entry uninspectable without changing
+    filesystem permissions.
+    """
+    return os.listdir(directory)
+
+
+def _path_entry_shadow(entry: str) -> str | None:
+    """Could this ``sys.path`` entry supply the top-level package?
+
+    ``None`` means the standard path finder resolves nothing importable here.
+    Anything else is a category and means it might:
+
+    ``package-directory``
+        a directory holding ``__init__.py`` or its bytecode.  A directory
+        without one is a namespace portion, and a regular package later on the
+        path still wins, so it is not a candidate here.
+    ``module-file``
+        ``deskmate_formats.py`` or its bytecode.
+    ``extension-module`` / ``extension-package``
+        an extension module with any ABI tag, or a package whose initialiser is
+        one.  The names come from the interpreter's own suffix list, so
+        ``.cp313-win_amd64.pyd`` and ``.abi3.so`` are recognised without this
+        code naming them.
+    ``archive-member``
+        a zip/egg entry — including a subpath such as ``packages.zip/vendor`` —
+        that holds the package or module.
+    ``uninspectable``
+        the finder or the filesystem raised.  "We could not tell" must never be
+        reported as "it cannot".
+
+    Resolution uses the standard finders directly — an ``importlib.machinery
+    .FileFinder`` built with the standard loader details for a directory, and
+    ``zipimport.zipimporter`` for an archive or an archive subpath — so a spec
+    is resolved and nothing is imported.  ``PathFinder``, ``sys.path_hooks`` and
+    ``sys.path_importer_cache`` are deliberately not consulted: going through
+    them would execute a third-party hook, which is exactly the work these
+    reports must not perform to describe an import.  Only the top level of an
+    entry can shadow the top-level package.
+    """
+    try:
+        return _inspect_path_entry(entry)
+    except Exception:  # any failure here means "could not tell", never "cannot"
+        return "uninspectable"
+
+
+def _inspect_path_entry(entry: str) -> str | None:
+    try:
+        mode = os.stat(entry).st_mode
+    except (FileNotFoundError, NotADirectoryError):
+        # No stat of its own.  A path that does not exist raises ENOENT; a zip
+        # archive subpath (``packages.zip/vendor``) raises ENOENT on Windows and
+        # ENOTDIR on POSIX, because the archive's directory bit makes the kernel
+        # refuse the traversal.  Both still name an entry zipimport may serve, so
+        # the archive finder decides.  Every other failure — a permission
+        # error, a bad path — stays outside this and is reported as
+        # uninspectable rather than as "cannot".
+        mode = None
+    if mode is not None and S_ISDIR(mode):
+        # Readability probe first: ``FileFinder`` treats an unreadable directory
+        # as an empty one and would report it as harmless.
+        _entry_names(entry)
+        finder = importlib.machinery.FileFinder(entry, *_STANDARD_FILE_LOADERS)
+        return _spec_category(finder.find_spec(_PACKAGE_NAME))
+    try:
+        archive = zipimport.zipimporter(entry)
+    except zipimport.ZipImportError:
+        # The standard archive hook refuses this entry, and the import system
+        # caches that refusal as "no finder for this path": it cannot supply the
+        # package.  An absent path, a plain file and an archive subpath holding
+        # nothing all land here.
+        return None
+    return _spec_category(archive.find_spec(_PACKAGE_NAME))
+
+
+def _spec_category(spec: Any) -> str | None:
+    """Classify a resolved spec; ``None`` when it cannot shadow a package."""
+    if spec is None or spec.loader is None:
+        # Nothing importable, or a namespace portion: a regular package later on
+        # the path still wins, so neither can shadow the source.
+        return None
+    if isinstance(spec.loader, zipimport.zipimporter):
+        return "archive-member"
+    name = os.path.basename(str(spec.origin or ""))
+    if spec.submodule_search_locations is not None:
+        return "extension-package" if _extension_suffix(name) else "package-directory"
+    return "extension-module" if _extension_suffix(name) else "module-file"
+
+
+class _ShadowVerdict(NamedTuple):
+    """What inspecting the entries ahead of the source established."""
+
+    wins: bool
+    certain: bool
+    shadowing: list[dict[str, Any]]
+    gaps: list[dict[str, Any]]
+
+
+def _is_standard_path_hook(hook: object) -> bool:
+    """Is this one of the two path hooks the standard import system installs?"""
+    if hook is zipimport.zipimporter:
+        return True
+    # ``FileFinder.path_hook`` returns this closure; its qualified name is the
+    # same on CPython 3.11-3.13.  A name that does not match is treated as
+    # custom, which costs certainty instead of granting it.
+    return str(getattr(hook, "__qualname__", "")).startswith(
+        "FileFinder.path_hook.<locals>.")
+
+
+def _import_certainty_gaps(entries: list[str]) -> list[dict[str, Any]]:
+    """Mechanisms a real import could use that this inspection did not.
+
+    The verdict is produced by standard finders this code constructs itself, so
+    no hook and no cached finder is executed to reach it.  Three mechanisms can
+    still change what a *real* import would resolve, and their presence withholds
+    certainty instead of being assumed harmless:
+
+    ``meta-path-finder``
+        a ``sys.meta_path`` entry ahead of ``PathFinder``.
+    ``path-hook``
+        a ``sys.path_hooks`` entry other than ``zipimporter`` or the
+        ``FileFinder`` factory, which a real import would try on every entry.
+    ``cached-finder``
+        a ``sys.path_importer_cache`` entry for one of the inspected paths that
+        is neither absent nor a standard finder, which a real import would use
+        in place of the entry's contents.
+
+    None of the three is invoked here: executing third-party import code to
+    answer a question about identity would perform the import these reports
+    exist to avoid.
+    """
+    gaps: list[dict[str, Any]] = []
+    for position, finder in enumerate(sys.meta_path):
+        if finder is importlib.machinery.PathFinder or isinstance(
+                finder, importlib.machinery.PathFinder):
+            # Everything from here on is path resolution.
+            break
+        if (finder is importlib.machinery.BuiltinImporter
+                or finder is importlib.machinery.FrozenImporter):
+            continue          # cannot supply a third-party top-level package
+        gaps.append({"position": position, "category": "meta-path-finder"})
+    for position, hook in enumerate(sys.path_hooks):
+        if not _is_standard_path_hook(hook):
+            gaps.append({"position": position, "category": "path-hook"})
+    positions = {os.path.normcase(entry): position
+                 for position, entry in enumerate(entries)}
+    if positions:
+        for key, finder in list(sys.path_importer_cache.items()):
+            if finder is None or isinstance(
+                    finder, (importlib.machinery.FileFinder, zipimport.zipimporter)):
+                continue
+            position = positions.get(os.path.normcase(str(key)))
+            if position is not None:
+                gaps.append({"position": position, "category": "cached-finder"})
+    return gaps
+
+
+def _import_shadowing(entries: list[str], source_root: str) -> _ShadowVerdict:
+    """Do the entries ahead of the source leave its import resolution certain?
+
+    Position zero is the wrong test.  Discovery inserts the start directory
+    (``tests/portable``) at ``sys.path[0]`` so the suite can import its
+    fixtures, and that directory holds no package: a gate that demanded index
+    zero was unsatisfiable for a run whose import origin was correct.
+
+    ``shadowing`` and ``gaps`` name only a position and a category — never a
+    pathname — so the verdict can be recorded in a report that is later shared.
+
+    ``certain`` means no uninspected mechanism can change the verdict: a found
+    candidate already settles "not first", while a clean scan is only certain
+    when every entry and every import mechanism was inspected.
+    """
+    if source_root not in entries:
+        return _ShadowVerdict(False, True,
+                              [{"position": None, "category": "source-not-on-path"}],
+                              _import_certainty_gaps([]))
+    index = entries.index(source_root)
+    earlier = entries[:index]
+    gaps = _import_certainty_gaps(earlier)
+    shadowing = []
+    for position, entry in enumerate(earlier):
+        category = _path_entry_shadow(entry)
+        if category is not None:
+            shadowing.append({"position": position, "category": category})
+    found = any(entry["category"] != "uninspectable" for entry in shadowing)
+    certain = found or (not shadowing and not gaps)
+    return _ShadowVerdict(not shadowing, certain, shadowing, gaps)
+
+
+def _source_wins_import(entries: list[str], source_root: str) -> bool:
+    """True when nothing earlier on ``sys.path`` could shadow the named source."""
+    return _import_shadowing(entries, source_root).wins
+
+
+def _provides_package(entry: str) -> bool:
+    """Could this entry supply ``deskmate_formats`` by any inspected mechanism?"""
+    return _path_entry_shadow(entry) is not None
+
+
 def _package_identity(source_directory: Path) -> dict[str, Any]:
     """Which package the parent interpreter actually imported.
 
@@ -790,7 +1278,12 @@ def _package_identity(source_directory: Path) -> dict[str, Any]:
         "expected_origin": None,
         "matches_source": None,
         "source_on_path": None,
+        "source_index": None,
         "source_first": None,
+        "source_first_semantics": "standard-path-inspection",
+        "source_first_certain": None,
+        "source_shadowing": [],
+        "source_scope_gaps": [],
         "modules": {},
     }
     module_file = getattr(deskmate_formats, "__file__", None)
@@ -817,7 +1310,23 @@ def _package_identity(source_directory: Path) -> dict[str, Any]:
         entries = []
     normalised_source = os.path.normcase(source_root)
     identity["source_on_path"] = normalised_source in entries
-    identity["source_first"] = bool(entries) and entries[0] == normalised_source
+    # The index is recorded for transparency; ``source_first`` is the gate and
+    # means "no earlier entry could supply the package" (see
+    # :func:`_import_shadowing`).
+    identity["source_index"] = (entries.index(normalised_source)
+                               if normalised_source in entries else None)
+    verdict = _import_shadowing(entries, normalised_source)
+    identity["source_first"] = verdict.wins
+    # Reports written before this field existed used a *positional* reading
+    # (index zero).  The field states which meaning a report used, so the
+    # earlier reports are distinguishable rather than silently reinterpreted.
+    # The value names the mechanism the verdict actually used - the standard
+    # path-entry finder - because that is the claim this code can support;
+    # ``source_first_certain`` then says whether every mechanism was inspected.
+    identity["source_first_semantics"] = "standard-path-inspection"
+    identity["source_first_certain"] = verdict.certain
+    identity["source_shadowing"] = verdict.shadowing
+    identity["source_scope_gaps"] = verdict.gaps
     for name in ("runner", "report", "hostload", "cli", "sanitize"):
         module = sys.modules.get(f"deskmate_formats.perf.{name}")
         identity["modules"][name] = getattr(module, "__file__", None)
@@ -847,6 +1356,7 @@ def run_suite(
     stream=None,
     source_directory: Path | None = None,
     iteration: int = 0,
+    progress: Path | None = None,
 ) -> RunResult:
     """Run ``suite`` under instrumentation and return a serializable result."""
     if not (isinstance(sample_interval, (int, float))
@@ -867,11 +1377,14 @@ def run_suite(
     timer = _FixtureTimer()
     stream = stream if stream is not None else sys.stderr
 
+    progress_writer = _ProgressWriter(Path(progress)) if progress is not None else None
+
     class Result(_TimedResult):
         def __init__(self, result_stream, descriptions, result_verbosity):
             super().__init__(result_stream, descriptions, result_verbosity,
                              records=records, issues=issues, tracer=tracer,
-                             sample_tests=sample_tests, iteration=iteration)
+                             sample_tests=sample_tests, iteration=iteration,
+                             progress=progress_writer)
             # Fixture hooks reach the live result through the timer.
             timer._result = self
 
@@ -891,10 +1404,16 @@ def run_suite(
     timeline: HostTimeline | None = None
     if tracer is not None:
         tracer.install()
+    timer._progress = progress_writer
     timer.install()
     try:
         with HostTimeline(interval=sample_interval) as timeline:
             result = runner.run(suite)
+            # The closing state is written inside the suite clock as well, so
+            # the reported overhead covers every write this run made.
+            if progress_writer is not None:
+                progress_writer.finish(tests_run=result.testsRun,
+                                       successful=result.wasSuccessful())
         # After ``__exit__``, which appends the closing sample; copying inside
         # the block loses the last interval, and on a short run that is the only
         # sample carrying a CPU delta.
@@ -947,6 +1466,28 @@ def run_suite(
             "trace_git_commands": trace_git_commands,
             "sample_interval": float(sample_interval),
             "sample_tests": sample_tests,
+            "diagnostics": {
+                "progress_file": progress is not None,
+                "progress_file_iterations": 1 if progress_writer is not None else 0,
+                # A run that was asked for no progress file wrote none, so its
+                # progress cost is a measured zero rather than an unknown; the
+                # counter exists for merges that include reports which cannot
+                # say whether a progress file was written at all.
+                "progress_overhead_seconds": (
+                    round(progress_writer.overhead_seconds, 6)
+                    if progress_writer is not None else 0.0
+                ),
+                "progress_states": (progress_writer.states
+                                    if progress_writer is not None else []),
+                "progress_overhead_unknown_iterations": 0,
+                "boundary": "progress writes happen inside the suite wall clock "
+                            "and before each test's own clock; the timed region "
+                            "covers payload preparation (elapsed clock, redaction "
+                            "of the identifier with its private roots, "
+                            "truncation), JSON encoding, the temporary write and "
+                            "the atomic replace, and its cost is summed into "
+                            "progress_overhead_seconds",
+            },
             "iteration": iteration,
             "iterations": 1,
             "discovered_tests": discovered,
@@ -971,6 +1512,29 @@ def run_suite(
                 "interval": float(sample_interval),
                 "error": timeline.error if timeline is not None else "timeline not started",
                 "failures": timeline.failures if timeline is not None else 0,
+            },
+            "instrumentation": {
+                "process_tracing": tracer is not None,
+                "git_commands": bool(trace_git_commands),
+                "per_test_host_sample": bool(sample_tests),
+                # A ``subprocess.run`` produces one call event *and* one spawn
+                # event, so these are separated rather than summed under a name
+                # that would then overstate process launches.
+                "spawn_events_observed": tracer.spawn_events if tracer is not None else 0,
+                "run_events_observed": tracer.run_events if tracer is not None else 0,
+                "events_observed": tracer.recorded if tracer is not None else 0,
+                "hook_bookkeeping_seconds": (
+                    round(tracer.bookkeeping_seconds, 6) if tracer is not None else None
+                ),
+                # Untraced iterations are unknown, not free; a merge adds these
+                # up rather than inventing zeros.
+                "hook_bookkeeping_unknown_iterations": (
+                    0 if tracer is not None else 1
+                ),
+                "overhead_boundary": "a lower bound: the tracer's own recording cost, "
+                                     "not the wrapper call or the retained events; "
+                                     "total tracing overhead requires a matched "
+                                     "uninstrumented control",
             },
         },
     )

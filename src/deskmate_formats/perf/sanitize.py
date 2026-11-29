@@ -55,6 +55,8 @@ PUBLIC_META_KEYS: tuple[str, ...] = (
     "trace_git_commands",
     "sample_interval",
     "sample_tests",
+    "instrumentation",
+    "diagnostics",
     "host_sampling",
     "invocation",
     "source",
@@ -160,7 +162,17 @@ def _package_projection(package: object) -> object:
         "expected_origin_recorded": bool(package.get("expected_origin")),
         "matches_source": package.get("matches_source"),
         "source_on_path": package.get("source_on_path"),
+        "source_index": package.get("source_index"),
         "source_first": package.get("source_first"),
+        # The semantics field separates the positional gate used by earlier
+        # reports from the standard-path gate used now; the shadowing and gap
+        # lists carry categories and positions, never pathnames.
+        "source_first_semantics": package.get("source_first_semantics"),
+        # ``False`` means an import mechanism outside path inspection could
+        # still supply the package; ``None`` means the report did not record it.
+        "source_first_certain": package.get("source_first_certain"),
+        "source_shadowing": package.get("source_shadowing"),
+        "source_scope_gaps": package.get("source_scope_gaps"),
         "modules_recorded": sorted(
             name for name, path in modules.items() if path is not None
         ),
