@@ -19,7 +19,7 @@
   },
   "coverage": "Two-station setup: DeskMate Setup communications persistence, native Telecom startup, Hayes prologue and dial bytes, virtual modem ring, answer and connect, one originate session with 22 typed bytes offered and queued to the answerer's port, and three documentary exemplars.",
   "attribution_limits": "File transfer and cross-version behaviour were inventoried but not exercised, so no protocol claim is made for either. Bytes queued to the answerer's port are not proof that its guest consumed or displayed them. Current tooling reports port-level consumption from the pinned taken counter, but the retained receipt predates that measurement and no saved artifact verifies application processing.",
-  "status": "campaign handed off: paired modem infrastructure, native connection and text receipt, hardened transport, pinned-protocol read validation and port-level taken accounting, FAT verification, three documentary exemplars, qualification matrix, runbook and 111 portable tests; file transfer, cross-version trials and the answerer's terminal view outstanding",
+  "status": "campaign handed off: paired modem infrastructure, native connection and text receipt, hardened transport, pinned-protocol read validation and port-level taken accounting, FAT verification, three documentary exemplars, qualification matrix, runbook and 113 portable tests; file transfer, cross-version trials and the answerer's terminal view outstanding",
   "measurements": [
     {"name": "emulated_guest_time_station_a", "value": 1989951, "unit": "ms",
      "scope": "campaign", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},

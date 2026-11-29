@@ -149,6 +149,12 @@ class SerialPortTests(unittest.TestCase):
         self.assertEqual(data, b'')
         self.assertEqual(meta['next'], 1)
 
+    def test_delayed_read_keeps_guest_transmit_time_as_provenance(self):
+        _, meta = SerialPort(FakeClient(chunks=[{
+            'data': '41', 'last_ms': 10, 'ms': 1000}]), port=2).receive()
+        self.assertEqual(meta['last_ms'], 10)
+        self.assertEqual(meta['ms'], 1000)
+
     def test_consumed_delta_comes_from_the_taken_counter(self):
         port = SerialPort(FakeClient(chunks=[{'data': '41', 'taken': 2},
                                              {'data': '', 'taken': 5}]), port=2)

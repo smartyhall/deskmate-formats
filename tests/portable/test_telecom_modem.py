@@ -142,6 +142,18 @@ class EscapePayloadTests(unittest.TestCase):
         self.assertEqual(pair.totals['a_to_b'], 4)
         self.assertTrue(bytes(out['b']).endswith(b'++++'))
 
+    def test_guarded_fourth_plus_cancels_the_escape_candidate(self):
+        pair, a, b, out = connected()
+        pair.feed(a, b'PAY', 20)
+        at = 20 + GUARD
+        pair.feed(a, b'+++', at)
+        self.assertTrue(a.escape_pending)
+        pair.feed(a, b'+', at + 10)
+        self.assertFalse(a.escape_pending)
+        self.assertEqual(a.state, 'data')
+        self.assertEqual(pair.totals['a_to_b'], 7)
+        self.assertTrue(bytes(out['b']).endswith(b'PAY++++'))
+
     def test_plus_run_split_across_feeds_does_not_manufacture_silence(self):
         pair, a, b, out = connected()
         pair.feed(a, b'+', 20)
