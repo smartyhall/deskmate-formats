@@ -67,6 +67,14 @@ The initial supplemental receipt contract (schema version 1) includes:
   [campaign report](../../research/native-installer-navigation-002.md). Session,
   capture and clone counts are measured; emulated time and quota are unknown and
   recorded as such.
+- [Address Book multicontact startup](freebuff-addressbook-multicontact-001-startup.json),
+  [native checkpoint](freebuff-addressbook-multicontact-001-checkpoint-native.json),
+  [completion](freebuff-addressbook-multicontact-001-completion.json) and
+  [review corrections](freebuff-addressbook-multicontact-001-review-corrections.json) —
+  the [FR-02 multicontact campaign](../../research/addressbook-multicontact-20261129.md).
+  Emulated guest time, session count and published fixture count are measured from the
+  socket journals and the repository; model identity and quota remain unknown and are
+  recorded as null.
 - [Corkboard storage startup](freebuff-corkboard-storage-001-startup.json),
   [checkpoint](freebuff-corkboard-storage-001-checkpoint-native.json) and
   [completion](freebuff-corkboard-storage-001-completion.json) — the

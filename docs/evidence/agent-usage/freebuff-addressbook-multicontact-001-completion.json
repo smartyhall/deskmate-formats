@@ -17,9 +17,9 @@
     "version": "deskmate_formats.automation.client protocol 1",
     "detail": "Per-trial socket journals, staged framebuffer captures, stopped-disk extraction and an independent FAT16 walker."
   },
-  "coverage": "B10-B20 matrix: selection-only control, third to fifth contact insertion, surname ties ordering both ways, same-length and length-changing field updates, last-row growth, deletion compaction, insertion after deletion, repeated identical save and a cold reopen.",
-  "attribution_limits": "One application build and machine profile; upper-case ASCII synthetic contacts only. Page growth, freed-space reuse, duplicate-name and non-ASCII collation, a tenth contact and other editions remain unmeasured.",
-  "status": "campaign complete: nine published native fixtures, one bounded multicontact writer, 15 portable tests, updated codec/compatibility/workplan statements, two corrected earlier over-readings",
+  "coverage": "B10-B20 native matrix plus a review-correction round: the writer's source and destination name domain, shrink and reordering-rename refusals, exact per-contact postconditions, the structural-versus-native contact limits, the integrated Filer comparison, three published captures and the readiness profile refresh.",
+  "attribution_limits": "One application build and machine profile; upper-case ASCII synthetic contacts only. Page growth, freed-space reuse, shrinking, reordering renames, duplicate and non-ASCII collation, a sixth contact and other editions remain unmeasured.",
+  "status": "campaign complete: nine published native fixtures, one bounded multicontact writer with an enforced measured name domain, 21 portable tests, three published captures, corrected codec/compatibility/workplan/readiness statements and a corrected Filer comparison",
   "measurements": [
     {"name": "emulated_guest_time_total", "value": 329156, "unit": "ms",
      "scope": "campaign", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
@@ -29,22 +29,25 @@
      "scope": "campaign", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
     {"name": "published_native_fixtures", "value": 9, "unit": "files",
      "scope": "campaign", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
+    {"name": "published_documentary_captures", "value": 3, "unit": "files",
+     "scope": "campaign", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
     {"name": "exact_reproductions", "value": 9, "unit": "files",
      "scope": "campaign", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
-    {"name": "focused_portable_tests", "value": 15, "unit": "tests",
-     "scope": "campaign", "semantics": "final", "observed_at": "completion", "reset_boundary": null},
-    {"name": "portable_suite_tests_run", "value": 1775, "unit": "tests",
+    {"name": "focused_portable_tests", "value": 21, "unit": "tests",
      "scope": "campaign", "semantics": "final", "observed_at": "completion", "reset_boundary": null}
   ],
   "measurement_note": "Provider allowance, tokens, context size and quota remain unobservable to the agent. No figure is estimated.",
   "checks": {
-    "focused_suite": "python -m unittest tests.portable.test_addressbook_multicontact - 15 tests, OK",
-    "full_portable_suite": "python -m unittest discover -s tests/portable -v - 1775 tests, 1745.967 s, 1 failure, 40 skipped",
-    "full_portable_suite_failure": "test_supervisor_driver.DriverTests.test_owner_termination_leaves_permanent_fence_and_read_only_restart fails identically in a clean detached worktree at base 00884e3f8d31, so it is pre-existing and environment-dependent rather than caused by this campaign. It is not in the Address Book scope and was not modified.",
-    "ruff": "ruff check on the three touched Python files - all checks passed",
-    "reuse": "python -m reuse lint - compliant, 2255/2255 files",
-    "repository_audit": "python tools/audit_repository.py - passed, 352 application-generated fixtures",
-    "website_and_browser": "not applicable; no site content, route or build input changed"
+    "focused_suite": "python -m unittest tests.portable.test_addressbook_multicontact - 21 tests, OK",
+    "readiness": "python tools/verify_format_readiness.py - exit 0; python -m unittest tests.portable.test_format_readiness - OK",
+    "reference_pages": "python -m unittest tests.portable.test_reference_pages - 28 tests, OK",
+    "ruff": "ruff check on the touched Python files - all checks passed",
+    "reuse": "python -m reuse lint - compliant, every tracked file covered",
+    "repository_audit": "python tools/audit_repository.py - passed, 352 application-generated fixtures and 146 documentary site images",
+    "website_build": "npm run build in website/ - 99 pages written, exit 0",
+    "website_tests": "npm test in website/ - 56 tests passed, 0 failed",
+    "browser": "built /applications/profiles/address-book/ served on 127.0.0.1: rendered three figures at 640x480, no CAPTURE PENDING placeholder, no console messages, every referenced asset 200",
+    "full_portable_suite": "not re-run in this correction round; the 2026-11-29 baseline run reported 1775 tests with the pre-existing Supervisor owner-termination failure that is being investigated separately"
   },
   "private_evidence": "13 trial directories with prepared, stage, quit and collected receipts, journals, screenshots, the campaign driver and the private registry remain outside Git."
 }

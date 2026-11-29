@@ -2389,6 +2389,54 @@
       "caption": "Express Publisher's File menu with the pointer resting on Save As... while Save carries the highlight one row above it.",
       "alt": "Express Publisher File menu open over a blank page, with Save highlighted in inverse video and the pointer drawn on the Save As... row below.",
       "rights_note": "Native guest framebuffer, unaltered; synthetic content only. Historical UI documentation under the operator's 2026-11-21 documentary-image authorization. Original interface: Power Up! Software Corporation and Tandy Corporation. Original vendor rights are retained."
+    },
+    {
+      "id": "ui.addressbook-multicontact-001.add-form-third-contact",
+      "page_id": "applications.profile-address-book",
+      "section_heading": "What it looked like",
+      "path": "addressbook-multicontact-001/ui.addressbook-multicontact-001.add-form-third-contact.png",
+      "sha256": "3fe6f2139e148bb60ceace1ed465a0e8804e4f5dba1a5f57a01710bc9ef25bc6",
+      "source_sha256": "3fe6f2139e148bb60ceace1ed465a0e8804e4f5dba1a5f57a01710bc9ef25bc6",
+      "size": 27703,
+      "width": 640,
+      "height": 480,
+      "origin": "documentary-software-ui-capture",
+      "source_id": "abmc001-add-form",
+      "caption": "Address Book 03.05.00 Add form during the FR-02 B11 trial: MIKE, BRAVO and work phone 555-0111 are typed into the blank card before the single save that created the third contact. The index still lists the two existing contacts.",
+      "alt": "Address Book card with First MIKE, Last BRAVO and Work 555-0111 filled in, the index showing ALPHA, ZULU and USER A, and the status line reading Current field: Work Phone.",
+      "rights_note": "Native guest framebuffer, unaltered; synthetic contacts only. Historical UI documentation under the operator's 2026-11-21 documentary-image authorization. Original interface: Tandy Corporation. Original vendor rights are retained."
+    },
+    {
+      "id": "ui.addressbook-multicontact-001.delete-confirmation",
+      "page_id": "applications.profile-address-book",
+      "section_heading": "What it looked like",
+      "path": "addressbook-multicontact-001/ui.addressbook-multicontact-001.delete-confirmation.png",
+      "sha256": "052c93d9471c1592f61d1f68b40316c4491802434be06d91e655a7e893a4c494",
+      "source_sha256": "052c93d9471c1592f61d1f68b40316c4491802434be06d91e655a7e893a4c494",
+      "size": 24403,
+      "width": 640,
+      "height": 480,
+      "origin": "documentary-software-ui-capture",
+      "source_id": "abmc001-delete-confirm",
+      "caption": "Address Book 03.05.00 Delete Record confirmation during the FR-02 B18 trial: the BRAVO,MIKE row is selected and the Are you sure? prompt offers OK and CANCEL. Confirming removed the row immediately, with no later save prompt.",
+      "alt": "Modal Delete Record dialog reading Are you sure? with OK and CANCEL buttons over the five-contact index, BRAVO,MIKE highlighted, Total entries: 5.",
+      "rights_note": "Native guest framebuffer, unaltered; synthetic contacts only. Historical UI documentation under the operator's 2026-11-21 documentary-image authorization. Original interface: Tandy Corporation. Original vendor rights are retained."
+    },
+    {
+      "id": "ui.addressbook-multicontact-001.address-menu",
+      "page_id": "applications.profile-address-book",
+      "section_heading": "What it looked like",
+      "path": "addressbook-multicontact-001/ui.addressbook-multicontact-001.address-menu.png",
+      "sha256": "5d76a20d29c6e2bcb6e4c16be68808acc240852e3f72678bc12c939f6a83bfe5",
+      "source_sha256": "5d76a20d29c6e2bcb6e4c16be68808acc240852e3f72678bc12c939f6a83bfe5",
+      "size": 25267,
+      "width": 640,
+      "height": 480,
+      "origin": "documentary-software-ui-capture",
+      "source_id": "abmc001-address-menu",
+      "caption": "Address Book 03.05.00 Address menu during the FR-02 B18 trial: Add, Copy, Delete, Add to list, Find and Call with their shortcuts, and the disabled Delete from list and Find next entries.",
+      "alt": "Address menu over the contact index listing Add Ctrl+A, Copy, Delete Ctrl+D, Add to list..., greyed Delete from list..., Find... Ctrl+F, greyed Find next, and Call Ctrl+C.",
+      "rights_note": "Native guest framebuffer, unaltered; synthetic contacts only. Historical UI documentation under the operator's 2026-11-21 documentary-image authorization. Original interface: Tandy Corporation. Original vendor rights are retained."
     }
   ]
 }

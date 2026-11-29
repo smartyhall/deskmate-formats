@@ -3,9 +3,9 @@
 Campaign `fr02-addressbook-multicontact`, owner Freebuff (native desktop agent),
 base `00884e3f8d31f749809c7d5a4056cf6c02354e15` on branch
 `freebuff/addressbook-multicontact-001`, dedicated worktree. Matrix scope:
-`addressbook.personal.030500` rows B10–B20 of the FR-02 plan
-(`docs/research/format-readiness/campaigns/02-addressbook-multicontact.md` on the
-readiness workstream, which is not merged into this base).
+`addressbook.personal.030500` rows B10–B20 of the [FR-02 plan](../format-readiness/campaigns/02-addressbook-multicontact.md),
+which is integrated on main with the rest of the
+[format readiness campaign](../format-readiness/README.md) (merged in PR #234).
 
 This report records **native observations, exact bytes and one bounded writer**.
 It does not claim arbitrary multicontact support: the writer is exact for the
@@ -99,8 +99,12 @@ it took ordinal 20 and the row that moved up took 19, without any allocator
 step. B18's deletion renumbered `19,20` to `18,19`. The descriptor "next" token
 is likewise `16 + count` in all twelve states, including after deletions that
 *decremented* it (`00021`→`00020`). Previous "next-identifier" language
-therefore over-described the evidence: this profile has no persistent record
-identity. A reader or writer must not treat these bytes as stable identifiers.
+therefore over-described the evidence. Within this profile the two-byte prefix is
+a **demonstrated positional ordinal**, not a persistent identity: no measured
+operation preserved an id across a renumbering. That is a statement about these
+specimens and this version only; it does not claim that no DeskMate format, or
+no other Address Book release, keeps stable record numbers, and Filer's own
+specimens show the same `80 10`-style prefix renumbered on growth and deletion.
 
 ### 2. Insertion appends physically and inserts by index
 
@@ -204,44 +208,112 @@ index entries that locate the rows they sort, and plain byte order with no
 duplicate full names. Anything else raises `DatabaseError` with a specific code
 (`unsupported_layout`, `unsupported_schema`, `unsupported_collation`,
 `unsupported_encoding`, `unsupported_capacity`, `unsupported_value`,
-`postcondition`). Only FirstName, LastName, City and Work Phone are writable —
-the four fields with controlled UI evidence. Names must be upper-case printable
-ASCII.
+`unsupported_shrink`, `postcondition`). Only FirstName, LastName, City and Work
+Phone are writable — the four fields with controlled UI evidence.
+
+Both the source rows and the destination values are held to the **measured name
+domain**: non-empty, and composed only of upper-case A–Z and spaces, because
+those are the only characters any native specimen sorts. Digits, punctuation,
+lower case, accented characters and blank or all-space names are refused in the
+source on read and in a value on write. City and Work Phone keep printable ASCII
+with their declared widths; a blank City is ordinary in the native specimens.
+
+Three limits are kept apart on purpose:
+
+* **Structurally**, the one-digit current-record field and the one-page index
+  array allow `STRUCTURAL_MAX_CONTACTS = 9` on the measured ten-page layout.
+* **Natively**, the largest book any specimen reached is five contacts
+  (`NATIVE_TESTED_MAX_CONTACTS = 5`). Six to nine are a structural
+  extrapolation: the writer permits them, the documentation does not call them
+  natively accepted, and no test asserts native compatibility for them.
+* **Unmeasured whole-file behaviour** — page addition, allocator reuse, and any
+  other edition — stays refused or outside the module.
+
+Update semantics are deliberately narrower than "any edit":
+
+* a same-length value that keeps the contact's index position is rewritten in
+  place (B14, B16);
+* a longer value on the last physical row grows that row in place (B17);
+* a longer value on any other row is a delete plus tail append with renumbering
+  (B15);
+* **shrinking** any field is refused (`unsupported_shrink`): no specimen records
+  a shorter value, and neither the compaction nor the freed-tail behaviour of a
+  shrink has been observed;
+* a **rename that would move the contact to a different index position** is
+  refused (`unsupported_collation`): B12 and B13 measured how a *new* row is
+  inserted into its sorted position, not how an in-place rename reorders an
+  existing index, and the two are not interchangeable.
 
 Each operation re-validates its own output and rejects any change outside an
 explicit allowlist of spans: the DATA page, the index entry array, the two
 counters, and the current-record digit. Unknown bytes elsewhere are preserved by
 construction and proven preserved by comparison.
 
+Every operation ends with an exactness postcondition rather than a spot check: the
+result is re-read, the display-order field tuples must equal the intended state
+exactly, every unrelated contact must be byte-identical and in the same display
+position, the count must be as intended, and the current-record digit must point
+at the edited, appended or newly current contact. A test asserts that equality
+contact by contact.
+
 Reproduction status: from the retained native two-contact fixture and the pinned
 chain, the module reproduces **all nine** published specimens byte for byte —
-B11, B12, B13, B14, B15, B17, B16, B18, and B19 — without loading them. B10 and
-B20 are controls (no operation), and the cold reopen differs only by the
-selection digit, which the module does not model.
+B11, B12, B13, B14, B15, B17, B16, B18, and B19 — without loading them, under the
+narrower rules above. B10 and B20 are controls (no operation), and the cold
+reopen differs only by the selection digit, which the module does not model.
 
-## Comparative database research (FR-01 Filer, concurrently)
+## Comparative database research
 
-Address Book findings stand alone; this section compares them with what is
-*already published* about Filer and Calendar, and preserves the disagreements.
-FR-01's live Filer results were not available to this campaign and are not
-described here.
+Address Book findings stand alone. This comparison uses only evidence already
+integrated on main — the [Filer native records](filer-native-20261117.md)
+(QRECORD creation, the F01–F07 row series, the five-insertion pressure test, the
+native sort and deletion), the [Filer static inventory](filer-f00-f02.md), and
+[Historical Utility Qualification 002](historical-utility-qualification-20261127.md)
+(DBrepair and Fil2dbf on a native QRECORD file). It deliberately does **not**
+depend on the concurrently running FR-01 campaign, whose results are not cited
+here.
 
-| Aspect | Address Book 3.05 (measured here) | Filer (published static only) | Calendar (published) |
+| Aspect | Address Book 3.05 (FR-02) | Filer 3.05 (integrated native evidence) | Calendar (published) |
 | --- | --- | --- | --- |
-| Physical placement | tail append; delete-plus-append for non-tail growth | no native record created; placement unmeasured | chronological pages, append within page, new pages appended |
-| Index ordering | separate six-byte `(page, in-page offset, ordinal)` array sorted LastName/FirstName; physical order unrelated | no index observed natively; literals only | chronological unique LE16 triples |
-| Allocation and capacity | no allocation observed: the chain only grows inside page 4; no page addition in any trial | page semantics untested | MSB-first packed 12-bit page chain, new page on shortage |
-| Identifier assignment | **no identifier**: the two prefix bytes are `16 + row index` and are renumbered by edits and deletions | unmeasured | record numbers appear in index triples |
-| Deletion | immediate compaction, zeroed tail, counters decremented, no tombstone | unmeasured | an earlier deletion did not change the page chain |
-| Compaction | every deletion compacts | unmeasured | not observed |
-| Space reuse | none needed; the chain is compact after every operation | unmeasured | allocator can reuse free slots in the map |
+| Physical placement | tail append at the DATA page end; a non-final row that must grow is deleted and re-appended at the tail | tail append: QRECORD's single row at `0x1800`, CARMAINT F01's 24-byte row at `0x2000`; F07 growth leaves the grown record at a new offset | chronological pages, append within page, new pages appended |
+| Index ordering | six-byte `(page, in-page offset, ordinal)` triples, sorted by LastName then FirstName; physical order unrelated | six-byte little-endian triples `(page, offset, id)`; F02 puts the new row first because the directory key sorts it first, and the Sort dialog agrees | chronological unique LE16 triples |
+| Allocation and capacity | no page addition in any trial: everything stays inside DATA page 4 | five 210-byte insertions appended page 14; DATA chain `8 → 14`, index stays on page 9, header words `0x2C–0x2D` and `0x36–0x37` change | MSB-first packed 12-bit page chain, new page on shortage |
+| Identifier assignment | the two prefix bytes are `16 + row index`; B15 and B18 renumber them | prefix `80 10` with a next-like token `17` for one record; F07 reports both record ids differing from the parent after growth, and F06 moves ALFA2 from id 17 to 16 | record numbers appear in index triples |
+| Deletion | immediate on confirmation, with no save prompt | after close: F05 is byte-identical to F01, F06 compacts with a zero-filled DATA tail | an earlier deletion did not change the page chain |
+| Compaction | every deletion compacts and zeroes the vacated tail | F06 compacts; no `44` retired row remains in DATA. The close-time trigger is unmeasured, and the retained Calendar row (E16) and INVNTORY's two static retired LAYOUTS rows show this is not a shared rule | not observed |
+| Space reuse | none needed; the chain is compact after every operation | no freed slot was reused; insertion-after-deletion is unmeasured | allocator can reuse free slots in the map |
+| Counters | two ASCII tokens: count and `16 + count` | three: count, an opaque zero token and the next-like id (`00001/000/00017`) | measured transitions, bounded semantics |
+| Metadata under maintenance | DBCOLS, LAYOUTS, GRAPHICS and CONFIG bytes identical through every row edit, deletion and growth | DBrepair converged a dangling locator to the same normalized file but **changed DBCOLS ids** | not compared |
 
-The important disagreement to preserve is the **identifier model**. Calendar's
-triples carry record numbers, and Address Book's triples carry a position that
-looks like one until an edit or deletion renumbers it. Treating Address Book
-rows as having stable IDs — the reading implied by earlier "next-ID" wording —
-would be wrong. Filer's model is still unmeasured, and this campaign deliberately
-does not force it into either shape.
+The applications agree on more than the 2026-11-17 static comparison could show:
+both append at the DATA tail, both sort a separate index by a directory key, both
+renumber positional ids when a row moves or a deletion compacts, and both leave a
+zero-filled DATA tail after compaction. Preserving those agreements matters — a
+single shared framing is a supported hypothesis, but the disagreements are
+stronger evidence against forcing one model:
+
+* **Capacity.** Filer appended a page under pressure; Address Book never needed
+  to, and its page-addition behaviour is unmeasured rather than absent. No test
+  or writer here assumes Filer's `8 → 14` behaviour applies to ADR.
+* **Deletion timing.** Address Book committed the deletion immediately and exited
+  without a save prompt; Filer's compaction was observed at close, and its
+  trigger before or during close remains unmeasured.
+* **Retirement.** Neither file kept a retired row in this size, but Calendar did,
+  and INVNTORY ships static retired LAYOUTS rows. "No tombstones" is an Address
+  Book observation, not a DeskMate-wide rule.
+* **Counter shape.** Address Book has two counters; Filer has three, including an
+  opaque zero. They should not be collapsed into one field map.
+* **Maintenance rewriting metadata.** DBrepair changed DBCOLS ids in a Filer
+  file; no Address Book utility has been exercised, so the ADR metadata
+  invariance recorded here is only for direct application edits.
+
+The identifier question is the one most easily over-read. Address Book's triples
+carry a position that looks like an id until an edit or deletion renumbers it;
+Filer's triples carry ids that F07 and F06 also reassigned. Calendar's carry
+record numbers across a measured deletion. The honest statement is that these
+are positional in the measured Address Book and Filer specimens and
+record-numbered in the measured Calendar specimens — not that any application
+has no identity model at all.
 
 No shared database infrastructure was modified: this change is confined to
 `addressbook/` and its tests, so it cannot conflict with FR-01's Filer work.
@@ -266,22 +338,27 @@ No shared database infrastructure was modified: this change is confined to
 
 ## Validation
 
-Portable regression: `tests/portable/test_addressbook_multicontact.py`, 15 tests
+Portable regression: `tests/portable/test_addressbook_multicontact.py`, 21 tests
 covering the nine exact transitions, the geometry invariants of each rule, and
-15 refusal paths (opt-in, encoding, case, width, field, position, counters,
-index, ordinals, current digit, duplicate name, capacity, schema, truncated
-file, immutability, no-overwrite) — all pass. `ruff check` is clean on the
-three touched Python files, `python -m reuse lint` is compliant, and
-`python tools/audit_repository.py` passes with 352 application-generated
-fixtures.
+the refusal paths (opt-in, encoding, name domain on both source and destination,
+width, field, position, counters, index, ordinals, current digit, duplicate
+name, capacity, structural-versus-native limit, shrinking, reordering renames,
+schema, truncated file, immutability, no-overwrite) — all pass. The exactness
+tests compare every unrelated contact field by field after an update, an append
+and a deletion. `ruff check` is clean on the three touched Python files,
+`python -m reuse lint` is compliant, and `python tools/audit_repository.py`
+passes with 352 application-generated fixtures and 146 documentary site images.
 
 The full portable suite ran 1 775 tests in 1 746 s with one failure and 40
 skips. The failure,
 `test_supervisor_driver.DriverTests.test_owner_termination_leaves_permanent_fence_and_read_only_restart`,
 reproduces identically in a clean detached worktree at base
 `00884e3f8d31`, so it predates this campaign and lies outside Address Book
-scope. Website and browser checks do not apply: no site content, route or build
-input changed. Full results are in the completion receipt.
+scope; it is being investigated separately and was neither modified nor
+suppressed. Because this change also edits website inputs (`compatibility.md`,
+`format-workplan.md`, the reference-image manifest and its assets), the website
+build, its Node tests and a browser check of the built pages are part of the
+verification; results are in the completion receipt.
 
 ## Publication
 
@@ -293,10 +370,14 @@ original, raw framebuffer, socket journal, or guest disk is published.
 Private evidence (13 trial directories, per-trial journals, screenshots,
 prepared/collected receipts) is retained outside Git with a private index.
 
-**Visual exemplars:** verbatim framebuffer captures of the Add form, the delete
-confirmation, and the Address menu exist in the private evidence set; they were
-not republished because they were not curated into the site image manifest in
-this campaign. The committed `.ADR` specimens are the primary evidence.
+**Visual exemplars:** three unaltered native framebuffer captures are published
+under `website/src/assets/reference/addressbook-multicontact-001/` and declared
+in `website/reference-images.json` with rights notes and provenance: the Add form
+filled for the B11 third contact (`add-form-third-contact`), the B18 *Delete
+Record / Are you sure?* confirmation (`delete-confirmation`), and the Address
+menu with its disabled entries (`address-menu`). They contain synthetic contacts
+only and use the established `LicenseRef-DeskMate-Documentary-Capture`
+classification. The committed `.ADR` specimens remain the primary evidence.
 
 ## Remaining experiments
 
@@ -311,3 +392,9 @@ this campaign. The committed `.ADR` specimens are the primary evidence.
 5. `Fil2dbf` export of a multicontact book as an independent reading oracle.
 6. The same matrix on a 3.03 installation, since its README documents different
    field widths.
+7. A shrink trial (shorter City or Work Phone, on the last row and in the middle)
+   to qualify the currently refused operation, and a same-length rename that
+   reorders the index, to replace the refused reordering path with measured
+   behaviour.
+8. A sixth contact, to move part of the structural 6–9 range into native
+   evidence.

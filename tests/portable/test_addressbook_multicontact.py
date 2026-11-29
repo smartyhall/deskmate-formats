@@ -9,7 +9,8 @@ import tempfile
 import unittest
 
 from deskmate_formats.addressbook.multicontact import (
-    Book, append_contact, delete_contact, update_field)
+    Book, NATIVE_TESTED_MAX_CONTACTS, STRUCTURAL_MAX_CONTACTS,
+    append_contact, delete_contact, update_field)
 from deskmate_formats.addressbook.personal import Contact, parse_bytes
 from deskmate_formats.addressbook.writer import write_new
 from deskmate_formats.database import DatabaseError
@@ -226,6 +227,79 @@ class BoundedRefusalTests(unittest.TestCase):
         one = fixture('a01-historical-match-tool-generated.adr')
         with self.assertRaises(DatabaseError):
             delete_contact(one, 0, experimental=True)
+
+    def test_measured_name_domain_is_enforced_on_destination_values(self):
+        for value in ('MIKE2', "O'NEIL", 'MIKE-', 'M1KE', 'M@KE', '', '   '):
+            with self.subTest(value=value), self.assertRaises(DatabaseError):
+                update_field(self.source, 1, 'first_name', value, experimental=True)
+        for value in ('MIKE2', "O'NEIL", 'MIKE-', 'M1KE', 'M@KE', '   '):
+            with self.subTest(value=value), self.assertRaises(DatabaseError):
+                append_contact(self.source, Contact(value, 'DELTA'), experimental=True)
+        with self.assertRaises(ValueError):
+            # The verified Contact type already refuses a blank name.
+            append_contact(self.source, Contact('', 'DELTA'), experimental=True)
+        for value in ('MIKE', 'MARCUS', 'MARY ANN'):
+            with self.subTest(value=value):
+                # Upper-case A-Z and spaces are the measured domain and are accepted
+                # whenever length and index position stay qualified.
+                result = update_field(self.source, 1, 'first_name', value, experimental=True)
+                self.assertEqual(Book(result).ordered[1].fields[1], value.encode('ascii'))
+
+    def test_measured_name_domain_is_enforced_on_source_rows(self):
+        for offset, byte in ((0x1005, ord('1')), (0x1005, ord('a')), (0x1005, ord('.'))):
+            with self.subTest(byte=byte):
+                tampered = bytearray(self.source)
+                tampered[offset] = byte
+                with self.assertRaises(DatabaseError) as caught:
+                    Book(bytes(tampered))
+                self.assertEqual(caught.exception.code, 'unsupported_collation')
+        spaced = bytearray(self.source)
+        spaced[0x1005] = 0x20  # 'TE T' stays inside the measured A-Z/space domain
+        self.assertEqual(Book(bytes(spaced)).count, 2)
+
+    def test_shrinking_a_field_is_refused(self):
+        grown_city = fixture('m5-city-growth-middle-row-20261129.adr')
+        with self.assertRaises(DatabaseError) as caught:
+            update_field(grown_city, 1, 'city', 'MET', experimental=True)
+        self.assertEqual(caught.exception.code, 'unsupported_shrink')
+        grown_phone = fixture('m6-phone-growth-last-row-20261129.adr')
+        with self.assertRaises(DatabaseError) as caught:
+            update_field(grown_phone, 1, 'work_phone', '555-0999', experimental=True)
+        self.assertEqual(caught.exception.code, 'unsupported_shrink')
+        with self.assertRaises(DatabaseError) as caught:
+            update_field(grown_phone, 1, 'work_phone', '', experimental=True)
+        self.assertEqual(caught.exception.code, 'unsupported_shrink')
+
+    def test_rename_that_reorders_the_index_is_refused(self):
+        five = fixture('m3-tie-later-first-name-20261129.adr')
+        with self.assertRaises(DatabaseError) as caught:
+            update_field(five, 1, 'last_name', 'ALPHA', experimental=True)
+        self.assertEqual(caught.exception.code, 'unsupported_collation')
+        three = fixture('m1-third-contact-20261129.adr')
+        with self.assertRaises(DatabaseError) as caught:
+            update_field(three, 2, 'last_name', 'AARDVARK', experimental=True)
+        self.assertEqual(caught.exception.code, 'unsupported_collation')
+
+    def test_update_preserves_unrelated_contacts_and_display_positions(self):
+        before = Book(fixture('m3-tie-later-first-name-20261129.adr'))
+        result = update_field(fixture('m3-tie-later-first-name-20261129.adr'),
+                              3, 'work_phone', '555-0144', experimental=True)
+        after = Book(result)
+        self.assertEqual([row.fields for row in after.ordered],
+                         [row.fields if row is not before.ordered[3]
+                          else before.ordered[3].fields[:8] + (b'555-0144',) + before.ordered[3].fields[9:]
+                          for row in before.ordered])
+        for untouched in (0, 1, 2, 4):
+            self.assertEqual(after.ordered[untouched].fields,
+                             before.ordered[untouched].fields)
+        self.assertEqual(after.current, 4)
+        self.assertEqual([row.ordinal for row in after.rows],
+                         [row.ordinal for row in before.rows])
+
+    def test_structural_limit_is_distinct_from_the_native_tested_maximum(self):
+        self.assertEqual(NATIVE_TESTED_MAX_CONTACTS, 5)
+        self.assertEqual(STRUCTURAL_MAX_CONTACTS, 9)
+        self.assertEqual(Book(fixture('m9-insert-after-delete-20261129.adr')).count, 5)
 
     def test_capacity_and_current_digit_bounds_are_enforced(self):
         source = self.source

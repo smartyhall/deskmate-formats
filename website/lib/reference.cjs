@@ -376,7 +376,9 @@ function renderSource(entry) {
     }
   }
   // A placeholder is authored layout, not an image or a historical evidence record.
-  const missingApplicationImages = new Set(["applications.profile-address-book","applications.profile-music","applications.profile-sound","applications.profile-print-companion","applications.profile-automatic-house","applications.profile-quicken2","applications.profile-print-magic"]);
+  const missingApplicationImages = new Set(["applications.profile-music","applications.profile-sound","applications.profile-print-companion","applications.profile-automatic-house","applications.profile-quicken2","applications.profile-print-magic"]);
+  // applications.profile-address-book moved out of the placeholder set with the
+  // 2026-11-29 multicontact captures, which carry their own page placement.
   const placeholderHeading = entry.id === "applications.overview" ? "Desktops in everyday use"
     : missingApplicationImages.has(entry.id) ? "What it looked like" : null;
   if (placeholderHeading) {
