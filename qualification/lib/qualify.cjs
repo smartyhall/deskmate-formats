@@ -21,6 +21,8 @@ const { runChecks } = require("./checks.cjs");
 const playwright = { chromium, firefox, webkit };
 const DEFAULT_TIMEOUT = 30000;
 const SERIOUS = new Set(["serious", "critical"]);
+// Firefox rejects full-page images with either dimension above this limit.
+const MAX_CAPTURE_DIMENSION = 32767;
 
 function slug(value) {
   return value.replace(/^\/|\/$/g, "").replace(/[^a-z0-9]+/gi, "-") || "home";
@@ -90,6 +92,42 @@ function renderingState(result) {
   if (result.problems.length) return "failed";
   if (result.checks?.some((check) => check.inconclusive)) return "inconclusive";
   return "passed";
+}
+
+function screenshotScale({ width, height, devicePixelRatio }) {
+  if (![width, height, devicePixelRatio].every((value) => Number.isFinite(value) && value > 0)) {
+    throw new Error("invalid full-page capture dimensions");
+  }
+  if (Math.ceil(Math.max(width, height)) > MAX_CAPTURE_DIMENSION) {
+    throw new Error("full-page CSS dimensions exceed the capture limit");
+  }
+  return Math.ceil(Math.max(width, height) * devicePixelRatio) > MAX_CAPTURE_DIMENSION ? "css" : "device";
+}
+
+async function captureFullPage(tab, out, file, problems) {
+  try {
+    // Measure after checks and axe: deferred images may have changed page height.
+    const dimensions = await tab.evaluate(() => ({
+      width: Math.max(document.body.scrollWidth, document.documentElement.scrollWidth,
+        document.body.offsetWidth, document.documentElement.offsetWidth,
+        document.body.clientWidth, document.documentElement.clientWidth),
+      height: Math.max(document.body.scrollHeight, document.documentElement.scrollHeight,
+        document.body.offsetHeight, document.documentElement.offsetHeight,
+        document.body.clientHeight, document.documentElement.clientHeight),
+      devicePixelRatio: window.devicePixelRatio,
+    }));
+    const scale = screenshotScale(dimensions);
+    const bytes = await tab.screenshot({ path: path.join(out, file), fullPage: true, scale });
+    return {
+      file, sha256: crypto.createHash("sha256").update(bytes).digest("hex"), bytes: bytes.length,
+      fullPage: true, scale, cssWidth: dimensions.width, cssHeight: dimensions.height,
+    };
+  } catch (error) {
+    // Preserve the failed rendering and continue the matrix. A missing image
+    // is a finding, not a successful rendering or a silently cropped capture.
+    problems.push(`full-page screenshot failed: ${String(error.message || error).split("\n")[0]}`);
+    return null;
+  }
 }
 
 async function qualifyPage(context, page, options, engine, profile) {
@@ -200,8 +238,7 @@ async function qualifyPage(context, page, options, engine, profile) {
 
   const name = `${engine}-${profile.name}-${slug(page.route)}`;
   const file = `${name}.png`;
-  await tab.screenshot({ path: path.join(options.out, file), fullPage: true });
-  const bytes = fs.readFileSync(path.join(options.out, file));
+  const screenshot = await captureFullPage(tab, options.out, file, problems);
 
   await tab.close();
   return {
@@ -216,7 +253,7 @@ async function qualifyPage(context, page, options, engine, profile) {
     console: consoleMessages,
     failedRequests,
     pageErrors,
-    screenshot: { file, sha256: crypto.createHash("sha256").update(bytes).digest("hex"), bytes: bytes.length },
+    screenshot,
     durationMs: Date.now() - started,
     problems,
   };
@@ -283,4 +320,4 @@ async function qualify(options) {
   return { summary, results };
 }
 
-module.exports = { qualify, canonicalMatches, pagesFromMap, normalizeRoute, validateRoute, parsePages, renderingState, slug, DEFAULT_TIMEOUT, SERIOUS };
+module.exports = { qualify, canonicalMatches, pagesFromMap, normalizeRoute, validateRoute, parsePages, renderingState, slug, DEFAULT_TIMEOUT, SERIOUS, screenshotScale, captureFullPage };

@@ -82,6 +82,13 @@ critical violations are findings; all violations are recorded.
 `--out` receives:
 
 - `<engine>-<profile>-<route>.png` full-page screenshots with SHA-256 digests;
+  device-pixel scale normally, CSS-pixel scale when a device-pixel dimension
+  would exceed 32,767 (for example, long mobile pages at DPR 3). The JSON
+  records capture scale and measured full-page CSS dimensions. The viewport
+  and device pixel ratio used for qualification are unchanged. If full-page
+  capture is impossible even at CSS scale, or the browser rejects capture,
+  record a failed rendering without a screenshot and continue the matrix.
+  No viewport-only crop is substituted and required checks are not bypassed;
 - `qualification-summary.json` — engines with versions, per-rendering status,
   observed dimensions, checks, console messages, failed requests, axe results;
 - `contact-sheet.html` — grouped by engine and profile, failures highlighted;

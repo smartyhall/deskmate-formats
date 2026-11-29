@@ -28,7 +28,7 @@ function contactSheet(results, summary) {
       const details = [
         `${result.observed?.width || "?"}x${result.observed?.height || "?"} @${result.observed?.devicePixelRatio || "?"}x`,
         `status ${result.status}`,
-        result.screenshot ? `${Math.round(result.screenshot.bytes / 1024)} KB` : "no screenshot",
+        result.screenshot ? `${Math.round(result.screenshot.bytes / 1024)} KB${result.screenshot.scale ? ` · ${result.screenshot.scale}-pixel full page` : ""}` : "no screenshot",
       ].join(" · ");
       const notes = [
         ...result.problems,
