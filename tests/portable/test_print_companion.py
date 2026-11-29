@@ -97,6 +97,8 @@ class NativeNoticeTest(unittest.TestCase):
         self.assertEqual(body.text, 'MOON LAB\nOPEN TODAY\nBRING HELMETS')
 
     def test_rejects_notice_span_control_bytes_and_truncation(self):
+        # The illustrated span is 112 bytes; a smaller nonzero value is not a
+        # measured form and is refused rather than silently shifting the body.
         illustrated = raw('W0415039.NOT')
         malformed = bytearray(illustrated)
         pack_into('<H', malformed, 0x67, 0xFFF0)
@@ -110,6 +112,27 @@ class NativeNoticeTest(unittest.TestCase):
             print_companion.parse_bytes(raw('W0414325.NOT')[:-1], 'notice')
         with self.assertRaises(print_companion.PrintCompanionFormatError):
             print_companion.parse_bytes(raw('p16-notice-third-line.NOT') + b'\x00', 'notice')
+
+
+class ReaderRejectionTest(unittest.TestCase):
+    def test_undercounted_graphics_span_is_refused(self):
+        original = raw('W0414325.NOT')
+        for span in (1, 3, 5, print_companion.NOTICE_MIN_GRAPHICS - 1):
+            malformed = bytearray(original)
+            pack_into('<H', malformed, 0x67, span)
+            with self.subTest(span=span), self.assertRaises(print_companion.PrintCompanionFormatError):
+                print_companion.parse_bytes(malformed, 'notice')
+
+    def test_carriage_return_is_only_valid_in_the_notice_body(self):
+        for name, kind, offset in (('W0414155.CRD', 'card', 0xDA + 5),
+                                   ('W0414444.PER', 'letter', 0x76 + 3),
+                                   ('W0414359.NTG', 'tag', 0x31 + 1)):
+            malformed = bytearray(raw(name))
+            malformed[offset] = 0x0D
+            with self.subTest(name=name), self.assertRaises(print_companion.PrintCompanionFormatError):
+                print_companion.parse_bytes(malformed, kind)
+        body, = read('p16-notice-third-line.NOT').fields
+        self.assertEqual(body.text, 'MOON LAB\nOPEN TODAY\nBRING HELMETS')
 
 
 class NativeLetterTest(unittest.TestCase):

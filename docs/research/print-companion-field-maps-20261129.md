@@ -108,6 +108,23 @@ not run.
 - The embedded graphics form documented for Notices is not shared with Cards,
   Personal Letters or Name Tags in any measured specimen.
 
+## Reader rejection review
+
+Mutation probes against the committed specimens found two cases where the
+first reader silently reinterpreted a document instead of refusing it. Both are
+now rejected and covered by regressions in
+`tests/portable/test_print_companion.py`.
+
+| Input | Previous behaviour | Correction |
+| --- | --- | --- |
+| Notice with a nonzero graphics length below the 106-byte measured form | Accepted; the declared span was skipped and the body lost leading characters (span 1 turned `MOON LAB…` into `OON LAB…`) | A nonzero span shorter than the measured form is refused as unsupported |
+| `0D` inside a Card pane string, Letter date or Name Tag face name | Accepted and rendered as a line break, although only the Notice body uses that separator | Only the Notice body permits `0D`; every other measured string refuses it |
+
+Everything else probed was already refused: a Card read as a Notice and the
+reverse, a Letter read as a Notice, an illustrated Notice read as a Card,
+trailing bytes after a Notice body, `0A` in a Notice body, empty input and a
+description-only file.
+
 ## Limits
 
 - One controlled change per document type, except Notices' two specimens and

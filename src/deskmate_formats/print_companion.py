@@ -22,6 +22,7 @@ CARD_RESERVED = (0x6D, 0x84)
 NOTICE_HEADER_SIZE = 0x50
 NOTICE_GRAPHICS_LENGTH_OFFSET = 0x67
 NOTICE_TEXT_BASE = 0x6B
+NOTICE_MIN_GRAPHICS = 0x6A
 LETTER_LENGTH_OFFSETS = (0x6A, 0x6C, 0x6E, 0x70)
 LETTER_GUARD = (1, 1)
 LETTER_TEXT_START = 0x76
@@ -69,13 +70,18 @@ def _decode(raw, where):
         raise PrintCompanionFormatError(f'unreadable text at {where}') from exc
 
 
-def _text_run(data, start, limit, where):
-    """Return one NUL-terminated printable string inside ``limit``."""
+def _text_run(data, start, limit, where, allow_cr=False):
+    """Return one NUL-terminated printable string inside ``limit``.
+
+    Only the Notice body is known to use ``0D`` between lines; every other
+    measured field rejects it instead of reinterpreting the character.
+    """
     stop = data.find(b'\x00', start, limit)
     _require(stop >= 0, f'unterminated string at {where}')
     raw = data[start:stop]
     _require(raw, f'empty string at {where}')
-    _require(all(32 <= byte < 127 or byte == 0x0D for byte in raw),
+    allowed = 0x0D if allow_cr else None
+    _require(all(32 <= byte < 127 or byte == allowed for byte in raw),
              f'unsupported control byte in {where}')
     return TextField(where, start, len(raw) + 1, raw, _decode(raw, where).replace('\r', '\n'))
 
@@ -125,12 +131,14 @@ def _card(data):
 def _notice(data):
     _require(len(data) >= NOTICE_TEXT_BASE, 'truncated notice')
     span = int.from_bytes(data[NOTICE_GRAPHICS_LENGTH_OFFSET:NOTICE_GRAPHICS_LENGTH_OFFSET + 2], 'little')
+    _require(span == 0 or span >= NOTICE_MIN_GRAPHICS,
+             'graphics span is smaller than the measured form')
     text_start = NOTICE_TEXT_BASE + span
     _require(text_start < len(data), 'graphics span exceeds the notice')
     graphics = data[NOTICE_TEXT_BASE:text_start] or None
     body = data[text_start:]
     _require(body.endswith(b'\x00') and b'\x00' not in body[:-1], 'notice body is not one string')
-    field = _text_run(data, text_start, len(data), 'body')
+    field = _text_run(data, text_start, len(data), 'body', allow_cr=True)
     _require(field.offset + field.declared_length == len(data), 'unexpected bytes after the notice body')
     unsupported = () if graphics is None else (
         'graphics span framing: only the declared length is validated, not its contents',)

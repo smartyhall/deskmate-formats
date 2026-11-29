@@ -14,9 +14,23 @@
     "limitations": "token, credit and allowance figures are null rather than inferred"
   },
   "measurements": [
-    {"metric": "native_trials_completed", "value": 3, "unit": "trials", "scope": "campaign", "semantics": "cumulative", "observed_utc": "2026-11-29T19:55:00Z"},
-    {"metric": "native_sessions_discarded", "value": 2, "unit": "sessions", "scope": "campaign", "semantics": "cumulative", "observed_utc": "2026-11-29T19:40:00Z"}
+    {
+      "metric": "native_trials_completed",
+      "value": 3,
+      "unit": "trials",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_utc": "2026-11-29T19:55:00Z"
+    },
+    {
+      "metric": "native_sessions_discarded",
+      "value": 2,
+      "unit": "sessions",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_utc": "2026-11-29T19:40:00Z"
+    }
   ],
-  "checkpoint_status": "complete: reader, tests, fixtures, reference and evidence updated; PR opened for independent review",
+  "checkpoint_status": "complete: reader, fixtures and evidence delivered; integration corrections (REUSE sidecar, packaged-audit sync, two rejection defects) are recorded in freebuff-format-fr05-print-companion-field-maps-20261129-integration-corrections.json",
   "notes": "Usage meters are not exposed to this provider; only campaign-local counts are recorded."
 }
