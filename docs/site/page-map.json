@@ -1178,7 +1178,7 @@
       "section": "research",
       "subsection": "Application and system studies",
       "order": 98,
-      "summary": "Telecom 003 executes the transfer procedure: the terminal connection reproduces and list focus is verified, while the native transfer fails above the transport with empty destinations and no protocol byte.",
+      "summary": "Telecom 003 executes the transfer procedure: the terminal connection reproduces and list focus is verified, while the receiver creates an empty destination and no protocol byte crosses, for reasons the campaign leaves unresolved.",
       "date": "2026-11-29",
       "is_hub": false,
       "role": "dated-research",

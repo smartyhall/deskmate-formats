@@ -4,7 +4,7 @@
   "observed": "2026-11-29 host local time; exact UTC instant not recorded",
   "branch": "freebuff/telecommunications-003",
   "base_commit": "7290f5e",
-  "status": "incomplete: bidirectional native terminal reproduced; native file transfer not completed, boundary measured above the transport",
+  "status": "incomplete: bidirectional native terminal reproduced; native transfer not completed. The receiver's row executed and opened an empty destination while no application byte crossed in either direction, and which end then failed to act remains unresolved.",
   "stations": {
     "a": {
       "role": "caller in the native session, receiver in the transfer attempts",
@@ -71,6 +71,97 @@
     },
     "evidence": "framebuffer captures taken immediately after each focus click"
   },
+  "timing_evidence": {
+    "clock": "host monotonic milliseconds for every relay receipt; each station additionally reports its own emulated millisecond counter",
+    "connect_instant": "the relay writes the connection receipt and the observation receipts in the same tick, so the emulated counter at CONNECT is a recorded value; the interpolation bracket is 0 ms in all five phases",
+    "elapsed_emulated": "difference between the station's emulated counter at the CONNECT receipt and at the last retained observation receipt of that session",
+    "host_elapsed_role": "reported alongside for cross-checking only; it is not substituted for emulated time",
+    "drift": "the two guests ran at 94.6 to 99.5 percent of host speed across the five sessions, which is why host and emulated elapsed differ",
+    "granularity": "one observation receipt per station every 50 to 60 host ms while data is flowing",
+    "missing": "paired-p3 has a per-byte journal but no session receipt; its interval comes from the journal and its termination record is absent"
+  },
+  "observation_windows": [
+    {
+      "attempt": "paired-p1",
+      "purpose": "connection reproduction, no transfer row executed",
+      "relay_budget_seconds": 150,
+      "connect_host_ms": 803912940,
+      "emulated_at_connect": {"a": 194252, "b": 131633},
+      "observation_end": {"a_guest_ms": 326266, "b_guest_ms": 263449, "host_ms": 804046476},
+      "elapsed_emulated_ms": {"a": 132014, "b": 131816},
+      "elapsed_host_ms": 133536,
+      "transfer_initiation": null,
+      "application_bytes_after_connect": {"a_to_b": 26, "b_to_a": 26},
+      "first_application_byte_after_connect_s": {"a_to_b": 20.098, "b_to_a_lower": 34.093, "b_to_a_upper": 35.817},
+      "configured_timeout_reached": "not applicable: no transfer row was executed in this phase",
+      "stop_condition": "relay observation budget of 150 s expired; the applications were left running"
+    },
+    {
+      "attempt": "paired-p2",
+      "purpose": "Call row and Transfer row executed together from row 1",
+      "relay_budget_seconds": 165,
+      "connect_host_ms": 804646714,
+      "emulated_at_connect": {"a": 911552, "b": 850200},
+      "observation_end": {"a_guest_ms": 1047886, "b_guest_ms": 986497, "host_ms": 804790509},
+      "elapsed_emulated_ms": {"a": 136334, "b": 136297},
+      "elapsed_host_ms": 143795,
+      "transfer_initiation": "unrecorded: the execute chords precede CONNECT in this phase and the row-2 restart could not be observed",
+      "application_bytes_after_connect": {"a_to_b": 0, "b_to_a": 0},
+      "configured_timeout_reached": "no timeout message observed; 136.3 s of emulated observation is 6.8 times the row's configured 20 s",
+      "stop_condition": "relay observation budget of 165 s expired"
+    },
+    {
+      "attempt": "paired-p3",
+      "purpose": "connection, then Ctrl+T chords, row-2 clicks and Ctrl+E after CONNECT",
+      "relay_budget_seconds": 215,
+      "connect_host_ms": 805012112,
+      "emulated_at_connect": {"a": 1264716, "b": 1204230},
+      "observation_end": {"a_guest_ms": 1361319, "b_guest_ms": 1301608, "host_ms": 805117205},
+      "elapsed_emulated_ms": {"a": 96603, "b": 97378},
+      "elapsed_host_ms": 105093,
+      "transfer_initiation": {
+        "ctrl_t": {"a_s": 24.361, "b_s": 24.492},
+        "row2_click": {"a_s": 26.996, "b_s": 32.351},
+        "ctrl_e": {"b_s": 37.260, "a_s": 38.408},
+        "note": "seconds after the CONNECT receipt, each bracketed by the observation receipts either side to within 55 ms"
+      },
+      "application_bytes_after_connect": {"a_to_b": 0, "b_to_a": 1},
+      "bytes_after_connect": ["05"],
+      "first_application_byte_after_connect_s": {"b_to_a_lower": 37.424, "b_to_a_upper": 37.480},
+      "configured_timeout_reached": "not observed; the receiver raised OVERWRITE before engaging",
+      "stop_condition": "unrecorded: the journal ends 105.1 s after CONNECT without a termination record, well inside the 215 s budget"
+    },
+    {
+      "attempt": "paired-p4",
+      "purpose": "fresh destination, no input of any kind after the execute chords",
+      "relay_budget_seconds": 205,
+      "connect_host_ms": 805347946,
+      "emulated_at_connect": {"a": 1588015, "b": 1529460},
+      "observation_end": {"a_guest_ms": 1770941, "b_guest_ms": 1712405, "host_ms": 805531627},
+      "elapsed_emulated_ms": {"a": 182926, "b": 182945},
+      "elapsed_host_ms": 183681,
+      "transfer_initiation": "not established: the execute chords were sent before CONNECT and no instruction followed",
+      "application_bytes_after_connect": {"a_to_b": 0, "b_to_a": 0},
+      "configured_timeout_reached": "no: 182.9 s of emulated observation is 9.1 times the row's configured 20 s, and the final framebuffers show an idle terminal with no timeout message and no dialog",
+      "stop_condition": "relay observation budget of 205 s expired"
+    },
+    {
+      "attempt": "paired-p5",
+      "purpose": "fresh destination, transfer started with the Ctrl+T chord after CONNECT",
+      "relay_budget_seconds": 205,
+      "connect_host_ms": 805781301,
+      "emulated_at_connect": {"a": 2004579, "b": 1947362},
+      "observation_end": {"a_guest_ms": 2185217, "b_guest_ms": 2128032, "host_ms": 805964182},
+      "elapsed_emulated_ms": {"a": 180638, "b": 180670},
+      "elapsed_host_ms": 182881,
+      "transfer_initiation": {"ctrl_t": {"b_s": 25.146, "a_s": 25.266}},
+      "application_bytes_after_connect": {"a_to_b": 1, "b_to_a": 0},
+      "bytes_after_connect": ["14"],
+      "first_application_byte_after_connect_s": {"a_to_b": 25.390},
+      "configured_timeout_reached": "no: 180.6 s of emulated observation is 9.0 times the row's configured 20 s, and the final framebuffers show an idle terminal with no timeout message and no dialog",
+      "stop_condition": "relay observation budget of 205 s expired"
+    }
+  ],
   "transfer_attempts": [
     {
       "receipt": "paired-p2",
@@ -82,7 +173,8 @@
       "dial_events": 1,
       "connection_events": 1,
       "application_bytes": {"a_to_b": 0, "b_to_a": 0},
-      "outcome": "the list stops at the row that completes the call; the transfer rows were not executed"
+      "destination_created": "RCV003.BIN, 0 bytes",
+      "outcome": "the receiver created its empty destination; whether the sender ever entered its row is unresolved"
     },
     {
       "receipt": "paired-p3",
@@ -110,7 +202,8 @@
       "connection_events": 1,
       "application_bytes": {"a_to_b": 0, "b_to_a": 0},
       "destination_created": "RCV004.BIN, 0 bytes",
-      "outcome": "receiver opened its destination and waited; sender transmitted nothing"
+      "outcome": "the receiver opened its destination and waited for 182.9 s of emulated time; no application byte crossed. The sender's state is not established by this observation",
+      "withdraws": "an earlier version of this receipt and of the report stated that this phase showed the Autolog list stopping at the call row; the empty destination is evidence that the receive row executed, not that the following row did not"
     },
     {
       "receipt": "paired-p5",
@@ -126,10 +219,22 @@
       "outcome": "the chord was consumed by the terminal as data; no protocol exchange"
     }
   ],
+  "transfer_start_explanations": {
+    "status": "unresolved",
+    "candidates": [
+      "the sending row never executed, because the list that dials may not continue after CONNECT",
+      "the sending row executed and both endpoints are waiting for the other to speak first",
+      "the sending row executed and the transfer stopped on a condition this campaign did not observe"
+    ],
+    "discriminating_evidence": "none retained: zero wire bytes and an empty destination are produced identically by all three",
+    "next_experiment": "docs/research/deskmate-telecom-004-procedure.md"
+  },
   "chord_attribution": {
-    "finding": "the single bytes observed after CONNECT equal the ASCII codes of the control chords sent to station B in the same phase",
-    "ctrl_e": "0x05 (ENQ)",
-    "ctrl_t": "0x14 (DC4)",
+    "finding": "the single bytes observed after CONNECT equal the ASCII control codes produced by the control chords sent to a station in the same phase, at a measured latency",
+    "chord_encoding": "the relay addresses chords by DOS scan code (0x12 = E, 0x14 = T); the byte that reaches the peer is the ASCII code of the resulting control character",
+    "ctrl_e": "0x05 (ENQ), observed 0.16 to 0.22 s after the Ctrl+E sent to station B in paired-p3",
+    "ctrl_t": "0x14 (DC4), observed 0.12 s after the Ctrl+T sent to station A in paired-p5",
+    "unresolved": "the same Ctrl+T chord produced no byte in paired-p3 and a byte in paired-p5, so which view the station had entered is not settled",
     "consequence": "no application-originated protocol byte was observed in this campaign"
   },
   "protocol_properties": {
@@ -171,7 +276,9 @@
   },
   "limitations": [
     "no completed native file transfer and no application-originated protocol byte",
-    "the reason the two transfer rows never ran together is not isolated",
+    "the reason the two transfer rows never ran together is not isolated; row-never-executed, mutually waiting endpoints and an unobserved stop condition all remain open",
+    "paired-p3 retained no session receipt, so its stop condition is unrecorded even though its observation interval is measured",
+    "the same Ctrl+T chord behaved differently in paired-p3 and paired-p5, and which view a station enters is not established",
     "the Autolog A field remains unresolved; no Xmodem-selected row was created",
     "the Wait For string still does not persist",
     "only dialog defaults were used; ASCII and XMODEM were not compared",

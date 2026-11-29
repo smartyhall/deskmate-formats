@@ -66,9 +66,11 @@ two unrelated Python processes holding `127.0.0.1:8765` were left untouched.
    row in the list reads `Transfer "RCV005.BIN",R,A,20 seconds`, and executing the
    list created that file in the receiving guest.
 5. **The first protocol exchange was not captured, because none occurred.** After
-   `CONNECT`, the receiving application opens its destination file and waits; the
-   sending application transmits nothing. The two application bytes that did cross
-   in the whole campaign are control-chord codes, not protocol.
+   `CONNECT` the receiving application opens its destination file and waits, and no
+   application byte crosses in either direction for at least 96.6 s of emulated
+   time. Why the sender stays silent — a row that never ran, or a row waiting for
+   the receiver — is unresolved. The two application bytes that did cross in the
+   whole campaign are control-chord codes, not protocol.
 6. **Framing, checksum or CRC, block size, acknowledgments, termination and padding
    are therefore unresolved**, each with the capture that failed to settle it.
 7. **The destination bytes were extracted read-only from the stopped image** and
@@ -90,22 +92,75 @@ is corroborated by a framebuffer capture or by the application's own file system
 | Phase | Purpose | Dial | Connect | Application bytes A→B / B→A | Outcome |
 | --- | --- | --- | --- | --- | --- |
 | p1 | connection + markers, one row per station | 1 | 1 | 26 / 26 | passed; both terminals captured |
-| p2 | Call + Transfer rows executed from row 1 | 1 | 1 | 0 / 0 | list stops at the call row |
+| p2 | Call + Transfer rows executed from row 1 | 1 | 1 | 0 / 0 | receiver created a 0-byte target; sender state unresolved |
 | p3 | connection, then `Ctrl+T` chords, row-2 clicks, `Ctrl+E` | 1 | 1 | 0 / 1 (`05`) | receiver raised `OVERWRITE`; sender single byte |
 | p4 | fresh destination, no input after the execute chords | 1 | 1 | 0 / 0 | receiver created a 0-byte target and waited |
 | p5 | fresh destination, transfer started with the `Ctrl+T` chord | 1 | 1 | 0 / 1 (`14`) | chord transmitted as terminal data |
 
-## The Autolog interpreter stops at the row that ends the call
+## What the zero-byte sessions do and do not show
 
-Phase 4 is the clean measurement: with a Call row and a Transfer row in the same
+Phase 4 is the cleanest measurement: with a Call row and a Transfer row in the same
 list, and no input of any kind after the two execute chords, the session reached
-`CONNECT` and carried **zero** application bytes in both directions. The transfer
-row was not executed by the interpreter, even though the receiving application had
-by then created its empty destination file.
+`CONNECT` and carried **zero** application bytes in either direction for 182.9 s of
+emulated time. What that establishes is an absence of transmission, and no more.
 
-That single result resolves the sequencing question 002 left open. A transfer
-cannot be run as the second row of the script that dials: at `CONNECT` the
-application switches to its terminal view, and the list does not continue.
+- **The receiving application did execute its transfer row.** It created
+  `RCV004.BIN` as a 0-byte file, which only the receive path does, and in phase 3
+  it showed `Processing` before raising `OVERWRITE`. A row that opens its
+  destination and then waits for data is the receiver's established state.
+- **The sending application's state is unresolved.** A sender that never entered
+  its row and a sender that entered it and is waiting for the receiver to speak
+  first produce exactly the same zero bytes, and nothing retained here separates
+  them.
+
+The hypothesis that the Autolog list stops at the row that ends the call remains
+consistent with the evidence — the terminal view took over the screen, and chords
+aimed at the list arrived at the peer as data — but it is a hypothesis. An earlier
+version of this report presented phase 4 as having established it. That claim is
+withdrawn: **the empty destination shows that the receive row ran, and says nothing
+about whether the next row did.**
+
+## The observation window after each connect
+
+A zero-byte result is only interpretable against the interval it was observed over,
+and the rows themselves carry a `20 seconds` transfer timeout, so the window has to
+be measured rather than assumed. It can be: the relay timestamps every receipt on
+the host clock, and each observation receipt also carries the station's own
+emulated millisecond counter. Because the `connection` receipt and an observation
+receipt are written in the same tick, the emulated instant of `CONNECT` is a
+recorded value in all five phases (interpolation bracket 0 ms), not an estimate.
+
+| Phase | Relay budget | Emulated at `CONNECT` A / B | Observation end A / B | Emulated elapsed A / B | Bytes after `CONNECT` | Stop condition |
+| --- | --- | --- | --- | --- | --- | --- |
+| p1 | 150 s | 194,252 / 131,633 ms | 326,266 / 263,449 ms | 132,014 / 131,816 ms | 26 / 26 | budget expired |
+| p2 | 165 s | 911,552 / 850,200 ms | 1,047,886 / 986,497 ms | 136,334 / 136,297 ms | 0 / 0 | budget expired |
+| p3 | 215 s | 1,264,716 / 1,204,230 ms | 1,361,319 / 1,301,608 ms | 96,603 / 97,378 ms | 0 / 1 | unrecorded |
+| p4 | 205 s | 1,588,015 / 1,529,460 ms | 1,770,941 / 1,712,405 ms | 182,926 / 182,945 ms | 0 / 0 | budget expired |
+| p5 | 205 s | 2,004,579 / 1,947,362 ms | 2,185,217 / 2,128,032 ms | 180,638 / 180,670 ms | 0 / 1 | budget expired |
+
+Reading the table:
+
+- **The two guests are independently clocked**, so there is no single emulated
+  clock and the two columns differ by a fraction of a second. The host elapsed time
+  for the same intervals is 133,536 ms (p1), 143,795 ms (p2), 105,093 ms (p3),
+  183,681 ms (p4) and 182,881 ms (p5); it is reported for cross-checking only and is
+  never substituted for the emulated interval.
+- **No configured timeout was reached.** Every window is between 4.8 and 9.1 times
+  the row's `20 seconds` timeout, and the final framebuffers of p4 and p5 — the two
+  attempts that received no instruction after the execute chords — show an idle
+  terminal with `On Line`, no timeout message, no error dialog and no progress
+  indicator. Either the sending row was never running, or its timeout does not fire
+  while the receive path waits. This campaign cannot choose between the two.
+- **The stop conditions belong to the harness, not to the application.** Four
+  sessions ended when the relay's own `--seconds` budget expired with both
+  endpoints untouched. p3's journal simply ends 105.1 s after `CONNECT`, inside its
+  215 s budget, and that session retained no termination record, so its stop
+  condition is recorded as unrecorded rather than guessed.
+- **Transfer initiation is measured where it was attempted.** In p3 `Ctrl+T` went
+  to both stations 24.4 s after `CONNECT`, the row-2 clicks at 27.0 s (A) and
+  32.4 s (B), and `Ctrl+E` at 37.3 s (B) and 38.4 s (A); in p5 `Ctrl+T` went to B at
+  25.1 s and to A at 25.3 s. Each instant is bracketed by the observation receipts
+  either side to within 55 ms of host time.
 
 ## List focus: the pointer, and a missing diagnostic
 
@@ -174,13 +229,17 @@ record is independent of what the applications display. After each `CONNECT`:
 | p4 | 0 | 0 | none |
 | p5 | 0 | 1 | `0x14` |
 
-Those two single bytes are attributed to control chords rather than to a protocol,
-because they are exactly the ASCII codes of the chords sent to B in the same
-phase: `Ctrl+E` is `0x05` (`ENQ`) and `Ctrl+T` is `0x14` (`DC4`). A terminal view
-consumes keystrokes as data — the behaviour 002 recorded for menu accelerators —
-so a chord aimed at the application reaches the peer as a character. "The sender
-sent ENQ" would therefore be wrong here: nothing in this campaign shows the
-application originating a protocol byte.
+Those two single bytes are attributed to control chords rather than to a protocol.
+The relay addresses chords by DOS scan code (`0x12` = E, `0x14` = T), and the byte
+that reaches the peer is the ASCII control code of the resulting chord: `Ctrl+E` is
+`0x05` (`ENQ`) and `Ctrl+T` is `0x14` (`DC4`). The timing matches the attribution:
+the `0x05` followed the `Ctrl+E` sent to B by 0.16 to 0.22 s, and the `0x14`
+followed the `Ctrl+T` sent to A by 0.12 s. A terminal view consumes keystrokes as
+data — the behaviour 002 recorded for menu accelerators — so a chord aimed at the
+application reaches the peer as a character. "The sender sent ENQ" would therefore
+be wrong here: nothing in this campaign shows the application originating a
+protocol byte. One loose end stays open: the same `Ctrl+T` produced no byte in
+phase 3 and a byte in phase 5, so which view a station had entered is not settled.
 
 | Property | Status | Basis |
 | --- | --- | --- |
@@ -203,19 +262,22 @@ every byte offered to it, the applications were connected and both showed
 **On Line**, the receiving station opened its destination file, and then neither
 application transmitted anything the other could answer.
 
-Two mechanisms are consistent with the retained evidence, and this campaign did
+Three mechanisms are consistent with the retained evidence, and this campaign did
 not separate them:
 
-- the sending row never executed, because the list that dials does not continue
+- the sending row never executed, because the list that dials may not continue
   after `CONNECT` and the terminal view could not be left with the chords
-  available here; or
+  available here;
 - the sending row executed and waits for the receiver to speak first, while the
-  receiver waits for data.
+  receiver waits for data — two endpoints each waiting on the other; or
+- the sending row executed, offered its data, and the transfer stopped on a
+  condition this campaign did not observe.
 
-The first is supported by phase 4's zero bytes and by the terminal's consumption
-of chords; the second would explain phase 3's `Processing…` status on B. Neither
-is presented as the cause. What is established is that the two ends were never
-both inside their transfer rows at the same time, and that no framing was
+The empty destination is evidence that the *receive* row executed; nothing retained
+here shows whether the send row did. What is established is narrower than an
+explanation: across 96.6 to 182.9 s of emulated observation after `CONNECT`, with
+the connection verified and both stations **On Line**, the wire carried no
+application byte and the receiver's destination stayed empty. No framing was
 therefore observable.
 
 ## Deviations from the procedure, recorded
@@ -230,24 +292,26 @@ therefore observable.
    phase ended, because A's application kept displaying **On Line** after its relay
    closed and `Ctrl+T` did not leave the terminal view.
 4. The transfer rows sit in the same script as the call, which is the combined
-   variable the procedure asks to declare. Phase 4 is the measurement showing the
-   combination does not work.
+   variable the procedure asks to declare. Phase 4 shows that the combination does
+   not produce a transfer inside its observation window; it does not show why.
 5. No attempt used a protocol other than the dialog default and no second property
    was varied, so there is no controlled comparison of ASCII against XMODEM.
 
 ## Limitations
 
 1. **No completed native transfer**, and no protocol byte from either application.
-2. **The transfer start is not attributable** to one mechanism; both candidates
-   above remain open.
+2. **The transfer start is not attributable** to one mechanism; all three
+   candidates above remain open, and the absence of any timeout message inside a
+   window several times the configured 20 s is not enough to choose among them.
 3. **The `A` field is still unresolved**; this campaign adds only that it is
    written identically for send and receive rows with `ASCII` selected.
 4. **The `Wait` string still does not persist**, so the string comparison remains
    unexercised.
 5. **Only the dialog defaults were used**, so ASCII/XMODEM differences are not
    measured.
-6. **Guest timestamps are provenance only**: the guests are independently clocked
-   and one receipt covers a batch of bytes.
+6. **The guests are independently clocked**, so there is no single emulated clock:
+   the per-attempt intervals above are reported per station and differ by a few
+   hundred milliseconds, and one receipt covers a batch of bytes.
 7. **The destination files prove opening, not writing**: a 0-byte file records that
    the row executed and says nothing about how a receipt would have been framed.
 8. Station B's image was modified in-guest to add `MDIAG.COM`; that modification is
@@ -255,12 +319,16 @@ therefore observable.
 
 ## Next work this enables
 
-- Run each station's transfer row in its **own** session, so both start after the
-  connection is already established and verified, with the destination cleared
-  immediately beforehand. That is the experiment phase 4 argues for and this
-  campaign could not complete.
-- Only then read framing, checksum, block numbering, `ACK`/`NAK`, `EOT` and padding
-  from a wire capture, and only then decide whether the `A` field selects anything.
+The experiment this campaign argues for is specified as
+[Telecommunications 004: separate transfer sessions](deskmate-telecom-004-procedure.md).
+It runs one transfer row per session, after the connection is verified and with the
+destination cleared immediately beforehand, and it records the same per-attempt
+observation interval this report now recovers, so that a zero-byte result can be
+attributed to a running row rather than to an unknown state.
+
+- Only after that read framing, checksum, block numbering, `ACK`/`NAK`, `EOT` and
+  padding from a wire capture, and only then decide whether the `A` field selects
+  anything.
 - Keep the pointer-focus step and the `MDIAG` precondition: a guest without the
   diagnostic cannot satisfy the focus gate at all.
 
