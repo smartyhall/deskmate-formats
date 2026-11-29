@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff desktop coding agent",
+  "campaign_id": "freebuff/performance-harness-reliability-002",
+  "checkpoint": "independent-review-correction",
+  "observed_at_utc": "2026-11-29T17:46:39Z",
+  "observed_at_note": "The UTC reading taken immediately before writing this receipt. The commit that ships it is later than the reading, as it must be.",
+  "git_revision": "401d2e5271bdf9e98858435a412f621620cdded0",
+  "git_revision_note": "The reviewed head this correction addresses. The correction commit is identified by the branch freebuff/performance-harness-reliability-002 and pull request #252; a receipt cannot contain the commit it is committed in.",
+  "execution_mode": "local desktop agent in the existing worktree (.worktrees/performance-harness-reliability-002). No other worktree, branch, interpreter, emulator or process was modified; no production Supervisor path was touched; hosted CI was not polled and the pull request was not merged.",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools and not independently verified. No paid provider was connected, no credits purchased and no worker dispatched.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "deskmate_formats.perf coverage-v1 (composite); unittest; ruff; REUSE",
+    "detail": "The composition regressions and the merge/reassessment path they exercise, the reassessment of the preserved PR #251 projections, the deterministic evidence generator, and the repository checks over the changed files."
+  },
+  "coverage": "Independent-review correction to PR #252. The merged-iteration defect reported by Codex -- an iteration with an uncovered tail becoming complete when the next iteration's offsets were concatenated with it -- is fixed by judging every iteration against its own window, preserving each verdict and validating endpoints independently of any aggregate. The remaining coverage-v1 assumptions were reviewed and documented: timestamp resolution versus observation-instant cost, endpoint measurement direction for legacy records, and legacy records with missing metadata, which now refuse to certify an inferred window or an unrecorded failure count. The branch was reconciled with current main. Not done: no full-suite run, no emulator, no production Supervisor modification, no optimization, no tolerance widened, no self-merge and no hosted CI polling.",
+  "attribution_limits": "The reassessed measurements are PR #251's; this correction measured only its own focused test runs and a read-only replay. Sample counts, spans, gaps and per-sample costs are harness observations on a shared laboratory VM; host CPU and memory are not provider consumption. No per-campaign or account-level provider allowance is observable to the agent.",
+  "status": "correction: one P2 review finding fixed with composition regressions, coverage assumptions reviewed, main reconciled; ready for re-review, not merged",
+  "measurements": [
+    {
+      "name": "review_findings_addressed",
+      "value": 1,
+      "unit": "findings",
+      "scope": "correction",
+      "semantics": "delta",
+      "observed_at": "2026-11-29T17:46:39Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "composition_regressions_added",
+      "value": 12,
+      "unit": "tests",
+      "scope": "correction",
+      "semantics": "delta",
+      "observed_at": "2026-11-29T17:46:39Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "coverage_regressions_passing",
+      "value": 45,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "2026-11-29T17:46:39Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "harness_regressions_passing",
+      "value": 116,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "2026-11-29T17:46:39Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "harness_regressions_skipped",
+      "value": 1,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "2026-11-29T17:46:39Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "preserved_input_files_modified",
+      "value": 0,
+      "unit": "files",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "2026-11-29T17:46:39Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "evidence_regeneration_inputs_unchanged",
+      "value": 1,
+      "unit": "comparisons",
+      "scope": "correction",
+      "semantics": "delta",
+      "observed_at": "2026-11-29T17:46:39Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "full_suite_runs",
+      "value": 0,
+      "unit": "runs",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "correction completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "emulator_sessions",
+      "value": 0,
+      "unit": "sessions",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "correction completion",
+      "reset_boundary": null
+    }
+  ],
+  "measurement_note": "Test counts are the campaign's own unittest runs; the single skip is the harness's documented self-measurement skip, not a disabled check. coverage_regressions_passing is the module total, composition_regressions_added the part added for this correction. evidence_regeneration_inputs_unchanged records that the three preserved projections kept their SHA-256 values across the regeneration. The zero-valued measurements record that no full-suite run and no emulator session took place. Token, credit and allowance figures were not observable to the agent and are absent rather than inferred.",
+  "private_evidence": "None. The correction read committed projections only, and the committed evidence JSON records each input's SHA-256 before and after to show they were not edited."
+}

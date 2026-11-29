@@ -57,7 +57,28 @@ def offsets_from_gaps(gaps):
 
 def assess(offsets, window, **kwargs):
     kwargs.setdefault("interval_seconds", INTERVAL)
+    # A coverage claim needs a failure count: ``None`` means "not recorded" and
+    # cannot certify that no attempt failed.  Tests that mean "none failed" say
+    # so, and the ones about missing metadata pass ``failed=None`` explicitly.
+    kwargs.setdefault("failed", 0)
     return completeness.assess_coverage(offsets=offsets, window_seconds=window, **kwargs)
+
+
+def sampling_part(window, offsets, *, attempts=None, failed=0, error=None,
+                  costs=(), resolution=0.0, window_source="measured-monotonic"):
+    """One iteration's recorded timeline, as a merge or a reassessment carries it."""
+    return {
+        "interval": INTERVAL,
+        "window_seconds": window,
+        "offsets_seconds": list(offsets),
+        "attempts": len(offsets) if attempts is None else attempts,
+        "failed": failed,
+        "error": error,
+        "stopped_late": False,
+        "sample_costs_seconds": list(costs),
+        "resolution_seconds": resolution,
+        "window_source": window_source,
+    }
 
 
 class CoverageGeometryTests(unittest.TestCase):
@@ -270,6 +291,60 @@ class PreservedRunReassessmentTests(unittest.TestCase):
         self.assertTrue(result["limitations"])
         # Reassessment reads; it never rewrites the record it judges.
         self.assertEqual(payload, before)
+
+    def test_a_window_inferred_from_samples_cannot_certify_endpoints(self):
+        # Without a recorded start time the window is made of the samples
+        # themselves, so the endpoint rules pass by construction.  The record
+        # still says the interior was covered, but not that the run's own edges
+        # were observed -- and a qualification verdict must not claim more.
+        stamps = ["2026-01-01T00:%02d:%02dZ" % divmod(5 * index, 60)
+                  for index in range(20)]
+        payload = {
+            "schema_version": 2,
+            "meta": {"label": "no-start", "wall_seconds": None},
+            "host": {"sampling": {"interval": INTERVAL, "samples": len(stamps),
+                                  "complete": True, "error": None, "failures": 0},
+                     "samples": [{"at_utc": stamp} for stamp in stamps]},
+        }
+        result = completeness.reassess_report(payload)
+        self.assertEqual(result["reassessment_source"], "utc-seconds")
+        self.assertEqual(result["coverage"]["window_source"], "samples-only")
+        self.assertFalse(result["coverage"]["complete"])
+        self.assertIn(completeness.WINDOW_ENDPOINTS_UNVERIFIABLE,
+                      result["coverage"]["reasons"])
+        self.assertEqual(result["coverage"]["missed_observations"], 0)
+        self.assertTrue(any("endpoints" in text for text in result["limitations"]))
+
+    def test_an_unrecorded_failure_count_cannot_certify_coverage(self):
+        window = 600.0
+        stamps, seconds = ["2026-01-01T00:00:00Z"], 0
+        while seconds < window:
+            seconds += 5
+            stamps.append("2026-01-01T00:%02d:%02dZ" % divmod(seconds, 60))
+        payload = {
+            "schema_version": 2,
+            "meta": {"label": "no-failure-count",
+                     "started_utc": "2026-01-01T00:00:00Z",
+                     "wall_seconds": window},
+            "host": {"sampling": {"interval": INTERVAL, "samples": len(stamps),
+                                  "complete": True, "error": None},
+                     "samples": [{"at_utc": stamp} for stamp in stamps]},
+        }
+        result = completeness.reassess_report(payload)
+        self.assertFalse(result["coverage"]["complete"])
+        self.assertIn(completeness.SAMPLE_FAILURES_UNRECORDED,
+                      result["coverage"]["reasons"])
+        self.assertIsNone(result["coverage"]["failed"])
+
+    def test_the_legacy_endpoint_bound_is_applied_conservatively(self):
+        # Truncated stamps can make the closing gap look longer than it was, so
+        # a recorded 6.5 s tail is refused even though the true tail may be
+        # within one interval.  The uncertainty is never used as slack.
+        offsets = offsets_from_gaps([INTERVAL] * 40)
+        coverage = assess(offsets, sum([INTERVAL] * 40) + 6.5,
+                          resolution_seconds=completeness.LEGACY_UTC_RESOLUTION_SECONDS)
+        self.assertFalse(coverage.complete)
+        self.assertEqual(coverage.reasons, (completeness.END_UNCOVERED,))
 
     def test_reassessing_a_monotonic_record_reproduces_the_run_time_verdict(self):
         window = 600.0
@@ -561,11 +636,60 @@ class MergedIterationTests(unittest.TestCase):
         self.assertEqual(observations["attempts"],
                          first.meta["host_sampling"]["attempts"]
                          + second.meta["host_sampling"]["attempts"])
-        self.assertEqual(observations["offsets_seconds"],
-                         sorted(observations["offsets_seconds"]))
+        # No single offset axis exists across the join, and none is invented.
+        self.assertEqual(observations["offsets_seconds"], [])
+        self.assertEqual(len(observations["iterations"]), 2)
+        for index, part in enumerate(observations["iterations"]):
+            self.assertEqual(part["index"], index)
+            self.assertEqual(part["offsets_seconds"],
+                             sorted(part["offsets_seconds"]))
+            self.assertIsNotNone(part["window_seconds"])
         self.assertEqual(payload["schema_version"], runner_module.SCHEMA_VERSION)
         self.assertEqual(sampling["criterion"], completeness.CRITERION)
         self.assertTrue(sampling["complete"], sampling["coverage"]["explanation"])
+        self.assertEqual(len(sampling["coverage"]["iterations"]), 2)
+
+    def test_an_uncovered_iteration_is_not_repaired_by_a_complete_one(self):
+        uncovered = sampling_part(6.1, [0.0, 0.1], costs=[0.006, 6.0])
+        complete = sampling_part(1.2, [0.0, 0.1, 1.1], costs=[0.01] * 3)
+        merged = cli._merge_sampling([uncovered, complete])
+        self.assertEqual(len(merged["iterations"]), 2)
+        self.assertEqual(merged["offsets_seconds"], [])
+        self.assertAlmostEqual(merged["window_seconds"], 7.3)
+        coverage = runner_module._coverage_of(merged, INTERVAL)
+        self.assertFalse(coverage.complete)
+        self.assertIn(completeness.END_UNCOVERED, coverage.reasons)
+        self.assertFalse(coverage.iterations[0]["complete"])
+        self.assertTrue(coverage.iterations[1]["complete"])
+        # Merging reads its inputs; it must not annotate or edit them.
+        self.assertEqual(uncovered["offsets_seconds"], [0.0, 0.1])
+        self.assertNotIn("index", uncovered)
+
+    def test_a_merged_report_is_reassessed_per_iteration(self):
+        uncovered = sampling_part(6.1, [0.0, 0.1], costs=[0.006, 6.0])
+        complete = sampling_part(1.2, [0.0, 0.1, 1.1], costs=[0.01] * 3)
+        sampling = {
+            "interval": INTERVAL, "criterion": completeness.CRITERION,
+            "attempts": 5, "samples": 5, "failures": 0,
+            # Deliberately wrong: a reassessment must derive the verdict, not
+            # trust the boolean it is re-judging.
+            "complete": True, "error": None,
+            "coverage": {"complete": True, "reasons": []},
+            "observations": {
+                "window_seconds": 7.3, "attempts": 5, "failed": 0,
+                "stopped_late": False, "error": None,
+                "resolution_seconds": 0.0, "window_source": "measured-monotonic",
+                "offsets_seconds": [],
+                "iterations": [uncovered, complete],
+            },
+        }
+        result = completeness.reassess_report(_minimal_report(sampling=sampling))
+        self.assertEqual(result["reassessment_source"], "recorded-monotonic-iterations")
+        self.assertFalse(result["coverage"]["complete"])
+        self.assertIn(completeness.END_UNCOVERED, result["coverage"]["reasons"])
+        self.assertIn("iteration 1", result["coverage"]["explanation"])
+        self.assertTrue(any("iteration boundary" in text
+                            for text in result["limitations"]))
 
     def test_an_iteration_without_a_window_makes_the_merge_unknown(self):
         first = _run_tiny()
@@ -577,6 +701,89 @@ class MergedIterationTests(unittest.TestCase):
         sampling = payload["host"]["sampling"]
         self.assertIsNone(sampling["observations"]["window_seconds"])
         self.assertFalse(sampling["complete"])
+
+
+class IterationCompositionTests(unittest.TestCase):
+    """A merged repetition is judged per iteration, not as one joined stream.
+
+    The finding these pin: concatenating the offsets made an iteration's
+    uncovered tail look like a short interior gap, so a repeated run could pass
+    host qualification that one of its iterations failed.
+    """
+
+    #: The reported example: a 5 s interval, two samples 0.1 s apart, and a
+    #: 6.1 s window (the closing sample took six seconds), followed by a
+    #: complete short iteration.
+    UNCOVERED_TAIL = sampling_part(6.1, [0.0, 0.1], costs=[0.006, 6.0])
+    COMPLETE_SHORT = sampling_part(1.2, [0.0, 0.1, 1.1], costs=[0.01] * 3)
+
+    def test_an_uncovered_tail_is_not_absorbed_by_the_next_iteration(self):
+        parts = [self.UNCOVERED_TAIL, self.COMPLETE_SHORT]
+        # What the merge used to do: shift the second iteration onto the first's
+        # window and judge the concatenation.  The 6 s tail becomes a 6 s
+        # interior gap, under the 10 s two-interval threshold.
+        flattened = [0.0, 0.1, 6.1, 6.2, 7.2]
+        joined = completeness.assess_coverage(interval_seconds=INTERVAL,
+                                              offsets=flattened, window_seconds=7.3,
+                                              failed=0)
+        self.assertTrue(joined.complete, "the joined reading is the defect this pins")
+        composed = completeness.assess_iterations(parts)
+        self.assertFalse(composed.complete)
+        self.assertIn(completeness.END_UNCOVERED, composed.reasons)
+        self.assertEqual(composed.missed_observations, 0)
+        self.assertEqual(len(composed.iterations), 2)
+        self.assertFalse(composed.iterations[0]["complete"])
+        self.assertTrue(composed.iterations[1]["complete"])
+        self.assertIn("iteration 1 (6.1 s window)", composed.explain())
+
+    def test_an_uncovered_start_in_one_iteration_survives_composition(self):
+        late = sampling_part(8.0, [5.5, 5.6, 7.9])
+        composed = completeness.assess_iterations([self.COMPLETE_SHORT, late])
+        self.assertFalse(composed.complete)
+        self.assertIn(completeness.START_UNCOVERED, composed.reasons)
+        self.assertTrue(composed.iterations[0]["complete"])
+        self.assertIn(completeness.START_UNCOVERED, composed.iterations[1]["reasons"])
+
+    def test_failed_attempts_in_one_iteration_survive_composition(self):
+        failing = sampling_part(1.2, [0.0, 0.1, 1.1], attempts=4, failed=1,
+                                error="OSError")
+        composed = completeness.assess_iterations([self.COMPLETE_SHORT, failing])
+        self.assertFalse(composed.complete)
+        self.assertIn(completeness.SAMPLE_FAILURES, composed.reasons)
+        self.assertTrue(composed.iterations[0]["complete"])
+        self.assertFalse(composed.iterations[1]["complete"])
+
+    def test_a_single_sample_iteration_survives_composition(self):
+        thin = sampling_part(1.2, [0.0])
+        composed = completeness.assess_iterations([thin, self.COMPLETE_SHORT])
+        self.assertFalse(composed.complete)
+        self.assertIn(completeness.TOO_FEW_SAMPLES, composed.reasons)
+        self.assertTrue(composed.iterations[1]["complete"])
+
+    def test_complete_iterations_compose_to_complete(self):
+        parts = [dict(self.COMPLETE_SHORT) for _ in range(3)]
+        composed = completeness.assess_iterations(parts)
+        self.assertTrue(composed.complete, composed.explain())
+        self.assertEqual(composed.successful, 9)
+        self.assertAlmostEqual(composed.window_seconds, 3.6)
+        self.assertEqual(composed.missed_observations, 0)
+        self.assertEqual(len(composed.iterations), 3)
+        # The join is not sampled time: no gap is measured across it.
+        self.assertAlmostEqual(composed.max_gap_seconds, 1.0, places=6)
+
+    def test_a_missing_window_in_one_iteration_cannot_be_summed(self):
+        unknown = sampling_part(None, [0.0, 0.1])
+        composed = completeness.assess_iterations([unknown, self.COMPLETE_SHORT])
+        self.assertFalse(composed.complete)
+        self.assertIsNone(composed.window_seconds)
+        self.assertIn(completeness.WINDOW_UNKNOWN, composed.reasons)
+
+    def test_mixed_intervals_are_refused(self):
+        other = sampling_part(1.2, [0.0, 0.5, 1.0])
+        other["interval"] = 1.0
+        composed = completeness.assess_iterations([self.COMPLETE_SHORT, other])
+        self.assertFalse(composed.complete)
+        self.assertIn(completeness.INTERVAL_INCONSISTENT, composed.reasons)
 
 
 class CoverageCommandTests(unittest.TestCase):

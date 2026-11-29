@@ -197,7 +197,29 @@ boolean: `attempts` (samples asked for), `samples` (successful samples),
 `missed_observations` (scheduled instants with no sample), `coverage` (the
 geometry and its uncertainty) and `failed` (attempts that raised). Every verdict
 can be re-derived from `host.sampling.observations`, which is why a preserved
-report can be re-judged without repeating its run:
+report can be re-judged without repeating its run. A record that does not state
+what a rule judges is not certified: a missing failure count is
+`sample-failures-unrecorded`, and a window rebuilt from the samples themselves is
+`endpoints-unverifiable`, because an endpoint rule tested against an edge made of
+the samples passes by construction. Merged reports are re-judged by composing
+their recorded iterations (`recorded-monotonic-iterations`).
+
+Merged repetitions are not judged as one joined stream. The harness writes its
+report between iterations, so those seconds were never sampled; concatenating the
+offsets onto a summed window would count that join as observed time and could
+turn one iteration's uncovered tail into a short interior gap. Each iteration
+keeps its own window, offsets and verdict under
+`host.sampling.observations.iterations`, no gap is measured across a boundary,
+and the merged verdict is complete only when every iteration is. Mixed intervals
+in one merge are refused (`interval-inconsistent`).
+
+An offset is a clock reading, while the *moment the host was observed* lies
+inside the sample body and is uncertain by up to that sample's cost. The cost is
+reported (`sample_cost_seconds`, `sample_cost_max_seconds`) and never used as a
+threshold, so the criterion certifies that no scheduled instant passed
+unobserved -- not an observation rate finer than `interval + cost`. A sampler
+that spends most of its interval sampling is visible as cadence drift, which is a
+cadence statement rather than a coverage one.
 
 ```console
 python tools/test_performance.py coverage RUN.json --print-markdown

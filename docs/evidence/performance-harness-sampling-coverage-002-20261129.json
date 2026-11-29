@@ -87,6 +87,7 @@
         "sample_cost_source": "unavailable",
         "cadence_drift_seconds": 0.021818,
         "window_source": "recorded-wall-clock",
+        "iterations": [],
         "explanation": "276 samples over 1380.1 s cover the window with no missed sampling instant"
       }
     },
@@ -122,6 +123,7 @@
         "sample_cost_source": "unavailable",
         "cadence_drift_seconds": 0.017921,
         "window_source": "recorded-wall-clock",
+        "iterations": [],
         "explanation": "280 samples over 1399.9 s cover the window with no missed sampling instant"
       }
     },
@@ -157,6 +159,7 @@
         "sample_cost_source": "unavailable",
         "cadence_drift_seconds": 0.021201,
         "window_source": "recorded-wall-clock",
+        "iterations": [],
         "explanation": "284 samples over 1421.5 s cover the window with no missed sampling instant"
       }
     }
@@ -200,6 +203,7 @@
         "sample_cost_source": "measured",
         "cadence_drift_seconds": -0.712286,
         "window_source": "measured-monotonic",
+        "iterations": [],
         "explanation": "8 samples over 30.0 s cover the window with no missed sampling instant"
       }
     },
@@ -216,8 +220,8 @@
         "criterion": "coverage-v1",
         "complete": false,
         "reasons": [
-          "missed-observation",
-          "sample-failures"
+          "sample-failures",
+          "missed-observation"
         ],
         "interval_seconds": 5.0,
         "resolution_seconds": 0.0,
@@ -237,7 +241,8 @@
         "sample_cost_source": "unavailable",
         "cadence_drift_seconds": 5.003,
         "window_source": "measured-monotonic",
-        "explanation": "4 samples from 8 attempts: at least one scheduled sampling instant has no sample; a gap of two intervals or more is not sampling overhead; at least one sampling attempt failed, leaving that moment unobserved"
+        "iterations": [],
+        "explanation": "4 samples from 8 attempts: at least one sampling attempt failed, leaving that moment unobserved; at least one scheduled sampling instant has no sample; a gap of two intervals or more is not sampling overhead"
       }
     }
   ],
@@ -268,6 +273,7 @@
         "sample_cost_source": "measured",
         "cadence_drift_seconds": -0.000182,
         "window_source": "measured-monotonic",
+        "iterations": [],
         "explanation": "121 samples over 600.0 s cover the window with no missed sampling instant"
       }
     },
@@ -299,6 +305,7 @@
         "sample_cost_source": "unavailable",
         "cadence_drift_seconds": 0.147345,
         "window_source": "measured-monotonic",
+        "iterations": [],
         "explanation": "41 samples from 41 attempts: at least one scheduled sampling instant has no sample; a gap of two intervals or more is not sampling overhead"
       }
     },
@@ -328,6 +335,7 @@
         "sample_cost_source": "unavailable",
         "cadence_drift_seconds": 0.096255,
         "window_source": "measured-monotonic",
+        "iterations": [],
         "explanation": "41 samples over 203.9 s cover the window with no missed sampling instant"
       }
     },
@@ -359,6 +367,7 @@
         "sample_cost_source": "unavailable",
         "cadence_drift_seconds": 2.826146,
         "window_source": "measured-monotonic",
+        "iterations": [],
         "explanation": "42 samples from 42 attempts: at least one scheduled sampling instant has no sample; a gap of two intervals or more is not sampling overhead"
       }
     },
@@ -390,6 +399,7 @@
         "sample_cost_source": "unavailable",
         "cadence_drift_seconds": -0.000182,
         "window_source": "measured-monotonic",
+        "iterations": [],
         "explanation": "121 samples from 130 attempts: the sampler thread was still running when the timeline closed, so the closing sample was taken while another was in flight"
       }
     },
@@ -421,6 +431,7 @@
         "sample_cost_source": "unavailable",
         "cadence_drift_seconds": 0.0218,
         "window_source": "measured-monotonic",
+        "iterations": [],
         "explanation": "2 samples from 2 attempts: the last sample is more than one interval before the window ends"
       }
     },
@@ -450,6 +461,7 @@
         "sample_cost_source": "measured",
         "cadence_drift_seconds": 0.0156,
         "window_source": "measured-monotonic",
+        "iterations": [],
         "explanation": "61 samples over 300.9 s cover the window with no missed sampling instant"
       }
     },
@@ -479,6 +491,7 @@
         "sample_cost_source": "unavailable",
         "cadence_drift_seconds": 0.072289,
         "window_source": "recorded-wall-clock",
+        "iterations": [],
         "explanation": "84 samples over 421.0 s cover the window with no missed sampling instant"
       }
     },
@@ -510,6 +523,7 @@
         "sample_cost_source": "unavailable",
         "cadence_drift_seconds": 0.049383,
         "window_source": "recorded-wall-clock",
+        "iterations": [],
         "explanation": "82 samples: at least one scheduled sampling instant has no sample; a gap of two intervals or more is not sampling overhead"
       }
     },
@@ -542,8 +556,105 @@
         "sample_cost_source": "unavailable",
         "cadence_drift_seconds": -0.000182,
         "window_source": "measured-monotonic",
+        "iterations": [],
         "explanation": "121 samples: the timestamp resolution is not finer than the sampling interval, so a skipped sampling instant could not be detected; at least one scheduled sampling instant has no sample; a gap of two intervals or more is not sampling overhead"
       }
+    }
+  ],
+  "composition_experiments": [
+    {
+      "experiment": "merged iterations with an uncovered tail",
+      "mechanism": "the reported example: a 5 s interval, samples at 0 and 0.1 s in a 6.1 s window (the closing sample took six seconds), then a complete 1.2 s iteration. The harness writes a report between iterations, so the join was never sampled.",
+      "verdict_source": "stated geometry (synthetic offsets)",
+      "joined_reading": {
+        "criterion": "coverage-v1",
+        "complete": true,
+        "reasons": [],
+        "interval_seconds": 5.0,
+        "resolution_seconds": 0.0,
+        "window_seconds": 7.3,
+        "span_seconds": 7.2,
+        "attempted": 5,
+        "successful": 5,
+        "failed": 0,
+        "start_gap_seconds": 0.0,
+        "end_gap_seconds": 0.1,
+        "effective_cadence_seconds": 1.8,
+        "median_gap_seconds": 0.55,
+        "max_gap_seconds": 6.0,
+        "missed_observations": 0,
+        "sample_cost_seconds": null,
+        "sample_cost_max_seconds": null,
+        "sample_cost_source": "unavailable",
+        "cadence_drift_seconds": -3.2,
+        "window_source": "measured-monotonic",
+        "iterations": [],
+        "explanation": "5 samples over 7.3 s cover the window with no missed sampling instant"
+      },
+      "joined_reading_note": "concatenating the offsets onto a summed window turns the 6 s tail into a 6 s interior gap, under the two interval threshold, and reports complete",
+      "per_iteration_reading": {
+        "criterion": "coverage-v1",
+        "complete": false,
+        "reasons": [
+          "end-uncovered"
+        ],
+        "interval_seconds": 5.0,
+        "resolution_seconds": 0.0,
+        "window_seconds": 7.3,
+        "span_seconds": 1.2,
+        "attempted": 5,
+        "successful": 5,
+        "failed": 0,
+        "start_gap_seconds": 0.0,
+        "end_gap_seconds": 0.1,
+        "effective_cadence_seconds": 0.4,
+        "median_gap_seconds": 0.1,
+        "max_gap_seconds": 1.0,
+        "missed_observations": 0,
+        "sample_cost_seconds": 0.01,
+        "sample_cost_max_seconds": 6.0,
+        "sample_cost_source": "measured",
+        "cadence_drift_seconds": -4.6,
+        "window_source": "measured-monotonic",
+        "iterations": [
+          {
+            "index": 0,
+            "interval_seconds": 5.0,
+            "window_seconds": 6.1,
+            "successful": 2,
+            "attempted": 2,
+            "failed": 0,
+            "complete": false,
+            "reasons": [
+              "end-uncovered"
+            ],
+            "start_gap_seconds": 0.0,
+            "end_gap_seconds": 6.0,
+            "max_gap_seconds": 0.1,
+            "missed_observations": 0,
+            "effective_cadence_seconds": 0.1,
+            "explanation": "2 samples from 2 attempts: the last sample is more than one interval before the window ends"
+          },
+          {
+            "index": 1,
+            "interval_seconds": 5.0,
+            "window_seconds": 1.2,
+            "successful": 3,
+            "attempted": 3,
+            "failed": 0,
+            "complete": true,
+            "reasons": [],
+            "start_gap_seconds": 0.0,
+            "end_gap_seconds": 0.1,
+            "max_gap_seconds": 1.0,
+            "missed_observations": 0,
+            "effective_cadence_seconds": 0.55,
+            "explanation": "3 samples over 1.2 s cover the window with no missed sampling instant"
+          }
+        ],
+        "explanation": "5 samples across 2 iteration windows; iteration 1 (6.1 s window): the last sample is more than one interval before the window ends"
+      },
+      "per_iteration_note": "each iteration is judged on its own window; the first is end-uncovered and the merge is incomplete"
     }
   ]
 }

@@ -18,8 +18,9 @@ three observations cannot support one and what a controlled design would take.
 
 Done: a read-only replay of PR #251's three preserved run projections; a
 derivation of the discrepancy from those records; a new criterion module, runner
-and report integration, a `coverage` reassessment subcommand and 33 new portable
-regressions; a reproducible evidence generator; this report; usage receipts.
+and report integration, a `coverage` reassessment subcommand and 45 new portable
+regressions (33 at the first head, 12 more for the independent-review correction
+in §11); a reproducible evidence generator; this report; usage receipts.
 
 Not done: no full-suite benchmark, no emulator, no Supervisor change, no
 optimization, no relocation of the real work — the 22 ms per sample and the
@@ -127,10 +128,17 @@ Quantities kept apart, because they answer different questions:
 | Measurement uncertainty | `coverage.resolution_seconds`, `sample_cost_*`, `max_gap_seconds` | what the verdict could and could not resolve |
 
 The reason codes (`missed-observation`, `end-uncovered`, `start-uncovered`,
-`sample-failures`, `stopped-late`, `resolution-insufficient`, `clock-reversed`,
-`window-inconsistent`, `window-unknown`, `too-few-samples`) are stable strings
-that reports, tests and this document name, so a future reader can tell a
-coverage failure from a configuration failure.
+`sample-failures`, `sample-failures-unrecorded`, `stopped-late`,
+`resolution-insufficient`, `clock-reversed`, `window-inconsistent`,
+`window-unknown`, `endpoints-unverifiable`, `interval-inconsistent`,
+`too-few-samples`) are stable strings that reports, tests and this document name,
+so a future reader can tell a coverage failure from a configuration failure.
+
+Rules 2 and 3 also require the record to state what they judge. A missing failure
+count is `sample-failures-unrecorded` rather than an implied clean run, and a
+window inferred from the samples themselves (a legacy record with no recorded
+start or wall) is `endpoints-unverifiable`, because an endpoint rule tested
+against an edge made of the samples passes by construction.
 
 ## 5. Reassessing the preserved measurements
 
@@ -158,10 +166,12 @@ Three limits of that reassessment, stated rather than smoothed over:
 - the stamps are truncated to the second, so the criterion runs with a 1 s
   resolution and a gap recorded as 9 s or more would be flagged as a possible
   skipped instant. Iteration 3's 8 s gap is inside that bound;
-- attempts and failures were not recorded separately in schema 2, so the
-  reassessment cannot check rule 2 (it records `attempted: null` rather than
-  claiming every attempt succeeded), and the sampler thread's stop state is
-  unknown;
+- attempts were not recorded separately in schema 2, so the reassessment records
+  `attempted: null` rather than claiming every attempt succeeded, and the
+  sampler thread's stop state is unknown. The failure count *was* recorded
+  (`failures: 0`), which is what lets rule 2 pass: a legacy record that omitted
+  it would be `sample-failures-unrecorded`, and one whose window had to be
+  inferred from its own samples would be `endpoints-unverifiable`;
 - a reassessed verdict is not a comparison. It says the three runs covered their
   own windows; it does not make PR #251's before/after pair eligible, because
   the pair was never a pair — all three runs are the same revision.
@@ -189,10 +199,14 @@ the expected offsets are known to the microsecond.
 | Coarse clock | 5 s interval, 5 s resolution | no claim possible | incomplete: `resolution-insufficient` |
 | Legacy 1 s clock, full run | 5–8 s recorded gaps | complete | complete |
 | Legacy 1 s clock, skipped instant | a 10.04 s gap truncated to 9 s | detected | incomplete, missed 1 |
+| Merged iterations | an uncovered 6.1 s iteration followed by a complete one | incomplete: `end-uncovered` | incomplete: iteration 1 `end-uncovered`; the joined reading reports complete |
 
-The last row is the one that matters for honesty: with a truncated clock the
-criterion still refuses to excuse a lost sample, because the resolution is added
-to each gap instead of being treated as slack.
+The legacy skipped-instant row is the one that matters for honesty: with a
+truncated clock the criterion still refuses to excuse a lost sample, because the
+resolution is added to each gap instead of being treated as slack. The merged row
+is the independent-review correction (§11): the same record read as one
+concatenated stream reports complete, and read per iteration reports the failed
+iteration.
 
 ## 7. The 3 % chronological drift, and what three observations cannot say
 
@@ -260,10 +274,18 @@ coverage verdict. Two consequences, both deliberate:
   preserved report still reads as it did, and states the criterion and the
   missing observations for version 3 records.
 
-Merged repetitions combine their per-iteration timelines by shifting each onto a
-summed window; the harness's own overhead between iterations is outside the
-measured window and therefore cannot appear as a gap in it. An iteration whose
-window is unknown makes the merged window unknown rather than a partial sum.
+Merged repetitions are judged per iteration. The harness writes its report
+between iterations, so those seconds were never sampled: concatenating the
+offsets onto a summed window counts the join as observed time, and can turn one
+iteration's uncovered tail into a short interior gap. Each iteration therefore
+keeps its own window, offsets and verdict under
+`host.sampling.observations.iterations`; no gap is measured across a boundary,
+and the merged verdict is complete only when every constituent is. An iteration
+whose window is unknown still makes the merged window unknown rather than a
+partial sum, and mixed intervals in one merge are refused
+(`interval-inconsistent`). Reassessment composes the same parts
+(`recorded-monotonic-iterations`) instead of reading one stream or trusting the
+recorded boolean.
 
 ## 9. Limits and non-goals
 
@@ -276,6 +298,15 @@ window is unknown makes the merged window unknown rather than a partial sum.
   as coarse as the interval, and says so instead of passing the run.
 - The legacy reassessment cannot check failed attempts or the sampler's stop
   state, because schema 2 did not record them.
+- The criterion bounds unobserved instants, not observer latency: a sample costs
+  time, so no coverage verdict can certify an observation rate finer than
+  `interval + cost`. That latency is reported as cadence drift and sample cost,
+  not thresholded.
+- For a record rebuilt from second-resolution stamps the end check is
+  conservative: truncation can lengthen the recorded closing gap, so a tail
+  within one second of the interval may be rejected. The start check is bounding
+  in the other direction, which is why the resolution is added rather than
+  subtracted.
 - No speedup, slowdown or optimization claim is made anywhere in this campaign,
   and no full-suite measurement was taken.
 - Tracing overhead relative to an uninstrumented suite remains unquantified
@@ -285,11 +316,13 @@ window is unknown makes the merged window unknown rather than a partial sum.
 
 - [`performance-harness-sampling-coverage-002-20261129.json`](../evidence/performance-harness-sampling-coverage-002-20261129.json)
   — input hashes before and after, the three reassessments, the real-thread
-  experiments and the stated-geometry experiments, generated by
+  experiments, the stated-geometry experiments, and both readings of the
+  merged-iteration example (joined versus per iteration), generated by
   `tools/sampling_coverage_evidence.py`.
-- `tests/portable/test_perf_sampling_coverage.py` — 33 regressions covering the
+- `tests/portable/test_perf_sampling_coverage.py` — 45 regressions covering the
   geometry rules, cadence-versus-coverage, timestamp resolution, the preserved
-  gap histograms, report integration and the `coverage` subcommand.
+  gap histograms, report integration, the `coverage` subcommand, iteration
+  composition and the legacy-metadata refusals.
 - Focused checks run: `test_perf_sampling_coverage` (33 tests) and
   `test_perf_harness` (116 tests, 1 skip) under `PYTHONPATH=src`, plus
   `ruff check src/deskmate_formats/perf tests/portable/test_perf_sampling_coverage.py`
@@ -303,3 +336,81 @@ campaign with no visual state. No image was fabricated or republished.
 The [campaign inventory](campaign-inventory.json) is maintained by its own
 campaign and was deliberately not edited here; the follow-up it names for this
 work is §7's interleaved design, not a new tolerance.
+
+## 11. Independent review correction — merged iterations
+
+Codex's review of PR #252 at `401d2e5` raised a P2: an iteration with an uncovered
+tail could become complete once the next iteration's timestamps were
+concatenated with it.
+
+The reported example is exact. With a 5 s interval, an iteration whose recorded
+offsets are `[0, 0.1]` and whose window is 6.1 s (its closing sample took six
+seconds) fails rule 3: the last sample is 6.0 s before the window ends. The
+merge shifted the next iteration's offsets onto a summed window, so the joined
+stream was `[0, 0.1, 6.1, 6.2, 7.2]` over 7.3 s. The 6 s tail had become a 6 s
+*interior* gap, below the two-interval threshold, and the merged verdict was
+**complete**. A repeated run could therefore pass host qualification that one of
+its iterations failed.
+
+The correction is structural, not numeric:
+
+- a merged record is a set of timelines, not one timeline. The report-writing
+  seconds between iterations were never sampled, so no offset axis across them
+  exists; `cli._merge_sampling` keeps each iteration whole under
+  `observations.iterations` and writes no concatenated offsets;
+- `completeness.assess_iterations` judges every iteration against its own
+  window, endpoints and attempt counts, and the merged verdict is complete only
+  when every constituent is. Rule 3 is therefore evaluated independently of any
+  aggregate, which is what the finding asked for;
+- reassessment composes those recorded parts (`recorded-monotonic-iterations`)
+  rather than re-reading a concatenation or trusting a recorded `complete`;
+- a merge that mixes sampling intervals is refused (`interval-inconsistent`),
+  because an aggregate cadence across two intervals would describe neither.
+
+The regressions added for it cover an uncovered tail, an uncovered start, failed
+attempts, a one-sample iteration, a missing window, mixed intervals, the valid
+complete combination, a merged report whose recorded boolean is deliberately
+wrong, and the merge function itself. The evidence file records both readings of
+the reported example: joined `complete: true`, composed `complete: false` with
+`end-uncovered`.
+
+### Assumptions reviewed
+
+- **Timestamp uncertainty.** Only the clock's resolution is treated as one. The
+  moment the host was observed lies inside the sample body and is uncertain by up
+  to that sample's own cost; the cost is reported as `sample_cost_seconds` and
+  never used as a threshold. The criterion certifies that no scheduled instant
+  passed unobserved, not an observation rate finer than `interval + cost`; a
+  sampler spending most of its interval sampling appears as cadence drift.
+- **Endpoint measurement.** For a live timeline the endpoint gaps and the window
+  come from one monotonic clock, so rule 3 is exact to that clock. For a legacy
+  record rebuilt from second-resolution stamps the window comes from the suite
+  clock while the offsets do not: truncation can shorten an opening gap (so the
+  resolution is added) and can lengthen a closing gap (so the end test is
+  conservative and may reject a tail within one second of the interval). Neither
+  direction is used as slack.
+- **Legacy records with missing metadata.** A window inferred from the samples
+  can no longer certify its endpoints (`endpoints-unverifiable`), and a record
+  that does not state its failure count cannot certify rule 2
+  (`sample-failures-unrecorded`). PR #251's records state `failures: 0` and a
+  recorded wall, so their reassessed verdicts are unchanged; they record no
+  attempt count, which stays `attempted: null`.
+
+### Reconciliation and remaining dependency
+
+`main` has moved on since this branch was cut: `origin/main` at `099f1ae`
+carries the Telecommunications 003 campaign, whose files this branch does not
+touch. The branch is stacked on PR #251's head rather than on `main` because
+#251 is the evidence-producing predecessor: it supplies the three preserved
+projections and the schema-2 output this criterion is judged against, and it is
+still open. Until #251 merges, PR #252's diff against `main` includes #251's
+commit `d21e17f`; after it merges, that commit becomes common history and the
+remaining diff is this campaign alone. No code here depends on #251 beyond the
+schema-2 record shape it reads; the criterion itself needs only the timeline
+fields that schema 3 writes.
+
+Verification for the correction: 45 coverage regressions and 116 harness tests
+(1 documented skip), `ruff`, `reuse lint`, and a regeneration of the evidence
+file whose three inputs' SHA-256 values are unchanged before and after. No
+full-suite run, emulator, production Supervisor path or hosted CI poll was part
+of it, and the PR was not self-merged.

@@ -829,6 +829,11 @@ class RunResult:
                         "sample_costs_seconds": list(
                             sampling_meta.get("sample_costs_seconds") or ()
                         ),
+                        # A merged run keeps one timeline per iteration: the
+                        # report-writing gaps between them were never observed,
+                        # so there is no single offset axis to concatenate.
+                        "iterations": [dict(part)
+                                       for part in sampling_meta.get("iterations") or ()],
                     },
                 },
                 "samples": [sample.as_dict() for sample in self.samples],
@@ -1572,11 +1577,17 @@ def run_suite(
 def _coverage_of(sampling_meta: dict[str, Any], interval: float):
     """Judge one recorded sampling state, or ``None`` when it cannot be judged.
 
-    A timeline with no window was never closed, so no coverage claim is made
-    rather than a zero-cost one being invented from a count.
+    A merged run records one timeline per iteration and no offset axis across
+    them, so it is judged by composing the iterations rather than by reading a
+    concatenated stream.  A timeline with no window was never closed, so no
+    coverage claim is made rather than a zero-cost one being invented from a
+    count.
     """
     from . import completeness
 
+    parts = sampling_meta.get("iterations") or ()
+    if parts:
+        return completeness.assess_iterations(parts, interval_seconds=interval or None)
     if interval <= 0 or sampling_meta.get("window_seconds") is None:
         return None
     resolution = sampling_meta.get("resolution_seconds")

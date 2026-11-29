@@ -10,7 +10,11 @@ suite.  This tool therefore does two bounded things and nothing else:
    see the records were not edited;
 2. it drives real ``HostTimeline`` threads on a controlled clock, and hands the
    criterion stated offset sequences whose right answer is known in advance, so
-   the rule's behaviour is demonstrated rather than asserted.
+   the rule's behaviour is demonstrated rather than asserted;
+3. it states the merged-iteration case both ways -- the concatenated reading
+   that let an uncovered tail pass, and the per-iteration composition that
+   refuses it -- so the correction is visible in the evidence, not only in the
+   tests.
 
 It launches no emulator, runs no test suite and writes one JSON file.  Every
 experiment states whether its verdict came from a measured timeline or from
@@ -241,6 +245,40 @@ def _stated_experiments():
     return experiments
 
 
+def _composition_experiments():
+    """The merged-iteration defect, stated: joined reading versus composition."""
+    uncovered = {
+        "interval": INTERVAL, "window_seconds": 6.1,
+        "offsets_seconds": [0.0, 0.1], "attempts": 2, "failed": 0,
+        "error": None, "stopped_late": False,
+        "sample_costs_seconds": [0.006, 6.0],
+        "resolution_seconds": 0.0, "window_source": "measured-monotonic",
+    }
+    complete = {
+        "interval": INTERVAL, "window_seconds": 1.2,
+        "offsets_seconds": [0.0, 0.1, 1.1], "attempts": 3, "failed": 0,
+        "error": None, "stopped_late": False,
+        "sample_costs_seconds": [0.01, 0.01, 0.01],
+        "resolution_seconds": 0.0, "window_source": "measured-monotonic",
+    }
+    return [{
+        "experiment": "merged iterations with an uncovered tail",
+        "mechanism": "the reported example: a 5 s interval, samples at 0 and 0.1 s in"
+                     " a 6.1 s window (the closing sample took six seconds), then a"
+                     " complete 1.2 s iteration. The harness writes a report between"
+                     " iterations, so the join was never sampled.",
+        "verdict_source": STATED,
+        "joined_reading": _coverage([0.0, 0.1, 6.1, 6.2, 7.2], 7.3, attempts=5),
+        "joined_reading_note": "concatenating the offsets onto a summed window turns"
+                               " the 6 s tail into a 6 s interior gap, under the two"
+                               " interval threshold, and reports complete",
+        "per_iteration_reading": completeness.assess_iterations(
+            [uncovered, complete]).as_dict(),
+        "per_iteration_note": "each iteration is judged on its own window; the first"
+                              " is end-uncovered and the merge is incomplete",
+    }]
+
+
 def main() -> int:
     inputs = []
     reassessments = []
@@ -282,6 +320,7 @@ def main() -> int:
         "preserved_reassessment": reassessments,
         "thread_experiments": _thread_experiments(),
         "stated_experiments": _stated_experiments(),
+        "composition_experiments": _composition_experiments(),
     }
     OUTPUT.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(f"wrote {OUTPUT.relative_to(ROOT)}")
@@ -291,6 +330,11 @@ def main() -> int:
               f" samples={coverage['successful']}"
               f" missed={coverage['missed_observations']}"
               f" cadence={coverage['effective_cadence_seconds']}")
+    for entry in result["composition_experiments"]:
+        print(f"  [composition] {entry['experiment']}:"
+              f" joined={entry['joined_reading']['complete']}"
+              f" per-iteration={entry['per_iteration_reading']['complete']}"
+              f" reasons={entry['per_iteration_reading']['reasons']}")
     for group in ("thread_experiments", "stated_experiments"):
         for entry in result[group]:
             print(f"  [{group}] {entry['experiment']}:"

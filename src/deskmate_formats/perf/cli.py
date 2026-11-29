@@ -264,50 +264,51 @@ def _merge(results: list[RunResult]) -> RunResult:
 
 
 def _merge_sampling(states: list[dict[str, object]]) -> dict[str, object]:
-    """Join per-iteration timelines into one coverage record.
+    """Join per-iteration timelines into a composite coverage record.
 
-    The merged window is the sum of the iteration windows and each iteration's
-    offsets are shifted onto that axis.  The harness's own overhead *between*
-    iterations is therefore outside the merged window instead of appearing as a
-    gap in it: those seconds belong to report writing, not to the measured run.
-    A missing window in any iteration makes the merged window unknown, because a
-    sum of one unknown and one known value is not a measurement.
+    A merge is *not* one timeline.  The harness writes a report between
+    iterations, and the seconds it spends doing so were never sampled, so the
+    offsets must not be concatenated onto a summed window: that would place
+    unobserved time inside the merged window and could turn one iteration's
+    uncovered tail into a short interior gap, letting a repeated run pass host
+    qualification that an iteration failed.  Each iteration is instead kept
+    whole beside the others in ``iterations`` and judged on its own window.
+
+    A missing window in any iteration still makes the merged window unknown,
+    because a sum of one unknown and one known value is not a measurement.
     """
-    interval = next((state.get("interval") for state in states if state.get("interval")), None)
-    offsets: list[float] = []
-    costs: list[float] = []
-    shifted = 0.0
-    attempts = 0
-    failed = 0
-    errors: list[str] = []
-    stopped_late = False
-    unknown_window = False
+    parts: list[dict[str, object]] = []
     for state in states:
-        window = state.get("window_seconds")
-        if window is None or not interval:
-            unknown_window = True
-            offsets, costs = [], []
-            break
-        offsets.extend(shifted + float(offset)
-                       for offset in state.get("offsets_seconds") or ())
-        costs.extend(float(cost) for cost in state.get("sample_costs_seconds") or ())
-        shifted += float(window)
-        attempts += int(state.get("attempts") or 0)
-        failed += int(state.get("failed") or 0)
-        if state.get("error"):
-            errors.append(str(state["error"]))
-        stopped_late = stopped_late or bool(state.get("stopped_late"))
+        nested = state.get("iterations")
+        if isinstance(nested, list) and nested:
+            parts.extend(dict(part) for part in nested if isinstance(part, dict))
+        else:
+            parts.append(dict(state))
+    parts = [dict(part, index=index) for index, part in enumerate(parts)]
+    interval = next((part.get("interval") for part in parts if part.get("interval")), None)
+    windows = [part.get("window_seconds") for part in parts]
+    known = bool(parts) and all(window is not None for window in windows)
+    window = (sum(float(value) for value in windows if value is not None)
+              if known else None)
+    attempts = (sum(int(part.get("attempts") or 0) for part in parts)
+                if all(part.get("attempts") is not None for part in parts) else None)
+    failed = (sum(int(part.get("failed") or 0) for part in parts)
+              if all(part.get("failed") is not None for part in parts) else None)
+    errors = sorted({str(part["error"]) for part in parts if part.get("error")})
     return {
         "interval": interval,
         "attempts": attempts,
         "failed": failed,
-        "error": ",".join(sorted(set(errors))) or None,
-        "stopped_late": stopped_late,
-        "window_seconds": None if unknown_window else shifted,
-        "offsets_seconds": offsets,
-        "sample_costs_seconds": costs,
+        "error": ",".join(errors) or None,
+        "stopped_late": any(bool(part.get("stopped_late")) for part in parts),
+        "window_seconds": window,
+        # No single offset axis exists: the iterations were not sampled
+        # continuously, so their offsets are stored per iteration instead.
+        "offsets_seconds": [],
+        "sample_costs_seconds": [],
         "resolution_seconds": completeness.MONOTONIC_RESOLUTION_SECONDS,
-        "window_source": "unknown" if unknown_window else "measured-monotonic",
+        "window_source": "unknown" if window is None else "measured-monotonic",
+        "iterations": parts,
     }
 
 

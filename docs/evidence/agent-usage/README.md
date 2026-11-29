@@ -189,6 +189,14 @@ The initial supplemental receipt contract (schema version 1) includes:
   **corrected accounting rule**, not a relaxed gate: the coverage criterion has
   no tunable tolerance, the CPU and memory bands are unchanged, and no full-suite
   run, emulator, production Supervisor path or hosted CI check was taken.
+- [Independent-review correction](freebuff-performance-harness-reliability-002-20261129-corrections.json)
+  — receipt for the merged-iteration correction to the same campaign. It records
+  one review finding addressed (an uncovered iteration absorbed by concatenating
+  the next iteration's timestamps), the 12 composition regressions added, the
+  per-iteration reassessment path, and the legacy-metadata refusals; the
+  measurements are the campaign's own focused runs and read-only replay, and no
+  full-suite run, emulator, production Supervisor path or hosted CI poll was
+  taken.
 Freebuff's initial read-only evaluation reported that its agent tools did not
 expose model identity, context size or quota. The desktop model selector and
 usage UI are possible manual observation sources, but API/collector support,
