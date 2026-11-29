@@ -278,6 +278,7 @@ class EditingTests(unittest.TestCase):
 
     def test_packaged_audit_is_existing_project_audit(self):
         from deskmate_formats.supervisor import repository_audit
+        self.assertEqual(repository_audit.ROOT, Path(__file__).resolve().parents[2])
         self.assertEqual(Path(repository_audit.__file__).read_bytes(),
                          (Path(__file__).resolve().parents[2] / 'tools/audit_repository.py').read_bytes())
 

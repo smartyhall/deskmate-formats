@@ -46,6 +46,21 @@ Calendar, Address Book and Filer samples, but their complete storage semantics
 and allocation policies are not interchangeable by assumption. See the
 [dated project status](../PROJECT_STATUS.md).
 
+## Historical documentation
+
+Reviewed Tandy Faxback reproductions staged in this draft support several of
+the application and
+hardware observations above. [Faxback 4347](https://deskmate.retroconnect.org/historical-documents/faxback-4347/)
+records the DMP-240 color printer driver for DeskMate 3 or later, including the
+`DMPDE.RES` installation procedure; [Faxback 10469](https://deskmate.retroconnect.org/historical-documents/faxback-10469/)
+is a scanned parts view of the same printer, printed catalog 260-2839 (recorded
+as 26-2839 in the archive title index).
+[Faxback 1209](https://deskmate.retroconnect.org/historical-documents/faxback-1209/)
+and [Faxback 1229](https://deskmate.retroconnect.org/historical-documents/faxback-1229/)
+record the DeskMate Sound instrument workflow for the Tandy 1000 TL and TL/2,
+respectively. These are third-party historical documents, not project-licensed
+technical references.
+
 ## Corkboard and Home Organizer
 
 [Illustrated Note Pad → Corkboard → Information Center comparison](history/note-pad-corkboard.md) · [Maintained format reference](reference/deskmate-corkboard-format.md).

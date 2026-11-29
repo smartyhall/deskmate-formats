@@ -29,6 +29,7 @@ tests/fixtures/application-generated/draw/typography-lab-grid.ff1 binary
 examples/draw-comparison/v1/**/*.png binary
 examples/typography-comparison/v1/*.png binary
 examples/draw-comparison/v1/**/*.svg -text
+website/src/assets/faxback/** -text
 tests/fixtures/application-generated/worksheet/*.wks binary
 tests/fixtures/application-generated/sound/*.snd binary
 tests/fixtures/application-generated/music/*.sng binary
