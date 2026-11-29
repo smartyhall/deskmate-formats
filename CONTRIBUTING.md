@@ -69,6 +69,15 @@ does not need a new worktree if its observations identify the inspected
 revision and any concurrent changes. Worktrees isolate indexes and checked-out
 files, not credentials, Git refs, host files or external services.
 
+Follow the provider naming convention in AGENTS.md: new agent-created branches
+use `<provider>/<campaign>` and worktree or checkout directories use
+`<provider>-<campaign>` (including `antigravity/` and `antigravity-`).
+Optional model slugs supplement, not replace, recorded model/effort attribution.
+Provider-managed names may be retained when changing them is unsafe; record
+actual identities in the private registry and use the convention for new
+agent-created campaign branches. Do not retrofit names on active or historical
+resources merely for consistency.
+
 Ordinary read access across project resources is unrestricted, except for
 explicitly blinded experiments with documented rationale and unblinding
 criteria. This is not authority to access unrelated personal data or secrets,
