@@ -41,6 +41,12 @@ Preserve byte-exact application-generated files from controlled synthetic-data
 experiments in `tests/fixtures/application-generated/`, with SHA-256 and experiment
 provenance. Native schemas, indexes and metadata are valuable evidence; do not
 replace a genuine application-created file with an approximation from our writer.
+Selected bundled-example descendants (such as CARMAINT) are also eligible for
+case-specific review under the 2026-11-29 operator authorization in LICENSING.md
+and AGENTS.md. Keep necessary embedded original sections intact; document lineage,
+research necessity, hashes, attribution and applicable rights separately from
+project-generated material. Do not extract vendor artwork for redistribution or
+claim project ownership of it. Independent review and audit gates still apply.
 Do not attach executables, ROMs, install media, complete installed snapshots,
 disk images, credentials, private paths, real user data or raw RAM dumps.
 Keep paid services and AI-dependent CI out of required verification.
