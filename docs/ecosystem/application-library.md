@@ -146,6 +146,14 @@ keyboard and row geometry; see its
 recipes](../research/graphical-automation-runbook.md#10-application-specific-navigation-recipes).
 No installation state recorded here changed.
 
+Campaign `application-discovery-002` then built three representative desktop environments on
+clones of these baselines and qualified one of them in a visible window. Its
+[report](../research/application-discovery-002.md) and
+[evidence index](../evidence/application-discovery-002/README.md) cover the populated 1992
+Desktop, the visible repeat that typed and saved a document inside bundled Text, the blocked
+small-business and publishing roles, and the images this guide's section below draws on. No
+installation state recorded here changed.
+
 ## Host environment and baselines
 
 All installations started from the same verified DOS 5.00 baseline and one
@@ -463,22 +471,31 @@ never completed.
 **Registration versus file installation.** DeskMate's Desktop → `Install` command writes a
 menu record; it copies no program files.
 
+**Launch configuration versus runtime dependency.** The states in the table above record how
+each product was started and what the laboratory could reproduce from that start. They are not
+dependency proofs. No shared runtime file was removed, renamed or downgraded to see whether a
+product still starts, and no product was started both with and without the host DeskMate
+present. Express Publisher's bundled runtime is the one case where the product demonstrably
+starts without the host desktop, because `EPDM` runs from `C:\EXPRESS` with its own copy.
+
 ### The Desktop Install command
 
-| Stage | Who performs it | Evidence |
+| Stage | Who performs it | What this laboratory actually observed |
 | --- | --- | --- |
-| Application registration | `DESKTOP.PDM`, Desktop → `Install` | `Create Menu`, `Menu title:`, `Program name:`, `Data file extension:`, and the maximum-applications message |
-| Installer invocation | The vendor module, for example `A:\INSTALL.PDM` | Q&A Write's own welcome and destination prompts |
-| Media selection and file copy | The vendor installer only | Q&A Write's disk-label check and `Copying files...` |
-| Runtime configuration | The vendor installer plus the Desktop menu definition | The floppy's `DESKTOPD.CFG` names `Q&A WRITE` and `QWD.PDM` |
+| Application registration | `DESKTOP.PDM`, Desktop → `Install` | The F7 Desktop menu opened with `Install` as its first row; the `Create Menu` dialog was not captured. Its prompts are known from strings in `DESKTOP.PDM` (`Create Menu`, `Menu title:`, `Program name:`, `Data file extension:`, and the maximum-applications message), not from a screen |
+| Installer invocation | The vendor module, for example `A:\INSTALL.PDM` | Q&A Write's installer aborted at its disk check with `Cannot find the installation disk in drive A:` although the media were mounted and A: was current. It never reached its welcome or destination prompts; those are described in the vendor installer's own strings, not reproduced here |
+| Media selection and file copy | The vendor installer only | Never observed. No vendor file-copy operation has run in this laboratory for any title, so no copy progress display, disk-swap prompt or completion message is documented from a screen |
+| Runtime configuration | The vendor installer plus the Desktop menu definition | The floppy's `DESKTOPD.CFG` names `Q&A WRITE` and `QWD.PDM`, and the registered 55-byte record is the Desktop's copy of those menu fields |
 
 The registered record is 55 bytes inside `C:\DESKMATE\DESKTOP.CFG`. In the qualified trial
 the file grew from 1,070 to 1,125 bytes: seventeen defined menu records and one empty slot
 became the same seventeen, the filled `Q&A WRITE` slot, and one appended record of type
 `FE`. No directory was created and no program file was copied, which is why the Display Menu
-dialog afterwards showed `Q&A WRITE` beside an empty panel. The command itself is reproduced
-as the documentary figure `ui.desktop.registration-menu`; no application was registered in
-that campaign, and the exact graphical procedure remains unqualified.
+dialog afterwards showed `Q&A WRITE` beside an empty panel. The F7 Desktop menu itself, with
+`Install` as its first row, is reproduced as the documentary figure
+`ui.desktop.registration-menu`. That figure is the menu, not the `Create Menu` dialog: the
+dialog was not captured in that campaign, no application was registered from it, and the exact
+graphical procedure remains unqualified.
 
 ### What is not established
 

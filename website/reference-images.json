@@ -2416,8 +2416,8 @@
       "height": 480,
       "origin": "documentary-software-ui-capture",
       "source_id": "appd002-desktop-menu",
-      "caption": "The 3.05 Desktop menu separates application registration (Install), menu display, and shortcut management; it copies no program files.",
-      "alt": "Desktop menu open below the F7 key label, listing Install, Display, Move, Remove, Create, Create quick load, Redefine, and Delete.",
+      "caption": "Historically informed reconstruction, not a period screenshot: the F7 Desktop menu of DeskMate 3.05 on a Tandy 1000 RSX lists Install first, then Display, Move, Remove, Create, Create quick load, Redefine and Delete. This is the menu that leads to the Create Menu dialog, not the dialog itself.",
+      "alt": "Teal DeskMate 3.05 desktop with the F7 Desktop menu open below the menu bar, listing Install, Display, Move, Remove, Create, Create quick load, Redefine and Delete, beside a TEXT file list of four documents and the November 1992 calendar.",
       "rights_note": "Native guest framebuffer, unaltered. Historical UI documentation under the operator's 2026-11-21 documentary-image authorization. Original interface: Tandy Corporation. Original vendor rights are retained."
     }
   ]

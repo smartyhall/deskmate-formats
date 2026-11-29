@@ -7,12 +7,28 @@
     "version": "7.0",
     "protocol": 1,
     "executable_sha256": "e7e1244588ea721aa239564a43fa2636611ae965ea8431672fdc06d8c12c280d",
-    "mode": "headless, Qt offscreen, authenticated loopback socket only",
-    "ports": [
-      8765,
-      8766,
-      8767
-    ]
+    "sessions": [
+      {
+        "mode": "headless",
+        "display": "Qt offscreen",
+        "ports": [
+          8765,
+          8766,
+          8767
+        ],
+        "purpose": "the three reconstruction sessions"
+      },
+      {
+        "mode": "visible",
+        "display": "Windows window",
+        "ports": [
+          8768
+        ],
+        "purpose": "the qualification repeat on appd002-visible"
+      }
+    ],
+    "control": "authenticated loopback socket only in both modes; no host mouse or keyboard event",
+    "keyboard_capture_gate": "kbd_req_capture = 0 and mouse_input_mode_initial = 0, as written by tools/86box_launch.py for both modes"
   },
   "machine_profile": {
     "profile": "tandy1000rsx",
@@ -37,6 +53,14 @@
       "parent_disk_sha256": "fa626de115c9701df774b16a9cfe294ca1b8671a77ed1d94538af52a50728c9a",
       "stopped_disk_sha256": "fa626de115c9701df774b16a9cfe294ca1b8671a77ed1d94538af52a50728c9a",
       "stopped_disk_matches_parent": true
+    },
+    {
+      "role": "family and home, visible qualification",
+      "machine": "appd002-visible",
+      "parent_baseline": "appd002-host-smoke",
+      "parent_disk_sha256": "6718863096586481a6a992068a314ff3e2ee412a337ae0f276459b19dfd33c9f",
+      "stopped_disk_sha256": "a623ec52b83d44ec04b22a59ab9214b356e3052075fd2a0063ea7439c48cf111",
+      "stopped_disk_matches_parent": false
     },
     {
       "role": "desktop publishing",
@@ -506,18 +530,179 @@
       "width": 640,
       "height": 480,
       "shows": "Express Publisher 1.00 workspace in its bundled runtime"
+    },
+    {
+      "key": "visible/01-visible-desktop",
+      "sha256": "e906c3209f9098a7f8cb60ddf65d193d1462575d7f46b4595e1fccaa0b89fd39",
+      "width": 720,
+      "height": 400,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "visible/02-visible-desktop",
+      "sha256": "5d2dd4d359f2c119ca06c11a18f6be62480a74a4a8357953cd7d12d3bb746fca",
+      "width": 640,
+      "height": 480,
+      "shows": "Visible-window Desktop on the visible clone at 640x480, 14 November 1992, four documents listed"
+    },
+    {
+      "key": "visible/04-after-mouse",
+      "sha256": "5d2dd4d359f2c119ca06c11a18f6be62480a74a4a8357953cd7d12d3bb746fca",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "visible/05-enter-filelist",
+      "sha256": "8949b1afa809f1ad3736892de4c1692b378834049327226110fee7794b7f014c",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "visible/06-after-enter",
+      "sha256": "8949b1afa809f1ad3736892de4c1692b378834049327226110fee7794b7f014c",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "visible/07-typed-200ms",
+      "sha256": "0f9e5b94ba110f94f00b1260242db05b955218c24ced881d4b8e54b2c5658b59",
+      "width": 640,
+      "height": 480,
+      "shows": "Text accessory with HELLO 1992 typed at 200 ms per key in the visible window"
+    },
+    {
+      "key": "visible/08-typed-30ms",
+      "sha256": "a2bc477813ce5a505268b304bc8685dd9585c3632bc2bd3519d4b84458403b99",
+      "width": 640,
+      "height": 480,
+      "shows": "The same editor after FAST30 at 30 ms per key, the pacing that produced no text in the headless session"
+    },
+    {
+      "key": "visible/09-escape",
+      "sha256": "0ef20ba044ec9743a9b0f2daf716f0ac32132df36bff50967622d7a9ec75f5cf",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "visible/10-letter-typed",
+      "sha256": "0421bc5ef708b53a0ad446a422a669a7090a9632c2900f7403e21a817977134d",
+      "width": 640,
+      "height": 480,
+      "shows": "A letter line typed into the document with the Desktop still behind it"
+    },
+    {
+      "key": "visible/11-save-dialog",
+      "sha256": "011d8eeb90507e5962bcd59fa02cd90fcbfb0ff7196e0de6566d9f2214a22d85",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "visible/12-after-s",
+      "sha256": "4a6f88bfec21c6334e6e1866b1a678856bafd4231ac63632fcd02c3c1410b3ed",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "visible/13-saveas",
+      "sha256": "cec9293419b4a268974287e2478f1b936089396dbb297aacd61ea02e8bce7b70",
+      "width": 640,
+      "height": 480,
+      "shows": "Text Save File dialog in C:\\DESKMATE with an empty name field"
+    },
+    {
+      "key": "visible/14-saved",
+      "sha256": "30e538cb5f1c94d40f36d884656ba3289edba328c74700a0cf7f13832e4d09f8",
+      "width": 640,
+      "height": 480,
+      "shows": "Text - VISIT.DOC after the Save File dialog wrote the document"
+    },
+    {
+      "key": "visible/15-desktop-return",
+      "sha256": "6a4a00b9af3564cbcdc4ceac655dd8da3f21698f78fd50e5f174669a6b03f8e1",
+      "width": 640,
+      "height": 480,
+      "shows": "Desktop after Escape closed Text; the file list still shows the four files it scanned at launch"
+    },
+    {
+      "key": "visible/16-after-reset",
+      "sha256": "6a4a00b9af3564cbcdc4ceac655dd8da3f21698f78fd50e5f174669a6b03f8e1",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "visible/17-cold-desktop",
+      "sha256": "48fa34263229dcc6a3b998a4c5688f0170fc7e99b8a4e836f35fd67705e06aa1",
+      "width": 640,
+      "height": 480,
+      "shows": "Desktop after quitting and relaunching the emulator, clock reset at the prompt to 14 November 1992"
+    },
+    {
+      "key": "visible/18-open-dialog",
+      "sha256": "ca3ebebb03c04570ba95f880e5a3ec07e7bd918cd23423948fd81ab52095ff9e",
+      "width": 640,
+      "height": 480,
+      "shows": "Text Open File dialog listing VISIT.DOC as the fifth file"
+    },
+    {
+      "key": "visible/19-cold-reopen",
+      "sha256": "25d29dc7e7d27c334777e241c964e3757bc2cf17accada5bc61bb451014eaf66",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "visible/20-open-select",
+      "sha256": "ca3ebebb03c04570ba95f880e5a3ec07e7bd918cd23423948fd81ab52095ff9e",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "visible/21-open-typed",
+      "sha256": "f9fa61c519ea35ac5769fc7c87d7f72ce1c34b6fc3d00b330f2c51a833e0150b",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "visible/22-cold-reopen-visit",
+      "sha256": "25d29dc7e7d27c334777e241c964e3757bc2cf17accada5bc61bb451014eaf66",
+      "width": 640,
+      "height": 480,
+      "shows": "Intermediate state retained privately; not selected for publication"
+    },
+    {
+      "key": "visible/23-v-select",
+      "sha256": "cbd54e2f379cf50689e3517801b8621640e3330d8c0a133b2ff11bef7367a818",
+      "width": 640,
+      "height": 480,
+      "shows": "Open File dialog with VISIT.DOC selected and named in the field"
+    },
+    {
+      "key": "visible/24-cold-reopen-visit",
+      "sha256": "dba177e7651eb6067da910d153d37553c351292f8e97628dcc17a20c8f054172",
+      "width": 640,
+      "height": 480,
+      "shows": "VISIT.DOC reopened cold after the emulator restart, with the typed text intact"
     }
   ],
-  "capture_count": 61,
-  "launch_count": 4,
+  "capture_count": 84,
+  "launch_count": 7,
   "published_figures": [
     "ui.desktop.home-reconstruction-1992",
     "ui.desktop.registration-menu"
   ],
   "failed_or_blocked": [
     {
-      "attempt": "Type a letter inside DeskMate Text",
-      "outcome": "No characters reached the editor at 4 ms, 8 ms or 30 ms pacing; documents were supplied as files instead"
+      "attempt": "Type a letter inside DeskMate Text (headless sessions)",
+      "outcome": "No text appeared in the editor at 4 ms, 8 ms or 30 ms pacing; the visible repeat below produced text at both 30 ms and 200 ms, so that null result was not reproduced and is not a character-delivery failure"
     },
     {
       "attempt": "Add a Calendar event through Event > Add",
@@ -540,10 +725,20 @@
       "outcome": "BIOS stopped at the memory test on two hard resets until the image was ejected"
     }
   ],
+  "visible_qualification": {
+    "machine": "appd002-visible",
+    "parent": "appd002-host-smoke",
+    "display": "visible window, port 8768, sole connection",
+    "result": "desktop launched, document typed and saved in DeskMate Text, Escape returned to the Desktop, emulator quit and relaunched, document reopened cold",
+    "document": "C:\\DESKMATE\\VISIT.DOC, written by Text Save File in the visible session",
+    "keyboard": "characters entered the Text editor at 30 ms and 200 ms per key; Enter after a typed line, Backspace in the Open File field, and a letter mnemonic in the File menu all had visible effects",
+    "launch_receipts": 3,
+    "first_two_launches": "discarded: the clone was made without the parent nvr directory, so the BIOS reported an invalid configuration and a diskette seek failure before any guest command"
+  },
   "limitations": [
     "No application was installed and no Desktop registration was performed",
     "Only a Tandy 1000 RSX with internal video at 640x480 was exercised",
-    "Bundled DeskMate editors did not accept character input over this socket path",
+    "The headless Text-entry null result was not reproduced in visible operation and is withdrawn as an input-delivery explanation; the earlier session did not establish where its characters went",
     "Independent canonical qualification was not attempted"
   ]
 }
