@@ -28,6 +28,11 @@ reachable. `src/deskmate_formats/supervisor/process_tree.py` and every other
 production module are unchanged, so a broken parent chain and an uncertain
 process identity still report `unknown` and still refuse termination.
 
+After the integration review the fixture is the reconciled form in §5: the same
+direct-interpreter selection and PID premise, with A1's atomic publication and
+bounded readiness replacing this campaign's first, racy marker read. The
+conservative verdicts, the assertions and every production module are unchanged.
+
 ## 2. Handoff identity
 
 Every artifact of the upstream investigation was hashed before it was read.
@@ -126,18 +131,56 @@ one pairing and `unknown` in the other without any change of behaviour.
 
 ## 5. Correction
 
-`tests/portable/test_supervisor_process_tree.py`:
+`tests/portable/test_supervisor_process_tree.py` only. The fixture is a
+reconciliation of this campaign's correction with the independent A1 change in
+`freebuff/portable-test-optimization-002` (§11), and each half is kept for the
+reason it was introduced.
 
 * `_direct_interpreter()` returns `sys._base_executable` when it exists on disk and
   differs from `sys.executable`, and `sys.executable` otherwise. The base
   executable is the interpreter the environment was created from, so starting it
   adds no level; the existence check keeps a stale or absent value from becoming a
-  launch error, and the equality check leaves a system interpreter untouched.
-* `INTERPRETER` is that value. `spawn()` starts the owner with it and passes it to
-  the spawner so the child is started with it too.
-* The spawner reports `os.getpid()` and its child's PID. `spawn()` asserts that the
-  claimed PID **is** the process running the spawner, then the test asserts that
-  exactly the reported child is reachable before the kill and again after it.
+  launch error, the equality check leaves a system interpreter untouched, and the
+  fallback is therefore the honest answer off Windows and outside a virtual
+  environment.
+* `FIXTURE_INTERPRETER` is that value, used for the owner **and** passed to the
+  spawner for the child.
+* The spawner publishes `"%d %d" % (os.getpid(), child.pid)` into a pending file,
+  closes it, and moves it over the marker with `os.replace`. Two values in one
+  replaced file are one event, so no reader can observe a half-written pair.
+* `await_marker()` performs one bounded wait and reads the payload once per poll,
+  returning the pair only when both fields are integers. Absence, an empty file, a
+  single value and a non-numeric value all read as “not yet published”; the bound
+  is the fixture's original 600 polls at 20 ms.
+* `spawn()` asserts that the owner value it read **is** the PID it launched, so an
+  interpreter level cannot reappear unnoticed, and the test asserts that exactly
+  the child value is reachable before the kill and again after it.
+
+### 5.1 Marker publication and the read that made this an integration issue
+
+The first version of this correction published the pair by opening the marker and
+writing into it, then tested `marker.exists()` before reading two values. Those are
+two events with a gap: a reader polling on existence can observe the file between
+its creation and its contents, and a two-value payload makes the gap wider and the
+failure worse than the single value it replaced. Neither the assertion nor the
+production code was at fault, but the fixture had itself become a race.
+
+The reconciled form keeps A1's atomic publication and widens the payload, and the
+read is a single `read_text()` per poll: existence is never tested separately from
+the read it guards, and both values always come from the same publication. A
+control writing a single value, a non-numeric value or an empty file shows all
+three reading as “not yet published” rather than being converted or half-accepted.
+
+### 5.2 Cleanup ownership
+
+The child PID in the marker is only valid while that number still names the child.
+`clean_member()` therefore compares the creation stamp captured while the child was
+known to be ours and kills only on `verify_process(...) == "alive"`; an
+`identity-mismatch`, an unreadable stamp or a vanished process leaves the number
+alone. The synthetic child sleeps 30 seconds and expires by itself, which is a
+small price for never signalling a stranger. The fixture's existing `clean_tree()`
+keeps its own documented authority — it created the tree and has not reaped the
+member below it — and no unconditional `kill()` of a recorded PID remains.
 
 The assertion that a genuinely surviving direct child must be reported `alive` is
 unchanged, and so is the rest of the test: the owner-gone assertion, the
@@ -163,9 +206,9 @@ is wrong. The operating-system PID does not.
 
 ## 7. Should the launcher distinction have its own regression test?
 
-No separate test was added, because the distinction is now fenced twice at the
-level where it can actually be lost, and a third test would duplicate the first
-two:
+No new launcher-specific test was added, because the distinction is fenced twice
+at the level where it can actually be lost, and a third test would duplicate the
+first two:
 
 * **Observation side, already covered.** `test_a_grandchild_behind_a_dead_parent_is_not_proof_of_absence`
   builds `owner → middle → leaf`, kills the middle, and requires the walk not to
@@ -176,6 +219,13 @@ two:
   reported child. Together these fail if a launcher, an `exec` wrapper, or any
   other indirection reappears — on Windows or anywhere else — which is what #215
   actually exposed.
+* **Preserved from A1, unchanged.** `test_a_living_owner_is_never_read_as_stopped`
+  stops the fixture from satisfying a stopped-tree assertion by construction, and
+  `test_a_descheduled_spawner_publishes_no_partial_marker` is the writer-side
+  regression for §5.1: a spawner that holds an empty pending file for 0.4 s must
+  leave the marker absent throughout and publish a complete pair at the end. A1's
+  documented control observed 19 empty markers against a non-atomic writer, so the
+  assertion fails when the mechanism is removed.
 * **A job-object reproduction was not added.** Building a job with
   `SILENT_BREAKAWAY_OK` in the test suite would assert a property of a Python
   distribution's launcher, and the project's own job object does not set that
@@ -210,19 +260,32 @@ running the spawner`.
 
 All runs used `PYTHONPATH=src` from the campaign worktree.
 
+Reconciled tree: 14 tests and the same two POSIX skips. Runs from the repository
+used `PYTHONPATH=src`; wheel runs resolved the package from an installed wheel, as
+CI does.
+
 | Check | Result |
 | --- | --- |
-| `test_supervisor_process_tree`, environment interpreter | 12 tests, `OK (skipped=2)`, 7.147 s |
-| `test_supervisor_process_tree`, system interpreter | 12 tests, `OK (skipped=2)`, 7.006 s |
-| `test_supervisor_job_object`, environment interpreter | 4 tests, `OK`, 0.875 s |
-| Negative control, launcher forced, environment interpreter | 1 intended failure: owner-identity premise |
-| `ruff check tests/portable/test_supervisor_process_tree.py` | all checks passed |
-| Supervisor-focused portable modules | see the pull request |
-| Repository audits, licensing and packaging | see the pull request |
+| `test_supervisor_process_tree`, environment interpreter | 14 tests, `OK (skipped=2)`, 8.129 s |
+| `test_supervisor_process_tree`, system interpreter | 14 tests, `OK (skipped=2)`, 7.466 s |
+| `test_supervisor_process_tree`, freshly built wheel | 14 tests, `OK (skipped=2)`, 7.692 s |
+| `test_supervisor_job_object`, environment interpreter | 4 tests, `OK`, 0.879 s |
+| `test_supervisor_job_object`, system interpreter | 4 tests, `OK`, 0.817 s |
+| `test_supervisor_job_object`, freshly built wheel | 4 tests, `OK`, 0.914 s |
+| `test_supervisor_driver`, freshly built wheel | 34 tests, `OK`, 86.112 s |
+| Negative control, launcher forced, environment interpreter | 1 intended failure: `3484 != 3144` on the owner-identity premise |
+| Negative control, marker payloads | absent, empty, single value and non-numeric all waited; `1234 5678` returned as a pair |
+| `ruff check src tests/portable tools` | all checks passed |
+| `python -m reuse lint` | 2 358 / 2 358 files compliant |
+| `python tools/audit_repository.py` | passed |
+| `python -m build` | wheel and sdist built |
 
-The module has the same twelve tests and the same two POSIX skips as before the
-correction: no test was added, removed, skipped or weakened. The run times are
-reported as observations of this host, not as a performance result.
+The module gained two tests and lost none: A1's living-owner and
+descheduled-spawner regressions are part of the 14, and no assertion was relaxed,
+skipped or removed. The `test_supervisor_driver` run is included because an earlier
+round found that a machine-wide stale install makes it fail locally while CI is
+green; with a wheel built from this tree it passes. Run times are observations of
+this host, not a performance result.
 
 ## 10. Limitations
 
@@ -238,27 +301,58 @@ reported as observations of this host, not as a performance result.
   command-line match for the campaign's own markers; no other campaign's processes
   were inspected or touched.
 
-## 11. Concurrent work and attribution
+## 11. Reconciliation with the independent A1 change
 
-Arm A1 of `freebuff/portable-test-optimization-002` (PR #247) reached the same
-causal conclusion independently, by measurement rather than by kernel-level probe,
-and proposes the same interpreter selection for the same fixture. The fixture hunk
-is therefore necessarily similar: the causal fix is one line. This campaign adds
-the independent reproduction, the job-object evidence, the PID-identity fence that
-survives a path comparison, the portability analysis and this record. Integration
-should land one fixture change, not two; the reviewer decides which, and A3 of
-#247 is unrelated to this file.
+A1 of `freebuff/portable-test-optimization-002` (PR #247) reached the same causal
+conclusion independently, by measurement rather than by kernel-level probe, and had
+already been through its own review round. Its verified head, `c1b2db3`, was merged
+into this branch, so the fixture is a reconciliation of two implementations rather
+than a competing one; PR #249 is its identifiable successor and carries both
+histories and both campaigns' records.
+
+Kept from A1, because each closes a gap this campaign did not:
+
+* atomic PID-marker publication through a pending file and `os.replace`, with the
+descheduled-spawner regression and its documented control (19 empty-marker
+observations against a non-atomic writer);
+* the bounded marker readiness loop, which treats existence and completeness as one
+question;
+* `test_a_living_owner_is_never_read_as_stopped`, which stops the fixture from
+passing a stopped-tree assertion by construction;
+* the exact surviving-child assertions on both sides of the kill;
+* the A3 `HEAD`-resolution research with its reports and receipts, unchanged.
+
+Kept from this campaign, because each is what the independent investigation
+established:
+
+* the direct-interpreter selection with its existence and equality fallback;
+* the spawner's own PID in the payload, and the assertion that it is the PID the
+fixture launched — the check that catches an interpreter level by identity rather
+than by a path that agrees precisely when the topology is wrong;
+* the Job Object investigation, the three interpreter-pairing experiments, and the
+Antigravity artifact verification and attribution (§2–§4);
+* the freshly built wheel qualification;
+* the production observation question in §10.
+
+The reconciliation also corrected a race this campaign introduced. Its first form
+wrote the marker directly and tested `marker.exists()` before reading two values,
+so appearance and contents were separate events and the wider payload made the gap
+worse. A1's atomic publication now carries both values, and each poll is a single
+`read_text()`, so existence is never tested apart from the read it guards. A1's
+first form also terminated its recorded child unconditionally; cleanup is now
+identity-checked (§5.2).
 
 The upstream investigation — its experimental design, the refutation of the
 child-only workaround, and the identification of `venvlauncher.exe` and the
 `0x3000` job flags — is Antigravity Research 004, produced by Gemini 4 Hydrogen
 (High). This campaign verified it rather than relying on it: every measurement in
 §4 was taken independently, on a virtual environment and interpreters created for
-this campaign.
+this campaign. A1's measurements are cited as A1's and are not restated here.
 
 Usage accounting for this campaign is in the
-[startup](../evidence/agent-usage/freebuff-supervisor-process-tree-correction-001-20261129-startup.json)
-and [completion](../evidence/agent-usage/freebuff-supervisor-process-tree-correction-001-20261129-completion.json)
+[startup](../evidence/agent-usage/freebuff-supervisor-process-tree-correction-001-20261129-startup.json),
+[completion](../evidence/agent-usage/freebuff-supervisor-process-tree-correction-001-20261129-completion.json)
+and [reconciliation](../evidence/agent-usage/freebuff-supervisor-process-tree-correction-001-20261129-reconciliation.json)
 receipts. Model identity, tokens, quota and paid spend are not observable from the
 agent's tools and are recorded as unknown.
 

@@ -17,7 +17,9 @@ regression, and corrected the reports' claims; it is recorded in the
 [integration-closure receipt](../evidence/agent-usage/freebuff-portable-test-optimization-002-20261129-integration-closure.json).
 A hosted Ubuntu Python 3.13 job on the pull request failed with the separately
 investigated cancellation `LockBusy`; no locking or cancellation behaviour was
-changed here. A2, A4 and Arm B are not started. Nothing in this plan is restated by
+changed here. The A1 fixture change was then reconciled with correction 001, which
+carries it as the successor at PR #249 with its atomic marker and both of its
+regressions kept; A3 is unchanged there. A2, A4 and Arm B are not started. Nothing in this plan is restated by
 those reports; where they differ, the reports carry the measured evidence.
 
 Base evidence: `portable-test-performance-001-20261129.md` §5 (instrumentation
