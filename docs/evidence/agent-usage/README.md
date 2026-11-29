@@ -56,6 +56,12 @@ The initial supplemental receipt contract (schema version 1) includes:
   [checkpoint](freebuff-native-emulator-20261126-checkpoint-native.json) and
   [completion](freebuff-native-emulator-20261126-completion.json) — the earlier
   Freebuff campaign.
+- [Paired DeskMate Telecom completion](freebuff-telecommunications-001-completion.json)
+  — completion receipt for the
+  [Telecom 001 campaign](../../research/deskmate-telecom-001.md).
+  Emulated guest time is measured from the two emulators' quit receipts and
+  the delivered byte count from the relay journal; model identity and quota
+  remain unknown and are recorded as null.
 - [Native installer and graphical navigation 002 completion](freebuff-native-installer-navigation-002-completion.json)
   — completion receipt for the
   [campaign report](../../research/native-installer-navigation-002.md). Session,
