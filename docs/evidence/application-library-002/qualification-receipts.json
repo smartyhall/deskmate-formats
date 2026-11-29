@@ -1,0 +1,524 @@
+{
+  "schema_version": 1,
+  "campaign": "application-library-002",
+  "recorded": "2026-11-28",
+  "publication": {
+    "includes": "archive and media hashes, machine configuration, installer observations, stopped-disk hashes, file counts, synthetic artifact identities, capture inventory counts, throughput measurements",
+    "excludes": "original archives, rebuilt media, disk images, installed trees, native documents, raw captures, transcripts, driver scripts, baseline manifests"
+  },
+  "emulator": {
+    "name": "86Box",
+    "version": "7.0",
+    "build": "automation build",
+    "sha256": "e7e1244588ea721aa239564a43fa2636611ae965ea8431672fdc06d8c12c280d",
+    "control": "authenticated loopback automation socket only",
+    "production_executable_modified": false
+  },
+  "machine_profile": {
+    "id": "tandy1000rsx-dos500",
+    "profile": "tandy1000rsx",
+    "processor": "i386SX 25 MHz",
+    "memory_kib": 4096,
+    "floppy": "fdd_01_type = 35_2hd",
+    "hard_disk_bytes": 54525952,
+    "operating_system": "Tandy MS-DOS 5.00",
+    "parent_baseline": "rsx-dos5-pristine-20261104",
+    "campaign_parent": "applib-001-host-desk305-20261128",
+    "campaign_parent_disk_sha256": "cd530f8f9cbb7fd550d5af69632bdb0480d5eca0a5426c654bcb58d40cb32e41"
+  },
+  "graphical_input": {
+    "resident_driver": "MOUSE loaded from the DOS command line in every clone",
+    "diagnostic": "MDIAG 1.00",
+    "diagnostic_banner": "MDIAG 1.00 resident, segment",
+    "diagnostic_segment": "133C in the sessions recorded here",
+    "calibration": {
+      "configuration": "Tandy 1000 RSX, internal VGA, 640x480, PS/2 mouse",
+      "curve": {
+        "4": 2,
+        "8": 10,
+        "16": 26,
+        "24": 42,
+        "32": 58,
+        "48": 90,
+        "64": 122
+      },
+      "axes": "both",
+      "skipped_sizes": 0,
+      "clamp": [
+        0,
+        5
+      ],
+      "note": "Re-measured on a disposable clone; reproduced the qualified curve exactly. Qualified only for this measured configuration."
+    },
+    "recurring_failures": [
+      "A pointer menu gesture releases over the last menu item, so a gesture aimed at Save As activates Exit.",
+      "Form Finisher activates a menu row only on a double-click; single clicks highlight without activating and Enter does nothing.",
+      "Express Publisher's Save As filename field keeps a fixed caret position that the pointer cannot move.",
+      "Q&A Write inserts stray characters when the page area is clicked."
+    ],
+    "receipts_retained": {
+      "per_gesture_pointer_receipts": false,
+      "highlight_verification_before_release": "not established for any gesture in this campaign",
+      "note": "The pointer API can record whether a menu highlight was verified before release when menu_drag is given a verification predicate. This campaign used click_at and double_click_at, printed the returned receipts during the sessions, and did not archive them, so no retained receipt establishes a verified highlight. The application-specific menu observations below are recorded as observed outcomes, not as a defect in the pointer transport: the same transport activated aimed rows in Form Finisher and keyboard accelerators reached menus in Express Publisher."
+    }
+  },
+  "installation_accessory_blocker": {
+    "accessory": "DeskMate F7 Desktop > Install",
+    "observed": "The accessory opens a menu slot and returns to the desktop with an empty icon; the vendor file copy never runs.",
+    "direct_installer": "Q&A Write INSTALL.PDM printed 'Cannot find the installation disk in drive A:' with media mounted, writable and drive A: current.",
+    "consequence": "Every installation recorded here is a manual copy of verified working media, not a completed vendor-installer qualification."
+  },
+  "timing": {
+    "note": "Host elapsed time is measured between the first and last retained capture of a session and includes reboots and emulator start-up. Emulated guest time is reported only where the automation socket returned it at exit. Pointer operations were not counted per gesture. No provider usage telemetry was available.",
+    "sessions": [
+      {
+        "session": "qawrite",
+        "captures": 76,
+        "host_span_minutes": 15.9,
+        "emulated_ms_at_exit": null
+      },
+      {
+        "session": "memorymate",
+        "captures": 24,
+        "host_span_minutes": 6.0,
+        "emulated_ms_at_exit": null
+      },
+      {
+        "session": "printmagic",
+        "captures": 14,
+        "host_span_minutes": 3.1,
+        "emulated_ms_at_exit": null
+      },
+      {
+        "session": "formfinisher",
+        "captures": 19,
+        "host_span_minutes": 4.2,
+        "emulated_ms_at_exit": 237661,
+        "frames_at_exit": 15466
+      },
+      {
+        "session": "express",
+        "captures": 28,
+        "host_span_minutes": 11.4,
+        "emulated_ms_at_exit": 206860,
+        "frames_at_exit": 13402
+      }
+    ],
+    "totals": {
+      "applications_attempted": 5,
+      "manual_copy_installations_completed": 4,
+      "native_launches": 5,
+      "documents_created": 4,
+      "cold_reopens_verified": 4,
+      "candidate_baselines_preserved": 5
+    },
+    "comparison": "Application Library 001 recorded no comparable per-application timings, so no improvement percentage is claimed."
+  },
+  "receipts": [
+    {
+      "id": "receipt.qawrite.100",
+      "kind": "application",
+      "product": "Q&A Write for DeskMate",
+      "observed_release": "1.00",
+      "campaign_baseline": "applib-002-qawrite-20261128",
+      "stopped_disk_sha256": "ca0af05d030d1ae3aa44fbfdfa8fe4d50b305b3a2f244720f9ae204a841daa5e",
+      "archive": {
+        "path": "DeskMate-Q&A-Write/QWD.zip",
+        "bytes": 223748,
+        "sha256": "aa62e0288470af13b65d32c69414176b723ba5dabb591dd8824f5d82ad98200e"
+      },
+      "media": {
+        "name": "qwd-disk1.img",
+        "bytes": 737280,
+        "sha256": "aa87d870c83e66cb470d9ea5db9bddf05049a39349e8c04660863b6609885549",
+        "members": 19,
+        "geometry": "720 KiB FAT12"
+      },
+      "installation": {
+        "vendor_installer_completed": false,
+        "manual_copy": true,
+        "destination": "C:\\QWD",
+        "launcher": "QWD",
+        "attempts": [
+          "F7 Desktop > Install accessory registered a menu slot and returned to the desktop without copying files.",
+          "INSTALL.PDM printed 'Cannot find the installation disk in drive A:' with the media mounted and drive A: current."
+        ]
+      },
+      "workflow": {
+        "native_launch": true,
+        "document": {
+          "path": "C:\\QWD\\SYNTH01",
+          "bytes": 1031,
+          "sha256": "74c5ddda23402400ea48ae0d8eef1c20c76fdf28c2cd11e017ebfa0ed0fa8a17",
+          "content_verified": "extracted bytes contain every typed line of the synthetic letter"
+        },
+        "cold_reopen": {
+          "verified": true,
+          "title_bar": "Q&A Write - C:\\QWD\\SYNTH01"
+        }
+      },
+      "captures": {
+        "retained": 76,
+        "session": "sessions/qawrite/captures"
+      }
+    },
+    {
+      "id": "receipt.memorymate.100",
+      "kind": "application",
+      "product": "MemoryMate for DeskMate",
+      "observed_release": "1.0",
+      "campaign_baseline": "applib-002-memorymate-20261128",
+      "stopped_disk_sha256": "57ef6bf72cebf6c4cd36172c98f00c6c874018fd826a2696d4ab74d1d1cdf2f8",
+      "archive": {
+        "path": "Memorymate-for-DeskMate/MEMODM.zip",
+        "bytes": 349362,
+        "sha256": "ef1dc170a04479f60db43fc3dd89fd21b3cf160c2face5b0213544191d75228b"
+      },
+      "media": {
+        "name": "memorymate-disk1.img",
+        "bytes": 737280,
+        "sha256": "2ca3aa05e7e9cfc8b179797fb78dc10157e7ac61718cab6980fbea635efa3264",
+        "geometry": "720 KiB FAT12",
+        "volume_label": "MEMORYMATE",
+        "members": 34,
+        "note": "The hash above is the media identity of record: rebuilding the image from MEMODM.zip with the same label and geometry reproduces it exactly. The working copy was mounted writable during the DOS installer attempt and its current bytes hash to b117618bee118c12ed4924be670c435860920588c44d86a492d92fadd809e2fa; that difference is part of the installer outcome and is recorded, not repaired."
+      },
+      "installation": {
+        "vendor_installer_completed": false,
+        "manual_copy": true,
+        "destination": "C:\\MEMO",
+        "launcher": "MEMODM",
+        "attempts": [
+          "DOS installer MINSTALL was reached and driven through all prompts and copied no files.",
+          "Installer messages: 'Required parameter missing' followed by 'File cannot be copied onto itself'."
+        ]
+      },
+      "configuration": {
+        "requirement": "FILES=20",
+        "baseline_value": "FILES=10",
+        "scope": "Disposable clone only; the sealed 001 host and other campaign baselines keep FILES=10.",
+        "observation": "The application started normally once FILES=20 was present in CONFIG.SYS."
+      },
+      "workflow": {
+        "native_launch": true,
+        "verified_text": "SYNTHETIC NOTE ONE  keyword QUILLFEATHER",
+        "cold_reopen": {
+          "verified": true,
+          "search": "F4 Search > Ctrl+F > QUILLFEATHER returned 'Record 1 of 1 Found'"
+        },
+        "record_counts": {
+          "records_in_database": "the packaged tutorial and sample cards plus one synthetic card; the total was not enumerated",
+          "matching_records_for_QUILLFEATHER": 1,
+          "independently_verified_synthetic_records": 1,
+          "note": "Record 1 of 1 Found after a cold restart is a match count, not a total."
+        },
+        "second_record_attempt": {
+          "reached_application": false,
+          "observed": "The text for a second card was typed at the DOS prompt, which answered \"Bad command or file name\" (capture 017).",
+          "consequence": "No second synthetic record exists; the term MARIGOLD from that attempt has no stored counterpart."
+        },
+        "data_files": [
+          {
+            "path": "C:\\MEMO\\MEMODATA.KEY",
+            "bytes": 3118,
+            "sha256": "7d04e56492c2fe70342f0329861d06c79f5b20eaedb6a370da8e87e744d6cfd7"
+          },
+          {
+            "path": "C:\\MEMO\\MEMODATA.XXT",
+            "bytes": 25292,
+            "sha256": "024ed0dea37a5029538f5b7bb103ea605c0540de7cd2e5af49b3e4ca9cf208a"
+          }
+        ],
+        "verified_text_offsets": [
+          "0x10ED",
+          "0x622D"
+        ]
+      },
+      "captures": {
+        "retained": 24,
+        "session": "sessions/memorymate/captures"
+      }
+    },
+    {
+      "id": "receipt.formfinisher.101",
+      "kind": "application",
+      "product": "Form Finisher for DeskMate",
+      "observed_release": "1.01",
+      "campaign_baseline": "applib-002-formfinisher-20261128",
+      "stopped_disk_sha256": "b0d0ba3076059c273cbe3e43fd707de663083a333913cd9df06219a18fad082c",
+      "archive": {
+        "path": "DeskMate-Form-Finisher/program.zip",
+        "bytes": 397744,
+        "sha256": "c5c6cef10a5f07fe536378f7024cf8d5b37d699e7fbd51954e02f7946d8996a7"
+      },
+      "manual": {
+        "path": "DeskMate-Form-Finisher/ffman.zip",
+        "bytes": 2177174,
+        "sha256": "2416fab3326643f85947093a81465f8ca77838147a45cc192599d904e4b20373",
+        "redistributed": false
+      },
+      "media": {
+        "name": "formfinisher-disk1.img",
+        "bytes": 737280,
+        "sha256": "3235ee2b4b0a0ed18c42b7495a225ce0fbb62384d9e7e62ad4fb2828dd7a742b",
+        "members": 38,
+        "geometry": "720 KiB FAT12"
+      },
+      "installation": {
+        "vendor_installer_completed": false,
+        "manual_copy": true,
+        "destination": "C:\\FORMFIN",
+        "launcher": "FF",
+        "attempts": [
+          "F7 Desktop > Install accessory registered a menu slot without copying files."
+        ]
+      },
+      "workflow": {
+        "native_launch": true,
+        "document": {
+          "path": "C:\\FORMFIN\\SYNTHFRM.FFD",
+          "bytes": 128,
+          "sha256": "d00531d916dbacfcdffc9ea5486066c793a7a17460ddb7f034a742ca3791e904",
+          "content_verified": "extracted bytes contain SYNTH_NAME"
+        },
+        "field": "SYNTH_NAME",
+        "cold_reopen": {
+          "verified": true,
+          "title_bar": "Form Finisher - C:\\FORMFIN\\SYNTHFRM.FFD",
+          "route": "File > Open with a double-click on the menu row"
+        },
+        "field_identity": {
+          "attempted_input": "SYNTH_NAME, ten characters typed into the Add Field prompt",
+          "accepted_field_name": "SYNTH_NAME; the prompt took all ten characters and closed on OK",
+          "persisted_bytes": {
+            "text": "SYNTH_NAME",
+            "offset": "0x4B",
+            "form_bytes": 128,
+            "note": "ten characters followed by zero padding to the field-name width"
+          },
+          "displayed_after_adding_and_after_reopen": "SYNTH_NA, eight characters, in captures 004, 005 and 019",
+          "correction": "An earlier draft described eight characters as an application-side field-name limit. The preserved bytes show all ten characters stored, so the eight-character view is a display width. The artifact was not regenerated and its identity is unchanged."
+        }
+      },
+      "captures": {
+        "retained": 19,
+        "session": "sessions/formfinisher/captures"
+      }
+    },
+    {
+      "id": "receipt.printmagic.110",
+      "kind": "application",
+      "product": "Print Magic for DeskMate",
+      "observed_release": "1.1",
+      "campaign_baseline": "applib-002-printmagic-20261128",
+      "stopped_disk_sha256": "2d96a7a40b3151b473c4150dd6b8eb8b13a923af1cce2ce5d1e022e49fb9f5e5",
+      "archive": {
+        "path": "DeskMate-Print-Magic/pm.zip",
+        "bytes": 368836,
+        "sha256": "3dc544dbd6d6c7ecaa61cfb64717d1895a4c38e983a3fd309132153b2b05c90b"
+      },
+      "media": {
+        "name": "printmagic-disk1.img",
+        "bytes": 737280,
+        "sha256": "63ba3b1f7c194cf477694455d34e7bbb6b9c68eb8163ca3e6044cb210162c132",
+        "members": 66,
+        "geometry": "720 KiB FAT12"
+      },
+      "installation": {
+        "vendor_installer_completed": false,
+        "manual_copy": true,
+        "destination": "C:\\PRINTMAG",
+        "launcher": "PM",
+        "attempts": [
+          "F7 Desktop > Install accessory captured; it registered a menu slot without copying files."
+        ]
+      },
+      "workflow": {
+        "native_launch": true,
+        "title_bar": "Print Magic - (Untitled)",
+        "document": null,
+        "cold_reopen": {
+          "verified": false,
+          "reason": "No document was produced."
+        },
+        "input_failure": "Socket typing left the editor unchanged, and pointer gestures opened menus that ignored the aimed row. Unresolved; gestures were not repeated."
+      },
+      "captures": {
+        "retained": 14,
+        "session": "sessions/printmagic/captures"
+      }
+    },
+    {
+      "id": "receipt.express-publisher.100-follow-on",
+      "kind": "application-follow-on",
+      "product": "Express Publisher for DeskMate",
+      "observed_release": "1.00 (bundled runtime 03.05.00)",
+      "campaign_baseline": "applib-002-express-20261128",
+      "parent_machine": "applib-001-express",
+      "stopped_disk_sha256": "a61e66eeadc086d7ecabe3ce8dd5fe6244870eba3d1b3799eaff5736c8e41448",
+      "installation": {
+        "reinstalled": false,
+        "note": "The 001 installation and its bundled runtime were reused; this receipt covers only the follow-on page workflow."
+      },
+      "workflow": {
+        "native_launch": true,
+        "page": "One text frame, created with the text tool and typed at a paced rate, containing the single line SYNTHETIC PAGE TWO",
+        "save_route": "The application wrote C:\\EXPRESS\\DOCS\\UNTITLED.EPD, the filename its Save As dialog offered. The dialog name field keeps a fixed caret position that the pointer could not move, so the campaign renamed the application's file to SYNTH02.EPD in DOS and then reopened it. The application did not accept the requested name.",
+        "document": {
+          "path": "C:\\EXPRESS\\DOCS\\SYNTH02.EPD",
+          "bytes": 3572,
+          "sha256": "f19d88cd521b0bbf57f28801a4caa810cd9c4409f5768da83e8ec526d4c79d9e",
+          "stored_text": "SYNTHETIC PAGE TWO",
+          "stored_text_offset": 3345
+        },
+        "cold_reopen": {
+          "verified": true,
+          "title_bar": "EP - C:\\EXPRESS\\DOCS\\SYNTH02.EPD",
+          "route": "Ctrl+O accelerator, then the file list"
+        },
+        "filename_accepted_by_application": false
+      },
+      "comparison": {
+        "prior_document": {
+          "baseline": "graphical-input-qualification-001",
+          "path": "C:\\EXPRESS\\DOCS\\SYNTH01.EPD",
+          "bytes": 3265,
+          "stored_text": "SYNTHETIC POINTNTHETIC PAGE"
+        },
+        "note": "The earlier document stored a duplicated fragment where two typed lines overlapped. This one stores the intended single line and is the correctly composed page this campaign was asked to produce."
+      },
+      "captures": {
+        "retained": 28,
+        "session": "sessions/express/captures"
+      }
+    }
+  ],
+  "not_attempted": [
+    {
+      "product": "PFS First Publisher 2.01 for DeskMate",
+      "status": "media identified; no attachment established in this campaign",
+      "archives": [
+        {
+          "path": "First-Publisher-for-DeskMate/FPdisk1.zip",
+          "sha256": "6e7843ce7d9e8b77d28464ec521de0c566563b825f64d101ad5ce7a339a52c4c"
+        },
+        {
+          "path": "First-Publisher-for-DeskMate/FPdisk2.zip",
+          "sha256": "1a440ffdc86c10f22cb2f3c5fc308eca55b5c67a6805f1b21a65591eb78b04d3"
+        },
+        {
+          "path": "First-Publisher-for-DeskMate/FPdisk3.zip",
+          "sha256": "0553e93af3ca0923819555aec694b376ee02ae9fed4c1985d900ae66c8f2e461"
+        }
+      ]
+    },
+    {
+      "product": "filePro for DeskMate",
+      "status": "media identified; no attachment established in this campaign",
+      "archives": [
+        {
+          "path": "FilePro-for-DeskMate/volume1.zip",
+          "sha256": "dd6800e59a684807868762a2e8137c6e3ac40878dd1b378508801e3401e35613"
+        },
+        {
+          "path": "FilePro-for-DeskMate/volume2.zip",
+          "sha256": "cda08dbb46f447f95aac280dd424d90de514f93a731522dbf0c584bdc53edadd"
+        }
+      ]
+    },
+    {
+      "product": "Business Graphs",
+      "status": "staging did not produce an extractable directory; no attempt",
+      "note": "The graphs.zip extraction produced no directory, so the package could not be staged."
+    },
+    {
+      "product": "Outliner",
+      "status": "not attempted"
+    },
+    {
+      "product": "Group B, C and D packages",
+      "status": "not attempted",
+      "note": "RightWriter 3.2, the retail Home Organizer sets, the Workgroup, Macro and Thesaurus companions, the educational titles, and Quicken 2.0 Release 3 remain in the queue."
+    }
+  ],
+  "baseline_qualification": {
+    "kind": "smoke-tested stopped images",
+    "note": "Every preserved 002 environment stopped after its representative workflow. Four contain the synthetic document that workflow produced; Print Magic produced none, so its image holds the installation and no document. The Express Publisher image also contains the fonts installed at first launch. None is a clean post-installation state, and no separate clean install state was preserved.",
+    "clean_install_state_preserved": false,
+    "baselines": [
+      {
+        "baseline": "applib-002-qawrite-20261128",
+        "parent": "applib-001-host-desk305-20261128",
+        "image_sha256": "ca0af05d030d1ae3aa44fbfdfa8fe4d50b305b3a2f244720f9ae204a841daa5e",
+        "directory": "C:\\QWD",
+        "files": 20,
+        "bytes": 519410,
+        "program_files": 19,
+        "program_bytes": 518379,
+        "synthetic_artifacts": [
+          "SYNTH01, 1,031 bytes"
+        ],
+        "manifest": "baselines/applib-002-qawrite-20261128/baseline-manifest.json",
+        "manifest_published": false
+      },
+      {
+        "baseline": "applib-002-memorymate-20261128",
+        "parent": "applib-001-host-desk305-20261128",
+        "image_sha256": "57ef6bf72cebf6c4cd36172c98f00c6c874018fd826a2696d4ab74d1d1cdf2f8",
+        "directory": "C:\\MEMO",
+        "files": 34,
+        "bytes": 682966,
+        "program_files": 32,
+        "program_bytes": 654556,
+        "synthetic_artifacts": [
+          "MEMODATA.KEY, 3,118 bytes",
+          "MEMODATA.XXT, 25,292 bytes"
+        ],
+        "manifest": "baselines/applib-002-memorymate-20261128/baseline-manifest.json",
+        "manifest_published": false
+      },
+      {
+        "baseline": "applib-002-formfinisher-20261128",
+        "parent": "applib-001-host-desk305-20261128",
+        "image_sha256": "b0d0ba3076059c273cbe3e43fd707de663083a333913cd9df06219a18fad082c",
+        "directory": "C:\\FORMFIN",
+        "files": 39,
+        "bytes": 694393,
+        "program_files": 38,
+        "program_bytes": 694265,
+        "synthetic_artifacts": [
+          "SYNTHFRM.FFD, 128 bytes"
+        ],
+        "manifest": "baselines/applib-002-formfinisher-20261128/baseline-manifest.json",
+        "manifest_published": false
+      },
+      {
+        "baseline": "applib-002-printmagic-20261128",
+        "parent": "applib-001-host-desk305-20261128",
+        "image_sha256": "2d96a7a40b3151b473c4150dd6b8eb8b13a923af1cce2ce5d1e022e49fb9f5e5",
+        "directory": "C:\\PRINTMAG",
+        "files": 66,
+        "bytes": 673089,
+        "synthetic_artifacts": [],
+        "manifest": "baselines/applib-002-printmagic-20261128/baseline-manifest.json",
+        "manifest_published": false
+      },
+      {
+        "baseline": "applib-002-express-20261128",
+        "parent": "applib-001-host-desk305-20261128",
+        "parent_machine": "applib-001-express working machine",
+        "image_sha256": "a61e66eeadc086d7ecabe3ce8dd5fe6244870eba3d1b3799eaff5736c8e41448",
+        "directory": "C:\\EXPRESS",
+        "files": 168,
+        "bytes": 2870558,
+        "synthetic_artifacts": [
+          "DOCS\\SYNTH02.EPD, 3,572 bytes"
+        ],
+        "note": "Application Library 001 reported 162 files and 2,798,696 bytes for this installation; the difference is partly the three first-launch fonts and the synthetic document, and is not fully itemised.",
+        "manifest": "baselines/applib-002-express-20261128/baseline-manifest.json",
+        "manifest_published": false,
+        "parent_note": "The manifest records the sealed 001 host as parent; the environment was cloned from the 001 Express working machine after that campaign's installation and font registration."
+      }
+    ]
+  }
+}

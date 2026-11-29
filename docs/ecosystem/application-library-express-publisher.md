@@ -131,6 +131,39 @@ document and the reopened image stay private with that campaign. This page
 records the observation as a follow-on result; native document creation and
 cold reopen for Application Library 001 remain unachieved.
 
+### Second follow-on: a correctly composed page
+
+Campaign `application-library-002` then produced the clean document that the
+first follow-on was missing; the [campaign
+receipts](../evidence/application-library-002/qualification-receipts.json)
+record it under `receipt.express-publisher.100-follow-on`. Working from a clone
+of the 001 working machine it chose the text tool, dragged a single text frame
+onto an otherwise empty page, placed the caret inside it, and typed `SYNTHETIC
+PAGE TWO` at a paced rate. The application wrote the page under the filename
+its Save As dialog offered, `C:\EXPRESS\DOCS\UNTITLED.EPD` (3,572 bytes). The
+dialog's name field holds a fixed caret position that the pointer could not
+move, so the campaign did not obtain the requested name from the application;
+it renamed the application's own file to `SYNTH02.EPD` in DOS, then reopened it
+through `Ctrl+O` and the application's file list. The save therefore proves
+that the application wrote and reopened a page, not that it accepted a typed
+filename.
+
+| Observation | Value |
+| --- | --- |
+| Document | `C:\EXPRESS\DOCS\SYNTH02.EPD` |
+| Bytes | 3,572 |
+| SHA-256 | `f19d88cd521b0bbf57f28801a4caa810cd9c4409f5768da83e8ec526d4c79d9e` |
+| Stored text | `SYNTHETIC PAGE TWO` at offset 3345 |
+| Cold reopen | Title bar `EP - C:\EXPRESS\DOCS\SYNTH02.EPD`, page showing the frame and its single line |
+| Baseline | `applib-002-express-20261128`, disk SHA-256 `a61e66eeadc086d7ecabe3ce8dd5fe6244870eba3d1b3799eaff5736c8e41448` |
+| Receipt | [application library 002 receipts](../evidence/application-library-002/qualification-receipts.json), receipt `receipt.express-publisher.100-follow-on` |
+
+The stored text is the intended line, so the duplicated fragment in `SYNTH01`
+was a property of that earlier session's text entry and not of the save path.
+The 002 baseline is a smoke-tested image containing this document, not a clean
+installation. This page records the observation for campaign
+`application-library-002`; the 001 states above stay unchanged.
+
 ## Native files
 
 - `.EPD` — Express Publisher document, the Save As default type.
@@ -143,21 +176,26 @@ cold reopen for Application Library 001 remain unachieved.
 
 ## Limitations
 
-- No native document was saved in this campaign, so no `.EPD` sample was
-  captured here. The follow-on campaign above created its own private one, but
-  its stored text is the duplicated fragment described there, so it is not a
-  reference sample either.
-- The installer's options were accepted at their defaults; the art-copy option
-  and the alternate printer drivers were not exercised.
-- The distribution bundles a 03.05.00 runtime, so this baseline must not be used
-  to test behavior that depends on the host's own runtime files.
+- Application Library 001 saved no native document, so that campaign captured
+  no `.EPD` sample. The first graphical-input follow-on created its own private
+  one, but its stored text is the duplicated fragment described above, so it is
+  not a reference sample either. The qualified specimen is campaign
+  `application-library-002`'s `SYNTH02.EPD`, recorded in the table above; its
+  bytes stay private. - The installer's options were accepted at their
+  defaults; the art-copy option and the alternate printer drivers were not
+  exercised. - The distribution bundles a 03.05.00 runtime, so this baseline
+  must not be used to test behavior that depends on the host's own runtime
+  files.
 
 ## Research opportunities
 
 - Compare Express Publisher's `.FF1` fonts and printer resources with First
   Publisher and Print Magic to see which are shared and which are vendor
   specific.
-- Capture an `.EPD` document with a pointer-capable input path and compare its
-  container with the `.EPB` package format.
+- Analyse the existing qualified `SYNTH02.EPD` container against the `.EPB`
+  package format, and compare it with additional controlled specimens written
+  through the same save path, varying frame count, fonts, and page size rather
+  than acquiring the document campaign `application-library-002` already
+  produced.
 - Determine whether the bundled runtime differs from the generic 03.05.00
   installation, and whether the application's `.PDM` loads in the host runtime.
