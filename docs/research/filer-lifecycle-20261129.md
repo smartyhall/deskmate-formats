@@ -9,6 +9,11 @@ specimens, the [DBrepair qualification](historical-utility-qualification-002.md)
 and the shared framing work in [database components](database-components.md).
 Those controls were not repeated.
 
+The branch was cut from `00884e3` and, for this review round, rebased onto the
+then-current main `5ed1659` (PR #240). The rebase changed no measured result: it
+carries the upstream Address Book campaign and its manifest entries, and the
+only conflict was a textual one in a fixture manifest.
+
 Matrix campaign `fr01-filer-lifecycle`; readiness rows `filer.030500` and
 `dmdb.shared-framing`. The sanitized per-trial record is
 [the campaign evidence file](../evidence/fr01-filer-lifecycle-20261129.json).
@@ -63,7 +68,7 @@ screenshot was the measurement.
 | ID | Operation | Outcome |
 | --- | --- | --- |
 | G10 | Reopen F04 and F07, read, exit without edit | **Measured**: both disks byte-identical, zero content changes |
-| G11 | Grow a nonterminal row, copy the image before close | **Measured**: pre-close image equals the parent disk exactly; all writes appear at close |
+| G11 | Grow a nonterminal row, copy the image before close | **Measured** in two sessions: the pre-close copy equals the parent disk; the change appears at close |
 | G12 | Sort on a key that reverses index order | **Measured**: tuple order reversed; rows and IDs unchanged; descriptor quirk recorded |
 | G13 | Conditional Find with a valid predicate | **Blocked**: operator radios unreachable (see below) |
 | G14 | Non-matching Find, then cancel | **Blocked**: same control, same reason |
@@ -88,17 +93,17 @@ open and dirty, then closed normally and extracted again.
 | G11 redesign | `SHOP7Q9` → `SHOP7Q9X` in the first physical row | `c1623eb2…52f2a`, identical to the parent | `4afa7205…01d26` |
 | G11 first attempt | `BAY3-LONG7` replaced by `PRE` | parent bytes, identical | changed |
 
-In both cases the paused copy matched the parent image exactly. After the
+In both cases the paused copy matched the parent image exactly: no persisted
+change was observed in either experiment while the form was dirty. After the
 close, CARMAINT.FIL changed in the row region (`0x2004–0x2035`) and in the
 index page (`0x242A` onwards); no other file changed. A pause is not an
-instruction-level breakpoint, but the copy was taken with the CPU held and the
-guest never resumed through a write between the copy and the close, so the
-observation is "no measured write before close", not an inference from a
-timeout.
+instruction-level breakpoint, so this is "no observed write before close in
+these two sessions", not a universal durability guarantee: another Filer
+operation or a different state could write earlier, and none was measured.
 
-This retires open question 1 of the campaign specification: there is no
-intermediate on-disk state for a writer to model, and a crash before close
-loses the whole in-memory edit.
+This retires open question 1 of the campaign specification for the measured
+edits: there was no intermediate on-disk state for a writer to model in these
+sessions, and a crash before close loses the whole in-memory edit.
 
 ### 2. Record IDs are positional, not identities
 
@@ -135,7 +140,7 @@ end of the packed stream, then all rows are renumbered by position.
 | Trial | Edit | Rows before (id: offset, length) | Rows after |
 | --- | --- | --- | --- |
 | G15 middle index record | MIKE7Q9 `CCC3` → `CCC3-EXT` | 16:0x2000/24, 17:0x2018/19, 18:0x202B/21 | 16:0x2000/24, 17:0x2018/19, 18:0x202B/25 |
-| G15B middle physical row | ALFA2 `BAY2` → `BAY2-EXT` | 16:0x2000/24, 17:0x2018/19, 18:0x202B/21 | 16:0x2000/24, 17:0x2018/21 (MIKE), 18:0x2037/23 (ALFA2) |
+| G15B middle physical row | ALFA2 `BAY2` → `BAY2-EXT` | 16:0x2000/24, 17:0x2018/19, 18:0x202B/21 | 16:0x2000/24, 17:0x2018/21 (MIKE), 18:0x202D/23 (ALFA2) |
 | G11 first physical row | ZULU7Q9 `SHOP7Q9` → `SHOP7Q9X` | 16:0x2000, 17:0x2018 | 16:0x2000/25 (ALFA2), 17:0x2019/25 (ZULU7Q9) |
 
 F04's terminal growth kept both IDs because the edited row was already last:
@@ -152,8 +157,8 @@ reuse of the freed span for a later insert.
 | --- | --- | --- | --- |
 | G16 (last physical) | MIKE @0x202B | 16:0x2000, 17:0x2018 | — |
 | G16B (middle physical) | ALFA @0x2018 | 16:0x2000, 17:0x2018 (MIKE compacted up) | — |
-| G18B | ALFA @0x2018 | 2 rows, packed | equal-length ZETA appended at 0x2037, ID 18 |
-| G19B | ALFA @0x2018 | 2 rows, packed | 56-byte ZETA appended at 0x2037, ID 18 |
+| G18B | ALFA @0x2018 | 2 rows, packed | equal-length ZETA appended at 0x202D, ID 18 |
+| G19B | ALFA @0x2018 | 2 rows, packed | 56-byte ZETA appended at 0x202D, ID 18 |
 
 Open questions 5, 6 and 8 of the specification are answered: the middle row
 behaves exactly like any other edited row, the delete compacts only what
@@ -262,47 +267,77 @@ tokens. GRAPHICS keeps the shipped artwork untouched.
 
 ## Bounded writer
 
-`deskmate_formats.filer_writer.append_record(source, fields)` is opt-in and
-implements one operation: append one record to a measured single-DATA-table
-database whose index fits one page.
+`deskmate_formats.filer_writer.append_record(source, fields, *, index_position=None)`
+is opt-in and implements one operation: append one record to a database whose
+DATA table has the measured single `FTXT_A` `K` column, whose DATA area is one
+page and whose index fits on one page. The profile is pinned, not inferred.
 
-Evidence it rests on:
+### Native acceptance of a generated record
 
-- **Exact reproduction.** Applied to `qrecord-empty.fil` with `F7Q9` it
-  returns `qrecord-one.fil` byte-for-byte, including the count token, the
-  next-ID token, the row framing and the index tuple at `0x1C28`.
+- **Exact reproduction.** Applied to `qrecord-empty.fil` with `F7Q9` it returns
+  `qrecord-one.fil` byte-for-byte, including the count token, the next-ID
+  token, the row framing and the index tuple at `0x1C28`.
 - **Native acceptance.** Applied to the empty file with `M9K2` it produced
   `69de3946…5304`. The file was copied onto the guest from a virtual floppy,
   opened in native Filer (the form showed `M9K2`), counted (one selected of
-  one in the file) and saved with Escape. The saved bytes are identical to
-  the candidate. The published fixture is
+  one in the file) and saved with Escape. The saved bytes are identical to the
+  candidate. The published fixture is
   [`qrecord-tool-m9k2-20261129.fil`](../../tests/fixtures/application-generated/filer/qrecord-tool-m9k2-20261129.fil).
 - **Whole-file comparison, not a parser round trip.** The 13-byte diff between
   the native empty and native one-record files is exactly the set of bytes the
   writer touches.
 
-It refuses, with a stable code, every state it has not measured:
+These facts cover the empty-to-one QRECORD operation. No native session opened
+a file this writer appended to a nonempty table, so every nonempty result is a
+**structural extrapolation** from the measured append rule, not a
+native-accepted state. A nonempty call therefore requires the caller to assert
+the final index position (`index_position`); the writer cannot compare
+application collation and refuses to guess where a new key belongs.
 
-| Refusal | Code | Reason |
-| --- | --- | --- |
-| Field wider than its column | `field_too_wide` | Column widths come from the parsed schema |
-| Non-ASCII or framing bytes in a value | `unsupported_field_value` | The row is `0x01`-delimited with `0x80`/`0x01 0x02` framing |
-| Digits in a numeric column | `unsupported_field_value` | Only measured digit storage is accepted |
-| Field count mismatch | `field_count_mismatch` | Schema is authoritative |
-| Index position other than append | `unsupported_index_position` | The writer cannot reproduce application collation |
-| Row that does not fit the last DATA page | `data_page_full` | Page allocation is measured but not written |
-| Full index group | `index_group_full` | Second index pages are unmeasured for writing |
-| Non-Filer container | `unsupported_schema` | Delegated to the strict reader |
-| ID beyond one byte | `unsupported_record_id` | The measured framing carries the ID in one byte |
+### What the writer enforces
+
+Before constructing a byte it re-derives the physical rows from the DATA page
+and refuses any state outside the profile:
+
+| Check | Refusal code |
+| --- | --- |
+| Non-Filer container, or a table set other than DBCOLS/LAYOUTS/DATA | `unsupported_schema` |
+| DATA is not the measured single `FTXT_A` `K` column | `unsupported_schema` |
+| Descriptor is not the measured eight-token DATA form | `unsupported_layout` |
+| DATA chain is not one page | `unsupported_data_pages` |
+| Retained `0x44` rows are present | `unsupported_retired_rows` |
+| Directory count, physical rows and index tuples disagree, or next-ID is not 16 + live count | `unsupported_counters` |
+| Record IDs are not 16 + physical ordinal | `unsupported_record_ordinals` |
+| Rows are not contiguous, or the stream has no terminator | `unsupported_data_stream` |
+| Key-routed or multiply populated index groups, holes, or a non-clear target slot | `unsupported_index_state` |
+| A nonempty table without an explicit index assertion | `index_position_required` |
+| An index position other than the final tuple | `unsupported_index_position` |
+| A field value that is not `str` or `bytes` | `unsupported_field_type` |
+| A column that is not the measured `K` kind, including every numeric schema | `unsupported_column_type` |
+| A value containing NUL, a control byte, non-ASCII text or a framing byte | `unsupported_field_value` |
+| A value wider than its column | `field_too_wide` |
+| A field count that disagrees with the schema | `field_count_mismatch` |
+| A row that does not fit the measured page | `data_page_full` |
+| A full first index group | `index_group_full` |
+| A record ID beyond one byte | `unsupported_record_id` |
+
+After writing, it re-reads the result with the strict parser and checks that the
+new row, both counters, the asserted tuple position and every unrelated row and
+tuple are as intended. It also compares the output with the input outside the
+four byte ranges the operation owns, so any change to DBCOLS, LAYOUTS, GRAPHICS
+or an unrelated row fails with `writer_verification_failed` rather than being
+returned.
 
 No change was made to `deskmate_formats.database` or to `filer.parse_bytes`.
 Portable tests live in
-[`tests/portable/test_filer_writer.py`](../../tests/portable/test_filer_writer.py):
-exact native reproduction, append framing, empty-table index placement,
-non-mutation of the input, seven refusal classes, a bounded-capacity loop, a
-classification pass over all 23 committed Filer fixtures (one named refusal,
-`qrecord-index-defect-20261127.fil`), and a synthetic regression for the
-sorted-descriptor tail.
+[`tests/portable/test_filer_writer.py`](../../tests/portable/test_filer_writer.py)
+(21 tests: exact native reproduction including the G21 file, append framing,
+empty-table index placement, non-mutation, the owned-bytes boundary, every
+refusal class above, two bounded-capacity loops, a classification pass over all
+24 committed Filer fixtures with one named refusal, and a synthetic regression
+for the sorted-descriptor tail) and
+[`tests/portable/test_filer_example_specimens.py`](../../tests/portable/test_filer_example_specimens.py)
+(9 tests over the published specimens described below).
 
 ## Shared database findings and the FR-02 comparison surface
 
@@ -317,13 +352,18 @@ is **supporting but not decisive**:
 | Sort rewrites tuple order only and can drop descriptor ordinals | Neutral; Calendar's index repartition was measured separately and must not be treated as the same operation |
 | One index page holds at most 164 tuples in four key-routed groups | Structural evidence for a shared index format; Filer's second-page allocation is measured, the other applications' are not |
 
-For FR-02 (Address Book), the reusable surface is: the page/tuple/chain
-geometry, the ordinal-ID hypothesis to test independently, the "write at close
-only" expectation to re-measure, the fit-in-page allocation rule, and the
-explicit rejection of the sorted-descriptor tail. FR-02 must not inherit
-Filer's compaction policy or its ID renumbering as if they were engine
-behaviour; those are measured Filer behaviours on a two- and three-row
-corpus.
+FR-02 (Address Book, now integrated on main) independently demonstrates
+the same compaction and positional-ordinal behaviour: both applications append
+at the DATA tail, sort a separate index by a directory key, renumber ids when a
+row moves or a deletion compacts, and leave a zero-filled DATA tail after
+compaction. Those agreements support a shared framing hypothesis but do not
+make either policy universal: Filer appended a page under pressure while
+Address Book never needed to; Address Book commits a deletion immediately with
+no save prompt while Filer's compaction was only observed at close; and the
+retained Calendar row and static INVNTORY `0x44` rows show that "no retired row"
+is not a shared rule either. FR-02 must not inherit Filer's page-growth
+behaviour or its close-time trigger, and Filer must not inherit Address Book's
+immediate deletion, as if either were engine behaviour.
 
 ## Remaining blockers
 
@@ -340,26 +380,60 @@ corpus.
   measured schema-creation path.
 - **Cross-version.** No 3.0 or 3.03 Filer specimen was compared.
 
+## Published example-document specimens
+
+The operator authorized publication of example-derived specimens on
+2026-11-29, so the withheld CARMAINT files are now published rather than
+described only by hash. Eleven specimens were recovered from the campaign's
+stopped guests instead of repeating native work. They are in
+[`tests/fixtures/example-derived/`](../../tests/fixtures/example-derived/), with
+a manifest that records each trial, the native edit, the expected structure and
+the digest, and with REUSE sidecars under
+`LicenseRef-Third-Party-Tandy-Example-Document`.
+
+The collection covers the significant findings: the two- and three-row
+baselines, the Car sort control, both G12 sorts, middle-row growth with its ID
+swap, both middle deletions with compaction and renumbering, both
+delete-then-insert trials, and the 175-record growth that needs four DATA pages
+and two index pages.
+
+GRAPHICS, LAYOUTS and DBCOLS pages are byte-identical across all eleven files
+and are asserted so by the test suite. The two G12 files and the 175-record file
+are refused by the strict parser, as measured; the tests read them with a small
+tolerant reader and leave the default profile unchanged.
+
 ## Publication and licensing
 
-- Application-created synthetic databases are published under the standing
-  synthetic-research grant. The one published fixture is the tool-generated,
-  natively accepted QRECORD-schema candidate; its provenance, size and hash
-  are in `tests/fixtures/application-generated/manifest.json`.
-- CARMAINT-derived specimens are **not** published: they embed the shipped
-  GRAPHICS artwork and form. Their hashes, byte ranges and structural facts
-  are published in the evidence file; the files themselves stay private.
-- One screenshot is published: `ui.filer.count-tool-file` records the native
-  Count result for the tool-built file, under
-  `website/src/assets/reference/format-fr01/`. Remaining captures stay private,
-  including every CARMAINT screen that shows the shipped card artwork.
+- Application-created synthetic databases stay under the standing
+  synthetic-research grant. The only published tool-generated fixture is the
+  natively accepted QRECORD candidate, with provenance, size and hash in
+  `tests/fixtures/application-generated/manifest.json`.
+- Eleven CARMAINT-derived specimens are newly published under the operator
+  authorization of 2026-11-29 recorded in `LICENSING.md`. They retain the
+  original GRAPHICS artwork and LAYOUTS form. Tandy Corporation retains all
+  rights in that material; the project licenses only its own selection,
+  metadata and tests, and the manifest states each file's source, edits,
+  version and research purpose.
+- Four CARMAINT documentary captures are newly published on this report's
+  website page: the baseline form, the middle-row growth, the middle-row
+  deletion and the 175-record state. They show the shipped card artwork
+  unchanged.
+- The campaign's earlier exemplar `ui.filer.count-tool-file` remains the
+  native Count result for the tool-built QRECORD file and is published on the
+  same page.
+- Before this correction the campaign had published one synthetic fixture and
+  one screenshot; the totals are now twelve fixtures and five images, of which
+  eleven fixtures and four images are example-derived material published for
+  the first time.
 - No commercial media, installed program tree or private path is included.
+  Guest disk images, journals and unreviewed captures remain private.
 
 ## Reproducing the portable checks
 
 ```sh
 PYTHONPATH=src python -m unittest discover -s tests/portable -p test_filer_writer.py
 PYTHONPATH=src python -m unittest discover -s tests/portable -p test_filer_native.py
+PYTHONPATH=src python -m unittest discover -s tests/portable -p test_filer_example_specimens.py
 python tools/verify_format_readiness.py
 python tools/audit_repository.py
 ```

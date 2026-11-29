@@ -5,10 +5,112 @@
  "machine": "Tandy 1000 RSX, i386SX 25 MHz, 4096 KiB, 86Box automation build, seed 1",
  "transport": "authenticated loopback automation socket, headless launch, held at 0 ms",
  "evidence_limits": [
-  "CARMAINT-derived specimens are not published: they embed the shipped GRAPHICS artwork.",
-  "Only the QRECORD-schema tool-built candidate is published, and only because native Filer accepted it.",
-  "Record IDs above 255, second DATA index pages and GRAPHICS payloads remain unmeasured for writing."
+  "The published CARMAINT specimens are the only example-derived files in publication; guest disks and unreviewed captures remain private.",
+  "The only natively accepted writer result is the empty-to-one QRECORD file; appends to a nonempty table are structural extrapolation.",
+  "Record IDs above 255, a second DATA index page for writing and a second numeric schema remain unmeasured."
  ],
+ "published": {
+  "rights_basis": "LicenseRef-Third-Party-Tandy-Example-Document",
+  "authorization": "Operator publication authorization, 2026-11-29 (LICENSING.md).",
+  "counts": {
+   "fixtures_new": 11,
+   "fixtures_total": 12,
+   "figures_new": 4,
+   "figures_total": 5
+  },
+  "previously_published": {
+   "fixtures": [
+    "tests/fixtures/application-generated/filer/qrecord-tool-m9k2-20261129.fil"
+   ],
+   "figures": [
+    "website/src/assets/reference/format-fr01/ui.filer.count-tool-file.png"
+   ]
+  },
+  "fixtures": [
+   {
+    "path": "tests/fixtures/example-derived/filer/carmaint-two-row-f04-20261129.fil",
+    "size": 14336,
+    "sha256": "5e0aa12b3fad0413984d416eabc8ab87e775531b707788d14427394aaca0f9eb"
+   },
+   {
+    "path": "tests/fixtures/example-derived/filer/carmaint-three-row-20261129.fil",
+    "size": 14336,
+    "sha256": "66f8e28b82631ba2211db27665bde0c447e73e99d63b555c854311577ff8c340"
+   },
+   {
+    "path": "tests/fixtures/example-derived/filer/carmaint-three-row-car-sorted-20261129.fil",
+    "size": 14336,
+    "sha256": "9e3d4d4a307438c01c85c2a34f6a9de8957af2e6d1043a3aea2d2d01e92a3c21"
+   },
+   {
+    "path": "tests/fixtures/example-derived/filer/carmaint-sort-empty-key-20261129.fil",
+    "size": 14336,
+    "sha256": "0137e9372944038d36d066cf1a102865bbf7acd2de7ff200d26939851fc35f99"
+   },
+   {
+    "path": "tests/fixtures/example-derived/filer/carmaint-sort-serviced-key-20261129.fil",
+    "size": 14336,
+    "sha256": "08f688979101ed36da4aada208780bc563b41d793bc63bf15c4cbab8beed7cde"
+   },
+   {
+    "path": "tests/fixtures/example-derived/filer/carmaint-grow-middle-physical-20261129.fil",
+    "size": 14336,
+    "sha256": "6f2de0eeffebd76c6ce1449c312c8c59e5300a53cb6e6d66ee2073e92fcc086a"
+   },
+   {
+    "path": "tests/fixtures/example-derived/filer/carmaint-delete-last-index-20261129.fil",
+    "size": 14336,
+    "sha256": "b84081c1d77acc272ea5a36bca92615219f293d03ee673fa628ec6629cf98db1"
+   },
+   {
+    "path": "tests/fixtures/example-derived/filer/carmaint-delete-middle-physical-20261129.fil",
+    "size": 14336,
+    "sha256": "dd27fe6b0db9c5a8026046b2d2c53da27e0b70bbe24ce8c8123e59eaf0e8cf6f"
+   },
+   {
+    "path": "tests/fixtures/example-derived/filer/carmaint-insert-equal-after-delete-20261129.fil",
+    "size": 14336,
+    "sha256": "ab646b38f61d665bc7585b1e26a8a4840d416ae6fcc7c59038f9c333c359b1ab"
+   },
+   {
+    "path": "tests/fixtures/example-derived/filer/carmaint-insert-longer-after-delete-20261129.fil",
+    "size": 14336,
+    "sha256": "1a9ef9206d94a30b4866e68393d1b837f6ab4d149db3bea48ce0f1827383705c"
+   },
+   {
+    "path": "tests/fixtures/example-derived/filer/carmaint-growth-175-records-20261129.fil",
+    "size": 18432,
+    "sha256": "fe1378d994351e9a219035eebd9cb776d3b7165ced0dc90099c01bed3cc54201"
+   }
+  ],
+  "figures": [
+   {
+    "id": "ui.filer.count-tool-file",
+    "path": "website/src/assets/reference/format-fr01/ui.filer.count-tool-file.png",
+    "sha256": "4b3cd80a50e39b520b44bfc5f059127656d6e66077d3511eaa972532182d5f7e"
+   },
+   {
+    "id": "ui.filer.carmaint-three-row-baseline",
+    "path": "website/src/assets/reference/format-fr01/ui.filer.carmaint-three-row-baseline.png",
+    "sha256": "9f0be736313ddc8cba988365dcc772b148800a4cb1fbe1f30e4d93d2bc0a14f1"
+   },
+   {
+    "id": "ui.filer.carmaint-middle-row-growth",
+    "path": "website/src/assets/reference/format-fr01/ui.filer.carmaint-middle-row-growth.png",
+    "sha256": "35f6fbd79ebab8c8d7b7d1bec4b6224da84941607220ba95f7d9e4dff0008a85"
+   },
+   {
+    "id": "ui.filer.carmaint-middle-row-delete",
+    "path": "website/src/assets/reference/format-fr01/ui.filer.carmaint-middle-row-delete.png",
+    "sha256": "a9d677ad79b988bf71a919afc1f95c338648ef0f2b29a385b946bcc2663ad159"
+   },
+   {
+    "id": "ui.filer.carmaint-175-record-growth",
+    "path": "website/src/assets/reference/format-fr01/ui.filer.carmaint-175-record-growth.png",
+    "sha256": "cba3d009326c7fa4f47b9bdff7d38760285919234b81084389cac33850c2e3b6"
+   }
+  ]
+ },
  "trials": [
   {
    "trial": "g10-f04",

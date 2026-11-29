@@ -13,6 +13,7 @@ to OpenAI, Codex or any other party.
 | Formal technical specifications | `GPL-3.0-or-later OR CC-BY-4.0` | docs/formats/calendar/CALENDAR_FORMAT.md, docs/containers/README.md, docs/compatibility.md |
 | General documentation and explanatory metadata | `GPL-3.0-or-later OR CC-BY-SA-4.0` | Other authored Markdown, evidence/provenance JSON and GitHub issue templates/configuration |
 | Application-generated synthetic-data fixtures | `GPL-3.0-or-later OR CC-BY-4.0`, to the extent rights exist in contributed test content | tests/fixtures/application-generated/; no ownership claim over native structural facts |
+| Example-document research specimens | `LicenseRef-Third-Party-Tandy-Example-Document`; no project license in the retained document, layout, artwork or records | tests/fixtures/example-derived/ under the 2026-11-29 publication authorization |
 | Manifest-verified musical comparisons | `GPL-3.0-or-later OR CC-BY-4.0` for the project's original composition and performance contributions | examples/music-listening/v1/ WAVs; underlying Tandy instrument material retains its separate rights |
 | Manifest-verified Draw comparisons | `GPL-3.0-or-later OR CC-BY-4.0` for the original synthetic drawings and derived comparisons | Manifest-listed drawing-area PNGs and independent SVGs in examples/draw-comparison/v1/ |
 | Curated reference-site illustrations | Project-authored image/caption/edit contributions are licensed as indicated by each REUSE sidecar; no grant of rights in underlying vendor UI or third-party art | Manifest-listed PNGs in website/src/assets/reference/ |
@@ -167,6 +168,33 @@ and accurate REUSE sidecar are accepted by the publication audit. Raw capture
 archives remain private. Where an image is substantially a third-party work
 rather than a small documentary UI excerpt, review its permission or other
 rights basis separately before posting.
+
+### Native saves of bundled example documents
+
+Operator decision, 2026-11-29: research specimens derived from example
+documents distributed with DeskMate and related applications, including
+CARMAINT, may be published. The presence of original embedded artwork, form
+layouts, graphical resources or example content does not by itself disqualify a
+derived specimen. This covers native saves and modified versions of bundled
+example documents; record insertion, editing, deletion, sorting, allocation and
+compaction states; specimens that retain their original GRAPHICS and LAYOUTS
+sections; documentary screenshots of those documents; and the before-and-after
+pairs needed to reproduce a structural finding.
+
+This is a project publication authorization, not a declaration that the
+original materials are in the public domain and not an express license from a
+rightsholder. Retained third-party artwork, layouts and example records remain
+their owners' property, are not project-authored and are not relicensed. Each
+published specimen carries its source, native edits, application version,
+research purpose and digest in
+`tests/fixtures/example-derived/manifest.json`, with the classification
+`LicenseRef-Third-Party-Tandy-Example-Document` defined in
+`LICENSES/LicenseRef-Third-Party-Tandy-Example-Document.txt`.
+
+Do not strip embedded artwork to make a specimen eligible: doing so destroys
+the section-preservation evidence. The standing prohibition on publishing
+commercial executables, ROMs, complete original distribution media, installed
+proprietary software trees and guest disk images is unchanged.
 
 ### Historical advertising and sales material
 

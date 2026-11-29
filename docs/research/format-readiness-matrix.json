@@ -544,7 +544,7 @@
         "DMMDSERI/DMMDB resources"
       ],
       "independent_reader": "yes: bounded DMDB schema, rows, indexes and GRAPHICS; accepts QRECORD and the measured page-growth profile, rejects the native shorter sort descriptor",
-      "independent_writer": "bounded: opt-in one-record appender for a measured single-DATA-table, single-index-page 3.05 database; reproduces the native one-record QRECORD file byte-for-byte and refuses unmeasured schemas, page states, collation and profiles",
+      "independent_writer": "bounded: opt-in one-record appender pinned to the measured QRECORD K-column profile (one DATA page, one index page); reproduces the native one-record file byte-for-byte, re-reads and verifies its own output, and refuses unmeasured schemas, page counts, retired rows, ordinal and counter states, index routing, field types and collation",
       "known_regions": [
         "LAYOUTS 13-column semantics",
         "DATA records",
@@ -562,9 +562,9 @@
       "cross_version": "not compared; 3.0 guide wording differs from installed 3.05 tables",
       "native_acceptance": "one tool-generated one-record QRECORD database opened in native Filer, counted 1 of 1 and saved with no byte changed (2026-11-29)",
       "blockers": [
-        "no project writer",
-        "allocator trigger and index-page growth unmeasured",
-        "conditional Find and reversing sort unmeasured"
+        "conditional Find operator has no qualified input path",
+        "second DATA index page unmeasured for writing",
+        "append placement in a nonempty sorted index is extrapolated, not native-accepted"
       ],
       "next_experiment": "qualify a direction-symmetric pointer or a documented Find accelerator, then run the conditional Find controls; otherwise measure the index routing rule with a controlled second page",
       "resources": [
@@ -577,6 +577,7 @@
       "evidence": [
         "docs/research/filer-lifecycle-20261129.md",
         "docs/evidence/fr01-filer-lifecycle-20261129.json",
+        "tests/fixtures/example-derived/manifest.json",
         "docs/research/historical-utility-qualification-002.md",
         "docs/research/filer-f00-f02.md",
         "docs/research/filer-native-runbook.md",

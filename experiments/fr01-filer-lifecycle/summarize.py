@@ -117,6 +117,33 @@ def describe(path):
     return result
 
 
+def published(root=Path('.')):
+    """List the specimens and site figures this campaign publishes."""
+    manifest = json.loads((root / 'tests/fixtures/example-derived/manifest.json')
+                          .read_text(encoding='utf-8'))
+    fixtures = [{'path': 'tests/fixtures/example-derived/' + entry['path'],
+                 'size': entry['size'], 'sha256': entry['sha256']}
+                for entry in manifest['fixtures']]
+    images = json.loads((root / 'website/reference-images.json').read_text(encoding='utf-8'))
+    figures = [{'id': image['id'], 'path': 'website/src/assets/reference/' + image['path'],
+                'sha256': image['sha256']}
+               for image in images['images']
+               if image.get('page_id') == 'research.filer-lifecycle']
+    previous_fixtures = [
+        'tests/fixtures/application-generated/filer/qrecord-tool-m9k2-20261129.fil']
+    previous_figures = [
+        'website/src/assets/reference/format-fr01/ui.filer.count-tool-file.png']
+    return {'rights_basis': manifest['rights_basis'],
+            'authorization': manifest['authorization'],
+            'counts': {'fixtures_new': len(fixtures),
+                       'fixtures_total': len(fixtures) + len(previous_fixtures),
+                       'figures_new': len(figures) - len(previous_figures),
+                       'figures_total': len(figures)},
+            'previously_published': {'fixtures': previous_fixtures,
+                                     'figures': previous_figures},
+            'fixtures': fixtures, 'figures': figures}
+
+
 def build(receipts, extracts, out_path):
     trials = []
     for name, operation in OPERATIONS.items():
@@ -156,13 +183,14 @@ def build(receipts, extracts, out_path):
         'machine': 'Tandy 1000 RSX, i386SX 25 MHz, 4096 KiB, 86Box automation build, seed 1',
         'transport': 'authenticated loopback automation socket, headless launch, held at 0 ms',
         'evidence_limits': [
-            'CARMAINT-derived specimens are not published: they embed the shipped GRAPHICS artwork.',
-            'Only the QRECORD-schema tool-built candidate is published, and only because native Filer accepted it.',
-            'Record IDs above 255, second DATA index pages and GRAPHICS payloads remain unmeasured for writing.',
+            'The published CARMAINT specimens are the only example-derived files in publication; guest disks and unreviewed captures remain private.',
+            'The only natively accepted writer result is the empty-to-one QRECORD file; appends to a nonempty table are structural extrapolation.',
+            'Record IDs above 255, a second DATA index page for writing and a second numeric schema remain unmeasured.',
         ],
+        'published': published(),
         'trials': trials,
     }
-    out_path.write_text(json.dumps(document, indent=1), encoding='utf-8')
+    out_path.write_text(json.dumps(document, indent=1), encoding='utf-8', newline='\n')
     return document
 
 

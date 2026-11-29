@@ -1,22 +1,31 @@
-"""Bounded Filer writer: exact native reproduction, framing and refusals."""
+"""Bounded Filer writer: exact native reproduction, profile checks and refusals."""
 from pathlib import Path
 import unittest
 
 from deskmate_formats import database, filer, filer_writer
 
 FIXTURES = Path(__file__).resolve().parents[1] / 'fixtures/application-generated/filer'
+EXAMPLE = Path(__file__).resolve().parents[1] / 'fixtures/example-derived/filer'
 
 
 def load(state):
     return (FIXTURES / f'qrecord-{state}.fil').read_bytes()
 
 
+def carmaint():
+    return (EXAMPLE / 'carmaint-three-row-20261129.fil').read_bytes()
+
+
 class FilerWriterNativeTest(unittest.TestCase):
     def test_reproduces_native_single_record_exactly(self):
         self.assertEqual(filer_writer.append_record(load('empty'), ['F7Q9']), load('one'))
 
+    def test_reproduces_the_natively_accepted_g21_record(self):
+        accepted = load('tool-m9k2-20261129')
+        self.assertEqual(filer_writer.append_record(load('empty'), ['M9K2']), accepted)
+
     def test_append_frames_row_count_token_and_index(self):
-        second = filer_writer.append_record(load('one'), ['M9K2'])
+        second = filer_writer.append_record(load('one'), ['M9K2'], index_position=1)
         table = filer.parse_bytes(second).table('DATA')
         self.assertEqual((table.record_count, table.next_id_candidate), (2, 18))
         self.assertEqual([(row.offset, row.record_id, row.fields) for row in table.rows],
@@ -35,6 +44,21 @@ class FilerWriterNativeTest(unittest.TestCase):
         filer_writer.append_record(empty, ['F7Q9'])
         self.assertEqual(bytes(empty), original)
 
+    def test_only_the_owned_bytes_differ(self):
+        source = load('one')
+        result = filer_writer.append_record(source, ['M9K2'], index_position=1)
+        table = filer.parse_bytes(source).table('DATA')
+        owned = sorted([(0x1808, 0x1813), (0x1C2E, 0x1C34),
+                        (table.token_offset(4), table.token_offset(4) + 5),
+                        (table.token_offset(6), table.token_offset(6) + 5)])
+        for start, stop in owned:
+            self.assertNotEqual(source[start:stop], result[start:stop])
+        last = 0
+        for start, stop in owned:
+            self.assertEqual(source[last:start], result[last:start])
+            last = stop
+        self.assertEqual(source[last:], result[last:])
+
 
 class FilerWriterRefusalTest(unittest.TestCase):
     def assert_refused(self, code, fields, source=None, **kwargs):
@@ -48,34 +72,97 @@ class FilerWriterRefusalTest(unittest.TestCase):
     def test_field_count_mismatch(self):
         self.assert_refused('field_count_mismatch', ['A', 'B'])
 
-    def test_non_ascii_and_framing_bytes(self):
+    def test_non_ascii_framing_nul_and_control_bytes(self):
         self.assert_refused('unsupported_field_value', ['F7\u00e9'])
         self.assert_refused('unsupported_field_value', ['F7\x01Q9'])
+        self.assert_refused('unsupported_field_value', [b'F7\x00Q9'])
+        self.assert_refused('unsupported_field_value', ['F7\tQ9'])
+
+    def test_non_string_field_values_are_not_silently_encoded(self):
+        self.assert_refused('unsupported_field_type', [7])
+        self.assert_refused('unsupported_field_type', [None])
+        self.assert_refused('unsupported_field_type', b'F7Q9')
+
+    def test_numeric_columns_are_not_supported(self):
+        numeric = database.Column('MILEAGE', 4, 'N', ())
+        with self.assertRaises(filer_writer.FilerWriteError) as caught:
+            filer_writer.encode_row(16, ['1234'], (numeric,))
+        self.assertEqual(caught.exception.code, 'unsupported_column_type')
+
+    def test_measured_schema_is_pinned(self):
+        self.assert_refused('unsupported_schema', ['X'], source=carmaint())
 
     def test_unmeasured_index_position(self):
         self.assert_refused('unsupported_index_position', ['F7Q9'], source=load('one'),
                             index_position=0)
 
+    def test_nonempty_table_requires_an_explicit_index_assertion(self):
+        self.assert_refused('index_position_required', ['F7Q9'], source=load('one'))
+
     def test_non_filer_container(self):
         calendar = (FIXTURES.parent / 'calendar' / 'e02-86box-historical-match.cln').read_bytes()
         self.assert_refused('unsupported_schema', ['X'], source=calendar)
 
-    def test_capacity_refusal_stops_before_an_uneven_profile(self):
+    def test_unmeasured_index_states_are_refused(self):
+        """Key routing and multiple populated groups are refused before writing."""
+        from dataclasses import replace
+
+        snapshot = filer.parse_bytes(load('one'))
+        table = snapshot.table('DATA')
+        groups = list(table.index_groups)
+        groups[1] = replace(groups[1], entries=groups[0].entries)
+        for label, broken in (
+                ('routed', replace(table, index_groups=tuple(
+                    [replace(groups[0], routing_key=b'Z' * 9 + b'\x00')] + groups[1:]))),
+                ('two groups', replace(table, index_groups=tuple(groups)))):
+            with self.subTest(label):
+                changed = replace(snapshot, tables=tuple(
+                    broken if other.name == 'DATA' else other for other in snapshot.tables))
+                with self.assertRaises(filer_writer.FilerWriteError) as caught:
+                    filer_writer._check_profile(changed)
+                self.assertEqual(caught.exception.code, 'unsupported_index_state')
+
+    def test_inconsistent_next_id_token_is_refused(self):
+        source = bytearray(load('one'))
+        table = filer.parse_bytes(bytes(source)).table('DATA')
+        at = table.token_offset(6)
+        source[at:at + 5] = b'00019'
+        self.assert_refused('unsupported_counters', ['F7Q9'], source=bytes(source),
+                            index_position=1)
+
+    def test_index_capacity_refusal_stops_before_an_uneven_profile(self):
         source, code = load('empty'), None
         for number in range(300):
             try:
-                source = filer_writer.append_record(source, [f'R{number:03d}'])
+                written = filer_writer.append_record(
+                    source, [f'R{number:03d}'], index_position=filer.parse_bytes(source).table(
+                        'DATA').record_count)
             except filer_writer.FilerWriteError as error:
                 code = error.code
                 break
-        self.assertIn(code, {'index_group_full', 'data_page_full'})
-        self.assertLess(filer.parse_bytes(source).table('DATA').record_count, 300)
+            source = written
+        self.assertEqual(code, 'index_group_full')
+        self.assertEqual(filer.parse_bytes(source).table('DATA').record_count, 41)
+
+    def test_data_page_capacity_refusal(self):
+        source, code = load('empty'), None
+        for number in range(60):
+            try:
+                written = filer_writer.append_record(
+                    source, [f'{number:03d}' + 'X' * 19], index_position=filer.parse_bytes(
+                        source).table('DATA').record_count)
+            except filer_writer.FilerWriteError as error:
+                code = error.code
+                break
+            source = written
+        self.assertEqual(code, 'data_page_full')
 
 
 class FilerFixtureRegressionTest(unittest.TestCase):
     """Every committed Filer fixture is classified, never silently accepted."""
 
-    #: The only committed Filer specimen the default profile refuses, by name.
+    #: The only committed application-generated Filer specimen the default
+    #: profile refuses, by name.
     REFUSED = {'qrecord-index-defect-20261127.fil': 'unsupported_layout'}
 
     def test_committed_fixtures_are_each_classified(self):

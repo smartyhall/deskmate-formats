@@ -1,0 +1,48 @@
+# Example-derived Filer specimens
+
+CARMAINT is the Automotive Maintenance and Repair Records example database
+shipped with DeskMate. These eleven specimens are native saves of that
+document, published so the 2026-11-29 Filer lifecycle findings can be
+checked independently rather than taken on the report's word.
+
+- **Source.** `DESKMATE\CARMAINT.FIL` from the DeskMate 3.05 Tandy 1000 RSX
+  installation, as copied on the disposable campaign clones.
+- **Version.** DeskMate 3.05.00 Filer.
+- **Method.** Each trial cloned a stopped guest, applied one edit through
+  the native form or dialogs, closed cleanly, stopped the guest and
+  extracted the file with 7-Zip. No byte was edited outside the
+  application.
+- **Purpose.** Show that unrelated sections survive a native edit byte for
+  byte, and record the measured lifecycle: edit is delete-and-append,
+  identifiers are positional, delete compacts, new rows never reuse freed
+  space, DATA pages fill before the chain grows, and the index expands by
+  key-routed groups.
+- **Rights.** The example document, its form layout, its GRAPHICS card
+  artwork and its records remain Tandy Corporation material. The operator
+  authorization of 2026-11-29 in `LICENSING.md` permits publication of these
+  derived research specimens; it does not relicense the originals. The
+  classification is `LicenseRef-Third-Party-Tandy-Example-Document`.
+- **No stripping.** GRAPHICS and LAYOUTS are retained intact. Removing them
+  would destroy the preservation evidence these files exist to carry.
+
+`manifest.json` records each specimen's digest, size, trial, edits and
+expected structure. `filer/` holds the files and their REUSE sidecars.
+
+| Specimen | Trial | Native edit | Structural result |
+| --- | --- | --- | --- |
+| `carmaint-two-row-f04-20261129.fil` | G10 | none; read-only reopen | Two rows, count 2, Car-order index (17, 16); whole disk byte-identical |
+| `carmaint-three-row-20261129.fil` | G15/G16 baseline | third record added | Three rows, IDs 16-18, count 3, index (17, 18, 16) |
+| `carmaint-three-row-car-sorted-20261129.fil` | sort-base | third record added, sorted on Car | Sort on Car is a no-op: index and descriptor unchanged |
+| `carmaint-sort-empty-key-20261129.fil` | G12 | sort with an empty key list | Index becomes physical order; descriptor shortened with a non-zero tail |
+| `carmaint-sort-serviced-key-20261129.fil` | G12 | sort on Serviced by | Index reversed to (18, 17, 16); rows untouched; descriptor shortened |
+| `carmaint-grow-middle-physical-20261129.fil` | G15B | middle physical row grows | Edit removes and appends the row; MIKE and ALFA swap IDs |
+| `carmaint-delete-last-index-20261129.fil` | G16 | last physical record deleted | Two rows, count 2, next-ID 18; bytes compact |
+| `carmaint-delete-middle-physical-20261129.fil` | G16B | middle physical record deleted | MIKE compacts from 0x202B to 0x2018 and is renumbered 18 to 17 |
+| `carmaint-insert-equal-after-delete-20261129.fil` | G18B | delete, then equal-length insert | New row at 0x2037; freed span not reused |
+| `carmaint-insert-longer-after-delete-20261129.fil` | G19B | delete, then 56-byte insert | New row at 0x2037; freed span still not reused |
+| `carmaint-growth-175-records-20261129.fil` | G17/G20 | 172 records added | 175 rows over DATA pages 8, 14, 16, 17 and index pages 9 and 15 |
+
+The strict shared parser accepts the unsorted specimens and refuses the two
+G12 files and the 175-record file: that refusal is the measured native state
+(`unsupported_layout`), not a defect in the specimens. The tests read those
+three with a small tolerant reader instead.

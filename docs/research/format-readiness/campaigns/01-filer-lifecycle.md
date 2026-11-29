@@ -5,7 +5,9 @@ Results, byte tables, the shared-database comparison surface and the remaining
 blockers are in [the lifecycle report](../../filer-lifecycle-20261129.md) with
 its [sanitized evidence](../../../evidence/fr01-filer-lifecycle-20261129.json).
 Two controls were blocked and one was not executed; both are recorded rather
-than inferred. This document remains the specification, not the result.
+than inferred. This document remains the specification, not the result. The
+2026-11-29 review correction pinned the writer to its measured profile and
+published eleven example-derived specimens; both are recorded in the report.
 
 Matrix campaign: `fr01-filer-lifecycle`. Readiness rows:
 `filer.030500`, `dmdb.shared-framing`.
