@@ -146,6 +146,14 @@ keyboard and row geometry; see its
 recipes](../research/graphical-automation-runbook.md#10-application-specific-navigation-recipes).
 No installation state recorded here changed.
 
+Campaign `application-discovery-002` then built three representative desktop environments on
+clones of these baselines and qualified one of them in a visible window. Its
+[report](../research/application-discovery-002.md) and
+[evidence index](../evidence/application-discovery-002/README.md) cover the populated 1992
+Desktop, the visible repeat that typed and saved a document inside bundled Text, the blocked
+small-business and publishing roles, and the images this guide's section below draws on. No
+installation state recorded here changed.
+
 ## Host environment and baselines
 
 All installations started from the same verified DOS 5.00 baseline and one
@@ -416,6 +424,104 @@ threads are:
   in the other.
 - Printer driver and font resources shared between Print Magic, Print
   Companion, First Publisher, and Express Publisher.
+
+## Native icons and launcher representations
+
+This section inventories how each acquired product appears on a DeskMate desktop of the
+releases the laboratory has installed, what starts it, and what graphical representation it
+has in native evidence. Where the laboratory has no evidence, the field says unknown instead
+of a plausible value.
+
+### What the Desktop actually displays
+
+On DeskMate 03.05.00 the Desktop does not draw a grid of per-application icons. It draws
+four regions: a file list of the current directory in the top left; shortcut tiles for
+`ADDRESS`, `QUICK LINK`, `CALENDAR`, `PC-LINK`, and `Teach Me` on the right; a programs list
+of registered modules by file name in the bottom left; and the current month at the bottom
+right. The only per-destination glyphs are the shortcut tiles, and those destinations are
+Tandy's own modules.
+
+For this release, then, a third-party product appears either as a text entry in the programs
+list, as a document type in the file list, or not at all. A populated reconstruction of that
+desktop, dated November 1992 and made with original software, is published as the
+documentary figure `ui.desktop.home-reconstruction-1992`.
+
+### Launch and runtime per product
+
+| Product | Release observed | Runtime context | Launch | Native formats | Qualified state |
+| --- | --- | --- | --- | --- | --- |
+| DeskMate host | 03.05.00 | The host itself | `DESK` | `.PDM` modules, `.DOC`, `.CAL`, `.ADR` | Installed, sealed baseline |
+| Sierra HomeWord II | 1.20 | Native module on the host runtime | Own launcher inside the module | `.HMW` | Installed, save and cold reopen |
+| Lotus Spreadsheet | 1.0 | Native module plus standalone launcher | `lotus-dm` | `.WK1` | Installed, native save |
+| Express Publisher | 1.00, runtime 03.05.00 | Standalone distribution with its own DeskMate runtime | `EPDM` | `.EPD`, `.EPB`, `.FF1` | Installed, page edited, save and reopen |
+| Q&A Write | 1.00 | Native module on the host runtime | `QWD` | `.W` short names without a forced extension | Manual copy, letter and cold reopen |
+| MemoryMate | 1.0 | Native module with index and record files | `MEMODM` | `.KEY` index, `.XXT` records | Manual copy, one record, search and reopen |
+| Form Finisher | 1.01 | Native module with form files | `FF` | `.FFD` | Manual copy, one-field form, reopen |
+| Print Magic | 1.1 | Native module with artwork and font resources | `PM` | Not established | Manual copy, launch only |
+| Quicken 2 | 2.0 Release 4 | Standalone `INSTALL.COM` with runtime 03.02 | Not installed | `.PDM` | Blocked; program disk 2 missing |
+
+Two distinctions in that table matter for any desktop description.
+
+**Shared runtime versus bundled runtime.** HomeWord II, Lotus Spreadsheet, Q&A Write,
+MemoryMate, Form Finisher, and Print Magic run on the installed `C:\DESKMATE` runtime.
+Express Publisher installs its own copy of the runtime inside `C:\EXPRESS` and starts from
+`EPDM` without a host DeskMate. Quicken 2 would have installed runtime 03.02 of its own; it
+never completed.
+
+**Registration versus file installation.** DeskMate's Desktop → `Install` command writes a
+menu record; it copies no program files.
+
+**Launch configuration versus runtime dependency.** The states in the table above record how
+each product was started and what the laboratory could reproduce from that start. They are not
+dependency proofs. No shared runtime file was removed, renamed or downgraded to see whether a
+product still starts, and no product was started both with and without the host DeskMate
+present. Express Publisher's bundled runtime is the one case where the product demonstrably
+starts without the host desktop, because `EPDM` runs from `C:\EXPRESS` with its own copy.
+
+### The Desktop Install command
+
+| Stage | Who performs it | What this laboratory actually observed |
+| --- | --- | --- |
+| Application registration | `DESKTOP.PDM`, Desktop → `Install` | The F7 Desktop menu opened with `Install` as its first row; the `Create Menu` dialog was not captured. Its prompts are known from strings in `DESKTOP.PDM` (`Create Menu`, `Menu title:`, `Program name:`, `Data file extension:`, and the maximum-applications message), not from a screen |
+| Installer invocation | The vendor module, for example `A:\INSTALL.PDM` | Q&A Write's installer aborted at its disk check with `Cannot find the installation disk in drive A:` although the media were mounted and A: was current. It never reached its welcome or destination prompts; those are described in the vendor installer's own strings, not reproduced here |
+| Media selection and file copy | The vendor installer only | Not observed in this campaign or in the earlier Q&A Write attempts: that installer aborts at its disk check, so no copy progress display, disk-swap prompt or completion message was seen. The HomeWord II, Lotus Spreadsheet and Express Publisher installations recorded elsewhere in this library were qualified by other campaigns, and each of those pages describes what its own installer did |
+| Runtime configuration | The vendor installer plus the Desktop menu definition | The floppy's `DESKTOPD.CFG` names `Q&A WRITE` and `QWD.PDM`; the Desktop's registration wrote those two string fields into an existing empty slot. The file was not copied in wholesale: only its title and program fields reappear, and the 55-byte growth equals the floppy file's size only because one Desktop menu record and one `DESKTOPD.CFG` are both 55 bytes |
+
+The registered record is 55 bytes inside `C:\DESKMATE\DESKTOP.CFG`. In the qualified trial
+the file grew from 1,070 to 1,125 bytes: seventeen defined menu records and one empty slot
+became the same seventeen, the filled `Q&A WRITE` slot, and one appended record of type
+`FE`. No directory was created and no program file was copied, which is why the Display Menu
+dialog afterwards showed `Q&A WRITE` beside an empty panel. The F7 Desktop menu itself, with
+`Install` as its first row, is reproduced as the documentary figure
+`ui.desktop.registration-menu`. That figure is the menu, not the `Create Menu` dialog: the
+dialog was not captured in that campaign, no application was registered from it, and the exact
+graphical procedure remains unqualified.
+
+### What is not established
+
+- **Per-application icon resources.** No third-party module in this library has an extracted,
+  identified icon resource. Reading them would require tracing each module's resource
+  records, which has been done for Draw and font resources elsewhere but not for these
+  products.
+- **A registered third-party entry rendered with its own glyph.** The only registered
+  third-party menu observed had no program on the destination disk and therefore drew
+  nothing in its panel.
+- **Registration of the installed titles.** HomeWord II, Lotus Spreadsheet, MemoryMate,
+  Form Finisher, and Print Magic were qualified through their own launchers. Whether their
+  vendors' installers register a Desktop menu was not measured.
+- **Quicken 2 and Print Magic document flows.** Quicken never installed. Print Magic launched
+  but produced no document, and its editor input path is unresolved.
+
+### Representative captures
+
+The profiles and research pages carry the interface figures: `ui.qawrite.reopened-letter`,
+`ui.memorymate.find-result`, `ui.form-finisher.reopened-form`, `ui.homeword2.saved-memo`,
+`ui.lotus-spreadsheet.formula-sheet`, `ui.express-publisher.workspace`,
+`ui.print-companion.card-reopened`, and `ui.evolution.rsx-oem-automatic-house-entry`. Each is
+listed with its provenance in the site image manifest. The
+[machine-readable registry](application-library-registry.json) remains the authority for
+media hashes, destinations, and qualification states; this section adds only the launch and
+representation view.
 
 ## Sources
 

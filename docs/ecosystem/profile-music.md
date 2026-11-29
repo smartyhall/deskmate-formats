@@ -4,7 +4,7 @@ Compose scores using the native music editor. This introductory profile covers t
 
 ## What it looked like
 
-A representative, identified native interface capture is still needed for this profile.
+The score editor below is Music on an SL/2 program disk running under the ROM Desktop runtime, which is a different edition from the RSX OEM 3.04 context described here.
 
 ## Versions and installation
 

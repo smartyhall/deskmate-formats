@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff coding agent (desktop client)",
+  "campaign_id": "application-discovery-002",
+  "checkpoint": "review-correction",
+  "observed_at_utc": "2026-11-29",
+  "observed_at_note": "Host date 2026-11-29; exact UTC instant unknown to agent tools.",
+  "git_revision": null,
+  "git_revision_note": "Recorded in the pull request; this receipt ships with the correction commit.",
+  "execution_mode": "one visible-window emulator instance on its own clone, driven only through the authenticated loopback socket, plus repository, manifest and website work in the campaign worktree",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "deskmate_formats.automation.client protocol 1",
+    "detail": "Three launch receipts, capture hashes and the stopped disk digest in this campaign's private evidence directory."
+  },
+  "coverage": "Review correction: manifest reconciliation against current main, a visible repeat of the family role, a bounded character-input comparison, and evidence reconciliation for the Desktop menu figure and the vendor installer claims.",
+  "attribution_limits": "One Tandy 1000 RSX at 640x480, one DeskMate 3.05 host. The character-input mechanism was narrowed but not traced; no instrumentation was added to the production emulator.",
+  "status": "corrections applied to the report, evidence index, library guide and manifest; the published figures, page identities and usage receipts of other campaigns are unchanged",
+  "measurements": [
+    {
+      "name": "native_launches",
+      "value": 3,
+      "unit": "launches",
+      "scope": "checkpoint",
+      "semantics": "incremental",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "native_framebuffer_captures",
+      "value": 23,
+      "unit": "images",
+      "scope": "checkpoint",
+      "semantics": "incremental",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "documents_written_by_the_application",
+      "value": 1,
+      "unit": "files",
+      "scope": "checkpoint",
+      "semantics": "incremental",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    }
+  ],
+  "measurement_note": "Provider allowance, tokens, context size, quota and paid spend remain unobservable and are recorded as unknown rather than zero. Two of the three launches were discarded before any guest command because the clone lacked its NVRAM directory.",
+  "private_evidence": "Visible-session captures, launch receipts and the stopped clone image stay outside Git; receipts.json carries their hashes and descriptions."
+}

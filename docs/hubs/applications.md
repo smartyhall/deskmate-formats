@@ -20,7 +20,7 @@ With tools like [Draw](../ecosystem/profile-draw.md), [Print Companion](../ecosy
 
 ## Desktops in everyday use
 
-What did a DeskMate computer look like after its owner installed additional programs and created documents? The project is preparing historically informed reconstructions of everyday environments. The reserved illustration positions below are explicitly labeled placeholders, not original screenshots or evidence of compatibility. They will be replaced only by reviewed native captures of documented, working configurations.
+What did a DeskMate computer look like after its owner installed additional programs and created documents? The project is preparing historically informed reconstructions of everyday environments. The first, a family desktop dated November 1992, is a reconstruction made with original software on a qualified DeskMate 3.05 baseline, not a period photograph. The remaining reserved positions are explicitly labeled placeholders, not original screenshots or evidence of compatibility, and they will be replaced only by reviewed native captures whose content matches the role. The [native icon and launcher inventory](../ecosystem/application-library.md#native-icons-and-launcher-representations) records what each acquired product actually contributes to a desktop.
 
 ## Continue
 

@@ -4,7 +4,7 @@ Make greeting cards, letters, notices, and name tags. This introductory profile 
 
 ## What it looked like
 
-A representative, identified native interface capture is still needed for this profile.
+The captures below show Greeting Cards and Notices reopened on RSX OEM DeskMate 03.04.04, each with fictional content made for testing.
 
 ## Versions and installation
 
