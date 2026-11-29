@@ -1,6 +1,10 @@
 """Opt-in keyboard diagnostics for the targeted-recovery 86Box patch.
 
-Use one exclusive held guest. An uncertain mutation ends the transaction.
+One controller owns the held, unpaused guest throughout each transaction.
+The server services one connection at a time. This client's lock serializes
+its own calls. Status, mutation, and recovery observations are separate requests.
+A second controller or process restart invalidates attribution to that request.
+An uncertain mutation ends the transaction.
 Reauthenticate, inspect the current queue and guest, then explicitly choose
 whether to pump or cancel the observed request. Never resend it automatically.
 """
