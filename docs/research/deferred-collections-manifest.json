@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "source_root": "originals",
+  "source_base": "tandy1000/documents",
+  "generated_by": "historical documentation catalog 002",
+  "note": "Paths are relative to the public TVDog mirror root. They identify archive members; no collection text is reproduced here. Rights statements are the project's classification, not a licence from any publisher.",
+  "collections": [
+    {
+      "id": "radio-shack-catalogs",
+      "title": "Radio Shack consumer catalogs, 1987-1992",
+      "kind": "commercial-catalog",
+      "rights": "third-party-publisher-material; not published",
+      "notes": "One PDF per year. Sparse embedded text; page images dominate.",
+      "paths": [
+        "tandy1000/documents/rscat87.zip",
+        "tandy1000/documents/rscat89.zip",
+        "tandy1000/documents/rscat90.zip",
+        "tandy1000/documents/rscat91.zip",
+        "tandy1000/documents/rscat92.zip"
+      ]
+    },
+    {
+      "id": "tandy-computer-catalogs",
+      "title": "Tandy computer catalogs, 1985-1988",
+      "kind": "commercial-catalog",
+      "rights": "third-party-publisher-material; not published",
+      "notes": "Computer-specific catalogs with partial embedded text.",
+      "paths": [
+        "tandy1000/documents/tccat85.zip",
+        "tandy1000/documents/tccat87.zip",
+        "tandy1000/documents/tccat88.zip"
+      ]
+    },
+    {
+      "id": "dealer-catalogs",
+      "title": "Dealer and third-party vendor catalogs",
+      "kind": "commercial-catalog",
+      "rights": "third-party-publisher-material; not published",
+      "notes": "Not Radio Shack publications. pcecat.zip has no embedded text layer, so its text is unavailable without recognition.",
+      "paths": [
+        "tandy1000/documents/dcscat.zip",
+        "tandy1000/documents/mscat.zip",
+        "tandy1000/documents/pcecat.zip"
+      ]
+    },
+    {
+      "id": "tandy-merchandising-newsletter",
+      "title": "Merchandising Newsletter and Memo of the Month",
+      "kind": "internal-newsletter",
+      "rights": "third-party-publisher-material; not published",
+      "notes": "Single compilation covering February 1992 to December 1994 for the merchandising newsletter and January 1988 to November 1993 for the memo.",
+      "paths": [
+        "tandy1000/documents/mm.zip"
+      ],
+      "members": false
+    },
+    {
+      "id": "tandy-user-group-newsletter",
+      "title": "Tandy User Group Newsletter, July 1990",
+      "kind": "newsletter",
+      "rights": "third-party-publisher-material; not published",
+      "notes": "The document itself invites reproduction with a source credit. That is a statement in the document, not a verified licence for this project.",
+      "paths": [
+        "tandy1000/documents/julynl.txt"
+      ]
+    },
+    {
+      "id": "tandy-news-releases",
+      "title": "Tandy and Radio Shack product news releases",
+      "kind": "press-release",
+      "rights": "third-party-publisher-material; not published",
+      "notes": "Product announcement text kept as loose files rather than a newsletter series.",
+      "paths": [
+        "tandy1000/documents/t3knews.txt",
+        "tandy1000/documents/lapnews.txt",
+        "tandy1000/documents/rlnew.txt"
+      ]
+    },
+    {
+      "id": "compuserve-tandy-newsletter",
+      "title": "Tandy Newsletter on CompuServe",
+      "kind": "compuserve-newsletter",
+      "rights": "third-party-publisher-material; not published",
+      "notes": "Captured article files with a 'Display article Subject:' header and a capture timestamp.",
+      "paths": [
+        "tandy1000/documents/cistanne.zip"
+      ],
+      "members": false
+    },
+    {
+      "id": "compuserve-tandy-forum",
+      "title": "Tandy forum message captures",
+      "kind": "compuserve-forum-capture",
+      "rights": "third-party-and-user-contributed-material; not published",
+      "notes": "Forum threads and monthly captures. Author names and addresses are third-party personal data and stay private.",
+      "paths": [
+        "tandy1000/documents/cistanfo.zip",
+        "tandy1000/documents/jan95tan.txt",
+        "tandy1000/documents/feb95tan.txt",
+        "tandy1000/documents/mar95tan.txt",
+        "tandy1000/documents/apr95tan.txt",
+        "tandy1000/documents/may95tan.txt",
+        "tandy1000/documents/jun95tan.txt",
+        "tandy1000/documents/jul95tan.txt"
+      ],
+      "members": false
+    }
+  ]
+}

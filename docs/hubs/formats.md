@@ -69,6 +69,6 @@ unsupported records are preserved rather than silently rewritten.
 
 ## Continue
 
-- Previous: [DeskMate](deskmate.md).
+- Previous: [Applications](applications.md).
 - Next: [Recovery](recovery.md) for the tools that read and write these files.
 - Evidence behind the format claims: [Research](research.md).

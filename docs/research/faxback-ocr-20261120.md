@@ -99,4 +99,8 @@ one for an application distribution and one for a printer driver.
 
 The [historical documentation catalog 001 report](historical-documentation-catalog-001.md)
 records the page-level reconciliation, three-profile OCR qualification and the
-five-document publication set.
+five-document publication set. The [catalog 002
+report](historical-documentation-catalog-002.md) records the completed 2,000-pixel
+backlog, the 3,000-pixel retry of pages that profile could not read, difficult-page
+triage, and the [research lead
+index](documentation-research-leads.json) over the whole catalog.

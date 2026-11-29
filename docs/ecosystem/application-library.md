@@ -1,5 +1,7 @@
 # DeskMate application library
 
+For the historical reader-facing index, [browse the application library](application-catalog.md). This page retains the laboratory installation campaigns and their evidence boundaries.
+
 This is the overview for campaigns `application-library-001` and
 `application-library-002`, operator-authorized installation campaigns that
 built reusable historical DeskMate application environments for future
@@ -133,6 +135,17 @@ application's save path. The campaign does not claim that the application
 accepted the requested filename. The 002 baseline is
 `applib-002-express-20261128`; the 001 states stay unchanged.
 
+Campaign `native-installer-navigation-002` then separated registration from
+installation for the Q&A Write package: the Desktop `Install` command only
+registers the floppy's menu, the vendor `INSTALL.PDM` still aborts at its disk
+check, and the vendor-installed state remains `installed: false`. That campaign
+also measured menu activation in four titles and the F7 Desktop menu's
+keyboard and row geometry; see its
+[report](../research/native-installer-navigation-002.md) and the runbook's
+[application-specific
+recipes](../research/graphical-automation-runbook.md#10-application-specific-navigation-recipes).
+No installation state recorded here changed.
+
 ## Host environment and baselines
 
 All installations started from the same verified DOS 5.00 baseline and one
@@ -210,6 +223,16 @@ future agent needs:
 - **File-set distribution without a factory disk layout.** HomeWord II arrived
   as a 7-Zip set of extracted 5.25-inch 360 KiB disks; the working media were
   rebuilt from the same file contents.
+
+The DeskMate Desktop's own `Install` command is not one of these architectures,
+because it installs nothing. It reads the floppy's `DESKTOPD.CFG`, adds that
+menu definition to `DESKTOP.CFG`, and copies no program files; a menu whose
+program is absent therefore appears with an empty panel. Campaign
+`native-installer-navigation-002` measured the registration (1,070 → 1,125
+bytes: the floppy's menu fields written into an empty slot and one 55-byte
+record appended) and separated it from vendor installer
+invocation, media selection, file copying and runtime configuration in its
+[report](../research/native-installer-navigation-002.md#the-five-stages-separated).
 
 ## Media reconstruction
 

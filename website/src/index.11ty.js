@@ -59,8 +59,8 @@ module.exports = class Index {
       'DeskMate 3.05 installation. We distinguish historical claims, manufacturer ' +
       'documentation and observed behavior. Recovery capabilities are explicitly ' +
       'bounded; one version is never assumed to represent every DeskMate release.</p>' +
-      '<p>Continue with the <a href="' + urlFor("applications.inventory") +
-      '">application inventory</a>, <a href="' + urlFor("applications.ecosystem") +
+      '<p>Continue with the <a href="' + urlFor("applications.catalog") +
+      '">application library</a>, <a href="' + urlFor("applications.ecosystem") +
       '">wider software ecosystem</a> or <a href="' + urlFor("project.roadmap") +
       '">preservation roadmap</a>.</p></section>';
   }

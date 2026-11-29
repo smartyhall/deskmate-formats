@@ -116,3 +116,6 @@ nav.navbar a.nav-link:focus-visible {
   outline: 2px solid #ff5;
   outline-offset: 2px;
 }
+
+/* Layout-only slots: deliberately unlike original software screenshots. */
+.application-placeholder { display: grid; place-items: center; aspect-ratio: 4 / 3; width: 100%; max-width: 640px; border: 2px dashed currentColor; background: rgba(128,128,128,.12); padding: 1rem; text-align: center; }

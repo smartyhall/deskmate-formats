@@ -17,10 +17,11 @@ const byId = new Map(pages.map((page) => [page.id, page]));
 const bySource = new Map(pages.map((page) => [page.source, page]));
 /** Reader-question sections, in reading order. Membership is independent of slug. */
 const SECTION_IDS = Object.freeze([
-  "deskmate", "formats", "recovery", "research", "project",
+  "deskmate", "applications", "formats", "recovery", "research", "project",
 ]);
 const SECTION_LABELS = Object.freeze({
   deskmate: "DeskMate",
+  applications: "Applications",
   formats: "File formats",
   recovery: "Recovery",
   research: "Research",
@@ -288,6 +289,113 @@ function renderSource(entry) {
       if (!asset) throw new Error("Missing approved introduction figure: " + id);
       figures.push({ ...asset, page_id: entry.id, section_heading: heading });
     }
+  }
+  // Reuse reviewed figure records without duplicating binaries or modifying source evidence.
+  const applicationFigures = {
+    "applications.overview": {
+      "At home and at school": [
+        "ui.calendar.day-view",
+        "ui.corkboard-study.corkboard"
+      ],
+      "At work": [
+        "ui.homeword2.saved-memo",
+        "ui.lotus-spreadsheet.formula-sheet"
+      ],
+      "Making things": [
+        "ui.draw.primitive-style",
+        "ui.express-publisher.workspace"
+      ]
+    },
+    "applications.profile-calendar": {
+      "What it looked like": [
+        "ui.calendar.day-view"
+      ]
+    },
+    "applications.profile-draw": {
+      "What it looked like": [
+        "ui.draw.primitive-style"
+      ]
+    },
+    "applications.profile-filer": {
+      "What it looked like": [
+        "ui.filer.carmaint-card"
+      ]
+    },
+    "applications.profile-text": {
+      "What it looked like": [
+        "ui.text.inline-picture"
+      ]
+    },
+    "applications.profile-worksheet": {
+      "What it looked like": [
+        "ui.worksheet.mixed-pad"
+      ]
+    },
+    "applications.profile-note-pad-corkboard": {
+      "What it looked like": [
+        "ui.corkboard-study.corkboard"
+      ]
+    },
+    "applications.profile-homeword2": {
+      "What it looked like": [
+        "ui.homeword2.saved-memo"
+      ]
+    },
+    "applications.profile-lotus-spreadsheet": {
+      "What it looked like": [
+        "ui.lotus-spreadsheet.formula-sheet"
+      ]
+    },
+    "applications.profile-express-publisher": {
+      "What it looked like": [
+        "ui.express-publisher.workspace"
+      ]
+    },
+    "applications.profile-qawrite": {
+      "What it looked like": [
+        "ui.qawrite.reopened-letter"
+      ]
+    },
+    "applications.profile-memorymate": {
+      "What it looked like": [
+        "ui.memorymate.find-result"
+      ]
+    },
+    "applications.profile-form-finisher": {
+      "What it looked like": [
+        "ui.form-finisher.reopened-form"
+      ]
+    }
+  };
+  const placements = applicationFigures[entry.id] || {};
+  for (const [heading, ids] of Object.entries(placements)) {
+    for (const id of ids) {
+      const asset = figures.find((figure) => figure.id === id);
+      if (!asset) throw new Error("Missing approved application figure: " + id);
+      figures.push({ ...asset, page_id: entry.id, section_heading: heading });
+    }
+  }
+  // A placeholder is authored layout, not an image or a historical evidence record.
+  const missingApplicationImages = new Set(["applications.profile-address-book","applications.profile-music","applications.profile-sound","applications.profile-print-companion","applications.profile-automatic-house","applications.profile-quicken2","applications.profile-print-magic"]);
+  const placeholderHeading = entry.id === "applications.overview" ? "Desktops in everyday use"
+    : missingApplicationImages.has(entry.id) ? "What it looked like" : null;
+  if (placeholderHeading) {
+    const labels = entry.id === "applications.overview"
+      ? ["Family computer", "Small business workstation", "Desktop publishing workstation"]
+      : ["Native application interface"];
+    const index = tokens.findIndex((token, i) => token.type === "heading_open" &&
+      tokens[i + 1]?.content === placeholderHeading);
+    if (index < 0) throw new Error("Missing placeholder heading for " + entry.id);
+    let insertAt = index + 3;
+    if (tokens[insertAt]?.type === "paragraph_open") {
+      const end = tokens.findIndex((token, i) => i > insertAt && token.type === "paragraph_close");
+      if (end >= 0) insertAt = end + 1;
+    }
+    const content = '<div class="reference-figures application-placeholders">' + labels.map((label) =>
+      '<figure class="reference-figure"><div class="application-placeholder" aria-hidden="true">' +
+      'CAPTURE PENDING</div><figcaption>' + escapeHtml(label) +
+      ' — screenshot placeholder, not historical evidence.</figcaption></figure>').join("") + '</div>';
+    tokens.splice(insertAt, 0, { type: "reference_figure_block", tag: "", nesting: 0, block: true, content });
   }
   injectFigures(tokens, entry.id, figures, siteUrl);
   return contentsBlock(contents, entry) + md.renderer.render(tokens, md.options, {});

@@ -71,8 +71,11 @@ packages or publish a site solely by virtue of this staging metadata.
 ## Reader-oriented navigation (accepted direction, 2026-11-25)
 
 Follow the [navigation restructuring handoff](navigation-restructure.md).
-The target primary sections are DeskMate, File Formats, Recovery, Research,
-and Project, in that reading order. Each hub is a substantive introduction,
+The target primary sections are DeskMate, Applications, File Formats, Recovery,
+Research, and Project, in that reading order (Applications approved by the
+operator on 2026-11-28). The Applications editorial hub leads to the separate
+reader-facing catalog; laboratory installation records retain their URLs and
+roles. See [application discovery handoff](application-discovery-handoff.md). Each hub is a substantive introduction,
 annotated resource guide, and link to neighbouring hubs, not merely a list.
 Do not add primary sections just because the source corpus grows. Use
 subsection metadata and cross-links for application/release/evidence

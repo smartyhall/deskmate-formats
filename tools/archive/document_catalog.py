@@ -259,6 +259,25 @@ def receipt_is_current(previous, source_sha256):
     return bool(previous and previous[0] == 'complete' and previous[1] == source_sha256)
 
 
+def ocr_page_unit(document_id, page_number, profile):
+    """OCR receipts are profile-scoped; one page can be retried at another profile."""
+    return f'{document_id}:ocr:{page_number}:{profile[:12]}'
+
+
+def ocr_page_units(document_id, page_number, profile):
+    """Also accept the earlier unit key, which recorded the profile only in a column."""
+    return (f'{document_id}:ocr:{page_number}',
+            ocr_page_unit(document_id, page_number, profile))
+
+
+def ocr_empty_attempted(db, document_id, page_number, profile):
+    """An empty result is a completed attempt, not a page still queued for OCR."""
+    units = ocr_page_units(document_id, page_number, profile)
+    row = db.execute('SELECT status FROM receipt WHERE unit IN (?,?) AND profile=?',
+                     (*units, profile)).fetchone()
+    return bool(row and row[0] == 'empty-output')
+
+
 # ---------------------------------------------------------------------------
 # Reconciliation with the existing private index
 
@@ -728,7 +747,7 @@ def take_ocr_batch(candidates, attempted, max_pages, size=8):
 
 
 def ocr(db, root, raster_root, numbers=(), minimum=0, max_pages=100,
-        pixels=2000, language='en-US'):
+        pixels=2000, language='en-US', retry_empty=False):
     import pymupdf
     worker = Path(__file__).with_name('faxback_winocr.ps1').resolve()
     config = windows_ocr_profile(pixels, language, worker)
@@ -759,7 +778,8 @@ def ocr(db, root, raster_root, numbers=(), minimum=0, max_pages=100,
                                AND profile=? AND source_sha256=? """
                           f"AND {sql_usable()}",
                           (document['id'], page_number, profile, document['sha256'])).fetchone()
-        if not done:
+        if not done and not (not retry_empty and ocr_empty_attempted(
+                db, document['id'], page_number, profile)):
             candidates.append((document, page_number))
     counts = dict(documents=0, pages_attempted=0, pages_recognized=0,
                   pages_empty=0, failures=0)
@@ -796,7 +816,7 @@ def ocr(db, root, raster_root, numbers=(), minimum=0, max_pages=100,
                             render_page(pdf, page_number, directory / f'{page_number}.png', pixels)
                             rendered_pages.add(page_number)
                         except Exception as error:  # noqa: BLE001
-                            receipt(db, f'{doc_id}:ocr:{page_number}', 'failed',
+                            receipt(db, ocr_page_unit(doc_id, page_number, profile), 'failed',
                                     'document-catalog', profile, doc_id, page_number, str(error))
                             counts['failures'] += 1
                     if not any(directory.iterdir()):
@@ -805,7 +825,7 @@ def ocr(db, root, raster_root, numbers=(), minimum=0, max_pages=100,
                         rows = run_windows_ocr(directory, worker, language)
                     except Exception as error:  # noqa: BLE001 - worker failure is resumable
                         for page_number in sorted(rendered_pages):
-                            receipt(db, f'{doc_id}:ocr:{page_number}', 'failed',
+                            receipt(db, ocr_page_unit(doc_id, page_number, profile), 'failed',
                                     'document-catalog', profile, doc_id, page_number, str(error))
                             counts['failures'] += 1
                         update_ocr_state(db, doc_id)
@@ -830,17 +850,17 @@ def ocr(db, root, raster_root, numbers=(), minimum=0, max_pages=100,
                                   digest_bytes(raster_bytes), row['language'],
                                   'Windows.Media.Ocr', None, raw, normalized))
                         if has_usable_text(normalized):
-                            receipt(db, f'{doc_id}:ocr:{page_number}', 'recognized',
+                            receipt(db, ocr_page_unit(doc_id, page_number, profile), 'recognized',
                                     'document-catalog', profile, doc_id, page_number)
                             counts['pages_recognized'] += 1
                         else:
-                            receipt(db, f'{doc_id}:ocr:{page_number}', 'empty-output',
+                            receipt(db, ocr_page_unit(doc_id, page_number, profile), 'empty-output',
                                     'document-catalog', profile, doc_id, page_number,
                                     'worker returned no usable text')
                             counts['pages_empty'] += 1
                         attempted_docs.add(doc_id)
                     for page_number in sorted(rendered_pages - returned):
-                        receipt(db, f'{doc_id}:ocr:{page_number}', 'empty-output',
+                        receipt(db, ocr_page_unit(doc_id, page_number, profile), 'empty-output',
                                 'document-catalog', profile, doc_id, page_number,
                                 'worker returned no row for the rendered page')
                         counts['pages_empty'] += 1
@@ -981,6 +1001,64 @@ def coverage(db):
     }
 
 
+def snapshot(catalog, output, note=None, force=False):
+    """Write a consistent read-only copy so concurrent research never reads a
+    catalog that is mid-update. The live catalog is opened read-only and copied
+    with SQLite's backup API; the copy is validated before it is published."""
+    catalog, output = catalog.resolve(), output.resolve()
+    if output == catalog:
+        raise SystemExit('snapshot output must differ from the live catalog')
+    if output.exists() and not force:
+        raise SystemExit(f'{output} exists; pass --force to replace it')
+    output.parent.mkdir(parents=True, exist_ok=True)
+    partial = output.with_name(output.name + '.partial')
+    partial.unlink(missing_ok=True)
+    source = sqlite3.connect(f'{catalog.as_uri()}?mode=ro', uri=True)
+    try:
+        target = sqlite3.connect(partial)
+        try:
+            source.backup(target)
+        finally:
+            target.close()
+    finally:
+        source.close()
+    partial.replace(output)
+    manifest = snapshot_manifest(output, catalog, note)
+    output.with_name(output.name + '.manifest.json').write_text(
+        json.dumps(manifest, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+    if manifest['integrity_check'] != 'ok':
+        raise SystemExit('snapshot failed its own integrity check: '
+                         + manifest['integrity_check'])
+    return manifest
+
+
+def snapshot_manifest(output, catalog, note=None):
+    tables = ('document', 'field_evidence', 'page', 'ocr_page', 'transcription',
+              'receipt', 'relation')
+    db = sqlite3.connect(f'{output.as_uri()}?mode=ro', uri=True)
+    try:
+        integrity = db.execute('PRAGMA integrity_check').fetchone()[0]
+        counts = {table: db.execute(f'SELECT count(*) FROM {table}').fetchone()[0]
+                  for table in tables}
+        profiles = [row[0] for row in db.execute(
+            "SELECT key FROM configuration WHERE key LIKE 'ocr_profile:%' ORDER BY key")]
+    finally:
+        db.close()
+    return {
+        'schema_version': 1,
+        'generated_utc': utc(),
+        'source': str(catalog),
+        'snapshot': str(output),
+        'snapshot_sha256': digest_file(output),
+        'snapshot_size': output.stat().st_size,
+        'integrity_check': integrity,
+        'read_only': True,
+        'counts': counts,
+        'ocr_profiles': profiles,
+        'note': note,
+    }
+
+
 def search(db, query, limit):
     rows = db.execute("""
         SELECT t.number, t.page_number, t.source, t.title,
@@ -1073,10 +1151,18 @@ def main():
     ocr_parser.add_argument('--max-pages', type=int, default=100)
     ocr_parser.add_argument('--pixels', type=int, default=2000)
     ocr_parser.add_argument('--language', default='en-US')
+    ocr_parser.add_argument('--retry-empty', action='store_true',
+                            help='retry pages whose empty result is already recorded')
 
     status_parser = commands.add_parser('status')
     status_parser.add_argument('catalog', type=Path)
     status_parser.add_argument('--output', type=Path)
+
+    snapshot_parser = commands.add_parser('snapshot')
+    snapshot_parser.add_argument('catalog', type=Path)
+    snapshot_parser.add_argument('output', type=Path)
+    snapshot_parser.add_argument('--note', default=None)
+    snapshot_parser.add_argument('--force', action='store_true')
 
     search_parser = commands.add_parser('search')
     search_parser.add_argument('catalog', type=Path)
@@ -1113,7 +1199,11 @@ def main():
                                           args.originals, args.limit, set(args.numbers)), indent=2))
         elif args.command == 'ocr':
             print(json.dumps(ocr(db, args.originals, args.rasters, set(args.numbers),
-                                 args.minimum, args.max_pages, args.pixels, args.language),
+                                 args.minimum, args.max_pages, args.pixels, args.language,
+                                 args.retry_empty),
+                             indent=2))
+        elif args.command == 'snapshot':
+            print(json.dumps(snapshot(args.catalog, args.output, args.note, args.force),
                              indent=2))
         elif args.command == 'status':
             report = json.dumps(coverage(db), indent=2)

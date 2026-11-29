@@ -62,6 +62,11 @@ The initial supplemental receipt contract (schema version 1) includes:
   Emulated guest time is measured from the two emulators' quit receipts and
   the delivered byte count from the relay journal; model identity and quota
   remain unknown and are recorded as null.
+- [Native installer and graphical navigation 002 completion](freebuff-native-installer-navigation-002-completion.json)
+  — completion receipt for the
+  [campaign report](../../research/native-installer-navigation-002.md). Session,
+  capture and clone counts are measured; emulated time and quota are unknown and
+  recorded as such.
 - [Corkboard storage startup](freebuff-corkboard-storage-001-startup.json),
   [checkpoint](freebuff-corkboard-storage-001-checkpoint-native.json) and
   [completion](freebuff-corkboard-storage-001-completion.json) — the
