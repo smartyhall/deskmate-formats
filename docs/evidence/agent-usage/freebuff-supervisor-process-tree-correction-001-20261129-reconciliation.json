@@ -32,7 +32,7 @@
     },
     {
       "name": "test_suite_invocations",
-      "value": 6,
+      "value": 7,
       "unit": "runs",
       "scope": "checkpoint",
       "semantics": "incremental",
