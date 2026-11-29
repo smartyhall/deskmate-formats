@@ -204,6 +204,22 @@ Challenge scope drift: evidence, consequence, rollback, minimum control.
   multi-agent governance rules above. This does NOT authorize producing agents
   to merge their own PRs, bypass tests, operate a VM, spend model quota or
   publish private/commercial inputs.
+- Standing example-derived research specimen permission (operator, 2026-11-29):
+  Bundled example documents (e.g. CARMAINT) and controlled native saves or
+  modified descendants may be selected for publication in a review PR where
+  necessary to substantiate format, preservation or interoperability findings.
+  Embedded original artwork, layouts and sample data are not by themselves
+  exclusions. Preserve intact sections when alteration would invalidate evidence.
+  Inspect actual bytes and pixels, select only relevant exemplars, document the
+  originating edition, lineage, modifications, hashes, research necessity and
+  case-specific rights basis; retain third-party notices and distinguish original
+  material from project contributions in REUSE metadata. This operator grant is
+  editorial authorization, not a license from the rights holder. Escalate disputed
+  terms or uncertain rights; do not publish standalone extracted proprietary assets,
+  unrelated works, personal data, commercial executables, ROMs, original distribution
+  media, installed software trees or guest disks. See LICENSING.md. Independent
+  review and passing gates remain mandatory; if fixture-audit support is needed,
+  use a narrow reviewed classification and regression, not a blanket exemption.
 - Standing documentary-image publication permission (operator, 2026-11-21):
   The operator authorizes **ordinary representative screenshots of DeskMate
   and its ecosystem running with synthetic/public sample data**, the project's

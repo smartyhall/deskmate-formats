@@ -94,6 +94,13 @@ The initial supplemental receipt contract (schema version 1) includes:
   FAT extraction receipts; emulated guest time is null because the stations were
   left running at handoff, and model identity and quota remain unknown.
 
+- [Worksheet encoding and writer startup](freebuff-fr06-worksheet-encoding-startup.json),
+  [native checkpoint](freebuff-fr06-worksheet-encoding-checkpoint-native.json) and
+  [completion](freebuff-fr06-worksheet-encoding-completion.json) — the
+  [FR-06 campaign](../../research/worksheet-encoding-writer-20261129.md).
+  Emulated guest time, socket sessions and captures are measured from the socket
+  journals and the private capture set; model identity and quota remain unknown
+  and are recorded as null.
 Freebuff's initial read-only evaluation reported that its agent tools did not
 expose model identity, context size or quota. The desktop model selector and
 usage UI are possible manual observation sources, but API/collector support,

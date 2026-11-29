@@ -131,7 +131,7 @@ def _cell(raw, category, offset, dummy, strings, extreme, seen):
                 text, value, number, result_flag, error_flag, rows, columns)
 
 
-def parse_bytes(source):
+def parse_bytes(source, *, expect_pointer_base=None):
     """Read the measured packed-list profile and preserve raw cell bytes.
 
     Grid coordinates are one based. File offsets are absolute and ends
@@ -139,6 +139,12 @@ def parse_bytes(source):
     result flag records bit 0x80 on formulas and inputs. The formula error
     flag interprets the measured out-of-bounds and arithmetic error bits.
     Numeric caches come from the file and may be stale or uncalculated.
+
+    Stored list pointers are opaque by default, because a session's load
+    address is not durable. Pass ``expect_pointer_base`` to require the
+    measured rebasing rule instead: each start pointer must equal that base
+    plus the list's offset from CELL_START, and end minus start must equal
+    count times cell size. The 44 native specimens share the base 0x71E0.
     """
     _require(isinstance(source, (bytes, bytearray, memoryview)), 'expected worksheet bytes')
     _require(MIN_BYTES <= memoryview(source).nbytes <= MAX_BYTES, 'invalid worksheet size')
@@ -150,6 +156,15 @@ def parse_bytes(source):
     _require(row < DUMMY_COORDINATE and col < DUMMY_COORDINATE, 'invalid extreme coordinates')
     _require(pad_size == len(data) - PAGE_SETUP_SIZE, 'pad size disagrees with file length')
     toplists = _toplists(data)
+    if expect_pointer_base is not None:
+        _require(type(expect_pointer_base) is int and 0 <= expect_pointer_base <= 0xFFFF,
+                 'invalid expected pointer base')
+        for item in toplists:
+            expected = expect_pointer_base + (item.cells_start - CELL_START)
+            _require(item.start_pointer == expected,
+                     f'{item.category} start pointer is not rebased from the expected base')
+            _require(item.end_pointer == item.start_pointer + item.cell_size * item.count,
+                     f'{item.category} end pointer disagrees with its counted span')
     pool_start = toplists[-1].cells_end
     strings = _string_pool(data, pool_start)
     cells, seen = [], set()

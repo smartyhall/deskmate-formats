@@ -11,6 +11,19 @@ rebase followed by native Save As established that the stored addresses
 can be reconstructed. See the native report for offsets, text-block
 padding, and the stale-cache and error controls.
 
+The 2026-11-29 FR-06 campaign closed the encoding question for the measured
+profiles. Every start pointer in the 44 specimens satisfies
+`start = 0x71E0 + (cells_start - 176)`, and every `end - start` equals
+`count * size`, so the five stored addresses are a function of the layout
+rather than a durable record of the saving session; the shipped samples'
+`0x6CE0` base is the same rule from a different session. An opt-in writer
+(`deskmate_formats.worksheet_writer`) emits empty sheets, single-line labels
+and plain numbers, and native Worksheet re-saved five such files
+byte-identically. Formula, input and text-block records remain read-only
+profiles: the writer refuses them rather than guessing a cache, an error bit
+or a pad length. See the [structural field map](worksheet-structural-field-map.md)
+and the [FR-06 report](../research/worksheet-encoding-writer-20261129.md).
+
 Unlike the database-backed Calendar, Address Book and Filer files, Worksheet is described as a serialized **pad**, five cell lists, cell records and a string pool. It uses GUF high-level file I/O, according to the manual. This should be investigated as its own format, not forced into the shared DMDB page parser.
 
 ## Documented outer structure

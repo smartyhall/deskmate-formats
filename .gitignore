@@ -37,6 +37,7 @@ local-results/
 !tests/fixtures/application-generated/text/*.doc
 !tests/fixtures/application-generated/draw/*.fig
 !tests/fixtures/application-generated/worksheet/*.wks
+!tests/fixtures/application-generated/worksheet/tool-generated/*.wks
 !tests/fixtures/application-generated/sound/*.snd
 !tests/fixtures/application-generated/music/*.sng
 *.nvr
