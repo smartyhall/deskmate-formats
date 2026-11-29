@@ -76,34 +76,56 @@ named source, whether that directory is on `sys.path`, its index there
 (`source_index`), and whether anything earlier on the path could supply the
 package at all (`source_first`), plus the installed distribution version.
 
-`source_first` is a question about import resolution, not about position.
-Discovery inserts the start directory (`tests/portable`) at `sys.path[0]` so the
-suite can import its fixtures, and that directory holds no package; a gate that
-demanded index zero was therefore unsatisfiable for a run whose import origin
-was correct. It is `true` exactly when the named `src/` directory is on the path
-and no earlier entry can supply an importable `deskmate_formats`. The index stays
-in the report so a reader can see both numbers. On this VM another campaign's
-wheel sits in site-packages, so the two can differ without any visible symptom.
+`source_first` is a question about the path, not about position. Discovery
+inserts the start directory (`tests/portable`) at `sys.path[0]` so the suite can
+import its fixtures, and that directory holds no package; a gate that demanded
+index zero was therefore unsatisfiable for a run whose import origin was correct.
+It is `true` exactly when the named `src/` directory is on the path and no
+earlier entry, resolved by the standard path finder, can supply an importable
+`deskmate_formats`. The index stays in the report so a reader can see both
+numbers. On this VM another campaign's wheel sits in site-packages, so the two
+can differ without any visible symptom.
 
 **The gate has two recorded meanings, and they are not interchangeable.**
-`package.source_first_semantics` is `import-resolution` for reports this code
-writes. Reports that lack the field were written by the earlier code, where
+`package.source_first_semantics` is `standard-path-inspection` for reports this
+code writes. Reports that lack the field were written by the earlier code, where
 `source_first` meant "the source is at `sys.path[0]`"; a `false` in one of them
-is a positional statement and must not be read as an import failure. Nothing
-here reinterprets an existing report — the field is what lets a reader tell the
-eras apart.
+is a positional statement and must not be read as an import failure. Reports
+carrying the earlier value `import-resolution` (one revision of this correction)
+selected by the same rule but inspected fewer mechanisms; they are not
+reinterpreted, and they do not record `source_first_certain`. Nothing here
+rewrites an existing report — the field is what lets a reader tell the eras
+apart.
 
-**Earlier entries are classified, not merely scanned.** `package.source_shadowing`
-lists, for each entry ahead of the source that could interfere, its position and a
-category: `package-directory` (`deskmate_formats/__init__.py` or its bytecode),
-`module-file` (`deskmate_formats.py`), `extension-module` (`.pyd`/`.so`/`.dylib`),
-`archive-member` (a zip/egg whose root holds the package or module), and
-`uninspectable` (the harness could not read the entry, so it cannot be called
-harmless). A directory holding `deskmate_formats/` *without* `__init__` is a
-namespace portion and does not shadow a regular package later on the path, and a
-plain file or an absent path is skipped by the import system; both are recorded as
-no interference. Categories and positions are reported, never pathnames, so the
-reason survives the public projection.
+**What the verdict inspected, and what it did not.**
+`package.source_first_certain` says whether the recorded verdict covers every
+mechanism that could supply the package. `true` means every entry ahead of the
+source was inspected and no hook outside path resolution can answer for it;
+`false` means an uninspected mechanism remains, so no shadowing was observed but
+its absence is not proven. `package.source_scope_gaps` lists those mechanisms by
+position and category: `meta-path-finder` (a `sys.meta_path` entry ahead of
+`PathFinder`) and `path-hook` (a `sys.path_hooks` entry other than
+`zipimporter` or the `FileFinder` factory). Neither is called: running a
+third-party hook to answer a question about identity would perform the import the
+report exists to avoid. A report without `source_first_certain` recorded no
+coverage and must be read as unknown.
+
+**Earlier entries are resolved, not name-matched.** Each entry ahead of the
+source is handed to `importlib.machinery.PathFinder` on its own, which resolves a
+spec and stops without importing the competing module. `package.source_shadowing`
+records, for each entry that could interfere, its position and a category:
+`package-directory` (`__init__.py` or its bytecode), `module-file`
+(`deskmate_formats.py`), `extension-module` and `extension-package` (an extension
+module with any ABI tag, or a package whose initialiser is one — the names come
+from the interpreter's own suffix list, so `.cp313-win_amd64.pyd` and `.abi3.so`
+are recognised without a hand-written list), `archive-member` (a zip/egg whose
+root holds the package or module, including a subpath such as
+`packages.zip/vendor`), and `uninspectable` (the finder or the filesystem raised,
+so the entry cannot be called harmless). A directory holding `deskmate_formats/`
+*without* an initialiser is a namespace portion and does not shadow a regular
+package later on the path, and a plain file or an absent path resolves to
+nothing; both are recorded as no interference. Categories and positions are
+reported, never pathnames, so the reason survives the public projection.
 
 **Invocation.** The program name, the argument count and the argument string
 with path-like tokens redacted. The raw working directory is not recorded.
@@ -247,11 +269,21 @@ measurement — though its writes do sit inside the suite wall clock, which is w
 their accumulated cost is reported in `meta.diagnostics` and why `compare` treats
 a run with progress diagnostics and one without as differently instrumented.
 
-States are `running` for a test body, `module-fixture` and `class-fixture` while
-those fixtures execute (a blocked `setUpClass` would otherwise leave the file
-naming the previous test), and `finished` once the suite returns, carrying the
-success flag and test count. A crash or a kill leaves the last started state
-visible, which is the question the file exists to answer.
+States are `running` for a test body; `module-fixture-dispatch` and
+`class-fixture-dispatch` when unittest has dispatched the suite to its module or
+class fixture handler (a blocked `setUpClass` would otherwise leave the file
+naming the previous test); `class-teardown-dispatch` and
+`module-teardown-dispatch` for the same handlers on teardown, including the final
+teardown unittest runs after the last test; and `finished` once the suite
+returns, carrying the success flag and test count. A crash or a kill leaves the
+last state visible, which is the question the file exists to answer.
+
+The fixture states are dispatch states on purpose: unittest calls the handler for
+every test that reaches it, and the handler returns immediately when the fixture
+already ran for that owner, when the class is skipped, or when the module's setup
+failed. The file therefore cannot say "a fixture body is running"; it says which
+fixture path the suite is in, and `fixture_dispatch_index` separates the dispatch
+that can run `setUpClass`/`setUpModule` (index 0) from the repeats after it.
 
 `python -m deskmate_formats.perf …` and the `deskmate-test-perf` script reach the
 same entry point as the wrapper.
@@ -350,7 +382,15 @@ duration does not show that the same wall time is reclaimable.
   `hook_bookkeeping_unknown_iterations` rather than costed at zero.
 - Progress-file writes are inside the suite wall clock but before each test's
   clock; `diagnostics.progress_overhead_seconds` states their cost, and a
-  comparison across a change in progress diagnostics is not like-for-like.
+  comparison across a change in progress diagnostics is not like-for-like. The
+  timed region is the whole write path: payload preparation (the elapsed clock,
+  `redact_text` of the identifier including resolving the private roots, and its
+  truncation), JSON encoding, the temporary write and the atomic replace. Only
+  the two `perf_counter` reads and the in-memory state append are excluded. A run
+  that requests no progress file wrote none and reports `0.0` beside
+  `progress_file: false`; `progress_overhead_unknown_iterations` counts only
+  iterations whose report cannot say whether a file was written, which is what a
+  report predating `diagnostics` looks like after a merge.
 - Instrumented runs skip the harness's own self-measurement tests (§3), which is
   visible in the report as skipped records with a reason; an uninstrumented run
   executes them.

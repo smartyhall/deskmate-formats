@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff desktop coding agent",
+  "campaign_id": "freebuff-portable-test-performance-001-20261129",
+  "checkpoint": "final correction (import scope and progress boundary)",
+  "observed_at_utc": "2026-11-29T09:30:00Z",
+  "git_revision": null,
+  "git_revision_note": "The receipt ships with the commit it describes, so it cannot contain that commit's own identity; the branch freebuff/portable-test-performance-001 and pull request #241 carry it. The correction continues from 5e36c98bb86a5546ef91d8791562eadffd172615 on base 5ed1659546373a6a2b2e4540ea60e1d45222f3d7 (origin/main after the address book merge).",
+  "execution_mode": "local desktop agent in one dedicated sibling checkout on the shared laboratory VM, with a campaign-owned Python virtual environment; only this checkout, its own local-results directory, its temporary directories and its private evidence directory were written",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools and not independently verified. No paid provider was connected, no credits purchased, no additional worker dispatched, and no interpreter or package was installed globally.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "deskmate_formats.perf report schema 2; unittest; Ruff; REUSE",
+    "detail": "Two recorded focused runs of one portable module, one without and one with --trace-processes, through tools/test_performance.py with JSON reports kept in the campaign's local-results directory; the repository audit module, Ruff over the touched trees and REUSE over the tree."
+  },
+  "coverage": "Final correction of two measurement-integrity findings and the integration step, in test infrastructure. Corrected: package identity now resolves each earlier path entry with importlib.machinery.PathFinder (a spec, never the competing import), versions the verdict as standard-path-inspection, and records source_first_certain plus source_scope_gaps for the mechanisms outside path inspection (meta-path finders, non-standard path hooks) instead of claiming they were covered; progress states are named and numbered as fixture dispatches, extended to class and module teardown so the final teardown is visible, and the timed write now covers payload preparation, redaction, encoding, the temporary write and the atomic replace, with single and merged reports presenting the same progress fields. No production Supervisor module was changed, no batching or fixture restructuring was implemented, no full portable suite was run, no quiet-host baseline was taken, no hosted CI was polled and no emulator or guest was operated.",
+  "attribution_limits": "Host CPU, memory, process and thread counts describe a shared VM with other campaigns active and are not provider consumption. Suite wall-clock is instrumented test execution, not agent session time. Token and credit counters were not observable to the agent, so they are recorded as measurements the collector could not obtain rather than inferred. Focused-module figures are not suite-wide results, and the ≈ 16 eligible Git pairs remain arithmetic on observed calls, not a measured saving.",
+  "status": "correction: the final import-scope, progress-boundary and integration findings addressed with regressions and green focused checks; no production change; no suite-wide claim",
+  "measurements": [
+    {
+      "name": "focused_harness_runs",
+      "value": 5,
+      "unit": "runs",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "final-correction checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "instrumented_harness_runs",
+      "value": 1,
+      "unit": "runs",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "final-correction checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "regression_test_executions",
+      "value": 222,
+      "unit": "test executions",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "final-correction checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "repository_audit_test_executions",
+      "value": 38,
+      "unit": "test executions",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "final-correction checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "full_portable_suite_runs",
+      "value": 0,
+      "unit": "runs",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "final-correction checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "production_modules_changed",
+      "value": 0,
+      "unit": "modules",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "final-correction checkpoint",
+      "reset_boundary": null
+    }
+  ],
+  "measurement_note": "focused_harness_runs counts every invocation of tests/portable/test_perf_harness.py made for this checkpoint: one class-only run of the path-resolution tests (13 tests), one full uninstrumented run used while the documentation was still being written (111 tests), one full run that resolved deskmate_formats from an installed wheel instead of this checkout and therefore failed on tests this correction had not reached (111 tests, 39 errors on a stale module, no evidence either way), and the two recorded runs reported here. regression_test_executions counts the final green pair only (111 uninstrumented + 111 instrumented); the class-only run is a subset of that pair and the stale-wheel run did not exercise this tree, so neither is counted as regression evidence. The instrumented pair skipped 18 self-measurement tests, which is the harness's documented behaviour under tracing. Token, credit and provider-allowance measurements are unknown to the agent and therefore absent; none is recorded as zero except the work explicitly not performed.",
+  "private_evidence": "Both recorded run reports, their Markdown summaries and the run logs remain outside Git under the campaign's local-results and private-evidence directories. Only the harness changes, the documentation, the plan and this reviewed receipt are published."
+}

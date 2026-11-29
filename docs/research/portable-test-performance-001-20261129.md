@@ -259,32 +259,61 @@ redefined gate; a competing package directory earlier on the path still makes it
 **Two meanings, both recorded.** The historical gate asked whether the source was
 at `sys.path[0]`; this one asks whether anything ahead of it could supply the
 package. Reports therefore carry `package.source_first_semantics`, whose value is
-`import-resolution` for reports written by this code. **Reports written before the
-field existed keep their positional meaning and are not reinterpreted**: a `false`
-in the convergence baseline still means "not at index zero", and nothing in this
-document reads it as an import failure. The field is what makes the two eras
-distinguishable.
+`standard-path-inspection` for reports written by this code — the mechanism the
+verdict actually used. **Reports written before the field existed keep their
+positional meaning and are not reinterpreted**: a `false` in the convergence
+baseline still means "not at index zero", and nothing in this document reads it
+as an import failure. The field is what makes the two eras distinguishable. The
+intermediate value `import-resolution`, written by the first revision of this
+correction, selected by the same rule but inspected fewer mechanisms; those
+reports keep their value and lack `source_first_certain`, which is exactly the
+"coverage not recorded" reading.
 
-**The resolution is conservative in both directions.** A verifying earlier entry
-is only "provably harmless" when its contents were actually inspected:
+**Resolution is delegated to the standard path finder.** Each entry ahead of the
+source is handed to `importlib.machinery.PathFinder` on its own: it resolves a
+spec and stops, so the competing module is never imported. That is what makes the
+verdict cover what a hand-written name list missed - extension modules with any
+ABI tag, a package whose `__init__` is an extension module, zip archives and zip
+subpaths such as `packages.zip/vendor`, and bytecode - because they are the
+finder's own rules rather than a copy of them. A readability probe runs first:
+the finder treats an unreadable directory as an empty one, which would report "we
+could not look" as "nothing there".
+
+**Coverage is stated, not implied.** `package.source_first_certain` says whether
+an uninspected mechanism could still change the verdict, and
+`package.source_scope_gaps` names those mechanisms by position and category:
+`meta-path-finder` (a `sys.meta_path` entry ahead of `PathFinder`) and
+`path-hook` (a `sys.path_hooks` entry other than `zipimporter` or the
+`FileFinder` factory). Neither is executed to find out what it would supply;
+running a third-party hook would perform the import the report exists to avoid.
+So `source_first: true` with `source_first_certain: false` reads "no shadowing
+seen, absence not proven", not "clean".
 
 | Earlier entry holds | `source_shadowing` category | Verdict |
 | --- | --- | --- |
-| `deskmate_formats/__init__.py` (or `.pyc`) | `package-directory` | not first |
-| `deskmate_formats.py` | `module-file` | not first |
-| `deskmate_formats.pyd`/`.so`/`.dylib`/`.pyc` | `extension-module` | not first |
-| a zip/egg containing the package or module at its root | `archive-member` | not first |
-| anything the harness could not read | `uninspectable` | not first |
-| `deskmate_formats/` with no `__init__` (a namespace portion) | — | harmless: a regular package later on the path still wins |
-| a plain file, or a path that does not exist | — | harmless: the import system skips it |
+| `deskmate_formats/__init__.py` (or its bytecode) | `package-directory` | not first |
+| `deskmate_formats.py` (or its bytecode) | `module-file` | not first |
+| `deskmate_formats.<abi-tag>.pyd` / `.so`, `.dylib` | `extension-module` | not first |
+| `deskmate_formats/__init__.<abi-tag>.pyd` | `extension-package` | not first |
+| a zip/egg holding the package or module at its root or a subpath | `archive-member` | not first |
+| anything the harness could not inspect | `uninspectable` | not first, and not certain |
+| a custom `sys.meta_path` finder ahead of `PathFinder` | — (a scope gap) | unchanged, not certain |
+| a custom `sys.path_hooks` entry | — (a scope gap) | unchanged, not certain |
+| `deskmate_formats/` with no initialiser (a namespace portion) | — | harmless: a regular package later on the path still wins |
+| a plain file, or a path that does not exist | — | harmless: the finder resolves nothing |
 | the source is not on the path at all | `source-not-on-path` | not first |
 
 Each verdict is recorded as a position and a category, never a pathname, so the
-reason survives the public projection. Six regressions cover the module file, the
-extension module, a populated and an empty archive, an uninspectable entry, a
-namespace portion and a plain file. The earlier implementation checked only
-`deskmate_formats/__init__.py`, which would have called a shadowing `deskmate_formats.py`
-or an importable zip harmless — the review's first finding.
+reason survives the public projection. Thirteen regressions in
+`PackagePathOrderingTests` cover the module file, an ABI-tagged extension module,
+an extension package initialiser, a populated and an empty archive, a zip
+subpath, an uninspectable entry, a namespace portion, a plain file, a custom
+meta-path finder, a custom path hook and the certainty link itself, beside the
+entry-ordering cases. The first implementation checked only
+`deskmate_formats/__init__.py`, which would have called a shadowing
+`deskmate_formats.py` or an importable zip harmless — the review's first finding;
+the second inspected only the file names it could think of, which is why the
+finder now answers the question instead of a list.
 
 ### 5.3 Instrumentation overhead — measured, not assumed
 
@@ -325,8 +354,10 @@ process launches.
 **Unmeasured stays unknown.** Merging iterations previously turned an untraced
 iteration's absent bookkeeping into `0.0`. A merge now reports `null` when no
 iteration measured it, and otherwise the sum of what was measured beside
-`hook_bookkeeping_unknown_iterations`. The same rule applies to
-`diagnostics.progress_overhead_seconds`.
+`hook_bookkeeping_unknown_iterations`. `diagnostics.progress_overhead_seconds`
+follows it with one clarification: a run that requested no progress file wrote
+none, so its figure is a measured `0.0` and only a report that cannot say whether
+a file was written — one predating `diagnostics` — counts as unknown.
 
 ### 5.4 Per-iteration host sampling
 
@@ -436,11 +467,11 @@ All in test/measurement infrastructure; no production module changed.
 
 | File | Change | Why |
 | --- | --- | --- |
-| `src/deskmate_formats/perf/runner.py` | `instrumentation_active()` predicate; `_ProgressWriter` with lifecycle states; `_import_shadowing()`/`_path_entry_shadow()` and `source_index`, `source_first_semantics`, `source_shadowing`; split event counters; `diagnostics` block; `run_suite(progress=…)` | #214 findings 1, 2, 4; stall diagnosis; review corrections 1–3 |
+| `src/deskmate_formats/perf/runner.py` | `instrumentation_active()` predicate; `_ProgressWriter` with dispatch states over the whole timed write path; `_import_shadowing()`/`_path_entry_shadow()` resolving entries with `PathFinder`, plus `source_index`, `source_first_semantics`, `source_first_certain`, `source_shadowing`, `source_scope_gaps`; split event counters; `diagnostics` block; `run_suite(progress=…)` | #214 findings 1, 2, 4; stall diagnosis; review corrections 1–3 and the final import-scope and progress-boundary findings |
 | `src/deskmate_formats/perf/cli.py` | `--progress-file`; merged iterations preserve unknown bookkeeping and progress overhead, sum split counters, merge `diagnostics` | same |
-| `src/deskmate_formats/perf/report.py` | summary carries `instrumentation` and `diagnostics`; progress diagnostics enter the comparison fingerprint and the instrumentation dimension (unknown when one side is unrecorded); Markdown states the overhead boundary, the event split and the progress cost | readable, not hidden; review corrections 2 and 3 |
-| `src/deskmate_formats/perf/sanitize.py` | publish `source_index`, `source_first_semantics`, `source_shadowing`, `instrumentation` and `diagnostics` in the projection | the new evidence survives projection |
-| `tests/portable/test_perf_harness.py` | `self_measurement` / `self_measurement_class` skips; lazy report fixture; regressions for path-entry shadowing (module file, extension module, archive member, uninspectable entry, namespace portion), progress lifecycle states, progress overhead, split event counters, unknown-preserving merge and progress-aware comparison | #214 findings 1 and 2 plus the review's first three findings, with coverage |
+| `src/deskmate_formats/perf/report.py` | summary carries `instrumentation` and `diagnostics`; progress diagnostics enter the comparison fingerprint and the instrumentation dimension (unknown when one side is unrecorded); Markdown states the overhead boundary, the event split, the progress cost and the shadow verdict with its coverage | readable, not hidden; review corrections 2 and 3, final finding 1 |
+| `src/deskmate_formats/perf/sanitize.py` | publish `source_index`, `source_first_semantics`, `source_first_certain`, `source_shadowing`, `source_scope_gaps`, `instrumentation` and `diagnostics` in the projection | the new evidence survives projection |
+| `tests/portable/test_perf_harness.py` | `self_measurement` / `self_measurement_class` skips; lazy report fixture; regressions for path-entry resolution (module file, ABI-tagged extension module, extension package initialiser, archive member and zip subpath, uninspectable entry, namespace portion, custom meta-path finder, custom path hook, certainty link), fixture-dispatch states and final teardown, progress overhead and its boundary, split event counters, unknown-preserving merge and progress-aware comparison | #214 findings 1 and 2 plus every review finding on this PR, with coverage |
 
 The progress file is opt-in and diagnostic only: it is rewritten atomically per
 test, contains a dotted test id and no path, stays under 512 bytes, never fails a
@@ -455,18 +486,27 @@ file and one that did not is not a like-for-like comparison, and `compare` treat
 the two as different instrumentation.
 
 **Lifecycle.** The file states `running` while a test body executes,
-`class-fixture` while `setUpClass` runs and `module-fixture` while module-level
-fixtures run — a blocked class fixture would otherwise leave the file naming the
-previous test. On a clean finish it is rewritten once more as `finished` with the
-run's success flag and test count; an omission or a crash leaves the last started
-state visible, which is the diagnostic question the file exists to answer.
+`class-fixture-dispatch` and `module-fixture-dispatch` when unittest dispatches
+the suite to those fixture handlers, `class-teardown-dispatch` and
+`module-teardown-dispatch` on teardown — including the final teardown after the
+last test, which previously left the file naming that test — and `finished` on a
+clean return with the run's success flag and test count. An omission or a crash
+leaves the last state visible, which is the diagnostic question the file exists
+to answer.
+
+The fixture states say *dispatch*, not *execution*, because that is what the
+hooks observe: unittest calls the handler for every test that reaches it and the
+handler returns immediately when the fixture already ran, the class is skipped or
+the module's setup failed. `fixture_dispatch_index` counts the dispatches per
+owner, so index 0 — the only one that can run `setUpClass`/`setUpModule` — is
+distinguishable from the repeats after it.
 
 ## 8. Verification performed
 
 | Check | Result |
 | --- | --- |
-| `test_perf_harness` uninstrumented (campaign venv) | 104 tests, `OK (skipped=1)`, exit 0, 60.5 s |
-| `test_perf_harness` instrumented `--trace-processes` | 104 tests, `OK (skipped=18)`, **0 errors**, 104/104 records, exit 0, 39.1 s |
+| `test_perf_harness` uninstrumented (campaign venv) | 111 tests, `OK (skipped=1)`, exit 0, 59.0 s |
+| `test_perf_harness` instrumented `--trace-processes` | 111 tests, `OK (skipped=18)`, **0 errors**, 111/111 records, exit 0, 40.9 s |
 | Same module on unmodified code (§5.1 before arm) | 84 discovered, 76 recorded, 6 errors, exit 1 |
 | `test_campaign_env` instrumented through the harness | 88/88 records, 81 success, 7 skipped, 0 errors, 76.6 s |
 | Process-tree lifetime probes | 3 passes, two interpreters, records preserved privately |
@@ -477,9 +517,14 @@ src/deskmate_formats/perf tests/portable/test_perf_harness.py` — all checks
 passed; `test_repository_audit` — 38 tests, `OK`; `reuse lint` — compliant, every
 file carries copyright and licence information (count in the receipt).
 
-The focused pair above was re-run after the last correction (the unknown-iteration
-counters); wall time on this host moves by tens of percent between attempts
-because other campaigns share it, so the durations are context, not comparisons.
+The focused pair above was re-run after the final correction (import scope and
+progress boundary); wall time on this host moves by tens of percent between
+attempts because other campaigns share it, so the durations are context, not
+comparisons. The pair's reports record `source_first: true` with
+`source_first_certain: true`, no shadowing and no scope gaps, and
+`progress_file: false` with `progress_overhead_seconds: 0.0` and
+`progress_overhead_unknown_iterations: 0` — the measured-zero reading of a run
+that was asked for no progress file.
 
 Not run: the full portable suite, a quiet-host baseline, hosted CI,
 `test_draw_writer` (Node parity) and the live-provider modules.
@@ -566,6 +611,18 @@ the `_ProgressWriter` rewrite dropped `test_id` from the finished state, which
 it should — after the suite returns. The finished document keeps the outcome and
 count; the test now asserts that boundary instead of reading the last started
 test, which was the review's point.
+
+### 11.1 Final correction round (import scope and progress boundary)
+
+A second review accepted the event accounting, the Git arithmetic, the focused
+measurements and the two-arm separation, and raised three final points. They are
+corrections to the corrections: the figures in §5 and §6 are untouched.
+
+| Finding | Disposition |
+| --- | --- |
+| 1. The verdict claimed import-resolution certainty while covering only the mechanisms the code named | Path entries are resolved by `importlib.machinery.PathFinder` (a spec, never the competing import), which covers ABI-tagged extensions, extension package initialisers, archives and zip subpaths by the interpreter's own rules, with a readability probe in front so an unreadable entry stays `uninspectable`. `source_first_semantics` is now `standard-path-inspection`, and the two mechanisms outside it (`meta-path-finder`, `path-hook`) are recorded per position in `source_scope_gaps` with `source_first_certain: false` rather than assumed absent; neither hook is executed. The imported-module origin checks (`origin`, `matches_source`) and the historical positional meaning are unchanged. Five regressions added, three extended. |
+| 2. Fixture phases were reported on hook invocation, final teardown was not identified, and the timed write excluded its own preparation | States are renamed as fixture *dispatches* (`module-fixture-dispatch`, `class-fixture-dispatch`), numbered per owner with `fixture_dispatch_index` so index 0 — the only dispatch that can run `setUpClass`/`setUpModule` — is distinguishable from unittest's guard returns; `class-teardown-dispatch` and `module-teardown-dispatch` are hooked, including the final teardown after the last test. The timed region is the whole write path (elapsed clock, `redact_text` with private-root resolution, truncation, JSON encoding, temporary write, atomic replace); only the clock reads and the in-memory append are excluded. A run that requests no progress file reports `0.0` with `progress_file: false` and `progress_overhead_unknown_iterations: 0`, so a single iteration and a merge present the same six fields. Three regressions added, two extended. |
+| 3. Integration | Reconciled with main after the address-book merge, preserving that campaign's usage-ledger entries and receipts. The Git batching arithmetic (§6), the #215 topology finding (§4.1) and both optimisation arms are unchanged. No production Supervisor change and no full-suite benchmark in this correction. Focused harness green with and without instrumentation, plus the repository audit, Ruff and REUSE; counts in §8. |
 
 ## 12. Private evidence and publication
 
