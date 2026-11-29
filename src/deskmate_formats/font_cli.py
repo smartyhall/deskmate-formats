@@ -7,6 +7,8 @@ from struct import unpack_from
 
 from .ff1 import dixon_slot, parse_resource, serialize_resource
 from .ff1_geometric import geometric_face
+from .ff1_marker import marker_face
+from .font_profile import TARGETS, compare_face
 from .font_resources import MAX_SIZE, FontResourceError, OutlineFace, parse_bytes, parse_glyph_index
 
 
@@ -38,17 +40,23 @@ def inspect(data):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     subcommands = parser.add_subparsers(dest='command', required=True)
-    for command in ('inspect', 'validate', 'roundtrip', 'create', 'import', 'export', 'specimen'):
+    for command in ('inspect', 'validate', 'roundtrip', 'create', 'import', 'export', 'specimen',
+                    'marker', 'compare'):
         sub = subcommands.add_parser(command)
-        if command != 'create':
+        if command not in ('create', 'marker'):
             sub.add_argument('source', type=Path)
-        if command not in ('inspect', 'validate'):
+        if command not in ('inspect', 'validate', 'compare'):
             sub.add_argument('--output', required=True, type=Path)
-        if command in ('create', 'import'):
+        if command in ('create', 'import', 'marker'):
             sub.add_argument('--family', required=command == 'import', default='Lab Grid')
             sub.add_argument('--face-id', type=int, default=2)
             sub.add_argument('--dixon-slot', action='store_true',
                              help='emit the measured ten-descriptor Dixon replacement profile')
+        if command == 'marker':
+            sub.add_argument('--profile', choices=('base', 'extended'), default='base',
+                             help='emit the base or the observed extended signature profile')
+        if command == 'compare':
+            sub.add_argument('--target', required=True, choices=tuple(TARGETS))
         if command in ('import', 'export'):
             sub.add_argument('--native-text-map', action='store_true',
                              help='translate CP437 through the measured Draw base-outline slot map')
@@ -58,10 +66,12 @@ def main(argv=None):
             sub.add_argument('--width', type=int, default=100)
     args = parser.parse_args(argv)
     try:
-        if args.command in ('inspect', 'validate', 'roundtrip', 'export', 'specimen'):
+        if args.command in ('inspect', 'validate', 'roundtrip', 'export', 'specimen', 'compare'):
             source = read_resource(args.source)
             resource = parse_resource(source)
-        if args.command in ('inspect', 'validate'):
+        if args.command == 'compare':
+            result = compare_face(source, args.target)
+        elif args.command in ('inspect', 'validate'):
             result = inspect(source)
             if args.command == 'validate':
                 result['exact_roundtrip'] = serialize_resource(resource) == source
@@ -70,6 +80,9 @@ def main(argv=None):
         else:
             if args.command == 'create':
                 resource = geometric_face(args.family, face_id=args.face_id)
+                output = serialize_resource(dixon_slot(resource) if args.dixon_slot else resource)
+            elif args.command == 'marker':
+                resource = marker_face(args.family, face_id=args.face_id, profile=args.profile)
                 output = serialize_resource(dixon_slot(resource) if args.dixon_slot else resource)
             elif args.command == 'import':
                 from .ff1_interchange import import_outline
