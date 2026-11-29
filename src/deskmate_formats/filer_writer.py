@@ -29,8 +29,10 @@ compared with the source outside the bytes the operation owns.
 `bytes` value itself, or a one-element `list`/`tuple` of it. Any other object
 — a mapping, set, `bytearray`, generator, number or `None` — is refused as
 `unsupported_field_type`, and so is a non-string element inside a sequence.
-A value may fill its column exactly (`len(value) == column.width`, the
-measured boundary: QRECORD's `FTXT_A` is 22 bytes); one byte more is
+The declared `FTXT_A` width is pinned to the measured 22 bytes as well: a
+source that declares any other width is refused with `unsupported_schema`, so
+this is one measured profile rather than a range of widths. A value may fill its
+column exactly (`len(value) == column.width`); one byte more is
 `field_too_wide`.
 
 This is not a general Filer writer and it is not a supported profile of the
@@ -47,6 +49,7 @@ ROW_LIST_END = 0x03
 INDEX_ENTRY_SIZE = 6
 MEASURED_COLUMN = 'FTXT_A'
 MEASURED_COLUMN_KIND = 'K'
+MEASURED_COLUMN_WIDTH = 22
 MEASURED_TABLES = frozenset({'DBCOLS', 'LAYOUTS', 'DATA'})
 COUNT_TOKEN = 4
 NEXT_ID_TOKEN = 6
@@ -141,8 +144,10 @@ def _check_profile(snapshot):
     _refuse(len(table.columns) == 1
             and table.columns[0].name == MEASURED_COLUMN
             and table.columns[0].kind == MEASURED_COLUMN_KIND
-            and 1 <= table.columns[0].width <= 0xFF,
-            'unsupported_schema', f'expected the measured single {MEASURED_COLUMN} K column')
+            and table.columns[0].width == MEASURED_COLUMN_WIDTH,
+            'unsupported_schema',
+            f'expected the measured single {MEASURED_COLUMN} K column of '
+            f'{MEASURED_COLUMN_WIDTH} bytes')
     _refuse(len(table.tokens) == 8 and table.tokens[5] == b'000',
             'unsupported_layout', 'expected the measured eight-token DATA descriptor')
     _refuse(len(table.data_pages) == 1, 'unsupported_data_pages',

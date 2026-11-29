@@ -302,7 +302,7 @@ and refuses any state outside the profile:
 | Check | Refusal code |
 | --- | --- |
 | Non-Filer container, or a table set other than DBCOLS/LAYOUTS/DATA | `unsupported_schema` |
-| DATA is not the measured single `FTXT_A` `K` column | `unsupported_schema` |
+| DATA is not the measured single 22-byte `FTXT_A` `K` column | `unsupported_schema` |
 | Descriptor is not the measured eight-token DATA form | `unsupported_layout` |
 | DATA chain is not one page | `unsupported_data_pages` |
 | Retained `0x44` rows are present | `unsupported_retired_rows` |
@@ -322,11 +322,15 @@ and refuses any state outside the profile:
 | A record ID beyond one byte | `unsupported_record_id` |
 
 `fields` is the single column's value: the `str` or `bytes` value itself, or a
-one-element list/tuple of it. The measured column-width boundary is exact: a
-value of exactly `column.width` bytes is accepted (QRECORD's `FTXT_A` is 22
-bytes, the widest measured value in the G21 and native one-record files), and
-one byte more is `field_too_wide`. A value is never truncated, padded or
-NUL-filled to reach the boundary.
+one-element list/tuple of it. The profile pins the declared `FTXT_A` width as
+well as its kind: a source whose DBCOLS declaration is anything other than the
+measured 22 bytes is refused with `unsupported_schema`, so the writer accepts
+one measured width rather than a range. Within it the boundary is exact: a value
+of exactly `column.width` bytes is accepted and one byte more is
+`field_too_wide`. Twenty-two bytes is the declared column capacity exercised by
+portable testing, not a demonstrated native value length — the values in the G21
+and native one-record files contain four characters. A value is never truncated,
+padded or NUL-filled to reach the boundary.
 
 After writing, it re-reads the result with the strict parser and checks that the
 new row, both counters, the asserted tuple position and every unrelated row and
@@ -338,12 +342,13 @@ returned.
 No change was made to `deskmate_formats.database` or to `filer.parse_bytes`.
 Portable tests live in
 [`tests/portable/test_filer_writer.py`](../../tests/portable/test_filer_writer.py)
-(24 tests: exact native reproduction including the G21 file, append framing,
+(25 tests: exact native reproduction including the G21 file, append framing,
 empty-table index placement, non-mutation, the owned-bytes boundary, every
-refusal class above, the exact width boundary, the accepted argument forms and
-their stable refusals, two bounded-capacity loops, a classification pass over
-all 24 committed Filer fixtures with one named refusal, and a synthetic
-regression for the sorted-descriptor tail) and
+refusal class above, the exact width boundary, a mutated DBCOLS declaration
+refused as `unsupported_schema`, the accepted argument forms and their stable
+refusals, two bounded-capacity loops, a classification pass over all 24
+committed Filer fixtures with one named refusal, and a synthetic regression for
+the sorted-descriptor tail) and
 [`tests/portable/test_filer_example_specimens.py`](../../tests/portable/test_filer_example_specimens.py)
 (9 tests over the published specimens described below).
 
@@ -467,6 +472,14 @@ The reference-site browser qualification covering this report's page is run
 from `qualification/` against the built site, for example
 `node cli.cjs --serve-dir ../website/_site --engines chromium,webkit
 --profiles desktop,mobile,no-js --pages /research/filer-lifecycle/`.
+
+The image check keeps its bounded per-image wait — at most two seconds for each
+unsettled image it scrolls into view as a reader would — and only the total
+settling budget rises, from two seconds to eight, so a page with several
+deferred images can settle them in turn. The gates themselves are unchanged: an
+image still pending after that budget is inconclusive, and a broken image or a
+missing `alt` attribute is a finding. The runner never alters a page's loading
+policy to obtain a pass.
 
 The trial harness needs the private lab: the stopped parent images, the 86Box
 automation build and an exclusive socket. It refuses to clone a sealed

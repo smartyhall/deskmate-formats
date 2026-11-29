@@ -41,7 +41,10 @@ async function images(page) {
     // image settles while it is in view before the next one is scrolled to:
     // WebKit cancels an out-of-view lazy request when the reader moves on
     // immediately, which would record a page defect the page does not have.
-    // The per-image and total waits stay bounded.
+    // Both waits stay bounded: at most two seconds for one image, and eight
+    // seconds in total, so several deferred images can settle in turn. Only
+    // that total budget rose (from two seconds); the pending and broken-image
+    // gates are unchanged.
     //
     // Settle on the element's own load/error event, not on decode(): a decode()
     // promise can settle before a lazy request has even started, which would

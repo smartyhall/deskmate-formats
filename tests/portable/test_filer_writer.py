@@ -100,6 +100,21 @@ class FilerWriterRefusalTest(unittest.TestCase):
                          b'X' * width)
         self.assert_refused('field_too_wide', ['X' * (width + 1)])
 
+    def test_declared_width_is_pinned_to_the_measured_column(self):
+        """A mutated DBCOLS width is refused, not accepted from a 1-255 range."""
+        source = load('empty')
+        table = filer.parse_bytes(source).table('DBCOLS')
+        row = next(item for item in table.rows
+                   if item.fields[0] == filer_writer.MEASURED_COLUMN.encode())
+        at = row.offset + 2 + sum(len(field) + 1 for field in row.fields[:3])
+        self.assertEqual(source[at:at + 2], b'22')
+        self.assertEqual(filer_writer.MEASURED_COLUMN_WIDTH, 22)
+        for declared in (b'21', b'23', b'99'):
+            with self.subTest(width=declared):
+                changed = bytearray(source)
+                changed[at:at + 2] = declared
+                self.assert_refused('unsupported_schema', ['F7Q9'], source=bytes(changed))
+
     def test_bare_value_and_one_element_sequence_are_equivalent(self):
         self.assertEqual(filer_writer.append_record(load('empty'), 'F7Q9'), load('one'))
         self.assertEqual(filer_writer.append_record(load('empty'), ['F7Q9']), load('one'))
