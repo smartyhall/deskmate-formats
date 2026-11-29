@@ -2276,8 +2276,7 @@
       "page_id": "applications.application-library-express-publisher",
       "section_heading": "Second follow-on: a correctly composed page",
       "loading": "eager"
-    }
-,
+    },
     {
       "id": "ui.native-installer-002.desktop-menu-install-highlighted",
       "path": "native-installer-002/ui.native-installer-002.desktop-menu-install-highlighted.png",
@@ -2467,6 +2466,57 @@
       "caption": "Historically informed reconstruction, not a period screenshot: the F7 Desktop menu of DeskMate 3.05 on a Tandy 1000 RSX lists Install first, then Display, Move, Remove, Create, Create quick load, Redefine and Delete. This is the menu that leads to the Create Menu dialog, not the dialog itself.",
       "alt": "Teal DeskMate 3.05 desktop with the F7 Desktop menu open below the menu bar, listing Install, Display, Move, Remove, Create, Create quick load, Redefine and Delete, beside a TEXT file list of four documents and the November 1992 calendar.",
       "rights_note": "Native guest framebuffer, unaltered. Historical UI documentation under the operator's 2026-11-21 documentary-image authorization. Original interface: Tandy Corporation. Original vendor rights are retained."
+    },
+    {
+      "id": "ui.telecom-002.answerer-terminal",
+      "path": "telecom-002/b-terminal-a-marker.png",
+      "sha256": "6da9772acc91954e1ce041155848399624f172142b48a3290b8f10a42f1aa84a",
+      "source_sha256": "6da9772acc91954e1ce041155848399624f172142b48a3290b8f10a42f1aa84a",
+      "size": 7165,
+      "width": 640,
+      "height": 480,
+      "origin": "documentary-software-ui-capture",
+      "source_id": "telecom-002-b-0041",
+      "caption": "Station B's DeskMate Telecom terminal shows the application's own RING and CONNECT 300 lines followed by STATION A TO STATION B 002, the marker typed into station A.",
+      "alt": "Blue Telecom terminal with the lines RING, CONNECT 300 and STATION A TO STATION B 002 above an On Line status line.",
+      "rights_note": "Answerer terminal (station B) after the paired virtual-modem session; text originated in station A. Native DeskMate 3.05 Telecom framebuffer, unaltered. Historical UI documentation under the operator's 2026-11-21 authorization. Original interface: Tandy Corporation. Original vendor rights are retained.",
+      "page_id": "research.telecom-001",
+      "section_heading": "Bidirectional native terminal communication",
+      "loading": "eager"
+    },
+    {
+      "id": "ui.telecom-002.caller-terminal",
+      "path": "telecom-002/a-terminal-b-marker.png",
+      "sha256": "bbfc7bb8780b8661012bdbdeeeaa3bb8b32441ed7b8b03fb75ff259223df9738",
+      "source_sha256": "bbfc7bb8780b8661012bdbdeeeaa3bb8b32441ed7b8b03fb75ff259223df9738",
+      "size": 6907,
+      "width": 640,
+      "height": 480,
+      "origin": "documentary-software-ui-capture",
+      "source_id": "telecom-002-a-0101",
+      "caption": "Station A's DeskMate Telecom terminal shows STATION B ACKNOWLEDGES 002, the marker typed into station B, with the caller showing no local echo of its own typing.",
+      "alt": "Blue Telecom terminal with a single line reading STATION B ACKNOWLEDGES 002 and an On Line status line.",
+      "rights_note": "Caller terminal (station A) during the same session; text originated in station B. Native DeskMate 3.05 Telecom framebuffer, unaltered. Historical UI documentation under the operator's 2026-11-21 authorization. Original interface: Tandy Corporation. Original vendor rights are retained.",
+      "page_id": "research.telecom-001",
+      "section_heading": "Bidirectional native terminal communication",
+      "loading": "eager"
+    },
+    {
+      "id": "ui.telecom-002.transfer-dialog",
+      "path": "telecom-002/transfer-file-dialog.png",
+      "sha256": "98674e375ddba4aa9d47fb83bb0e24847c0697c21ad3c95b82390fa91fc04cfe",
+      "source_sha256": "98674e375ddba4aa9d47fb83bb0e24847c0697c21ad3c95b82390fa91fc04cfe",
+      "size": 22994,
+      "width": 640,
+      "height": 480,
+      "origin": "documentary-software-ui-capture",
+      "source_id": "telecom-002-a-y1-name",
+      "caption": "DeskMate Telecom's Transfer File dialog with a receive target named, the Send/Receive and ASCII/Xmodem radio groups, the line-ending filters and the 20-second timeout.",
+      "alt": "Centered Transfer File dialog with a file list at left, a Filename box reading RECV9.BIN, Send and ASCII radio groups, three filter checkboxes and a Timeout box reading 20.",
+      "rights_note": "Transfer File dialog captured while building an Autolog transfer row on station A. Native DeskMate 3.05 Telecom framebuffer, unaltered. Historical UI documentation under the operator's 2026-11-21 authorization. Original interface: Tandy Corporation. Original vendor rights are retained.",
+      "page_id": "research.telecom-001",
+      "section_heading": "Bidirectional native terminal communication",
+      "loading": "eager"
     }
   ]
 }

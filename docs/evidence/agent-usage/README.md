@@ -87,6 +87,12 @@ The initial supplemental receipt contract (schema version 1) includes:
   [Corkboard storage campaign](../../research/corkboard-storage-001-20261128.md).
   Emulated guest time and session counts are measured from the socket journals;
   model identity and quota remain unknown and are recorded as null.
+- [Telecommunications 002 completion](freebuff-telecommunications-002-completion.json)
+  — completion receipt for the
+  [Telecom 002 campaign](../../research/deskmate-telecom-002.md). Payload bytes
+  and the zero-byte native transfer attempt come from the relay journals and the
+  FAT extraction receipts; emulated guest time is null because the stations were
+  left running at handoff, and model identity and quota remain unknown.
 
 Freebuff's initial read-only evaluation reported that its agent tools did not
 expose model identity, context size or quota. The desktop model selector and

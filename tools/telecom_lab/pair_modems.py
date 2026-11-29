@@ -63,6 +63,71 @@ def build_station(machine, port, com, number, baud, auto_answer, label):
     return {'client': client, 'serial': serial, 'modem': modem, 'label': label}
 
 
+def run_control(stations, path, journal):
+    """Execute one queued control instruction while the relay owns the sockets.
+
+    The relay keeps the automation connection for the whole session, so an
+    interactive step has to be handed to it rather than opened beside it.  The
+    instruction is journaled before it is carried out, and the result file holds
+    the capture path so the evidence trail is outside the relay's log.
+    """
+    target = Path(path)
+    if not target.exists():
+        return
+    try:
+        command = json.loads(target.read_text(encoding='utf-8'))
+    except (OSError, ValueError) as exc:
+        journal({'event': 'control_error', 'error': str(exc)})
+        return
+    target.unlink()
+    station = stations.get(command.get('station'))
+    action = command.get('action')
+    result = {'command': command}
+    try:
+        if station is None:
+            raise ValueError('unknown station')
+        client = station['client']
+        if action == 'key':
+            for mod in command.get('mods', []):
+                client.key('down', 0x38 if mod == 'alt' else 0x1D)
+            client.tap(int(command['code']))
+            for mod in reversed(command.get('mods', [])):
+                client.key('up', 0x38 if mod == 'alt' else 0x1D)
+        elif action == 'keys':
+            for code in command['codes']:
+                client.tap(int(code))
+                time.sleep(float(command.get('gap', 0.2)))
+        elif action == 'text':
+            client.type_ascii(command['text'])
+        elif action == 'click':
+            from deskmate_formats.automation.pointer import MemoryMouseOracle, Pointer
+            oracle = MemoryMouseOracle.discover(client)
+            pointer = Pointer(client, oracle)
+            client.hold()
+            time.sleep(0.2)
+            try:
+                receipt = pointer.click_at(int(command['x']), int(command['y']))
+            finally:
+                client.release()
+            result['ok'] = bool(receipt.ok)
+            result['detail'] = receipt.detail
+        elif action == 'capture':
+            png = client.framebuffer()[0]
+            target_png = Path(command['directory']) / f"{station['label']}-{command['label']}.png"
+            target_png.parent.mkdir(parents=True, exist_ok=True)
+            target_png.write_bytes(png)
+            result['capture'] = str(target_png)
+        else:
+            raise ValueError(f'unknown action {action!r}')
+        result['ok'] = True
+    except Exception as exc:  # noqa: BLE001 - report to the driver, do not abort
+        result['ok'] = False
+        result['error'] = str(exc)
+    journal({'event': 'control', 'command': command, 'ok': result['ok'],
+             'error': result.get('error')})
+    Path(str(path) + '.result').write_text(json.dumps(result, indent=1), encoding='utf-8')
+
+
 def journal_modem_output(station, journal):
     """Wrap a station's modem sink so every byte offered to its guest is logged."""
     serial = station['serial']
@@ -94,6 +159,9 @@ def main(argv=None):
     parser.add_argument('--seconds', type=float, default=120.0)
     parser.add_argument('--execute-autolog', action='store_true',
                         help='send Ctrl+E to station A once so its Autolog list runs')
+    parser.add_argument('--execute-autolog-b', action='store_true',
+                        help='send Ctrl+E to station B first, so its Autolog list '
+                             'is reading the port when the call arrives')
     parser.add_argument('--a-ctrl-chords', default='',
                         help='comma-separated scancodes to send to A as Ctrl+<code> '
                              'chords, 1.5 s apart (e.g. 14,12 for Ctrl+T then Ctrl+E)')
@@ -103,9 +171,19 @@ def main(argv=None):
     parser.add_argument('--a-text', default='',
                         help='text typed on station A after --action-delay seconds')
     parser.add_argument('--b-ctrl-chords', default='',
-                        help='comma-separated scancodes sent to B as Ctrl chords')
+                        help='comma-separated scancodes sent to B as Ctrl chords '
+                             'after the connection (e.g. 14 for Ctrl+T)')
+    parser.add_argument('--a-ctrl-chords-post', default='',
+                        help='comma-separated scancodes sent to A as Ctrl chords '
+                             'after the connection (e.g. 14 for Ctrl+T)')
+    parser.add_argument('--b-text', default='',
+                        help='text typed on station B after its terminal is up')
     parser.add_argument('--action-delay', type=float, default=6.0)
     parser.add_argument('--receipt', required=True)
+    parser.add_argument('--control',
+                        help='JSON control file polled during the session: write one '
+                             'object {station, action, ...} and the relay executes it, '
+                             'journals it and writes <control>.result')
     args = parser.parse_args(argv)
 
     events = []
@@ -219,6 +297,22 @@ def main(argv=None):
         # No initial guest action may follow a setup or baseline failure.  An
         # action that does fail is recorded and ends the run before the loop, so
         # the receipt still describes the incomplete session.
+        if not aborted and args.execute_autolog_b:
+            try:
+                time.sleep(2.0)
+                client = station_b['client']
+                client.key('down', 0x1D)
+                client.key('down', 0x12)
+                client.key('up', 0x12)
+                client.key('up', 0x1D)
+                journal({'event': 'autolog_execute_requested', 'station': 'b'})
+                time.sleep(3.0)
+            except Exception as exc:
+                aborted = True
+                last_error = f'initial action failed: {exc}'
+                journal({'event': 'initial_action_failed',
+                         'action': 'execute_autolog_b', 'error': str(exc)})
+
         if not aborted and args.execute_autolog:
             try:
                 time.sleep(2.0)
@@ -263,10 +357,17 @@ def main(argv=None):
             for event in events:
                 if event.get('event') == 'connection' and connected_at is None:
                     connected_at = time.time()
+                    # Both terminals must be switched after the connection: a
+                    # station still in its Autolog editor would take the typed
+                    # text as script edits rather than terminal input.
                     if args.b_ctrl_chords:
-                        post_actions.append((connected_at + 8.0, 'b_chords'))
+                        post_actions.append((connected_at + 12.0, 'b_chords'))
+                    if args.a_ctrl_chords_post:
+                        post_actions.append((connected_at + 16.0, 'a_chords'))
                     if args.a_text:
-                        post_actions.append((connected_at + 14.0, 'a_text'))
+                        post_actions.append((connected_at + 20.0, 'a_text'))
+                    if args.b_text:
+                        post_actions.append((connected_at + 34.0, 'b_text'))
             due.extend(post_actions)
             post_actions.clear()
             for when, action in list(due):
@@ -274,21 +375,35 @@ def main(argv=None):
                     continue
                 due.remove((when, action))
                 try:
-                    if action == 'a_text':
-                        station_a['client'].type_ascii(args.a_text)
-                        journal({'event': 'a_text_typed', 'data': args.a_text})
+                    if action in ('a_text', 'b_text'):
+                        # Type in small chunks: the live machine has no paced
+                        # input, and the BIOS keyboard buffer drops a long
+                        # burst (a 26-character line previously lost a byte).
+                        text = args.a_text if action == 'a_text' else args.b_text
+                        side = 'a' if action == 'a_text' else 'b'
+                        target = station_a['client'] if side == 'a' else station_b['client']
+                        for start in range(0, len(text), 4):
+                            target.type_ascii(text[start:start + 4])
+                            time.sleep(0.2)
+                        journal({'event': 'typed', 'station': side, 'data': text,
+                                 'chunks': (len(text) + 3) // 4})
                     else:
-                        client_b = station_b['client']
-                        for field in args.b_ctrl_chords.split(','):
+                        side = 'b' if action == 'b_chords' else 'a'
+                        station = station_b if side == 'b' else station_a
+                        codes = (args.b_ctrl_chords if side == 'b'
+                                 else args.a_ctrl_chords_post)
+                        for field in codes.split(','):
                             code = int(field, 16)
-                            client_b.key('down', 0x1D)
-                            client_b.key('down', code)
-                            client_b.key('up', code)
-                            client_b.key('up', 0x1D)
-                            journal({'event': 'ctrl_chord', 'station': 'b', 'code': hex(code)})
+                            station['client'].key('down', 0x1D)
+                            station['client'].key('down', code)
+                            station['client'].key('up', code)
+                            station['client'].key('up', 0x1D)
+                            journal({'event': 'ctrl_chord', 'station': side, 'code': hex(code)})
                             time.sleep(1.0)
                 except Exception as exc:
                     journal({'event': 'action_error', 'action': action, 'error': str(exc)})
+            if args.control:
+                run_control({'a': station_a, 'b': station_b}, args.control, journal)
             try:
                 pair.pump([station_a['serial'], station_b['serial']], now)
             except LinkError as exc:
