@@ -293,7 +293,7 @@ The empty destination is evidence that the *receive* row executed; nothing retai
 here shows whether the send row did. What is established is narrower than an
 explanation: across 96.6 to 182.9 s of emulated observation after `CONNECT`, with
 the connection verified and both stations **On Line**, the wire carried no
-application byte and the receiver's destination stayed empty. No framing was
+protocol byte and the receiver's destination stayed empty. No framing was
 therefore observable.
 
 ## Deviations from the procedure, recorded
