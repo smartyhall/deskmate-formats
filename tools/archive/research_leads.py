@@ -94,10 +94,27 @@ def search_topic(db, query, row_limit):
 
 
 def lead_for(document_id, rows):
+    """Locator lead whose verification status is the weakest included page.
+
+    A topic can match a reviewed page and an unreviewed OCR page of the same
+    document. Reporting only the strongest class would let the reviewed page
+    vouch for text nobody checked, so every page keeps its own class and the
+    lead requires verification whenever any matched page does.
+    """
     evidence = sorted({row[4] for row in rows if row[4] in EVIDENCE_RANK},
                       key=lambda value: EVIDENCE_RANK[value])
     best = evidence[0] if evidence else 'none'
     pages = sorted({row[2] for row in rows})
+    page_evidence = {}
+    for row in rows:
+        if row[4] not in EVIDENCE_RANK:
+            continue
+        current = page_evidence.get(row[2])
+        if current is None or EVIDENCE_RANK[row[4]] < EVIDENCE_RANK[current]:
+            page_evidence[row[2]] = row[4]
+    requires = sorted(page for page, kind in page_evidence.items()
+                      if kind != 'reviewed-correction')
+    mixed = len(evidence) > 1
     return {
         'number': rows[0][1],
         'document_id': document_id,
@@ -108,8 +125,12 @@ def lead_for(document_id, rows):
         'more_pages': max(0, len(pages) - 5),
         'hits': len(rows),
         'evidence': best,
-        'verification': VERIFICATION.get(best, 'none'),
-        'verification_required': best != 'reviewed-correction',
+        'evidence_classes': evidence,
+        'verification': 'mixed-requires-page-verification' if mixed
+                        else VERIFICATION.get(best, 'none'),
+        'verification_required': bool(requires),
+        'pages_requiring_verification': requires[:5],
+        'more_pages_requiring_verification': max(0, len(requires) - 5),
     }
 
 

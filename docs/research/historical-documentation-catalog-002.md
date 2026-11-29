@@ -13,6 +13,33 @@ stay outside Git. **The public five-document Faxback pilot was not expanded.**
 No document text from this campaign is published; the published index carries
 locators and evidence classes only.
 
+## Corrections after review
+
+Independent review of PR #236 raised two defects and one accounting
+inconsistency. All three are corrected in this revision. No OCR was re-run: the
+recognition results recorded in the catalog are unchanged.
+
+- **Page geometry was cached per archive path.** One measured page supplied its
+  rotation and source resolution to every other candidate page in the same PDF.
+  Geometry is now keyed by document and page, the probe budget counts pages, and
+  a page the budget did not reach is reported as `unprobed` with no geometry
+  flags. A page whose source will not open is reported as `probe-failed`. A
+  multipage regression test pins per-page measurement, page-granular budgeting
+  and the failed-probe case.
+- **A lead could borrow a reviewed page's status.** The index gave the whole
+  document lead the verification status of its strongest matched evidence class,
+  so one reviewed page could vouch for unreviewed OCR on another page. Every
+  page now keeps its own class, a lead whose matched pages differ is marked
+  `mixed-requires-page-verification`, and `verification_required` is true
+  whenever any matched page needs verification. Mixed-evidence regression tests
+  cover a reviewed page beside an OCR page.
+- **The empty-result accounting was one short.** The backlog wrote 27 new empty
+  rows, not 26. Section 2 now reconciles all 784 attempts by identity.
+
+The triage was re-run over every candidate page and the lead index was
+regenerated from the validated final snapshot (`d5caebd7…`). Section 9 records
+what was re-run and what was not.
+
 ## 1. Starting state, verified before any write
 
 The catalog 001 checkpoint was checked against the live private catalog with
@@ -58,7 +85,7 @@ are recognized, so stopping between batches loses nothing.
 | 1 | 260 | 228 | 32 | 0 | 230 | about 6 minutes |
 | 2 | 280 | 273 | 7 | 0 | 219 | about 5 minutes |
 | 3 | 244 | 240 | 4 | 0 | 219 | about 5 minutes |
-| **Total** | **784** | **741** | **26 new** | **0** | **668** | about 16 minutes |
+| **Total** | **784** | **741** | **43** | **0** | **668** | about 16 minutes |
 
 Batch 1 also re-attempted the 16 legacy empty pages, because the skip rule below
 was introduced after it started; all 16 were empty again. Batch 3 stopped at 244
@@ -88,6 +115,42 @@ After the backlog finished, a further invocation with a five-page budget
 attempted **zero** pages (`pages_attempted: 0`), which is the observable evidence
 that resumption does not repeat completed recognition.
 
+### Processing accounting
+
+The 784 attempts do not correspond one-for-one to new rows, and the earlier
+revision of this report stated one figure incorrectly. Measured against the
+catalog and the campaign snapshots, the attempts reconcile exactly:
+
+| Category | Pages |
+| --- | ---: |
+| Pages attempted at 2,000 px | 784 |
+| Pages that produced usable text (new rows) | 741 |
+| Empty results recorded (new rows) | 27 |
+| Empty attempts on a page whose 2,000-px empty row already existed | 16 |
+| **Total** | **784** |
+
+- **Attempts** are page renders handed to the worker: 260 + 280 + 244.
+- **Empty results** are 43 attempts with no usable output. Sixteen of them landed
+  on pages that already carried an empty 2,000-px row from campaign 001, so batch
+  1 rewrote those rows instead of adding them. Batch 1's 32 empty attempts are
+  therefore 16 new rows and 16 repeats; batches 2 and 3, running behind the
+  skip rule, added 7 and 4 new empty rows, for 27 in total. `43 − 16 = 27`.
+- **Unique identities** are 768 new 2,000-px page identities (`741 + 27`), which
+  is one row each; the 16 repeats added none. The profile held 501 rows before
+  this campaign and 1,269 after (`501 + 768`).
+- **Profile-specific results** are counted per profile: 2,000 px has 1,226 usable
+  and 43 empty rows; 3,000 px has 56 usable and 18 empty rows over 74 rows; the
+  2,400-px row set is unchanged at 22 usable.
+- **Final usable coverage** is a page measure, not an attempt measure: 1,251 of
+  the 1,269 candidate pages carry usable text from some profile (98.58%), and 18
+  carry none.
+- **Receipts** are preserved as recorded. There are 1,321 OCR receipts: 1,247 at
+  the 2,000-px profile and 74 at 3,000 px, over 1,269 distinct pages. Twenty-two
+  2,000-px rows have no 2,000-px receipt because campaign 001 recorded those pages
+  at 2,400 and 3,000 px under a single-key receipt that the later profile
+  overwrote — the collision the profile-scoped key now prevents. Their rows and
+their surviving receipts were left untouched.
+
 ## 3. Difficult documents
 
 [`tools/archive/ocr_triage.py`](../../tools/archive/ocr_triage.py) classifies
@@ -107,36 +170,50 @@ read-only snapshot.
 | `dense-table` | At least eight lines, half or more of them numeric |
 | `fragmented-recognition` | Five or more lines, mean line under 12 characters, page under 200 characters |
 
-Triage covered all 1,269 candidate pages, with PDF geometry probed for the first
-120 candidate documents.
+Triage covered all 1,269 candidate pages and measured every one of them from its
+own page geometry. The earlier revision probed only the first 120 candidate
+documents and reused one page's measurements for the other pages of the same
+PDF, so its rotation and resolution figures were not page measurements. The
+counts below come from the corrected pass over the validated final snapshot;
+nothing about the recognition results changed.
 
 | Flag | Pages |
 | --- | ---: |
-| `fragmented-recognition` | 577 |
+| `fragmented-recognition` | 589 |
 | `technical-diagram` | 179 |
+| `content-rotation-suspected` | 71 |
 | `mixed-text-and-graphic` | 69 |
-| `content-rotation-suspected` | 68 |
 | `low-resolution-source` | 68 |
-| `empty-ocr` | 43 |
-| `dense-table` | 1 |
+| `empty-ocr` | 18 |
+| `rotated-page` | 3 |
+| `dense-table` | 0 |
 
-Recommended actions: 483 pages could be worth a higher render scale, 179 need a
-human look, 68 are limited by source resolution, and 539 showed no flag.
+Recommended actions: 473 pages could be worth a higher render scale, 179 need a
+human look, 68 are limited by source resolution, 3 need orientation review, and
+546 showed no flag.
 
-Three findings qualify those numbers:
+Five findings qualify those numbers:
 
-- **The rotation flag is mostly a false positive for text.** The 68
-  rotation-suspected pages belong to 64 documents, all catalog listing pages with
-  96-dpi embedded images, and **all 68 already produced usable 2,000-pixel text**.
-  Faxback 2458, for example, reads as a clean contents list. The flag marks a
-  landscape image region inside a portrait page, not sideways text, so no
-  rotation correction was justified.
-- **Those same 68 pages are bounded by their source.** At 96 effective dpi,
-  rendering at 2,400 or 3,000 pixels interpolates; it does not add detail. They
-  are recorded as a source-resolution limit rather than an OCR setting to change.
-- **Only one page crosses the dense-table threshold** (Faxback 10193). The
-  12-page material-safety form used as the stress case in campaign 001 remains
-  the real dense-table example; it is measured there, not reclassified here.
+- **Three pages really are rotated, and they still produced some text.** Faxbacks
+  10042, 10121 and 10123 page 1 each declare a 270-degree page rotation; each
+  yielded 62–72 recognized characters. They are the only `rotated-page` flag and
+  the only orientation-review action, and they need a human look rather than a
+  render-scale change.
+- **The content-rotation flag is not a text-loss cause.** All 71 pages with a
+  mismatched embedded-image aspect carry usable text. The flag marks a landscape
+  image region inside a portrait page, not sideways text, so no rotation
+  correction was justified. Faxback 2458 still reads as a clean contents list.
+- **Sixty-eight pages are bounded by their source.** Each measures 96 effective
+  dpi and all 68 carry usable text. At that density a 2,400 or 3,000-pixel render
+  interpolates rather than adding detail, so they are recorded as a
+  source-resolution limit, not an OCR setting to change.
+- **No page now crosses the dense-table threshold.** The earlier single hit
+  (Faxback 10193) came from its 2,000-px row; the index now selects the newer
+  3,000-px row, which does not have the dense numeric shape, so the flag is
+  withdrawn rather than left as an unexplained one-page finding. The 12-page
+  material-safety form measured in campaign 001 remains the real stress case.
+- **Eighteen pages are still empty**, down from 43 before the 3,000-px retry.
+  `empty-ocr` now names exactly the pages that remain unresolved.
 
 ### A second OCR engine
 
@@ -165,19 +242,30 @@ text:
 
 | Measure | Result |
 | --- | ---: |
-| Documents targeted | 38 |
-| Pages attempted at 3,000 px | 46 |
-| Pages that produced usable text | 31 |
-| Pages still empty | 15 |
+| Documents targeted by the retry | 38 |
+| Pages attempted at 3,000 px, retry | 46 |
+| Pages attempted at 3,000 px, six-page probe | 6 |
+| **Attempts at 3,000 px in total** | **52** |
+| Rows written at that profile | 52 |
+| Usable rows | 34 |
+| Empty rows | 18 |
 | Failed recognitions | 0 |
-| Pages gaining text that the 2,000-pixel profile could not read | 25 |
+| Pages gaining text the 2,000-pixel profile could not read | 25 |
 | Retry-set rows containing the exact printed document number | 24 of 31 |
 
-The attempt count exceeds the 43 empty pages because a document's other
-required pages, already readable at 2,000 pixels, are also candidates for a
-new profile. Of the 31 usable rows in this retry, 24 contain the page's own
-printed Faxback number. The recovered text therefore identifies the document
-even where it is only a heading. It is still not a transcription.
+Those 52 attempts are page attempts at a new profile, so all 52 wrote rows:
+34 usable and 18 empty. Of the 34 usable rows, **25 are pages that had no usable
+2,000-px text**; the other 9 were already readable at 2,000 px and were measured
+for comparison (one probe page) or had gained 2,000-px text after the retry
+candidate list was drawn (eight retry pages). The same arithmetic runs on the
+empty side: 18 empty rows = 3 from the probe and 15 from the retry, and they are
+exactly the 18 candidate pages that still carry no usable text. Campaign 001's 22
+pre-existing 3,000-px rows are unchanged, so the profile holds 74 rows
+(`22 + 52`), 56 usable and 18 empty.
+
+Of the 31 usable rows in this retry, 24 contain the page's own printed Faxback
+number. The recovered text therefore identifies the document even where it is
+only a heading. It is still not a transcription.
 
 Across the catalog, 43 pages had no usable 2,000-pixel text; after the retry 25
 of them carry text and 18 remain empty.
@@ -209,10 +297,23 @@ Each lead records its evidence class:
 | `embedded-text` | PDF embedded text layer | `embedded-pdf-text` |
 | `raw-ocr` | Machine recognition, unreviewed | `unreviewed-ocr` |
 
-Only the first class is exempt from page verification. Every other lead carries
-`verification_required: true`. Because reviewed pages are still zero, **every
-OCR-derived lead in this index is unreviewed**, and the index says so rather than
-presenting recognition as documentation.
+Only the first class is exempt from page verification. Every lead records the
+evidence classes it actually matched in `evidence_classes`, the pages that still
+need checking in `pages_requiring_verification`, and a `verification` label that
+is `mixed-requires-page-verification` when the matched pages do not share one
+class. `verification_required` is true when **any** matched page needs
+verification, so a reviewed page can no longer vouch for unreviewed OCR beside
+it. Because reviewed pages are still zero, the regenerated index resolves to 841
+leads whose only evidence is PDF embedded text and 2 (`raw-ocr`: Faxbacks 10193
+and 10194) whose only evidence is unreviewed recognition; all 843 require
+verification. No lead currently mixes classes, so the conservative rule is
+proven by regression tests rather than by production data.
+
+A lead is a place to look, never a technical claim. That holds for embedded text
+as well: the index says where a topic appears and how that text was obtained, and
+every identifier or procedure it points at still has to be read on the original
+page. The regenerated index was built from the validated final snapshot
+(`d5caebd7…`, `integrity_check: ok`).
 
 | Topic | Documents matching | Leads returned |
 | --- | ---: | ---: |
@@ -364,15 +465,17 @@ Checks actually run in this campaign:
 
 | Check | Result |
 | --- | --- |
-| Targeted unit tests (catalog, triage, leads, verifier, collections) | 42 tests, all pass |
-| Full portable test suite | see the campaign handoff; the suite is long-running |
+| Targeted unit tests (catalog, triage, leads, verifier, collections) | 46 tests, all pass, including the multipage geometry and mixed-evidence regressions |
+| Full portable test suite | see the campaign handoff; hosted CI runs it |
 | `ruff check tools tests/portable` | pass |
-| `reuse lint` | 2,190 files, compliant |
-| `audit_repository.py` | pass; 4,388 source files checked |
+| `reuse lint` | 2,206 files, compliant |
+| `audit_repository.py` | pass; 4,415 source files checked |
 | `catalog_verify.py --hashes` | ok; all 8,252 sources hashed, no missing, size or hash mismatch |
+| Triage re-run | 1,269 pages examined, 1,269 measured, 0 failed, 0 unprobed |
+| Lead index regeneration | from the final snapshot; 843 leads, all requiring verification |
 | Resume with a five-page budget | 0 pages attempted, 0 pages recognized |
 | Snapshot integrity | 3 snapshots, `integrity_check: ok` for each |
-| Website build and tests | see the campaign handoff |
+| Website build and tests | see the campaign handoff; generated links and site tests re-run |
 
 The verifier additionally confirms exact page enumeration for every document, no
 stale derivative binding, and full-text coverage equal to the page count. It does
@@ -393,7 +496,7 @@ python tools/archive/document_catalog.py ocr CATALOG.sqlite --originals MIRROR \
 python tools/archive/document_catalog.py ocr CATALOG.sqlite --originals MIRROR \
   --rasters RASTERS --pixels 3000 --numbers 10044 10065 --max-pages 24
 python tools/archive/ocr_triage.py SNAPSHOT.sqlite --originals MIRROR \
-  --probe 120 --output TRIAGE.json
+  --probe 1269 --output TRIAGE.json
 python tools/archive/research_leads.py build SNAPSHOT.sqlite \
   --output documentation-research-leads.json
 python tools/archive/research_leads.py query documentation-research-leads.json "DMPDE"
@@ -414,12 +517,14 @@ python tools/archive/collection_pilot.py docs/research/deferred-collections-mani
   reviewed a page.
 - **No second engine exists** on this host, so the single-engine result is not
   cross-checked. The Windows engine reports no confidence values.
-- **Dense tables remain unsafe.** One page classifies as dense; the campaign 001
-  material-safety form remains the measured worst case, and neither is safe for
-  unreviewed publication.
-- **The rotation heuristic needs a human.** It flagged 68 pages whose text was
-  already readable. It should be read as "a landscape image is present", not
-  "rotate this page".
+- **Dense tables remain unsafe.** No candidate page crosses the dense-table
+  threshold under the newest recognized row; the campaign 001 material-safety
+  form remains the measured worst case and is not safe for unreviewed
+  publication.
+- **Rotation still needs a human.** Three pages really are rotated and need
+  orientation review, and 71 pages carry a landscape image region inside a
+  portrait page while already producing readable text. The second flag should be
+  read as "a landscape image is present", not "rotate this page".
 - **The catalogs are inventoried, not indexed.** Their text layers are measurable
   and searchable in principle; only the CompuServe newsletter pilot produced an
   article index, and that index is private.

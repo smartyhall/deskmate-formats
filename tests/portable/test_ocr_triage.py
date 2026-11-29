@@ -1,14 +1,65 @@
 # SPDX-FileCopyrightText: 2026 Michael A. Hall
 # SPDX-License-Identifier: GPL-3.0-or-later
 import sqlite3
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
+import types
 import unittest
 
 from tools.archive.document_catalog import SCHEMA, ocr_page_unit
 from tools.archive.ocr_triage import (
     aspect_rotated, classify, recommended_action, text_profile, triage,
 )
+
+
+class FakeRect:
+    def __init__(self, width, height):
+        self.width, self.height = width, height
+
+
+class FakePage:
+    def __init__(self, rotation, images, width=612, height=792):
+        self.rotation = rotation
+        self._images = images
+        self.rect = FakeRect(width, height)
+
+    def get_image_info(self):
+        return self._images
+
+
+class FakePdf:
+    def __init__(self, pages):
+        self.pages = pages
+        self.closed = False
+
+    def load_page(self, index):
+        return self.pages[index]
+
+    def close(self):
+        self.closed = True
+
+
+def image(width, height, box=(0, 0, 612, 792)):
+    return [{'width': width, 'height': height, 'bbox': box}]
+
+
+def fake_pymupdf(documents, fail_open=False):
+    """Stand-in for PyMuPDF whose pages differ in rotation and source resolution."""
+    module = types.ModuleType('pymupdf')
+    module.opened = []
+    module.documents = []
+
+    def open_source(path):
+        if fail_open:
+            raise RuntimeError('unreadable source')
+        module.opened.append(Path(path).name)
+        pdf = FakePdf(documents[Path(path).name])
+        module.documents.append(pdf)
+        return pdf
+
+    module.open = open_source
+    return module
 
 
 def catalog(root):
@@ -100,6 +151,72 @@ class TriageCatalogTests(unittest.TestCase):
             report = triage(db, missing, probe_limit=0)
             self.assertEqual(report['pages_probed'], 0)
             db.close()
+
+
+class TriagePageGeometryTests(unittest.TestCase):
+    """Geometry belongs to one page: pages of one document differ by design."""
+
+    def documents(self):
+        return {'00020.pdf': [
+            FakePage(0, image(612, 459)),          # page 1: landscape region, 72 dpi
+            FakePage(0, image(2550, 3300)),        # page 2: portrait region, 300 dpi
+            FakePage(270, image(2550, 3300)),      # page 3: the page itself is rotated
+            FakePage(0, []),                       # page 4: no embedded image
+        ]}
+
+    def triage(self, probe_limit, fail_open=False):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        root = Path(temp.name)
+        db = catalog(root)
+        self.addCleanup(db.close)
+        fake = fake_pymupdf(self.documents(), fail_open=fail_open)
+        real = sys.modules.get('pymupdf')
+        sys.modules['pymupdf'] = fake
+        if real is not None:
+            self.addCleanup(sys.modules.__setitem__, 'pymupdf', real)
+        else:
+            self.addCleanup(sys.modules.pop, 'pymupdf', None)
+        report = triage(db, root / 'originals', probe_limit=probe_limit)
+        return fake, {page['page_number']: page for page in report['pages']}, report
+
+    def test_each_page_keeps_its_own_rotation_and_resolution(self):
+        fake, pages, report = self.triage(probe_limit=4)
+        self.assertEqual(report['pages_probed'], 4)
+        self.assertIn('low-resolution-source', pages[1]['flags'])
+        self.assertIn('content-rotation-suspected', pages[1]['flags'])
+        self.assertEqual(pages[1]['source_dpi'], 72.0)
+        self.assertNotIn('low-resolution-source', pages[2]['flags'])
+        self.assertNotIn('content-rotation-suspected', pages[2]['flags'])
+        self.assertNotIn('rotated-page', pages[2]['flags'])
+        self.assertEqual(pages[2]['source_dpi'], 300.0)
+        self.assertIn('rotated-page', pages[3]['flags'])
+        self.assertNotIn('rotated-page', pages[4]['flags'])
+        self.assertEqual(len(fake.opened), 1, 'one document is opened once for all its pages')
+        self.assertTrue(all(pdf.closed for pdf in fake.documents))
+
+    def test_probe_budget_is_enforced_per_page_not_per_document(self):
+        fake, pages, report = self.triage(probe_limit=1)
+        self.assertEqual(report['pages_probed'], 1)
+        self.assertEqual(report['pages_unprobed'], 3)
+        self.assertEqual(pages[1]['geometry'], 'probed')
+        for page_number in (2, 3, 4):
+            self.assertEqual(pages[page_number]['geometry'], 'unprobed')
+            self.assertNotIn('source_dpi', pages[page_number])
+            self.assertNotIn('content_rotation_suspected', pages[page_number])
+        self.assertEqual(pages[3]['flags'].count('rotated-page'), 0)
+        self.assertEqual(len(fake.opened), 1)
+
+    def test_unreadable_source_is_reported_as_probe_failure_without_geometry(self):
+        fake, pages, report = self.triage(probe_limit=2, fail_open=True)
+        self.assertEqual(report['pages_probed'], 0)
+        self.assertEqual(report['pages_probe_failed'], 2)
+        self.assertEqual(pages[1]['geometry'], 'probe-failed')
+        self.assertEqual(pages[2]['geometry'], 'probe-failed')
+        self.assertEqual(pages[3]['geometry'], 'unprobed')
+        self.assertNotIn('low-resolution-source', pages[1]['flags'])
+        self.assertNotIn('rotated-page', pages[1]['flags'])
+        self.assertEqual(fake.opened, [])
 
 
 if __name__ == '__main__':

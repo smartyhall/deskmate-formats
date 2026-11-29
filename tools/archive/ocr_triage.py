@@ -180,31 +180,53 @@ def title_is_diagram(title):
     return any(word in text for word in DIAGRAM)
 
 
+def probe_pages(rows, originals, probe_limit, probes):
+    """Measure page geometry within a page budget, caching by document and page.
+
+    A document can contribute several candidate pages, and its pages differ in
+    rotation and source resolution, so geometry is keyed by both identities. A
+    page the budget did not reach stays absent and a page whose source could not
+    be read is recorded as failed; neither borrows another page's measurements.
+    """
+    if originals is None or probe_limit <= 0:
+        return
+    import pymupdf
+    root = Path(originals).resolve()
+    budget = probe_limit
+    pdf, open_document = None, None
+    try:
+        for row in rows:
+            if budget <= 0:
+                break
+            key = (row['document_id'], row['page_number'])
+            if key in probes:
+                continue
+            if open_document != row['document_id']:
+                if pdf is not None:
+                    pdf.close()
+                pdf, open_document = None, row['document_id']
+                try:
+                    pdf = pymupdf.open(root / row['archive_path'])
+                except Exception:  # noqa: BLE001 - unreadable source is reported, not fatal
+                    pdf = None
+            budget -= 1
+            if pdf is None:
+                probes[key] = None
+                continue
+            try:
+                probes[key] = probe_page(pdf, row['page_number'])
+            except Exception:  # noqa: BLE001
+                probes[key] = None
+    finally:
+        if pdf is not None:
+            pdf.close()
+
+
 def triage(db, originals=None, numbers=(), limit=None, probe_limit=0):
     """Classify OCR-required pages without modifying the catalog."""
     rows = candidates(db, numbers, limit)
-    probe_budget = max(0, probe_limit)
     probes = {}
-    if originals is not None and probe_budget:
-        import pymupdf
-        for row in rows:
-            if row['archive_path'] in probes:
-                continue
-            if probe_budget <= 0:
-                break
-            path = Path(originals).resolve() / row['archive_path']
-            probe_budget -= 1
-            try:
-                pdf = pymupdf.open(path)
-            except Exception:  # noqa: BLE001 - an unreadable source is reported, not fatal
-                probes[row['archive_path']] = None
-                continue
-            try:
-                probes[row['archive_path']] = probe_page(pdf, row['page_number'])
-            except Exception:  # noqa: BLE001
-                probes[row['archive_path']] = None
-            finally:
-                pdf.close()
+    probe_pages(rows, originals, max(0, probe_limit), probes)
     pages, counts = [], {}
     for row in rows:
         text = recognized_text(db, row['document_id'], row['page_number'],
@@ -216,8 +238,11 @@ def triage(db, originals=None, numbers=(), limit=None, probe_limit=0):
                                            row['source_sha256']),
             'ocr': text_profile(text),
         }
-        probe = probes.get(row['archive_path'])
+        key = (row['document_id'], row['page_number'])
+        probe = probes.get(key)
         geometry = 'unprobed'
+        if key in probes and probe is None:
+            geometry = 'probe-failed'
         if probe is not None:
             features.update(probe)
             geometry = 'probed'
@@ -262,7 +287,9 @@ def triage(db, originals=None, numbers=(), limit=None, probe_limit=0):
                     'A recommended action is a hypothesis to test, not a result.',
         },
         'pages_examined': len(pages),
-        'pages_probed': len(probes),
+        'pages_probed': sum(1 for value in probes.values() if value is not None),
+        'pages_probe_failed': sum(1 for value in probes.values() if value is None),
+        'pages_unprobed': sum(1 for page in pages if page['geometry'] == 'unprobed'),
         'action_counts': dict(sorted(counts.items())),
         'flag_counts': dict(sorted(flag_counts.items())),
         'pages': pages,
@@ -276,7 +303,7 @@ def main():
     parser.add_argument('--numbers', type=int, nargs='*', default=[])
     parser.add_argument('--limit', type=int)
     parser.add_argument('--probe', type=int, default=0,
-                        help='documents to open for rotation and source-resolution evidence')
+                        help='pages to measure for rotation and source-resolution evidence')
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
     with closing(sqlite3.connect(f'{args.catalog.resolve().as_uri()}?mode=ro', uri=True)) as db:

@@ -82,6 +82,34 @@ class ResearchLeadTests(unittest.TestCase):
             self.assertFalse(lead['verification_required'])
             db.close()
 
+    def test_mixed_reviewed_and_ocr_pages_still_require_verification(self):
+        with TemporaryDirectory() as temp:
+            db = catalog(Path(temp))
+            db.execute("INSERT INTO page(document_id,page_number,source_sha256,kind,"
+                       "char_count) VALUES ('faxback:00002',2,?,'image-only',0)",
+                       ('b' * 64,))
+            db.execute("INSERT INTO ocr_page(document_id,page_number,profile,source_sha256,"
+                       "raster_sha256,language,engine,raw_text,normalized_text) VALUES "
+                       "('faxback:00002',2,'p',?,'r','en-US','o',?,?)",
+                       ('b' * 64, 'Connect the FaxMate modem to COM2.',
+                        'Connect the FaxMate modem to COM2.'))
+            db.execute("INSERT INTO transcription VALUES "
+                       "('faxback:00002',1,'corrected',?,?,'manual','reviewer','now',"
+                       "'reviewed against the page')",
+                       ('b' * 64, 'Set the PC-Link modem for the FaxMate test.'))
+            refresh_fts(db)
+            db.commit()
+            index = build(db, document_limit=10)
+            lead = {topic['id']: topic for topic in index['topics']}[
+                'telecommunications-and-pclink']['leads'][0]
+            self.assertEqual(lead['pages'], [1, 2])
+            self.assertEqual(lead['evidence'], 'reviewed-correction')
+            self.assertEqual(lead['evidence_classes'], ['reviewed-correction', 'raw-ocr'])
+            self.assertEqual(lead['verification'], 'mixed-requires-page-verification')
+            self.assertTrue(lead['verification_required'])
+            self.assertEqual(lead['pages_requiring_verification'], [2])
+            db.close()
+
     def test_query_searches_topics_and_document_numbers(self):
         with TemporaryDirectory() as temp:
             db = catalog(Path(temp))
