@@ -1,6 +1,6 @@
 # Tandy Appendix A: Address Book / Phone List
 
-**Source:** *DeskMate Development System 03.05.00 Development Guide*, Appendix A Address Book/Phone List (printed A-3; PDF p. 477), plus common header (p. 476). **Status: manufacturer-documented; native reader and writer work exists separately.** See [crosswalk](tandy-format-crosswalk.md), [Address Book codec](../research/addressbook-codec.md) and [native second-contact evidence](../research/addressbook-two-contact-native-20261117.md).
+**Source:** *DeskMate Development System 03.05.00 Development Guide*, Appendix A Address Book/Phone List (printed A-3; PDF p. 477), plus common header (p. 476). **Status: manufacturer-documented; native reader and writer work exists separately.** See [crosswalk](tandy-format-crosswalk.md), [Address Book codec](../research/addressbook-codec.md), [native second-contact evidence](../research/addressbook-two-contact-native-20261117.md) and the [2026-11-29 multicontact matrix and bounded writer](../research/addressbook-multicontact-20261129.md).
 
 The guide describes `PERSONAL.ADR` shared by Address Book and Phone List, with three **application-level tables**: CONFIG, NAMES and DATA. In actual DMDB files the physical **`DBCOLS`** schema table is also present, producing four total physical tables in the measured Address Book profile.
 
