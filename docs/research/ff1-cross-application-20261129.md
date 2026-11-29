@@ -247,20 +247,39 @@ that a "demonstrated application profile" round trip must state:
    holds its own per-character table. A converter that produces only an FF1
    file does not produce an installable Express Publisher font.
 
-The new `deskmate-font compare` command makes the first gate explicit and
-refuses to imply the rest:
+The `deskmate-font compare` command makes the first gate explicit and refuses
+to imply the rest:
 
 ```powershell
 deskmate-font marker --family "FR07 Marker" --face-id 40 --output FR07BASE.FF1
 deskmate-font compare FR07BASE.FF1 --target express-publisher-1.00
-deskmate-font compare FR07BASE.FF1 --target first-publisher-2.01
+deskmate-font compare MASTER.FNT --target first-publisher-2.01
 ```
 
+The candidate need not be a valid FF1 resource. `compare` reads a bounded
+candidate of any container, so a First Publisher `FNT` library, a damaged FF1
+file or an unrelated file produces a report instead of a parse error. The other
+commands still require a strictly parsed FF1 resource. Each report keeps four
+statements apart:
+
+- `checks` are the measured reader's structural preconditions, each `pass`,
+  `fail` or `unknown`. `glyph_outlines` decodes every glyph payload through the
+  outline parser, so a malformed contour stream fails the comparison instead of
+  passing on directory evidence alone.
+- `structural` summarises `checks` only: `pass`,
+  `pass-with-unmeasured-preconditions` or `fail`.
+- `stages` names `registration`, `native_loading`, `glyph_rendering` and
+  `measured_interoperability` separately and leaves each `unmeasured`, or
+  `not-applicable` where the consumer has no such gate.
+- `restrictions` lists what the consumer requires beyond the file itself.
+
 On the base marker face the Express Publisher report passes every structural
-check and returns `requires-native-verification`, naming the required companion
-fonts, the registration step and the profile-evidence gap. Against First
-Publisher it returns `incompatible` and names the container mismatch. No
-command in this set claims rendering.
+check and returns `pass-with-unmeasured-preconditions`, naming the required
+companion fonts, the registration step and the profile-evidence gap. Against
+First Publisher the same file returns `fail` and names the container mismatch,
+while a real `FNT` resource map returns a structural `pass` with every other
+stage left unmeasured. No command in this set claims registration, loading or
+rendering.
 
 ## Negative controls
 
@@ -274,6 +293,34 @@ command in this set claims rendering.
   is a real absence rather than a silent rewrite.
 - First Publisher's refutation does not rest on one library: all five were
   parsed, and the whole distribution was searched for FF1 signatures.
+
+## Correction after independent review
+
+Pull request #256's first head (`378cb52`) passed the hosted workflows, but two
+review findings were upheld against it. Both were in the comparison tool, not in
+the native evidence:
+
+1. `deskmate-font compare` parsed the candidate as FF1 before dispatching, so a
+   First Publisher `FNT` file or a malformed FF1 file exited with a parser error
+   instead of producing a compatibility report. `compare` now reads a bounded
+   candidate (32 MiB) and passes the raw bytes to `compare_face`, while
+   `inspect`, `validate`, `roundtrip`, `export` and `specimen` still parse
+   strictly.
+2. `compare_face` never validated glyph payloads, so mutating the first contour
+   opcode of `fonts/fr07-marker-base.ff1` to `0xff` still produced a structurally
+   compatible report. The new `glyph_outlines` check decodes every glyph through
+   `parse_glyph_outline` and reports the first failure.
+
+The former `verdict` key became `structural`, with
+`pass-with-unmeasured-preconditions` as its strongest non-failing value, and a
+separate `stages` map carries registration, native loading, glyph rendering and
+measured interoperability. No single value now reads as an interoperability
+claim. Regression coverage was added at both the API and CLI levels for a valid
+FF1 fixture, the mutated fixture, a First Publisher resource map (including one
+larger than the FF1 snapshot limit) and an unrelated container. The correction
+reconciled with `origin/main` at `3dded51`, preserving the integrated fixtures,
+manifests, research records and audit allowlists. No emulator was launched for
+it and no native result changed.
 
 ## What this campaign did not do
 

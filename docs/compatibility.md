@@ -19,12 +19,20 @@ offline FIG editor have their own measured profiles. See
 
 ## Font resources across applications
 
-`deskmate-font compare FACE.FF1 --target TARGET` reports whether an FF1
-resource satisfies the measured reader conditions of a named consumer, and
-never claims that the consumer renders it. Targets are DeskMate Draw and Text
-03.05, Express Publisher 1.00 and PFS: First Publisher 2.01. Each report
-separates structural validity from native loading and lists the consumer's own
-preconditions.
+`deskmate-font compare CANDIDATE --target TARGET` reports whether a resource
+satisfies the measured reader conditions of a named consumer. Targets are
+DeskMate Draw and Text 03.05, Express Publisher 1.00 and PFS: First Publisher
+2.01. The candidate may be FF1 or another container, and need not parse as FF1:
+a First Publisher `FNT` library, a damaged FF1 file and an unrelated file each
+produce a report rather than an error.
+
+Each report keeps the gates apart. `checks` are the reader's structural
+preconditions, including a `glyph_outlines` check that decodes every glyph
+payload, and `structural` summarises them as `pass`,
+`pass-with-unmeasured-preconditions` or `fail`. `stages` then records
+`registration`, `native_loading`, `glyph_rendering` and
+`measured_interoperability` separately and leaves them `unmeasured` unless that
+evidence exists. No report claims that the consumer renders anything.
 
 Measured limits, from the
 [FF1 cross-application report](research/ff1-cross-application-20261129.md):

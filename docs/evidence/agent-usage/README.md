@@ -197,6 +197,16 @@ The initial supplemental receipt contract (schema version 1) includes:
   not a fix; the hosted failure recorded above for job `141316382779` remains
   open evidence under its own investigation. No production or harness code was
   changed and no gate was weakened.
+- [FF1 cross-application completion](freebuff-ff1-cross-application-001-completion.json)
+  and [review corrections](freebuff-ff1-cross-application-001-review-corrections.json)
+  — receipts for the
+  [cross-application font report](../../research/ff1-cross-application-20261129.md).
+  The completion round measures one exclusive emulator session, its emulated
+  time, its captures and the installed faces and First Publisher files it read.
+  The correction round launched no emulator and adds no native evidence; it
+  records the two upheld comparison-tool findings, their fixes and the
+  reconciliation with `origin/main` `3dded51`. Model identity, tokens and quota
+  remain unknown and are recorded as null.
 Freebuff's initial read-only evaluation reported that its agent tools did not
 expose model identity, context size or quota. The desktop model selector and
 usage UI are possible manual observation sources, but API/collector support,

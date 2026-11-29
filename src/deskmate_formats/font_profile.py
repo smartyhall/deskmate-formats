@@ -5,13 +5,21 @@ acceptable to a stated consumer, and which parts of acceptance can only be
 decided natively?  It never modifies the candidate and never claims that a
 consumer rendered anything.
 
-Three separations are deliberate:
+Four separations are deliberate:
 
-* a *structural* pass says the measured reader's preconditions hold;
-* a *native* step (loading, registration, selection, rendering, persistence)
-  is reported as unmeasured unless this module was given that evidence;
+* a *structural* pass says the measured reader's preconditions hold, including
+  that every glyph payload decodes through the outline parser;
+* ``stages`` names the other gates — registration, native loading, glyph
+  rendering and measured interoperability — and leaves each unmeasured unless
+  this module was given that evidence;
+* ``structural`` summarises ``checks`` only.  Even its strongest value,
+  ``pass-with-unmeasured-preconditions``, is not an interoperability claim;
 * a foreign container is identified, not decoded.  The First Publisher FNT
   glyph grammar remains opaque.
+
+A candidate need not be a valid FF1 resource.  Callers pass raw bytes, so an
+FNT library, a damaged FF1 file or an unrelated container produces a report
+rather than an exception.
 """
 from dataclasses import asdict, dataclass
 from hashlib import sha256
@@ -19,7 +27,7 @@ from struct import error as StructError, unpack_from
 
 from .font_resources import (
     DIRECTORY_OFFSET, MAX_SIZE, RECORD_SIZE, FontResourceError, parse_bytes,
-    parse_glyph_index,
+    parse_glyph_index, parse_glyph_outline,
 )
 from .ff1 import NATIVE_DIRECTORY_OFFSET
 
@@ -95,9 +103,27 @@ def _check(check, state, detail):
     return Check(check, state, detail)
 
 
-def _finalise(report):
+def _finalise(report, target):
+    """Summarise the checks and keep the unmeasured gates distinct."""
     report['checks'] = [asdict(item) if isinstance(item, Check) else item
                         for item in report['checks']]
+    states = {item['state'] for item in report['checks']}
+    structural = ('fail' if 'fail' in states else
+                  'pass-with-unmeasured-preconditions' if 'unknown' in states else
+                  'pass')
+    report['structural'] = structural
+    report['stages'] = {
+        'structural': structural,
+        'registration': 'unmeasured' if 'registration' in target else 'not-applicable',
+        'native_loading': 'unmeasured',
+        'glyph_rendering': 'unmeasured',
+        'measured_interoperability': 'unmeasured',
+    }
+    if structural != 'fail':
+        report['limitations'].append(
+            'a structural result covers only the measured reader preconditions; '
+            'registration, native loading, glyph rendering and measured '
+            'interoperability are separate gates and are left unmeasured here')
     return report
 
 
@@ -189,6 +215,15 @@ def _ff1_checks(data, target):
         units_ok = index.units_per_em_word == target['units_per_em']
         checks.append(_check('units_per_em', 'pass' if units_ok else 'fail',
                              f'{index.units_per_em_word}; target {target["units_per_em"]}'))
+        try:
+            for entry in index.entries:
+                parse_glyph_outline(data, entry)
+            outline_error = None
+        except FontResourceError as problem:
+            outline_error = str(problem)
+        checks.append(_check('glyph_outlines', 'fail' if outline_error else 'pass',
+                             outline_error or f'{len(index.entries)} glyph payload(s) '
+                                              'decoded by the outline parser'))
     return checks, resource, index
 
 
@@ -221,7 +256,12 @@ def _measurements(data, resource, index):
 
 
 def compare_face(data, target_name):
-    """Report which structural preconditions of a measured consumer hold."""
+    """Report which structural preconditions of a measured consumer hold.
+
+    The candidate is raw bytes of any container.  Malformed FF1 structures,
+    malformed glyph payloads and foreign containers are reported as failed
+    structural checks, not raised as parsing errors.
+    """
     if target_name not in TARGETS:
         raise FontResourceError(f'unknown target: {target_name}')
     target = TARGETS[target_name]
@@ -233,10 +273,11 @@ def compare_face(data, target_name):
         'candidate_size': len(data),
         'container': container,
         'checks': [],
+        'stages': {},
+        'structural': None,
         'native_acceptance': 'unverified',
-        'limitations': ['structural comparison only',
-                        'a structurally acceptable face still needs a native load, '
-                        'selection and rendering trial'],
+        'limitations': ['structural comparison only; this report does not claim '
+                        'registration, loading or rendering'],
     }
     if target['kind'] == 'fnt':
         recognised = (container.get('container') == target['container']
@@ -246,14 +287,13 @@ def compare_face(data, target_name):
                    'big-endian resource map with FONT type' if recognised
                    else f'candidate is {container.get("container", "unknown")}; '
                         'First Publisher FNT is a big-endian resource map with FONT type')]
-        report['verdict'] = 'compatible' if recognised else 'incompatible'
         report['limitations'].append('the FNT glyph payload grammar is not decoded')
-        return _finalise(report)
+        return _finalise(report, target)
     if container.get('container') != 'ff1' and data[:5] not in target['outer']:
         report['checks'] = [_check('outer_signature', 'fail',
-                                   f'candidate is {container.get("container", "unknown")}, not an FF1 resource')]
-        report['verdict'] = 'incompatible'
-        return _finalise(report)
+                                   f'candidate is {container.get("container", "unknown")}, '
+                                   'not an FF1 resource')]
+        return _finalise(report, target)
     checks, resource, index = _ff1_checks(data, target)
     report['checks'] = checks
     report['measurements'] = _measurements(data, resource, index)
@@ -273,8 +313,4 @@ def compare_face(data, target_name):
     if 'registration' in target:
         report['checks'].append(_check('registration', 'unknown', target['registration']))
     report['restrictions'] = list(target['restrictions'])
-    states = {item.state for item in report['checks']}
-    report['verdict'] = ('incompatible' if 'fail' in states else
-                         'requires-native-verification' if 'unknown' in states else
-                         'compatible')
-    return _finalise(report)
+    return _finalise(report, target)

@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff native desktop agent",
+  "campaign_id": "fr07-ff1-cross-application",
+  "checkpoint": "review-corrections",
+  "observed_at_utc": "2026-11-29",
+  "observed_at_note": "Host date 2026-11-29; exact UTC instant unknown to agent tools.",
+  "git_revision": null,
+  "git_revision_note": "The receipt ships with the commit it describes; the branch freebuff/format-fr07-ff1-cross-application and pull request #256 carry the exact head. Reconciliation base was origin/main 3dded51.",
+  "execution_mode": "native desktop agent; dedicated worktree; no emulator launched; no guest disk or image touched; no host input injection; no MCP server",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools. No paid provider was connected, no credits purchased and no reset redeemed.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "deskmate_formats.automation.client protocol 1",
+    "detail": "The campaign's own focused unittest runs, the repository audit, the readiness validator, a wheel and sdist build, Ruff and REUSE over the working tree. No new native measurement was taken."
+  },
+  "coverage": "Correction round on the FR-07 comparison tool only: compare reads bounded raw candidates instead of requiring a prior FF1 parse, glyph payloads are validated through the outline parser, and the structural summary is separated from registration, native loading, glyph rendering and measured interoperability. Regression coverage spans valid FF1, malformed FF1, First Publisher FNT and incompatible container candidates at both the API and CLI levels. The integrated origin/main was reconciled and the previously committed fixtures, manifests, research records and audit allowlists were preserved.",
+  "attribution_limits": "One build each of Express Publisher 1.00 and PFS: First Publisher 2.01, one DeskMate 03.05 host and one emulator executable remain the native scope of the earlier checkpoint. This round added no native evidence and changed no native result; the earlier registration, rendering, save and cold-reopen gaps stand unchanged. Commercial font bytes stay private and are identified only by hash.",
+  "status": "review corrections complete: both upheld findings fixed and regression-tested, origin/main reconciled, and the earlier bounded native result preserved without new experimentation",
+  "measurements": [
+    {
+      "name": "focused_portable_tests",
+      "value": 34,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "final",
+      "observed_at": "review-corrections",
+      "reset_boundary": null
+    },
+    {
+      "name": "review_findings_adjudicated",
+      "value": 2,
+      "unit": "findings",
+      "scope": "campaign",
+      "semantics": "final",
+      "observed_at": "review-corrections",
+      "reset_boundary": null
+    },
+    {
+      "name": "native_sessions",
+      "value": 0,
+      "unit": "launches",
+      "scope": "campaign",
+      "semantics": "incremental",
+      "observed_at": "review-corrections",
+      "reset_boundary": null
+    }
+  ],
+  "measurement_note": "Provider allowance, tokens, context size and quota remain unobservable to the agent. No figure is estimated, and the zero native-session count is the measured scope of this round rather than an inferred one.",
+  "checks": {
+    "focused_suite": "PYTHONPATH=src python -m unittest tests.portable.test_font_profile tests.portable.test_ff1 tests.portable.test_font_resources - 34 tests, OK",
+    "readiness": "python tools/verify_format_readiness.py - exit 0",
+    "packaged_audit_equality": "tools/audit_repository.py and src/deskmate_formats/supervisor/repository_audit.py are byte-identical; tests.portable.test_draw_comparison_audit passes against both",
+    "packaging": "python -m build - wheel and sdist built; no application-generated font fixture packaged",
+    "repository_audit": "python tools/audit_repository.py - passed",
+    "ruff": "ruff check on the touched Python files - all checks passed",
+    "reuse": "reuse lint - compliant"
+  },
+  "review_corrections": [
+    {
+      "finding": "compare dispatched only after a successful FF1 parse, so FNT and malformed FF1 candidates produced parser errors",
+      "disposition": "fixed: compare reads a bounded raw candidate (32 MiB) and calls compare_face directly; inspect, validate, roundtrip, export and specimen keep strict parsing",
+      "regression": "CLI tests for a valid FF1 fixture, the mutated fixture, a First Publisher resource map larger than the FF1 snapshot limit, an unrelated container, and a strict-command rejection"
+    },
+    {
+      "finding": "compare_face reported structural compatibility while glyph outline syntax was malformed",
+      "disposition": "fixed: a glyph_outlines check decodes every glyph payload through parse_glyph_outline and fails the structural summary on the first error",
+      "regression": "API test mutating the first contour opcode of fonts/fr07-marker-base.ff1 to 0xff, plus the strict-parser control"
+    },
+    {
+      "finding": "a single verdict value could read as an interoperability claim",
+      "disposition": "fixed: verdict became structural (pass, pass-with-unmeasured-preconditions, fail) and stages now carries registration, native loading, glyph rendering and measured interoperability separately",
+      "regression": "stage assertions in the Draw, Express Publisher and FNT comparison tests, and documentation updates in the report and compatibility page"
+    }
+  ],
+  "private_evidence": "The earlier campaign registry, driver scripts, framebuffer captures, staged floppy image and stopped guest disk remain outside Git and were not opened by this round; the report publishes hashes and representative captures only."
+}

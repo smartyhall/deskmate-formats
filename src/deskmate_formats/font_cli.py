@@ -1,4 +1,11 @@
-"""Inspect, build and interchange measured DeskMate FF1 outlines."""
+"""Inspect, build and interchange measured DeskMate FF1 outlines.
+
+``compare`` is deliberately different from the other commands: it reads a
+bounded candidate of any container, because deciding whether a file is
+structurally compatible with a consumer must also work for files that are not
+valid FF1 resources at all.  Every other command still requires a strictly
+parsed FF1 resource.
+"""
 import argparse
 from hashlib import sha256
 import json
@@ -12,9 +19,22 @@ from .font_profile import TARGETS, compare_face
 from .font_resources import MAX_SIZE, FontResourceError, OutlineFace, parse_bytes, parse_glyph_index
 
 
+COMPARE_LIMIT = 32 * 1024 * 1024
+
+
 def read_resource(path):
     with path.open('rb') as handle:
         return handle.read(MAX_SIZE + 1)
+
+
+def read_candidate(path):
+    """Read a bounded candidate of any container, not only an FF1 snapshot."""
+    with path.open('rb') as handle:
+        data = handle.read(COMPARE_LIMIT + 1)
+    if len(data) > COMPARE_LIMIT:
+        raise FontResourceError(f'candidate exceeds the {COMPARE_LIMIT // (1024 * 1024)} MiB '
+                                'comparison limit')
+    return data
 
 
 def inspect(data):
@@ -37,6 +57,53 @@ def inspect(data):
     }
 
 
+def build(args, source, resource):
+    """Run one command that produces or checks a strictly parsed FF1 resource."""
+    if args.command in ('inspect', 'validate'):
+        result = inspect(source)
+        if args.command == 'validate':
+            result['exact_roundtrip'] = serialize_resource(resource) == source
+            if not result['exact_roundtrip']:
+                raise FontResourceError('reconstruction differs from source bytes')
+        return result
+    if args.command == 'create':
+        resource = geometric_face(args.family, face_id=args.face_id)
+        output = serialize_resource(dixon_slot(resource) if args.dixon_slot else resource)
+    elif args.command == 'marker':
+        resource = marker_face(args.family, face_id=args.face_id, profile=args.profile)
+        output = serialize_resource(dixon_slot(resource) if args.dixon_slot else resource)
+    elif args.command == 'import':
+        from .ff1_interchange import import_outline
+        with args.source.open('rb') as handle:
+            source = handle.read(COMPARE_LIMIT + 1)
+        if len(source) > COMPARE_LIMIT:
+            raise FontResourceError('modern font exceeds the 32 MiB input limit')
+        resource, report = import_outline(source, args.family, face_id=args.face_id,
+                                          native_text_map=args.native_text_map)
+        output = serialize_resource(dixon_slot(resource) if args.dixon_slot else resource)
+    elif args.command == 'export':
+        from .ff1_interchange import export_cff
+        output = export_cff(resource, native_text_map=args.native_text_map)
+    elif args.command == 'specimen':
+        from .draw_writer import new_outline_drawing
+        face = OutlineFace(resource.family, sha256(source).hexdigest(), parse_glyph_index(source), source)
+        output = new_outline_drawing(face, args.text, (450, 1200), point_size=args.point_size,
+                                     width_percent=args.width)
+    else:
+        output = serialize_resource(resource)
+        if output != source:
+            raise FontResourceError('reconstruction differs from source bytes')
+    with args.output.open('xb') as target:
+        target.write(output)
+    result = {'size': len(output), 'sha256': sha256(output).hexdigest()}
+    if args.command == 'import':
+        result.update(report)
+    if args.command == 'export':
+        result['limits'] = ['base outlines and nominal advances only', 'bounds-derived vertical metrics',
+                            'native metadata and auxiliary data omitted']
+    return result
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     subcommands = parser.add_subparsers(dest='command', required=True)
@@ -57,6 +124,9 @@ def main(argv=None):
                              help='emit the base or the observed extended signature profile')
         if command == 'compare':
             sub.add_argument('--target', required=True, choices=tuple(TARGETS))
+            sub.description = ('identify a candidate resource and its structural preconditions; '
+                               'the candidate need not be valid FF1, and the report never claims '
+                               'registration, native loading, rendering or interoperability')
         if command in ('import', 'export'):
             sub.add_argument('--native-text-map', action='store_true',
                              help='translate CP437 through the measured Draw base-outline slot map')
@@ -65,54 +135,15 @@ def main(argv=None):
             sub.add_argument('--point-size', type=int, default=36)
             sub.add_argument('--width', type=int, default=100)
     args = parser.parse_args(argv)
+    source = resource = None
     try:
-        if args.command in ('inspect', 'validate', 'roundtrip', 'export', 'specimen', 'compare'):
-            source = read_resource(args.source)
-            resource = parse_resource(source)
         if args.command == 'compare':
-            result = compare_face(source, args.target)
-        elif args.command in ('inspect', 'validate'):
-            result = inspect(source)
-            if args.command == 'validate':
-                result['exact_roundtrip'] = serialize_resource(resource) == source
-                if not result['exact_roundtrip']:
-                    raise FontResourceError('reconstruction differs from source bytes')
+            result = compare_face(read_candidate(args.source), args.target)
         else:
-            if args.command == 'create':
-                resource = geometric_face(args.family, face_id=args.face_id)
-                output = serialize_resource(dixon_slot(resource) if args.dixon_slot else resource)
-            elif args.command == 'marker':
-                resource = marker_face(args.family, face_id=args.face_id, profile=args.profile)
-                output = serialize_resource(dixon_slot(resource) if args.dixon_slot else resource)
-            elif args.command == 'import':
-                from .ff1_interchange import import_outline
-                with args.source.open('rb') as handle:
-                    source = handle.read(32 * 1024 * 1024 + 1)
-                if len(source) > 32 * 1024 * 1024:
-                    raise FontResourceError('modern font exceeds the 32 MiB input limit')
-                resource, report = import_outline(source, args.family, face_id=args.face_id,
-                                                  native_text_map=args.native_text_map)
-                output = serialize_resource(dixon_slot(resource) if args.dixon_slot else resource)
-            elif args.command == 'export':
-                from .ff1_interchange import export_cff
-                output = export_cff(resource, native_text_map=args.native_text_map)
-            elif args.command == 'specimen':
-                from .draw_writer import new_outline_drawing
-                face = OutlineFace(resource.family, sha256(source).hexdigest(), parse_glyph_index(source), source)
-                output = new_outline_drawing(face, args.text, (450, 1200), point_size=args.point_size,
-                                             width_percent=args.width)
-            else:
-                output = serialize_resource(resource)
-                if output != source:
-                    raise FontResourceError('reconstruction differs from source bytes')
-            with args.output.open('xb') as target:
-                target.write(output)
-            result = {'size': len(output), 'sha256': sha256(output).hexdigest()}
-            if args.command == 'import':
-                result.update(report)
-            if args.command == 'export':
-                result['limits'] = ['base outlines and nominal advances only', 'bounds-derived vertical metrics',
-                                    'native metadata and auxiliary data omitted']
+            if args.command in ('inspect', 'validate', 'roundtrip', 'export', 'specimen'):
+                source = read_resource(args.source)
+                resource = parse_resource(source)
+            result = build(args, source, resource)
     except ImportError:
         parser.exit(2, 'outline interchange requires deskmate-formats[fonts]\n')
     except (OSError, ValueError) as error:
