@@ -513,7 +513,14 @@
         "conditional Find dialog availability and cancellation",
         "DESK FORMSET new schema and one-record save (QRECORD empty and one)",
         "HU002 empty form, eight unsorted records, sort, and delete-then-insert churn",
-        "DBrepair two healthy controls and six single-defect inputs, re-opened in Filer"
+        "DBrepair two healthy controls and six single-defect inputs, re-opened in Filer",
+        "G10 no-edit reopen of F04 and F07: byte-identical disks",
+        "G11 paused pre-close image equal to the parent: no write before clean close",
+        "G12 sole-key sort reversing index tuple order while rows and identifiers stay put",
+        "G15-G16 middle-row growth and deletion, including compaction and identifier renumbering",
+        "G17-G20 fit-in-page allocation and a second index page across 175 records",
+        "G18-G19 delete-then-insert with no reuse of the freed span",
+        "G21 native acceptance of a tool-built record"
       ],
       "known_tools": {
         "readers": [
@@ -521,7 +528,9 @@
           "src/deskmate_formats/filer_graphics.py",
           "deskmate-preserve"
         ],
-        "writers": [],
+        "writers": [
+          "src/deskmate_formats/filer_writer.py (bounded, opt-in one-record appender)"
+        ],
         "converters": [
           "Preservation Workbench records CSV and card/report SVG"
         ],
@@ -535,7 +544,7 @@
         "DMMDSERI/DMMDB resources"
       ],
       "independent_reader": "yes: bounded DMDB schema, rows, indexes and GRAPHICS; accepts QRECORD and the measured page-growth profile, rejects the native shorter sort descriptor",
-      "independent_writer": "no",
+      "independent_writer": "bounded: opt-in one-record appender for a measured single-DATA-table, single-index-page 3.05 database; reproduces the native one-record QRECORD file byte-for-byte and refuses unmeasured schemas, page states, collation and profiles",
       "known_regions": [
         "LAYOUTS 13-column semantics",
         "DATA records",
@@ -545,21 +554,19 @@
       "unresolved": [
         "LAYOUTS TYPE code placement",
         "GRAPHICS ASCII encoding algorithm",
-        "nonterminal growth observed before close rather than after it",
-        "distinct-key ordering that reverses index order",
-        "conditional Find with a valid predicate",
-        "second and later DATA index pages",
-        "allocation boundary between page growth and hole reuse",
+        "conditional Find operator has no qualified input path (blocked 2026-11-29)",
+        "second DATA index page is unmeasured for writing",
+        "record identifiers above 255 live rows",
         "PRINT record/report enablement (#54)"
       ],
       "cross_version": "not compared; 3.0 guide wording differs from installed 3.05 tables",
-      "native_acceptance": "none for project output; native edits and deletions observed",
+      "native_acceptance": "one tool-generated one-record QRECORD database opened in native Filer, counted 1 of 1 and saved with no byte changed (2026-11-29)",
       "blockers": [
         "no project writer",
         "allocator trigger and index-page growth unmeasured",
         "conditional Find and reversing sort unmeasured"
       ],
-      "next_experiment": "snapshot a nonterminal growth before close, sort on a key that reverses index order, run a valid conditional Find, and measure the DATA and index allocation boundary",
+      "next_experiment": "qualify a direction-symmetric pointer or a documented Find accelerator, then run the conditional Find controls; otherwise measure the index routing rule with a controlled second page",
       "resources": [
         "exclusive 86Box guest",
         "private F00 baseline and CARMAINT sample"
@@ -568,21 +575,23 @@
         "dmdb.shared-framing"
       ],
       "evidence": [
-        "docs/research/filer-native-20261117.md",
+        "docs/research/filer-lifecycle-20261129.md",
+        "docs/evidence/fr01-filer-lifecycle-20261129.json",
         "docs/research/historical-utility-qualification-002.md",
         "docs/research/filer-f00-f02.md",
         "docs/research/filer-native-runbook.md",
-        "docs/research/graphics-native-20261117.md"
+        "docs/research/graphics-native-20261117.md",
+        "docs/research/filer-native-20261117.md"
       ],
-      "uncertainty": "moderate: lifecycle and reader are measured; allocator, ordering and encoded graphics remain open",
+      "uncertainty": "low for the measured single-page lifecycle and allocator; moderate for the index routing rule, conditional Find and record counts above 255",
       "readiness": {
         "historical_identification": "repeatable",
         "native_environment": "repeatable",
         "native_specimen_generation": "repeatable",
         "structural_understanding": "bounded",
         "independent_decoding": "bounded",
-        "independent_encoding": "not-investigated",
-        "native_interoperability": "not-investigated",
+        "independent_encoding": "bounded",
+        "native_interoperability": "bounded",
         "cross_version_interoperability": "evidence-acquired",
         "workbench_integration": "repeatable"
       }
@@ -1723,7 +1732,8 @@
         "E15-E19 allocation and reuse",
         "Filer deletion and chain growth",
         "Home Organizer schema comparison",
-        "Calendar index repartition"
+        "Calendar index repartition",
+        "Filer positional identifiers and fit-in-page allocation (2026-11-29)"
       ],
       "known_tools": {
         "readers": [
@@ -1774,6 +1784,7 @@
       ],
       "depends_on": [],
       "evidence": [
+        "docs/research/filer-lifecycle-20261129.md",
         "docs/research/cross-application-db.md",
         "docs/research/database-components.md",
         "docs/research/database-call-review.md",

@@ -114,6 +114,12 @@ The initial supplemental receipt contract (schema version 1) includes:
   and the zero-byte native transfer attempt come from the relay journals and the
   FAT extraction receipts; emulated guest time is null because the stations were
   left running at handoff, and model identity and quota remain unknown.
+- [Filer lifecycle startup](freebuff-format-fr01-filer-lifecycle-001-startup.json)
+  and [completion](freebuff-format-fr01-filer-lifecycle-001-completion.json) — the
+  [FR-01 Filer lifecycle campaign](../../research/filer-lifecycle-20261129.md).
+  Emulated guest time, native sessions, captures and published fixtures are
+  measured; model identity and provider quota remain unknown and are recorded
+  as null.
 
 - [Worksheet encoding and writer startup](freebuff-fr06-worksheet-encoding-startup.json),
   [native checkpoint](freebuff-fr06-worksheet-encoding-checkpoint-native.json) and

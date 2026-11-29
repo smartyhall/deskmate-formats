@@ -2545,6 +2545,22 @@
       "caption": "The native re-save N04.WKS, cold-reopened in a fresh guest process, displaying the same four cells as the tool-built original.",
       "alt": "A DeskMate Worksheet grid titled N04.WKS showing the same four values as the tool-built file, 2.00 and 3.00 in row 1, MIX7 at row 3 and FNORD at row 5, with the NUMBER indicator lit.",
       "rights_note": "Native guest framebuffer, unaltered; synthetic test data only. Historical UI documentation under the operator's 2026-11-21 documentary-image authorization. Original interface: Tandy Corporation. Original vendor rights are retained."
+    },
+    {
+     "id": "ui.filer.count-tool-file",
+     "path": "format-fr01/ui.filer.count-tool-file.png",
+     "sha256": "4b3cd80a50e39b520b44bfc5f059127656d6e66077d3511eaa972532182d5f7e",
+     "source_sha256": "4b3cd80a50e39b520b44bfc5f059127656d6e66077d3511eaa972532182d5f7e",
+     "size": 12456,
+     "width": 640,
+     "height": 480,
+     "origin": "documentary-software-ui-capture",
+     "source_id": "deskmate-visual-fr01-g21-count",
+     "caption": "Filer reports one record selected out of one in a QRECORD database built by the project's writer rather than by the application.",
+     "alt": "Filer message box reading: 1 records are selected out of the 1 in the file, with OK highlighted, over a form showing the single value M9K2.",
+     "rights_note": "Historical UI documentation under the operator's 2026-11-21 documentary-image authorization. Original interface: Tandy Corporation. Original vendor rights are retained. Captured in the campaign's own emulated guest with synthetic data.",
+     "page_id": "research.filer",
+     "section_heading": "Native acceptance of a generated record"
     }
   ]
 }
