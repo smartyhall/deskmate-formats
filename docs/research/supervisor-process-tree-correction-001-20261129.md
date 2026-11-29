@@ -455,7 +455,8 @@ writer exactly as the regression does: 6 absent, **19 existing-empty**, 1 comple
 That is the window the earlier read could not see, reproduced with the payload this
 fixture actually uses.
 
-Verification at the submitted head:
+Verification at that round's head (`ff3dacb`), which §13 re-ran after the later
+base reconciliation:
 
 | Check | Result |
 | --- | --- |
@@ -489,13 +490,87 @@ and its POSIX consequence is that the fixture starts `sys.executable` there — 
 it started before this campaign. Identity checks narrow the cleanup window; they do
 not close it.
 
+## 13. Base reconciliation with merged #248
+
+#248 is merged to `main` as `099f1ae` (parents `cddb7ef` and `edd5382`). This branch
+merged that `main` in an ordinary merge commit `ca9abcf`, so `origin/main` is again
+an ancestor of the head and the pull request is not built on a superseded base.
+
+**This reconciliation found no textual conflict to resolve, and the record says so
+rather than describing one.** Before the merge, `git merge-tree --write-tree
+origin/main HEAD` reported no conflicted path, and the hosted pull request reported
+the pre-merge head `ff3dacb` as `MERGEABLE` with merge state `CLEAN`. The two sides
+add disjoint files: `git diff 099f1ae..HEAD` lists only this branch's own files —
+17 at the head that carries this section, which are `ff3dacb`'s 15 plus this round's
+receipt and its sidecar — and none of #248's 16 additions appear in that diff at all. What was actually stale was
+the base, the verification counts measured against the pre-#248 tree, and the
+receipt index, all of which §13 and the accompanying receipt bring forward.
+
+Everything #248 merged is present and byte-unchanged at this head:
+
+- `docs/research/deskmate-telecom-003.md` and `deskmate-telecom-004-procedure.md`
+  with their REUSE sidecars, and its chronology line in `docs/hubs/research.md`;
+- `docs/evidence/telecom-003-activity.json` with its sidecar;
+- the usage-ledger entry
+  `docs/evidence/agent-usage/freebuff-telecommunications-003-completion.json` with
+  its sidecar;
+- the `research.telecom-003` entry in `docs/site/page-map.json`;
+- its four reference images under `website/src/assets/reference/telecom-003/`, their
+  sidecars and their `website/reference-images.json` manifest entries.
+
+The repository-wide counts move with that tree, and the arithmetic is checkable:
+`python -m reuse lint` reports 2 368 compliant files on the merged tree where the
+clean `ff3dacb` tree reported 2 360, and #248 adds exactly eight files that REUSE
+counts — four documents/records and four images, whose `.license` sidecars are not
+counted separately. This round's own receipt makes the submitted tree 2 369, because
+its sidecar is not counted either. `python tools/audit_repository.py` passes with
+4 742 source files and 162 documentary site images checked.
+
+No production behaviour changed: `git diff --name-only origin/main...HEAD -- src` is
+empty, so the Supervisor package itself is identical to `main`.
+
+Verification at the merged tree (`ca9abcf`, the merge of `ff3dacb` and `099f1ae`;
+the record and receipt changes follow in one commit on top of it, which changes no
+source file and no test):
+
+| Check | Result |
+| --- | --- |
+| `test_supervisor_process_tree`, system interpreter | 14 tests, `OK (skipped=2)`, 10.621 s |
+| `test_supervisor_process_tree`, wheel installed in an environment | 14 tests, `OK (skipped=2)`, 8.086 s |
+| `test_supervisor_job_object`, system interpreter | 4 tests, `OK`, 1.018 s |
+| `test_supervisor_driver`, wheel environment | 34 tests, `OK`, 82.754 s |
+| `test_reference_pages` + `test_ci_scope`, merged page map and CI scope | 34 tests, `OK`, 0.535 s |
+| Control: non-atomic writers, both regression versions | 6 cases, as tabulated in §12 |
+| `ruff check src tests/portable tools` | all checks passed |
+| `python -m reuse lint` | 2 369 / 2 369 files compliant (2 368 on the merged tree before this receipt) |
+| `python tools/audit_repository.py` | passed; 4 742 source files, 162 documentary images |
+| `python -m build --wheel` | 628 681-byte `0.1.0.dev0` wheel; 136 `.py` members byte-identical to `src`, 280 package members, no test or fixture entries |
+| Wheel installed into a fresh environment | imported from that environment's `site-packages` |
+| `git diff --name-only origin/main...HEAD -- src` | empty |
+
+The non-atomic control was re-run against the merged fixture, not re-described:
+the empty-hold writer still **passes** the pre-correction regression and **fails**
+this one with `[()] != []`, the split-pair writer fails both (`['14948']` here,
+`('12136',)` there), and the atomic writer passes both. Its poll counts are
+unchanged: empty-hold 6 absent, 19 existing-empty, 1 complete; split-pair 6 absent,
+0 existing-empty, 1 complete.
+
+Limits: the same single Windows host and CPython build as §12, and the two
+POSIX-only tests still skip here. The merge changes no fixture logic, so it re-opens
+no finding — §5.1, §5.2 and §8 stand as recorded. These records are not staged site
+pages and were not in the page map before this campaign, so #248's page-map and
+research-hub additions need no counterpart entry from this branch; the page map and
+CI-scope validators pass on the merged files as #248 left them.
+
 Usage accounting for this campaign is in the
 [startup](../evidence/agent-usage/freebuff-supervisor-process-tree-correction-001-20261129-startup.json),
 [completion](../evidence/agent-usage/freebuff-supervisor-process-tree-correction-001-20261129-completion.json)
 and [reconciliation](../evidence/agent-usage/freebuff-supervisor-process-tree-correction-001-20261129-reconciliation.json)
-receipts, and the [final integration](../evidence/agent-usage/freebuff-supervisor-process-tree-correction-001-20261129-final-integration.json)
-receipt covers §12. Model identity, tokens, quota and paid spend are not observable
-from the agent's tools and are recorded as unknown.
+receipts; the [final integration](../evidence/agent-usage/freebuff-supervisor-process-tree-correction-001-20261129-final-integration.json)
+receipt covers §12, and the [base
+reconciliation](../evidence/agent-usage/freebuff-supervisor-process-tree-correction-001-20261129-base-reconciliation.json)
+receipt covers §13 and pins this head. Model identity, tokens, quota and paid spend
+are not observable from the agent's tools and are recorded as unknown.
 
 Visual exemplars: not applicable. The evidence is process identifiers, job flags
 and test output; there is no visual state to publish.

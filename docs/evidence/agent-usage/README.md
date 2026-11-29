@@ -34,8 +34,9 @@ The initial supplemental receipt contract (schema version 1) includes:
 
 - [Supervisor process-tree correction 001 startup](freebuff-supervisor-process-tree-correction-001-20261129-startup.json),
   [completion](freebuff-supervisor-process-tree-correction-001-20261129-completion.json),
-  [reconciliation](freebuff-supervisor-process-tree-correction-001-20261129-reconciliation.json)
-  and [final integration](freebuff-supervisor-process-tree-correction-001-20261129-final-integration.json)
+  [reconciliation](freebuff-supervisor-process-tree-correction-001-20261129-reconciliation.json),
+  [final integration](freebuff-supervisor-process-tree-correction-001-20261129-final-integration.json)
+  and [base reconciliation](freebuff-supervisor-process-tree-correction-001-20261129-base-reconciliation.json)
   — receipts for the
   [correction record](../../research/supervisor-process-tree-correction-001-20261129.md),
   which reconciles the A1 fixture change of the portable test optimization 002
@@ -43,9 +44,13 @@ The initial supplemental receipt contract (schema version 1) includes:
   The final-integration checkpoint records the merge with that main, the marker
   correction that counts an existing empty marker as a partial publication with
   its non-atomic control, the Windows-only interpreter selection, and the cleanup
-  PID-reuse review. Runs are counted from the campaign's own command history, and
-  the three topology probe cases are the campaign's own measurements; model
-  identity, tokens and quota remain unknown and are recorded as null.
+  PID-reuse review. The base-reconciliation checkpoint records the merge of the tree
+  #248 merged to `main` as `099f1ae`, which was clean because the two sides add
+  disjoint files, and re-verifies the fixture, its non-atomic controls, the rebuilt
+  wheel and the repository checks against it without changing any fixture logic.
+  Runs are counted from the campaign's own command history, and the three topology
+  probe cases are the campaign's own measurements; model identity, tokens and quota
+  remain unknown and are recorded as null.
 - [Portable test optimization 002 startup](freebuff-portable-test-optimization-002-20261129-startup.json)
   and [completion](freebuff-portable-test-optimization-002-20261129-completion.json)
   — receipts for the
