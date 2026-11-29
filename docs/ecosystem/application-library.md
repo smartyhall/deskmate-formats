@@ -162,7 +162,8 @@ storage, not in this repository.
 
 The five Application Library 002 environments are **smoke-tested states, not
 untouched installations**. Each one stopped after its representative workflow,
-so each image contains the synthetic artifact that workflow produced, and the
+so four of them contain the synthetic document their workflow produced; Print
+Magic produced none, so its image holds the installation and no document. The
 Express Publisher image also carries the font files installed at its first
 launch. None of them is a clean post-installation copy, and the campaign did not
 preserve a separate clean install state for any package. A future agent that

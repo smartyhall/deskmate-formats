@@ -406,7 +406,7 @@
           "workflow": "Compose a single text frame, save, rename to a verified name, reopen cold",
           "result": "The application wrote UNTITLED.EPD, the filename its Save As dialog offered; the campaign renamed that file to SYNTH02.EPD in DOS and reopened it cold. The stored text is the intended single line.",
           "document": {
-            "path": "C:\\\\EXPRESS\\\\DOCS\\\\SYNTH02.EPD",
+            "path": "C:\\EXPRESS\\DOCS\\SYNTH02.EPD",
             "bytes": 3572,
             "sha256": "f19d88cd521b0bbf57f28801a4caa810cd9c4409f5768da83e8ec526d4c79d9e",
             "stored_text": "SYNTHETIC PAGE TWO",
@@ -435,12 +435,12 @@
       "existing_research": "Express Publisher native interface frames in the ecosystem catalog; TVDog reference library.",
       "research_opportunities": [
         "Compare .FF1 fonts and printer resources with First Publisher and Print Magic.",
-        "Capture an .EPD document with pointer input and compare its container with .EPB packages.",
+        "Analyse the existing qualified SYNTH02.EPD container against .EPB packages, with additional controlled specimens written through the same save path.",
         "Compare the bundled runtime with the generic 03.05.00 installation."
       ],
       "blockers": [],
       "limitations": [
-        "No document saved; smoke test stops at the Save As dialog.",
+        "Application Library 001 saved no document; its smoke test stops at the Save As dialog. A qualified specimen exists in campaign application-library-002 as SYNTH02.EPD, written under the offered name and renamed in DOS.",
         "Installer options kept at defaults; alternate printers and art-copy option untested.",
         "Bundled runtime must not be confused with the host DeskMate runtime."
       ],
@@ -569,7 +569,7 @@
         "mouse": "PS/2"
       },
       "machine_profile": "tandy1000rsx-dos500",
-      "installed_directory": "C:\\\\QWD",
+      "installed_directory": "C:\\QWD",
       "launcher": "QWD",
       "qualification": "manual-copy qualified",
       "manual_copy_installation": true,
@@ -589,7 +589,7 @@
       "stopped_disk_sha256": "ca0af05d030d1ae3aa44fbfdfa8fe4d50b305b3a2f244720f9ae204a841daa5e",
       "smoke_test": {
         "workflow": "Typed a fictional letter, saved through the exit prompt, exited, reset, and relaunched.",
-        "artifact": "C:\\\\QWD\\\\SYNTH01",
+        "artifact": "C:\\QWD\\SYNTH01",
         "bytes": 1031,
         "sha256": "74c5ddda23402400ea48ae0d8eef1c20c76fdf28c2cd11e017ebfa0ed0fa8a17",
         "reopen_verified": true,
@@ -615,7 +615,8 @@
         "retained": 76,
         "published": 1
       },
-      "baseline_state": "smoke-tested stopped image, not a clean installation"
+      "baseline_state": "smoke-tested stopped image, not a clean installation",
+      "baseline_manifest_path": "baselines/applib-002-qawrite-20261128/baseline-manifest.json"
     },
     {
       "id": "memorymate.deskmate.100",
@@ -649,7 +650,7 @@
         "graphics": "VGA"
       },
       "machine_profile": "tandy1000rsx-dos500",
-      "installed_directory": "C:\\\\MEMO",
+      "installed_directory": "C:\\MEMO",
       "launcher": "MEMODM",
       "qualification": "manual-copy qualified",
       "manual_copy_installation": true,
@@ -671,12 +672,12 @@
         "workflow": "Stored one synthetic indexed card, relaunched cold, then searched for the keyword QUILLFEATHER.",
         "artifacts": [
           {
-            "path": "C:\\\\MEMO\\\\MEMODATA.KEY",
+            "path": "C:\\MEMO\\MEMODATA.KEY",
             "bytes": 3118,
             "sha256": "7d04e56492c2fe70342f0329861d06c79f5b20eaedb6a370da8e87e744d6cfd7"
           },
           {
-            "path": "C:\\\\MEMO\\\\MEMODATA.XXT",
+            "path": "C:\\MEMO\\MEMODATA.XXT",
             "bytes": 25292,
             "sha256": "024ed0dea37a5029538f5b7bb103ea605c0540de7cd2e5af49b3e4ca9cf208a"
           }
@@ -688,8 +689,8 @@
           "matching_records_for_QUILLFEATHER": 1,
           "independently_verified_synthetic_records": 1,
           "total_records": "the packaged sample set plus one synthetic card; not enumerated",
-          "second_record_attempted": false,
-          "second_record_note": "A second card was typed at the DOS prompt instead of the application and was rejected there."
+          "second_record_attempted": true,
+          "second_record_note": "A second card was attempted, but the text was typed at the DOS prompt, which answered 'Bad command or file name'; the attempt never reached the application."
         }
       },
       "native_formats": [
@@ -713,7 +714,8 @@
         "retained": 24,
         "published": 1
       },
-      "baseline_state": "smoke-tested stopped image, not a clean installation"
+      "baseline_state": "smoke-tested stopped image, not a clean installation",
+      "baseline_manifest_path": "baselines/applib-002-memorymate-20261128/baseline-manifest.json"
     },
     {
       "id": "form-finisher.deskmate.101",
@@ -751,7 +753,7 @@
         "graphics": "VGA"
       },
       "machine_profile": "tandy1000rsx-dos500",
-      "installed_directory": "C:\\\\FORMFIN",
+      "installed_directory": "C:\\FORMFIN",
       "launcher": "FF",
       "qualification": "manual-copy qualified",
       "manual_copy_installation": true,
@@ -771,7 +773,7 @@
       "stopped_disk_sha256": "b0d0ba3076059c273cbe3e43fd707de663083a333913cd9df06219a18fad082c",
       "smoke_test": {
         "workflow": "Added one field whose name SYNTH_NAME was accepted and stored in full, saved through the exit prompt, exited, reset, and reopened the form through File > Open.",
-        "artifact": "C:\\\\FORMFIN\\\\SYNTHFRM.FFD",
+        "artifact": "C:\\FORMFIN\\SYNTHFRM.FFD",
         "bytes": 128,
         "sha256": "d00531d916dbacfcdffc9ea5486066c793a7a17460ddb7f034a742ca3791e904",
         "verified_text": "SYNTH_NAME",
@@ -798,14 +800,15 @@
       ],
       "limitations": [
         "Manual file copy, not a vendor-installer qualification.",
-        "The preserved form contains one field; borders, pages and end-user filling are untested.",
+        "The preserved form contains one field; borders, pages, and end-user filling are untested.",
         "The eight-character display of a longer field name is observed once; its scope is not established."
       ],
       "captures": {
         "retained": 19,
         "published": 1
       },
-      "baseline_state": "smoke-tested stopped image, not a clean installation"
+      "baseline_state": "smoke-tested stopped image, not a clean installation",
+      "baseline_manifest_path": "baselines/applib-002-formfinisher-20261128/baseline-manifest.json"
     },
     {
       "id": "print-magic.deskmate.110",
@@ -837,7 +840,7 @@
         "graphics": "VGA"
       },
       "machine_profile": "tandy1000rsx-dos500",
-      "installed_directory": "C:\\\\PRINTMAG",
+      "installed_directory": "C:\\PRINTMAG",
       "launcher": "PM",
       "qualification": "launched only",
       "manual_copy_installation": true,
@@ -881,7 +884,8 @@
         "retained": 14,
         "published": 0
       },
-      "baseline_state": "smoke-tested stopped image, not a clean installation"
+      "baseline_state": "smoke-tested stopped image, not a clean installation",
+      "baseline_manifest_path": "baselines/applib-002-printmagic-20261128/baseline-manifest.json"
     }
   ],
   "queue": [

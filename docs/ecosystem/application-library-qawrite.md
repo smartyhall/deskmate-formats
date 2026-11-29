@@ -1,10 +1,14 @@
 # Q&A Write 1.00 for DeskMate
 
 Q&A Write is Symantec's word processor for DeskMate, and the first package that
-campaign `application-library-002` qualified end to end with the graphical input
-facility. It writes its own documents, reopens them after a full restart, and
-keeps its program files in a directory of its own. Its vendor installer did not
-run, so the installation is a manual copy and is recorded as such.
+campaign `application-library-002` qualified end to end with the graphical
+input facility. Its media identity, artifact extraction, and qualification
+states are recorded in the
+[campaign receipts](../evidence/application-library-002/qualification-receipts.json)
+as `receipt.qawrite.100`. It writes its own documents, reopens them after a
+full restart, and keeps its program files in a directory of its own. Its
+vendor installer did not run, so the installation is a manual copy and is
+recorded as such.
 
 ## Identity
 
@@ -35,12 +39,11 @@ The campaign attempted the vendor procedure twice and both attempts are part of
 the record:
 
 1. DeskMate's own F7 Desktop → Install accessory opened a menu slot and then
-   returned to the desktop with an empty icon. Repeated attempts produced the
-   same result: the accessory registers a slot, but the vendor file copy never
-   runs.
-2. Running the application's installer module directly, `INSTALL.PDM`, printed
-   `Cannot find the installation disk in drive A:` although the media were
-   mounted, writable, and the current drive was A:.
+returned to the desktop with an empty icon in this tested configuration.
+Repeated attempts produced the same result: the accessory registers a slot, but
+the vendor file copy never runs. 2. Running the application's installer module
+directly, `INSTALL.PDM`, printed `Cannot find the installation disk in drive
+A:` although the media were mounted, writable, and the current drive was A:.
 
 With no working vendor path, the program files were copied from the working
 media into `C:\QWD` and the application was launched from there. That is a

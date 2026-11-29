@@ -2,8 +2,11 @@
 
 Print Magic produces cards, banners, and decorated pages on a DeskMate host.
 Campaign `application-library-002` installed a copy, launched the application,
-and stopped there: the editor ignored the input paths available to the campaign,
-so no document was written. The record below is honest about that boundary.
+and stopped there: the editor ignored the input paths available to the
+campaign, so no document was written. The
+[campaign receipts](../evidence/application-library-002/qualification-receipts.json)
+record that boundary as `receipt.printmagic.110`, together with the retained
+observations. The record below is honest about it.
 
 ## Identity
 
@@ -29,9 +32,9 @@ carrying a runtime.
 ## Installation
 
 The vendor accessory was attempted and captured, and produced no file copy, as
-with the other packages in this campaign. The program files were copied from the
-working media into `C:\PRINTMAG`, and `PM` was launched from there. The copy is
-a manual installation.
+with the other manual copies in this campaign in this tested configuration. The
+program files were copied from the working media into `C:\PRINTMAG`, and `PM`
+was launched from there. The copy is a manual installation.
 
 ## Native launch
 

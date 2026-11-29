@@ -443,7 +443,7 @@
   ],
   "baseline_qualification": {
     "kind": "smoke-tested stopped images",
-    "note": "Every preserved 002 environment stopped after its representative workflow, so each image contains the synthetic artifact that workflow produced and the Express Publisher image also contains the fonts installed at first launch. None is a clean post-installation state, and no separate clean install state was preserved.",
+    "note": "Every preserved 002 environment stopped after its representative workflow. Four contain the synthetic document that workflow produced; Print Magic produced none, so its image holds the installation and no document. The Express Publisher image also contains the fonts installed at first launch. None is a clean post-installation state, and no separate clean install state was preserved.",
     "clean_install_state_preserved": false,
     "baselines": [
       {
@@ -457,7 +457,9 @@
         "program_bytes": 518379,
         "synthetic_artifacts": [
           "SYNTH01, 1,031 bytes"
-        ]
+        ],
+        "manifest": "baselines/applib-002-qawrite-20261128/baseline-manifest.json",
+        "manifest_published": false
       },
       {
         "baseline": "applib-002-memorymate-20261128",
@@ -471,7 +473,9 @@
         "synthetic_artifacts": [
           "MEMODATA.KEY, 3,118 bytes",
           "MEMODATA.XXT, 25,292 bytes"
-        ]
+        ],
+        "manifest": "baselines/applib-002-memorymate-20261128/baseline-manifest.json",
+        "manifest_published": false
       },
       {
         "baseline": "applib-002-formfinisher-20261128",
@@ -484,7 +488,9 @@
         "program_bytes": 694265,
         "synthetic_artifacts": [
           "SYNTHFRM.FFD, 128 bytes"
-        ]
+        ],
+        "manifest": "baselines/applib-002-formfinisher-20261128/baseline-manifest.json",
+        "manifest_published": false
       },
       {
         "baseline": "applib-002-printmagic-20261128",
@@ -493,7 +499,9 @@
         "directory": "C:\\PRINTMAG",
         "files": 66,
         "bytes": 673089,
-        "synthetic_artifacts": []
+        "synthetic_artifacts": [],
+        "manifest": "baselines/applib-002-printmagic-20261128/baseline-manifest.json",
+        "manifest_published": false
       },
       {
         "baseline": "applib-002-express-20261128",
@@ -506,7 +514,10 @@
         "synthetic_artifacts": [
           "DOCS\\SYNTH02.EPD, 3,572 bytes"
         ],
-        "note": "Application Library 001 reported 162 files and 2,798,696 bytes for this installation; the difference is partly the three first-launch fonts and the synthetic document, and is not fully itemised."
+        "note": "Application Library 001 reported 162 files and 2,798,696 bytes for this installation; the difference is partly the three first-launch fonts and the synthetic document, and is not fully itemised.",
+        "manifest": "baselines/applib-002-express-20261128/baseline-manifest.json",
+        "manifest_published": false,
+        "parent_note": "The manifest records the sealed 001 host as parent; the environment was cloned from the 001 Express working machine after that campaign's installation and font registration."
       }
     ]
   }

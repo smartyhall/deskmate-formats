@@ -5,7 +5,9 @@ native module on the host runtime with its own data files, and it is the only
 package in campaign `application-library-002` that needed a DOS configuration
 change before it would start. Its vendor installer ran far enough to be
 inspected and failed at its file copy, so the working installation is a manual
-copy.
+copy. The media identity, artifact hashes, and record counts are recorded in the
+[campaign receipts](../evidence/application-library-002/qualification-receipts.json)
+as `receipt.memorymate.100`.
 
 ## Identity
 
@@ -41,8 +43,8 @@ reproduces it exactly. The mutated working copy hashes to
 values are recorded rather than one being presented as the other.
 
 The program files were then copied from the working media into `C:\MEMO` and
-launched from there. As with the other packages in this campaign, the copy is
-recorded as a manual installation and not as a completed vendor-installer
+launched from there. As with the other manual copies in this campaign, the copy
+is recorded as a manual installation and not as a completed vendor-installer
 qualification.
 
 ## Configuration requirement
@@ -72,7 +74,11 @@ rewriting the history of the session.
 The record file was extracted from the stopped image and inspected, so the
 stored text is verified independently of the search screen that reports it. The
 index and data files stay private; only their identities and the synthetic
-search term are published.
+search term are published. The data file also carries the vendor's packaged
+tutorial and sample cards, which predate the campaign and are not counted as
+synthetic records. The same synthetic text at offsets `0x10ED` and `0x622D` is
+a property of this record file's layout; it does not establish how many
+physical records the file holds, and the campaign did not enumerate the total.
 
 Three counts are worth keeping apart, because a search result answers only the
 second of them:

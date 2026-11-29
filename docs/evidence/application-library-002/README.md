@@ -75,14 +75,18 @@ unchanged.
 ## Baselines are smoke-tested states
 
 All five preserved environments are smoke-tested stopped images, not clean
-installation bases. Each contains the synthetic artifact its workflow produced,
-and the Express Publisher image also contains the fonts installed at first
-launch. No separate clean install state was preserved for any package. The
-installed-tree counts, the parent identities, and the stopped-image hashes are
-in `baseline_qualification` in the
-[receipts](qualification-receipts.json); the overview's
-[baseline section](../../ecosystem/application-library.md#what-the-002-baselines-represent)
-summarises them.
+installation bases. Four contain the synthetic document their workflow
+produced; Print Magic produced none, so its image holds the installation and no
+document. The Express Publisher image also contains the fonts installed at
+first launch. No separate clean install state was preserved for any package.
+The installed-tree counts, the parent identities, and the stopped-image hashes
+are in `baseline_qualification` in the [receipts](qualification-receipts.json);
+the overview's [baseline
+section](../../ecosystem/application-library.md#what-the-002-baselines-represent)
+summarises them. Each baseline directory in private laboratory storage, for
+example `baselines/applib-002-qawrite-20261128/`, holds the read-only image and
+a `baseline-manifest.json`; those paths are recorded here as identities and are
+not published.
 
 ## Installation blocker shared by the four new packages
 

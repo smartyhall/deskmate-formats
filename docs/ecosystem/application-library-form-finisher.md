@@ -4,7 +4,9 @@ Form Finisher builds blank forms and fills them in. It is a native DeskMate
 module that keeps its forms in `.FFD` files, and it is the second package in
 campaign `application-library-002` to write a document and reopen it cold. Its
 installed file set was copied from the working media rather than produced by a
-vendor installer.
+vendor installer. The form and its four field-name states are recorded in the
+[campaign receipts](../evidence/application-library-002/qualification-receipts.json)
+as `receipt.formfinisher.101`.
 
 ## Identity
 
@@ -33,7 +35,8 @@ this application.
 
 The vendor installation accessory produced the same outcome as the other
 packages in this campaign: the DeskMate Install accessory registered a menu slot
-without copying files, and the working files were copied from the media into
+without copying files in this tested configuration, and the working files were
+copied from the media into
 `C:\FORMFIN`. That copy is recorded as a manual installation.
 
 ## Native workflow
