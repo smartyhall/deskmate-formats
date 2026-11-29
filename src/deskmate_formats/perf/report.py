@@ -223,6 +223,7 @@ def summarize(report: dict[str, Any], *, top: int = 25, pareto_target: float = 0
             "git_run_seconds": round(git_run_seconds, 3),
         },
         "git_commands": git_commands,
+        "instrumentation": meta.get("instrumentation") or {},
         "modules": ordered_modules,
         "ranking": ranking,
         "pareto": {
@@ -419,6 +420,21 @@ def to_markdown(summary: dict[str, Any]) -> str:
         f" {_format_seconds(subprocess.get('wall_seconds'))}",
         f"- Git creation latency: {_format_seconds(subprocess.get('git_spawn_seconds'))};"
         f" Git call duration: {_format_seconds(subprocess.get('git_run_seconds'))}",
+    ]
+
+    instrumentation = summary.get("instrumentation") or {}
+    bookkeeping = instrumentation.get("hook_bookkeeping_seconds")
+    lines += [
+        "",
+        "## Instrumentation",
+        "",
+        f"- Process tracing: {instrumentation.get('process_tracing')}"
+        f" (Git subcommand counting: {instrumentation.get('git_commands')})",
+        f"- Per-test host sample: {instrumentation.get('per_test_host_sample')}",
+        f"- Events recorded by the hooks: {instrumentation.get('spawns_observed')}",
+        f"- Hook bookkeeping: "
+        f"{_format_seconds(bookkeeping) if bookkeeping is not None else 'not traced'}"
+        f" — {instrumentation.get('overhead_boundary')}",
     ]
 
     if summary.get("git_commands"):

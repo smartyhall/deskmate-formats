@@ -32,6 +32,11 @@ The initial supplemental receipt contract (schema version 1) includes:
 
 ## Receipts
 
+- [Portable test performance and reliability 001](freebuff-portable-test-performance-001-20261129-completion.json)
+  — completion receipt for the
+  [performance and reliability report](../../research/portable-test-performance-001-20261129.md).
+  Measurements are the campaign's own focused-run and traced-process counts;
+  token, credit and allowance figures are unknown and absent rather than inferred.
 - [Format research readiness 001](freebuff-format-research-readiness-001-completion.json)
   — completion receipt for the
   [readiness report](../../research/format-readiness/README.md). No emulator was

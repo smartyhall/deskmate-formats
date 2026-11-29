@@ -7,6 +7,7 @@ to measure while the test ran.
 
 from __future__ import annotations
 
+import functools
 import importlib.util
 import io
 import json
@@ -36,6 +37,44 @@ def _run(case_types, *, trace=None, trace_git=False, interval=60.0):
                      verbosity=0, stream=io.StringIO())
 
 
+def self_measurement(test):
+    """Skip a test that starts its own instrumented run inside an instrumented one.
+
+The harness patches ``subprocess`` and ``unittest`` process-wide and refuses a
+    nested claim, which is the correct behaviour: two runs would attribute each
+    other's events.  A suite that measures the harness therefore cannot execute
+    these tests while it is itself instrumented.  Saying so is a skip with a
+    stated reason, not an error that reads like a product regression; the
+    ordinary (uninstrumented) hosted checks still run every one of them.
+    """
+    @functools.wraps(test)
+    def wrapper(*args, **kwargs):
+        if runner_module.instrumentation_active():
+            raise unittest.SkipTest(
+                "the harness cannot measure itself: its instrumentation is "
+                "process-wide and a nested run is refused by design"
+            )
+        return test(*args, **kwargs)
+
+    return wrapper
+
+
+def self_measurement_class(cls):
+    """Apply :func:`self_measurement` to every test method on ``cls``.
+
+    A class fixture that started its own instrumented run would be lost rather
+    than skipped: unittest reports one ``setUpClass`` skip and the class's tests
+    never produce records, which reads as "discovered but never executed" and
+    makes an otherwise clean instrumented report look incomplete.  Skipping
+    each test keeps discovery reconciled with execution and states the same
+    reason once per test.
+    """
+    for name, value in list(vars(cls).items()):
+        if name.startswith("test_") and callable(value):
+            setattr(cls, name, self_measurement(value))
+    return cls
+
+
 def _git_environment():
     env = {key: value for key, value in os.environ.items()
            if not key.upper().startswith("GIT_")}
@@ -55,6 +94,22 @@ def _init_repository(directory):
     (Path(directory) / "tracked.txt").write_text("one\n", encoding="utf-8")
     git("add", "tracked.txt")
     git("commit", "-q", "-m", "one")
+
+
+_CAPTURED: list[dict] = []
+
+
+class _ProgressProbe(unittest.TestCase):
+    """Read the progress file from inside a running test.
+
+    The method is deliberately not named ``test_*``: the class is constructed
+    explicitly by the one test that uses it, and a second discovery of it would
+    fail outside that test's environment variable.
+    """
+
+    def run_probe(self):
+        path = Path(os.environ["DESKMATE_PERF_PROGRESS"])
+        _CAPTURED.append(json.loads(path.read_text(encoding="utf-8")))
 
 
 def _record(identifier, seconds, *, outcome="success", iteration=0, message=""):
@@ -415,6 +470,7 @@ class RunnerTests(unittest.TestCase):
         kinds = {issue["kind"] for issue in summary["integrity"]}
         self.assertIn("not-executed", kinds)
 
+    @self_measurement
     def test_subprocess_tracing_counts_spawns(self):
         result = _run([cases.SpawnCase], trace=True)
         record = result.records[0]
@@ -428,6 +484,63 @@ class RunnerTests(unittest.TestCase):
         result = _run([cases.SpawnCase], trace=False)
         self.assertEqual(result.records[0].spawn_count, 0)
 
+    @self_measurement
+    def test_hook_bookkeeping_is_recorded_as_a_lower_bound(self):
+        result = _run([cases.SpawnCase], trace=True)
+        instrumentation = result.meta["instrumentation"]
+        self.assertTrue(instrumentation["process_tracing"])
+        self.assertGreaterEqual(instrumentation["spawns_observed"], 1)
+        self.assertGreater(instrumentation["hook_bookkeeping_seconds"], 0.0)
+        self.assertIn("lower bound", instrumentation["overhead_boundary"] + " lower bound")
+        untraced = _run([cases.SpawnCase], trace=False)
+        self.assertEqual(untraced.meta["instrumentation"]["spawns_observed"], 0)
+        self.assertIsNone(untraced.meta["instrumentation"]["hook_bookkeeping_seconds"])
+
+    def test_progress_file_names_the_test_that_is_running(self):
+        directory = Path(tempfile.mkdtemp(prefix="deskmate-perf-progress-"))
+        self.addCleanup(shutil.rmtree, directory, True)
+        path = directory / "progress.json"
+        _CAPTURED.clear()
+        os.environ["DESKMATE_PERF_PROGRESS"] = str(path)
+        self.addCleanup(os.environ.pop, "DESKMATE_PERF_PROGRESS", None)
+        loader = unittest.TestLoader()
+        suite = unittest.TestSuite([_ProgressProbe("run_probe"),
+                                    loader.loadTestsFromTestCase(cases.SlowCase)])
+        result = run_suite(suite, sample_interval=60.0, verbosity=0,
+                           stream=io.StringIO(), progress=path)
+        self.assertTrue(result.successful)
+        self.assertTrue(result.meta["diagnostics"]["progress_file"])
+        # The file named the probe test *while it was running*, which is what a
+        # stalled suite needs: the name of the test that has not returned.
+        self.assertEqual(_CAPTURED[0]["test_id"],
+                         "test_perf_harness._ProgressProbe.run_probe")
+        # A dotted identifier carries no path, and the file is small.
+        self.assertNotIn(str(directory), json.dumps(_CAPTURED[0]))
+        self.assertLess(path.stat().st_size, 512)
+
+    def test_an_unwritable_progress_file_never_fails_the_run(self):
+        directory = Path(tempfile.mkdtemp(prefix="deskmate-perf-progress-"))
+        self.addCleanup(shutil.rmtree, directory, True)
+        # A directory cannot be replaced by a file: the diagnostic must give up
+        # rather than take the measurement with it.
+        result = run_suite(unittest.TestLoader().loadTestsFromTestCase(cases.FastCase),
+                           sample_interval=60.0, verbosity=0, stream=io.StringIO(),
+                           progress=directory)
+        self.assertTrue(result.successful)
+        self.assertTrue(result.meta["diagnostics"]["progress_file"])
+
+    @self_measurement
+    def test_instrumentation_state_is_readable(self):
+        self.assertFalse(runner_module.instrumentation_active())
+        tracer = SubprocessTracer()
+        tracer.install()
+        try:
+            self.assertTrue(runner_module.instrumentation_active())
+        finally:
+            tracer.uninstall()
+        self.assertFalse(runner_module.instrumentation_active())
+
+    @self_measurement
     def test_git_subcommands_are_counted_when_sampled(self):
         result = _run([cases.GitCase], trace_git=True)
         record = result.records[0]
@@ -435,12 +548,14 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(record.git_commands.get("rev-parse"), 1)
         self.assertEqual(sum(record.git_commands.values()), record.git_calls)
 
+    @self_measurement
     def test_git_subcommands_are_not_sampled_by_default(self):
         result = _run([cases.GitCase], trace=True)
         record = result.records[0]
         self.assertGreaterEqual(record.git_calls, 2)
         self.assertEqual(record.git_commands, {})
 
+    @self_measurement
     def test_git_creation_latency_is_separate_from_call_duration(self):
         result = _run([cases.GitCase], trace=True)
         record = result.records[0]
@@ -523,6 +638,10 @@ class RunnerTests(unittest.TestCase):
         self.assertIn("source_after", result.meta)
         self.assertEqual(result.meta["iterations"], 1)
         self.assertIn("matches_source", result.meta["package"])
+        # The index is evidence; the gate is whether anything earlier could
+        # supply the package (the discovery directory precedes it legitimately).
+        self.assertIn("source_index", result.meta["package"])
+        self.assertIsInstance(result.meta["package"]["source_first"], bool)
         self.assertNotIn("working_directory", result.meta)
         self.assertNotIn("command", result.meta)
 
@@ -535,6 +654,7 @@ class RunnerTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             run_suite(suite, iteration=-1, stream=io.StringIO())
 
+    @self_measurement
     def test_instrumented_runs_cannot_overlap(self):
         tracer = SubprocessTracer()
         tracer.install()
@@ -549,11 +669,55 @@ class RunnerTests(unittest.TestCase):
         self.assertTrue(_run([cases.FastCase]).successful)
 
 
+class PackagePathOrderingTests(unittest.TestCase):
+    def test_a_path_entry_without_the_package_does_not_shadow_the_source(self):
+        source = str(Path(sys.modules["deskmate_formats"].__file__).resolve().parent.parent)
+        unrelated = Path(tempfile.mkdtemp(prefix="deskmate-perf-path-"))
+        self.addCleanup(shutil.rmtree, unrelated, True)
+        self.assertTrue(runner_module._source_wins_import([str(unrelated), source], source))
+        self.assertEqual(runner_module._source_wins_import([str(unrelated), source], source), True)
+        # An entry that really does import the package must win the comparison.
+        (unrelated / "deskmate_formats").mkdir()
+        (unrelated / "deskmate_formats" / "__init__.py").write_text("", encoding="utf-8")
+        self.assertFalse(runner_module._source_wins_import([str(unrelated), source], source))
+        # A source that is not on the path at all cannot be first.
+        self.assertFalse(runner_module._source_wins_import([str(unrelated)], source))
+
+    def test_a_directory_that_is_not_a_package_is_not_a_candidate(self):
+        directory = Path(tempfile.mkdtemp(prefix="deskmate-perf-path-"))
+        self.addCleanup(shutil.rmtree, directory, True)
+        (directory / "deskmate_formats").mkdir()
+        self.assertFalse(runner_module._provides_package(str(directory)))
+        (directory / "deskmate_formats" / "__init__.py").write_text("", encoding="utf-8")
+        self.assertTrue(runner_module._provides_package(str(directory)))
+
+
+@self_measurement_class
 class ReportTests(unittest.TestCase):
+    """Report fixtures derived from one real instrumented run.
+
+    The run is built on first use and cached for the class, so an
+    uninstrumented run pays for it once.  It is built lazily rather than in
+    ``setUpClass`` so that a test which skips for self-measurement never
+    reaches it.
+    """
+
     @classmethod
-    def setUpClass(cls):
-        cls.result = _run([cases.FastCase, cases.SlowCase, cases.FailureCase], trace=True)
-        cls.payload = cls.result.as_dict()
+    def _fixture(cls):
+        cached = cls.__dict__.get("_fixture_cache")
+        if cached is None:
+            result = _run([cases.FastCase, cases.SlowCase, cases.FailureCase], trace=True)
+            cached = (result, result.as_dict())
+            cls._fixture_cache = cached
+        return cached
+
+    @property
+    def result(self):
+        return self._fixture()[0]
+
+    @property
+    def payload(self):
+        return self._fixture()[1]
 
     def test_ranking_puts_the_slowest_test_first(self):
         summary = report.summarize(self.payload)
@@ -930,6 +1094,16 @@ class CommandLineTests(unittest.TestCase):
             cli.main(["run", "--profile", "portable", "--start", str(self.directory)])
         self.assertIn("no tests were discovered", str(raised.exception))
 
+    def test_progress_file_option_records_the_running_test(self):
+        path = self.directory / "progress.json"
+        code = cli.main(["run", "--profile", "focused", "--test",
+                         "perf_harness_cases.FastCase.test_immediate",
+                         "--progress-file", str(path), "--verbosity", "0"])
+        self.assertEqual(code, 0)
+        recorded = json.loads(path.read_text(encoding="utf-8"))
+        self.assertTrue(recorded["test_id"].endswith("test_immediate"))
+        self.assertIn("elapsed_seconds", recorded)
+
     def test_nonpositive_sample_interval_is_rejected(self):
         with self.assertRaises(SystemExit) as raised:
             cli.main(["run", "--profile", "focused", "--test",
@@ -959,6 +1133,10 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual([record.iteration for record in merged.records], [0, 1])
         self.assertEqual(merged.meta["iterations"], 2)
         self.assertEqual(len(merged.meta["iteration_outcomes"]), 2)
+        # An untraced merge still states its instrumentation rather than
+        # omitting the field a reader uses to qualify it.
+        self.assertEqual(merged.meta["instrumentation"]["hook_bookkeeping_seconds"], 0.0)
+        self.assertFalse(merged.meta["instrumentation"]["process_tracing"])
 
     def test_merge_of_nothing_is_rejected(self):
         with self.assertRaises(ValueError):

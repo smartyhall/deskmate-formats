@@ -72,8 +72,17 @@ operator can tell why without the report naming a private pathname.
 **Imported package identity.** `--source` names a checkout; it does not prove
 that the interpreter imported code from it. The report records the resolved
 `deskmate_formats` package directory, whether it is the `src/` directory of the
-named source, whether that directory is on `sys.path` and whether it comes
-first, plus the installed distribution version. On this VM another campaign's
+named source, whether that directory is on `sys.path`, its index there
+(`source_index`), and whether anything earlier on the path could supply the
+package at all (`source_first`), plus the installed distribution version.
+
+`source_first` is a question about import resolution, not about position.
+Discovery inserts the start directory (`tests/portable`) at `sys.path[0]` so the
+suite can import its fixtures, and that directory holds no package; a gate that
+demanded index zero was therefore unsatisfiable for a run whose import origin
+was correct. It is `true` exactly when the named `src/` directory is on the path
+and no earlier entry contains an importable `deskmate_formats`. The index stays
+in the report so a reader can see both numbers. On this VM another campaign's
 wheel sits in site-packages, so the two can differ without any visible symptom.
 
 **Invocation.** The program name, the argument count and the argument string
@@ -113,6 +122,23 @@ every spawn, so a report can say whether time goes into `cat-file`, `ls-tree`,
 `config` or plumbing writes instead of merely how many processes ran. It is off
 by default because it retains a short string per spawn; it changes no argument,
 pipe or environment either way.
+
+**Instrumentation metadata.** `meta.instrumentation` states the measurement
+conditions so a reader does not infer them: whether process tracing and Git
+subcommand counting were on, whether a host sample was taken per test
+(`--sample-tests`), how many events the hooks recorded, and
+`hook_bookkeeping_seconds` — the wall time the tracer's own recording cost. That
+last figure is a **lower bound**: the two clock reads that measure it do not
+include the wrapper call or the retained events, and `overhead_boundary` says so
+in the report. Total tracing overhead is established by a matched uninstrumented
+control, not by this field.
+
+**Self-measurement.** The hooks are process-wide and a second concurrent claim
+is refused, so the harness's own tests cannot start an instrumented run from
+inside one. They skip with a stated reason when `runner.instrumentation_active()`
+is true, which produces a record rather than an error, keeps discovery reconciled
+with execution, and leaves `successful` meaningful. The ordinary hosted checks
+run them uninstrumented, so nothing is skipped there.
 
 **Counting rules that are easy to get wrong:**
 
@@ -171,7 +197,17 @@ python tools/test_performance.py microbench --iterations 8 \
 # Before/after
 python tools/test_performance.py compare --before perf/base.json \
     --after perf/after.json --print-markdown
+
+# Name the test that is running, as a stall diagnostic (opt-in, not a measurement)
+python tools/test_performance.py run --profile portable \
+    --progress-file perf/running.json
 ```
+
+`--progress-file` rewrites one small JSON document per test with the test id, its
+iteration and the elapsed seconds since the run started, atomically, so a suite
+that blocks leaves behind the name of the test that has not returned instead of a
+row of dots. It carries no path, stays under 512 bytes, never fails a run it
+cannot write to, and is excluded from every measurement.
 
 `python -m deskmate_formats.perf …` and the `deskmate-test-perf` script reach the
 same entry point as the wrapper.
@@ -254,7 +290,15 @@ duration does not show that the same wall time is reclaimable.
   is excluded from reported time. `setUpClass` time happens inside the clock but
   outside any test, and appears as unattributed time.
 - Subprocess tracing adds a Python-level wrapper around process creation. It is
-  small but not zero; use the same flag on both sides of a comparison.
+  small but not zero; use the same flag on both sides of a comparison. On a
+  focused 36 s workload it was below the resolution of a three-iteration matched
+  pair (the traced arm read 0.6 s faster overall), so treat any claim about it as
+  needing a control pair of its own, not an assumption either way.
+- `hook_bookkeeping_seconds` is the tracer's own recording cost, a lower bound on
+  tracing overhead, and absent (`null`) when nothing was traced.
+- Instrumented runs skip the harness's own self-measurement tests (§3), which is
+  visible in the report as skipped records with a reason; an uninstrumented run
+  executes them.
 - Host CPU comes from `GetSystemTimes`, whose kernel counter includes idle
   time; the sampler separates them before taking a delta. Getting this wrong
   overstates the busy share while still looking plausible, so the regression

@@ -22,6 +22,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 import hashlib
 import importlib.metadata
+import json
 import math
 import os
 from pathlib import Path
@@ -60,6 +61,42 @@ def _basename(command: object) -> str:
     if isinstance(command, (list, tuple)) and command:
         return _basename(command[0])
     return ""
+
+
+class _ProgressWriter:
+    """Overwrite one small file with the test that is running now.
+
+    A blocked suite otherwise leaves nothing behind but a row of dots: the
+    process is alive, nothing has failed, and the log cannot say where it
+    stopped.  Two campaigns reported exactly that and could not name the test.
+    The file is truncated and rewritten per test, so it stays small rather than
+    growing with the suite, and it carries no private path.
+
+    Writing it is diagnostic only: a failure to write never fails the run, and
+    the file is not part of any measurement.
+    """
+
+    def __init__(self, path: Path) -> None:
+        self._path = path
+        self._started = time.monotonic()
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            pass
+
+    def __call__(self, identifier: str, iteration: int, started: float) -> None:
+        payload = {
+            "test_id": redact_text(identifier, roots=_private_roots())[:400],
+            "iteration": iteration,
+            "started_monotonic": round(started, 6),
+            "elapsed_seconds": round(time.monotonic() - self._started, 3),
+        }
+        temporary = self._path.with_name(self._path.name + ".partial")
+        try:
+            temporary.write_text(json.dumps(payload) + "\n", encoding="utf-8")
+            os.replace(temporary, self._path)
+        except OSError:
+            return
 
 
 def _describe(err: object) -> str:
@@ -201,6 +238,13 @@ class SubprocessTracer:
         self._installed = False
         self._originals: list[tuple[object, str, object]] = []
         self._sample_commands = sample_commands
+        # ``time.perf_counter`` reads taken inside the hooks are the *only*
+        # part of the tracing cost this class can observe about itself.  It is
+        # a lower bound on the overhead, not the overhead: the wrapper call,
+        # the interpreter's dispatch through it and the retained events all
+        # cost more than the two clock reads that measure the bookkeeping.
+        self._bookkeeping_seconds = 0.0
+        self._recorded = 0
 
     def install(self) -> None:
         if self._installed:
@@ -238,12 +282,25 @@ class SubprocessTracer:
         _release_instrumentation(self)
 
     def _record(self, kind: str, command: object, seconds: float) -> None:
+        started = time.perf_counter()
         executable = _basename(command)
         event: dict[str, Any] = {"kind": kind, "exe": executable, "seconds": seconds}
         if kind == "spawn" and self._sample_commands and executable in _GIT_EXECUTABLES:
             event["git_subcommand"] = _git_subcommand(command)
         with self._lock:
             self._events.append(event)
+            self._recorded += 1
+            self._bookkeeping_seconds += time.perf_counter() - started
+
+    @property
+    def recorded(self) -> int:
+        """Events the hooks have recorded so far."""
+        return self._recorded
+
+    @property
+    def bookkeeping_seconds(self) -> float:
+        """Lower bound on the cost of recording events in this tracer."""
+        return self._bookkeeping_seconds
 
     def drain(self) -> list[dict[str, Any]]:
         with self._lock:
@@ -277,6 +334,19 @@ def _release_instrumentation(owner: object) -> None:
             _INSTRUMENTATION_OWNER = None
 
 
+def instrumentation_active() -> bool:
+    """Is a run currently holding this process's instrumentation hooks?
+
+    Read-only, and the only supported way to ask: the hooks are process-wide,
+    so a test that itself calls :func:`run_suite` cannot be measured from
+    inside an instrumented run (``_claim_instrumentation`` raises rather than
+    interleaving two runs' events).  Such a test has to notice the condition
+    and skip with a stated reason, instead of failing on a guard that is doing
+    its job.
+    """
+    return _INSTRUMENTATION_OWNER is not None
+
+
 @dataclass
 class _Active:
     record: TestRecord
@@ -288,13 +358,14 @@ class _TimedResult(unittest.TextTestResult):
     """Text result that additionally records per-test cost."""
 
     def __init__(self, stream, descriptions, verbosity, *, records, issues, tracer,
-                 sample_tests, iteration=0):
+                 sample_tests, iteration=0, progress=None):
         super().__init__(stream, descriptions, verbosity)
         self._records: list[TestRecord] = records
         self._issues: list[dict[str, Any]] = issues
         self._tracer = tracer
         self._sample_tests = sample_tests
         self._iteration = iteration
+        self._progress = progress
         self._active: _Active | None = None
         self._setup_seconds = 0.0
         self._teardown_seconds = 0.0
@@ -326,6 +397,10 @@ class _TimedResult(unittest.TextTestResult):
             self._tracer.drain()  # discard anything outside a test
         self._setup_seconds = 0.0
         self._teardown_seconds = 0.0
+        if self._progress is not None:
+            # Before the clock starts: the file names the test that is about to
+            # run, so a reader that finds it still there knows which one blocked.
+            self._progress(identifier, self._iteration, time.monotonic())
         self._active = _Active(record=record, started=time.perf_counter(),
                                cpu_started=time.process_time())
 
@@ -773,6 +848,30 @@ def _source_revision(directory: Path) -> dict[str, Any]:
     return info
 
 
+def _provides_package(entry: str) -> bool:
+    """Could this ``sys.path`` entry supply an importable ``deskmate_formats``?"""
+    try:
+        return (Path(entry) / "deskmate_formats" / "__init__.py").is_file()
+    except OSError:  # pragma: no cover - defensive
+        return False
+
+
+def _source_wins_import(entries: list[str], source_root: str) -> bool:
+    """True when nothing earlier on ``sys.path`` could shadow the named source.
+
+    Position zero is the wrong test.  Discovery inserts the start directory
+    (``tests/portable``) at ``sys.path[0]`` so the suite can import its
+    fixtures, and that directory holds no package: a gate that demanded index
+    zero was unsatisfiable for a run whose import origin was in fact correct.
+    The question worth answering is whether the checkout being measured is the
+    ``deskmate_formats`` that would be imported, so this checks the entries
+    that precede it rather than its absolute position.
+    """
+    if source_root not in entries:
+        return False
+    return not any(_provides_package(entry) for entry in entries[:entries.index(source_root)])
+
+
 def _package_identity(source_directory: Path) -> dict[str, Any]:
     """Which package the parent interpreter actually imported.
 
@@ -790,6 +889,7 @@ def _package_identity(source_directory: Path) -> dict[str, Any]:
         "expected_origin": None,
         "matches_source": None,
         "source_on_path": None,
+        "source_index": None,
         "source_first": None,
         "modules": {},
     }
@@ -817,7 +917,12 @@ def _package_identity(source_directory: Path) -> dict[str, Any]:
         entries = []
     normalised_source = os.path.normcase(source_root)
     identity["source_on_path"] = normalised_source in entries
-    identity["source_first"] = bool(entries) and entries[0] == normalised_source
+    # The index is recorded for transparency; ``source_first`` is the gate and
+    # means "no earlier entry could supply the package" (see
+    # :func:`_source_wins_import`).
+    identity["source_index"] = (entries.index(normalised_source)
+                               if normalised_source in entries else None)
+    identity["source_first"] = _source_wins_import(entries, normalised_source)
     for name in ("runner", "report", "hostload", "cli", "sanitize"):
         module = sys.modules.get(f"deskmate_formats.perf.{name}")
         identity["modules"][name] = getattr(module, "__file__", None)
@@ -847,6 +952,7 @@ def run_suite(
     stream=None,
     source_directory: Path | None = None,
     iteration: int = 0,
+    progress: Path | None = None,
 ) -> RunResult:
     """Run ``suite`` under instrumentation and return a serializable result."""
     if not (isinstance(sample_interval, (int, float))
@@ -867,11 +973,14 @@ def run_suite(
     timer = _FixtureTimer()
     stream = stream if stream is not None else sys.stderr
 
+    progress_writer = _ProgressWriter(Path(progress)) if progress is not None else None
+
     class Result(_TimedResult):
         def __init__(self, result_stream, descriptions, result_verbosity):
             super().__init__(result_stream, descriptions, result_verbosity,
                              records=records, issues=issues, tracer=tracer,
-                             sample_tests=sample_tests, iteration=iteration)
+                             sample_tests=sample_tests, iteration=iteration,
+                             progress=progress_writer)
             # Fixture hooks reach the live result through the timer.
             timer._result = self
 
@@ -947,6 +1056,7 @@ def run_suite(
             "trace_git_commands": trace_git_commands,
             "sample_interval": float(sample_interval),
             "sample_tests": sample_tests,
+            "diagnostics": {"progress_file": progress is not None},
             "iteration": iteration,
             "iterations": 1,
             "discovered_tests": discovered,
@@ -971,6 +1081,18 @@ def run_suite(
                 "interval": float(sample_interval),
                 "error": timeline.error if timeline is not None else "timeline not started",
                 "failures": timeline.failures if timeline is not None else 0,
+            },
+            "instrumentation": {
+                "process_tracing": tracer is not None,
+                "git_commands": bool(trace_git_commands),
+                "per_test_host_sample": bool(sample_tests),
+                "spawns_observed": tracer.recorded if tracer is not None else 0,
+                "hook_bookkeeping_seconds": (
+                    round(tracer.bookkeeping_seconds, 6) if tracer is not None else None
+                ),
+                "overhead_boundary": "hook bookkeeping only (the tracer's own "
+                                     "recording cost); total tracing overhead "
+                                     "requires a matched uninstrumented control",
             },
         },
     )
