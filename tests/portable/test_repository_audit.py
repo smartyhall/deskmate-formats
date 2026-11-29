@@ -561,6 +561,125 @@ class FixtureAuditTest(unittest.TestCase):
             self.audit()
 
 
+class ExampleDerivedAuditTest(unittest.TestCase):
+    """Negative tests for the narrow example-derived specimen classification."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        generated = self.root / 'tests/fixtures/application-generated'
+        generated.mkdir(parents=True)
+        (generated / 'manifest.json').write_text(
+            json.dumps({'fixtures': []}), encoding='utf-8')
+        self.base = self.root / audit_repository.EXAMPLE_FIXTURE_DIR
+        (self.base / 'filer').mkdir(parents=True)
+        self.data = b'\x03FIL' + b'\x00' * 24
+        self.name = 'filer/carmaint-test.fil'
+
+    def entry(self, data=None, name=None, **overrides):
+        data = self.data if data is None else data
+        entry = {'path': name or self.name, 'size': len(data),
+                 'sha256': hashlib.sha256(data).hexdigest(),
+                 'application': 'Tandy DeskMate Filer', 'version': 'DeskMate 3.05.00',
+                 'origin': 'Extracted from a stopped disposable guest disk.',
+                 'expected_content': 'One synthetic test row.',
+                 'modifications': 'None.',
+                 'vendor_notice': 'Original example-document rights retained.',
+                 'source_document': 'DESKMATE\\CARMAINT.FIL',
+                 'evidence_class': 'native example-document specimen',
+                 'synthetic_data': False, 'third_party_content': True}
+        entry.update(overrides)
+        return entry
+
+    def write(self, data=None, name=None, sidecar=True, license_id=None):
+        data = self.data if data is None else data
+        path = self.base / (name or self.name)
+        path.write_bytes(data)
+        if sidecar:
+            path.with_name(path.name + '.license').write_text(
+                'SPDX-FileCopyrightText: Tandy Corporation\n'
+                'SPDX-License-Identifier: '
+                + (license_id or audit_repository.EXAMPLE_FIXTURE_LICENSE) + '\n',
+                encoding='utf-8')
+        return path
+
+    def manifest(self, entries, authorization='Operator publication authorization, 2026-11-29.'):
+        spec = {'schema_version': 1,
+                'rights_basis': audit_repository.EXAMPLE_FIXTURE_LICENSE,
+                'fixtures': entries}
+        if authorization:
+            spec['authorization'] = authorization
+        (self.base / 'manifest.json').write_text(json.dumps(spec), encoding='utf-8')
+
+    def audit(self):
+        with patch.object(audit_repository, 'ROOT', self.root):
+            return audit_repository.audit()
+
+    def test_manifested_specimen_passes_and_is_counted(self):
+        self.write()
+        self.manifest([self.entry()])
+        self.assertEqual(self.audit()['example_derived_specimens_checked'], 1)
+
+    def test_unlisted_specimen_is_rejected(self):
+        self.write()
+        self.manifest([self.entry()])
+        self.write(name='filer/unlisted.fil')
+        with self.assertRaisesRegex(ValueError, 'unlisted example-derived specimen'):
+            self.audit()
+
+    def test_unsafe_manifest_path_is_rejected(self):
+        self.manifest([self.entry(name='../outside.fil')])
+        with self.assertRaisesRegex(ValueError, 'unsafe example-derived specimen path'):
+            self.audit()
+
+    def test_non_filer_magic_is_rejected(self):
+        data = b'MZ' + b'\x00' * 24
+        self.write(data)
+        self.manifest([self.entry(data)])
+        with self.assertRaisesRegex(ValueError, 'not a Filer database'):
+            self.audit()
+
+    def test_digest_and_size_mismatches_are_rejected(self):
+        self.write()
+        self.manifest([self.entry(sha256='0' * 64)])
+        with self.assertRaisesRegex(ValueError, 'digest or size mismatch'):
+            self.audit()
+        self.manifest([self.entry(size=len(self.data) + 1)])
+        with self.assertRaisesRegex(ValueError, 'digest or size mismatch'):
+            self.audit()
+
+    def test_missing_or_incorrect_rights_sidecar_is_rejected(self):
+        self.write(sidecar=False)
+        self.manifest([self.entry()])
+        with self.assertRaisesRegex(ValueError, 'requires a REUSE sidecar'):
+            self.audit()
+        self.write(license_id='LicenseRef-DeskMate-Documentary-Capture')
+        with self.assertRaisesRegex(ValueError, 'not classified as third-party'):
+            self.audit()
+
+    def test_third_party_declaration_and_authorization_are_required(self):
+        self.write()
+        self.manifest([self.entry(synthetic_data=True)])
+        with self.assertRaisesRegex(ValueError, 'retained third-party origin'):
+            self.audit()
+        self.manifest([self.entry()], authorization='')
+        with self.assertRaisesRegex(ValueError, 'lacks a publication authorization'):
+            self.audit()
+
+    def test_missing_declared_specimen_and_software_package_member_are_rejected(self):
+        self.manifest([self.entry()])
+        with self.assertRaisesRegex(ValueError, 'missing declared example-derived specimens'):
+            self.audit()
+        self.write()
+        dist = self.root / 'dist'
+        dist.mkdir()
+        with ZipFile(dist / 'test.whl', 'w') as wheel:
+            wheel.writestr('tests/fixtures/example-derived/' + self.name, self.data)
+        with self.assertRaisesRegex(ValueError, 'excluded file in archive'):
+            self.audit()
+
+
 class FaxbackManifestTest(unittest.TestCase):
     """Structural negative tests for the bounded reviewed-document manifest."""
 

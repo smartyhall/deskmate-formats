@@ -25,6 +25,14 @@ The measured profile is pinned rather than inferred. Every source state is
 checked before any byte is constructed, and the finished result is re-read and
 compared with the source outside the bytes the operation owns.
 
+`fields` is the value of the single measured column: either the `str` or
+`bytes` value itself, or a one-element `list`/`tuple` of it. Any other object
+— a mapping, set, `bytearray`, generator, number or `None` — is refused as
+`unsupported_field_type`, and so is a non-string element inside a sequence.
+A value may fill its column exactly (`len(value) == column.width`, the
+measured boundary: QRECORD's `FTXT_A` is 22 bytes); one byte more is
+`field_too_wide`.
+
 This is not a general Filer writer and it is not a supported profile of the
 shared reader. Every refusal is a named code.
 """
@@ -78,18 +86,30 @@ def _encode_field(value, column, position):
     return raw
 
 
+def _field_values(fields):
+    """Normalize the caller's field argument without consuming an arbitrary
+    iterable: a bare str/bytes is one value, list/tuple is a sequence, and any
+    other type is a stable refusal rather than a TypeError or silent coercion."""
+    if isinstance(fields, (str, bytes)):
+        return (fields,)
+    if isinstance(fields, (list, tuple)):
+        return tuple(fields)
+    raise FilerWriteError('unsupported_field_type',
+                          'fields must be str, bytes or a list/tuple of values, '
+                          f'not {type(fields).__name__}')
+
+
 def encode_row(record_id, fields, columns):
     """Return the row bytes and the encoded fields they contain."""
     _refuse(0 <= record_id <= 0xFF, 'unsupported_record_id',
             'the measured row framing carries the ID in one byte')
     _refuse(len(columns) == 1 and columns[0].kind == MEASURED_COLUMN_KIND,
             'unsupported_column_type', 'only the measured single K column is written')
-    _refuse(not isinstance(fields, (str, bytes)), 'unsupported_field_type',
-            'fields must be a sequence of per-column values')
-    _refuse(len(fields) == len(columns), 'field_count_mismatch',
-            f'row has {len(fields)} fields; schema has {len(columns)} columns')
+    values = _field_values(fields)
+    _refuse(len(values) == len(columns), 'field_count_mismatch',
+            f'row has {len(values)} fields; schema has {len(columns)} columns')
     encoded = tuple(_encode_field(value, columns[index], index)
-                    for index, value in enumerate(fields))
+                    for index, value in enumerate(values))
     return bytes([ROW_MARKER, record_id]) + b'\x01'.join(encoded) + ROW_TERMINATOR, encoded
 
 
@@ -231,7 +251,9 @@ def _verify(source, result, *, table, end, row, fields, record_id, tuple_offset,
 def append_record(source, fields, *, index_position=None):
     """Return `source` bytes with one record appended, or raise FilerWriteError.
 
-    `index_position` is the ordinal the new tuple takes in the table's own
+    `fields` is the single column's value: a `str`/`bytes` value or a
+    one-element list/tuple of one. `index_position` is the ordinal the new
+    tuple takes in the table's own
     order. For a nonempty table the caller must pass it explicitly; only the
     final position is accepted because this module cannot establish the
     application's collation. An empty table needs no assertion.

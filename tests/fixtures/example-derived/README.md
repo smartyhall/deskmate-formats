@@ -18,10 +18,13 @@ checked independently rather than taken on the report's word.
   space, DATA pages fill before the chain grows, and the index expands by
   key-routed groups.
 - **Rights.** The example document, its form layout, its GRAPHICS card
-  artwork and its records remain Tandy Corporation material. The operator
-  authorization of 2026-11-29 in `LICENSING.md` permits publication of these
-  derived research specimens; it does not relicense the originals. The
-  classification is `LicenseRef-Third-Party-Tandy-Example-Document`.
+  artwork and its records remain Tandy Corporation material. The operator's
+  standing example-derived research-specimen permission of 2026-11-29
+  (`AGENTS.md`; policy in `LICENSING.md`, *Bundled example-derived research
+  specimens*) permits publication of these derived specimens; it does not
+  relicense the originals. The narrow classification is
+  `LicenseRef-Third-Party-Tandy-Example-Document`, and the publication audit
+  enforces it per file rather than granting a blanket exception.
 - **No stripping.** GRAPHICS and LAYOUTS are retained intact. Removing them
   would destroy the preservation evidence these files exist to carry.
 

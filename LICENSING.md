@@ -169,33 +169,6 @@ archives remain private. Where an image is substantially a third-party work
 rather than a small documentary UI excerpt, review its permission or other
 rights basis separately before posting.
 
-### Native saves of bundled example documents
-
-Operator decision, 2026-11-29: research specimens derived from example
-documents distributed with DeskMate and related applications, including
-CARMAINT, may be published. The presence of original embedded artwork, form
-layouts, graphical resources or example content does not by itself disqualify a
-derived specimen. This covers native saves and modified versions of bundled
-example documents; record insertion, editing, deletion, sorting, allocation and
-compaction states; specimens that retain their original GRAPHICS and LAYOUTS
-sections; documentary screenshots of those documents; and the before-and-after
-pairs needed to reproduce a structural finding.
-
-This is a project publication authorization, not a declaration that the
-original materials are in the public domain and not an express license from a
-rightsholder. Retained third-party artwork, layouts and example records remain
-their owners' property, are not project-authored and are not relicensed. Each
-published specimen carries its source, native edits, application version,
-research purpose and digest in
-`tests/fixtures/example-derived/manifest.json`, with the classification
-`LicenseRef-Third-Party-Tandy-Example-Document` defined in
-`LICENSES/LicenseRef-Third-Party-Tandy-Example-Document.txt`.
-
-Do not strip embedded artwork to make a specimen eligible: doing so destroys
-the section-preservation evidence. The standing prohibition on publishing
-commercial executables, ROMs, complete original distribution media, installed
-proprietary software trees and guest disk images is unchanged.
-
 ### Historical advertising and sales material
 
 Operator decision, 2026-11-27: publicly available period advertising and sales
@@ -265,6 +238,18 @@ and a narrowly reviewed fixture classification where necessary; do not apply
 the synthetic-only grant to original vendor content. Research fixtures remain
 excluded from software packages. Existing rights-holder correction/removal
 procedures apply.
+
+The FR-01 Filer campaign publishes eleven CARMAINT specimens under this
+policy. Their REUSE classification is
+`LicenseRef-Third-Party-Tandy-Example-Document`, defined in
+`LICENSES/LicenseRef-Third-Party-Tandy-Example-Document.txt`, and
+`tests/fixtures/example-derived/manifest.json` records each file's
+originating edition, lineage, native edits, digest and research purpose.
+The retained card artwork and form layout are not project-authored and are
+not relicensed, and they are not stripped because removing them would
+destroy the section-preservation evidence. The standing prohibition on
+commercial executables, ROMs, complete distribution media, installed
+software trees and guest disk images is unchanged.
 
 Standard license texts retain their Free Software Foundation / Creative Commons
 notices. Exact sources and hashes are in docs/evidence/license-texts.json. DOSLAB

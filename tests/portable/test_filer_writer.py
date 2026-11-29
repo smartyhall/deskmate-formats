@@ -81,7 +81,30 @@ class FilerWriterRefusalTest(unittest.TestCase):
     def test_non_string_field_values_are_not_silently_encoded(self):
         self.assert_refused('unsupported_field_type', [7])
         self.assert_refused('unsupported_field_type', [None])
-        self.assert_refused('unsupported_field_type', b'F7Q9')
+        self.assert_refused('unsupported_field_type', memoryview(b'F7Q9'))
+
+    def test_invalid_field_sequence_types_are_refused_stably(self):
+        """Non-sequence arguments raise the named code, not TypeError."""
+        for bad in (7, None, 3.5, {'K': 'X'}, {'X'}, bytearray(b'F7Q9'),
+                    memoryview(b'F7Q9'), (value for value in ('F7Q9',))):
+            with self.subTest(fields=type(bad).__name__):
+                self.assert_refused('unsupported_field_type', bad)
+        self.assert_refused('field_count_mismatch', ('A', 'B'))
+
+    def test_measured_column_width_boundary(self):
+        source = load('empty')
+        width = filer.parse_bytes(source).table('DATA').columns[0].width
+        self.assertEqual(width, 22)
+        written = filer_writer.append_record(source, 'X' * width)
+        self.assertEqual(filer.parse_bytes(written).table('DATA').rows[0].fields[0],
+                         b'X' * width)
+        self.assert_refused('field_too_wide', ['X' * (width + 1)])
+
+    def test_bare_value_and_one_element_sequence_are_equivalent(self):
+        self.assertEqual(filer_writer.append_record(load('empty'), 'F7Q9'), load('one'))
+        self.assertEqual(filer_writer.append_record(load('empty'), ['F7Q9']), load('one'))
+        self.assertEqual(filer_writer.append_record(load('empty'), ('F7Q9',)), load('one'))
+        self.assertEqual(filer_writer.append_record(load('empty'), b'F7Q9'), load('one'))
 
     def test_numeric_columns_are_not_supported(self):
         numeric = database.Column('MILEAGE', 4, 'N', ())

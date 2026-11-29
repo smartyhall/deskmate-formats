@@ -312,7 +312,7 @@ and refuses any state outside the profile:
 | Key-routed or multiply populated index groups, holes, or a non-clear target slot | `unsupported_index_state` |
 | A nonempty table without an explicit index assertion | `index_position_required` |
 | An index position other than the final tuple | `unsupported_index_position` |
-| A field value that is not `str` or `bytes` | `unsupported_field_type` |
+| A field argument or element that is not `str`/`bytes` — mapping, set, generator, number, `bytearray`, `memoryview` or `None` | `unsupported_field_type` |
 | A column that is not the measured `K` kind, including every numeric schema | `unsupported_column_type` |
 | A value containing NUL, a control byte, non-ASCII text or a framing byte | `unsupported_field_value` |
 | A value wider than its column | `field_too_wide` |
@@ -320,6 +320,13 @@ and refuses any state outside the profile:
 | A row that does not fit the measured page | `data_page_full` |
 | A full first index group | `index_group_full` |
 | A record ID beyond one byte | `unsupported_record_id` |
+
+`fields` is the single column's value: the `str` or `bytes` value itself, or a
+one-element list/tuple of it. The measured column-width boundary is exact: a
+value of exactly `column.width` bytes is accepted (QRECORD's `FTXT_A` is 22
+bytes, the widest measured value in the G21 and native one-record files), and
+one byte more is `field_too_wide`. A value is never truncated, padded or
+NUL-filled to reach the boundary.
 
 After writing, it re-reads the result with the strict parser and checks that the
 new row, both counters, the asserted tuple position and every unrelated row and
@@ -331,11 +338,12 @@ returned.
 No change was made to `deskmate_formats.database` or to `filer.parse_bytes`.
 Portable tests live in
 [`tests/portable/test_filer_writer.py`](../../tests/portable/test_filer_writer.py)
-(21 tests: exact native reproduction including the G21 file, append framing,
+(24 tests: exact native reproduction including the G21 file, append framing,
 empty-table index placement, non-mutation, the owned-bytes boundary, every
-refusal class above, two bounded-capacity loops, a classification pass over all
-24 committed Filer fixtures with one named refusal, and a synthetic regression
-for the sorted-descriptor tail) and
+refusal class above, the exact width boundary, the accepted argument forms and
+their stable refusals, two bounded-capacity loops, a classification pass over
+all 24 committed Filer fixtures with one named refusal, and a synthetic
+regression for the sorted-descriptor tail) and
 [`tests/portable/test_filer_example_specimens.py`](../../tests/portable/test_filer_example_specimens.py)
 (9 tests over the published specimens described below).
 
@@ -379,13 +387,19 @@ immediate deletion, as if either were engine behaviour.
   the remaining budget; the 2026-11-17 K-column creation remains the only
   measured schema-creation path.
 - **Cross-version.** No 3.0 or 3.03 Filer specimen was compared.
+- **Test-environment note, not a format finding.** One Linux portable-test run
+  separately hit the deterministic cancellation `LockBusy` failure in the
+  supervisor lock tests. It is a known harness-ordering observation, is not
+  caused by this campaign's writer or fixtures, and neither the test nor the
+  Supervisor locking code was changed here.
 
 ## Published example-document specimens
 
-The operator authorized publication of example-derived specimens on
-2026-11-29, so the withheld CARMAINT files are now published rather than
-described only by hash. Eleven specimens were recovered from the campaign's
-stopped guests instead of repeating native work. They are in
+The operator's standing permission for bundled example-derived research
+specimens (2026-11-29, `AGENTS.md`; recorded in `LICENSING.md` under *Bundled
+example-derived research specimens*) allows the withheld CARMAINT files to be
+published rather than described only by hash. Eleven specimens were recovered
+from the campaign's stopped guests instead of repeating native work. They are in
 [`tests/fixtures/example-derived/`](../../tests/fixtures/example-derived/), with
 a manifest that records each trial, the native edit, the expected structure and
 the digest, and with REUSE sidecars under
@@ -402,18 +416,28 @@ and are asserted so by the test suite. The two G12 files and the 175-record file
 are refused by the strict parser, as measured; the tests read them with a small
 tolerant reader and leave the default profile unchanged.
 
+The publication audit carries eight negative regressions over a temporary
+checkout (`tests/portable/test_repository_audit.py`): an unlisted specimen, an
+unsafe manifest path, a non-Filer magic, a wrong digest and a wrong size, a
+missing and a wrongly classified REUSE sidecar, a missing third-party
+declaration or publication authorization, a declared-but-absent file, and a
+`.fil` inside a built wheel. They narrow this classification to the manifested,
+hash-matched, sidecar-classified files; there is no blanket exception.
+
 ## Publication and licensing
 
 - Application-created synthetic databases stay under the standing
   synthetic-research grant. The only published tool-generated fixture is the
   natively accepted QRECORD candidate, with provenance, size and hash in
   `tests/fixtures/application-generated/manifest.json`.
-- Eleven CARMAINT-derived specimens are newly published under the operator
-  authorization of 2026-11-29 recorded in `LICENSING.md`. They retain the
-  original GRAPHICS artwork and LAYOUTS form. Tandy Corporation retains all
-  rights in that material; the project licenses only its own selection,
-  metadata and tests, and the manifest states each file's source, edits,
-  version and research purpose.
+- Eleven CARMAINT-derived specimens are newly published under the operator's
+  standing example-derived permission, with the repository-wide policy in
+  `LICENSING.md` and the narrow `LicenseRef-Third-Party-Tandy-Example-Document`
+  classification enforced by the publication audit. They retain the original
+  GRAPHICS artwork and LAYOUTS form. Tandy Corporation retains all rights in
+  that material; the project licenses only its own selection, metadata and
+  tests, and the manifest states each file's source, edits, version and
+  research purpose.
 - Four CARMAINT documentary captures are newly published on this report's
   website page: the baseline form, the middle-row growth, the middle-row
   deletion and the 175-record state. They show the shipped card artwork
@@ -434,9 +458,15 @@ tolerant reader and leave the default profile unchanged.
 PYTHONPATH=src python -m unittest discover -s tests/portable -p test_filer_writer.py
 PYTHONPATH=src python -m unittest discover -s tests/portable -p test_filer_native.py
 PYTHONPATH=src python -m unittest discover -s tests/portable -p test_filer_example_specimens.py
+PYTHONPATH=src python -m unittest discover -s tests/portable -p test_repository_audit.py
 python tools/verify_format_readiness.py
 python tools/audit_repository.py
 ```
+
+The reference-site browser qualification covering this report's page is run
+from `qualification/` against the built site, for example
+`node cli.cjs --serve-dir ../website/_site --engines chromium,webkit
+--profiles desktop,mobile,no-js --pages /research/filer-lifecycle/`.
 
 The trial harness needs the private lab: the stopped parent images, the 86Box
 automation build and an exclusive socket. It refuses to clone a sealed

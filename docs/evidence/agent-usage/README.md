@@ -116,12 +116,14 @@ The initial supplemental receipt contract (schema version 1) includes:
   left running at handoff, and model identity and quota remain unknown.
 - [Filer lifecycle startup](freebuff-format-fr01-filer-lifecycle-001-startup.json),
   [completion](freebuff-format-fr01-filer-lifecycle-001-completion.json) and
-  [review corrections](freebuff-format-fr01-filer-lifecycle-001-review-corrections.json) —
+  [review corrections](freebuff-format-fr01-filer-lifecycle-001-review-corrections.json)
+  and [integration closure](freebuff-format-fr01-filer-lifecycle-001-integration-closure.json) —
   the [FR-01 Filer lifecycle campaign](../../research/filer-lifecycle-20261129.md).
   Emulated guest time, native sessions, captures and published fixtures are
   measured; model identity and provider quota remain unknown and are recorded
   as null. The correction round launched no guest and recovered its specimens
-  from the campaign's own stopped extracts.
+  from the campaign's own stopped extracts. The closure round launched no guest
+  and records the Linux `LockBusy` observation without changing the lock code.
 
 - [Worksheet encoding and writer startup](freebuff-fr06-worksheet-encoding-startup.json),
   [native checkpoint](freebuff-fr06-worksheet-encoding-checkpoint-native.json) and

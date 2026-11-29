@@ -488,6 +488,8 @@ def example_fixture_manifest():
     spec = json.loads(location.read_text(encoding='utf-8'))
     if spec.get('schema_version') != 1 or spec.get('rights_basis') != EXAMPLE_FIXTURE_LICENSE:
         raise ValueError('invalid example-derived specimen manifest')
+    if not isinstance(spec.get('authorization'), str) or not spec['authorization'].strip():
+        raise ValueError('example-derived manifest lacks a publication authorization')
     entries = spec.get('fixtures')
     if not isinstance(entries, list) or not entries:
         raise ValueError('example-derived manifest must list specimens')
@@ -883,6 +885,7 @@ def audit():
                     raise ValueError(label + ' in archive: ' + name)
     return {'source_files_checked': count, 'status': 'passed',
             'application_generated_fixtures_checked': len(found),
+            'example_derived_specimens_checked': len(example_found),
             'listening_wavs_checked': len(listening_found),
             'draw_comparison_artifacts_checked': len(comparisons_found),
             'documentary_site_images_checked': len(site_images_found),
