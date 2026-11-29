@@ -1157,6 +1157,19 @@
       "is_hub": false,
       "role": "dated-research",
       "source": "docs/research/deskmate-telecom-002.md"
+    },
+    {
+      "id": "research.telecom-003",
+      "slug": "research/telecom-003",
+      "title": "DeskMate Telecom: native file transfer qualification",
+      "section": "research",
+      "subsection": "Application and system studies",
+      "order": 98,
+      "summary": "Telecom 003 executes the transfer procedure: the terminal connection reproduces and list focus is verified, while the native transfer fails above the transport with empty destinations and no protocol byte.",
+      "date": "2026-11-29",
+      "is_hub": false,
+      "role": "dated-research",
+      "source": "docs/research/deskmate-telecom-003.md"
     }
   ]
 }

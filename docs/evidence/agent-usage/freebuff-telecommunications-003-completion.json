@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff native desktop agent",
+  "campaign_id": "telecommunications-003",
+  "checkpoint": "completion",
+  "observed_at_utc": "2026-11-29",
+  "observed_at_note": "Host date 2026-11-29; exact UTC instant unknown to agent tools.",
+  "git_revision": null,
+  "git_revision_note": "The receipt ships with the commit it describes; the branch freebuff/telecommunications-003 and the pull request carry the exact head.",
+  "execution_mode": "native desktop agent; two simultaneously visible 86Box sessions; guest control only over the authenticated loopback automation socket; pointer clicks through the guest INT 33h diagnostic while the emulated machine is held; no host input injection; no MCP server",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools. No paid provider was connected, no credits were purchased and no reset was redeemed.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "deskmate_formats.automation.client protocol 1; deskmate_formats.telecom relay; campaign boot and prepare scripts",
+    "detail": "Relay receipts and per-byte journals for every session, FAT extraction receipts for the source and the three destinations, native framebuffer captures for application state, and the guest's own memory oracle for pointer liveness."
+  },
+  "coverage": "Two-station campaign executing the Telecommunications 003 procedure: the bidirectional native terminal connection reproduced with both markers captured, Autolog list focus put on an explicit pointer step per station, the dial and carrier measured from the relay journal, one transfer row per station built through the native Transfer File dialog against a destination verified absent, and five sessions that measured where the transfer stops.",
+  "attribution_limits": "No native file transfer completed and no application-originated protocol byte was observed. The transfer boundary is above the transport: the receiving application opened a 0-byte destination and waited while the sender transmitted nothing. The sending row's non-execution and a receiver-first handshake are both consistent with the retained evidence and neither is presented as the cause. The two single bytes seen after CONNECT (0x05 and 0x14) equal the ASCII codes of the control chords sent to the same station in the same phase, so they are attributed to the terminal consuming keystrokes as data, not to a protocol; framing, checksum, block size, acknowledgments, termination and padding are therefore unresolved. The Autolog row field A remains unresolved: it was A for send and receive rows with ASCII selected, and no Xmodem-selected row was created. Station B's image contained no MDIAG.COM, so the pointer focus gate there required the diagnostic to be installed in-guest from the read-only 001 station A image; that modification is recorded in the campaign receipts and is unrelated to Telecom. Only dialog defaults were used, so ASCII and XMODEM were not compared.",
+  "status": "campaign handed off with the native transfer explicitly incomplete: reproduced bidirectional native terminal with framebuffer evidence, focus-verified Autolog execution per station, measured dial and carrier events, a documented transfer row and fresh destination, three extracted 0-byte destinations, sanitized activity receipt, four documentary exemplars and the report; native protocol observation, ASCII/XMODEM comparison and the separate-session transfer experiment outstanding",
+  "measurements": [
+    {
+      "name": "paired_session_bytes_a_to_b",
+      "value": 26,
+      "unit": "bytes",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "The marker typed into station A, carried during the connection-reproduction session."
+    },
+    {
+      "name": "paired_session_bytes_b_to_a",
+      "value": 26,
+      "unit": "bytes",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "The marker typed into station B, carried during the same session."
+    },
+    {
+      "name": "native_terminal_peer_markers_displayed",
+      "value": 2,
+      "unit": "markers",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "One marker in each direction, each captured in the receiving application's framebuffer."
+    },
+    {
+      "name": "dial_events_total",
+      "value": 5,
+      "unit": "events",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "One per session in phases 1 to 5."
+    },
+    {
+      "name": "connection_events_total",
+      "value": 5,
+      "unit": "events",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "One per session in phases 1 to 5; each is a measured carrier, not an inferred one."
+    },
+    {
+      "name": "transfer_attempts",
+      "value": 4,
+      "unit": "attempts",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "Phases 2 to 5; phase 1 was the connection reproduction."
+    },
+    {
+      "name": "transfer_protocol_bytes_from_application",
+      "value": 0,
+      "unit": "bytes",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "Measured absence: the only post-CONNECT bytes are the two chord codes, attributed to the terminal rather than to a protocol."
+    },
+    {
+      "name": "destination_files_created",
+      "value": 3,
+      "unit": "files",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "RCV003.BIN, RCV004.BIN and RCV005.BIN, each 0 bytes, each created by the receiving application's row."
+    },
+    {
+      "name": "destination_files_with_payload",
+      "value": 0,
+      "unit": "files",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "Byte comparison against SND003.BIN (64 bytes, SHA-256 39e3d7b6b5d075d37d053ad89b24b41bef4f3c29760c84447cab3f3be1882241) is not applicable: every destination is empty."
+    },
+    {
+      "name": "emulated_guest_time",
+      "value": 4425220,
+      "unit": "ms",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "Sum of the two campaign quit receipts: station A 2241051 ms and station B 2184169 ms. Both stations were stopped by the campaign before handoff; the images were preserved."
+    }
+  ],
+  "measurement_note": "Provider allowance, tokens, context size and quota remain unobservable to the agent. Wire byte counts come from the relay journals, the source and destination identities from the FAT extraction receipts, and emulated guest time from the quit receipts recorded when both stations were stopped. The zeros for protocol bytes and payload destinations are measured values, not placeholders.",
+  "private_evidence": "Relay receipts, per-byte journals, raw capture sequences, the two guest images, the campaign control scripts and the extracted files are retained outside Git under the campaign's private evidence directory."
+}

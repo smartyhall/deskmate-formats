@@ -1,0 +1,181 @@
+{
+  "schema": "deskmate-telecom-activity/1",
+  "campaign": "telecommunications-003",
+  "observed": "2026-11-29 host local time; exact UTC instant not recorded",
+  "branch": "freebuff/telecommunications-003",
+  "base_commit": "7290f5e",
+  "status": "incomplete: bidirectional native terminal reproduced; native file transfer not completed, boundary measured above the transport",
+  "stations": {
+    "a": {
+      "role": "caller in the native session, receiver in the transfer attempts",
+      "guest_os": "MS-DOS 5.00",
+      "deskmate": "3.05 nine-disk installation on a tandy1000rsx guest",
+      "automation_endpoint": "127.0.0.1:8781",
+      "telecom_port": "COM2 (automation character device)",
+      "image_bytes": 54525952,
+      "disk_image_sha256": "21021c04dad1f20f4700442c191e4222c530a9f97e101a9af2216f0f1785a243",
+      "pointer_diagnostic": "MDIAG.COM present in the image root; resident and live"
+    },
+    "b": {
+      "role": "answerer in the native session, sender in the transfer attempts",
+      "guest_os": "MS-DOS 5.00",
+      "deskmate": "3.05 nine-disk installation on a tandy1000rsx guest",
+      "automation_endpoint": "127.0.0.1:8782",
+      "telecom_port": "COM2 (automation character device)",
+      "image_bytes": 54525952,
+      "disk_image_sha256": "175575d565c018108800e44302cea956ecad362dd9bbfd6d6e613d3250eefb9b",
+      "pointer_diagnostic": {
+        "at_campaign_start": "absent: the image root holds MSGB.TXT where station A holds MSGA.TXT and MDIAG.COM",
+        "installed_in_guest": true,
+        "source": "Telecommunications 001 station A image, read-only",
+        "bytes": 424,
+        "sha256": "b79d1f1379cdde704c2b00c8ca51a837e836476313d0c9969794207c6bbf6066",
+        "guest_message": "MDIAG 1.00 resident, segment 0803",
+        "oracle_ticks_in_120ms": 2
+      }
+    }
+  },
+  "connection": {
+    "receipt": "paired-p1",
+    "dial_events": 1,
+    "connection_events": 1,
+    "baud": 300,
+    "bytes": {
+      "a_to_b": 26,
+      "b_to_a": 26
+    },
+    "markers": [
+      {
+        "origin": "a",
+        "text": "STATION A TO STATION B 003",
+        "bytes": 26,
+        "displayed_on": "b",
+        "framebuffer_bytes": 6907
+      },
+      {
+        "origin": "b",
+        "text": "STATION B ACKNOWLEDGES 003",
+        "bytes": 26,
+        "displayed_on": "a",
+        "framebuffer_bytes": 7165
+      }
+    ],
+    "note": "each marker is counted as wire bytes and as a framebuffer observation; neither is inferred from the other"
+  },
+  "autolog_focus": {
+    "method": "relay control-channel click on the list row while the machine is held, with the guest memory oracle as the position source",
+    "control_reported_guest_action_verified": false,
+    "stations": {
+      "a": "click accepted on the first attempt",
+      "b": "first attempt refused with 'guest mouse diagnostic not found in conventional RAM'; accepted in every phase after the diagnostic was installed"
+    },
+    "evidence": "framebuffer captures taken immediately after each focus click"
+  },
+  "transfer_attempts": [
+    {
+      "receipt": "paired-p2",
+      "rows": {
+        "a": ["Call 5550100", "Transfer \"RCV003.BIN\",R,A,20 seconds"],
+        "b": ["Wait For \"\", 30 seconds", "Transfer \"SND003.BIN\",S,A,20 seconds"]
+      },
+      "execution": "Ctrl+E from row 1 on both stations after a pointer focus click",
+      "dial_events": 1,
+      "connection_events": 1,
+      "application_bytes": {"a_to_b": 0, "b_to_a": 0},
+      "outcome": "the list stops at the row that completes the call; the transfer rows were not executed"
+    },
+    {
+      "receipt": "paired-p3",
+      "rows": {
+        "a": ["Call 5550100", "Transfer \"RCV003.BIN\",R,A,20 seconds"],
+        "b": ["Wait For \"\", 30 seconds", "Transfer \"SND003.BIN\",S,A,20 seconds"]
+      },
+      "execution": "after CONNECT: Ctrl+T to both, row-2 click on both, Ctrl+E on both",
+      "dial_events": 1,
+      "connection_events": 1,
+      "application_bytes": {"a_to_b": 0, "b_to_a": 1},
+      "bytes_b_to_a": ["05"],
+      "station_a_screen": "OVERWRITE - File already exists, overwrite? for RCV003.BIN, status Processing",
+      "station_b_screen": "Processing in the terminal view",
+      "outcome": "receiver raised the overwrite prompt before engaging; no exchanged protocol"
+    },
+    {
+      "receipt": "paired-p4",
+      "rows": {
+        "a": ["Call 5550100", "Transfer \"RCV004.BIN\",R,A,20 seconds"],
+        "b": ["Wait For \"\", 30 seconds", "Transfer \"SND003.BIN\",S,A,20 seconds"]
+      },
+      "execution": "Ctrl+E from row 1 on both stations, no input of any kind afterwards",
+      "dial_events": 1,
+      "connection_events": 1,
+      "application_bytes": {"a_to_b": 0, "b_to_a": 0},
+      "destination_created": "RCV004.BIN, 0 bytes",
+      "outcome": "receiver opened its destination and waited; sender transmitted nothing"
+    },
+    {
+      "receipt": "paired-p5",
+      "rows": {
+        "a": ["Call 5550100", "Transfer \"RCV005.BIN\",R,A,20 seconds"],
+        "b": ["Wait For \"\", 30 seconds", "Transfer \"SND003.BIN\",S,A,20 seconds"]
+      },
+      "execution": "Ctrl+E from row 1 on both stations, then Ctrl+T to both after CONNECT",
+      "dial_events": 1,
+      "connection_events": 1,
+      "application_bytes": {"a_to_b": 0, "b_to_a": 1},
+      "bytes_b_to_a": ["14"],
+      "outcome": "the chord was consumed by the terminal as data; no protocol exchange"
+    }
+  ],
+  "chord_attribution": {
+    "finding": "the single bytes observed after CONNECT equal the ASCII codes of the control chords sent to station B in the same phase",
+    "ctrl_e": "0x05 (ENQ)",
+    "ctrl_t": "0x14 (DC4)",
+    "consequence": "no application-originated protocol byte was observed in this campaign"
+  },
+  "protocol_properties": {
+    "framing": "unresolved: no frame byte transmitted",
+    "checksum_or_crc": "unresolved: no block transmitted",
+    "block_size": "unresolved: no block transmitted",
+    "acknowledgments": "unresolved: no application control byte in either direction",
+    "termination": "unresolved: no transfer reached an end condition",
+    "padding": "unresolved: not exercised",
+    "row_third_field": {
+      "value": "A",
+      "stations_and_directions": "A on both a send row and a receive row, with ASCII selected",
+      "meaning": "unresolved"
+    }
+  },
+  "source_file": {
+    "guest_path": "DESKMATE/SND003.BIN",
+    "generator": "DOS DEBUG, payload (i * 7 + 3) mod 256 for i in 0..63",
+    "bytes": 64,
+    "sha256": "39e3d7b6b5d075d37d053ad89b24b41bef4f3c29760c84447cab3f3be1882241",
+    "extracted_from": "station-b/telecom-003-b.img after the stop",
+    "matches_intended_payload": true
+  },
+  "destination": {
+    "extraction": "read-only FAT reader on the stopped station A image",
+    "candidates": [
+      {"guest_path": "DESKMATE/RCV003.BIN", "bytes": 0, "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"},
+      {"guest_path": "DESKMATE/RCV004.BIN", "bytes": 0, "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"},
+      {"guest_path": "DESKMATE/RCV005.BIN", "bytes": 0, "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}
+    ],
+    "verified_transfer": false,
+    "note": "a 0-byte destination records that the receive row executed and opened its target; it records no delivered payload"
+  },
+  "documentary_exemplars": {
+    "telecom-003/answerer-terminal.png": {"source": "paired-p1 capture on station B"},
+    "telecom-003/caller-terminal.png": {"source": "paired-p1 capture on station A"},
+    "telecom-003/transfer-row-receive.png": {"source": "station A Autolog list with the Call and Transfer rows"},
+    "telecom-003/receiver-overwrite.png": {"source": "station A overwrite prompt during the phase 3 attempt"}
+  },
+  "limitations": [
+    "no completed native file transfer and no application-originated protocol byte",
+    "the reason the two transfer rows never ran together is not isolated",
+    "the Autolog A field remains unresolved; no Xmodem-selected row was created",
+    "the Wait For string still does not persist",
+    "only dialog defaults were used; ASCII and XMODEM were not compared",
+    "destination files prove opening, not writing",
+    "station B's image needed an in-guest MDIAG.COM before the pointer focus gate could pass"
+  ]
+}
