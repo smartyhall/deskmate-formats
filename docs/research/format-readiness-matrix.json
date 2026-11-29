@@ -1,0 +1,4007 @@
+{
+  "schema_version": 1,
+  "campaign": "format-research-readiness-001",
+  "as_of": "2026-11-29",
+  "base_revision": "ba39b6408ad01aa0157ce98dbbc1d884e0379c3c",
+  "purpose": "Single authoritative planning source for which DeskMate and DeskMate-ecosystem file formats can support deeper reverse engineering now, which need narrowly scoped enabling work, and which remain deferred. Advisory planning data only: not a support matrix, native acceptance claim, or authorization to operate a guest.",
+  "scope_note": "Readiness is recorded per format or structural family, per release where evidence exists. A profile records demonstrated access separately from the existence of an application. Parsing is separated from native-compatible writing, and static hypotheses are separated from measured storage semantics.",
+  "authority": [
+    "docs/research/format-readiness/README.md",
+    "docs/compatibility.md",
+    "docs/inventory.md",
+    "PROJECT_STATUS.md"
+  ],
+  "outstanding_unmerged_evidence": [
+    {
+      "reference": "pull request #233",
+      "campaign": "telecommunications-001",
+      "content": "Paired virtual modems, native Telecom connection and text transfer. Not a document-format capability and not counted here."
+    },
+    {
+      "reference": "pull request #193",
+      "campaign": "input-instrumentation-20261126",
+      "content": "Instrumented emulator counters. Parked; not counted as integrated capability."
+    }
+  ],
+  "readiness_levels": [
+    {
+      "id": "not-investigated",
+      "rank": 0,
+      "definition": "No repository evidence addresses this format beyond an incidental mention.",
+      "required_evidence": "None. Must be recorded as unknown rather than inferred from a neighbouring format."
+    },
+    {
+      "id": "identified",
+      "rank": 1,
+      "definition": "The format is named and associated with a product, release or extension, but no specimen or structural evidence exists.",
+      "required_evidence": "A documentary or catalog reference with a traceable source identity."
+    },
+    {
+      "id": "evidence-acquired",
+      "rank": 2,
+      "definition": "A real specimen, installed environment, executable or historical utility is retained and identified, but no controlled structural analysis has been performed.",
+      "required_evidence": "Specimen hash or environment identity, plus provenance. Retention of a specimen proves availability, not understanding."
+    },
+    {
+      "id": "preliminary",
+      "rank": 3,
+      "definition": "An initial structural or behavioural examination exists: offsets, field spans, a signature, or a static-code candidate. Results may be single-specimen and unconfirmed.",
+      "required_evidence": "A dated report with the inspected revision and specimen identities, and explicit unresolved questions."
+    },
+    {
+      "id": "bounded",
+      "rank": 4,
+      "definition": "A partial capability is qualified on named profiles or cases, with documented rejection of everything outside them.",
+      "required_evidence": "Portable tests, committed fixtures or hashes, and a written scope limit. One qualifying case does not imply general support."
+    },
+    {
+      "id": "repeatable",
+      "rank": 5,
+      "definition": "The capability is demonstrated repeatedly on independent specimens by independent operations, and the documented scope is stable.",
+      "required_evidence": "Multiple specimens or trials, differential controls, and a maintained reference. Native writing additionally needs a native save/reopen or native acceptance record."
+    },
+    {
+      "id": "independently-reproduced",
+      "rank": 6,
+      "definition": "A second party reproduced the result from published evidence and reviewed it.",
+      "required_evidence": "An independent reproduction receipt naming the exact inputs and outputs. No format in this matrix has reached this level."
+    }
+  ],
+  "dimensions": [
+    {
+      "id": "historical_identification",
+      "definition": "The format is associated with a publisher, product, release and documented purpose.",
+      "evidence_required": "Catalog, manual or SDK reference with source identity."
+    },
+    {
+      "id": "native_environment",
+      "definition": "An installed native runtime capable of using the format is available.",
+      "evidence_required": "Installation identity and media hash, or a retained guest baseline."
+    },
+    {
+      "id": "native_specimen_generation",
+      "definition": "The native application has been observed creating or saving a document of this format.",
+      "evidence_required": "A native-written artifact with hash and procedure; not merely a shipped sample."
+    },
+    {
+      "id": "structural_understanding",
+      "definition": "Measured knowledge of container, record, index and payload regions.",
+      "evidence_required": "Differential or static evidence with offsets and named unknowns."
+    },
+    {
+      "id": "independent_decoding",
+      "definition": "Project code reads the format without the original application.",
+      "evidence_required": "Bounded reader, portable tests and documented omissions."
+    },
+    {
+      "id": "independent_encoding",
+      "definition": "Project code writes or modifies the format.",
+      "evidence_required": "Writer with explicit scope and byte-level limits. Native acceptance is a separate dimension."
+    },
+    {
+      "id": "native_interoperability",
+      "definition": "The original application accepts project output or project conversions preserve native semantics.",
+      "evidence_required": "Native open, save or reopen trial with exact before/after hashes."
+    },
+    {
+      "id": "cross_version_interoperability",
+      "definition": "Behaviour is established across releases, editions or runtime generations.",
+      "evidence_required": "Matched specimens or trials from at least two releases."
+    },
+    {
+      "id": "workbench_integration",
+      "definition": "The Preservation Workbench dispatches this profile and produces a verifiable bundle.",
+      "evidence_required": "native.PROFILES and bundle.CONVERTERS entry plus a portable regression."
+    }
+  ],
+  "profiles": [
+    {
+      "id": "calendar.personal.030500",
+      "family": "calendar",
+      "application": "Calendar",
+      "product": "DeskMate 3",
+      "release": "03.05.00",
+      "extensions": [
+        "CLN"
+      ],
+      "signatures": [
+        "DMDB directory page at 0",
+        "PERSONAL/SECOND named tables",
+        "packed-12 data chains"
+      ],
+      "platform": "DOS/DeskMate 3.05 on Tandy 1000",
+      "documentation": [
+        "docs/reference/tandy-calendar-format.md",
+        "docs/formats/calendar/CALENDAR_FORMAT.md",
+        "docs/reference/tandy-format-crosswalk.md"
+      ],
+      "private_media": "retained",
+      "native_environment": "installed",
+      "native_launch": "qualified",
+      "input_navigation": "qualified: object list, Add/Change dialog, Save and clean exit recorded in the native save and maintenance reports",
+      "native_creation": "qualified",
+      "cold_reopen": "qualified",
+      "fixtures_committed": [
+        "tests/fixtures/application-generated/calendar/",
+        "tests/fixtures/application-generated/manifest.json"
+      ],
+      "fixtures_private": 42,
+      "differential_experiments": [
+        "E00-E19 single-variable calendar controls",
+        "native 61-appointment month edit/save/reopen (2026-11-17)",
+        "index-maintenance trigger trials",
+        "native two-calendar specimens"
+      ],
+      "known_tools": {
+        "readers": [
+          "src/deskmate_formats/calendar/",
+          "deskmate-calendar"
+        ],
+        "writers": [
+          "calendar.writer.append_appointment",
+          "calendar.maintenance.write_description",
+          "calendar.experimental_new.build_new",
+          "calendar.experimental_second",
+          "calendar.experimental_create"
+        ],
+        "converters": [
+          "Preservation Workbench iCalendar and strict interchange"
+        ],
+        "repair": [
+          "DBrepair (qualified on Filer specimens; not exercised on Calendar)",
+          "Fil2dbf 0.1 (export unverified)"
+        ]
+      },
+      "executable_analysis": [
+        "CALENDAR.PDM 3.05 sha256 819df5658b66",
+        "DMDB.RES/DMDB.RD identities in sdk-source-identities",
+        "database-call-review named bindings"
+      ],
+      "independent_reader": "yes: observed and sdk profiles, Workbench dispatch",
+      "independent_writer": "yes, bounded: six-page append; opt-in multipage builder; maintenance normalization",
+      "known_regions": [
+        "directory page",
+        "DBCOLS and calendar schema",
+        "per-table configuration",
+        "index subdivisions",
+        "packed-12 data chains",
+        "retired-row framing"
+      ],
+      "unresolved": [
+        "general allocator",
+        "edit and deletion",
+        "compaction and hole reuse",
+        "alarm triggers, reminders, annual events",
+        "arbitrary text and non-ASCII",
+        "midnight/overnight encodings",
+        "third and later calendars"
+      ],
+      "cross_version": "03.03.01 and 03.04.04 applications open and save, but their file structures have not been compared byte-wise with 3.05",
+      "native_acceptance": "bounded: one selected same-length edit saved and reopened; operator-reported 14-day display; 30-day eight-page candidate not yet accepted",
+      "blockers": [
+        "30-day multipage candidate native acceptance pending",
+        "no measured deletion or reclamation model",
+        "alarm/reminder/annual encodings unavailable for generation"
+      ],
+      "next_experiment": "single-variable deletion and record-replacement trials on a controlled month database, then alarm/reminder/annual differentials",
+      "resources": [
+        "exclusive 86Box guest with the 3.05 installation",
+        "private E02 and month sources"
+      ],
+      "depends_on": [
+        "dmdb.shared-framing"
+      ],
+      "evidence": [
+        "docs/research/calendar-native-save-20261117.md",
+        "docs/research/calendar-writer-maintenance-20261117.md",
+        "docs/research/calendar-index-trigger-20261117.md",
+        "docs/research/dmdb-page-allocator.md"
+      ],
+      "uncertainty": "high for allocation and lifecycle; low for the measured six-page append profile",
+      "readiness": {
+        "historical_identification": "repeatable",
+        "native_environment": "repeatable",
+        "native_specimen_generation": "repeatable",
+        "structural_understanding": "bounded",
+        "independent_decoding": "repeatable",
+        "independent_encoding": "bounded",
+        "native_interoperability": "bounded",
+        "cross_version_interoperability": "evidence-acquired",
+        "workbench_integration": "repeatable"
+      }
+    },
+    {
+      "id": "calendar.personal.rsx-030404",
+      "family": "calendar",
+      "application": "Calendar",
+      "product": "DeskMate RSX OEM",
+      "release": "03.04.04",
+      "extensions": [
+        "CLN"
+      ],
+      "signatures": [
+        "presumed DMDB; not compared"
+      ],
+      "platform": "DOS/DeskMate 03.04.04 on Tandy 1000 RSX",
+      "documentation": [
+        "docs/ecosystem/deskmate-installation-305-ninedisk.md",
+        "docs/reference/tandy-calendar-format.md"
+      ],
+      "private_media": "retained",
+      "native_environment": "installed",
+      "native_launch": "qualified",
+      "input_navigation": "presumed equivalent to 3.05; not separately recorded",
+      "native_creation": "not established",
+      "cold_reopen": "not established",
+      "fixtures_committed": [],
+      "fixtures_private": null,
+      "differential_experiments": [],
+      "known_tools": {
+        "readers": [
+          "src/deskmate_formats/calendar/"
+        ],
+        "writers": [],
+        "converters": [],
+        "repair": []
+      },
+      "executable_analysis": [],
+      "independent_reader": "unverified on this release",
+      "independent_writer": "not attempted",
+      "known_regions": [],
+      "unresolved": [
+        "whether 03.04.04 writes the same schema and allocation profile"
+      ],
+      "cross_version": "application opened; no file-level comparison",
+      "native_acceptance": "none on this release",
+      "blockers": [
+        "no retained 03.04.04 Calendar specimen"
+      ],
+      "next_experiment": "save one minimal appointment on the RSX installation and compare with a 3.05 equivalent",
+      "resources": [
+        "RSX guest baseline"
+      ],
+      "depends_on": [
+        "calendar.personal.030500"
+      ],
+      "evidence": [
+        "docs/research/deskmate-rsx-oem-recovery-20261122.md"
+      ],
+      "uncertainty": "unknown; extension similarity is not evidence of identical layout",
+      "readiness": {
+        "historical_identification": "identified",
+        "native_environment": "bounded",
+        "native_specimen_generation": "not-investigated",
+        "structural_understanding": "not-investigated",
+        "independent_decoding": "not-investigated",
+        "independent_encoding": "not-investigated",
+        "native_interoperability": "not-investigated",
+        "cross_version_interoperability": "not-investigated",
+        "workbench_integration": "not-investigated"
+      }
+    },
+    {
+      "id": "calendar.personal.sl2-030301",
+      "family": "calendar",
+      "application": "Calendar",
+      "product": "DeskMate SL/2 ROM",
+      "release": "03.03.01",
+      "extensions": [
+        "CLN"
+      ],
+      "signatures": [
+        "unverified"
+      ],
+      "platform": "Tandy 1000 SL/2 ROM DeskMate",
+      "documentation": [
+        "docs/research/deskmate-305-variants-sl2-20261122.md"
+      ],
+      "private_media": "retained",
+      "native_environment": "installed",
+      "native_launch": "qualified",
+      "input_navigation": "not recorded",
+      "native_creation": "not established",
+      "cold_reopen": "not established",
+      "fixtures_committed": [],
+      "fixtures_private": null,
+      "differential_experiments": [],
+      "known_tools": {
+        "readers": [],
+        "writers": [],
+        "converters": [],
+        "repair": []
+      },
+      "executable_analysis": [],
+      "independent_reader": "not attempted",
+      "independent_writer": "not attempted",
+      "known_regions": [],
+      "unresolved": [
+        "ROM-edition document layout and compatibility"
+      ],
+      "cross_version": "application opened only",
+      "native_acceptance": "none",
+      "blockers": [
+        "no retained specimen"
+      ],
+      "next_experiment": "defer until the 03.04.04 comparison establishes whether release-specific parsing is needed",
+      "resources": [
+        "SL/2 guest"
+      ],
+      "depends_on": [
+        "calendar.personal.rsx-030404"
+      ],
+      "evidence": [
+        "docs/research/deskmate-305-variants-sl2-20261122.md"
+      ],
+      "uncertainty": "unknown",
+      "readiness": {
+        "historical_identification": "identified",
+        "native_environment": "bounded",
+        "native_specimen_generation": "not-investigated",
+        "structural_understanding": "not-investigated",
+        "independent_decoding": "not-investigated",
+        "independent_encoding": "not-investigated",
+        "native_interoperability": "not-investigated",
+        "cross_version_interoperability": "not-investigated",
+        "workbench_integration": "not-investigated"
+      }
+    },
+    {
+      "id": "addressbook.personal.030500",
+      "family": "addressbook",
+      "application": "Address Book / Phone List",
+      "product": "DeskMate 3",
+      "release": "03.05.00",
+      "extensions": [
+        "ADR"
+      ],
+      "signatures": [
+        "6,144-byte empty baseline",
+        "10,240-byte populated profile",
+        "DBCOLS/NAMES/CONFIG/DATA tables"
+      ],
+      "platform": "DOS/DeskMate 3.05",
+      "documentation": [
+        "docs/reference/tandy-addressbook-format.md",
+        "docs/reference/tandy-format-crosswalk.md"
+      ],
+      "private_media": "retained",
+      "native_environment": "installed",
+      "native_launch": "qualified",
+      "input_navigation": "qualified: menu F5, Add, Save changes dialog, file-list reopen",
+      "native_creation": "qualified",
+      "cold_reopen": "qualified",
+      "fixtures_committed": [
+        "tests/fixtures/application-generated/addressbook/",
+        "tests/fixtures/application-generated/manifest.json"
+      ],
+      "fixtures_private": 16,
+      "differential_experiments": [
+        "A00-A04 single-field differentials",
+        "native ZULU/ALPHA second-contact insertion",
+        "read-only reopen selection controls"
+      ],
+      "known_tools": {
+        "readers": [
+          "src/deskmate_formats/addressbook/",
+          "deskmate-addressbook"
+        ],
+        "writers": [
+          "addressbook.writer.create_contact",
+          "addressbook.experimental_second.append_second_contact"
+        ],
+        "converters": [
+          "Preservation Workbench vCard and interchange"
+        ],
+        "repair": [
+          "Fil2dbf (advertised for Address Book; not exercised)",
+          "DBrepair (qualified on Filer specimens only)"
+        ]
+      },
+      "executable_analysis": [
+        "ADDRESS.PDM 3.05 sha256 ef685b20e259",
+        "DBREAD/DBUPDATE resource identities"
+      ],
+      "independent_reader": "yes: ten-page profile",
+      "independent_writer": "yes, narrow: empty-to-one contact; exact-source ALPHA-only second contact",
+      "known_regions": [
+        "CONFIG",
+        "NAMES",
+        "DATA float fields",
+        "counters",
+        "index ordering"
+      ],
+      "unresolved": [
+        "general multicontact insertion",
+        "third and later contacts",
+        "tied and secondary collation",
+        "other phone fields and dates",
+        "field update and deletion",
+        "non-ASCII values"
+      ],
+      "cross_version": "not compared; DeskMate 3.3 field-width documentation difference is unresolved",
+      "native_acceptance": "bounded: two-contact pair and read-only reopen; one-contact writer reproduced four native hashes",
+      "blockers": [
+        "general insertion and collation unmeasured",
+        "no deletion or field-update writer"
+      ],
+      "next_experiment": "controlled third-contact and tied-surname insertions, then in-place field update and deletion",
+      "resources": [
+        "exclusive 86Box guest",
+        "private A01 seed and native saved pair"
+      ],
+      "depends_on": [
+        "dmdb.shared-framing"
+      ],
+      "evidence": [
+        "docs/research/addressbook-codec.md",
+        "docs/research/addressbook-two-contact-native-20261117.md",
+        "docs/research/addressbook-phase1.md",
+        "docs/research/addressbook-phase2.md"
+      ],
+      "uncertainty": "low for the measured four fields; high for ordering beyond one pair",
+      "readiness": {
+        "historical_identification": "repeatable",
+        "native_environment": "repeatable",
+        "native_specimen_generation": "repeatable",
+        "structural_understanding": "bounded",
+        "independent_decoding": "repeatable",
+        "independent_encoding": "bounded",
+        "native_interoperability": "bounded",
+        "cross_version_interoperability": "evidence-acquired",
+        "workbench_integration": "repeatable"
+      }
+    },
+    {
+      "id": "filer.030500",
+      "family": "filer",
+      "application": "Filer / Form Setup",
+      "product": "DeskMate 3",
+      "release": "03.05.00",
+      "extensions": [
+        "FIL"
+      ],
+      "signatures": [
+        "03 FIL container",
+        "DBCOLS/LAYOUTS/DATA tables",
+        "encoded GRAPHICS"
+      ],
+      "platform": "DOS/DeskMate 3.05",
+      "documentation": [
+        "docs/reference/tandy-filer-format.md",
+        "docs/reference/tandy-format-crosswalk.md"
+      ],
+      "private_media": "retained",
+      "native_environment": "installed",
+      "native_launch": "qualified",
+      "input_navigation": "qualified: DESK FILER opens the shipped CARMAINT sample and its file picker lists forms; DESK FORMSET creates a new file, which Filer then opens",
+      "native_creation": "qualified: DESK FORMSET created QRECORD.FIL; Filer added, edited, sorted, deleted and reopened records, including the F01-F07 row series, a five-insertion page-pressure series and the HU002 form, sort and delete-then-insert series",
+      "cold_reopen": "qualified for CARMAINT, QRECORD and the four HU002 specimens",
+      "fixtures_committed": [
+        "tests/fixtures/application-generated/filer/"
+      ],
+      "fixtures_private": 46,
+      "differential_experiments": [
+        "F00 no-edit baseline",
+        "F01-F07 insertion, terminal and nonterminal growth, first and last deletion, and ID reassignment",
+        "five-insertion DATA page-pressure series (page 8 to page 14)",
+        "native sort with Serviced by as the sole key, and its shorter directory descriptor",
+        "conditional Find dialog availability and cancellation",
+        "DESK FORMSET new schema and one-record save (QRECORD empty and one)",
+        "HU002 empty form, eight unsorted records, sort, and delete-then-insert churn",
+        "DBrepair two healthy controls and six single-defect inputs, re-opened in Filer"
+      ],
+      "known_tools": {
+        "readers": [
+          "src/deskmate_formats/filer.py",
+          "src/deskmate_formats/filer_graphics.py",
+          "deskmate-preserve"
+        ],
+        "writers": [],
+        "converters": [
+          "Preservation Workbench records CSV and card/report SVG"
+        ],
+        "repair": [
+          "DBrepair (qualified oracle: two healthy and six single-defect Filer cases)",
+          "Fil2dbf 0.1 (export stopped at Select Table; not qualified)"
+        ]
+      },
+      "executable_analysis": [
+        "FILER.PDM 3.05 sha256 5c62bfcf9676",
+        "DMMDSERI/DMMDB resources"
+      ],
+      "independent_reader": "yes: bounded DMDB schema, rows, indexes and GRAPHICS; accepts QRECORD and the measured page-growth profile, rejects the native shorter sort descriptor",
+      "independent_writer": "no",
+      "known_regions": [
+        "LAYOUTS 13-column semantics",
+        "DATA records",
+        "GRAPHICS encoded payload",
+        "index pages"
+      ],
+      "unresolved": [
+        "LAYOUTS TYPE code placement",
+        "GRAPHICS ASCII encoding algorithm",
+        "nonterminal growth observed before close rather than after it",
+        "distinct-key ordering that reverses index order",
+        "conditional Find with a valid predicate",
+        "second and later DATA index pages",
+        "allocation boundary between page growth and hole reuse",
+        "PRINT record/report enablement (#54)"
+      ],
+      "cross_version": "not compared; 3.0 guide wording differs from installed 3.05 tables",
+      "native_acceptance": "none for project output; native edits and deletions observed",
+      "blockers": [
+        "no project writer",
+        "allocator trigger and index-page growth unmeasured",
+        "conditional Find and reversing sort unmeasured"
+      ],
+      "next_experiment": "snapshot a nonterminal growth before close, sort on a key that reverses index order, run a valid conditional Find, and measure the DATA and index allocation boundary",
+      "resources": [
+        "exclusive 86Box guest",
+        "private F00 baseline and CARMAINT sample"
+      ],
+      "depends_on": [
+        "dmdb.shared-framing"
+      ],
+      "evidence": [
+        "docs/research/filer-native-20261117.md",
+        "docs/research/historical-utility-qualification-002.md",
+        "docs/research/filer-f00-f02.md",
+        "docs/research/filer-native-runbook.md",
+        "docs/research/graphics-native-20261117.md"
+      ],
+      "uncertainty": "moderate: lifecycle and reader are measured; allocator, ordering and encoded graphics remain open",
+      "readiness": {
+        "historical_identification": "repeatable",
+        "native_environment": "repeatable",
+        "native_specimen_generation": "repeatable",
+        "structural_understanding": "bounded",
+        "independent_decoding": "bounded",
+        "independent_encoding": "not-investigated",
+        "native_interoperability": "not-investigated",
+        "cross_version_interoperability": "evidence-acquired",
+        "workbench_integration": "repeatable"
+      }
+    },
+    {
+      "id": "text.030500",
+      "family": "text",
+      "application": "Text",
+      "product": "DeskMate 3",
+      "release": "03.05.00",
+      "extensions": [
+        "DOC",
+        "TXT"
+      ],
+      "signatures": [
+        "plain DOS stream with no header",
+        "CR DOC formatted profile at 0",
+        "0x1A EOF"
+      ],
+      "platform": "DOS/DeskMate 3.05",
+      "documentation": [
+        "docs/reference/tandy-text-format.md",
+        "docs/reference/tandy-common-headers.md"
+      ],
+      "private_media": "retained",
+      "native_environment": "installed",
+      "native_launch": "qualified",
+      "input_navigation": "qualified: File menu, Save as basename, file-list reopen, Text menu attributes",
+      "native_creation": "qualified",
+      "cold_reopen": "qualified",
+      "fixtures_committed": [
+        "tests/fixtures/application-generated/text/",
+        "tests/fixtures/application-generated/manifest.json"
+      ],
+      "fixtures_private": 66,
+      "differential_experiments": [
+        "T00-T11 one-operation controls",
+        "Draw picture paste into Text TP06",
+        "To ASCII conversion T10"
+      ],
+      "known_tools": {
+        "readers": [
+          "src/deskmate_formats/text.py",
+          "deskmate-preserve"
+        ],
+        "writers": [],
+        "converters": [
+          "Preservation Workbench HTML, TXT and picture SVG"
+        ],
+        "repair": [
+          "UnDesk (early Text only)",
+          "Prn2file (print reports, not documents)"
+        ]
+      },
+      "executable_analysis": [
+        "Text module identities in sdk-source-identities",
+        "no dedicated Ghidra consumer trace"
+      ],
+      "independent_reader": "yes: literal CP437 text, measured attributes, picture envelopes",
+      "independent_writer": "no",
+      "known_regions": [
+        "22-byte Page Setup prefix",
+        "0x16 body start",
+        "bold/underline controls",
+        "centering/margin controls",
+        "length-delimited picture envelope"
+      ],
+      "unresolved": [
+        "header and footer sections",
+        "dynamic date, page and Address Book fields",
+        "picture display-column metadata",
+        "EOF inside picture payload",
+        "To ASCII per-case semantics",
+        "general paragraph margin values",
+        "non-CP437 encodings"
+      ],
+      "cross_version": "03.03.01 and 03.04.04 exist; formatted-stream comparison not performed",
+      "native_acceptance": "not applicable: no Text writer",
+      "blockers": [
+        "no writer",
+        "structured controls beyond the measured subset undocumented by experiment"
+      ],
+      "next_experiment": "single-variable header/footer, field and picture-column trials to complete the formatted-stream map before any writer",
+      "resources": [
+        "exclusive 86Box guest",
+        "native Text corpus"
+      ],
+      "depends_on": [
+        "graphics.form-clipboard"
+      ],
+      "evidence": [
+        "docs/research/text-native-20261117.md",
+        "docs/research/graphics-native-20261117.md",
+        "docs/research/graphics-cross-application-plan-20261117.md"
+      ],
+      "uncertainty": "moderate: container framing measured, control semantics partial",
+      "readiness": {
+        "historical_identification": "repeatable",
+        "native_environment": "repeatable",
+        "native_specimen_generation": "repeatable",
+        "structural_understanding": "bounded",
+        "independent_decoding": "repeatable",
+        "independent_encoding": "identified",
+        "native_interoperability": "preliminary",
+        "cross_version_interoperability": "evidence-acquired",
+        "workbench_integration": "repeatable"
+      }
+    },
+    {
+      "id": "worksheet.030500",
+      "family": "worksheet",
+      "application": "Worksheet",
+      "product": "DeskMate 3",
+      "release": "03.05.00",
+      "extensions": [
+        "WKS"
+      ],
+      "signatures": [
+        "0E WKS at 0",
+        "TOPLIST",
+        "packed dummies",
+        "rebased memory pointers"
+      ],
+      "platform": "DOS/DeskMate 3.05",
+      "documentation": [
+        "docs/reference/tandy-worksheet-format.md",
+        "docs/reference/tandy-format-crosswalk.md"
+      ],
+      "private_media": "retained",
+      "native_environment": "installed",
+      "native_launch": "qualified",
+      "input_navigation": "qualified: File and Edit menus, F3, F5 Find Cell, block entry, cell-edit dialogs",
+      "native_creation": "qualified",
+      "cold_reopen": "qualified",
+      "fixtures_committed": [
+        "tests/fixtures/application-generated/worksheet/",
+        "tests/fixtures/application-generated/manifest.json"
+      ],
+      "fixtures_private": 44,
+      "differential_experiments": [
+        "44 native WKS controls",
+        "W01-W29 single-field and boundary trials",
+        "formula copy relative versus absolute"
+      ],
+      "known_tools": {
+        "readers": [
+          "src/deskmate_formats/worksheet.py",
+          "deskmate-preserve"
+        ],
+        "writers": [],
+        "converters": [
+          "Preservation Workbench grid, values CSV and cells CSV"
+        ],
+        "repair": []
+      },
+      "executable_analysis": [
+        "not identified in the retained Ghidra receipts"
+      ],
+      "independent_reader": "yes: all five cell categories, string pool, cached values",
+      "independent_writer": "no",
+      "known_regions": [
+        "TOPLIST",
+        "cell record layouts",
+        "string pool",
+        "rebased in-memory pointers",
+        "one-based grid"
+      ],
+      "unresolved": [
+        "memory-pointer rebase rule for writing",
+        "formula evaluation (never performed)",
+        "chart/graph objects",
+        "multi-sheet behaviour",
+        "row/column insertion and deletion"
+      ],
+      "cross_version": "not compared; 3.05 only",
+      "native_acceptance": "not applicable: no writer",
+      "blockers": [
+        "pointer rebase and TOPLIST growth must be measured before a writer is safe"
+      ],
+      "next_experiment": "single-cell boundary differentials (first/last cell, row and column limits) and an empty-document control, then a minimal one-cell writer",
+      "resources": [
+        "exclusive 86Box guest",
+        "native WKS corpus"
+      ],
+      "depends_on": [],
+      "evidence": [
+        "docs/research/worksheet-native-20261117.md",
+        "docs/evidence/worksheet-native-20261117.json"
+      ],
+      "uncertainty": "moderate: decoding is strong, encoding is unstarted",
+      "readiness": {
+        "historical_identification": "repeatable",
+        "native_environment": "repeatable",
+        "native_specimen_generation": "repeatable",
+        "structural_understanding": "bounded",
+        "independent_decoding": "repeatable",
+        "independent_encoding": "not-investigated",
+        "native_interoperability": "not-investigated",
+        "cross_version_interoperability": "not-investigated",
+        "workbench_integration": "repeatable"
+      }
+    },
+    {
+      "id": "draw.030500",
+      "family": "draw",
+      "application": "Draw",
+      "product": "DeskMate 3",
+      "release": "03.05.00",
+      "extensions": [
+        "FIG"
+      ],
+      "signatures": [
+        "14 FIG",
+        "22-byte Page Setup",
+        "FORM HEADER",
+        "16-entry RGB palette"
+      ],
+      "platform": "DOS/DeskMate 3.05",
+      "documentation": [
+        "docs/reference/tandy-draw-format.md",
+        "docs/reference/tandy-format-crosswalk.md"
+      ],
+      "private_media": "retained",
+      "native_environment": "installed",
+      "native_launch": "qualified",
+      "input_navigation": "qualified: Draw menus, graphics tools, Save and Save As",
+      "native_creation": "qualified",
+      "cold_reopen": "qualified",
+      "fixtures_committed": [
+        "tests/fixtures/application-generated/draw/",
+        "tests/fixtures/application-generated/manifest.json"
+      ],
+      "fixtures_private": 206,
+      "differential_experiments": [
+        "D00-D19 native graphic controls",
+        "four frozen native-resaved figures",
+        "browser-authored grouped object reopened and flattened by native Draw"
+      ],
+      "known_tools": {
+        "readers": [
+          "src/deskmate_formats/draw.py",
+          "src/deskmate_formats/graphics.py",
+          "src/deskmate_formats/graphics_raster.py"
+        ],
+        "writers": [
+          "src/deskmate_formats/draw_writer.py",
+          "src/deskmate_formats/graphics_edit.py",
+          "examples/draw-workbench"
+        ],
+        "converters": [
+          "Preservation Workbench SVG",
+          "FF1 outline projection"
+        ],
+        "repair": []
+      },
+      "executable_analysis": [
+        "Draw module identities",
+        "Draw II module identities in draw-ii report"
+      ],
+      "independent_reader": "yes: measured primitives, strokes, palette and text objects",
+      "independent_writer": "yes: conservative FIG serialization and length-preserving edits",
+      "known_regions": [
+        "Page Setup",
+        "FORM HEADER",
+        "FORM-SIZE-BUF",
+        "display list",
+        "palette"
+      ],
+      "unresolved": [
+        "unmeasured primitives and styles",
+        "external font substitution",
+        "DRAW88 identifier",
+        "Draw II differences"
+      ],
+      "cross_version": "Draw and Draw II share the reader family; native readback qualified for Draw, not all Draw II objects",
+      "native_acceptance": "qualified: native Draw opened, moved, saved and reopened authored geometry",
+      "blockers": [
+        "unsupported objects are omitted rather than rewritten"
+      ],
+      "next_experiment": "extend the primitive/style matrix and test one Draw II-only object",
+      "resources": [
+        "exclusive 86Box guest for new native readback"
+      ],
+      "depends_on": [
+        "fonts.ff1",
+        "graphics.form-clipboard"
+      ],
+      "evidence": [
+        "docs/research/graphics-native-20261117.md",
+        "docs/research/draw-campaign-20261119.md",
+        "docs/research/draw-ii-20261119.md"
+      ],
+      "uncertainty": "low for measured primitives; moderate for text and styles",
+      "readiness": {
+        "historical_identification": "repeatable",
+        "native_environment": "repeatable",
+        "native_specimen_generation": "repeatable",
+        "structural_understanding": "repeatable",
+        "independent_decoding": "repeatable",
+        "independent_encoding": "repeatable",
+        "native_interoperability": "repeatable",
+        "cross_version_interoperability": "bounded",
+        "workbench_integration": "repeatable"
+      }
+    },
+    {
+      "id": "corkboard.dmcorkbd.multiedition",
+      "family": "corkboard",
+      "application": "Note Pad / Corkboard",
+      "product": "DeskMate and Personal DeskMate",
+      "release": "2,864-byte profile across 01.00.00, 03.03.01, 03.04.04 and 03.05.00",
+      "extensions": [
+        "DMCORKBD (extensionless data file)"
+      ],
+      "signatures": [
+        "two 16-bit header words",
+        "CP437 ASCII and CR text",
+        "NUL padding after terminator"
+      ],
+      "platform": "DOS/DeskMate and RSX OEM",
+      "documentation": [
+        "docs/reference/deskmate-corkboard-format.md",
+        "docs/history/note-pad-corkboard.md"
+      ],
+      "private_media": "retained",
+      "native_environment": "installed on RSX, SL/2 and generic 3.05",
+      "native_launch": "qualified",
+      "input_navigation": "qualified: F10 accessory, note entry, Home/End/arrow caret controls, Save and Clear",
+      "native_creation": "qualified",
+      "cold_reopen": "qualified on RSX and 03.05.00",
+      "fixtures_committed": [
+        "tests/fixtures/application-generated/corkboard/",
+        "tests/fixtures/application-generated/manifest.json"
+      ],
+      "fixtures_private": 18,
+      "differential_experiments": [
+        "Corkboard storage 001 and interoperability 002",
+        "caret and boundary seeding",
+        "cross-edition byte injection and reopen"
+      ],
+      "known_tools": {
+        "readers": [
+          "src/deskmate_formats/corkboard.py"
+        ],
+        "writers": [
+          "corkboard.create_note",
+          "corkboard.update_note",
+          "corkboard.clear_note"
+        ],
+        "converters": [],
+        "repair": []
+      },
+      "executable_analysis": [
+        "INFOCNTR.PDM static string evidence in deskmate-corkboard-20261123"
+      ],
+      "independent_reader": "yes",
+      "independent_writer": "yes: byte-identical reproduction of five application-created notes and one cleared file",
+      "known_regions": [
+        "header words",
+        "caret word",
+        "text storage",
+        "residual bytes after terminator"
+      ],
+      "unresolved": [
+        "caret convention exactly at a CR boundary",
+        "cause of the campaign-001 selection dirty write",
+        "residual-write mechanism near soft-wrap",
+        "Information Center edit round trip"
+      ],
+      "cross_version": "bounded: two editions accepted tool-written notes; SL/2 03.03.01 leg not completed",
+      "native_acceptance": "qualified on 03.04.04 and 03.05.00; Information Center 3.61 displayed the same note without modifying it",
+      "blockers": [
+        "not integrated into the Preservation Workbench",
+        "no Information Center side of the edit path"
+      ],
+      "next_experiment": "Information Center dashboard edit round trip and the 03.03.01 leg",
+      "resources": [
+        "exclusive guests on two editions"
+      ],
+      "depends_on": [],
+      "evidence": [
+        "docs/research/corkboard-storage-001-20261128.md",
+        "docs/research/corkboard-interoperability-002-20261128.md",
+        "docs/research/deskmate-corkboard-20261123.md"
+      ],
+      "uncertainty": "low for text storage; moderate for caret and residual bytes",
+      "readiness": {
+        "historical_identification": "repeatable",
+        "native_environment": "repeatable",
+        "native_specimen_generation": "repeatable",
+        "structural_understanding": "repeatable",
+        "independent_decoding": "repeatable",
+        "independent_encoding": "repeatable",
+        "native_interoperability": "repeatable",
+        "cross_version_interoperability": "bounded",
+        "workbench_integration": "not-investigated"
+      }
+    },
+    {
+      "id": "information-center.infocntr-db.361",
+      "family": "home-organizer-databases",
+      "application": "Information Center",
+      "product": "DeskMate RSX OEM",
+      "release": "3.61",
+      "extensions": [
+        "DB"
+      ],
+      "signatures": [
+        "6,144-byte DMDB profile",
+        "03 00 00 00 header",
+        "DBCOLS 2/3 and INFO 4/5"
+      ],
+      "platform": "RSX OEM DeskMate 03.04.04",
+      "documentation": [
+        "docs/reference/tandy-format-crosswalk.md",
+        "docs/inventory.md"
+      ],
+      "private_media": "retained",
+      "native_environment": "installed",
+      "native_launch": "qualified",
+      "input_navigation": "qualified: dashboard message entry and save",
+      "native_creation": "qualified",
+      "cold_reopen": "qualified",
+      "fixtures_committed": [
+        "tests/fixtures/application-generated/information-center/"
+      ],
+      "fixtures_private": 4,
+      "differential_experiments": [
+        "synthetic message save and reopen",
+        "Corkboard-shared note read/write from the dashboard"
+      ],
+      "known_tools": {
+        "readers": [
+          "src/deskmate_formats/database.py Information Center profile"
+        ],
+        "writers": [],
+        "converters": [],
+        "repair": [
+          "DBrepair (advertised)"
+        ]
+      },
+      "executable_analysis": [
+        "INFOCNTR.PDM static references"
+      ],
+      "independent_reader": "yes: application-specific profile with directory-tail handling",
+      "independent_writer": "no",
+      "known_regions": [
+        "directory page",
+        "DBCOLS and INFO schema",
+        "six named fields",
+        "M and P rows"
+      ],
+      "unresolved": [
+        "write path and row lifecycle",
+        "dashboard-to-DB relationship",
+        "non-message record types"
+      ],
+      "cross_version": "RSX only",
+      "native_acceptance": "not applicable: no writer",
+      "blockers": [
+        "no writer",
+        "not in the Workbench"
+      ],
+      "next_experiment": "one synthetic message insertion with a tool-generated row, then native reopen",
+      "resources": [
+        "RSX guest"
+      ],
+      "depends_on": [
+        "dmdb.shared-framing"
+      ],
+      "evidence": [
+        "docs/research/deskmate-corkboard-20261123.md",
+        "docs/research/deskmate-rsx-oem-recovery-20261122.md"
+      ],
+      "uncertainty": "moderate",
+      "readiness": {
+        "historical_identification": "bounded",
+        "native_environment": "bounded",
+        "native_specimen_generation": "bounded",
+        "structural_understanding": "bounded",
+        "independent_decoding": "bounded",
+        "independent_encoding": "not-investigated",
+        "native_interoperability": "preliminary",
+        "cross_version_interoperability": "not-investigated",
+        "workbench_integration": "not-investigated"
+      }
+    },
+    {
+      "id": "financial-notebook.notebook-db.rsx",
+      "family": "home-organizer-databases",
+      "application": "Financial Notebook",
+      "product": "DeskMate RSX OEM Home Organizer",
+      "release": "03.04.04 companion",
+      "extensions": [
+        "DB"
+      ],
+      "signatures": [
+        "6,144-byte DMDB profile",
+        "DBCOLS 2/3 and DATA 4/5",
+        "14 named fields"
+      ],
+      "platform": "RSX OEM DeskMate 03.04.04",
+      "documentation": [
+        "docs/inventory.md"
+      ],
+      "private_media": "retained",
+      "native_environment": "installed",
+      "native_launch": "qualified",
+      "input_navigation": "qualified: Home Organizer menu, loan entry, no-password entry",
+      "native_creation": "qualified",
+      "cold_reopen": "qualified",
+      "fixtures_committed": [
+        "tests/fixtures/application-generated/notebook/"
+      ],
+      "fixtures_private": 4,
+      "differential_experiments": [
+        "loan entry and no-password control"
+      ],
+      "known_tools": {
+        "readers": [
+          "src/deskmate_formats/database.py generic raw-field reader"
+        ],
+        "writers": [],
+        "converters": [],
+        "repair": [
+          "DBrepair (advertised)"
+        ]
+      },
+      "executable_analysis": [
+        "NOTEBOOK.PDM static references"
+      ],
+      "independent_reader": "yes, raw fields only",
+      "independent_writer": "no",
+      "known_regions": [
+        "directory",
+        "named schema",
+        "type codes A and P"
+      ],
+      "unresolved": [
+        "field semantics beyond names",
+        "amount encodings",
+        "edit and delete lifecycle"
+      ],
+      "cross_version": "Retail Home Organizer not tested",
+      "native_acceptance": "not applicable: no writer",
+      "blockers": [
+        "no typed field decoding",
+        "no writer"
+      ],
+      "next_experiment": "one controlled amount/date change and a second record insert",
+      "resources": [
+        "RSX guest"
+      ],
+      "depends_on": [
+        "dmdb.shared-framing"
+      ],
+      "evidence": [
+        "docs/research/deskmate-corkboard-20261123.md"
+      ],
+      "uncertainty": "high for field semantics",
+      "readiness": {
+        "historical_identification": "bounded",
+        "native_environment": "bounded",
+        "native_specimen_generation": "bounded",
+        "structural_understanding": "bounded",
+        "independent_decoding": "bounded",
+        "independent_encoding": "not-investigated",
+        "native_interoperability": "preliminary",
+        "cross_version_interoperability": "not-investigated",
+        "workbench_integration": "not-investigated"
+      }
+    },
+    {
+      "id": "collections.col.rsx",
+      "family": "home-organizer-databases",
+      "application": "Collections",
+      "product": "DeskMate RSX OEM Home Organizer",
+      "release": "03.04.04 companion",
+      "extensions": [
+        "COL"
+      ],
+      "signatures": [
+        "6,144-byte DMDB profile",
+        "DBCOLS 2/3 and COLLECTION 4/5",
+        "nine named fields"
+      ],
+      "platform": "RSX OEM DeskMate 03.04.04",
+      "documentation": [
+        "docs/inventory.md"
+      ],
+      "private_media": "retained",
+      "native_environment": "installed",
+      "native_launch": "qualified",
+      "input_navigation": "qualified: Home Organizer to Collections, New, Open, edit and exit",
+      "native_creation": "qualified",
+      "cold_reopen": "qualified",
+      "fixtures_committed": [
+        "tests/fixtures/application-generated/collections/"
+      ],
+      "fixtures_private": 4,
+      "differential_experiments": [
+        "two-item collection and one edited item"
+      ],
+      "known_tools": {
+        "readers": [
+          "src/deskmate_formats/database.py generic raw-field reader"
+        ],
+        "writers": [],
+        "converters": [],
+        "repair": [
+          "DBrepair (advertised)"
+        ]
+      },
+      "executable_analysis": [
+        "COLLECT.PDM not present in inspected generic trees"
+      ],
+      "independent_reader": "yes, raw fields only",
+      "independent_writer": "no",
+      "known_regions": [
+        "directory",
+        "named schema",
+        "type codes D, B, P, C"
+      ],
+      "unresolved": [
+        "CategoryID relationships",
+        "Field1-6 semantics",
+        "delete and reorder"
+      ],
+      "cross_version": "Retail Home Organizer not tested",
+      "native_acceptance": "not applicable: no writer",
+      "blockers": [
+        "no typed decoding",
+        "no writer"
+      ],
+      "next_experiment": "category add and item delete with matched controls",
+      "resources": [
+        "RSX guest"
+      ],
+      "depends_on": [
+        "dmdb.shared-framing"
+      ],
+      "evidence": [
+        "docs/research/deskmate-corkboard-20261123.md"
+      ],
+      "uncertainty": "high for semantics",
+      "readiness": {
+        "historical_identification": "bounded",
+        "native_environment": "bounded",
+        "native_specimen_generation": "bounded",
+        "structural_understanding": "bounded",
+        "independent_decoding": "bounded",
+        "independent_encoding": "not-investigated",
+        "native_interoperability": "preliminary",
+        "cross_version_interoperability": "not-investigated",
+        "workbench_integration": "not-investigated"
+      }
+    },
+    {
+      "id": "home-organizer.cookbook",
+      "family": "home-organizer-databases",
+      "application": "CookBook / Recipe Sharing",
+      "product": "DeskMate Home Organizer",
+      "release": "unverified edition; RSX and RLX media",
+      "extensions": [
+        "DB",
+        "RCP"
+      ],
+      "signatures": [
+        "unknown"
+      ],
+      "platform": "DeskMate Home Organizer",
+      "documentation": [
+        "docs/ecosystem/catalog.json"
+      ],
+      "private_media": "retained",
+      "native_environment": "media acquired; installation not qualified",
+      "native_launch": "not established",
+      "input_navigation": "not established",
+      "native_creation": "not established",
+      "cold_reopen": "not established",
+      "fixtures_committed": [],
+      "fixtures_private": null,
+      "differential_experiments": [],
+      "known_tools": {
+        "readers": [],
+        "writers": [],
+        "converters": [
+          "Recipe Sharing TVDog",
+          "Recipe Sharing OEM"
+        ],
+        "repair": []
+      },
+      "executable_analysis": [
+        "TOOLSLCT.PDM identity shared across three retail disk sets"
+      ],
+      "independent_reader": "no",
+      "independent_writer": "no",
+      "known_regions": [],
+      "unresolved": [
+        "KITCHEN.DB structure",
+        "RCP interchange framing",
+        "retail versus OEM edition"
+      ],
+      "cross_version": "unverified",
+      "native_acceptance": "none",
+      "blockers": [
+        "no qualified installation",
+        "no specimen"
+      ],
+      "next_experiment": "defer until the shared Home Organizer container campaign can mount the media",
+      "resources": [
+        "disposable guest",
+        "Home Organizer media"
+      ],
+      "depends_on": [
+        "dmdb.shared-framing"
+      ],
+      "evidence": [
+        "docs/research/historical-utility-registry.json",
+        "docs/ecosystem/catalog.json"
+      ],
+      "uncertainty": "high",
+      "readiness": {
+        "historical_identification": "identified",
+        "native_environment": "evidence-acquired",
+        "native_specimen_generation": "not-investigated",
+        "structural_understanding": "not-investigated",
+        "independent_decoding": "not-investigated",
+        "independent_encoding": "not-investigated",
+        "native_interoperability": "not-investigated",
+        "cross_version_interoperability": "not-investigated",
+        "workbench_integration": "not-investigated"
+      }
+    },
+    {
+      "id": "print-companion.documents.rsx-030404",
+      "family": "print-companion",
+      "application": "Print Companion",
+      "product": "DeskMate RSX OEM",
+      "release": "03.04.04",
+      "extensions": [
+        "CRD",
+        "PER",
+        "NOT",
+        "NTG"
+      ],
+      "signatures": [
+        "description at offset 0",
+        "font face name at 0x2a-0x31",
+        "length-prefixed strings",
+        "optional embedded graphics form"
+      ],
+      "platform": "RSX OEM DeskMate 03.04.04",
+      "documentation": [
+        "docs/reference/deskmate-print-companion-formats.md"
+      ],
+      "private_media": "retained",
+      "native_environment": "installed",
+      "native_launch": "qualified",
+      "input_navigation": "qualified: five-icon navigator, per-branch F2/F3/F4/F5 menus, Save as with description, file-list Open",
+      "native_creation": "qualified for one synthetic document per branch",
+      "cold_reopen": "qualified for Cards, Notices, Personal Letters; Name Tag body was blank after explicit Open",
+      "fixtures_committed": [
+        "tests/fixtures/application-generated/print-companion/"
+      ],
+      "fixtures_private": 16,
+      "differential_experiments": [
+        "one synthetic document per branch",
+        "illustrated Notices control",
+        "IBM Graphic and HP LaserJet print streams"
+      ],
+      "known_tools": {
+        "readers": [
+          "shared graphics reader for embedded forms; no document reader"
+        ],
+        "writers": [],
+        "converters": [],
+        "repair": []
+      },
+      "executable_analysis": [
+        "no dedicated static analysis"
+      ],
+      "independent_reader": "partial: embedded graphics form only",
+      "independent_writer": "no",
+      "known_regions": [
+        "description",
+        "face name",
+        "string length prefixes",
+        "graphics block",
+        "trailing unverified bytes"
+      ],
+      "unresolved": [
+        "field map for each of four document types",
+        "Name Tag persistence",
+        "Stationery embedding",
+        "remaining six bytes after a graphics block",
+        "print stream lossless recovery"
+      ],
+      "cross_version": "RSX only",
+      "native_acceptance": "not applicable: no writer",
+      "blockers": [
+        "single specimen per type",
+        "no document-level parser"
+      ],
+      "next_experiment": "one-field-at-a-time differentials per document type to produce field maps",
+      "resources": [
+        "exclusive RSX guest"
+      ],
+      "depends_on": [
+        "graphics.form-clipboard"
+      ],
+      "evidence": [
+        "docs/research/print-companion-20261123.md",
+        "docs/evidence/print-companion-20261123.json"
+      ],
+      "uncertainty": "moderate for the leading layout; high for field semantics",
+      "readiness": {
+        "historical_identification": "bounded",
+        "native_environment": "repeatable",
+        "native_specimen_generation": "bounded",
+        "structural_understanding": "preliminary",
+        "independent_decoding": "preliminary",
+        "independent_encoding": "not-investigated",
+        "native_interoperability": "not-investigated",
+        "cross_version_interoperability": "not-investigated",
+        "workbench_integration": "not-investigated"
+      }
+    },
+    {
+      "id": "sound.snd.rsx-0304",
+      "family": "sound-music",
+      "application": "Sound",
+      "product": "DeskMate RSX OEM",
+      "release": "03.04 module",
+      "extensions": [
+        "SND"
+      ],
+      "signatures": [
+        "original 16/28-byte table",
+        "later 114/46-byte linked profile"
+      ],
+      "platform": "RSX OEM on the 3.05 runtime",
+      "documentation": [
+        "docs/compatibility.md"
+      ],
+      "private_media": "retained",
+      "native_environment": "installed",
+      "native_launch": "qualified",
+      "input_navigation": "qualified: Sound record and Save As controls",
+      "native_creation": "qualified",
+      "cold_reopen": "qualified",
+      "fixtures_committed": [
+        "tests/fixtures/application-generated/sound/"
+      ],
+      "fixtures_private": 16,
+      "differential_experiments": [
+        "tone, range and compression controls",
+        "native DAC playback comparisons"
+      ],
+      "known_tools": {
+        "readers": [
+          "src/deskmate_formats/sound.py"
+        ],
+        "writers": [],
+        "converters": [
+          "WAV export",
+          "SND2WAV",
+          "Conv2snd",
+          "Dmsound"
+        ],
+        "repair": [
+          "Prtsnd (waveform plotter)"
+        ]
+      },
+      "executable_analysis": [
+        "PSSJ capture and HDS reports"
+      ],
+      "independent_reader": "yes: both generations and compression modes",
+      "independent_writer": "no: WAV output only",
+      "known_regions": [
+        "sample table",
+        "linked descriptors",
+        "PCM regions",
+        "packed-delta compressed regions"
+      ],
+      "unresolved": [
+        "SND container writer",
+        "exact fidelity model",
+        "historical control dialects"
+      ],
+      "cross_version": "two generations decoded; not every historical SND dialect",
+      "native_acceptance": "not applicable: no SND writer",
+      "blockers": [
+        "lossy compression fidelity",
+        "no writer"
+      ],
+      "next_experiment": "controlled direct PCM save and reopen to map only the fields the application rewrites",
+      "resources": [
+        "RSX guest with OEM audio resources"
+      ],
+      "depends_on": [],
+      "evidence": [
+        "docs/research/sound-native-20261118.md",
+        "docs/research/sound-corpus-20261120.md",
+        "docs/research/audio-historical-corpus-20261118.md"
+      ],
+      "uncertainty": "low for decoding; moderate for fidelity",
+      "readiness": {
+        "historical_identification": "repeatable",
+        "native_environment": "repeatable",
+        "native_specimen_generation": "repeatable",
+        "structural_understanding": "repeatable",
+        "independent_decoding": "repeatable",
+        "independent_encoding": "identified",
+        "native_interoperability": "bounded",
+        "cross_version_interoperability": "bounded",
+        "workbench_integration": "repeatable"
+      }
+    },
+    {
+      "id": "music.sng.rsx-0304",
+      "family": "sound-music",
+      "application": "Music",
+      "product": "DeskMate RSX OEM",
+      "release": "03.04 module",
+      "extensions": [
+        "SNG"
+      ],
+      "signatures": [
+        "0C SNG",
+        "three voice streams plus conductor"
+      ],
+      "platform": "RSX OEM on the 3.05 runtime",
+      "documentation": [
+        "docs/compatibility.md"
+      ],
+      "private_media": "retained",
+      "native_environment": "installed",
+      "native_launch": "qualified",
+      "input_navigation": "qualified: Music notation entry and Save controls",
+      "native_creation": "qualified",
+      "cold_reopen": "qualified",
+      "fixtures_committed": [
+        "tests/fixtures/application-generated/music/"
+      ],
+      "fixtures_private": 62,
+      "differential_experiments": [
+        "tempo, tie, slur, dynamics and repeat controls",
+        "ten native DAC listening pairs",
+        "62 historical score interpretations"
+      ],
+      "known_tools": {
+        "readers": [
+          "src/deskmate_formats/music.py",
+          "src/deskmate_formats/sampled_music.py"
+        ],
+        "writers": [],
+        "converters": [
+          "MIDI",
+          "sampled WAV",
+          "DM_Music SNG to HDS",
+          "MidiMapper"
+        ],
+        "repair": []
+      },
+      "executable_analysis": [
+        "MIDI mapper and HDS reports"
+      ],
+      "independent_reader": "yes",
+      "independent_writer": "no",
+      "known_regions": [
+        "three voice streams",
+        "conductor",
+        "opaque words"
+      ],
+      "unresolved": [
+        "SNG writer",
+        "remaining repeat-cut failures",
+        "missing historical instruments"
+      ],
+      "cross_version": "3.04 module and historical score dialects; not every edition",
+      "native_acceptance": "not applicable: no SNG writer",
+      "blockers": [
+        "repeat and instrument coverage",
+        "no writer"
+      ],
+      "next_experiment": "single-control edits to diff the conductor and voice records, then a minimal writer",
+      "resources": [
+        "RSX guest",
+        "instrument bank"
+      ],
+      "depends_on": [
+        "sound.snd.rsx-0304"
+      ],
+      "evidence": [
+        "docs/research/music-native-20261118.md",
+        "docs/research/sampled-music-playback-20261118.md",
+        "examples/music-listening/README.md"
+      ],
+      "uncertainty": "low for decoding; moderate for playback parity",
+      "readiness": {
+        "historical_identification": "repeatable",
+        "native_environment": "repeatable",
+        "native_specimen_generation": "repeatable",
+        "structural_understanding": "repeatable",
+        "independent_decoding": "repeatable",
+        "independent_encoding": "identified",
+        "native_interoperability": "bounded",
+        "cross_version_interoperability": "preliminary",
+        "workbench_integration": "repeatable"
+      }
+    },
+    {
+      "id": "desktop.configuration.cfg",
+      "family": "runtime-configuration",
+      "application": "Desktop and application launcher",
+      "product": "DeskMate 3",
+      "release": "03.04.04 and 03.05.00",
+      "extensions": [
+        "CFG"
+      ],
+      "signatures": [
+        "DMCSR.CFG and DESKTOP.CFG observed",
+        "no published layout"
+      ],
+      "platform": "DOS/DeskMate 3.x",
+      "documentation": [
+        "docs/ecosystem/application-library.md",
+        "docs/reference/tandy-common-headers.md"
+      ],
+      "private_media": "retained",
+      "native_environment": "installed",
+      "native_launch": "qualified",
+      "input_navigation": "partially qualified: desktop accessory menus did not accept socket keyboard events",
+      "native_creation": "qualified (desktop writes on configuration change)",
+      "cold_reopen": "qualified",
+      "fixtures_committed": [],
+      "fixtures_private": null,
+      "differential_experiments": [
+        "DMCSR.CFG copy and timezone changes in the installation campaigns",
+        "DESKTOP.CFG changed alongside Collections edits"
+      ],
+      "known_tools": {
+        "readers": [],
+        "writers": [],
+        "converters": [],
+        "repair": []
+      },
+      "executable_analysis": [
+        "DESK.EXE relocation and symbol mapping in ghidra-dos-binary-analysis"
+      ],
+      "independent_reader": "no",
+      "independent_writer": "no",
+      "known_regions": [],
+      "unresolved": [
+        "file structure",
+        "registration of .PDM modules and quick-load entries",
+        "which changes cause rewrites"
+      ],
+      "cross_version": "different defaults per release",
+      "native_acceptance": "not applicable",
+      "blockers": [
+        "no parser",
+        "accessory input remains unqualified"
+      ],
+      "next_experiment": "controlled desktop configuration change with a byte diff, offline only",
+      "resources": [
+        "no emulator required for the offline diff"
+      ],
+      "depends_on": [],
+      "evidence": [
+        "docs/ecosystem/application-library.md",
+        "docs/research/deskmate-corkboard-20261123.md"
+      ],
+      "uncertainty": "high",
+      "readiness": {
+        "historical_identification": "evidence-acquired",
+        "native_environment": "bounded",
+        "native_specimen_generation": "preliminary",
+        "structural_understanding": "not-investigated",
+        "independent_decoding": "not-investigated",
+        "independent_encoding": "not-investigated",
+        "native_interoperability": "not-investigated",
+        "cross_version_interoperability": "not-investigated",
+        "workbench_integration": "not-investigated"
+      }
+    },
+    {
+      "id": "dmdb.shared-framing",
+      "family": "shared-structures",
+      "application": "Database Resource across Calendar, Address Book, Filer and Home Organizer",
+      "product": "DeskMate 3 and Home Organizer",
+      "release": "03.03.01 through 03.05.00",
+      "extensions": [
+        "applies to CLN, ADR, FIL, DB, COL"
+      ],
+      "signatures": [
+        "1,024-byte pages",
+        "directory page",
+        "DBCOLS self-schema",
+        "6-byte index entries",
+        "packed-12 data chains",
+        "four index subdivisions"
+      ],
+      "platform": "DOS/DeskMate 3.x",
+      "documentation": [
+        "docs/reference/tandy-format-crosswalk.md",
+        "docs/research/database-components.md"
+      ],
+      "private_media": "retained",
+      "native_environment": "installed",
+      "native_launch": "not applicable",
+      "input_navigation": "not applicable",
+      "native_creation": "not applicable",
+      "cold_reopen": "not applicable",
+      "fixtures_committed": [
+        "tests/fixtures/application-generated/calendar/",
+        "tests/fixtures/application-generated/addressbook/",
+        "tests/fixtures/application-generated/filer/"
+      ],
+      "fixtures_private": 204,
+      "differential_experiments": [
+        "E15-E19 allocation and reuse",
+        "Filer deletion and chain growth",
+        "Home Organizer schema comparison",
+        "Calendar index repartition"
+      ],
+      "known_tools": {
+        "readers": [
+          "src/deskmate_formats/database.py"
+        ],
+        "writers": [],
+        "converters": [],
+        "repair": [
+          "DBrepair (qualified on Filer specimens across six defect classes)",
+          "DBrepair through the Fil2dbf runtime (not exercised)",
+          "Fil2dbf 0.1 (export unverified)"
+        ]
+      },
+      "executable_analysis": [
+        "DMDB.H/INC and DMDB.RES identities",
+        "database-call-map and database-call-review thunk trace",
+        "DMDBBLD/RD/UPD resources"
+      ],
+      "independent_reader": "yes, bounded",
+      "independent_writer": "no general writer",
+      "known_regions": [
+        "header",
+        "directory",
+        "schema",
+        "index headers and entries",
+        "row framing",
+        "packed-12 chains",
+        "retired-row framing"
+      ],
+      "unresolved": [
+        "actual INT E0 vector and DS:2A62 callee (#25)",
+        "record-operation consumer dispatch",
+        "general allocator",
+        "deletion, compaction and reuse policy across applications",
+        "collation and next-ID policy",
+        "header map"
+      ],
+      "cross_version": "3.03 and 3.05 resource hashes differ; structure shared but not proven identical",
+      "native_acceptance": "not applicable",
+      "blockers": [
+        "static dispatch edge unresolved",
+        "no general allocator",
+        "utility defect coverage limited to Filer specimens"
+      ],
+      "next_experiment": "trace one record-operation call, then compare DBrepair's repaired outputs with native reopen across Filer, Calendar and Home Organizer",
+      "resources": [
+        "static tools; one disposable guest for DBrepair qualification"
+      ],
+      "depends_on": [],
+      "evidence": [
+        "docs/research/cross-application-db.md",
+        "docs/research/database-components.md",
+        "docs/research/database-call-review.md",
+        "docs/research/dmdb-page-allocator.md",
+        "docs/research/ghidra-dos-binary-analysis.md"
+      ],
+      "uncertainty": "low for inspected structure; high for implementation identity and allocation policy",
+      "readiness": {
+        "historical_identification": "repeatable",
+        "native_environment": "repeatable",
+        "native_specimen_generation": "repeatable",
+        "structural_understanding": "repeatable",
+        "independent_decoding": "repeatable",
+        "independent_encoding": "preliminary",
+        "native_interoperability": "preliminary",
+        "cross_version_interoperability": "bounded",
+        "workbench_integration": "not-investigated"
+      }
+    },
+    {
+      "id": "fonts.ff1",
+      "family": "shared-structures",
+      "application": "Draw, Text and third-party publishing",
+      "product": "DeskMate font resource",
+      "release": "measured 3.05 faces plus Express Publisher and First Publisher resources",
+      "extensions": [
+        "FF1",
+        "FNT",
+        "RES"
+      ],
+      "signatures": [
+        "font directory",
+        "16-byte bank descriptor",
+        "224 glyph codes from 32",
+        "1000 units per em"
+      ],
+      "platform": "DOS/DeskMate 3.x",
+      "documentation": [
+        "docs/research/typography-lab-20261119.md",
+        "docs/research/draw-fonts-20261119.md"
+      ],
+      "private_media": "retained",
+      "native_environment": "installed",
+      "native_launch": "not applicable",
+      "input_navigation": "qualified via Draw and Text font selection",
+      "native_creation": "qualified: native installation of a generated resource",
+      "cold_reopen": "qualified",
+      "fixtures_committed": [],
+      "fixtures_private": 672,
+      "differential_experiments": [
+        "672-glyph outline walk",
+        "oblique grids",
+        "native install and byte map",
+        "SVG and raster comparison milestones"
+      ],
+      "known_tools": {
+        "readers": [
+          "src/deskmate_formats/font_resources.py",
+          "src/deskmate_formats/ff1.py"
+        ],
+        "writers": [
+          "ff1.create_resource",
+          "ff1.serialize_resource",
+          "deskmate-font build"
+        ],
+        "converters": [
+          "SVG",
+          "geometric face",
+          "interchange"
+        ],
+        "repair": []
+      },
+      "executable_analysis": [
+        "Draw font references; no dedicated consumer trace"
+      ],
+      "independent_reader": "yes",
+      "independent_writer": "yes: resource construction and editing",
+      "known_regions": [
+        "directory",
+        "descriptors",
+        "bank descriptor",
+        "glyph outlines",
+        "trailing data"
+      ],
+      "unresolved": [
+        "exported (non-outline) font variants",
+        "First Publisher/Express face coverage",
+        "padding rules across tools"
+      ],
+      "cross_version": "measured 3.05 and Draw II faces; not all FF1 producers",
+      "native_acceptance": "qualified: generated resource installed and rendered natively",
+      "blockers": [
+        "not every third-party face is mapped"
+      ],
+      "next_experiment": "install one generated face in Express Publisher and First Publisher and compare acceptance",
+      "resources": [
+        "one guest with publishing applications"
+      ],
+      "depends_on": [],
+      "evidence": [
+        "docs/research/typography-lab-20261119.md",
+        "docs/research/draw-ii-20261119.md",
+        "docs/research/draw-font-style-word-20261120.md"
+      ],
+      "uncertainty": "low for outline resources; moderate for producer variants",
+      "readiness": {
+        "historical_identification": "repeatable",
+        "native_environment": "repeatable",
+        "native_specimen_generation": "repeatable",
+        "structural_understanding": "repeatable",
+        "independent_decoding": "repeatable",
+        "independent_encoding": "repeatable",
+        "native_interoperability": "repeatable",
+        "cross_version_interoperability": "preliminary",
+        "workbench_integration": "bounded"
+      }
+    },
+    {
+      "id": "graphics.form-clipboard",
+      "family": "shared-structures",
+      "application": "Draw forms, Text pictures, Filer GRAPHICS, Print Companion illustrations",
+      "product": "DeskMate Core Services Form Manager",
+      "release": "03.05.00",
+      "extensions": [
+        "inner form payloads, CLP"
+      ],
+      "signatures": [
+        "display-list tags",
+        "stroke lists",
+        "style or auxiliary records"
+      ],
+      "platform": "DOS/DeskMate 3.x",
+      "documentation": [
+        "docs/reference/tandy-draw-format.md",
+        "docs/reference/tandy-text-format.md",
+        "docs/research/graphics-cross-application-plan-20261117.md"
+      ],
+      "private_media": "retained",
+      "native_environment": "installed",
+      "native_launch": "not applicable",
+      "input_navigation": "qualified: Draw copy, Text paste, Filer graphics, Graphics Manager illustration",
+      "native_creation": "qualified",
+      "cold_reopen": "qualified",
+      "fixtures_committed": [
+        "tests/fixtures/application-generated/draw/",
+        "tests/fixtures/application-generated/text/",
+        "tests/fixtures/application-generated/filer/"
+      ],
+      "fixtures_private": 414,
+      "differential_experiments": [
+        "draw-to-text paste TP06",
+        "Filer card/report forms G00-G18",
+        "Print Companion illustrated notice",
+        "browser-authored FIG readback"
+      ],
+      "known_tools": {
+        "readers": [
+          "src/deskmate_formats/graphics.py",
+          "src/deskmate_formats/filer_graphics.py"
+        ],
+        "writers": [
+          "graphics_edit length-preserving edits",
+          "draw_writer"
+        ],
+        "converters": [
+          "SVG"
+        ],
+        "repair": []
+      },
+      "executable_analysis": [
+        "draw module analysis; form manager not traced"
+      ],
+      "independent_reader": "yes",
+      "independent_writer": "yes for measured record types",
+      "known_regions": [
+        "prefix",
+        "display list",
+        "stroke lists",
+        "opaque trailing bytes"
+      ],
+      "unresolved": [
+        "whether Text picture payload equals the Draw form exactly",
+        "ASCII encoding of Filer GRAPHICS",
+        "CLP container",
+        "unmeasured tags"
+      ],
+      "cross_version": "Draw and Draw II differ in some objects",
+      "native_acceptance": "qualified for Draw and browser-authored FIGs; not for a Filer or Text writer",
+      "blockers": [
+        "no Filer or Text graphics writer"
+      ],
+      "next_experiment": "change only the Text picture display column and byte-compare the envelope",
+      "resources": [
+        "exclusive guest"
+      ],
+      "depends_on": [
+        "draw.030500"
+      ],
+      "evidence": [
+        "docs/research/graphics-native-20261117.md",
+        "docs/research/draw-shared-graphics-20261119.md",
+        "docs/reference/deskmate-print-companion-formats.md"
+      ],
+      "uncertainty": "moderate",
+      "readiness": {
+        "historical_identification": "repeatable",
+        "native_environment": "repeatable",
+        "native_specimen_generation": "repeatable",
+        "structural_understanding": "bounded",
+        "independent_decoding": "repeatable",
+        "independent_encoding": "bounded",
+        "native_interoperability": "bounded",
+        "cross_version_interoperability": "preliminary",
+        "workbench_integration": "repeatable"
+      }
+    },
+    {
+      "id": "printer.resources-streams",
+      "family": "shared-structures",
+      "application": "Print Companion, Print Magic, printer drivers",
+      "product": "DeskMate and third-party printing",
+      "release": "03.04.04 and 3.05",
+      "extensions": [
+        "PRN",
+        "RES"
+      ],
+      "signatures": [
+        "IBM column dot raster",
+        "HP LaserJet PCL raster rows"
+      ],
+      "platform": "DOS/DeskMate 3.x over LPT1",
+      "documentation": [
+        "docs/reference/deskmate-print-companion-formats.md",
+        "docs/inventory.md"
+      ],
+      "private_media": "retained",
+      "native_environment": "installed",
+      "native_launch": "qualified",
+      "input_navigation": "qualified: printer selection and print-to-file",
+      "native_creation": "qualified (captured print jobs)",
+      "cold_reopen": "not applicable",
+      "fixtures_committed": [
+        "tests/fixtures/application-generated/print-companion/"
+      ],
+      "fixtures_private": 16,
+      "differential_experiments": [
+        "one card printed through IBM Graphic and HP LaserJet",
+        "driver selection swap"
+      ],
+      "known_tools": {
+        "readers": [
+          "IBM raster reconstruction"
+        ],
+        "writers": [],
+        "converters": [
+          "Prn2file report filter"
+        ],
+        "repair": []
+      },
+      "executable_analysis": [
+        "DMPDE.RES installation reference in Faxback 4347"
+      ],
+      "independent_reader": "partial: IBM raster only",
+      "independent_writer": "no",
+      "known_regions": [
+        "dot columns",
+        "PCL raster rows",
+        "driver resources"
+      ],
+      "unresolved": [
+        "lossless document recovery",
+        "HP stream decoding",
+        "other drivers",
+        "Print Magic paper formats"
+      ],
+      "cross_version": "one printer pair",
+      "native_acceptance": "not applicable",
+      "blockers": [
+        "no document model behind the stream"
+      ],
+      "next_experiment": "defer; printer streams are an output, not a preservation container",
+      "resources": [
+        "guest with printer capture"
+      ],
+      "depends_on": [],
+      "evidence": [
+        "docs/research/print-companion-20261123.md",
+        "docs/evidence/print-companion-20261123.json"
+      ],
+      "uncertainty": "high",
+      "readiness": {
+        "historical_identification": "bounded",
+        "native_environment": "bounded",
+        "native_specimen_generation": "bounded",
+        "structural_understanding": "preliminary",
+        "independent_decoding": "preliminary",
+        "independent_encoding": "not-investigated",
+        "native_interoperability": "not-investigated",
+        "cross_version_interoperability": "not-investigated",
+        "workbench_integration": "not-investigated"
+      }
+    },
+    {
+      "id": "application.modules.resources",
+      "family": "shared-structures",
+      "application": "PDM/RES/R89 application and runtime containers",
+      "product": "DeskMate 3 and bundled runtimes",
+      "release": "03.02 through 03.05",
+      "extensions": [
+        "PDM",
+        "RES",
+        "R89"
+      ],
+      "signatures": [
+        "MZ or resource container; not parsed generically"
+      ],
+      "platform": "DOS/DeskMate 3.x",
+      "documentation": [
+        "docs/research/sdk-source-identities.md",
+        "docs/ecosystem/application-library.md"
+      ],
+      "private_media": "retained",
+      "native_environment": "installed",
+      "native_launch": "not applicable",
+      "input_navigation": "not applicable",
+      "native_creation": "not applicable",
+      "cold_reopen": "not applicable",
+      "fixtures_committed": [],
+      "fixtures_private": null,
+      "differential_experiments": [
+        "resource hash comparison across 03.03.01 and 03.05.00"
+      ],
+      "known_tools": {
+        "readers": [
+          "tools/inspect_dosimage.py identify/map",
+          "Ghidra import"
+        ],
+        "writers": [],
+        "converters": [],
+        "repair": []
+      },
+      "executable_analysis": [
+        "Ghidra 12.2 qualification",
+        "MZ relocation semantics",
+        "database call thunks"
+      ],
+      "independent_reader": "partial: DOS image identification and mapping, not resource extraction",
+      "independent_writer": "no",
+      "known_regions": [
+        "MZ header",
+        "relocation table",
+        "code and data segments"
+      ],
+      "unresolved": [
+        "RES container layout",
+        "R89 overlay loading",
+        "PDM registration metadata"
+      ],
+      "cross_version": "resource identity mapping only",
+      "native_acceptance": "not applicable",
+      "blockers": [
+        "no container parser"
+      ],
+      "next_experiment": "static only; defer until a document format needs a resource from a module",
+      "resources": [
+        "static tools"
+      ],
+      "depends_on": [],
+      "evidence": [
+        "docs/research/ghidra-dos-binary-analysis.md",
+        "docs/research/sdk-source-identities.md",
+        "docs/research/ghidra-12.2-qualification-20261126.md"
+      ],
+      "uncertainty": "moderate",
+      "readiness": {
+        "historical_identification": "bounded",
+        "native_environment": "bounded",
+        "native_specimen_generation": "not-investigated",
+        "structural_understanding": "preliminary",
+        "independent_decoding": "preliminary",
+        "independent_encoding": "not-investigated",
+        "native_interoperability": "not-investigated",
+        "cross_version_interoperability": "preliminary",
+        "workbench_integration": "not-investigated"
+      }
+    },
+    {
+      "id": "homeword2.hmw.120",
+      "family": "third-party-word-processing",
+      "application": "HomeWord II",
+      "product": "Sierra HomeWord II for DeskMate",
+      "release": "1.20",
+      "extensions": [
+        "HMW"
+      ],
+      "signatures": [
+        "unknown"
+      ],
+      "platform": "DeskMate 3.05 host with bundled runtime resources",
+      "documentation": [
+        "docs/ecosystem/application-library-homeword-ii.md"
+      ],
+      "private_media": "retained",
+      "native_environment": "installed",
+      "native_launch": "qualified",
+      "input_navigation": "qualified: Save As and Open dialogs accepted typed filenames",
+      "native_creation": "qualified",
+      "cold_reopen": "qualified",
+      "fixtures_committed": [],
+      "fixtures_private": 1,
+      "differential_experiments": [
+        "single 770-byte two-line document"
+      ],
+      "known_tools": {
+        "readers": [],
+        "writers": [],
+        "converters": [
+          "Hmw2txt (C source present, rights unverified)"
+        ],
+        "repair": []
+      },
+      "executable_analysis": [
+        "HOMEWORD.PDM identity only"
+      ],
+      "independent_reader": "no",
+      "independent_writer": "no",
+      "known_regions": [],
+      "unresolved": [
+        "entire container",
+        "formatting model",
+        "relationship to Text"
+      ],
+      "cross_version": "one release",
+      "native_acceptance": "not applicable",
+      "blockers": [
+        "only one specimen",
+        "no structural inspection"
+      ],
+      "next_experiment": "single-variable formatting and paragraph trials to build a minimal corpus",
+      "resources": [
+        "disposable HomeWord II guest"
+      ],
+      "depends_on": [],
+      "evidence": [
+        "docs/ecosystem/application-library-homeword-ii.md",
+        "docs/ecosystem/application-library-registry.json"
+      ],
+      "uncertainty": "high",
+      "readiness": {
+        "historical_identification": "bounded",
+        "native_environment": "repeatable",
+        "native_specimen_generation": "bounded",
+        "structural_understanding": "not-investigated",
+        "independent_decoding": "not-investigated",
+        "independent_encoding": "not-investigated",
+        "native_interoperability": "not-investigated",
+        "cross_version_interoperability": "not-investigated",
+        "workbench_integration": "not-investigated"
+      }
+    },
+    {
+      "id": "lotus.spreadsheet.100",
+      "family": "third-party-spreadsheet",
+      "application": "Lotus Spreadsheet for DeskMate",
+      "product": "Lotus Development",
+      "release": "1.0",
+      "extensions": [
+        "extension not recorded in the repository"
+      ],
+      "signatures": [
+        "unknown"
+      ],
+      "platform": "DeskMate 3.05 host plus standalone launcher",
+      "documentation": [
+        "docs/ecosystem/application-library-lotus-spreadsheet.md"
+      ],
+      "private_media": "retained",
+      "native_environment": "installed",
+      "native_launch": "qualified",
+      "input_navigation": "qualified: highlight and open through the application file list (graphical input 001)",
+      "native_creation": "qualified",
+      "cold_reopen": "qualified through the application file list",
+      "fixtures_committed": [],
+      "fixtures_private": 1,
+      "differential_experiments": [],
+      "known_tools": {
+        "readers": [],
+        "writers": [],
+        "converters": [
+          "disk includes graph and translation modules"
+        ],
+        "repair": []
+      },
+      "executable_analysis": [
+        "LOTUS-DM.PDM identity only"
+      ],
+      "independent_reader": "no",
+      "independent_writer": "no",
+      "known_regions": [],
+      "unresolved": [
+        "container and extension",
+        "relationship to DeskMate WKS",
+        "formula model"
+      ],
+      "cross_version": "one release",
+      "native_acceptance": "not applicable",
+      "blockers": [
+        "no structural inspection",
+        "artifact private only"
+      ],
+      "next_experiment": "extract the existing worksheet specimen and attempt identification against WKS",
+      "resources": [
+        "offline only for identification"
+      ],
+      "depends_on": [
+        "worksheet.030500"
+      ],
+      "evidence": [
+        "docs/ecosystem/application-library-lotus-spreadsheet.md",
+        "docs/research/graphical-input-qualification-001.md"
+      ],
+      "uncertainty": "high",
+      "readiness": {
+        "historical_identification": "bounded",
+        "native_environment": "repeatable",
+        "native_specimen_generation": "bounded",
+        "structural_understanding": "not-investigated",
+        "independent_decoding": "not-investigated",
+        "independent_encoding": "not-investigated",
+        "native_interoperability": "not-investigated",
+        "cross_version_interoperability": "not-investigated",
+        "workbench_integration": "not-investigated"
+      }
+    },
+    {
+      "id": "express-publisher.epd.100",
+      "family": "third-party-publishing",
+      "application": "Express Publisher",
+      "product": "Power Up Software",
+      "release": "1.00",
+      "extensions": [
+        "EPD (observed document)",
+        "EPT (catalog only; not observed)"
+      ],
+      "signatures": [
+        "unknown"
+      ],
+      "platform": "bundled DeskMate 03.05.00 runtime",
+      "documentation": [
+        "docs/ecosystem/application-library-express-publisher.md"
+      ],
+      "private_media": "retained",
+      "native_environment": "installed",
+      "native_launch": "qualified",
+      "input_navigation": "partially qualified: Save As required the graphical pointer facility; in-app menu arming remains unqualified",
+      "native_creation": "qualified in application-library-002: a clean page was saved as UNTITLED.EPD, renamed and cold reopened; an earlier bounded save contained a duplicated fragment",
+      "cold_reopen": "qualified",
+      "fixtures_committed": [],
+      "fixtures_private": 2,
+      "differential_experiments": [
+        "clean application-written page and cold reopen (SYNTH02)",
+        "earlier duplicated-fragment save (SYNTH01)"
+      ],
+      "known_tools": {
+        "readers": [],
+        "writers": [],
+        "converters": [
+          "FONTMOVE HP soft font conversion reference"
+        ],
+        "repair": []
+      },
+      "executable_analysis": [
+        "installer and PDM identity only"
+      ],
+      "independent_reader": "no",
+      "independent_writer": "no",
+      "known_regions": [],
+      "unresolved": [
+        "container layout",
+        "page object model",
+        "relationship to Draw and Text",
+        "EPT role"
+      ],
+      "cross_version": "one release",
+      "native_acceptance": "not applicable: no writer",
+      "blockers": [
+        "no parser",
+        "Save As does not accept socket key input"
+      ],
+      "next_experiment": "identify the SYNTH02.EPD container header offline; vary frame count, fonts and page size through the same qualified save path",
+      "resources": [
+        "Express Publisher guest with pointer facility"
+      ],
+      "depends_on": [
+        "graphics.form-clipboard"
+      ],
+      "evidence": [
+        "docs/ecosystem/application-library-express-publisher.md",
+        "docs/research/graphical-input-qualification-001.md"
+      ],
+      "uncertainty": "high",
+      "readiness": {
+        "historical_identification": "bounded",
+        "native_environment": "repeatable",
+        "native_specimen_generation": "bounded",
+        "structural_understanding": "not-investigated",
+        "independent_decoding": "not-investigated",
+        "independent_encoding": "not-investigated",
+        "native_interoperability": "not-investigated",
+        "cross_version_interoperability": "not-investigated",
+        "workbench_integration": "not-investigated"
+      }
+    },
+    {
+      "id": "qa-write.document.100",
+      "family": "third-party-word-processing",
+      "application": "Q&A Write",
+      "product": "Symantec",
+      "release": "1.00",
+      "extensions": [
+        "no forced extension (observed: SYNTH01)"
+      ],
+      "signatures": [
+        "unknown"
+      ],
+      "platform": "bundled runtime 03.03.01",
+      "documentation": [
+        "docs/ecosystem/application-library-qawrite.md"
+      ],
+      "private_media": "retained",
+      "native_environment": "installed by manual copy (application-library-002 (#232, integrated))",
+      "native_launch": "qualified (application-library-002 (#232, integrated))",
+      "input_navigation": "qualified: Esc exit prompts Save As; Ctrl+O opens a file dialog (application-library-002)",
+      "native_creation": "qualified: one native letter, 1031 bytes at C:\\QWD\\SYNTH01 (application-library-002)",
+      "cold_reopen": "qualified after hard reset through the application (application-library-002)",
+      "fixtures_committed": [],
+      "fixtures_private": 1,
+      "differential_experiments": [],
+      "known_tools": {
+        "readers": [],
+        "writers": [],
+        "converters": [],
+        "repair": []
+      },
+      "executable_analysis": [
+        "QWD.PDM identity"
+      ],
+      "independent_reader": "no",
+      "independent_writer": "no",
+      "known_regions": [],
+      "unresolved": [
+        "entire container",
+        "font-import note DMQNAFNT.TXT",
+        "relationship to Text and HomeWord II"
+      ],
+      "cross_version": "one release",
+      "native_acceptance": "not applicable",
+      "blockers": [
+        "no structural inspection"
+      ],
+      "next_experiment": "offline inspection of the preserved 1031-byte SYNTH01 document",
+      "resources": [
+        "offline only"
+      ],
+      "depends_on": [],
+      "evidence": [
+        "docs/ecosystem/application-library-qawrite.md",
+        "docs/evidence/application-library-002/README.md"
+      ],
+      "uncertainty": "high",
+      "readiness": {
+        "historical_identification": "bounded",
+        "native_environment": "bounded",
+        "native_specimen_generation": "bounded",
+        "structural_understanding": "not-investigated",
+        "independent_decoding": "not-investigated",
+        "independent_encoding": "not-investigated",
+        "native_interoperability": "not-investigated",
+        "cross_version_interoperability": "not-investigated",
+        "workbench_integration": "not-investigated"
+      }
+    },
+    {
+      "id": "memorymate.database.10",
+      "family": "third-party-database",
+      "application": "MemoryMate",
+      "product": "Broderbund",
+      "release": "1.0",
+      "extensions": [
+        "XXT (observed record data)",
+        "KEY (observed keyword index)"
+      ],
+      "signatures": [
+        "unknown"
+      ],
+      "platform": "native DeskMate application",
+      "documentation": [
+        "docs/ecosystem/application-library-memorymate.md"
+      ],
+      "private_media": "retained",
+      "native_environment": "installed by manual copy; requires FILES=20 (application-library-002)",
+      "native_launch": "qualified (application-library-002 (#232, integrated))",
+      "input_navigation": "qualified (application-library-002 (#232, integrated))",
+      "native_creation": "qualified: one synthetic card verified in the extracted record file (application-library-002)",
+      "cold_reopen": "qualified after hard reset; F4 search returned Record 1 of 1 (application-library-002)",
+      "fixtures_committed": [],
+      "fixtures_private": 2,
+      "differential_experiments": [],
+      "known_tools": {
+        "readers": [],
+        "writers": [],
+        "converters": [],
+        "repair": []
+      },
+      "executable_analysis": [
+        "MEMODM.PDM identity and vendor text"
+      ],
+      "independent_reader": "no",
+      "independent_writer": "no",
+      "known_regions": [],
+      "unresolved": [
+        "whether the store is DMDB-based",
+        "record layout",
+        "index and search structure"
+      ],
+      "cross_version": "one release",
+      "native_acceptance": "not applicable",
+      "blockers": [
+        "one synthetic card only",
+        "total record count not enumerated",
+        "no structural inspection"
+      ],
+      "next_experiment": "offline header comparison against the measured DMDB profile; do not assume a shared implementation",
+      "resources": [
+        "offline only"
+      ],
+      "depends_on": [
+        "dmdb.shared-framing"
+      ],
+      "evidence": [
+        "docs/ecosystem/application-library-memorymate.md",
+        "docs/evidence/application-library-002/README.md"
+      ],
+      "uncertainty": "high; the shared-implementation hypothesis is untested",
+      "readiness": {
+        "historical_identification": "bounded",
+        "native_environment": "bounded",
+        "native_specimen_generation": "bounded",
+        "structural_understanding": "not-investigated",
+        "independent_decoding": "not-investigated",
+        "independent_encoding": "not-investigated",
+        "native_interoperability": "not-investigated",
+        "cross_version_interoperability": "not-investigated",
+        "workbench_integration": "not-investigated"
+      }
+    },
+    {
+      "id": "form-finisher.ffd.101",
+      "family": "third-party-forms",
+      "application": "Form Finisher",
+      "product": "Power Up Software",
+      "release": "1.01",
+      "extensions": [
+        "FFD"
+      ],
+      "signatures": [
+        "unknown"
+      ],
+      "platform": "bundled runtime 03.03.01",
+      "documentation": [
+        "docs/ecosystem/application-library-form-finisher.md"
+      ],
+      "private_media": "retained",
+      "native_environment": "installed by manual copy (application-library-002 (#232, integrated))",
+      "native_launch": "qualified (application-library-002 (#232, integrated))",
+      "input_navigation": "qualified (application-library-002 (#232, integrated))",
+      "native_creation": "qualified: one form with one field, verified cold reopen (application-library-002)",
+      "cold_reopen": "qualified (application-library-002 (#232, integrated))",
+      "fixtures_committed": [],
+      "fixtures_private": 1,
+      "differential_experiments": [],
+      "known_tools": {
+        "readers": [],
+        "writers": [],
+        "converters": [],
+        "repair": []
+      },
+      "executable_analysis": [
+        "FF.PDM identity"
+      ],
+      "independent_reader": "no",
+      "independent_writer": "no",
+      "known_regions": [],
+      "unresolved": [
+        "form and field-name layout",
+        "eight-character field-name truncation",
+        "relationship to Filer Form Setup"
+      ],
+      "cross_version": "one release",
+      "native_acceptance": "not applicable",
+      "blockers": [
+        "no structural inspection"
+      ],
+      "next_experiment": "offline inspection of the preserved .FFD form",
+      "resources": [
+        "offline only"
+      ],
+      "depends_on": [
+        "filer.030500"
+      ],
+      "evidence": [
+        "docs/ecosystem/application-library-form-finisher.md",
+        "docs/evidence/application-library-002/README.md"
+      ],
+      "uncertainty": "high",
+      "readiness": {
+        "historical_identification": "bounded",
+        "native_environment": "bounded",
+        "native_specimen_generation": "bounded",
+        "structural_understanding": "not-investigated",
+        "independent_decoding": "not-investigated",
+        "independent_encoding": "not-investigated",
+        "native_interoperability": "not-investigated",
+        "cross_version_interoperability": "not-investigated",
+        "workbench_integration": "not-investigated"
+      }
+    },
+    {
+      "id": "print-magic.pmp.11",
+      "family": "third-party-publishing",
+      "application": "Print Magic",
+      "product": "Epyx",
+      "release": "1.1",
+      "extensions": [
+        "PMP (observed on two historical pages)",
+        "PMF (catalog only)",
+        "PMG (catalog only)"
+      ],
+      "signatures": [
+        "PMPAGE followed by NUL in two historical pages"
+      ],
+      "platform": "bundled DeskMate 3.00-3.02 runtime",
+      "documentation": [
+        "docs/ecosystem/application-library-print-magic.md"
+      ],
+      "private_media": "retained",
+      "native_environment": "installed by manual copy (application-library-002)",
+      "native_launch": "qualified: PM reached Print Magic's own editing screen",
+      "input_navigation": "not qualified: typing left the editor unchanged and pointer gestures opened menus that ignored the aimed row",
+      "native_creation": "not established",
+      "cold_reopen": "not established",
+      "fixtures_committed": [],
+      "fixtures_private": 0,
+      "differential_experiments": [],
+      "known_tools": {
+        "readers": [],
+        "writers": [],
+        "converters": [],
+        "repair": []
+      },
+      "executable_analysis": [
+        "installer strings only"
+      ],
+      "independent_reader": "no",
+      "independent_writer": "no",
+      "known_regions": [
+        "PMPAGE header candidate"
+      ],
+      "unresolved": [
+        "why no document was created",
+        "input path in Print Magic's own video mode",
+        "PMP/PMF/PMG roles",
+        "whether a printed page is the natural persistent artifact"
+      ],
+      "cross_version": "one release",
+      "native_acceptance": "not applicable",
+      "blockers": [
+        "no qualified native document",
+        "input path unresolved"
+      ],
+      "next_experiment": "re-measure pointer calibration in Print Magic's own video mode, then create and cold-reopen one synthetic document",
+      "resources": [
+        "Print Magic guest"
+      ],
+      "depends_on": [],
+      "evidence": [
+        "docs/ecosystem/application-library-print-magic.md",
+        "docs/evidence/application-library-002/README.md"
+      ],
+      "uncertainty": "high",
+      "readiness": {
+        "historical_identification": "bounded",
+        "native_environment": "bounded",
+        "native_specimen_generation": "not-investigated",
+        "structural_understanding": "preliminary",
+        "independent_decoding": "not-investigated",
+        "independent_encoding": "not-investigated",
+        "native_interoperability": "not-investigated",
+        "cross_version_interoperability": "not-investigated",
+        "workbench_integration": "not-investigated"
+      }
+    },
+    {
+      "id": "first-publisher.pub.201",
+      "family": "third-party-publishing",
+      "application": "PFS: First Publisher",
+      "product": "Software Publishing Corporation",
+      "release": "2.01",
+      "extensions": [
+        "PUB",
+        "FNT",
+        "DIC",
+        "WID"
+      ],
+      "signatures": [
+        "unknown"
+      ],
+      "platform": "disposable RSX",
+      "documentation": [
+        "docs/ecosystem/catalog.json"
+      ],
+      "private_media": "retained",
+      "native_environment": "launched on a disposable RSX",
+      "native_launch": "qualified",
+      "input_navigation": "not established",
+      "native_creation": "not established",
+      "cold_reopen": "not established",
+      "fixtures_committed": [],
+      "fixtures_private": null,
+      "differential_experiments": [],
+      "known_tools": {
+        "readers": [],
+        "writers": [],
+        "converters": [
+          "FONTMOVE HP soft font reference"
+        ],
+        "repair": []
+      },
+      "executable_analysis": [
+        "five FONT resource maps with 159 references"
+      ],
+      "independent_reader": "no",
+      "independent_writer": "no",
+      "known_regions": [
+        "font resource maps"
+      ],
+      "unresolved": [
+        "PUB container",
+        "WID role",
+        "FNT variant versus FF1"
+      ],
+      "cross_version": "one release",
+      "native_acceptance": "not applicable",
+      "blockers": [
+        "no native document"
+      ],
+      "next_experiment": "create one native publication, then compare its font resources with FF1",
+      "resources": [
+        "disposable RSX guest"
+      ],
+      "depends_on": [
+        "fonts.ff1"
+      ],
+      "evidence": [
+        "docs/ecosystem/catalog.json",
+        "docs/ecosystem/acquisitions.md"
+      ],
+      "uncertainty": "high",
+      "readiness": {
+        "historical_identification": "bounded",
+        "native_environment": "bounded",
+        "native_specimen_generation": "not-investigated",
+        "structural_understanding": "not-investigated",
+        "independent_decoding": "not-investigated",
+        "independent_encoding": "not-investigated",
+        "native_interoperability": "not-investigated",
+        "cross_version_interoperability": "not-investigated",
+        "workbench_integration": "not-investigated"
+      }
+    },
+    {
+      "id": "filepro.database",
+      "family": "third-party-database",
+      "application": "filePro for DeskMate",
+      "product": "The Small Computer Company",
+      "release": "unverified",
+      "extensions": [
+        "unknown"
+      ],
+      "signatures": [
+        "unknown"
+      ],
+      "platform": "bundled runtime 03.03.01",
+      "documentation": [
+        "docs/ecosystem/catalog.json"
+      ],
+      "private_media": "retained",
+      "native_environment": "media acquired; not installed",
+      "native_launch": "not established",
+      "input_navigation": "not established",
+      "native_creation": "not established",
+      "cold_reopen": "not established",
+      "fixtures_committed": [],
+      "fixtures_private": null,
+      "differential_experiments": [],
+      "known_tools": {
+        "readers": [],
+        "writers": [],
+        "converters": [],
+        "repair": []
+      },
+      "executable_analysis": [
+        "FILEPRO.PDM identity"
+      ],
+      "independent_reader": "no",
+      "independent_writer": "no",
+      "known_regions": [],
+      "unresolved": [
+        "product version and Professional edition equivalence",
+        "entire storage model"
+      ],
+      "cross_version": "unverified",
+      "native_acceptance": "not applicable",
+      "blockers": [
+        "not installed"
+      ],
+      "next_experiment": "defer until a database-family campaign needs comparative evidence",
+      "resources": [
+        "disposable guest"
+      ],
+      "depends_on": [
+        "dmdb.shared-framing"
+      ],
+      "evidence": [
+        "docs/ecosystem/catalog.json"
+      ],
+      "uncertainty": "high; no evidence that it uses DeskMate's database implementation",
+      "readiness": {
+        "historical_identification": "identified",
+        "native_environment": "evidence-acquired",
+        "native_specimen_generation": "not-investigated",
+        "structural_understanding": "not-investigated",
+        "independent_decoding": "not-investigated",
+        "independent_encoding": "not-investigated",
+        "native_interoperability": "not-investigated",
+        "cross_version_interoperability": "not-investigated",
+        "workbench_integration": "not-investigated"
+      }
+    },
+    {
+      "id": "quicken.data.20",
+      "family": "third-party-finance",
+      "application": "Quicken for DeskMate",
+      "product": "Intuit",
+      "release": "2.0 Release 3 and Release 4",
+      "extensions": [
+        "unknown"
+      ],
+      "signatures": [
+        "unknown"
+      ],
+      "platform": "standalone installer with runtime 03.02",
+      "documentation": [
+        "docs/ecosystem/application-library-quicken-2.md",
+        "docs/ecosystem/catalog.json"
+      ],
+      "private_media": "retained",
+      "native_environment": "blocked",
+      "native_launch": "blocked: installer stopped at its splash; Release 4 archive lacks program disk 2",
+      "input_navigation": "not established",
+      "native_creation": "not established",
+      "cold_reopen": "not established",
+      "fixtures_committed": [],
+      "fixtures_private": null,
+      "differential_experiments": [],
+      "known_tools": {
+        "readers": [],
+        "writers": [],
+        "converters": [],
+        "repair": []
+      },
+      "executable_analysis": [
+        "Q.PDM identity only"
+      ],
+      "independent_reader": "no",
+      "independent_writer": "no",
+      "known_regions": [],
+      "unresolved": [
+        "complete installer media",
+        "container",
+        "Release 3 versus 4 differences"
+      ],
+      "cross_version": "unverified",
+      "native_acceptance": "not applicable",
+      "blockers": [
+        "incomplete preserved media"
+      ],
+      "next_experiment": "defer; acquiring the missing program disk is not a format experiment",
+      "resources": [
+        "none until media is complete"
+      ],
+      "depends_on": [],
+      "evidence": [
+        "docs/ecosystem/application-library-quicken-2.md"
+      ],
+      "uncertainty": "high",
+      "readiness": {
+        "historical_identification": "bounded",
+        "native_environment": "evidence-acquired",
+        "native_specimen_generation": "not-investigated",
+        "structural_understanding": "not-investigated",
+        "independent_decoding": "not-investigated",
+        "independent_encoding": "not-investigated",
+        "native_interoperability": "not-investigated",
+        "cross_version_interoperability": "not-investigated",
+        "workbench_integration": "not-investigated"
+      }
+    },
+    {
+      "id": "business-graphs.documents",
+      "family": "third-party-graphics",
+      "application": "Business Graphs",
+      "product": "publisher unverified",
+      "release": "unverified",
+      "extensions": [
+        "unknown"
+      ],
+      "signatures": [
+        "unknown"
+      ],
+      "platform": "DeskMate 3.x",
+      "documentation": [
+        "docs/ecosystem/catalog.json"
+      ],
+      "private_media": "retained",
+      "native_environment": "media acquired; not installed",
+      "native_launch": "not established",
+      "input_navigation": "not established",
+      "native_creation": "not established",
+      "cold_reopen": "not established",
+      "fixtures_committed": [],
+      "fixtures_private": null,
+      "differential_experiments": [],
+      "known_tools": {
+        "readers": [],
+        "writers": [],
+        "converters": [],
+        "repair": []
+      },
+      "executable_analysis": [
+        "INSTALL.PDM and SML payloads only"
+      ],
+      "independent_reader": "no",
+      "independent_writer": "no",
+      "known_regions": [],
+      "unresolved": [
+        "title, version and runtime identity",
+        "whether charts are stored or generated"
+      ],
+      "cross_version": "unverified",
+      "native_acceptance": "not applicable",
+      "blockers": [
+        "not installed"
+      ],
+      "next_experiment": "defer to the ecosystem installation queue",
+      "resources": [
+        "disposable guest"
+      ],
+      "depends_on": [
+        "graphics.form-clipboard"
+      ],
+      "evidence": [
+        "docs/ecosystem/catalog.json"
+      ],
+      "uncertainty": "high",
+      "readiness": {
+        "historical_identification": "identified",
+        "native_environment": "evidence-acquired",
+        "native_specimen_generation": "not-investigated",
+        "structural_understanding": "not-investigated",
+        "independent_decoding": "not-investigated",
+        "independent_encoding": "not-investigated",
+        "native_interoperability": "not-investigated",
+        "cross_version_interoperability": "not-investigated",
+        "workbench_integration": "not-investigated"
+      }
+    },
+    {
+      "id": "outliner.documents",
+      "family": "third-party-writing",
+      "application": "The Outliner",
+      "product": "publisher unverified",
+      "release": "unverified; OUTLIN88.SML and OUTLIN89.SML",
+      "extensions": [
+        "unknown"
+      ],
+      "signatures": [
+        "unknown"
+      ],
+      "platform": "DeskMate 3.x",
+      "documentation": [
+        "docs/ecosystem/catalog.json"
+      ],
+      "private_media": "retained",
+      "native_environment": "media acquired; not installed",
+      "native_launch": "not established",
+      "input_navigation": "not established",
+      "native_creation": "not established",
+      "cold_reopen": "not established",
+      "fixtures_committed": [],
+      "fixtures_private": null,
+      "differential_experiments": [],
+      "known_tools": {
+        "readers": [],
+        "writers": [],
+        "converters": [],
+        "repair": []
+      },
+      "executable_analysis": [
+        "SML payload names only"
+      ],
+      "independent_reader": "no",
+      "independent_writer": "no",
+      "known_regions": [],
+      "unresolved": [
+        "runtime difference between 1988 and 1989 modules",
+        "export formats"
+      ],
+      "cross_version": "two module years, unanalysed",
+      "native_acceptance": "not applicable",
+      "blockers": [
+        "not installed"
+      ],
+      "next_experiment": "defer to the ecosystem installation queue",
+      "resources": [
+        "disposable guest"
+      ],
+      "depends_on": [],
+      "evidence": [
+        "docs/ecosystem/catalog.json"
+      ],
+      "uncertainty": "high",
+      "readiness": {
+        "historical_identification": "identified",
+        "native_environment": "evidence-acquired",
+        "native_specimen_generation": "not-investigated",
+        "structural_understanding": "not-investigated",
+        "independent_decoding": "not-investigated",
+        "independent_encoding": "not-investigated",
+        "native_interoperability": "not-investigated",
+        "cross_version_interoperability": "not-investigated",
+        "workbench_integration": "not-investigated"
+      }
+    },
+    {
+      "id": "instant-pages.ipd.10",
+      "family": "third-party-publishing",
+      "application": "Instant Pages",
+      "product": "Robert P. Plummer",
+      "release": "1.0",
+      "extensions": [
+        "IPD"
+      ],
+      "signatures": [
+        "125 preserved IPD members; no header measured"
+      ],
+      "platform": "DeskMate 3.x",
+      "documentation": [
+        "docs/ecosystem/catalog.json"
+      ],
+      "private_media": "retained",
+      "native_environment": "media acquired; not installed",
+      "native_launch": "not established",
+      "input_navigation": "not established",
+      "native_creation": "not established",
+      "cold_reopen": "not established",
+      "fixtures_committed": [],
+      "fixtures_private": 125,
+      "differential_experiments": [],
+      "known_tools": {
+        "readers": [],
+        "writers": [],
+        "converters": [],
+        "repair": []
+      },
+      "executable_analysis": [
+        "IP.PDM version string only"
+      ],
+      "independent_reader": "no",
+      "independent_writer": "no",
+      "known_regions": [],
+      "unresolved": [
+        "IPD container",
+        "page composition model"
+      ],
+      "cross_version": "one release",
+      "native_acceptance": "not applicable",
+      "blockers": [
+        "not installed",
+        "no native document"
+      ],
+      "next_experiment": "defer; the resource set is large but has no measured native baseline",
+      "resources": [
+        "disposable guest"
+      ],
+      "depends_on": [],
+      "evidence": [
+        "docs/ecosystem/catalog.json"
+      ],
+      "uncertainty": "high",
+      "readiness": {
+        "historical_identification": "bounded",
+        "native_environment": "evidence-acquired",
+        "native_specimen_generation": "not-investigated",
+        "structural_understanding": "not-investigated",
+        "independent_decoding": "not-investigated",
+        "independent_encoding": "not-investigated",
+        "native_interoperability": "not-investigated",
+        "cross_version_interoperability": "not-investigated",
+        "workbench_integration": "not-investigated"
+      }
+    },
+    {
+      "id": "clipart-editor.clp",
+      "family": "third-party-graphics",
+      "application": "DeskMate ClipArt Editor beta",
+      "product": "Tandy",
+      "release": "beta",
+      "extensions": [
+        "CLP"
+      ],
+      "signatures": [
+        "unknown"
+      ],
+      "platform": "DeskMate with compatible Draw",
+      "documentation": [
+        "docs/ecosystem/catalog.json"
+      ],
+      "private_media": "retained",
+      "native_environment": "not installed",
+      "native_launch": "not established",
+      "input_navigation": "not established",
+      "native_creation": "not established",
+      "cold_reopen": "not established",
+      "fixtures_committed": [],
+      "fixtures_private": null,
+      "differential_experiments": [],
+      "known_tools": {
+        "readers": [],
+        "writers": [],
+        "converters": [
+          "Draw object to CLP workflow per documentation"
+        ],
+        "repair": []
+      },
+      "executable_analysis": [],
+      "independent_reader": "no",
+      "independent_writer": "no",
+      "known_regions": [],
+      "unresolved": [
+        "CLP container",
+        "relationship to the shared graphics form"
+      ],
+      "cross_version": "beta only",
+      "native_acceptance": "not applicable",
+      "blockers": [
+        "not installed"
+      ],
+      "next_experiment": "defer; useful only as a comparative clipboard representation",
+      "resources": [
+        "disposable guest"
+      ],
+      "depends_on": [
+        "graphics.form-clipboard"
+      ],
+      "evidence": [
+        "docs/ecosystem/catalog.json"
+      ],
+      "uncertainty": "high",
+      "readiness": {
+        "historical_identification": "identified",
+        "native_environment": "evidence-acquired",
+        "native_specimen_generation": "not-investigated",
+        "structural_understanding": "not-investigated",
+        "independent_decoding": "not-investigated",
+        "independent_encoding": "not-investigated",
+        "native_interoperability": "not-investigated",
+        "cross_version_interoperability": "not-investigated",
+        "workbench_integration": "not-investigated"
+      }
+    },
+    {
+      "id": "music-studio.documents",
+      "family": "third-party-music",
+      "application": "The Music Studio",
+      "product": "edition unverified",
+      "release": "unverified",
+      "extensions": [
+        "unknown"
+      ],
+      "signatures": [
+        "unknown"
+      ],
+      "platform": "DeskMate 3.x",
+      "documentation": [
+        "docs/ecosystem/catalog.json"
+      ],
+      "private_media": "retained",
+      "native_environment": "media acquired; not installed",
+      "native_launch": "not established",
+      "input_navigation": "not established",
+      "native_creation": "not established",
+      "cold_reopen": "not established",
+      "fixtures_committed": [],
+      "fixtures_private": null,
+      "differential_experiments": [],
+      "known_tools": {
+        "readers": [],
+        "writers": [],
+        "converters": [],
+        "repair": []
+      },
+      "executable_analysis": [
+        "MSTUDIO.PDM and MUSIC.EXE presence only"
+      ],
+      "independent_reader": "no",
+      "independent_writer": "no",
+      "known_regions": [],
+      "unresolved": [
+        "product and version identity",
+        "score container and relationship to SNG"
+      ],
+      "cross_version": "unverified",
+      "native_acceptance": "not applicable",
+      "blockers": [
+        "edition unverified"
+      ],
+      "next_experiment": "defer; install only if the music track needs a second notation format",
+      "resources": [
+        "disposable guest"
+      ],
+      "depends_on": [
+        "music.sng.rsx-0304"
+      ],
+      "evidence": [
+        "docs/ecosystem/catalog.json"
+      ],
+      "uncertainty": "high",
+      "readiness": {
+        "historical_identification": "identified",
+        "native_environment": "evidence-acquired",
+        "native_specimen_generation": "not-investigated",
+        "structural_understanding": "not-investigated",
+        "independent_decoding": "not-investigated",
+        "independent_encoding": "not-investigated",
+        "native_interoperability": "not-investigated",
+        "cross_version_interoperability": "not-investigated",
+        "workbench_integration": "not-investigated"
+      }
+    },
+    {
+      "id": "studyware.red",
+      "family": "third-party-education",
+      "application": "Cliffs StudyWare",
+      "product": "Cliffs StudyWare",
+      "release": "4.5 revision B (ACT)",
+      "extensions": [
+        "RED"
+      ],
+      "signatures": [
+        "packed resource; no header measured"
+      ],
+      "platform": "runtime unverified",
+      "documentation": [
+        "docs/ecosystem/catalog.json"
+      ],
+      "private_media": "retained",
+      "native_environment": "media acquired; not installed",
+      "native_launch": "not established",
+      "input_navigation": "not established",
+      "native_creation": "not established",
+      "cold_reopen": "not established",
+      "fixtures_committed": [],
+      "fixtures_private": null,
+      "differential_experiments": [],
+      "known_tools": {
+        "readers": [],
+        "writers": [],
+        "converters": [],
+        "repair": []
+      },
+      "executable_analysis": [
+        "installer identity only"
+      ],
+      "independent_reader": "no",
+      "independent_writer": "no",
+      "known_regions": [],
+      "unresolved": [
+        "whether this is a DeskMate application",
+        "packed resource format"
+      ],
+      "cross_version": "ACT, Economics and Chemistry editions inventoried",
+      "native_acceptance": "not applicable",
+      "blockers": [
+        "DeskMate relationship unverified"
+      ],
+      "next_experiment": "defer; outside the near-term preservation value",
+      "resources": [
+        "disposable guest"
+      ],
+      "depends_on": [],
+      "evidence": [
+        "docs/ecosystem/catalog.json"
+      ],
+      "uncertainty": "high",
+      "readiness": {
+        "historical_identification": "evidence-acquired",
+        "native_environment": "evidence-acquired",
+        "native_specimen_generation": "not-investigated",
+        "structural_understanding": "not-investigated",
+        "independent_decoding": "not-investigated",
+        "independent_encoding": "not-investigated",
+        "native_interoperability": "not-investigated",
+        "cross_version_interoperability": "not-investigated",
+        "workbench_integration": "not-investigated"
+      }
+    },
+    {
+      "id": "rightwriter.documents",
+      "family": "third-party-writing",
+      "application": "RightWriter",
+      "product": "RightSoft",
+      "release": "3.2",
+      "extensions": [
+        "unknown"
+      ],
+      "signatures": [
+        "unknown"
+      ],
+      "platform": "native DeskMate application",
+      "documentation": [
+        "docs/ecosystem/catalog.json"
+      ],
+      "private_media": "retained",
+      "native_environment": "media acquired; not installed",
+      "native_launch": "not established",
+      "input_navigation": "not established",
+      "native_creation": "not established",
+      "cold_reopen": "not established",
+      "fixtures_committed": [],
+      "fixtures_private": null,
+      "differential_experiments": [],
+      "known_tools": {
+        "readers": [],
+        "writers": [],
+        "converters": [],
+        "repair": []
+      },
+      "executable_analysis": [
+        "RIGHT.PDM identity"
+      ],
+      "independent_reader": "no",
+      "independent_writer": "no",
+      "known_regions": [],
+      "unresolved": [
+        "document model",
+        "whether it edits Text files or its own"
+      ],
+      "cross_version": "one release",
+      "native_acceptance": "not applicable",
+      "blockers": [
+        "not installed"
+      ],
+      "next_experiment": "install only if the text-family comparison needs a third-party editor",
+      "resources": [
+        "disposable guest"
+      ],
+      "depends_on": [
+        "text.030500"
+      ],
+      "evidence": [
+        "docs/ecosystem/catalog.json"
+      ],
+      "uncertainty": "high",
+      "readiness": {
+        "historical_identification": "identified",
+        "native_environment": "evidence-acquired",
+        "native_specimen_generation": "not-investigated",
+        "structural_understanding": "not-investigated",
+        "independent_decoding": "not-investigated",
+        "independent_encoding": "not-investigated",
+        "native_interoperability": "not-investigated",
+        "cross_version_interoperability": "not-investigated",
+        "workbench_integration": "not-investigated"
+      }
+    },
+    {
+      "id": "financial-assistant.sml",
+      "family": "third-party-finance",
+      "application": "Personal Financial Assistant",
+      "product": "publisher unverified",
+      "release": "unverified",
+      "extensions": [
+        "SML"
+      ],
+      "signatures": [
+        "PFA.SML, PFADAT.SML and PFAHLP.SML inventoried"
+      ],
+      "platform": "DeskMate 3.x",
+      "documentation": [
+        "docs/ecosystem/catalog.json"
+      ],
+      "private_media": "retained",
+      "native_environment": "media acquired; not installed",
+      "native_launch": "not established",
+      "input_navigation": "not established",
+      "native_creation": "not established",
+      "cold_reopen": "not established",
+      "fixtures_committed": [],
+      "fixtures_private": null,
+      "differential_experiments": [],
+      "known_tools": {
+        "readers": [],
+        "writers": [],
+        "converters": [],
+        "repair": []
+      },
+      "executable_analysis": [],
+      "independent_reader": "no",
+      "independent_writer": "no",
+      "known_regions": [],
+      "unresolved": [
+        "product identity",
+        "SML module format",
+        "data storage"
+      ],
+      "cross_version": "unverified",
+      "native_acceptance": "not applicable",
+      "blockers": [
+        "not installed",
+        "publisher unknown"
+      ],
+      "next_experiment": "defer",
+      "resources": [
+        "disposable guest"
+      ],
+      "depends_on": [],
+      "evidence": [
+        "docs/ecosystem/catalog.json"
+      ],
+      "uncertainty": "high",
+      "readiness": {
+        "historical_identification": "evidence-acquired",
+        "native_environment": "evidence-acquired",
+        "native_specimen_generation": "not-investigated",
+        "structural_understanding": "not-investigated",
+        "independent_decoding": "not-investigated",
+        "independent_encoding": "not-investigated",
+        "native_interoperability": "not-investigated",
+        "cross_version_interoperability": "not-investigated",
+        "workbench_integration": "not-investigated"
+      }
+    },
+    {
+      "id": "thesaurus.dictionary",
+      "family": "third-party-writing",
+      "application": "Thesaurus Companion",
+      "product": "publisher unverified",
+      "release": "unverified",
+      "extensions": [
+        "SYN",
+        "RES"
+      ],
+      "signatures": [
+        "DICT.SYN, DMTHES.RES and THES.RES inventoried"
+      ],
+      "platform": "DeskMate 3.x",
+      "documentation": [
+        "docs/ecosystem/catalog.json"
+      ],
+      "private_media": "retained",
+      "native_environment": "media acquired; thesaurus disk label required one retry in HomeWord II installation",
+      "native_launch": "not established",
+      "input_navigation": "not established",
+      "native_creation": "not applicable",
+      "cold_reopen": "not applicable",
+      "fixtures_committed": [],
+      "fixtures_private": null,
+      "differential_experiments": [],
+      "known_tools": {
+        "readers": [],
+        "writers": [],
+        "converters": [],
+        "repair": []
+      },
+      "executable_analysis": [],
+      "independent_reader": "no",
+      "independent_writer": "no",
+      "known_regions": [],
+      "unresolved": [
+        "dictionary index structure",
+        "whether Text and other editors share it"
+      ],
+      "cross_version": "unverified",
+      "native_acceptance": "not applicable",
+      "blockers": [
+        "not installed"
+      ],
+      "next_experiment": "defer; a dictionary lookup is not a preservation container",
+      "resources": [
+        "disposable guest"
+      ],
+      "depends_on": [],
+      "evidence": [
+        "docs/ecosystem/catalog.json"
+      ],
+      "uncertainty": "high",
+      "readiness": {
+        "historical_identification": "evidence-acquired",
+        "native_environment": "evidence-acquired",
+        "native_specimen_generation": "not-investigated",
+        "structural_understanding": "not-investigated",
+        "independent_decoding": "not-investigated",
+        "independent_encoding": "not-investigated",
+        "native_interoperability": "not-investigated",
+        "cross_version_interoperability": "not-investigated",
+        "workbench_integration": "not-investigated"
+      }
+    }
+  ],
+  "families": [
+    {
+      "id": "calendar",
+      "name": "Calendar databases",
+      "profiles": [
+        "calendar.personal.030500",
+        "calendar.personal.rsx-030404",
+        "calendar.personal.sl2-030301"
+      ],
+      "shared_structure": "DMDB",
+      "note": "Release-specific layouts must not be assumed identical."
+    },
+    {
+      "id": "addressbook",
+      "name": "Address Book and Phone List",
+      "profiles": [
+        "addressbook.personal.030500"
+      ],
+      "shared_structure": "DMDB",
+      "note": "Ten-page populated profile; field-width history across DeskMate 3.3 unresolved."
+    },
+    {
+      "id": "filer",
+      "name": "Filer and Form Setup",
+      "profiles": [
+        "filer.030500"
+      ],
+      "shared_structure": "DMDB + encoded GRAPHICS",
+      "note": "Reader, native schema creation and a measured row lifecycle; no project writer."
+    },
+    {
+      "id": "text",
+      "name": "Text word-processing streams",
+      "profiles": [
+        "text.030500"
+      ],
+      "shared_structure": "PGSETUP header + control stream",
+      "note": "Headerless and formatted variants are distinct profiles."
+    },
+    {
+      "id": "worksheet",
+      "name": "Worksheet spreadsheets",
+      "profiles": [
+        "worksheet.030500",
+        "lotus.spreadsheet.100"
+      ],
+      "shared_structure": "TOPLIST and cell records",
+      "note": "Lotus relationship is unproven and must be tested, not assumed."
+    },
+    {
+      "id": "draw",
+      "name": "Draw graphics",
+      "profiles": [
+        "draw.030500"
+      ],
+      "shared_structure": "Graphics form + palette",
+      "note": "Most complete encode/decode/native-acceptance stack in the project."
+    },
+    {
+      "id": "corkboard",
+      "name": "Note Pad and Corkboard",
+      "profiles": [
+        "corkboard.dmcorkbd.multiedition"
+      ],
+      "shared_structure": "Standalone text buffer, not DMDB",
+      "note": "Qualified writer and native acceptance across editions."
+    },
+    {
+      "id": "home-organizer-databases",
+      "name": "Home Organizer databases",
+      "profiles": [
+        "information-center.infocntr-db.361",
+        "financial-notebook.notebook-db.rsx",
+        "collections.col.rsx",
+        "home-organizer.cookbook"
+      ],
+      "shared_structure": "DMDB framing with per-application schema",
+      "note": "Read-only inspection only."
+    },
+    {
+      "id": "print-companion",
+      "name": "Print Companion documents",
+      "profiles": [
+        "print-companion.documents.rsx-030404"
+      ],
+      "shared_structure": "Shared editor containers plus embedded graphics forms",
+      "note": "Four document types, one specimen each."
+    },
+    {
+      "id": "sound-music",
+      "name": "Sound and Music",
+      "profiles": [
+        "sound.snd.rsx-0304",
+        "music.sng.rsx-0304"
+      ],
+      "shared_structure": "SND samples referenced by SNG scores",
+      "note": "Strong decoding and playback, no container writer."
+    },
+    {
+      "id": "runtime-configuration",
+      "name": "Desktop and runtime configuration",
+      "profiles": [
+        "desktop.configuration.cfg"
+      ],
+      "shared_structure": "Unknown",
+      "note": "High-value enabling work for automation, low format value."
+    },
+    {
+      "id": "shared-structures",
+      "name": "Shared structural families",
+      "profiles": [
+        "dmdb.shared-framing",
+        "fonts.ff1",
+        "graphics.form-clipboard",
+        "printer.resources-streams",
+        "application.modules.resources"
+      ],
+      "shared_structure": "Cross-application structures",
+      "note": "These families can advance several applications at once."
+    },
+    {
+      "id": "third-party-word-processing",
+      "name": "Third-party word processing",
+      "profiles": [
+        "homeword2.hmw.120",
+        "qa-write.document.100",
+        "rightwriter.documents"
+      ],
+      "shared_structure": "Unproven",
+      "note": "Native creation qualified for HomeWord II and Q&A Write."
+    },
+    {
+      "id": "third-party-spreadsheet",
+      "name": "Third-party spreadsheets",
+      "profiles": [
+        "lotus.spreadsheet.100"
+      ],
+      "shared_structure": "Unproven",
+      "note": "Only one native worksheet; not analysed."
+    },
+    {
+      "id": "third-party-publishing",
+      "name": "Third-party publishing",
+      "profiles": [
+        "express-publisher.epd.100",
+        "print-magic.pmp.11",
+        "first-publisher.pub.201",
+        "instant-pages.ipd.10"
+      ],
+      "shared_structure": "Unproven; FF1 font resources are a candidate shared element",
+      "note": "Express Publisher has a clean native EPD; Print Magic launches but has no qualified document."
+    },
+    {
+      "id": "third-party-database",
+      "name": "Third-party databases",
+      "profiles": [
+        "memorymate.database.10",
+        "filepro.database"
+      ],
+      "shared_structure": "Unproven",
+      "note": "MemoryMate is installed with one verified card; filePro is not installed; shared storage is unproven."
+    },
+    {
+      "id": "third-party-forms",
+      "name": "Third-party forms",
+      "profiles": [
+        "form-finisher.ffd.101"
+      ],
+      "shared_structure": "Unproven; Form Setup comparison is a hypothesis",
+      "note": "One native .FFD form qualified in application-library-002; no structural analysis."
+    },
+    {
+      "id": "third-party-finance",
+      "name": "Third-party finance",
+      "profiles": [
+        "quicken.data.20",
+        "financial-assistant.sml"
+      ],
+      "shared_structure": "Unproven",
+      "note": "Quicken installation is blocked."
+    },
+    {
+      "id": "third-party-graphics",
+      "name": "Third-party graphics",
+      "profiles": [
+        "business-graphs.documents",
+        "clipart-editor.clp"
+      ],
+      "shared_structure": "Unproven",
+      "note": "No native evidence."
+    },
+    {
+      "id": "third-party-writing",
+      "name": "Third-party writing aids",
+      "profiles": [
+        "outliner.documents",
+        "thesaurus.dictionary"
+      ],
+      "shared_structure": "Unproven",
+      "note": "No native evidence."
+    },
+    {
+      "id": "third-party-education",
+      "name": "Third-party education",
+      "profiles": [
+        "studyware.red"
+      ],
+      "shared_structure": "Unproven",
+      "note": "DeskMate relationship unverified."
+    },
+    {
+      "id": "third-party-music",
+      "name": "Third-party music",
+      "profiles": [
+        "music-studio.documents"
+      ],
+      "shared_structure": "Unproven",
+      "note": "Edition unverified."
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "H-DB1",
+      "question": "Do Calendar, Address Book, Filer, Information Center, Financial Notebook and Collections share one database engine, or only a common container convention?",
+      "evidence": [
+        "shared directory, schema, index header, six-byte entries and row framing in inspected files",
+        "named DMDB binding sequences in all three principal applications",
+        "separate per-application schemas",
+        "different deletion outcomes between Filer and Calendar",
+        "Filer create, insert, sort, delete and ID-reuse series with DBrepair outputs as a check"
+      ],
+      "competing": [
+        "H1 common engine",
+        "H2 shared low-level structure with application-specific storage (currently best supported)",
+        "H3 copied conventions without shared implementation"
+      ],
+      "discriminating_experiment": "Perform the same create, insert, delete and exit sequence in two applications and compare index behaviour, next-ID policy and free-space accounting; combine with one instruction-synchronised stop at the DMDB binding.",
+      "campaign": "fr03-home-organizer-container"
+    },
+    {
+      "id": "H-DB2",
+      "question": "Do MemoryMate and filePro use the DeskMate database implementation?",
+      "evidence": [
+        "both are native DeskMate applications with retained media",
+        "MemoryMate has one extracted record file and no structural inspection; filePro has no specimen",
+        "catalog notes name no storage mechanism"
+      ],
+      "competing": [
+        "independent storage",
+        "DMDB-compatible container",
+        "bundled third-party engine"
+      ],
+      "discriminating_experiment": "Compare the first 1,024 bytes and the schema table of a MemoryMate store with the measured DMDB profile, then attempt one generic read only if the container matches.",
+      "campaign": "fr03-home-organizer-container"
+    },
+    {
+      "id": "H-TXT1",
+      "question": "Do Text, HomeWord II and Q&A Write share a text control stream or convert through the clipboard?",
+      "evidence": [
+        "Text formatted profile uses control bytes",
+        "HomeWord II and Q&A Write each ship their own runtime",
+        "no byte-level cross-application transfer has been performed"
+      ],
+      "competing": [
+        "shared stream with different headers",
+        "separate formats plus a converter",
+        "clipboard-only interchange"
+      ],
+      "discriminating_experiment": "Paste the same bold and centered paragraph between Text and HomeWord II, save in both, and compare the exact attribute encodings and surrounding bytes.",
+      "campaign": "fr04-text-structured-controls"
+    },
+    {
+      "id": "H-GFX1",
+      "question": "Is the Text embedded picture payload the Draw graphics form without the file header and palette?",
+      "evidence": [
+        "native Draw-to-Text paste TP06",
+        "manufacturer states the payload is passed to vid-draw-form",
+        "the measured picture envelope has little-endian lengths and a display column"
+      ],
+      "competing": [
+        "identical inner form",
+        "converted form",
+        "form plus clipboard-specific wrapper"
+      ],
+      "discriminating_experiment": "Change only the display column of a pasted picture and byte-compare the envelope; separately compare the embedded span with the source Draw inner form.",
+      "campaign": "fr04-text-structured-controls"
+    },
+    {
+      "id": "H-GFX2",
+      "question": "Are Filer GRAPHICS payloads the same graphics form under an ASCII-safe encoding?",
+      "evidence": [
+        "Filer card and report forms parse as display lists and strokes",
+        "Tandy describes binary graphics encoded for an ASCII database",
+        "no encoding algorithm has been recovered"
+      ],
+      "competing": [
+        "reversible ASCII encoding of the same form",
+        "different serialization",
+        "two distinct representations"
+      ],
+      "discriminating_experiment": "Decode a Filer GRAPHICS field and compare it byte-wise with an equivalent native Draw form; vary one primitive at a time.",
+      "campaign": "fr01-filer-lifecycle"
+    },
+    {
+      "id": "H-SS1",
+      "question": "Is the Lotus Spreadsheet document related to DeskMate Worksheet WKS?",
+      "evidence": [
+        "both are spreadsheets on the same host",
+        "Lotus ships a standalone launcher and graph/translation modules",
+        "no Lotus file has been inspected"
+      ],
+      "competing": [
+        "independent Lotus container",
+        "worksheet-compatible container",
+        "converter-mediated relationship"
+      ],
+      "discriminating_experiment": "Identify the preserved Lotus worksheet file offline; a signature other than 0E WKS refutes a shared container for that profile.",
+      "campaign": "fr06-worksheet-encoding"
+    },
+    {
+      "id": "H-RT1",
+      "question": "Which observed document behaviours are explained by runtime services rather than application code?",
+      "evidence": [
+        "DMDB.RES, DMDB.RD and DMCSR resources across releases",
+        "named service thunks",
+        "Calendar and Address Book recompute indexes on close"
+      ],
+      "competing": [
+        "service-mediated writes",
+        "application-local writes with compatible output",
+        "both depending on the operation"
+      ],
+      "discriminating_experiment": "One instruction-synchronised non-writing stop at the DMDB binding during a save, paired with the same save in an application that does not bind it.",
+      "campaign": "fr01-filer-lifecycle"
+    }
+  ],
+  "campaigns": [
+    {
+      "id": "fr01-filer-lifecycle",
+      "rank": 1,
+      "title": "Filer and Form Setup unresolved lifecycle boundaries and bounded writer",
+      "spec": "docs/research/format-readiness/campaigns/01-filer-lifecycle.md",
+      "value": "Extends the measured Filer lifecycle to the allocator, ordering and query boundaries that block a general writer, on the best-instrumented native database surface.",
+      "readiness_gain": "Filer structural understanding, independent encoding and native interoperability; shared DMDB allocator evidence",
+      "resources": [
+        "exclusive 86Box guest",
+        "committed F00-F07, QRECORD and HU002 fixtures",
+        "DBrepair outputs as behavioural oracles"
+      ],
+      "exclusive_resources": [
+        "86Box guest",
+        "automation socket"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "fr02-addressbook-multicontact",
+      "rank": 2,
+      "title": "Address Book general multicontact insertion and field updates",
+      "spec": "docs/research/format-readiness/campaigns/02-addressbook-multicontact.md",
+      "value": "A modest experiment converts a one-pair writer into a general contact writer and establishes index collation.",
+      "readiness_gain": "Address Book independent encoding and native interoperability from bounded to repeatable",
+      "resources": [
+        "exclusive 86Box guest",
+        "private A01 seed and native pair"
+      ],
+      "exclusive_resources": [
+        "86Box guest"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "fr03-home-organizer-container",
+      "rank": 3,
+      "title": "Home Organizer shared container qualification",
+      "spec": "docs/research/format-readiness/campaigns/03-home-organizer-container.md",
+      "value": "One container experiment can advance Information Center, Financial Notebook, Collections and the shared DMDB question.",
+      "readiness_gain": "structural understanding and cross-application evidence for four databases",
+      "resources": [
+        "RSX guest with Home Organizer",
+        "offline comparison"
+      ],
+      "exclusive_resources": [
+        "86Box guest"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "fr04-text-structured-controls",
+      "rank": 4,
+      "title": "Text structured controls and embedded graphics envelope",
+      "spec": "docs/research/format-readiness/campaigns/04-text-structured-controls.md",
+      "value": "Completes the formatted-stream map needed for a Text exporter fix and any future writer; resolves the clipboard-picture hypothesis.",
+      "readiness_gain": "Text structural understanding and native interoperability; graphics cross-application hypothesis",
+      "resources": [
+        "exclusive 86Box guest",
+        "native Text corpus"
+      ],
+      "exclusive_resources": [
+        "86Box guest"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "fr05-print-companion-field-maps",
+      "rank": 5,
+      "title": "Print Companion document-type field maps",
+      "spec": "docs/research/format-readiness/campaigns/05-print-companion-field-maps.md",
+      "value": "Small, low-ambiguity documents; a field map is a direct parser and export deliverable.",
+      "readiness_gain": "Print Companion structural understanding and independent decoding",
+      "resources": [
+        "exclusive RSX guest"
+      ],
+      "exclusive_resources": [
+        "86Box guest"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "fr06-worksheet-encoding",
+      "rank": 6,
+      "title": "Worksheet cell-record encoding and writer foundation",
+      "spec": "docs/research/format-readiness/campaigns/06-worksheet-encoding.md",
+      "value": "Worksheet is fully decoded and fully unwritable; a small boundary experiment can enable a minimal writer and test the Lotus relationship.",
+      "readiness_gain": "Worksheet independent encoding and native interoperability from not-investigated to bounded",
+      "resources": [
+        "exclusive 86Box guest",
+        "native WKS corpus",
+        "offline identification of the Lotus artifact"
+      ],
+      "exclusive_resources": [
+        "86Box guest"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "fr07-ff1-cross-application",
+      "rank": 7,
+      "title": "FF1 font acceptance across publishing applications",
+      "spec": "docs/research/format-readiness/campaigns/07-ff1-cross-application.md",
+      "value": "Turns an already-qualified writer into a cross-application preservation capability at low cost.",
+      "readiness_gain": "FF1 cross-version interoperability; Express Publisher and First Publisher font evidence",
+      "resources": [
+        "guest with Express Publisher and First Publisher"
+      ],
+      "exclusive_resources": [
+        "86Box guest"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "fr08-calendar-lifecycle",
+      "rank": 8,
+      "title": "Calendar deletion, reuse and non-ordinary event encodings",
+      "spec": "docs/research/format-readiness/campaigns/08-calendar-lifecycle.md",
+      "value": "Closes the largest remaining gap in the project's most mature database writer.",
+      "readiness_gain": "Calendar independent encoding and native interoperability; shared allocator evidence",
+      "resources": [
+        "exclusive 86Box guest",
+        "private E02 and month sources"
+      ],
+      "exclusive_resources": [
+        "86Box guest"
+      ],
+      "depends_on": []
+    }
+  ],
+  "parallelization": {
+    "exclusive_native_guest": [
+      "fr01-filer-lifecycle",
+      "fr02-addressbook-multicontact",
+      "fr03-home-organizer-container",
+      "fr04-text-structured-controls",
+      "fr05-print-companion-field-maps",
+      "fr06-worksheet-encoding",
+      "fr07-ff1-cross-application",
+      "fr08-calendar-lifecycle"
+    ],
+    "offline_only": [
+      "Filer and Calendar corpus analysis on retained fixtures",
+      "Lotus artifact identification",
+      "DMDB static dispatch tracing",
+      "Matrix validation and Workbench regressions",
+      "MemoryMate header comparison against the measured DMDB profile",
+      "Historical utility DBrepair static review"
+    ],
+    "documentation_only": [
+      "Historical advertising and Faxback follow-ups",
+      "Ecosystem catalog reconciliation",
+      "Release atlas corrections"
+    ],
+    "parallel_native_and_static": [
+      {
+        "format": "Filer",
+        "native": "fr01-filer-lifecycle",
+        "static": "DMDB record-operation dispatch trace",
+        "isolation": "Static work uses private copies and a separate Ghidra project; no guest access."
+      },
+      {
+        "format": "Calendar",
+        "native": "fr08-calendar-lifecycle",
+        "static": "allocator and index-growth analysis",
+        "isolation": "Both use private fixtures; only the native arm owns a guest."
+      }
+    ],
+    "blinded_proposals": [
+      {
+        "id": "blind-dmdb-allocator",
+        "rationale": "An allocator model derived only from committed fixtures would test whether the published structural rules are sufficient without reference to the private E-series trial notes.",
+        "exclusions": "Private E15-E19 journals and Ghidra call traces withheld from the modeller until prediction freeze.",
+        "unblinding": "After predictions are hashed, compare with private evidence and reconcile."
+      }
+    ],
+    "blocked_or_deferred": [
+      "Quicken until complete media",
+      "filePro, Outliner, Business Graphs, RightWriter until an ecosystem installation campaign",
+      "Print Magic document creation until its input path is qualified",
+      "Music Studio edition identification"
+    ]
+  }
+}

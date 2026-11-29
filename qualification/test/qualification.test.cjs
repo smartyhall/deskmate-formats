@@ -7,7 +7,7 @@ const test = require("node:test");
 
 const { parseEngineList, LINUX_ENGINES, WINDOWS_ENGINES, MACOS_ENGINES } = require("../lib/engines.cjs");
 const { parseProfileList, contextOptions, PROFILES } = require("../lib/profiles.cjs");
-const { canonicalMatches, normalizeRoute, pagesFromMap, validateRoute, parsePages, renderingState, slug } = require("../lib/qualify.cjs");
+const { canonicalMatches, normalizeRoute, pagesFromMap, validateRoute, parsePages, renderingState, slug, screenshotPlan } = require("../lib/qualify.cjs");
 const { contactSheet, markdownSummary, escape } = require("../lib/report.cjs");
 const { serve, resolveTarget } = require("../lib/serve.cjs");
 const { CHECKS } = require("../lib/checks.cjs");
@@ -75,6 +75,48 @@ test("document manifest adds its hub and routes to discovery", () => {
   } finally {
     fs.rmSync(directory, { recursive: true, force: true });
   }
+});
+
+test("screenshot plans bound the image without skipping page content", () => {
+  const direct = screenshotPlan({ pageHeight: 5400, viewportHeight: 900, deviceScaleFactor: 1 });
+  assert.equal(direct.tiled, false);
+  assert.equal(direct.tiles.length, 1);
+  const plan = screenshotPlan({ pageHeight: 10980, viewportHeight: 844, deviceScaleFactor: 3 });
+  assert.equal(plan.tiled, true);
+  assert.ok(plan.tiles.length > 1);
+  assert.equal(plan.tiles[0].offset, 0);
+  assert.ok(plan.tiles.at(-1).offset >= 10980 - 844);
+  for (let index = 0; index < plan.tiles.length; index += 1) {
+    const tile = plan.tiles[index];
+    assert.ok(tile.height * 3 <= 32767, "strip image stays under the engine ceiling");
+    if (index) assert.ok(tile.offset <= plan.tiles[index - 1].offset + plan.tiles[index - 1].height,
+      "strips overlap instead of leaving a gap");
+  }
+  assert.ok(plan.tiles.at(-1).offset + plan.tiles.at(-1).height >= 10980);
+  assert.equal(new Set(plan.tiles.map((tile) => tile.offset)).size, plan.tiles.length);
+  const edge = screenshotPlan({ pageHeight: 10752, viewportHeight: 844, deviceScaleFactor: 3 });
+  assert.equal(edge.tiled, true);
+  assert.ok(edge.tiles.at(-1).offset + edge.tiles.at(-1).height >= 10752);
+});
+
+test("contact sheet renders every tiled strip with its offset", () => {
+  const result = {
+    engine: "firefox", profile: "mobile", page: { route: "/applications/application-library/" },
+    observed: { width: 390, height: 844, devicePixelRatio: 3 }, status: 200, problems: [], checks: [],
+    screenshot: {
+      tiled: true, page_height_css: 10980,
+      tiles: [
+        { file: "a-part-01.png", offset: 0, bytes: 1024 },
+        { file: "a-part-02.png", offset: 10136, bytes: 1024 },
+      ],
+    },
+  };
+  const summary = { base: "http://x", generated_at: "now", totals: { renderings: 1, passed: 1, failed: 0 } };
+  const html = contactSheet([result], summary);
+  assert.match(html, /a-part-01\.png/);
+  assert.match(html, /a-part-02\.png/);
+  assert.match(html, /strip 2 of 2/);
+  assert.match(html, /tiled 2 strips/);
 });
 
 test("contact sheet marks failures and escapes content", () => {
