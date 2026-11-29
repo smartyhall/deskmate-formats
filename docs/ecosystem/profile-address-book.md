@@ -4,7 +4,7 @@ Keep personal names and addresses together. This introductory profile covers the
 
 ## What it looked like
 
-A representative, identified native interface capture is still needed for this profile.
+The card editor below is DeskMate 3.03.01 with a fictional card; the 3.05 Desktop carries the same application in its own palette.
 
 ## Versions and installation
 

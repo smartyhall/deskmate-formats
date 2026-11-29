@@ -56,6 +56,12 @@ The initial supplemental receipt contract (schema version 1) includes:
   [checkpoint](freebuff-native-emulator-20261126-checkpoint-native.json) and
   [completion](freebuff-native-emulator-20261126-completion.json) — the earlier
   Freebuff campaign.
+- [Application discovery 002 completion](freebuff-application-discovery-002-completion.json)
+  and [review correction](freebuff-application-discovery-002-correction-20261129.json)
+  — receipts for the [application discovery 002 report](../../research/application-discovery-002.md).
+  Native launches, clones, captures and documents written by the application are
+  counted from the campaign's own receipts; model identity, quota and paid spend
+  remain unknown and are recorded as null.
 - [Paired DeskMate Telecom completion](freebuff-telecommunications-001-completion.json)
   — completion receipt for the
   [Telecom 001 campaign](../../research/deskmate-telecom-001.md).
