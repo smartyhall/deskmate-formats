@@ -1,7 +1,9 @@
 # Format research readiness 001
 
 Campaign `format-research-readiness-001`, 2026-11-29, based on integrated
-revision `801d89ce56e1164d04c3e300230a29082d203f17`. This is a planning and
+revision `ba39b6408ad01aa0157ce98dbbc1d884e0379c3c`. The campaign branched at
+`801d89ce56e1164d04c3e300230a29082d203f17` and reconciled the intervening
+Application Library 002 merge before handoff. This is a planning and
 consolidation report. It performed no emulator operation, no installation and
 no new specimen collection.
 
@@ -61,7 +63,7 @@ for encoding and `evidence-acquired` for cross-version work.
 | FF1 fonts | Reader, writer and native installation | Third-party producer variants |
 | Home Organizer | Read-only inspection of three databases | No typed fields, no writer, container identity unresolved |
 | Print Companion | Four native document types created and reopened | Only one specimen per type; no parser |
-| Third-party applications | HomeWord II save/reopen; Express Publisher save/reopen; Lotus restore; unmerged Q&A Write, Form Finisher, MemoryMate | Almost no structural analysis of any third-party container |
+| Third-party applications | HomeWord II save/reopen; Express Publisher clean-page save/reopen; Lotus restore; Q&A Write, Form Finisher, MemoryMate native documents | Almost no structural analysis of any third-party container |
 
 ## Discrepancies found and corrected
 
@@ -101,20 +103,20 @@ this campaign's scope:
 These are documentation corrections, not capability changes. No parser or
 writer was altered.
 
-## Outstanding unmerged evidence
+## Evidence integrated during the campaign
 
-Two open pull requests contain evidence that informs the matrix but is **not**
-an integrated capability:
+Application Library 002 (PR #232) merged into `main` as
+`ba39b6408ad01aa0157ce98dbbc1d884e0379c3c` while this campaign was in
+progress. Its Q&A Write 1.00, Form Finisher 1.01, Print Magic 1.1 and
+MemoryMate 1.0 records are now integrated evidence: native launch, native
+document and cold reopen are recorded per application, and Express Publisher
+gained a clean application-written page. The matrix therefore records those
+profiles at `bounded` native-specimen generation, not `preliminary`, and
+points at the merged application pages. They are still **not** structural
+format capabilities: no third-party container has a parser.
 
-- **PR #232, Application Library 002** — Q&A Write 1.00, Form Finisher 1.01,
-  Print Magic 1.1 and MemoryMate 1.0 environments with native artifacts and
-  cold reopen results. The matrix records their format profiles at
-  `preliminary` with an explicit unmerged note. They are not counted as
-  available Workbench applications or as demonstrated format access.
-- **PR #233, Telecommunications 001** — paired virtual modems and native
-  Telecom text transfer. It is a communications capability, not a document
-  format, and is excluded from the readiness counts.
-
+Telecommunications 001 (PR #233) remains open. It is a communications
+capability, not a document format, and is excluded from the readiness counts.
 PR #193 (instrumented emulator counters) remains parked and contributes no
 capability.
 

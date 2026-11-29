@@ -20,8 +20,10 @@ Six stale capability descriptions were corrected against integrated source: Cale
 multipage writing, Address Book second-contact support, the Corkboard writer in the
 compatibility profile, the Draw writer in the inventory, Express Publisher's later save
 workflow, and the Calendar parser's SDK page scope. These are documentation corrections;
-no reader or writer changed. Outstanding Application Library 002 (PR #232) and
-Telecommunications 001 (PR #233) evidence is recorded as planning input only.
+no reader or writer changed. Application Library 002 (PR #232) merged during the campaign and its four
+application records are reconciled as integrated evidence at bounded
+native-specimen generation; Telecommunications 001 (PR #233) remains open and
+is excluded from the format counts.
 
 ## Corkboard interoperability and a native-qualified writer — 2026-11-28
 

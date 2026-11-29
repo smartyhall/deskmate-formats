@@ -53,8 +53,10 @@ only when its dimension's required evidence exists. In particular:
 
 Revisit this roadmap when any of these occurs:
 
-- PR #232 (Application Library 002) is integrated, adding native documents for
-  Q&A Write, Form Finisher, MemoryMate and Print Magic.
+- Application Library 002 is integrated (PR #232, main `ba39b64`), adding
+  native documents for Q&A Write, Form Finisher, MemoryMate and Print Magic.
+  The matrix is already reconciled to it; re-check only if those pages gain
+  structural analysis rather than environment records.
 - A general DMDB allocator statement is accepted; that changes FR-01, FR-03 and
   FR-08 scope together.
 - A native Text writer becomes feasible; start the text-family interchange
