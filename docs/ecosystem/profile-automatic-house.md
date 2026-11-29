@@ -4,7 +4,7 @@ Explore the historical Plug 'n Power and CP290 home-control connection. This int
 
 ## What it looked like
 
-A representative, identified native interface capture is still needed for this profile.
+The captures below show the three-part navigator and a floor plan with fictional devices on RSX OEM DeskMate 03.04.04.
 
 ## Versions and installation
 

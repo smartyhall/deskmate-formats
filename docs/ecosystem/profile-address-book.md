@@ -4,7 +4,7 @@ Keep personal names and addresses together. This introductory profile covers the
 
 ## What it looked like
 
-Three unaltered native DeskMate 3.05 captures show the card, the delete confirmation and the Address menu, all with synthetic contacts created for the [2026-11-29 multicontact research](../research/addressbook-multicontact-20261129.md). The card opens on the last record used, and the index follows surname then first name rather than entry order.
+Three unaltered native DeskMate 3.05 captures show the card, the delete confirmation and the Address menu, all with synthetic contacts created for the [2026-11-29 multicontact research](../research/addressbook-multicontact-20261129.md). The card opens on the last record used, and the index follows surname then first name rather than entry order. The edition-specific card editor shown after them is DeskMate 3.03.01 with a fictional card; the 3.05 Desktop carries the same application in its own palette.
 
 ## Versions and installation
 

@@ -2437,6 +2437,36 @@
       "caption": "Address Book 03.05.00 Address menu during the FR-02 B18 trial: Add, Copy, Delete, Add to list, Find and Call with their shortcuts, and the disabled Delete from list and Find next entries.",
       "alt": "Address menu over the contact index listing Add Ctrl+A, Copy, Delete Ctrl+D, Add to list..., greyed Delete from list..., Find... Ctrl+F, greyed Find next, and Call Ctrl+C.",
       "rights_note": "Native guest framebuffer, unaltered; synthetic contacts only. Historical UI documentation under the operator's 2026-11-21 documentary-image authorization. Original interface: Tandy Corporation. Original vendor rights are retained."
+    },
+    {
+      "id": "ui.desktop.home-reconstruction-1992",
+      "path": "application-discovery-002/ui.desktop.home-reconstruction-1992.png",
+      "sha256": "0658b00207f66819cdc8f9954bf0088c931b92ef4c7534adfb740b1acd74fa0b",
+      "source_sha256": "0658b00207f66819cdc8f9954bf0088c931b92ef4c7534adfb740b1acd74fa0b",
+      "size": 18335,
+      "width": 640,
+      "height": 480,
+      "origin": "documentary-software-ui-capture",
+      "source_id": "appd002-family-desktop",
+      "page_id": "applications.overview",
+      "section_heading": "Desktops in everyday use",
+      "caption": "Historically informed reconstruction, not a period screenshot: DeskMate 3.05 running with original software on a Tandy 1000 RSX shows a fictional family desktop dated November 1992, with three synthetic documents in the file list.",
+      "alt": "Teal DeskMate desktop with a TEXT file list holding DMVID.DOC, LETTER.DOC, RECIPE.DOC, and SCHOOL.DOC, four blue shortcut buttons, a Teach Me tile, a programs list, and a November 1992 calendar.",
+      "rights_note": "Native guest framebuffer, unaltered; synthetic content only, made with original software. Original interface: Tandy Corporation. Original vendor rights are retained; this is not a period photograph."
+    },
+    {
+      "id": "ui.desktop.registration-menu",
+      "path": "application-discovery-002/ui.desktop.registration-menu.png",
+      "sha256": "8d77c45388850fa74bef234e406fd97d879fe4517ae96746b67cda853336096e",
+      "source_sha256": "8d77c45388850fa74bef234e406fd97d879fe4517ae96746b67cda853336096e",
+      "size": 19199,
+      "width": 640,
+      "height": 480,
+      "origin": "documentary-software-ui-capture",
+      "source_id": "appd002-desktop-menu",
+      "caption": "Historically informed reconstruction, not a period screenshot: the F7 Desktop menu of DeskMate 3.05 on a Tandy 1000 RSX lists Install first, then Display, Move, Remove, Create, Create quick load, Redefine and Delete. This is the menu that leads to the Create Menu dialog, not the dialog itself.",
+      "alt": "Teal DeskMate 3.05 desktop with the F7 Desktop menu open below the menu bar, listing Install, Display, Move, Remove, Create, Create quick load, Redefine and Delete, beside a TEXT file list of four documents and the November 1992 calendar.",
+      "rights_note": "Native guest framebuffer, unaltered. Historical UI documentation under the operator's 2026-11-21 documentary-image authorization. Original interface: Tandy Corporation. Original vendor rights are retained."
     }
   ]
 }

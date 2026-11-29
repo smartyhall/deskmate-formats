@@ -365,6 +365,28 @@ function renderSource(entry) {
       "What it looked like": [
         "ui.form-finisher.reopened-form"
       ]
+    },
+    "applications.profile-address-book": {
+      "What it looked like": [
+        "ui.installation-303.address-edit-303"
+      ]
+    },
+    "applications.profile-music": {
+      "What it looked like": [
+        "ui.evolution.sl2-rom-music"
+      ]
+    },
+    "applications.profile-print-companion": {
+      "What it looked like": [
+        "ui.print-companion.card-reopened",
+        "ui.print-companion.notice-reopened"
+      ]
+    },
+    "applications.profile-automatic-house": {
+      "What it looked like": [
+        "ui.evolution.rsx-oem-automatic-house-entry",
+        "ui.evolution.rsx-oem-house-room-lamp-and-fan"
+      ]
     }
   };
   const placements = applicationFigures[entry.id] || {};
@@ -376,14 +398,16 @@ function renderSource(entry) {
     }
   }
   // A placeholder is authored layout, not an image or a historical evidence record.
-  const missingApplicationImages = new Set(["applications.profile-music","applications.profile-sound","applications.profile-print-companion","applications.profile-automatic-house","applications.profile-quicken2","applications.profile-print-magic"]);
-  // applications.profile-address-book moved out of the placeholder set with the
-  // 2026-11-29 multicontact captures, which carry their own page placement.
+  // Profiles whose native interface has no reviewed figure yet keep an explicit
+  // placeholder rather than borrowing imagery that shows something else.
+  const missingApplicationImages = new Set(["applications.profile-sound","applications.profile-quicken2","applications.profile-print-magic"]);
   const placeholderHeading = entry.id === "applications.overview" ? "Desktops in everyday use"
     : missingApplicationImages.has(entry.id) ? "What it looked like" : null;
   if (placeholderHeading) {
+    // The family role now carries a reviewed reconstruction; the remaining two
+    // roles stay placeholders until their captures match what they claim.
     const labels = entry.id === "applications.overview"
-      ? ["Family computer", "Small business workstation", "Desktop publishing workstation"]
+      ? ["Small business workstation", "Desktop publishing workstation"]
       : ["Native application interface"];
     const index = tokens.findIndex((token, i) => token.type === "heading_open" &&
       tokens[i + 1]?.content === placeholderHeading);
