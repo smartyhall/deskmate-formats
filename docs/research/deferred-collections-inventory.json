@@ -1,0 +1,469 @@
+{
+  "schema_version": 1,
+  "generated_utc": "2026-11-29T00:41:32+00:00",
+  "source_root": "originals",
+  "processed": false,
+  "caution": "Inventory only. Membership and hashes do not establish that a collection was read, indexed or published.",
+  "collections": [
+    {
+      "id": "radio-shack-catalogs",
+      "title": "Radio Shack consumer catalogs, 1987-1992",
+      "kind": "commercial-catalog",
+      "rights": "third-party-publisher-material; not published",
+      "notes": "One PDF per year. Sparse embedded text; page images dominate.",
+      "files": 5,
+      "bytes": 25682590,
+      "members": 5,
+      "file_suffixes": {
+        ".zip": 5
+      },
+      "member_suffixes": {
+        ".pdf": 5
+      },
+      "entries": [
+        {
+          "path": "tandy1000/documents/rscat87.zip",
+          "suffix": ".zip",
+          "size": 5465384,
+          "sha256": "ff80617e0b43efb1278ba17b269e52145f60cae666d4dead24135d7d69a29de1",
+          "container": "zip",
+          "member_count": 1,
+          "member_suffixes": {
+            ".pdf": 1
+          },
+          "members": [
+            {
+              "name": "rscat87.pdf",
+              "size": 5522159,
+              "crc32": "14345a1d"
+            }
+          ]
+        },
+        {
+          "path": "tandy1000/documents/rscat89.zip",
+          "suffix": ".zip",
+          "size": 5128904,
+          "sha256": "331bdbf5e44f918b043d711f994fd9d323c0070c58e21ffbd89b85b012bdb7b1",
+          "container": "zip",
+          "member_count": 1,
+          "member_suffixes": {
+            ".pdf": 1
+          },
+          "members": [
+            {
+              "name": "rscat89.pdf",
+              "size": 5182147,
+              "crc32": "1705ae96"
+            }
+          ]
+        },
+        {
+          "path": "tandy1000/documents/rscat90.zip",
+          "suffix": ".zip",
+          "size": 4755537,
+          "sha256": "a82dc52ba27ba5cf602696feb19ed414dcc099bbbd5c6c1eb656fc8d3f642dad",
+          "container": "zip",
+          "member_count": 1,
+          "member_suffixes": {
+            ".pdf": 1
+          },
+          "members": [
+            {
+              "name": "rscat90.pdf",
+              "size": 4812824,
+              "crc32": "c28d4d7d"
+            }
+          ]
+        },
+        {
+          "path": "tandy1000/documents/rscat91.zip",
+          "suffix": ".zip",
+          "size": 4877559,
+          "sha256": "7561febf3dd8866b0fa8d1b6b68289d26cdf87e2c0c8a6220c7f211f70695970",
+          "container": "zip",
+          "member_count": 1,
+          "member_suffixes": {
+            ".pdf": 1
+          },
+          "members": [
+            {
+              "name": "rscat91.pdf",
+              "size": 4927662,
+              "crc32": "bb787e62"
+            }
+          ]
+        },
+        {
+          "path": "tandy1000/documents/rscat92.zip",
+          "suffix": ".zip",
+          "size": 5455206,
+          "sha256": "5511f74951545816393909e82b5c2e614f7420730e1b837fbb7391d4cb0dd136",
+          "container": "zip",
+          "member_count": 1,
+          "member_suffixes": {
+            ".pdf": 1
+          },
+          "members": [
+            {
+              "name": "rscat92.pdf",
+              "size": 5503086,
+              "crc32": "d08b7784"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tandy-computer-catalogs",
+      "title": "Tandy computer catalogs, 1985-1988",
+      "kind": "commercial-catalog",
+      "rights": "third-party-publisher-material; not published",
+      "notes": "Computer-specific catalogs with partial embedded text.",
+      "files": 3,
+      "bytes": 38795886,
+      "members": 3,
+      "file_suffixes": {
+        ".zip": 3
+      },
+      "member_suffixes": {
+        ".pdf": 3
+      },
+      "entries": [
+        {
+          "path": "tandy1000/documents/tccat85.zip",
+          "suffix": ".zip",
+          "size": 18873308,
+          "sha256": "4df7a760c55e7f010217a05917d81124ef90b08a9fe348a2cf0444bac64e5418",
+          "container": "zip",
+          "member_count": 1,
+          "member_suffixes": {
+            ".pdf": 1
+          },
+          "members": [
+            {
+              "name": "tccat85.pdf",
+              "size": 19005723,
+              "crc32": "340f122a"
+            }
+          ]
+        },
+        {
+          "path": "tandy1000/documents/tccat87.zip",
+          "suffix": ".zip",
+          "size": 11305428,
+          "sha256": "f60a28c870f3c1fb47e7b37f426e003bdfd6214023c0299e88e8f8cff3961954",
+          "container": "zip",
+          "member_count": 1,
+          "member_suffixes": {
+            ".pdf": 1
+          },
+          "members": [
+            {
+              "name": "tccat87.pdf",
+              "size": 11404834,
+              "crc32": "67fb4af2"
+            }
+          ]
+        },
+        {
+          "path": "tandy1000/documents/tccat88.zip",
+          "suffix": ".zip",
+          "size": 8617150,
+          "sha256": "965cbcdcbb019c3bb28b16d77f3cf0c18394c2754b94dfc849fb0337fa036ca3",
+          "container": "zip",
+          "member_count": 1,
+          "member_suffixes": {
+            ".pdf": 1
+          },
+          "members": [
+            {
+              "name": "tccat88.pdf",
+              "size": 9417426,
+              "crc32": "c0f6a0b5"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dealer-catalogs",
+      "title": "Dealer and third-party vendor catalogs",
+      "kind": "commercial-catalog",
+      "rights": "third-party-publisher-material; not published",
+      "notes": "Not Radio Shack publications. pcecat.zip has no embedded text layer, so its text is unavailable without recognition.",
+      "files": 3,
+      "bytes": 16311387,
+      "members": 3,
+      "file_suffixes": {
+        ".zip": 3
+      },
+      "member_suffixes": {
+        ".pdf": 3
+      },
+      "entries": [
+        {
+          "path": "tandy1000/documents/dcscat.zip",
+          "suffix": ".zip",
+          "size": 1892315,
+          "sha256": "afaa275209fac3bf2ed05b96e32201e1130bb786acd28894b59df41c2519a410",
+          "container": "zip",
+          "member_count": 1,
+          "member_suffixes": {
+            ".pdf": 1
+          },
+          "members": [
+            {
+              "name": "dcscat.pdf",
+              "size": 2036718,
+              "crc32": "4ec79365"
+            }
+          ]
+        },
+        {
+          "path": "tandy1000/documents/mscat.zip",
+          "suffix": ".zip",
+          "size": 975824,
+          "sha256": "f828216533edf4eaee362856a06e3ada59a59646690580f0d00bafd04e60c188",
+          "container": "zip",
+          "member_count": 1,
+          "member_suffixes": {
+            ".pdf": 1
+          },
+          "members": [
+            {
+              "name": "mscat.pdf",
+              "size": 1034428,
+              "crc32": "0d17642b"
+            }
+          ]
+        },
+        {
+          "path": "tandy1000/documents/pcecat.zip",
+          "suffix": ".zip",
+          "size": 13443248,
+          "sha256": "f50d228f6c012d82b2c86ed4067bf948b80dcc5901c35466ac7518e376318885",
+          "container": "zip",
+          "member_count": 1,
+          "member_suffixes": {
+            ".pdf": 1
+          },
+          "members": [
+            {
+              "name": "pcecat.pdf",
+              "size": 14039292,
+              "crc32": "6996090c"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tandy-merchandising-newsletter",
+      "title": "Merchandising Newsletter and Memo of the Month",
+      "kind": "internal-newsletter",
+      "rights": "third-party-publisher-material; not published",
+      "notes": "Single compilation covering February 1992 to December 1994 for the merchandising newsletter and January 1988 to November 1993 for the memo.",
+      "files": 1,
+      "bytes": 1979622,
+      "members": 1,
+      "file_suffixes": {
+        ".zip": 1
+      },
+      "member_suffixes": {
+        ".txt": 1
+      },
+      "entries": [
+        {
+          "path": "tandy1000/documents/mm.zip",
+          "suffix": ".zip",
+          "size": 1979622,
+          "sha256": "3fff76b05b90f5ab91fa8ac6218621fa9ff0e75aede446aac652e411daf5c115",
+          "container": "zip",
+          "member_count": 1,
+          "member_suffixes": {
+            ".txt": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "tandy-user-group-newsletter",
+      "title": "Tandy User Group Newsletter, July 1990",
+      "kind": "newsletter",
+      "rights": "third-party-publisher-material; not published",
+      "notes": "The document itself invites reproduction with a source credit. That is a statement in the document, not a verified licence for this project.",
+      "files": 1,
+      "bytes": 8279,
+      "members": 0,
+      "file_suffixes": {
+        ".txt": 1
+      },
+      "member_suffixes": {},
+      "entries": [
+        {
+          "path": "tandy1000/documents/julynl.txt",
+          "suffix": ".txt",
+          "size": 8279,
+          "sha256": "b3ffb12b339527711bd433999d5da52426b1d4b909e4fbb56bfd00d15faa8bb4",
+          "container": "plain-file",
+          "text_like": true
+        }
+      ]
+    },
+    {
+      "id": "tandy-news-releases",
+      "title": "Tandy and Radio Shack product news releases",
+      "kind": "press-release",
+      "rights": "third-party-publisher-material; not published",
+      "notes": "Product announcement text kept as loose files rather than a newsletter series.",
+      "files": 3,
+      "bytes": 12689,
+      "members": 0,
+      "file_suffixes": {
+        ".txt": 3
+      },
+      "member_suffixes": {},
+      "entries": [
+        {
+          "path": "tandy1000/documents/t3knews.txt",
+          "suffix": ".txt",
+          "size": 2520,
+          "sha256": "7d8bf311fd32b735316dc55c0704241b27be8647cf86dbb052568cf5884f8e6a",
+          "container": "plain-file",
+          "text_like": true
+        },
+        {
+          "path": "tandy1000/documents/lapnews.txt",
+          "suffix": ".txt",
+          "size": 4182,
+          "sha256": "50fac5f807ae7da9079888cc8015f9b59b2e80b00c801761cd82dcb2141798cc",
+          "container": "plain-file",
+          "text_like": true
+        },
+        {
+          "path": "tandy1000/documents/rlnew.txt",
+          "suffix": ".txt",
+          "size": 5987,
+          "sha256": "e6714bf38d735fb8520b6486e56f4ded572b8795717f0f63a52289125c83162b",
+          "container": "plain-file",
+          "text_like": true
+        }
+      ]
+    },
+    {
+      "id": "compuserve-tandy-newsletter",
+      "title": "Tandy Newsletter on CompuServe",
+      "kind": "compuserve-newsletter",
+      "rights": "third-party-publisher-material; not published",
+      "notes": "Captured article files with a 'Display article Subject:' header and a capture timestamp.",
+      "files": 1,
+      "bytes": 267737,
+      "members": 182,
+      "file_suffixes": {
+        ".zip": 1
+      },
+      "member_suffixes": {
+        ".txt": 182
+      },
+      "entries": [
+        {
+          "path": "tandy1000/documents/cistanne.zip",
+          "suffix": ".zip",
+          "size": 267737,
+          "sha256": "2487cddf06b9b27f2e5984e8b76d32db1fe3f1ac8e2dc1380e6ac9e1d1fec58b",
+          "container": "zip",
+          "member_count": 182,
+          "member_suffixes": {
+            ".txt": 182
+          }
+        }
+      ]
+    },
+    {
+      "id": "compuserve-tandy-forum",
+      "title": "Tandy forum message captures",
+      "kind": "compuserve-forum-capture",
+      "rights": "third-party-and-user-contributed-material; not published",
+      "notes": "Forum threads and monthly captures. Author names and addresses are third-party personal data and stay private.",
+      "files": 8,
+      "bytes": 427752,
+      "members": 238,
+      "file_suffixes": {
+        ".txt": 7,
+        ".zip": 1
+      },
+      "member_suffixes": {
+        ".txt": 238
+      },
+      "entries": [
+        {
+          "path": "tandy1000/documents/cistanfo.zip",
+          "suffix": ".zip",
+          "size": 241095,
+          "sha256": "1f0d626291e2367c8ef80d699bd24c3910a16d121e0162311927c0680d6672a0",
+          "container": "zip",
+          "member_count": 238,
+          "member_suffixes": {
+            ".txt": 238
+          }
+        },
+        {
+          "path": "tandy1000/documents/jan95tan.txt",
+          "suffix": ".txt",
+          "size": 38209,
+          "sha256": "280e563e9381edd2ac5fbc080c3c92cc24c2be5cc757c2f0e12f184382948a76",
+          "container": "plain-file",
+          "text_like": true
+        },
+        {
+          "path": "tandy1000/documents/feb95tan.txt",
+          "suffix": ".txt",
+          "size": 13847,
+          "sha256": "ce30af37d5c51b3a070e40bbfbd67b55d9363a667c596b971c8621476e76de4c",
+          "container": "plain-file",
+          "text_like": true
+        },
+        {
+          "path": "tandy1000/documents/mar95tan.txt",
+          "suffix": ".txt",
+          "size": 13976,
+          "sha256": "866d32e4091cf44fd2c622064ee40217887896e48387b86759f4167d039caa8c",
+          "container": "plain-file",
+          "text_like": true
+        },
+        {
+          "path": "tandy1000/documents/apr95tan.txt",
+          "suffix": ".txt",
+          "size": 56709,
+          "sha256": "ed9a916d2d0eaf67e407bd0b808ae399facba2733941110ae1e11753e456c315",
+          "container": "plain-file",
+          "text_like": true
+        },
+        {
+          "path": "tandy1000/documents/may95tan.txt",
+          "suffix": ".txt",
+          "size": 18768,
+          "sha256": "078949b59ab64027192e42f5483e3775f37d538f7047213993b6816fe6b4d905",
+          "container": "plain-file",
+          "text_like": true
+        },
+        {
+          "path": "tandy1000/documents/jun95tan.txt",
+          "suffix": ".txt",
+          "size": 11021,
+          "sha256": "0bd56938d2ad722b29edc344b6fe4a47462ad2ba66edfac8ed191e86b001c31d",
+          "container": "plain-file",
+          "text_like": true
+        },
+        {
+          "path": "tandy1000/documents/jul95tan.txt",
+          "suffix": ".txt",
+          "size": 34127,
+          "sha256": "493c3383b3cc2aa75a73cb99215e194536a581ffb8c2cdae16ac382d1d80b63a",
+          "container": "plain-file",
+          "text_like": true
+        }
+      ]
+    }
+  ]
+}

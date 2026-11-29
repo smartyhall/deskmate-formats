@@ -10,8 +10,8 @@ import unittest
 
 from tools.archive.document_catalog import (
     SourceIdentityError, add_transcription, classify_page, coverage, document_type,
-    normalize_text, printed_header, reconcile, receipt_is_current, refresh_fts,
-    take_ocr_batch,
+    normalize_text, ocr_empty_attempted, ocr_page_unit, printed_header, reconcile,
+    receipt_is_current, refresh_fts, snapshot, take_ocr_batch,
     text_state_for, update_ocr_state, verify_source,
 )
 
@@ -211,6 +211,57 @@ class CatalogDatabaseTests(unittest.TestCase):
         self.assertEqual(candidates, [1, 2, 3, 4])
         self.assertEqual(take_ocr_batch(candidates, 9, 10), [1])
         self.assertEqual(take_ocr_batch(candidates, 10, 10), [])
+
+    def test_ocr_receipts_are_scoped_to_their_recognition_profile(self):
+        with TemporaryDirectory() as temp:
+            db = sqlite3.connect(Path(temp) / 'catalog.sqlite')
+            from tools.archive.document_catalog import SCHEMA
+            db.executescript(SCHEMA)
+            db.execute("INSERT INTO receipt VALUES (?,?,?,?,?,?,?,?,?)",
+                       (ocr_page_unit('faxback:00009', 1, 'a' * 64), 'faxback:00009', 1,
+                        'document-catalog', 'a' * 64, 'empty-output', None, 'now', 'a' * 64))
+            db.commit()
+            self.assertTrue(ocr_empty_attempted(db, 'faxback:00009', 1, 'a' * 64))
+            self.assertFalse(ocr_empty_attempted(db, 'faxback:00009', 1, 'b' * 64))
+            self.assertNotEqual(ocr_page_unit('d', 1, 'a' * 64),
+                                ocr_page_unit('d', 1, 'b' * 64))
+            db.execute("INSERT INTO receipt VALUES (?,?,?,?,?,?,?,?,?)",
+                       ('faxback:00010:ocr:1', 'faxback:00010', 1,
+                        'document-catalog', 'c' * 64, 'empty-output', None, 'now', 'a' * 64))
+            db.commit()
+            self.assertTrue(ocr_empty_attempted(db, 'faxback:00010', 1, 'c' * 64))
+            db.close()
+
+    def test_snapshot_copies_the_catalog_and_refuses_a_silent_overwrite(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            catalog = root / 'catalog.sqlite'
+            db = sqlite3.connect(catalog)
+            from tools.archive.document_catalog import SCHEMA
+            db.executescript(SCHEMA)
+            db.execute("INSERT INTO document(id,archive_path,source_url,sha256,size,number,"
+                       "format,catalog_title,document_type,page_count) VALUES "
+                       "('faxback:00011','p','u',?,1,11,'pdf','t','technical-support-bulletin',1)",
+                       ('a' * 64,))
+            db.execute("INSERT INTO page(document_id,page_number,source_sha256,kind) "
+                       "VALUES ('faxback:00011',1,?,'text')", ('a' * 64,))
+            db.commit()
+            db.close()
+            output = root / 'published/catalog-snapshot.sqlite'
+            manifest = snapshot(catalog, output, 'concurrent research')
+            self.assertEqual(manifest['integrity_check'], 'ok')
+            self.assertTrue(manifest['read_only'])
+            self.assertEqual(manifest['counts']['document'], 1)
+            self.assertEqual(manifest['counts']['page'], 1)
+            self.assertEqual(manifest['note'], 'concurrent research')
+            self.assertTrue(output.is_file())
+            self.assertTrue(output.with_name(output.name + '.manifest.json').is_file())
+            with self.assertRaises(SystemExit):
+                snapshot(catalog, output)
+            snapshot(catalog, output, force=True)
+            db = sqlite3.connect(f'{catalog.as_uri()}?mode=ro', uri=True)
+            self.assertEqual(db.execute('SELECT count(*) FROM document').fetchone()[0], 1)
+            db.close()
 
     def test_completed_receipts_are_not_reused_for_changed_source(self):
         self.assertTrue(receipt_is_current(('complete', 'a' * 64), 'a' * 64))
