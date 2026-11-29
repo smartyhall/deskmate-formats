@@ -165,10 +165,14 @@ def _package_projection(package: object) -> object:
         "source_index": package.get("source_index"),
         "source_first": package.get("source_first"),
         # The semantics field separates the positional gate used by earlier
-        # reports from the import-resolution gate used now; the shadowing list
-        # carries categories and positions, never pathnames.
+        # reports from the standard-path gate used now; the shadowing and gap
+        # lists carry categories and positions, never pathnames.
         "source_first_semantics": package.get("source_first_semantics"),
+        # ``False`` means an import mechanism outside path inspection could
+        # still supply the package; ``None`` means the report did not record it.
+        "source_first_certain": package.get("source_first_certain"),
         "source_shadowing": package.get("source_shadowing"),
+        "source_scope_gaps": package.get("source_scope_gaps"),
         "modules_recorded": sorted(
             name for name, path in modules.items() if path is not None
         ),

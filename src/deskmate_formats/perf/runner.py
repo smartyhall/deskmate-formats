@@ -21,20 +21,21 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 import hashlib
+import importlib.machinery
 import importlib.metadata
 import json
 import math
 import os
 from pathlib import Path
 import platform
-from stat import S_ISREG
+from stat import S_ISDIR, S_ISREG
 import subprocess
 import sys
 import threading
 import time
 import unittest
-import zipfile
-from typing import Any, Iterable
+import zipimport
+from typing import Any, Iterable, NamedTuple
 
 from .hostload import HostSample, HostTimeline, describe_environment, process_memory
 from .sanitize import redact_text
@@ -64,9 +65,14 @@ def _basename(command: object) -> str:
     return ""
 
 
-def _fixture_owner(test: object) -> str:
-    """The module or class a suite-level fixture belongs to, for diagnostics."""
-    case = type(test)
+def _fixture_owner(target: object) -> str:
+    """The module and class a suite-level fixture belongs to, for diagnostics.
+
+    Accepts the test instance (whose class fixture the suite is dispatching) or
+    the class itself, which is what unittest passes to the teardown dispatch for
+    a class the suite has already left.
+    """
+    case = target if isinstance(target, type) else type(target)
     module = getattr(case, "__module__", "") or ""
     name = getattr(case, "__qualname__", None) or getattr(case, "__name__", "")
     return f"{module}.{name}" if module else str(name)
@@ -81,12 +87,23 @@ class _ProgressWriter:
     id:
 
     ``running``
-        a test is executing; ``test_id`` names it.
-    ``module-fixture`` / ``class-fixture``
-        unittest is inside a suite-level fixture, which has no test of its own,
-        so ``test_id`` names the module or class whose fixture is running.  A
+        a test body is executing; ``test_id`` names it.
+    ``module-fixture-dispatch`` / ``class-fixture-dispatch``
+        unittest has dispatched the suite to the module or class *fixture
+        handler* for the named owner.  This is a dispatch state, not proof that
+        a fixture body is running: the handler returns immediately when the
+        fixture already ran for that owner, when the class is skipped, or when
+        the module's setup failed.  ``fixture_dispatch_index`` is 0 on the
+        dispatch that can run ``setUpModule``/``setUpClass`` and counts repeats
+        after it, so "the fixture is being entered" and "the suite is still
+        dispatching for an owner that already ran one" stay distinguishable.  A
         blocked ``setUpClass`` is otherwise indistinguishable from a blocked
         first test.
+    ``class-teardown-dispatch`` / ``module-teardown-dispatch``
+        the same dispatch states for ``tearDownClass``/``tearDownModule``,
+        including the final teardown unittest runs after the last test at the
+        top level of the suite.  Without them a block inside a final
+        ``tearDownClass`` left the file naming the last test that had started.
     ``finished``
         the suite returned; ``tests_run`` and ``successful`` say what happened.
         Keeping the last started test here would make a clean run look like a
@@ -94,9 +111,11 @@ class _ProgressWriter:
 
     The file is truncated and rewritten per state change, so it stays small
     rather than growing with the suite, and it carries no private path.  Writing
-    it costs time inside the suite's wall clock; the writer accumulates that cost
-    so the report can state the boundary instead of leaving it implicit.  A write
-    that fails never fails the run, and the file is not part of any measurement.
+    it costs time inside the suite's wall clock; the writer times the whole write
+    path (payload preparation, redaction, encoding, the temporary file and the
+    atomic replace) so the report can state that boundary instead of leaving it
+    implicit.  A write that fails never fails the run, and the file is not part
+    of any measurement.
     """
 
     def __init__(self, path: Path) -> None:
@@ -104,6 +123,9 @@ class _ProgressWriter:
         self._started = time.monotonic()
         self._overhead_seconds = 0.0
         self._states: list[str] = []
+        #: How many times each (state, owner) pair has been dispatched, so a
+        #: repeat dispatch is not mistaken for a fixture body starting.
+        self._dispatches: dict[tuple[str, str], int] = {}
         try:
             path.parent.mkdir(parents=True, exist_ok=True)
         except OSError:
@@ -119,40 +141,56 @@ class _ProgressWriter:
         """Every distinct state this run entered, in first-seen order."""
         return list(dict.fromkeys(self._states))
 
-    def phase(self, state: str, identifier: str | None = None,
-              iteration: int | None = None) -> None:
-        payload: dict[str, Any] = {
-            "state": state,
-            "elapsed_seconds": round(time.monotonic() - self._started, 3),
-        }
-        if identifier is not None:
-            payload["test_id"] = redact_text(identifier, roots=_private_roots())[:400]
-        if iteration is not None:
-            payload["iteration"] = iteration
-        self._write(payload)
-
     def __call__(self, identifier: str, iteration: int, started: float) -> None:
         # The per-test clock starts immediately after this call, so the write is
         # outside the test's own time and inside the suite's.
-        self.phase("running", identifier, iteration)
+        self._record("running", identifier, iteration)
+
+    def phase(self, state: str, identifier: str | None = None,
+              iteration: int | None = None) -> None:
+        self._record(state, identifier, iteration)
+
+    def fixture_dispatch(self, state: str, owner: str) -> None:
+        """Record a fixture-dispatch state, numbering repeats for one owner."""
+        key = (state, owner)
+        index = self._dispatches.get(key, 0)
+        self._dispatches[key] = index + 1
+        self._record(state, owner, None, {"fixture_dispatch_index": index})
 
     def finish(self, *, tests_run: int | None = None,
                successful: bool | None = None) -> None:
-        payload: dict[str, Any] = {
-            "state": "finished",
-            "elapsed_seconds": round(time.monotonic() - self._started, 3),
-        }
+        extra: dict[str, Any] = {}
         if tests_run is not None:
-            payload["tests_run"] = int(tests_run)
+            extra["tests_run"] = int(tests_run)
         if successful is not None:
-            payload["successful"] = bool(successful)
-        self._write(payload)
+            extra["successful"] = bool(successful)
+        self._record("finished", None, None, extra)
 
-    def _write(self, payload: dict[str, Any]) -> None:
+    def _record(self, state: str, identifier: str | None,
+                iteration: int | None, extra: dict[str, Any] | None = None) -> None:
+        """Prepare and write one state, timing the whole payload path.
+
+        The timed region covers everything this method does on behalf of the
+        diagnostic: the elapsed clock, redaction of the identifier (including
+        resolving the private roots), its truncation, JSON encoding, the write of
+        the temporary file and the atomic replace.  It excludes only the two
+        ``perf_counter`` reads and the in-memory state append, neither of which
+        touches the filesystem.
+        """
+        self._states.append(state)
         started = time.perf_counter()
-        self._states.append(str(payload.get("state")))
-        temporary = self._path.with_name(self._path.name + ".partial")
         try:
+            payload: dict[str, Any] = {
+                "state": state,
+                "elapsed_seconds": round(time.monotonic() - self._started, 3),
+            }
+            if identifier is not None:
+                payload["test_id"] = redact_text(identifier, roots=_private_roots())[:400]
+            if iteration is not None:
+                payload["iteration"] = iteration
+            if extra:
+                payload.update(extra)
+            temporary = self._path.with_name(self._path.name + ".partial")
             temporary.write_text(json.dumps(payload) + "\n", encoding="utf-8")
             os.replace(temporary, self._path)
         except OSError:
@@ -613,13 +651,18 @@ class _TimedResult(unittest.TextTestResult):
 
 
 class _FixtureTimer:
-    """Time ``setUp``/``tearDown`` and report suite-level fixture phases.
+    """Time ``setUp``/``tearDown`` and report fixture-dispatch phases.
 
-    The progress writer needs to know when unittest is inside a module or class
-    fixture, because that work has no test of its own: without it a blocked
+    The progress writer needs to know when unittest has reached a module or
+    class fixture, because that work has no test of its own: without it a blocked
     ``setUpClass`` leaves the previous test's name in the file and reads as a
-    blocked test.  The hooks are the same private methods unittest itself uses
-    and are restored in ``uninstall``.
+    blocked test.  Four dispatch points are hooked: class and module setup, and
+    class and module teardown, the last of which is also how the *final* teardown
+    after the last test becomes visible.  Each is reported as a dispatch, with a
+    repeat count per owner, rather than as proof that a fixture body ran.
+
+    The hooks are the same private methods unittest itself uses and are restored
+    in ``uninstall``.
     """
 
     def __init__(self) -> None:
@@ -648,20 +691,57 @@ class _FixtureTimer:
 
             setattr(unittest.TestCase, name, wrapper)
 
-        for name, state in (("_handleModuleFixture", "module-fixture"),
-                            ("_handleClassSetUp", "class-fixture")):
+        for name, state in (("_handleModuleFixture", "module-fixture-dispatch"),
+                            ("_handleClassSetUp", "class-fixture-dispatch")):
             original = getattr(unittest.TestSuite, name, None)
             if original is None:
                 continue
             self._suite_originals.append((name, original))
 
-            def suite_wrapper(suite, test, result, _original=original, _state=state):
+            def setup_wrapper(suite, test, result, _original=original, _state=state):
                 progress = timer._progress
                 if progress is not None:
-                    progress.phase(_state, _fixture_owner(test))
+                    owner = (getattr(type(test), "__module__", None)
+                             if _state == "module-fixture-dispatch"
+                             else _fixture_owner(test))
+                    if owner:
+                        progress.fixture_dispatch(_state, owner)
                 return _original(suite, test, result)
 
-            setattr(unittest.TestSuite, name, suite_wrapper)
+            setattr(unittest.TestSuite, name, setup_wrapper)
+
+        # ``TestSuite.run`` dispatches class teardown before every test and once
+        # more with ``test=None`` after the last one, and module teardown on a
+        # module change and at the end of the run.  Hooking both is what makes a
+        # block inside a final ``tearDownClass``/``tearDownModule`` visible.
+        original = getattr(unittest.TestSuite, "_tearDownPreviousClass", None)
+        if original is not None:
+            self._suite_originals.append(("_tearDownPreviousClass", original))
+
+            def class_teardown_wrapper(suite, test, result, _original=original):
+                progress = timer._progress
+                if progress is not None:
+                    previous = getattr(result, "_previousTestClass", None)
+                    if previous is not None:
+                        progress.fixture_dispatch("class-teardown-dispatch",
+                                                  _fixture_owner(previous))
+                return _original(suite, test, result)
+
+            unittest.TestSuite._tearDownPreviousClass = class_teardown_wrapper
+
+        original = getattr(unittest.TestSuite, "_handleModuleTearDown", None)
+        if original is not None:
+            self._suite_originals.append(("_handleModuleTearDown", original))
+
+            def module_teardown_wrapper(suite, result, _original=original):
+                progress = timer._progress
+                if progress is not None:
+                    owner = suite._get_previous_module(result)
+                    if owner:
+                        progress.fixture_dispatch("module-teardown-dispatch", owner)
+                return _original(suite, result)
+
+            unittest.TestSuite._handleModuleTearDown = module_teardown_wrapper
 
     def uninstall(self) -> None:
         for name, original in self._originals:
@@ -954,76 +1034,141 @@ def _source_revision(directory: Path) -> dict[str, Any]:
     return info
 
 
-_MODULE_MARKERS = ("deskmate_formats.py", "deskmate_formats.pyc",
-                   "deskmate_formats.pyd", "deskmate_formats.so",
-                   "deskmate_formats.dylib")
+_PACKAGE_NAME = "deskmate_formats"
+
+
+def _extension_suffix(name: str) -> bool:
+    """Is ``name`` an extension module's file name, including its ABI tag?
+
+    ``.pyd`` on Windows, ``.cpython-313-x86_64-linux-gnu.so`` or ``.abi3.so``
+    elsewhere.  The list comes from the interpreter, so a tag or a platform that
+    did not exist when this was written is still recognised.
+    """
+    return any(name.endswith(suffix) for suffix in importlib.machinery.EXTENSION_SUFFIXES)
 
 
 def _entry_names(directory: str) -> list[str]:
     """Names directly inside a path entry; raises ``OSError`` if unreadable.
 
-    A separate function so a test can make one entry uninspectable without
-    changing filesystem permissions.
+    Used as a readability probe, because the standard path finder treats an
+    unreadable directory as an empty one and would report the entry as harmless:
+    "we could not look" must never be recorded as "nothing there".  A separate
+    function so a test can make one entry uninspectable without changing
+    filesystem permissions.
     """
     return os.listdir(directory)
 
 
-def _archive_members(entry: str) -> list[str]:
-    """Member names of an importable archive entry (``zipimport``)."""
-    with zipfile.ZipFile(entry) as archive:
-        return archive.namelist()
-
-
 def _path_entry_shadow(entry: str) -> str | None:
-    """Could this ``sys.path`` entry supply the top-level ``deskmate_formats``?
+    """Could this ``sys.path`` entry supply the top-level package?
 
-    ``None`` means it provably cannot, under the import rules that apply to a
-    regular package.  Anything else is a category and means it might:
+    ``None`` means the standard path finder resolves nothing importable here.
+    Anything else is a category and means it might:
 
     ``package-directory``
-        a directory ``deskmate_formats`` holding ``__init__.py``/``.pyc``.  A
-        directory without one is a namespace portion, and a regular package
-        later on the path still wins, so it is not a candidate here.
-    ``module-file`` / ``extension-module``
-        ``deskmate_formats.py``, ``.pyc``, ``.pyd``, ``.so`` or ``.dylib`` in the
-        entry itself.
+        a directory holding ``__init__.py`` or its bytecode.  A directory
+        without one is a namespace portion, and a regular package later on the
+        path still wins, so it is not a candidate here.
+    ``module-file``
+        ``deskmate_formats.py`` or its bytecode.
+    ``extension-module`` / ``extension-package``
+        an extension module with any ABI tag, or a package whose initialiser is
+        one.  The names come from the interpreter's own suffix list, so
+        ``.cp313-win_amd64.pyd`` and ``.abi3.so`` are recognised without this
+        code naming them.
     ``archive-member``
-        a zip/egg entry containing the package or module at its root.
+        a zip/egg entry — including a subpath such as ``packages.zip/vendor`` —
+        that holds the package or module.
     ``uninspectable``
-        the entry exists but its contents could not be read.  "We could not
-        tell" must never be reported as "it cannot".
+        the finder or the filesystem raised.  "We could not tell" must never be
+        reported as "it cannot".
 
-    Only the top level of an entry can shadow the top-level package, so this
-    never walks deeper than one directory or one archive listing.
+    Resolution is delegated to ``importlib.machinery.PathFinder`` for one entry,
+    which is the mechanism a real import uses for this question and does not
+    import the competing module: it resolves a spec and stops there.  Only the
+    top level of an entry can shadow the top-level package.
     """
-    directory = Path(entry)
     try:
-        if directory.is_dir():
-            for name in _entry_names(entry):
-                if name == "deskmate_formats":
-                    if any((directory / name / marker).is_file()
-                           for marker in ("__init__.py", "__init__.pyc")):
-                        return "package-directory"
-                    continue
-                if name == "deskmate_formats.py":
-                    return "module-file"
-                if name in _MODULE_MARKERS:
-                    return "extension-module"
-            return None
-        if zipfile.is_zipfile(entry):
-            for member in _archive_members(entry):
-                top = member.split("/", 1)[0]
-                if top == "deskmate_formats" or top in _MODULE_MARKERS:
-                    return "archive-member"
-            return None
-        # A regular file that is not an archive, or a path that does not exist:
-        # the import system skips both.
-        return None
-    except OSError:
+        return _inspect_path_entry(entry)
+    except Exception:  # any failure here means "could not tell", never "cannot"
         return "uninspectable"
 
 
-def _import_shadowing(entries: list[str], source_root: str) -> tuple[bool, list[dict[str, Any]]]:
+def _inspect_path_entry(entry: str) -> str | None:
+    try:
+        mode = os.stat(entry).st_mode
+    except FileNotFoundError:
+        # Absent, or a zip archive subpath (``packages.zip/vendor``), which has
+        # no stat of its own but is still importable: ask the finder either way.
+        mode = None
+    if mode is not None and S_ISDIR(mode):
+        _entry_names(entry)
+    spec = importlib.machinery.PathFinder.find_spec(_PACKAGE_NAME, [entry])
+    return _spec_category(spec)
+
+
+def _spec_category(spec: Any) -> str | None:
+    """Classify a resolved spec; ``None`` when it cannot shadow a package."""
+    if spec is None or spec.loader is None:
+        # Nothing importable, or a namespace portion: a regular package later on
+        # the path still wins, so neither can shadow the source.
+        return None
+    if isinstance(spec.loader, zipimport.zipimporter):
+        return "archive-member"
+    name = os.path.basename(str(spec.origin or ""))
+    if spec.submodule_search_locations is not None:
+        return "extension-package" if _extension_suffix(name) else "package-directory"
+    return "extension-module" if _extension_suffix(name) else "module-file"
+
+
+class _ShadowVerdict(NamedTuple):
+    """What inspecting the entries ahead of the source established."""
+
+    wins: bool
+    certain: bool
+    shadowing: list[dict[str, Any]]
+    gaps: list[dict[str, Any]]
+
+
+def _is_standard_path_hook(hook: object) -> bool:
+    """Is this one of the two path hooks the standard import system installs?"""
+    if hook is zipimport.zipimporter:
+        return True
+    # ``FileFinder.path_hook`` returns this closure; its qualified name is the
+    # same on CPython 3.11-3.13.  A name that does not match is treated as
+    # custom, which costs certainty instead of granting it.
+    return str(getattr(hook, "__qualname__", "")).startswith(
+        "FileFinder.path_hook.<locals>.")
+
+
+def _import_certainty_gaps() -> list[dict[str, Any]]:
+    """Mechanisms outside path-entry inspection, with their positions.
+
+    The verdict is a standard-path statement: what ``sys.path`` resolution can
+    supply.  Two mechanisms are outside it — a finder on ``sys.meta_path`` ahead
+    of ``PathFinder``, and a ``sys.path_hooks`` entry other than ``zipimporter``
+    or the ``FileFinder`` factory — because either can answer without the path
+    entries that were inspected.  Neither is called: running a third-party hook
+    to answer a question about identity would perform the import the report
+    exists to avoid.
+    """
+    gaps: list[dict[str, Any]] = []
+    for position, finder in enumerate(sys.meta_path):
+        if finder is importlib.machinery.PathFinder or isinstance(
+                finder, importlib.machinery.PathFinder):
+            # Everything from here on is path resolution, which is inspected.
+            break
+        if (finder is importlib.machinery.BuiltinImporter
+                or finder is importlib.machinery.FrozenImporter):
+            continue          # cannot supply a third-party top-level package
+        gaps.append({"position": position, "category": "meta-path-finder"})
+    for position, hook in enumerate(sys.path_hooks):
+        if not _is_standard_path_hook(hook):
+            gaps.append({"position": position, "category": "path-hook"})
+    return gaps
+
+
+def _import_shadowing(entries: list[str], source_root: str) -> _ShadowVerdict:
     """Do the entries ahead of the source leave its import resolution certain?
 
     Position zero is the wrong test.  Discovery inserts the start directory
@@ -1031,28 +1176,36 @@ def _import_shadowing(entries: list[str], source_root: str) -> tuple[bool, list[
     fixtures, and that directory holds no package: a gate that demanded index
     zero was unsatisfiable for a run whose import origin was correct.
 
-    Returns ``(wins, shadowing)``.  ``shadowing`` names only a position and a
-    category — never a pathname — so the verdict can be recorded in a report
-    that is later shared.
+    ``shadowing`` and ``gaps`` name only a position and a category — never a
+    pathname — so the verdict can be recorded in a report that is later shared.
+
+    ``certain`` means no uninspected mechanism can change the verdict: a found
+    candidate already settles "not first", while a clean scan is only certain
+    when every entry and every import mechanism was inspected.
     """
+    gaps = _import_certainty_gaps()
     if source_root not in entries:
-        return False, [{"position": None, "category": "source-not-on-path"}]
+        return _ShadowVerdict(False, True,
+                              [{"position": None, "category": "source-not-on-path"}],
+                              gaps)
     index = entries.index(source_root)
     shadowing = []
     for position, entry in enumerate(entries[:index]):
         category = _path_entry_shadow(entry)
         if category is not None:
             shadowing.append({"position": position, "category": category})
-    return not shadowing, shadowing
+    found = any(entry["category"] != "uninspectable" for entry in shadowing)
+    certain = found or (not shadowing and not gaps)
+    return _ShadowVerdict(not shadowing, certain, shadowing, gaps)
 
 
 def _source_wins_import(entries: list[str], source_root: str) -> bool:
     """True when nothing earlier on ``sys.path`` could shadow the named source."""
-    return _import_shadowing(entries, source_root)[0]
+    return _import_shadowing(entries, source_root).wins
 
 
 def _provides_package(entry: str) -> bool:
-    """Could this entry supply ``deskmate_formats`` by any import mechanism?"""
+    """Could this entry supply ``deskmate_formats`` by any inspected mechanism?"""
     return _path_entry_shadow(entry) is not None
 
 
@@ -1075,8 +1228,10 @@ def _package_identity(source_directory: Path) -> dict[str, Any]:
         "source_on_path": None,
         "source_index": None,
         "source_first": None,
-        "source_first_semantics": "import-resolution",
+        "source_first_semantics": "standard-path-inspection",
+        "source_first_certain": None,
         "source_shadowing": [],
+        "source_scope_gaps": [],
         "modules": {},
     }
     module_file = getattr(deskmate_formats, "__file__", None)
@@ -1108,13 +1263,18 @@ def _package_identity(source_directory: Path) -> dict[str, Any]:
     # :func:`_import_shadowing`).
     identity["source_index"] = (entries.index(normalised_source)
                                if normalised_source in entries else None)
-    wins, shadowing = _import_shadowing(entries, normalised_source)
-    identity["source_first"] = wins
+    verdict = _import_shadowing(entries, normalised_source)
+    identity["source_first"] = verdict.wins
     # Reports written before this field existed used a *positional* reading
     # (index zero).  The field states which meaning a report used, so the
     # earlier reports are distinguishable rather than silently reinterpreted.
-    identity["source_first_semantics"] = "import-resolution"
-    identity["source_shadowing"] = shadowing
+    # The value names the mechanism the verdict actually used - the standard
+    # path-entry finder - because that is the claim this code can support;
+    # ``source_first_certain`` then says whether every mechanism was inspected.
+    identity["source_first_semantics"] = "standard-path-inspection"
+    identity["source_first_certain"] = verdict.certain
+    identity["source_shadowing"] = verdict.shadowing
+    identity["source_scope_gaps"] = verdict.gaps
     for name in ("runner", "report", "hostload", "cli", "sanitize"):
         module = sys.modules.get(f"deskmate_formats.perf.{name}")
         identity["modules"][name] = getattr(module, "__file__", None)
@@ -1256,20 +1416,25 @@ def run_suite(
             "sample_tests": sample_tests,
             "diagnostics": {
                 "progress_file": progress is not None,
+                "progress_file_iterations": 1 if progress_writer is not None else 0,
+                # A run that was asked for no progress file wrote none, so its
+                # progress cost is a measured zero rather than an unknown; the
+                # counter exists for merges that include reports which cannot
+                # say whether a progress file was written at all.
                 "progress_overhead_seconds": (
                     round(progress_writer.overhead_seconds, 6)
-                    if progress_writer is not None else None
+                    if progress_writer is not None else 0.0
                 ),
                 "progress_states": (progress_writer.states
                                     if progress_writer is not None else []),
-                # This single run either wrote a progress file (cost measured)
-                # or did not: one iteration, nothing unknown.
-                "progress_overhead_unknown_iterations": (
-                    0 if progress_writer is not None else 1
-                ),
-                "boundary": "progress writes happen inside the suite wall clock, "
-                            "before each test's own clock; their cost is "
-                            "recorded in progress_overhead_seconds",
+                "progress_overhead_unknown_iterations": 0,
+                "boundary": "progress writes happen inside the suite wall clock "
+                            "and before each test's own clock; the timed region "
+                            "covers payload preparation (elapsed clock, redaction "
+                            "of the identifier with its private roots, "
+                            "truncation), JSON encoding, the temporary write and "
+                            "the atomic replace, and its cost is summed into "
+                            "progress_overhead_seconds",
             },
             "iteration": iteration,
             "iterations": 1,

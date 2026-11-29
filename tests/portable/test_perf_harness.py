@@ -8,6 +8,7 @@ to measure while the test ran.
 from __future__ import annotations
 
 import functools
+import importlib.machinery
 import importlib.util
 import io
 import json
@@ -105,6 +106,18 @@ class _BlockedClassProbe(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
+        path = Path(os.environ["DESKMATE_PERF_PROGRESS"])
+        _CAPTURED.append(json.loads(path.read_text(encoding="utf-8")))
+
+    def run_probe(self):
+        return None
+
+
+class _TeardownClassProbe(unittest.TestCase):
+    """Its class teardown reads the progress file, as a blocked one would."""
+
+    @classmethod
+    def tearDownClass(cls):
         path = Path(os.environ["DESKMATE_PERF_PROGRESS"])
         _CAPTURED.append(json.loads(path.read_text(encoding="utf-8")))
 
@@ -542,8 +555,14 @@ class RunnerTests(unittest.TestCase):
         self.assertTrue(final["successful"])
         self.assertEqual(final["tests_run"], 2)
         # The write cost sits inside the suite clock and is stated, not implied.
+        # The described region is the whole write path, preparation included.
         diagnostics = result.meta["diagnostics"]
         self.assertGreater(diagnostics["progress_overhead_seconds"], 0.0)
+        self.assertLessEqual(diagnostics["progress_overhead_seconds"],
+                             result.wall_seconds)
+        self.assertEqual(diagnostics["progress_file_iterations"], 1)
+        self.assertEqual(diagnostics["progress_overhead_unknown_iterations"], 0)
+        self.assertIn("payload preparation", diagnostics["boundary"])
         self.assertIn("running", diagnostics["progress_states"])
         self.assertIn("finished", diagnostics["progress_states"])
 
@@ -558,17 +577,63 @@ class RunnerTests(unittest.TestCase):
                            sample_interval=60.0, verbosity=0, stream=io.StringIO(),
                            progress=path)
         self.assertTrue(result.successful)
-        # A blocked setUpClass has no test of its own; without the fixture state
-        # the file would still name whatever ran before it.
-        self.assertEqual(_CAPTURED[0]["state"], "class-fixture")
+        # A blocked setUpClass has no test of its own; without the fixture
+        # dispatch state the file would still name whatever ran before it.  The
+        # state says "dispatched", and index 0 is the dispatch that can run
+        # setUpClass rather than one unittest's guard will return from.
+        self.assertEqual(_CAPTURED[0]["state"], "class-fixture-dispatch")
+        self.assertEqual(_CAPTURED[0]["fixture_dispatch_index"], 0)
         self.assertIn("_BlockedClassProbe", _CAPTURED[0]["test_id"])
-        self.assertIn("class-fixture", result.meta["diagnostics"]["progress_states"])
+        states = result.meta["diagnostics"]["progress_states"]
+        self.assertIn("class-fixture-dispatch", states)
+        self.assertIn("finished", states)
+
+    def test_a_final_class_teardown_is_named_while_it_runs(self):
+        directory = Path(tempfile.mkdtemp(prefix="deskmate-perf-progress-"))
+        self.addCleanup(shutil.rmtree, directory, True)
+        path = directory / "progress.json"
+        _CAPTURED.clear()
+        os.environ["DESKMATE_PERF_PROGRESS"] = str(path)
+        self.addCleanup(os.environ.pop, "DESKMATE_PERF_PROGRESS", None)
+        result = run_suite(unittest.TestSuite([_TeardownClassProbe("run_probe")]),
+                           sample_interval=60.0, verbosity=0, stream=io.StringIO(),
+                           progress=path)
+        self.assertTrue(result.successful)
+        # The last test has already returned, so without a teardown state the
+        # file would still name it and a block inside tearDownClass would read
+        # as a blocked test instead of a blocked final fixture.
+        self.assertEqual(_CAPTURED[0]["state"], "class-teardown-dispatch")
+        self.assertIn("_TeardownClassProbe", _CAPTURED[0]["test_id"])
+        states = result.meta["diagnostics"]["progress_states"]
+        self.assertIn("class-teardown-dispatch", states)
+        self.assertIn("finished", states)
+
+    def test_repeat_fixture_dispatches_are_numbered_per_owner(self):
+        directory = Path(tempfile.mkdtemp(prefix="deskmate-perf-progress-"))
+        self.addCleanup(shutil.rmtree, directory, True)
+        path = directory / "progress.json"
+        writer = runner_module._ProgressWriter(path)
+        writer.fixture_dispatch("class-fixture-dispatch", "m.C")
+        first = json.loads(path.read_text(encoding="utf-8"))
+        writer.fixture_dispatch("class-fixture-dispatch", "m.C")
+        second = json.loads(path.read_text(encoding="utf-8"))
+        # unittest dispatches the fixture handler for every test in a class but
+        # only the first dispatch can run setUpClass; the index says which is
+        # which instead of presenting every dispatch as a fixture executing.
+        self.assertEqual(first["state"], "class-fixture-dispatch")
+        self.assertEqual(first["fixture_dispatch_index"], 0)
+        self.assertEqual(second["fixture_dispatch_index"], 1)
 
     def test_progress_diagnostics_are_reported_as_absent_when_unused(self):
         result = _run([cases.FastCase])
         diagnostics = result.meta["diagnostics"]
         self.assertFalse(diagnostics["progress_file"])
-        self.assertIsNone(diagnostics["progress_overhead_seconds"])
+        self.assertEqual(diagnostics["progress_file_iterations"], 0)
+        # No file was written, so the cost is a measured zero rather than an
+        # unknown: this run's own report can say what it did.  The counter is
+        # for merges that include a report which cannot say at all.
+        self.assertEqual(diagnostics["progress_overhead_seconds"], 0.0)
+        self.assertEqual(diagnostics["progress_overhead_unknown_iterations"], 0)
 
     @self_measurement
     def test_spawn_and_run_events_are_counted_separately(self):
@@ -768,21 +833,25 @@ class PackagePathOrderingTests(unittest.TestCase):
         directory = self._scratch()
         (directory / "deskmate_formats.py").write_text("", encoding="utf-8")
         source = self._source_root()
-        wins, shadowing = runner_module._import_shadowing([str(directory), source], source)
-        self.assertFalse(wins)
-        self.assertEqual(shadowing, [{"position": 0, "category": "module-file"}])
+        verdict = runner_module._import_shadowing([str(directory), source], source)
+        self.assertFalse(verdict.wins)
+        self.assertTrue(verdict.certain)
+        self.assertEqual(verdict.shadowing, [{"position": 0, "category": "module-file"}])
         # The verdict carries categories and positions, never pathnames.
-        self.assertNotIn(str(directory), json.dumps(shadowing))
+        self.assertNotIn(str(directory), json.dumps(verdict.shadowing))
 
     def test_an_extension_module_ahead_of_the_source_shadows_it(self):
         directory = self._scratch()
-        (directory / "deskmate_formats.pyd").write_text("", encoding="utf-8")
+        # The interpreter's own suffix list, so the ABI tag is part of the name
+        # (``deskmate_formats.cp313-win_amd64.pyd``) rather than a guess here.
+        tagged = "deskmate_formats" + importlib.machinery.EXTENSION_SUFFIXES[0]
+        (directory / tagged).write_text("", encoding="utf-8")
         source = self._source_root()
         # An entry *after* the source cannot shadow it.
         self.assertTrue(runner_module._source_wins_import([source, str(directory)], source))
-        wins, shadowing = runner_module._import_shadowing([str(directory), source], source)
-        self.assertFalse(wins)
-        self.assertEqual(shadowing[0]["category"], "extension-module")
+        verdict = runner_module._import_shadowing([str(directory), source], source)
+        self.assertFalse(verdict.wins)
+        self.assertEqual(verdict.shadowing[0]["category"], "extension-module")
 
     def test_an_archive_ahead_of_the_source_shadows_it(self):
         directory = self._scratch()
@@ -794,18 +863,21 @@ class PackagePathOrderingTests(unittest.TestCase):
         populated = directory / "packages.zip"
         with zipfile.ZipFile(populated, "w") as archive:
             archive.writestr("deskmate_formats/__init__.py", "")
-        wins, shadowing = runner_module._import_shadowing([str(populated), source], source)
-        self.assertFalse(wins)
-        self.assertEqual(shadowing[0]["category"], "archive-member")
+        verdict = runner_module._import_shadowing([str(populated), source], source)
+        self.assertFalse(verdict.wins)
+        self.assertEqual(verdict.shadowing[0]["category"], "archive-member")
 
     def test_an_uninspectable_entry_is_not_read_as_harmless(self):
         directory = self._scratch()
         source = self._source_root()
         with mock.patch.object(runner_module, "_entry_names",
                                side_effect=PermissionError("denied")):
-            wins, shadowing = runner_module._import_shadowing([str(directory), source], source)
-        self.assertFalse(wins)
-        self.assertEqual(shadowing[0]["category"], "uninspectable")
+            verdict = runner_module._import_shadowing([str(directory), source], source)
+        self.assertFalse(verdict.wins)
+        # A candidate that could not be ruled out is not a proven first place
+        # either, so the verdict is uncertified rather than clean.
+        self.assertFalse(verdict.certain)
+        self.assertEqual(verdict.shadowing[0]["category"], "uninspectable")
 
     def test_a_namespace_portion_does_not_shadow_a_regular_package(self):
         directory = self._scratch()
@@ -818,6 +890,75 @@ class PackagePathOrderingTests(unittest.TestCase):
         note.write_text("", encoding="utf-8")
         self.assertIsNone(runner_module._path_entry_shadow(str(note)))
         self.assertIsNone(runner_module._path_entry_shadow(str(directory / "absent")))
+
+    def test_an_extension_package_initialiser_ahead_of_the_source_shadows_it(self):
+        directory = self._scratch()
+        package = directory / "deskmate_formats"
+        package.mkdir()
+        # A package whose ``__init__`` is an extension module: the directory has
+        # no ``__init__.py``, so a name check for one would call it harmless.
+        (package / ("__init__" + importlib.machinery.EXTENSION_SUFFIXES[0])).write_text(
+            "", encoding="utf-8")
+        source = self._source_root()
+        verdict = runner_module._import_shadowing([str(directory), source], source)
+        self.assertFalse(verdict.wins)
+        self.assertEqual(verdict.shadowing[0]["category"], "extension-package")
+
+    def test_a_zip_subpath_ahead_of_the_source_shadows_it(self):
+        directory = self._scratch()
+        archive = directory / "packages.zip"
+        with zipfile.ZipFile(archive, "w") as bundle:
+            bundle.writestr("vendor/deskmate_formats/__init__.py", "")
+        # zipimport accepts ``archive.zip/vendor`` as a path entry; it has no
+        # stat of its own, so a filesystem-only inspection would miss it.
+        entry = str(archive) + "/vendor"
+        source = self._source_root()
+        verdict = runner_module._import_shadowing([entry, source], source)
+        self.assertFalse(verdict.wins)
+        self.assertEqual(verdict.shadowing, [{"position": 0, "category": "archive-member"}])
+        self.assertNotIn(str(directory), json.dumps(verdict.shadowing))
+
+    def test_a_custom_meta_path_finder_removes_certainty_without_being_called(self):
+        calls = []
+
+        class _Finder:
+            @staticmethod
+            def find_spec(fullname, path=None, target=None):
+                calls.append(fullname)
+                return None
+
+        source = self._source_root()
+        with mock.patch.object(sys, "meta_path", [_Finder(), *sys.meta_path]):
+            verdict = runner_module._import_shadowing([source], source)
+        # Nothing earlier on the path, so the path verdict is "first" -- but a
+        # finder ahead of PathFinder can answer without the path, so absence of
+        # shadowing was not established.  It is not executed to find out:
+        # calling it would perform the import this report exists to avoid.
+        self.assertTrue(verdict.wins)
+        self.assertFalse(verdict.certain)
+        self.assertEqual(calls, [])
+        self.assertEqual(verdict.gaps, [{"position": 0, "category": "meta-path-finder"}])
+
+    def test_a_custom_path_hook_removes_certainty(self):
+        def _hook(path):
+            raise ImportError("not this hook's business")
+
+        source = self._source_root()
+        with mock.patch.object(sys, "path_hooks", [*sys.path_hooks, _hook]):
+            verdict = runner_module._import_shadowing([source], source)
+        self.assertTrue(verdict.wins)
+        self.assertFalse(verdict.certain)
+        self.assertIn("path-hook", [gap["category"] for gap in verdict.gaps])
+
+    def test_certainty_is_true_when_no_mechanism_was_missed(self):
+        directory = self._scratch()
+        source = self._source_root()
+        verdict = runner_module._import_shadowing([str(directory), source], source)
+        self.assertTrue(verdict.wins)
+        if verdict.gaps:      # a plugin in this interpreter installed its own hook
+            self.assertFalse(verdict.certain)
+            self.skipTest(f"this interpreter installs {len(verdict.gaps)} custom hook(s)")
+        self.assertTrue(verdict.certain)
 
 
 @self_measurement_class
@@ -1300,10 +1441,17 @@ class CommandLineTests(unittest.TestCase):
             merged.meta["instrumentation"]["hook_bookkeeping_unknown_iterations"], 2
         )
         self.assertFalse(merged.meta["instrumentation"]["process_tracing"])
-        self.assertIsNone(merged.meta["diagnostics"]["progress_overhead_seconds"])
+        # Both iterations are current reports that wrote no progress file, so
+        # their progress cost is a measured zero, not an unknown.
+        self.assertEqual(merged.meta["diagnostics"]["progress_overhead_seconds"], 0.0)
         self.assertEqual(
-            merged.meta["diagnostics"]["progress_overhead_unknown_iterations"], 2
+            merged.meta["diagnostics"]["progress_overhead_unknown_iterations"], 0
         )
+        # A merge presents the same progress fields as a single iteration, so a
+        # reader does not have to special-case one shape or the other.
+        self.assertEqual(set(first.meta["diagnostics"]),
+                         set(merged.meta["diagnostics"]))
+        self.assertEqual(merged.meta["diagnostics"]["progress_file_iterations"], 0)
 
     @self_measurement
     def test_merge_keeps_measured_bookkeeping_and_counts_the_unknown(self):

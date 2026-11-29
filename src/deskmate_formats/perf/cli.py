@@ -220,7 +220,10 @@ def _merge(results: list[RunResult]) -> RunResult:
         "progress_states": sorted({state
                                    for entry in per_iteration_diagnostics
                                    for state in (entry.get("progress_states") or ())}),
-        "boundary": per_iteration_diagnostics[0].get("boundary"),
+        # Any iteration's statement will do, but take the first that made one: a
+        # merge may include a report written before the field existed.
+        "boundary": next((entry.get("boundary") for entry in per_iteration_diagnostics
+                          if entry.get("boundary")), None),
     }
 
     meta = dict(first.meta)

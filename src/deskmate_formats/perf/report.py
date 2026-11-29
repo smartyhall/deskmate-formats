@@ -322,6 +322,29 @@ def _describe_identity(meta: dict[str, Any]) -> str:
     return f"`{str(revision)[:12]}` ({state}, dirty={source.get('dirty')})"
 
 
+def _describe_shadowing(package: dict[str, Any]) -> str:
+    """The package's import verdict in one line, naming no pathname."""
+    first = package.get("source_first")
+    if first is None:
+        return "not recorded"
+    if first:
+        certain = package.get("source_first_certain")
+        if certain is False:
+            return ("the named source is selected first, but not every import"
+                    " mechanism could be inspected")
+        if certain is None:
+            return "the named source is selected first; mechanism coverage not recorded"
+        return "the named source is selected first"
+    entries = package.get("source_shadowing") or []
+    if not entries:
+        return "not first; the reason was not recorded"
+    described = ", ".join(
+        f"{entry.get('category')} at position {entry.get('position')}"
+        for entry in entries
+    )
+    return f"not first: {described}"
+
+
 def to_markdown(summary: dict[str, Any]) -> str:
     """Human-readable qualification summary."""
     meta = summary.get("meta", {})
@@ -343,6 +366,7 @@ def to_markdown(summary: dict[str, Any]) -> str:
         f"- Imported package: {package.get('name') or 'unknown'}"
         f" version {package.get('version') or 'unknown'}"
         f" (matches the named source: {package.get('matches_source')})",
+        f"- Import shadowing: {_describe_shadowing(package)}",
         f"- Python: {environment.get('python_implementation')}"
         f" {environment.get('python_version')}",
         f"- Platform: {environment.get('platform')} ({environment.get('cpu_count')} CPUs)",
@@ -441,9 +465,11 @@ def to_markdown(summary: dict[str, Any]) -> str:
     ]
     diagnostics = summary.get("diagnostics") or {}
     if diagnostics.get("progress_file"):
+        states = ", ".join(diagnostics.get("progress_states") or ()) or "no state recorded"
         lines += [
-            f"- Progress diagnostics: on; {diagnostics.get('progress_file_iterations')}"
-            f" iteration(s) wrote {diagnostics.get('progress_states')}, costing"
+            f"- Progress diagnostics: on;"
+            f" {diagnostics.get('progress_file_iterations') or 0} iteration(s) wrote"
+            f" {states}, costing"
             f" {_format_seconds(diagnostics.get('progress_overhead_seconds'))}"
             " inside the suite wall clock (before each test's own clock)",
         ]
