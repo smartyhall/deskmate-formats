@@ -131,6 +131,13 @@ the destination reader and comparator is
 Both are portable and covered by
 [`tests/portable/test_telecom_serial_files.py`](../../tests/portable/test_telecom_serial_files.py).
 
+The trial types nothing until a read-only preflight has checked **both**
+stations: attached port identity, hold state, queue depth, and a real DOS prompt
+on the last screen line rather than any `>` character somewhere on screen. An
+unexpected prompt ends the run with a receipt and no guest command at all;
+`--recover-guests` is the separate, explicit procedure that aborts it and
+inspects the station again, and it still refuses if the prompt does not return.
+
 ## Native terminal communication, both directions
 
 ### Procedure

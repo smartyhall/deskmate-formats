@@ -151,7 +151,10 @@ def run_control(stations, path, journal):
     the relay cannot see whether the application acted on the input.
 
     A malformed instruction produces a controlled failure receipt instead of an
-    exception escaping the relay loop.
+    exception escaping the relay loop.  A modifier is tracked as soon as a
+    key-down is attempted, so a press that fails after possible delivery is still
+    released, and any press or release that cannot be confirmed is reported as
+    ``uncertain`` rather than assumed clean.
     """
     target = Path(path)
     if not target.exists():
@@ -179,37 +182,55 @@ def run_control(stations, path, journal):
     journal({'event': 'control_intent', 'command': command})
     station = stations[command['station']]
     client = station['client']
+    #: Codes this instruction tried to hold down.  Recorded before the call,
+    #: because a key-down that raises may still have reached the guest.
+    attempted = []
+    #: Codes whose key-down the automation endpoint acknowledged.
     pressed = []
 
     def release_modifiers():
-        """Release every modifier this instruction pressed.
+        """Release every modifier this instruction attempted to press.
 
-        Returns False when a release could not be confirmed, because an unknown
-        guest keyboard state must be reported rather than assumed clean.
+        Returns ``(state, error)``.  The state is ``released`` only when every
+        press was acknowledged and every release was confirmed, and ``uncertain``
+        otherwise: a key-down that failed after possible delivery, or a release
+        that raised, leaves the guest keyboard state unknown, and a stuck
+        modifier corrupts later input.  Uncertainty is reported, never raised.
         """
-        clean = True
-        while pressed:
-            code = pressed.pop()
+        state = 'released'
+        error = None
+        if len(pressed) != len(attempted):
+            state = 'uncertain'
+            error = 'modifier press could not be verified'
+        while attempted:
+            code = attempted.pop()
             try:
                 client.key('up', code)
             except Exception:  # noqa: BLE001 - uncertainty is reported, not raised
-                clean = False
-        return clean
+                state = 'uncertain'
+                error = 'modifier release could not be verified'
+            else:
+                if code in pressed:
+                    pressed.remove(code)
+        pressed.clear()
+        return state, error
 
     try:
         action = command['action']
         if action == 'key':
             for mod in command['mods']:
-                client.key('down', CONTROL_MODIFIERS[mod])
-                pressed.append(CONTROL_MODIFIERS[mod])
+                code = CONTROL_MODIFIERS[mod]
+                attempted.append(code)      # before the call: delivery is unknown
+                client.key('down', code)
+                pressed.append(code)
             client.tap(command['code'])
-            released = release_modifiers()
-            result['modifier_state'] = 'released' if released else 'uncertain'
-            # A modifier that cannot be released leaves later instructions
+            state, error = release_modifiers()
+            result['modifier_state'] = state
+            # A modifier that may still be held leaves later instructions
             # unreliable, so the instruction is not reported as clean.
-            result['ok'] = released
-            if not released:
-                result['error'] = 'modifier release could not be verified'
+            result['ok'] = state == 'released'
+            if error:
+                result['error'] = error
         elif action == 'keys':
             for code in command['codes']:
                 client.tap(code)
@@ -244,11 +265,14 @@ def run_control(stations, path, journal):
     except Exception as exc:  # noqa: BLE001 - report to the driver, do not abort
         result['ok'] = False
         result['error'] = str(exc)
-        if pressed:
-            result['modifier_state'] = 'released' if release_modifiers() else 'uncertain'
+        if attempted:
+            result['modifier_state'], release_error = release_modifiers()
+            if release_error:
+                result['modifier_error'] = release_error
     journal({'event': 'control_outcome', 'command': command, 'ok': result['ok'],
              'accepted': result['accepted'], 'error': result.get('error'),
              'modifier_state': result.get('modifier_state'),
+             'modifier_error': result.get('modifier_error'),
              'guest_action_verified': result['guest_action_verified']})
     Path(str(path) + '.result').write_text(json.dumps(result, indent=1), encoding='utf-8')
 

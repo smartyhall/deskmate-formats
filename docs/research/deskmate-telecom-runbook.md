@@ -215,6 +215,7 @@ already exist, with 5a demonstrated and 5b only documented.
 | `session_aborted` with lost bytes | The guest's UART dropped bytes before the relay read them; the transfer is unverifiable, so start a new session. |
 | `session_aborted` at a write | The destination device only partly queued or rejected the bytes, or did not report acceptance; do not treat the run as a transfer. |
 | `baseline_failed` before any traffic | The first read could not establish the taken-counter baseline or queue depth; the runner refuses to start rather than observe from an unknown state, and sends no Autolog or Ctrl-chord input. |
+| `preflight refused` with no guest command | A station is not at a verified DOS prompt, is on an unexpected port, is held, or still has queued bytes, so the DOS trial typed nothing. Inspect the screen before considering `--recover-guests`, which aborts a prompt and re-checks but still refuses if it does not return. |
 | `setup_failed` with no station state | A station could not be built (automation token, client or attached backend); the runner still writes an incomplete receipt. |
 | `initial_action_failed` | Sending the initial Autolog or Ctrl-chord input raised; the run stops before the relay loop and the receipt is marked incomplete. |
 | `payload_withheld` in the receipt | The session was aborted, so buffered payload was recorded as undelivered instead of being offered to the failed destination. |

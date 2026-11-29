@@ -24,15 +24,16 @@ import pair_modems  # noqa: E402
 class FakeClient:
     """Records automation calls and can fail on demand."""
 
-    def __init__(self, fail_on=(), release_error=False):
+    def __init__(self, fail_on=(), release_error=False, fail_codes=()):
         self.calls = []
         self.fail_on = set(fail_on)
+        self.fail_codes = set(fail_codes)
         self.release_error = release_error
         self.held = False
 
     def key(self, direction, code):
         self.calls.append(('key', direction, code))
-        if direction in self.fail_on:
+        if direction in self.fail_on or code in self.fail_codes:
             raise RuntimeError(f'{direction} refused')
 
     def tap(self, code):
@@ -176,6 +177,46 @@ class ExecutionTest(ControlHarness):
                             'mods': ['ctrl']})
         self.assertEqual(result['modifier_state'], 'uncertain')
         self.assertFalse(result['ok'])
+
+    def test_failed_modifier_down_is_released_and_reported_uncertain(self):
+        self.client.fail_on = {'down'}
+        result = self.send({'station': 'a', 'action': 'key', 'code': 18,
+                            'mods': ['ctrl']})
+        self.assertFalse(result['ok'])
+        self.assertEqual(result['modifier_state'], 'uncertain')
+        self.assertIn(('key', 'up', 0x1D), self.client.calls,
+                      'a key-down that failed may still have been delivered')
+        self.assertNotIn(('tap', 18), self.client.calls,
+                         'the chord must not run after a failed press')
+        self.assertIn('press could not be verified', result['modifier_error'])
+
+    def test_an_unverified_press_is_not_called_clean_by_a_release(self):
+        self.client.fail_on = {'down'}
+        result = self.send({'station': 'a', 'action': 'key', 'code': 18,
+                            'mods': ['ctrl']})
+        self.assertTrue(result['accepted'], 'the instruction was still attempted')
+        self.assertFalse(result['ok'])
+        self.assertEqual([call[2] for call in self.client.calls
+                          if call[:2] == ('key', 'up')], [0x1D],
+                         'the attempted modifier is released once')
+
+    def test_partial_chord_releases_every_attempted_modifier(self):
+        self.client.fail_codes = {0x38}
+        result = self.send({'station': 'a', 'action': 'key', 'code': 18,
+                            'mods': ['ctrl', 'alt']})
+        self.assertFalse(result['ok'])
+        self.assertEqual(result['modifier_state'], 'uncertain')
+        ups = [call[2] for call in self.client.calls if call[:2] == ('key', 'up')]
+        self.assertEqual(sorted(ups), [0x1D, 0x38])
+
+    def test_outcome_journals_the_modifier_state(self):
+        self.client.fail_on = {'down'}
+        self.send({'station': 'a', 'action': 'key', 'code': 18, 'mods': ['ctrl']})
+        outcome = [event for event in self.journal
+                   if event['event'] == 'control_outcome'][0]
+        self.assertEqual(outcome['modifier_state'], 'uncertain')
+        self.assertIn('modifier press could not be verified',
+                      outcome['modifier_error'])
 
     def test_failed_pointer_click_is_not_reported_as_success(self):
         fake_pointer = mock.Mock()
