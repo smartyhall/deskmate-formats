@@ -95,8 +95,12 @@ Record the answer or record that it stayed open; do not infer it.
 - **Does a transfer row execute when it is the only row in the list?** This is the
   measurement that separates explanation 1 from explanations 2 and 3.
 - **What does the row's `20 seconds` govern?** 003 observed no timeout message in a
-  window up to 9.1 times that value. If S3 or S4 shows one, record when; if not,
-  record that the value does not bound a waiting receive path.
+  window up to 9.1 times that value, but a blank screen is not an unrun timer and
+  its sending row's state was never established, so 003 could not say the value
+  goes unenforced. If an attempt shows a message, record when and on which station.
+  If none appears, record only that no timeout was signalled, together with whether
+  the row's execution was established; do not report the absence of a message as the
+  value not bounding a waiting receive path.
 - **Which view does a station enter after `Ctrl+T`?** 003 saw the same chord become a
   wire byte in one phase and nothing in another. Any chord that lands in a session
   must be followed by a framebuffer capture, and its effect recorded as observed.
@@ -108,6 +112,11 @@ Record the answer or record that it stayed open; do not infer it.
 
 - Relay receipts and per-byte journals per session, with the emulated counters that
   every observation receipt carries.
+- Every wire byte with its direction taken from the journal's `data` record and
+  confirmed against the receiving station's own modem delivery. 003's correction
+  round found a receipt that disagreed with its journal on the direction of the
+  phase-5 byte, so direction is read from the journal and cross-checked, never
+  inferred from which station holds the sending row.
 - Framebuffer captures at each state change, published only through the reviewed
   reference-image manifest if the operator authorizes documentary exemplars.
 - Raw guest images, captures and journals stay outside Git; the sanitized activity

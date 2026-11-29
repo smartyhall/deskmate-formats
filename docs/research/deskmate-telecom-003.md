@@ -17,7 +17,8 @@ separately:
 
 No transfer is claimed. The destination files exist and are empty; the sender put
 no protocol bytes on the wire; and the only bytes either guest transmitted after
-`CONNECT` are the ASCII codes of control chords the terminal consumed as data.
+`CONNECT` are the ASCII codes of two control chords that a terminal view forwarded
+to its peer as typed characters.
 
 ## Stations, images and transport
 
@@ -67,10 +68,11 @@ two unrelated Python processes holding `127.0.0.1:8765` were left untouched.
    list created that file in the receiving guest.
 5. **The first protocol exchange was not captured, because none occurred.** After
    `CONNECT` the receiving application opens its destination file and waits, and no
-   application byte crosses in either direction for at least 96.6 s of emulated
-   time. Why the sender stays silent — a row that never ran, or a row waiting for
-   the receiver — is unresolved. The two application bytes that did cross in the
-   whole campaign are control-chord codes, not protocol.
+   protocol byte crosses in either direction for at least 96.6 s of emulated time.
+   Why the sender stays silent — a row that never ran, or a row waiting for the
+   receiver — is unresolved. The only two bytes that crossed after `CONNECT` in the
+   whole campaign, `0x05` from B to A in phase 3 and `0x14` from A to B in phase 5,
+   are control-chord codes, not protocol.
 6. **Framing, checksum or CRC, block size, acknowledgments, termination and padding
    are therefore unresolved**, each with the capture that failed to settle it.
 7. **The destination bytes were extracted read-only from the stopped image** and
@@ -95,7 +97,7 @@ is corroborated by a framebuffer capture or by the application's own file system
 | p2 | Call + Transfer rows executed from row 1 | 1 | 1 | 0 / 0 | receiver created a 0-byte target; sender state unresolved |
 | p3 | connection, then `Ctrl+T` chords, row-2 clicks, `Ctrl+E` | 1 | 1 | 0 / 1 (`05`) | receiver raised `OVERWRITE`; sender single byte |
 | p4 | fresh destination, no input after the execute chords | 1 | 1 | 0 / 0 | receiver created a 0-byte target and waited |
-| p5 | fresh destination, transfer started with the `Ctrl+T` chord | 1 | 1 | 0 / 1 (`14`) | chord transmitted as terminal data |
+| p5 | fresh destination, transfer started with the `Ctrl+T` chord | 1 | 1 | 1 / 0 (`14`) | `Ctrl+T` forwarded from A to B as terminal data |
 
 ## What the zero-byte sessions do and do not show
 
@@ -136,7 +138,7 @@ recorded value in all five phases (interpolation bracket 0 ms), not an estimate.
 | p2 | 165 s | 911,552 / 850,200 ms | 1,047,886 / 986,497 ms | 136,334 / 136,297 ms | 0 / 0 | budget expired |
 | p3 | 215 s | 1,264,716 / 1,204,230 ms | 1,361,319 / 1,301,608 ms | 96,603 / 97,378 ms | 0 / 1 | unrecorded |
 | p4 | 205 s | 1,588,015 / 1,529,460 ms | 1,770,941 / 1,712,405 ms | 182,926 / 182,945 ms | 0 / 0 | budget expired |
-| p5 | 205 s | 2,004,579 / 1,947,362 ms | 2,185,217 / 2,128,032 ms | 180,638 / 180,670 ms | 0 / 1 | budget expired |
+| p5 | 205 s | 2,004,579 / 1,947,362 ms | 2,185,217 / 2,128,032 ms | 180,638 / 180,670 ms | 1 / 0 | budget expired |
 
 Reading the table:
 
@@ -145,12 +147,16 @@ Reading the table:
   for the same intervals is 133,536 ms (p1), 143,795 ms (p2), 105,093 ms (p3),
   183,681 ms (p4) and 182,881 ms (p5); it is reported for cross-checking only and is
   never substituted for the emulated interval.
-- **No configured timeout was reached.** Every window is between 4.8 and 9.1 times
-  the row's `20 seconds` timeout, and the final framebuffers of p4 and p5 — the two
-  attempts that received no instruction after the execute chords — show an idle
-  terminal with `On Line`, no timeout message, no error dialog and no progress
-  indicator. Either the sending row was never running, or its timeout does not fire
-  while the receive path waits. This campaign cannot choose between the two.
+- **No timeout message was observed, which is a narrower statement than "no
+  timeout fired".** Every window is between 4.8 and 9.1 times the row's `20 seconds`
+  timeout, and the final framebuffers of p4 and p5 — the two attempts that received
+  no instruction after the execute chords — show an idle terminal with `On Line`, no
+  timeout message, no error dialog and no progress indicator. An internal timeout
+  that expires without writing anything to the screen cannot be excluded by a
+  framebuffer, and neither can a timer that never started counting because the
+  sending row never executed. Since the sender's row state is precisely what this
+  campaign failed to establish, the observation bounds what was displayed, not what
+  the application did internally.
 - **The stop conditions belong to the harness, not to the application.** Four
   sessions ended when the relay's own `--seconds` budget expired with both
   endpoints untouched. p3's journal simply ends 105.1 s after `CONNECT`, inside its
@@ -227,7 +233,7 @@ record is independent of what the applications display. After each `CONNECT`:
 | p2 | 0 | 0 | none |
 | p3 | 0 | 1 | `0x05` |
 | p4 | 0 | 0 | none |
-| p5 | 0 | 1 | `0x14` |
+| p5 | 1 | 0 | `0x14` |
 
 Those two single bytes are attributed to control chords rather than to a protocol.
 The relay addresses chords by DOS scan code (`0x12` = E, `0x14` = T), and the byte
@@ -238,8 +244,18 @@ followed the `Ctrl+T` sent to A by 0.12 s. A terminal view consumes keystrokes a
 data — the behaviour 002 recorded for menu accelerators — so a chord aimed at the
 application reaches the peer as a character. "The sender sent ENQ" would therefore
 be wrong here: nothing in this campaign shows the application originating a
-protocol byte. One loose end stays open: the same `Ctrl+T` produced no byte in
-phase 3 and a byte in phase 5, so which view a station had entered is not settled.
+protocol byte.
+
+Direction is read from the journal rather than assumed from the roles, and each
+byte is confirmed twice: the `data` record names the direction, and the receiving
+station's own modem delivery names where the byte landed. The `0x05` is logged
+`b_to_a` and delivered into station A's guest; the `0x14` is logged `a_to_b` and
+delivered into station B's guest. The second byte therefore leaves the station that
+was receiving the file, not the one that was sending it, so neither byte shows the
+sender acting.
+
+One loose end stays open: the same `Ctrl+T` produced no byte in phase 3 and a byte
+in phase 5, so which view a station had entered is not settled.
 
 | Property | Status | Basis |
 | --- | --- | --- |
@@ -302,7 +318,9 @@ therefore observable.
 1. **No completed native transfer**, and no protocol byte from either application.
 2. **The transfer start is not attributable** to one mechanism; all three
    candidates above remain open, and the absence of any timeout message inside a
-   window several times the configured 20 s is not enough to choose among them.
+   window several times the configured 20 s is not enough to choose among them — an
+   unobserved message is not an unrun timer, and the sender's row state is the very
+   thing left unresolved.
 3. **The `A` field is still unresolved**; this campaign adds only that it is
    written identically for send and receive rows with `ASCII` selected.
 4. **The `Wait` string still does not persist**, so the string comparison remains

@@ -4,7 +4,7 @@
   "observed": "2026-11-29 host local time; exact UTC instant not recorded",
   "branch": "freebuff/telecommunications-003",
   "base_commit": "7290f5e",
-  "status": "incomplete: bidirectional native terminal reproduced; native transfer not completed. The receiver's row executed and opened an empty destination while no application byte crossed in either direction, and which end then failed to act remains unresolved.",
+  "status": "incomplete: bidirectional native terminal reproduced; native transfer not completed. The receiver's row executed and opened an empty destination while no protocol byte crossed in either direction, and which end then failed to act remains unresolved.",
   "stations": {
     "a": {
       "role": "caller in the native session, receiver in the transfer attempts",
@@ -78,6 +78,7 @@
     "host_elapsed_role": "reported alongside for cross-checking only; it is not substituted for emulated time",
     "drift": "the two guests ran at 94.6 to 99.5 percent of host speed across the five sessions, which is why host and emulated elapsed differ",
     "granularity": "one observation receipt per station every 50 to 60 host ms while data is flowing",
+  "timeout_claim": "the timeout evidence is an absence of any visible message, dialog or progress indicator over windows 4.8 to 9.1 times the configured 20 s; that bounds what the applications displayed, not what they did internally, and a timer that expired silently or never started counting cannot be excluded while the sending row's execution state is unresolved",
     "missing": "paired-p3 has a per-byte journal but no session receipt; its interval comes from the journal and its termination record is absent"
   },
   "observation_windows": [
@@ -107,7 +108,7 @@
       "elapsed_host_ms": 143795,
       "transfer_initiation": "unrecorded: the execute chords precede CONNECT in this phase and the row-2 restart could not be observed",
       "application_bytes_after_connect": {"a_to_b": 0, "b_to_a": 0},
-      "configured_timeout_reached": "no timeout message observed; 136.3 s of emulated observation is 6.8 times the row's configured 20 s",
+      "configured_timeout_reached": "no timeout message observed; 136.3 s of emulated observation is 6.8 times the row's configured 20 s; the sending row's execution state is unrecorded in this phase, so an internal timeout that wrote nothing cannot be excluded",
       "stop_condition": "relay observation budget of 165 s expired"
     },
     {
@@ -142,7 +143,7 @@
       "elapsed_host_ms": 183681,
       "transfer_initiation": "not established: the execute chords were sent before CONNECT and no instruction followed",
       "application_bytes_after_connect": {"a_to_b": 0, "b_to_a": 0},
-      "configured_timeout_reached": "no: 182.9 s of emulated observation is 9.1 times the row's configured 20 s, and the final framebuffers show an idle terminal with no timeout message and no dialog",
+      "configured_timeout_reached": "no timeout message observed: 182.9 s of emulated observation is 9.1 times the row's configured 20 s, and the final framebuffers show an idle terminal with no message and no dialog; whether a timer was counting at all is unresolved because the sending row's state is not established",
       "stop_condition": "relay observation budget of 205 s expired"
     },
     {
@@ -158,7 +159,7 @@
       "application_bytes_after_connect": {"a_to_b": 1, "b_to_a": 0},
       "bytes_after_connect": ["14"],
       "first_application_byte_after_connect_s": {"a_to_b": 25.390},
-      "configured_timeout_reached": "no: 180.6 s of emulated observation is 9.0 times the row's configured 20 s, and the final framebuffers show an idle terminal with no timeout message and no dialog",
+      "configured_timeout_reached": "no timeout message observed: 180.6 s of emulated observation is 9.0 times the row's configured 20 s, and the final framebuffers show an idle terminal with no message and no dialog; whether a timer was counting at all is unresolved because the sending row's state is not established",
       "stop_condition": "relay observation budget of 205 s expired"
     }
   ],
@@ -187,6 +188,7 @@
       "connection_events": 1,
       "application_bytes": {"a_to_b": 0, "b_to_a": 1},
       "bytes_b_to_a": ["05"],
+      "byte_direction_evidence": {"journal_data_record": "b_to_a", "receiving_station_modem_delivery": "a"},
       "station_a_screen": "OVERWRITE - File already exists, overwrite? for RCV003.BIN, status Processing",
       "station_b_screen": "Processing in the terminal view",
       "outcome": "receiver raised the overwrite prompt before engaging; no exchanged protocol"
@@ -214,9 +216,11 @@
       "execution": "Ctrl+E from row 1 on both stations, then Ctrl+T to both after CONNECT",
       "dial_events": 1,
       "connection_events": 1,
-      "application_bytes": {"a_to_b": 0, "b_to_a": 1},
-      "bytes_b_to_a": ["14"],
-      "outcome": "the chord was consumed by the terminal as data; no protocol exchange"
+      "application_bytes": {"a_to_b": 1, "b_to_a": 0},
+      "bytes_a_to_b": ["14"],
+      "byte_direction_evidence": {"journal_data_record": "a_to_b", "receiving_station_modem_delivery": "b"},
+      "outcome": "the Ctrl+T reached station A, whose terminal view forwarded it to station B as the control code 0x14; no protocol exchange",
+      "corrects": "an earlier version of this receipt recorded this byte as b_to_a and described the chord as consumed locally; the preserved journal logs it a_to_b and the delivery record places it in station B's guest"
     }
   ],
   "transfer_start_explanations": {
@@ -234,6 +238,8 @@
     "chord_encoding": "the relay addresses chords by DOS scan code (0x12 = E, 0x14 = T); the byte that reaches the peer is the ASCII code of the resulting control character",
     "ctrl_e": "0x05 (ENQ), observed 0.16 to 0.22 s after the Ctrl+E sent to station B in paired-p3",
     "ctrl_t": "0x14 (DC4), observed 0.12 s after the Ctrl+T sent to station A in paired-p5",
+    "directions": "read from the journal's data record and confirmed by the receiving station's modem delivery: 0x05 is logged b_to_a and delivered into station A, 0x14 is logged a_to_b and delivered into station B",
+    "direction_consequence": "the paired-p5 byte leaves the receiver, so it does not show the sender acting in that phase",
     "unresolved": "the same Ctrl+T chord produced no byte in paired-p3 and a byte in paired-p5, so which view the station had entered is not settled",
     "consequence": "no application-originated protocol byte was observed in this campaign"
   },
@@ -278,6 +284,8 @@
     "no completed native file transfer and no application-originated protocol byte",
     "the reason the two transfer rows never ran together is not isolated; row-never-executed, mutually waiting endpoints and an unobserved stop condition all remain open",
     "paired-p3 retained no session receipt, so its stop condition is unrecorded even though its observation interval is measured",
+  "no timeout message was observed in any window 4.8 to 9.1 times the configured 20 s, which does not establish that no internal timeout fired or that a timer was ever running",
+  "the paired-p5 post-CONNECT byte leaves the receiver rather than the sender, so no phase shows the sending application transmitting anything",
     "the same Ctrl+T chord behaved differently in paired-p3 and paired-p5, and which view a station enters is not established",
     "the Autolog A field remains unresolved; no Xmodem-selected row was created",
     "the Wait For string still does not persist",
