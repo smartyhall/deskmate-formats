@@ -125,8 +125,10 @@ The initial supplemental receipt contract (schema version 1) includes:
   as null. The correction round launched no guest and recovered its specimens
   from the campaign's own stopped extracts. The closure round launched no guest
   and records the Linux `LockBusy` observation without changing the lock code.
-  The final round launched no guest and re-ran the focused portable and harness
-  tests after pinning the declared column width and reconciling with main.
+  The final round launched no guest and re-ran the focused portable, website and
+  generated-site checks after pinning the declared column width, correcting the
+  diagnostic row terminator and the same-date chronology, and reconciling with
+  main.
 
 - [Worksheet encoding and writer startup](freebuff-fr06-worksheet-encoding-startup.json),
   [native checkpoint](freebuff-fr06-worksheet-encoding-checkpoint-native.json) and
