@@ -159,8 +159,49 @@ peak, and the peak working-set growth during the test.
 **Per run:** the above identity, profile, label, repetition count, discovered
 versus executed test counts, suite-level errors (see below), and a host timeline
 sampled off the test thread (default every 5 s) with CPU, available and total
-memory, commit charge, process and thread counts, plus whether that sampling
-covered the run.
+memory, commit charge, process and thread counts, plus a coverage verdict with
+the observations and uncertainties it was derived from (see **Host timeline
+coverage** below).
+
+**Host timeline coverage.** A sample costs time to take, so a correctly running
+sampler of interval `I` over a window `W` produces about `2 + W / (I + c)`
+samples for a per-sample cost `c`, not `W / I`. Counting samples against
+`int(W / I) + 2` therefore measured cadence, not coverage: at `W = 1380 s` and
+`c = 22 ms` a run whose samples spanned the whole window was still reported as
+under-covered by one or two samples. Schema version 3 replaces that arithmetic
+with criterion `coverage-v1` (module `deskmate_formats.perf.completeness`),
+which judges the recorded timeline directly:
+
+1. the timestamp resolution must be finer than the sampling interval, because a
+   coarse clock cannot resolve a skipped instant;
+2. no sampling attempt may fail -- attempts and successes are counted
+   separately, so a failed sample is a moment the host was not observed rather
+   than a shortfall some other sample could fill;
+3. the first and last samples must lie within one interval of the window's
+   start and end, which catches a sampler that died mid-run;
+4. no gap may reach two intervals, which is the width between two consecutive
+   *scheduled* instants and therefore the point at which an instant produced no
+   sample.
+
+The configured interval is used as the schedule model rather than as a
+threshold, so sampling overhead, sub-interval scheduler delay and the 15.6 ms
+Windows timer quantum are reported as cadence effects (`effective_cadence_seconds`,
+`cadence_drift_seconds`, `max_gap_seconds`) instead of being charged as missing
+coverage. There is no adjustable tolerance: the only inputs are the interval,
+the window, the sample offsets, their resolution and the attempt counts, and the
+recorded resolution is **added** before the two-interval comparison because a
+truncated timestamp can only make a gap look shorter than it was.
+
+The report keeps the five quantities apart rather than collapsing them into one
+boolean: `attempts` (samples asked for), `samples` (successful samples),
+`missed_observations` (scheduled instants with no sample), `coverage` (the
+geometry and its uncertainty) and `failed` (attempts that raised). Every verdict
+can be re-derived from `host.sampling.observations`, which is why a preserved
+report can be re-judged without repeating its run:
+
+```console
+python tools/test_performance.py coverage RUN.json --print-markdown
+```
 
 **Suite-level errors.** A module import failure or a failing `setUpClass`
 reaches `unittest` with no test running. Those outcomes are kept as
@@ -326,7 +367,7 @@ exactly like a measurement and is the most dangerous outcome of a typo.
 | `source` | both runs established their revision and the checkout did not change during either run |
 | `package` | both runs imported `deskmate_formats` from the checkout named by `--source` |
 | `instrumentation` | same tracing flags, per-test sampling, host sample interval and progress-diagnostics state |
-| `host` | mean host CPU within 15 points, available memory within a 0.75–1.33 ratio, and complete host sampling on both sides |
+| `host` | mean host CPU within 15 points, available memory within a 0.75–1.33 ratio, and a `coverage-v1` verdict of complete on both sides |
 
 Two different but *identified* revisions are allowed: measuring a change is the
 point of a comparison. An unidentified revision, or a package imported from
@@ -351,6 +392,15 @@ the change. Compare distributions, and compare under stated conditions.
 Reports written before schema version 2 carry no package identity and no
 before/after source identity, so `compare` can only treat them as observations.
 That is deliberate: the fields needed to qualify them were not recorded.
+
+Schema version 3 records the coverage criterion and its observations. A version
+2 `host.sampling.complete` was a count test against `int(wall / interval) + 2`,
+not a coverage verdict, so a version 2 and a version 3 report are different for
+the `schema` dimension and `compare` will not mix them. That is the conservative
+reading: the boolean changed meaning, and two statements that look alike but
+answer different questions must not be reconciled silently. Preserved version 2
+records remain fully usable through the `coverage` subcommand, which re-derives
+a verdict from each report's own stamps under the named criterion.
 
 ## 7. Reading a report honestly
 

@@ -20,7 +20,10 @@ import os
 import platform
 import sys
 import threading
-from typing import Any
+import time
+from typing import Any, Callable
+
+from .completeness import MONOTONIC_RESOLUTION_SECONDS
 
 
 def _utc_now() -> str:
@@ -501,9 +504,20 @@ class HostTimeline:
 
     Sampling off the test thread keeps the per-test cost at zero, which matters
     because many portable tests complete in a few milliseconds.
+
+    The timeline records *coverage*, not merely a count.  Every attempt is
+    counted, every successful sample's offset from the window start is kept on
+    the same monotonic clock, the per-sample cost is measured, and the window
+    the timeline actually spanned is recorded.  A sample costs time, so the
+    number of samples a working sampler produces over a window is
+    ``2 + window / (interval + cost)``; only the recorded offsets and window can
+    say whether an interval was skipped.  See ``completeness`` for the criterion.
     """
 
-    def __init__(self, interval: float = 5.0, sampler: HostSampler | None = None) -> None:
+    def __init__(self, interval: float = 5.0, sampler: HostSampler | None = None, *,
+                 clock: Callable[[], float] | None = None,
+                 wait: Callable[[threading.Event, float], bool] | None = None,
+                 join_timeout: float | None = None) -> None:
         interval = float(interval)
         if not math.isfinite(interval) or interval <= 0:
             # Clamping would silently measure at a different interval than the
@@ -515,10 +529,24 @@ class HostTimeline:
         # interval this timeline meant to measure.
         self.sampler = sampler or HostSampler()
         self.samples: list[HostSample] = []
+        # ``clock`` and ``wait`` exist so the accounting can be exercised with a
+        # controlled clock instead of whatever the host happens to do.  They
+        # default to the same monotonic clock the offsets are recorded on and to
+        # the stop event, so a production timeline is unchanged.
+        self._clock = clock or time.perf_counter
+        self._wait = wait or (lambda stop, timeout: stop.wait(timeout))
+        self._join_timeout = (max(2.0, interval) if join_timeout is None
+                              else max(0.0, float(join_timeout)))
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
         self._error: str | None = None
         self._failures = 0
+        self._attempts = 0
+        self._offsets: list[float] = []
+        self._costs: list[float] = []
+        self._started: float | None = None
+        self._stopped: float | None = None
+        self._stop_timeout = False
 
     @property
     def error(self) -> str | None:
@@ -530,8 +558,31 @@ class HostTimeline:
         """Number of samples that raised, so partial coverage is visible."""
         return self._failures
 
+    @property
+    def attempts(self) -> int:
+        """Times the sampler was asked for a sample, successful or not."""
+        return self._attempts
+
+    @property
+    def offsets(self) -> list[float]:
+        """Successful samples' seconds from the start of the window."""
+        return list(self._offsets)
+
+    @property
+    def window_seconds(self) -> float | None:
+        """How long the timeline was open, on its own monotonic clock."""
+        if self._started is None or self._stopped is None:
+            return None
+        return self._stopped - self._started
+
+    @property
+    def stopped_late(self) -> bool:
+        """True when the sampler thread outlived the join budget."""
+        return self._stop_timeout
+
     def __enter__(self) -> "HostTimeline":
-        self.samples.append(self.sampler.sample())
+        self._started = self._clock()
+        self._sample_once()
         self._thread = threading.Thread(target=self._run, name="host-timeline", daemon=True)
         self._thread.start()
         return self
@@ -539,19 +590,57 @@ class HostTimeline:
     def __exit__(self, *_exc: object) -> None:
         self._stop.set()
         if self._thread is not None:
-            self._thread.join(timeout=max(2.0, self.interval))
-        self.samples.append(self.sampler.sample())
+            self._thread.join(timeout=self._join_timeout)
+            if self._thread.is_alive():
+                # The closing sample below would then race a sample still in
+                # flight.  Say so instead of assuming the tail was observed.
+                self._stop_timeout = True
+        self._sample_once()
+        self._stopped = self._clock()
+        return None
+
+    def _sample_once(self) -> None:
+        self._attempts += 1
+        started = self._clock()
+        try:
+            sample = self.sampler.sample()
+        except Exception as error:  # pragma: no cover - defensive
+            # Keep sampling: one bad interval should not end the timeline, but
+            # the report must say coverage was imperfect.  Only the exception
+            # class is kept, never its message: a message can carry a path.
+            self._failures += 1
+            self._error = type(error).__name__
+            return
+        # The cost is measured, not inferred from the gaps: a gap also contains
+        # whatever delay the scheduler added and any interval that was missed.
+        self._costs.append(self._clock() - started)
+        origin = self._started if self._started is not None else started
+        self._offsets.append(started - origin)
+        self.samples.append(sample)
 
     def _run(self) -> None:
-        while not self._stop.wait(self.interval):
-            try:
-                self.samples.append(self.sampler.sample())
-            except Exception as error:  # pragma: no cover - defensive
-                # Keep sampling: one bad interval should not end the timeline,
-                # but the report must say coverage was imperfect.  Only the
-                # exception class is kept, never its message.
-                self._failures += 1
-                self._error = type(error).__name__
+        while not self._wait(self._stop, self.interval):
+            self._sample_once()
+
+    def sampling_state(self) -> dict[str, Any]:
+        """Everything a coverage verdict needs, in a form a report can keep.
+
+        The offsets and the window come from one monotonic clock, so a later
+        reassessment can re-judge this timeline without repeating the run and
+        without trusting a wall clock that may have been adjusted.
+        """
+        return {
+            "interval": self.interval,
+            "attempts": self._attempts,
+            "failed": self._failures,
+            "error": self._error,
+            "stopped_late": self._stop_timeout,
+            "window_seconds": self.window_seconds,
+            "offsets_seconds": list(self._offsets),
+            "sample_costs_seconds": list(self._costs),
+            "resolution_seconds": MONOTONIC_RESOLUTION_SECONDS,
+            "window_source": "measured-monotonic",
+        }
 
 
 def _median(values: list[float]) -> float | None:

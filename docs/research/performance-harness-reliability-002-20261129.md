@@ -1,0 +1,305 @@
+# Performance harness reliability 002 — host-sampling completeness qualification
+
+Status: **instrument change plus measurement campaign, qualified by controlled
+experiments**. The harness's host-sampling completeness flag was measuring
+cadence and reporting it as coverage. This campaign establishes the mechanism
+from the preserved measurements, replaces the rule with a versioned
+coverage criterion that has no tunable tolerance, and demonstrates on controlled
+clocks, delayed samplers, deliberate failures, missing intervals, long gaps and
+truncated endpoints that it detects genuinely missing observations and accepts
+adequately sampled runs whatever they cost to take.
+
+It does **not** re-run the portable suite, operate an emulator, modify the
+production Supervisor, optimize anything, or merge itself. It also does **not**
+adopt a noise threshold from the campaign's three observed runs; §7 explains why
+three observations cannot support one and what a controlled design would take.
+
+## 1. What was done, and what was not
+
+Done: a read-only replay of PR #251's three preserved run projections; a
+derivation of the discrepancy from those records; a new criterion module, runner
+and report integration, a `coverage` reassessment subcommand and 33 new portable
+regressions; a reproducible evidence generator; this report; usage receipts.
+
+Not done: no full-suite benchmark, no emulator, no Supervisor change, no
+optimization, no relocation of the real work — the 22 ms per sample and the
+11 160 Git calls are untouched. No gate was weakened: the CPU band, memory
+ratio, workload, source, package and instrumentation dimensions are unchanged,
+and the 15-point CPU tolerance is not what changed. The comparison gate stays
+exactly as conservative as it was; what changed is that a run which covered its
+own window is no longer reported as though it had not.
+
+## 2. The discrepancy, measured
+
+PR #251 recorded three instrumented full-suite runs at `cddb7ef39c9e`. Two of
+three failed `host.sampling.complete` and no before/after pair was
+comparison-eligible. The three projections are preserved and were read, never
+edited.
+
+| | Iteration 1 | Iteration 2 | Iteration 3 |
+| --- | --- | --- | --- |
+| Suite wall | 1380.055822 s | 1399.865962 s | 1421.484254 s |
+| Samples | 276 | 280 | 284 |
+| `expected_at_least` = `int(wall/5) + 2` | 278 | 281 | 286 |
+| Recorded `complete` | **false** | true | **false** |
+| First → last sample span | 1381 s | 1400 s | 1421 s |
+| Span ÷ wall | 1.000684 | 1.000096 | 0.999659 |
+| Gap histogram (s: count) | 5:269, 6:6 | 4:1, 5:273, 6:4, 7:1 | 3:1, 5:276, 6:5, 8:1 |
+| Median gap | 5.0 s | 5.0 s | 5.0 s |
+| Max gap | 6.0 s | 7.0 s | 8.0 s |
+| Implied per-interval cost | 21.82 ms | 17.92 ms | 21.20 ms |
+
+The samples bracket the suite: the first sample and the run's start share a
+second, and so do the last sample and the run's finish, in all three runs. There
+is no stretch of the run without a sample within 8 s of a 5 s cadence.
+
+## 3. Which mechanism explains it
+
+Five candidates were tested against the records rather than assumed.
+
+| Candidate | Evidence | Verdict |
+| --- | --- | --- |
+| Sampling overhead | Span ÷ (samples − 1) exceeds 5 s by 17.9–21.8 ms in every run, consistent across 275–283 intervals | **Explains the count shortfall** |
+| Timer granularity | The same figure contains the Windows 15.6 ms timer quantum, which is why the residual is ~20 ms and not the ~0.5 ms a counter read alone costs | **Contributes** |
+| Scheduler delay | One 8 s gap under 61.9 % peak host CPU, seven gaps of 6 s, single 3–4 s gaps from timestamp quantisation | **Explains the tail of the gap distribution, not the shortfall** |
+| Endpoint accounting | Both endpoints are sampled by construction (`__enter__` before the thread starts, `__exit__` after it joins), so the span brackets the run and can slightly exceed the suite wall | **No shortfall explained**; but the closing sample could race a still-running thread, which was unrecorded |
+| The count criterion itself | `expected = int(wall/interval) + 2` assumes a sample costs nothing | **This is the defect** |
+
+The arithmetic is exact. The sampling loop waits `interval`, then takes a sample
+that costs `c`, so the loop period is `I + c`. Over a window `T` the number of
+samples is `2 + floor(T / (I + c))`, while the rule expected
+`floor(T / I) + 2`. The shortfall is therefore
+`floor(T/I) − floor(T/(I+c)) ≈ T·c/I²`:
+
+- iteration 1: `1380.06/5 = 276.01 → 276` versus `1380.06/5.0218 = 274.8 → 274`;
+  shortfall 2, exactly as recorded;
+- iteration 2: shortfall 1, exactly as recorded;
+- iteration 3: shortfall 2, exactly as recorded.
+
+A rule whose expectation is wrong by `T·c/I²` will fail more often the longer the
+run. The criterion, not the sampler, was what failed. PR #251 reported the gate
+as failed and refused to adjust it inside the campaign that would benefit; that
+restraint is preserved here: this is the separate, reviewed change it named.
+
+## 4. Criterion `coverage-v1`
+
+`src/deskmate_formats/perf/completeness.py`. A verdict is a function of a
+recorded timeline, not of a count:
+
+1. **Resolution must be usable** — the timestamp resolution must be finer than
+   the interval. At a 1 s resolution against a 5 s interval a 9 s gap and a
+   10 s gap are indistinguishable, so a skipped instant could not be detected at
+   all, and the criterion says so instead of guessing.
+2. **No attempt may fail** — `attempted`, `successful` and `failed` are separate
+   numbers. A failed attempt is a moment the host was not observed; it is not
+   covered by having taken other samples.
+3. **The window must be bracketed** — the first and last samples must lie within
+   one interval of the window's start and end. A sampler that dies mid-run fails
+   here however many samples it collected first.
+4. **No scheduled instant may go unobserved** — a gap reaching `2 × interval`
+   means a whole cadence passed without a sample. This is a property of the
+   schedule, not of a cost, so it separates "a sample is expensive" from "a
+   sample is missing".
+
+Why this is not a widened tolerance: the rules contain no constant to tune. The
+interval is the configured schedule, the window is measured, the offsets are
+measured, and the resolution is recorded and then **added** before the
+two-interval comparison — a truncated timestamp can only make a gap look
+shorter, so uncertainty is applied in the direction that makes the criterion
+stricter. The only tolerance in the module is a floating-point epsilon where a
+span is compared with the window it came from.
+
+What it deliberately does not certify: cadence. A sampler running uniformly
+slower than configured is reported through `effective_cadence_seconds` and
+`cadence_drift_seconds`; if it is slower by a whole interval, rule 4 fires. An
+observer 40 % coarser than configured still covers the window throughout, and the
+report says so rather than pretending either that nothing changed or that the
+window was unobserved.
+
+Quantities kept apart, because they answer different questions:
+
+| Quantity | Where it is recorded | What it can support |
+| --- | --- | --- |
+| Sample count | `host.sampling.samples` | how many observations exist |
+| Attempted samples | `host.sampling.attempts` | how often the sampler ran, including failures |
+| Successful samples | `coverage.successful` | observations that produced a reading |
+| Temporal coverage | `coverage.complete`, `missed_observations`, endpoint gaps | whether the run was observed throughout |
+| Measurement uncertainty | `coverage.resolution_seconds`, `sample_cost_*`, `max_gap_seconds` | what the verdict could and could not resolve |
+
+The reason codes (`missed-observation`, `end-uncovered`, `start-uncovered`,
+`sample-failures`, `stopped-late`, `resolution-insufficient`, `clock-reversed`,
+`window-inconsistent`, `window-unknown`, `too-few-samples`) are stable strings
+that reports, tests and this document name, so a future reader can tell a
+coverage failure from a configuration failure.
+
+## 5. Reassessing the preserved measurements
+
+The verdict is re-derivable from the records, so PR #251's runs were re-judged
+without repeating them and without editing them:
+
+```console
+python tools/test_performance.py coverage \
+  docs/evidence/quiet-host-001-iteration-{1,2,3}.public.json --print-markdown
+python tools/sampling_coverage_evidence.py   # regenerates the evidence JSON
+```
+
+| Run | Samples | Span | Window | Cadence | Max gap | Missed | `coverage-v1` |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| iter 1 | 276 | 1381 s | 1380.056 s | 5.021818 s | 6.0 s | 0 | **complete** |
+| iter 2 | 280 | 1400 s | 1399.866 s | 5.017921 s | 7.0 s | 0 | **complete** |
+| iter 3 | 284 | 1421 s | 1421.484 s | 5.021201 s | 8.0 s | 0 | **complete** |
+
+Input SHA-256 before and after the read are recorded in
+[`performance-harness-sampling-coverage-002-20261129.json`](../evidence/performance-harness-sampling-coverage-002-20261129.json)
+and are unchanged; `git status` on `docs/evidence` shows only the new file.
+
+Three limits of that reassessment, stated rather than smoothed over:
+
+- the stamps are truncated to the second, so the criterion runs with a 1 s
+  resolution and a gap recorded as 9 s or more would be flagged as a possible
+  skipped instant. Iteration 3's 8 s gap is inside that bound;
+- attempts and failures were not recorded separately in schema 2, so the
+  reassessment cannot check rule 2 (it records `attempted: null` rather than
+  claiming every attempt succeeded), and the sampler thread's stop state is
+  unknown;
+- a reassessed verdict is not a comparison. It says the three runs covered their
+  own windows; it does not make PR #251's before/after pair eligible, because
+  the pair was never a pair — all three runs are the same revision.
+
+## 6. Controlled qualification
+
+Every experiment below is bounded and synthetic; none needs the suite, an
+emulator or a quiet host. The real-thread cases use `HostTimeline` with an
+injected monotonic clock and an injected wait, so no interval is ever slept and
+the expected offsets are known to the microsecond.
+
+| Experiment | Mechanism | Expected | Observed |
+| --- | --- | --- | --- |
+| Uniform cadence with cost | real thread, injected clock, 5 s interval, 22 ms samples | complete | complete, missed 0 |
+| Deliberate failures | real thread, every second attempt raises | incomplete, failures named | incomplete: `missed-observation`, `sample-failures` |
+| One missing interval | one scheduled sample absent | 1 missed instant | incomplete, missed 1 |
+| Delayed sampler | one 8 s gap, as iteration 3 records | complete (a late sample is not a missing one) | complete, missed 0 |
+| Long gap | 120 s of a 5 s cadence | 23 missed instants | incomplete, missed 23 |
+| Sampler died early | two samples over 600 s | end uncovered | incomplete: `end-uncovered` |
+| Lost opening sample | first sample one interval in | start uncovered | incomplete: `start-uncovered` |
+| Late stop | closing sample raced a live thread | `stopped-late` | incomplete: `stopped-late` |
+| Timer granularity | every gap interval + 15.6 ms | complete | complete |
+| Uniformly slower sampler | every gap 1.4 intervals | complete, cadence drift reported | complete, drift 2.0 s |
+| Half-rate sampler | every gap 2 intervals | every instant missed | incomplete, missed 40 |
+| Coarse clock | 5 s interval, 5 s resolution | no claim possible | incomplete: `resolution-insufficient` |
+| Legacy 1 s clock, full run | 5–8 s recorded gaps | complete | complete |
+| Legacy 1 s clock, skipped instant | a 10.04 s gap truncated to 9 s | detected | incomplete, missed 1 |
+
+The last row is the one that matters for honesty: with a truncated clock the
+criterion still refuses to excuse a lost sample, because the resolution is added
+to each gap instead of being treated as slack.
+
+## 7. The 3 % chronological drift, and what three observations cannot say
+
+PR #251's matched control recorded suite walls of 1380.056, 1399.866 and
+1421.484 s with **no code change**: a 41.43 s range, 3.00 % of the first run,
+monotonic. That is a real observation and it is correctly reported as an
+observation. It is not a noise threshold, and this campaign does not adopt one:
+
+- three sequential observations with a monotone trend cannot separate drift from
+  a warm-up effect, a memory or page-cache accumulation, a thermal or power
+  state, or a background process that started before iteration 1 — there is no
+  replication, no randomisation and no control arm;
+- a range of three points is not a distribution: the maximum is an order
+  statistic of three samples, so any "3 % tolerance" derived from it has no
+  stated coverage probability and would be exceeded by ordinary longer
+  sequences;
+- the three runs are also not independent of their own instrumentation
+  (`--trace-processes --trace-git-commands`, 23 470 retained events each) and
+  their total overhead is still unquantified, so a band derived from them would
+  silently include an unmeasured cost.
+
+A defensible design, proposed rather than implemented here (it needs a
+pre-registered plan and a matched uninstrumented control, both separate work):
+
+1. **Interleave the arms.** Run `A B B A` (or `A B A B …` with more blocks) so
+   each arm is exposed to the same chronology, and compare *within-block*
+   differences. Block order is balanced, so a linear drift cancels in the paired
+   difference instead of being charged to the arm.
+2. **State the decision rule before measuring.** Fix the number of blocks `k`,
+   the statistic (paired mean difference or median of within-block ratios), and
+   the smallest effect of interest `δ`. With `k = 4` blocks a two-sided sign test
+   needs the sign of the difference to be consistent in all four blocks
+   (`p = 0.125`); `k = 6` gives `p = 0.031` for perfect consistency. A
+   rank-based test (Wilcoxon signed-rank) on `k ≥ 6` blocks is the smallest
+   design that can report a conventional two-sided `p` without distributional
+   assumptions.
+3. **Publish the matched-control band beside the estimate.** Any claimed delta
+   should be reported with the interleaved control's own spread on the same
+   host, the same day, with the same instrumentation flags. An arm effect inside
+   that band is unqualified whatever its `p` value.
+4. **Keep the instrumentation identical across arms**, and measure the
+   instrumented-versus-uninstrumented cost once, as its own matched control, so
+   the band is known to be the suite's rather than the tracer's.
+5. **Do not convert any of this into a CI gate.** Durations on a shared VM stay
+   observations (harness §6); the interleaved design improves what an observation
+   can support, it does not license a wall-clock threshold.
+
+What the preserved campaign *can* already say, and all it says: with identical
+code, host and flags, the suite became 41.4 s slower from the first run to the
+last, so a sequential A/B on this host cannot attribute a difference of that
+size to a change. That is a statement about the design, not a tolerance.
+
+## 8. Compatibility
+
+Schema version moves 2 → 3 because `host.samples[]` gains nothing but
+`host.sampling` gains `criterion`, `attempts`, `coverage` and `observations`, and
+because the *meaning* of `host.sampling.complete` changed from a count test to a
+coverage verdict. Two consequences, both deliberate:
+
+- `compare` reports a version 2 and a version 3 report as `schema: different`
+  and will not qualify the pair. A future optimization campaign comparing against
+  PR #251's baseline must re-baseline under schema 3 rather than reconcile two
+  booleans that answer different questions;
+- the integrity note keeps its original wording for version 2 records, so a
+  preserved report still reads as it did, and states the criterion and the
+  missing observations for version 3 records.
+
+Merged repetitions combine their per-iteration timelines by shifting each onto a
+summed window; the harness's own overhead between iterations is outside the
+measured window and therefore cannot appear as a gap in it. An iteration whose
+window is unknown makes the merged window unknown rather than a partial sum.
+
+## 9. Limits and non-goals
+
+- One operating system: the Windows timer quantum (15.6 ms) is part of the
+  measured cost. POSIX behaviour is expected to follow the same model but is
+  unmeasured here.
+- The criterion bounds what was observed; it does not prove the host was quiet.
+  The CPU band and memory ratio remain the load dimensions and are unchanged.
+- `coverage-v1` cannot resolve a skipped instant when the timestamp resolution is
+  as coarse as the interval, and says so instead of passing the run.
+- The legacy reassessment cannot check failed attempts or the sampler's stop
+  state, because schema 2 did not record them.
+- No speedup, slowdown or optimization claim is made anywhere in this campaign,
+  and no full-suite measurement was taken.
+- Tracing overhead relative to an uninstrumented suite remains unquantified
+  (PR #251 §8); §7 proposes how to measure it, and does not claim it.
+
+## 10. Published evidence and reproduction
+
+- [`performance-harness-sampling-coverage-002-20261129.json`](../evidence/performance-harness-sampling-coverage-002-20261129.json)
+  — input hashes before and after, the three reassessments, the real-thread
+  experiments and the stated-geometry experiments, generated by
+  `tools/sampling_coverage_evidence.py`.
+- `tests/portable/test_perf_sampling_coverage.py` — 33 regressions covering the
+  geometry rules, cadence-versus-coverage, timestamp resolution, the preserved
+  gap histograms, report integration and the `coverage` subcommand.
+- Focused checks run: `test_perf_sampling_coverage` (33 tests) and
+  `test_perf_harness` (116 tests, 1 skip) under `PYTHONPATH=src`, plus
+  `ruff check src/deskmate_formats/perf tests/portable/test_perf_sampling_coverage.py`
+  and `tools/sampling_coverage_evidence.py`.
+- Not run: the full portable suite (not authorized and not needed), any emulator,
+  any production Supervisor path, hosted CI (handed off, not polled).
+
+Visual exemplars: not applicable — this is an accounting and measurement
+campaign with no visual state. No image was fabricated or republished.
+
+The [campaign inventory](campaign-inventory.json) is maintained by its own
+campaign and was deliberately not edited here; the follow-up it names for this
+work is §7's interleaved design, not a new tolerance.

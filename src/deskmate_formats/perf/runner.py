@@ -42,8 +42,11 @@ from .sanitize import redact_text
 
 # Bumped when the recorded shape changes enough that an older report cannot be
 # compared like for like.  Version 1 reports carry no package or before/after
-# source identity, so they remain readable but cannot be qualified.
-SCHEMA_VERSION = 2
+# source identity, so they remain readable but cannot be qualified.  Version 3
+# records the host-sampling coverage criterion, its observations and its
+# uncertainties; a version 2 ``host.sampling.complete`` was an arithmetic count
+# test and must not be read as the version 3 coverage verdict.
+SCHEMA_VERSION = 3
 
 _GIT_EXECUTABLES = ("git", "git.exe")
 
@@ -778,11 +781,12 @@ class RunResult:
         return dict(sorted(counts.items()))
 
     def as_dict(self) -> dict[str, Any]:
+        from . import completeness
         from .hostload import summarize_samples
 
         sampling_meta = self.meta.get("host_sampling") or {}
         interval = float(sampling_meta.get("interval") or 0.0)
-        expected = max(2, int(self.wall_seconds / interval) + 2) if interval > 0 else None
+        coverage = _coverage_of(sampling_meta, interval)
         return {
             "schema_version": SCHEMA_VERSION,
             "meta": {
@@ -801,16 +805,31 @@ class RunResult:
                 "summary": summarize_samples(self.samples),
                 "sampling": {
                     "interval": interval or None,
+                    "criterion": completeness.CRITERION,
+                    # Attempts, successes and failures are separate on purpose:
+                    # a sample count alone cannot say whether an interval was
+                    # skipped between two successful ones.
+                    "attempts": sampling_meta.get("attempts"),
                     "samples": len(self.samples),
-                    "expected_at_least": expected,
-                    "complete": bool(
-                        interval > 0
-                        and expected is not None
-                        and len(self.samples) >= expected - 1
-                        and not sampling_meta.get("error")
-                    ),
+                    "failures": sampling_meta.get("failed", 0),
+                    "complete": bool(coverage.complete) if coverage else False,
                     "error": sampling_meta.get("error"),
-                    "failures": sampling_meta.get("failures", 0),
+                    "coverage": coverage.as_dict() if coverage else None,
+                    # The verdict is reproducible from these fields alone, so a
+                    # preserved report can be re-judged without repeating the run.
+                    "observations": {
+                        "window_seconds": sampling_meta.get("window_seconds"),
+                        "resolution_seconds": sampling_meta.get("resolution_seconds"),
+                        "window_source": sampling_meta.get("window_source"),
+                        "attempts": sampling_meta.get("attempts"),
+                        "failed": sampling_meta.get("failed"),
+                        "stopped_late": bool(sampling_meta.get("stopped_late")),
+                        "error": sampling_meta.get("error"),
+                        "offsets_seconds": list(sampling_meta.get("offsets_seconds") or ()),
+                        "sample_costs_seconds": list(
+                            sampling_meta.get("sample_costs_seconds") or ()
+                        ),
+                    },
                 },
                 "samples": [sample.as_dict() for sample in self.samples],
             },
@@ -1508,11 +1527,20 @@ def run_suite(
             "source": source,
             "source_changed": not stable,
             "package": package,
-            "host_sampling": {
-                "interval": float(sample_interval),
-                "error": timeline.error if timeline is not None else "timeline not started",
-                "failures": timeline.failures if timeline is not None else 0,
-            },
+            "host_sampling": (
+                timeline.sampling_state() if timeline is not None else {
+                    "interval": float(sample_interval),
+                    "attempts": 0,
+                    "failed": 0,
+                    "error": "timeline not started",
+                    "stopped_late": False,
+                    "window_seconds": None,
+                    "offsets_seconds": [],
+                    "sample_costs_seconds": [],
+                    "resolution_seconds": 0.0,
+                    "window_source": "unknown",
+                }
+            ),
             "instrumentation": {
                 "process_tracing": tracer is not None,
                 "git_commands": bool(trace_git_commands),
@@ -1539,6 +1567,32 @@ def run_suite(
         },
     )
     return run
+
+
+def _coverage_of(sampling_meta: dict[str, Any], interval: float):
+    """Judge one recorded sampling state, or ``None`` when it cannot be judged.
+
+    A timeline with no window was never closed, so no coverage claim is made
+    rather than a zero-cost one being invented from a count.
+    """
+    from . import completeness
+
+    if interval <= 0 or sampling_meta.get("window_seconds") is None:
+        return None
+    resolution = sampling_meta.get("resolution_seconds")
+    return completeness.assess_coverage(
+        interval_seconds=interval,
+        offsets=sampling_meta.get("offsets_seconds") or (),
+        window_seconds=sampling_meta.get("window_seconds"),
+        resolution_seconds=(completeness.MONOTONIC_RESOLUTION_SECONDS
+                            if resolution is None else float(resolution)),
+        attempted=sampling_meta.get("attempts"),
+        failed=sampling_meta.get("failed"),
+        error=sampling_meta.get("error"),
+        stop_timeout=bool(sampling_meta.get("stopped_late")),
+        sample_costs=sampling_meta.get("sample_costs_seconds"),
+        window_source=str(sampling_meta.get("window_source") or "measured-monotonic"),
+    )
 
 
 def iter_records(result: RunResult) -> Iterable[TestRecord]:

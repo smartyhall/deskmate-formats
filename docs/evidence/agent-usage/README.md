@@ -178,6 +178,17 @@ The initial supplemental receipt contract (schema version 1) includes:
   not a fix; the hosted failure recorded above for job `141316382779` remains
   open evidence under its own investigation. No production or harness code was
   changed and no gate was weakened.
+- [Host-sampling completeness startup](freebuff-performance-harness-reliability-002-20261129-startup.json)
+  and [completion](freebuff-performance-harness-reliability-002-20261129-completion.json)
+  — receipts for the
+  [host-sampling completeness qualification](../../research/performance-harness-reliability-002-20261129.md).
+  Measurements are the campaign's own read-only reassessment of the three
+  preserved PR #251 projections, the focused portable test modules it ran and
+  the repository checks over the changed files; token, credit and allowance
+  figures remain unknown and absent rather than inferred. The campaign records a
+  **corrected accounting rule**, not a relaxed gate: the coverage criterion has
+  no tunable tolerance, the CPU and memory bands are unchanged, and no full-suite
+  run, emulator, production Supervisor path or hosted CI check was taken.
 Freebuff's initial read-only evaluation reported that its agent tools did not
 expose model identity, context size or quota. The desktop model selector and
 usage UI are possible manual observation sources, but API/collector support,
