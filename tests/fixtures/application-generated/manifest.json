@@ -5596,5 +5596,22 @@
       "source_size": 10240,
       "source_sha256": "e82d2e67f52f1d95157057d99e205545db766e40987d62bbc3657fcca14c755a"
     }
+,
+  {
+   "path": "filer/qrecord-tool-m9k2-20261129.fil",
+   "size": 8192,
+   "sha256": "69de3946ad2652cec4861b3eeb66a9908216bd1701726bbe82f045350e435304",
+   "application": "Tandy DeskMate Filer / Form Setup",
+   "version": "DeskMate 3.05.00",
+   "experiment": "2026-11-29 FR-01 G21 native acceptance",
+   "origin": "Tool-generated one-record QRECORD-schema database. Native Filer 3.05 opened it, reported one selected of one, and saved it with Escape; the saved file is byte-identical to the candidate.",
+   "expected_content": "One FTXT_A record M9K2 at 0x1800, DATA count 1, next-ID token 17, index tuple (page 6, offset 0, ID 16).",
+   "generation_method": "deskmate_formats.filer_writer.append_record over qrecord-empty.fil with ['M9K2'], delivered on a virtual floppy by experiments/fr01-filer-lifecycle/run_trial.py.",
+   "evidence_class": "Native Filer acceptance of tool-generated data",
+   "synthetic_data": true,
+   "native_saved": true,
+   "source_path": "filer/qrecord-empty.fil",
+   "source_sha256": "c8da80395059f2b9d981bd7a1bae2a161a85670c781f479404c1a7a1ad4a37f6"
+  }
   ]
 }
