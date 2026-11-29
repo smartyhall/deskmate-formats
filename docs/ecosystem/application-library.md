@@ -24,7 +24,7 @@ explains the method and the states those entries record.
 | DeskMate host environment | 03.05.00, nine-disk TVDog set | Native DeskMate environment | Installed, sealed baseline |
 | Sierra HomeWord II | 1.20 (1990 media) | Native module on a bundled runtime | Installed, smoke-tested, save and cold reopen |
 | Lotus Spreadsheet | 1.0 (`LOTUS-DM`, 1989-1990 files) | Native module plus standalone launcher | Installed, smoke-tested, native save |
-| Express Publisher | 1.00, runtime 03.05.00 | Standalone distribution with its own DeskMate runtime | Installed, launched, page edited; save blocked by dialog input |
+| Express Publisher | 1.00, runtime 03.05.00 | Standalone distribution with its own DeskMate runtime | Installed, launched, page edited. The save-and-reopen workflow was later completed by graphical input qualification 001 (separate evidence; see below). |
 | Quicken 2.0 | Release 4 media (`quicken2.zip`, `Q.PDM` dated 1989-10-19) | Standalone `INSTALL.COM` with runtime 03.02 | Blocked: installer stopped at its splash; archive lacks the program disk 2 that `Q.PDM` requests |
 
 Detailed procedures live on the subordinate pages:
@@ -100,8 +100,9 @@ the states the registry records per application:
 
 A package can stop at any step without invalidating the earlier ones, and the
 registry records each state separately rather than as one label. Express
-Publisher is installed, launched, and partially tested, but has no native
-document; Lotus has a document but no verified cold reopen; HomeWord II reaches
+Publisher is installed, launched, and partially tested, but this campaign
+produced no native document (campaign 002 later saved a clean EPD, below);
+Lotus has a document but no verified cold reopen from this campaign; HomeWord II reaches
 native document creation and cold reopen. None is canonical.
 
 ### Follow-on observations from other campaigns

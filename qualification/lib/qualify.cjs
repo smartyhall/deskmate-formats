@@ -21,6 +21,39 @@ const { runChecks } = require("./checks.cjs");
 const playwright = { chromium, firefox, webkit };
 const DEFAULT_TIMEOUT = 30000;
 const SERIOUS = new Set(["serious", "critical"]);
+// Firefox refuses a screenshot taller than 32,767 device pixels. Leave a small
+// margin for rounding and capture anything taller as viewport strips.
+const MAX_SCREENSHOT_DEVICE_HEIGHT = 32767;
+const SCREENSHOT_DEVICE_MARGIN = 512;
+
+/**
+ * Decide between one full-page image and overlapping viewport strips.
+ *
+ * The strip plan keeps the requested viewport, so responsive layout, sticky
+ * elements and every accessibility check see exactly what a single capture
+ * would. It only bounds the raster size.
+ */
+function screenshotPlan({ pageHeight, viewportHeight, deviceScaleFactor }) {
+  const page = Math.max(1, Math.ceil(Number(pageHeight) || 0));
+  const viewport = Math.max(1, Math.floor(Number(viewportHeight) || 1));
+  const dpr = Number(deviceScaleFactor) > 0 ? Number(deviceScaleFactor) : 1;
+  const limitCss = Math.max(1, Math.floor((MAX_SCREENSHOT_DEVICE_HEIGHT - SCREENSHOT_DEVICE_MARGIN) / dpr));
+  if (page <= limitCss) {
+    return { tiled: false, pageHeight: page, limitCss, tiles: [{ offset: 0, height: page }] };
+  }
+  const strip = Math.min(viewport, limitCss);
+  // Split the page into the fewest strips that each fit, then size them evenly.
+  // The final strip is pinned to the page end, so the strips overlap slightly
+  // and no row of content falls between two captures.
+  const count = Math.ceil(page / strip);
+  const height = Math.ceil(page / count);
+  const tiles = [];
+  for (let index = 0; index < count - 1; index += 1) {
+    tiles.push({ offset: index * height, height });
+  }
+  tiles.push({ offset: page - height, height });
+  return { tiled: true, pageHeight: page, limitCss, tiles };
+}
 
 function slug(value) {
   return value.replace(/^\/|\/$/g, "").replace(/[^a-z0-9]+/gi, "-") || "home";
@@ -90,6 +123,46 @@ function renderingState(result) {
   if (result.problems.length) return "failed";
   if (result.checks?.some((check) => check.inconclusive)) return "inconclusive";
   return "passed";
+}
+
+async function captureScreenshots(tab, options, name) {
+  const metrics = await tab.evaluate(() => ({
+    height: document.documentElement.scrollHeight,
+    viewport: window.innerHeight,
+    dpr: window.devicePixelRatio,
+  }));
+  const plan = screenshotPlan({
+    pageHeight: metrics.height,
+    viewportHeight: metrics.viewport,
+    deviceScaleFactor: metrics.dpr,
+  });
+  const capture = async (file, fullPage, offset) => {
+    if (offset) {
+      await tab.evaluate((y) => {
+        document.documentElement.style.scrollBehavior = "auto";
+        window.scrollTo(0, y);
+      }, offset);
+      await tab.evaluate(() => new Promise((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(resolve));
+      }));
+    }
+    await tab.screenshot({ path: path.join(options.out, file), fullPage });
+    const bytes = fs.readFileSync(path.join(options.out, file));
+    return { file, sha256: crypto.createHash("sha256").update(bytes).digest("hex"), bytes: bytes.length };
+  };
+  if (!plan.tiled) {
+    const shot = await capture(`${name}.png`, true, 0);
+    return { ...shot, tiled: false, page_height_css: plan.pageHeight, limit_css: plan.limitCss };
+  }
+  const tiles = [];
+  for (let index = 0; index < plan.tiles.length; index += 1) {
+    const tile = plan.tiles[index];
+    const file = `${name}-part-${String(index + 1).padStart(2, "0")}.png`;
+    const shot = await capture(file, false, tile.offset);
+    tiles.push({ ...shot, offset: tile.offset });
+  }
+  await tab.evaluate(() => window.scrollTo(0, 0));
+  return { ...tiles[0], tiled: true, page_height_css: plan.pageHeight, limit_css: plan.limitCss, tiles };
 }
 
 async function qualifyPage(context, page, options, engine, profile) {
@@ -199,9 +272,7 @@ async function qualifyPage(context, page, options, engine, profile) {
   }
 
   const name = `${engine}-${profile.name}-${slug(page.route)}`;
-  const file = `${name}.png`;
-  await tab.screenshot({ path: path.join(options.out, file), fullPage: true });
-  const bytes = fs.readFileSync(path.join(options.out, file));
+  const screenshot = await captureScreenshots(tab, options, name);
 
   await tab.close();
   return {
@@ -216,7 +287,7 @@ async function qualifyPage(context, page, options, engine, profile) {
     console: consoleMessages,
     failedRequests,
     pageErrors,
-    screenshot: { file, sha256: crypto.createHash("sha256").update(bytes).digest("hex"), bytes: bytes.length },
+    screenshot,
     durationMs: Date.now() - started,
     problems,
   };
@@ -283,4 +354,8 @@ async function qualify(options) {
   return { summary, results };
 }
 
-module.exports = { qualify, canonicalMatches, pagesFromMap, normalizeRoute, validateRoute, parsePages, renderingState, slug, DEFAULT_TIMEOUT, SERIOUS };
+module.exports = {
+  qualify, canonicalMatches, pagesFromMap, normalizeRoute, validateRoute, parsePages,
+  renderingState, slug, screenshotPlan, DEFAULT_TIMEOUT, SERIOUS,
+  MAX_SCREENSHOT_DEVICE_HEIGHT,
+};
