@@ -1082,3 +1082,29 @@ allocator/map. Five-byte footprint means the E15four-byte update is not universa
 FinalSHAad6683ae34d3367026e47aeddd91ca93502551c557f02f7762039ff2d82011a1.
 See [E19](../../experiments/e19-space-pressure.md) for full provenance/deltas.
 This is one controlled transition; conservative productionlayout rejection remains.
+
+## FR-08: native deletion retains a 0x44 row — observed 2026-11-29
+
+Removing one ordinary event from the published eight-page, 61-appointment month
+(`sdk-30-days-allocator-tool-generated.cln`) through `Event → Remove → This event
+only` changed 39 positions. Record 53 at `0x1A28` keeps its payload and becomes
+`44 35` (`0x80` active → `0x44` retired); the count at `0x435` falls
+`00062 → 00061`; the opaque token at `0x43B` moves `000 → 001`; the next-ID
+candidate at `0x43F` stays `00078`. Index page 5 goes `41/21/0/0 → 40/21/0/0`
+live with the group tail shifted and no repartition, and the following row keeps
+its address (`0x1A52`, prefix `80 36`). Unlike E12, this deletion did not
+compact. A cold reopen showed only the surviving event. Full provenance:
+[record-lifecycle report](../../research/calendar-record-lifecycle-20261129.md).
+
+## FR-08: first measured annual-occasion row — observed 2026-11-29
+
+`Event → Annual occasion...` on the same month produced a 27-byte row at
+`0x1E52`, ID 78: `80 4E | 61 6C 65 | 69 | (empty) | 80 | BC | 31 | "FR08 ANNIV"
+| 01 02`. The date carries the 1980 placeholder year with month `0x6C-0x61` = 11
+and day `0x65-0x61` = 4; `0x69` is not a weekday index; the times are the
+defaults 00:00/15:00, not user input. Count `00061 → 00062`, next-ID
+`00078 → 00079`, and the index repartitions `[40,21,0,0] → [20,21,21,0]` with
+routing key `8f 6b 80 01 68 01 a8 01 ab 01`. All 61 live rows kept their bytes,
+addresses and IDs; the retired ID 53 was neither reused nor moved. The reader
+therefore no longer treats every non-internal row as an appointment: the exact
+signature is classified as `annual-occasion` and kept out of `appointments`.

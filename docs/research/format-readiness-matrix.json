@@ -148,6 +148,7 @@
       "fixtures_private": 42,
       "differential_experiments": [
         "E00-E19 single-variable calendar controls",
+        "FR-08 native retained-deletion and annual-occasion trials (2026-11-29)",
         "native 61-appointment month edit/save/reopen (2026-11-17)",
         "index-maintenance trigger trials",
         "native two-calendar specimens"
@@ -185,25 +186,26 @@
         "per-table configuration",
         "index subdivisions",
         "packed-12 data chains",
-        "retired-row framing"
+        "retired-row framing",
+        "retained 0x44 deletion rows"
       ],
       "unresolved": [
         "general allocator",
-        "edit and deletion",
+        "deletion under writer control",
         "compaction and hole reuse",
-        "alarm triggers, reminders, annual events",
+        "alarm triggers, reminders, annual-occasion time fields and recurrence",
         "arbitrary text and non-ASCII",
         "midnight/overnight encodings",
         "third and later calendars"
       ],
       "cross_version": "03.03.01 and 03.04.04 applications open and save, but their file structures have not been compared byte-wise with 3.05",
-      "native_acceptance": "bounded: one selected same-length edit saved and reopened; operator-reported 14-day display; 30-day eight-page candidate not yet accepted",
+      "native_acceptance": "bounded: one selected same-length edit saved and reopened; operator-reported 14-day display; the eight-page 30-day candidate opened, accepted a deletion and an annual occasion and saved in one session, but only one date was reviewed on screen",
       "blockers": [
-        "30-day multipage candidate native acceptance pending",
-        "no measured deletion or reclamation model",
-        "alarm/reminder/annual encodings unavailable for generation"
+        "30-day multipage candidate per-date visual review pending",
+        "no reclamation or hole-reuse model; two deletion trials disagree on compaction",
+        "alarm and reminder encodings and annual-occasion time fields unavailable for generation"
       ],
-      "next_experiment": "single-variable deletion and record-replacement trials on a controlled month database, then alarm/reminder/annual differentials",
+      "next_experiment": "ordinary creation after a deletion to settle ID and span reuse, alarm-offset and reminder differentials, then the per-date 30-day review",
       "resources": [
         "exclusive 86Box guest with the 3.05 installation",
         "private E02 and month sources"
@@ -215,9 +217,10 @@
         "docs/research/calendar-native-save-20261117.md",
         "docs/research/calendar-writer-maintenance-20261117.md",
         "docs/research/calendar-index-trigger-20261117.md",
-        "docs/research/dmdb-page-allocator.md"
+        "docs/research/dmdb-page-allocator.md",
+        "docs/research/calendar-record-lifecycle-20261129.md"
       ],
-      "uncertainty": "high for allocation and lifecycle; low for the measured six-page append profile",
+      "uncertainty": "high for allocation, reclamation and recurrence; low for the measured six-page append profile and the measured deletion/insertion pair",
       "readiness": {
         "historical_identification": "repeatable",
         "native_environment": "repeatable",
