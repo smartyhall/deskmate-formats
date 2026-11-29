@@ -52,7 +52,7 @@ confined to `Doc/library/venv.rst` plus one cross-reference in
 | Old tracker | GitHub | Title | State on 2026-11-29 | Relevance here |
 | --- | --- | --- | --- | --- |
 | [bpo-38905](https://bugs.python.org/issue38905) | [#83086](https://github.com/python/cpython/issues/83086) | venv python reports wrong sys.executable in a subprocess on Windows | Open | The canonical discussion of the redirector's identity consequences |
-| [bpo-42041](https://bugs.python.org/issue42041) | [#86207](https://github.com/python/cpython/issues/86207) | venv subprocess call to python resolves to wrong interpreter | Closed, fixed by docs PR [#22715](https://github.com/python/cpython/pull/22715) | The one existing documentation change; it addresses path search, not process identity |
+| [bpo-42041](https://bugs.python.org/issue42041) | [#86207](https://github.com/python/cpython/issues/86207) | venv subprocess call to python resolves to wrong interpreter | Closed; addressed by docs PR [#22715](https://github.com/python/cpython/pull/22715), merged 2020-10-20 | The one existing documentation change; it addresses path search, not process identity |
 | [bpo-35797](https://bugs.python.org/issue35797) | [#79978](https://github.com/python/cpython/issues/79978) | concurrent.futures.ProcessPoolExecutor does not work in venv on Windows | Closed, fixed | Origin of the `multiprocessing` workaround examined in §8 |
 | [bpo-38092](https://bugs.python.org/issue38092) | [#82273](https://github.com/python/cpython/issues/82273) | environment variables not passed correctly using new virtualenv launching | Closed as completed, 2020-01-28 | Establishes that `__PYVENV_LAUNCHER__` changes interpreter semantics |
 | — | [#161511](https://github.com/python/cpython/issues/161511) | Windows venv python.exe starts a second process; could the launcher run the interpreter in-process? | Closed as not planned, 2026-11-09 | Proposed removing the second process; the maintainer declined |
@@ -198,10 +198,10 @@ before the runs:
 | `<venv314>\Scripts\python.exe` | 241 152 | `7357698919A35363157D2847B5C58C28C79C3CDA845FA8FB315614264A960C51` |
 
 In each environment `Scripts\python.exe` is byte-identical to that installation's
-`Lib\venv\scripts\nt\venvlauncher.exe`, which is what a redirector copy is. The
-3.13 digest also matches the interpreter recorded by the DeskMate
-`portable-test-performance-001` baseline and by Antigravity Research 004, so the
-same host interpreter is under test.
+`Lib\venv\scripts\nt\venvlauncher.exe`, which is what a redirector copy is. Both
+3.13 digests also match the values recorded independently in the Antigravity
+Research 004 report for this host, so the same interpreter and the same launcher
+are under test.
 
 | Observation | 3.13.17 | 3.14.10 |
 | --- | --- | --- |
@@ -269,7 +269,7 @@ The reproducer contains a `/proc`-based POSIX branch for completeness, but it wa
 | A second, intermediate process executes the interpreter | Intentional, documented only obliquely | `venvlauncher.c`; `venv.rst` versionchanged notes say "redirector scripts" without describing a second process |
 | `sys.executable` names the redirector, not the executing image | Intentional and undocumented as a consequence | `smuggle_path()` sets `__PYVENV_LAUNCHER__` deliberately; `venv.rst` does not state that `sys.executable` then names a launcher |
 | `Popen.pid` is the redirector's PID | Intentional, acknowledged, undocumented | gh-83086 maintainer replies; `subprocess.rst` says only "The process ID of the child process" |
-| The redirector's job uses `KILL_ON_JOB_CLOSE | SILENT_BREAKAWAY_OK` | Implementation-specific, undocumented | Source only; no library reference mention |
+| The redirector's job uses `KILL_ON_JOB_CLOSE` plus `SILENT_BREAKAWAY_OK` | Implementation-specific, undocumented | Source only; no library reference mention |
 | Forced termination of the redirector ends the intermediate with status 0 | Implementation-specific consequence | Measured; kernel behaviour of the job limit |
 | Independently started descendants survive, and the parent chain cannot reach them | Implementation-specific consequence | Measured; consistent with DeskMate's Windows `parent-chain` finding |
 | Normal exit returns the base interpreter's status | Intentional and transparent | Measured; the redirector returns the child's status |
@@ -298,7 +298,7 @@ configurations side by side, from inside a copy-mode environment:
 | Launch `sys._base_executable` directly | Yes | **No** | **No** |
 | Launch `sys._base_executable` with `__PYVENV_LAUNCHER__` set to the launcher path | Yes | Yes | Yes |
 
-This is the distinction the task asked to establish experimentally. Directly
+This is the distinction that decides whether a workaround is usable. Directly
 invoking the base interpreter is **not** a substitute for the environment: the
 process becomes a base installation that cannot import anything installed into
 the environment. Only the paired change — base executable plus
@@ -320,8 +320,8 @@ redirector, without it, and on every platform.
 ## 9. Documentation proposal
 
 The proposal is deliberately narrow. It adds one subsection to `venv.rst`
-describing what a Windows `venv` executable is and what follows from it, and one
-sentence to the `Popen.pid` entry in `subprocess.rst`. It does not propose a
+describing what a Windows `venv` executable is and what follows from it, and a
+short note on the `Popen.pid` entry in `subprocess.rst`. It does not propose a
 source change, does not document `sys._base_executable`, and does not recommend
 `__PYVENV_LAUNCHER__`.
 
@@ -345,11 +345,12 @@ change; the measurements themselves cover 3.13.17 and 3.14.10.
   package, conda environments, `pyenv-win` shims, and environments created with
   `--copies` from a non-standard base were not tested.
 - **No symlink cell.** The host cannot create symbolic links without a privilege
-  change, which the task prohibited; the symlink path is therefore unmeasured and
-  the documentation proposal does not describe it.
-- **No POSIX control.** The cross-platform claim in the proposal rests on the
-  source (`posix_spawn`/`exec` semantics replace the image) and on the
-  reproducer's structure, not on local execution.
+  change, which the campaign's boundaries prohibited; the symlink path is
+  therefore unmeasured and the documentation proposal describes it only by a
+  qualifier.
+- **No POSIX control.** Nothing about POSIX process behaviour is measured here.
+  The reproducer's `/proc` branch exists for completeness and was never run, so
+  the proposal makes no cross-platform claim.
 - **No development-revision cell.** The proposal's wording was checked against
   `main`, but no build of `main` was run.
 - **Job-object assignment is not race-free.** The probe assigns the redirector to
@@ -367,8 +368,9 @@ change; the measurements themselves cover 3.13.17 and 3.14.10.
 
 Private evidence, outside Git, under the campaign's evidence directory:
 
-- four journals from the five runs (one per interpreter configuration, plus the
-  job-object run);
+- the run journals, including the two later re-runs of the published script
+  bytes, kept so the published results can be compared against a second
+  execution;
 - byte-level hashes of both interpreters and both redirectors;
 - the exact `python -m venv` commands and the recorded `--symlinks` failure
   message;
