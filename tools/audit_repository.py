@@ -26,6 +26,8 @@ from deskmate_formats.supervisor import draw_comparison_audit as draw_audit
 
 ARCHIVE_EXCLUDED = {'.git', '__pycache__'}
 FIXTURE_DIR = Path('tests/fixtures/application-generated')
+EXAMPLE_FIXTURE_DIR = Path('tests/fixtures/example-derived')
+EXAMPLE_FIXTURE_LICENSE = 'LicenseRef-Third-Party-Tandy-Example-Document'
 LISTENING_DIR = Path('examples/music-listening/v1')
 LISTENING_CASES = ('major-scale', 'minor-scale', 'chromatic-scale', 'major-cadence', 'minor-cadence')
 LISTENING_BANKS = {
@@ -478,6 +480,51 @@ def fixture_manifest():
     return index
 
 
+def example_fixture_manifest():
+    """Validate published example-derived specimens under the 2026-11-29 authorization."""
+    location = ROOT / EXAMPLE_FIXTURE_DIR / 'manifest.json'
+    if not location.is_file():
+        return {}
+    spec = json.loads(location.read_text(encoding='utf-8'))
+    if spec.get('schema_version') != 1 or spec.get('rights_basis') != EXAMPLE_FIXTURE_LICENSE:
+        raise ValueError('invalid example-derived specimen manifest')
+    if not isinstance(spec.get('authorization'), str) or not spec['authorization'].strip():
+        raise ValueError('example-derived manifest lacks a publication authorization')
+    entries = spec.get('fixtures')
+    if not isinstance(entries, list) or not entries:
+        raise ValueError('example-derived manifest must list specimens')
+    index = {}
+    listed = {(EXAMPLE_FIXTURE_DIR / str(item.get('path', ''))).as_posix()
+              for item in entries if isinstance(item, dict)}
+    for item in entries:
+        if not isinstance(item, dict):
+            raise ValueError('invalid example-derived specimen entry')
+        name = item.get('path')
+        if not isinstance(name, str) or not name or '\\' in name or ':' in name:
+            raise ValueError('invalid example-derived specimen path')
+        rel = PurePosixPath(name)
+        if (rel.is_absolute() or '..' in rel.parts or len(rel.parts) < 2
+                or rel.suffix.lower() != '.fil'):
+            raise ValueError('unsafe example-derived specimen path: ' + name)
+        if not is_digest(str(item.get('sha256', ''))) or type(item.get('size')) is not int:
+            raise ValueError('invalid example-derived specimen digest or size: ' + name)
+        if item.get('synthetic_data') is not False or item.get('third_party_content') is not True:
+            raise ValueError('specimen must declare retained third-party origin: ' + name)
+        for field in ('application', 'version', 'origin', 'expected_content',
+                      'modifications', 'vendor_notice', 'source_document', 'evidence_class'):
+            value = item.get(field)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError('example-derived specimen lacks ' + field + ': ' + name)
+        path = (EXAMPLE_FIXTURE_DIR / name).as_posix()
+        if path in index:
+            raise ValueError('duplicate example-derived specimen: ' + name)
+        parent = item.get('parent')
+        if parent is not None and (EXAMPLE_FIXTURE_DIR / parent).as_posix() not in listed:
+            raise ValueError('example-derived parent is not a listed specimen: ' + name)
+        index[path] = item
+    return index
+
+
 def check_telemetry_file(path, data):
     if PurePosixPath(path).suffix.lower() not in ('.jsonl', '.ndjson'):
         return False
@@ -673,6 +720,8 @@ def audit():
     comparisons_found = set()
     site_images = site_image_manifest()
     site_images_found = set()
+    example = example_fixture_manifest()
+    example_found = set()
     faxback = faxback_manifest()
     faxback_found = set()
     listening, listening_metadata = listening_manifest(allowed)
@@ -709,6 +758,27 @@ def audit():
         if rel_path.is_relative_to(SITE_IMAGE_DIR):
             if not (rel.endswith('.png.license') and rel[:-8] in site_images):
                 raise ValueError('unlisted site image or sidecar: ' + rel)
+        if rel in example:
+            entry = example[rel]
+            data = path.read_bytes()
+            if len(data) != entry['size'] or hashlib.sha256(data).hexdigest() != entry['sha256']:
+                raise ValueError('example-derived specimen digest or size mismatch: ' + rel)
+            if data.startswith(b'MZ') or not data.startswith(bytes((3, 70, 73, 76))):
+                raise ValueError('example-derived specimen is not a Filer database: ' + rel)
+            sidecar = ROOT / (rel + '.license')
+            if not sidecar.is_file():
+                raise ValueError('example-derived specimen requires a REUSE sidecar: ' + rel)
+            notice = sidecar.read_text(encoding='utf-8')
+            if f'SPDX-License-Identifier: {EXAMPLE_FIXTURE_LICENSE}' not in notice:
+                raise ValueError('example-derived specimen is not classified as third-party: ' + rel)
+            example_found.add(rel)
+            count += 1
+            continue
+        if rel_path.is_relative_to(EXAMPLE_FIXTURE_DIR):
+            metadata = {(EXAMPLE_FIXTURE_DIR / name).as_posix() for name in (
+                'manifest.json', 'manifest.json.license', 'README.md', 'README.md.license')}
+            if not (rel in metadata or (rel.endswith('.fil.license') and rel[:-8] in example)):
+                raise ValueError('unlisted example-derived specimen or sidecar: ' + rel)
         if rel in comparisons:
             draw_audit.check_artifact(ROOT, rel, comparisons[rel])
             comparisons_found.add(rel)
@@ -778,6 +848,9 @@ def audit():
     if site_images_found != set(site_images) and not (ROOT / 'PKG-INFO').is_file():
         raise ValueError('missing declared site images: ' +
                          ', '.join(sorted(set(site_images) - site_images_found)))
+    if example_found != set(example) and not (ROOT / 'PKG-INFO').is_file():
+        raise ValueError('missing declared example-derived specimens: ' +
+                         ', '.join(sorted(set(example) - example_found)))
     if faxback_found != set(faxback) and not (ROOT / 'PKG-INFO').is_file():
         raise ValueError('missing declared Faxback assets: ' +
                          ', '.join(sorted(set(faxback) - faxback_found)))
@@ -812,6 +885,7 @@ def audit():
                     raise ValueError(label + ' in archive: ' + name)
     return {'source_files_checked': count, 'status': 'passed',
             'application_generated_fixtures_checked': len(found),
+            'example_derived_specimens_checked': len(example_found),
             'listening_wavs_checked': len(listening_found),
             'draw_comparison_artifacts_checked': len(comparisons_found),
             'documentary_site_images_checked': len(site_images_found),

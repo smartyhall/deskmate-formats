@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff native desktop agent",
+  "campaign_id": "format-FR01-filer-lifecycle",
+  "checkpoint": "review-corrections",
+  "observed_at_utc": "2026-11-29",
+  "observed_at_note": "Host local date 2026-11-29; the exact UTC instant is unknown to agent tools.",
+  "git_revision": null,
+  "git_revision_note": "The receipt ships with the commit it describes; the pull request carries the exact head.",
+  "execution_mode": "native desktop agent; no emulator launched in this round; repository, documentation and website work only",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools. No paid provider was connected and no usage reset was redeemed.",
+  "source": {
+    "kind": "repository evidence and stopped-guest extracts",
+    "version": "integrated main after PR #240",
+    "detail": "The eleven example-derived files were recovered from the campaign's own stopped guest extracts rather than by repeating native work; no other campaign's machine or socket was used."
+  },
+  "coverage": "Independent-review corrections for PR #242: publication of example-derived specimens, writer profile enforcement and independent verification, website placement of the exemplar and the new captures, evidence scope wording, and reconciliation with current main.",
+  "attribution_limits": "No new native evidence. Every behavioural statement remains bounded by the 16 recorded trials, the eleven published specimens and the earlier campaigns; appends to a nonempty table are not native-accepted.",
+  "status": "corrections complete: eleven CARMAINT specimens and four documentary captures published, the writer pinned to the measured QRECORD K-column profile with refusal regressions, and the report's extrapolation, durability and FR-02 wording corrected",
+  "measurements": [
+    {"name": "focused_portable_tests", "value": 33, "unit": "tests",
+     "scope": "corrections", "semantics": "final", "observed_at": "completion", "reset_boundary": null},
+    {"name": "published_example_derived_specimens", "value": 11, "unit": "files",
+     "scope": "corrections", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
+    {"name": "published_documentary_captures", "value": 4, "unit": "files",
+     "scope": "corrections", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
+    {"name": "native_sessions", "value": 0, "unit": "launches",
+     "scope": "corrections", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null}
+  ],
+  "measurement_note": "No emulator was operated. Provider allowance, tokens, context size and quota remain unobservable; an empty or zero-guest scope is reported rather than inferred.",
+  "private_evidence": "Stopped disks, journals, unreviewed captures and the remaining CARMAINT trials stay outside Git; only the curated specimens and four captures are published."
+}

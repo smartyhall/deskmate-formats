@@ -37,37 +37,44 @@ async function images(page) {
     // Do not change loading policy merely to force a passing observation:
     // instead scroll each unsettled image into view as a reader would, which
     // is what starts a lazy load, then restore the reading position. A page
-    // that still leaves an image pending after this is inconclusive.
+    // that still leaves an image pending after this is inconclusive. Each
+    // image settles while it is in view before the next one is scrolled to:
+    // WebKit cancels an out-of-view lazy request when the reader moves on
+    // immediately, which would record a page defect the page does not have.
+    // Both waits stay bounded: at most two seconds for one image, and eight
+    // seconds in total, so several deferred images can settle in turn. Only
+    // that total budget rose (from two seconds); the pending and broken-image
+    // gates are unchanged.
     //
     // Settle on the element's own load/error event, not on decode(): a decode()
     // promise can settle before a lazy request has even started, which would
     // end this wait early and report an image that is still fetching as one
-    // that never loaded. The bounded race still leaves a stalled image pending.
+    // that never loaded. A stalled image still ends up pending.
     const unsettled = observed.filter((image) => !image.complete);
     const restoreY = window.scrollY;
     if (unsettled.length) {
-      let timer;
+      const deadline = performance.now() + 8000;
       const settled = (image) => new Promise((resolve) => {
         if (image.complete) return resolve();
+        let timer;
         const done = () => {
           image.removeEventListener("load", done);
           image.removeEventListener("error", done);
+          clearTimeout(timer);
           resolve();
         };
         image.addEventListener("load", done);
         image.addEventListener("error", done);
+        timer = setTimeout(done, Math.max(0, Math.min(2000, deadline - performance.now())));
       });
       try {
         for (const image of unsettled) {
+          if (performance.now() >= deadline) break;
           image.scrollIntoView({ block: "center" });
           await new Promise((resolve) => requestAnimationFrame(resolve));
+          await settled(image);
         }
-        await Promise.race([
-          Promise.allSettled(unsettled.map(settled)),
-          new Promise((resolve) => { timer = setTimeout(resolve, 2000); }),
-        ]);
       } finally {
-        clearTimeout(timer);
         window.scrollTo(0, restoreY);
       }
     }
