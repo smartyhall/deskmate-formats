@@ -17,6 +17,23 @@ and hash and preserves the original document. The RSX raster and
 offline FIG editor have their own measured profiles. See
 [Draw II evidence](research/draw-ii-20261119.md).
 
+## Worksheet construction
+
+`deskmate_formats.worksheet_writer` is an experimental, opt-in builder, not a
+Workbench profile. It emits the measured empty, single-line label and plain
+number profiles at any coordinate from 1 to 99, with the measured counted
+dummies and the rebasing rule, and it refuses formulas, inputs, text blocks,
+non-default number formats and column widths, out-of-range or duplicate
+coordinates, and labels that are empty, oversize or not representable in code
+page 437. Native Worksheet 3.05 opened five tool-built files and re-saved each
+one byte-identically, and three of the results were cold-reopened. That is
+byte-exact acceptance on one installation, not a general writer claim: pool
+ordering and dummy residue still differ from a typed native save.
+`parse_bytes(..., expect_pointer_base=0x71E0)` validates both descriptor
+invariants on request; default reading is unchanged. See the
+[field map](reference/worksheet-structural-field-map.md) and the
+[FR-06 report](research/worksheet-encoding-writer-20261129.md).
+
 ## Note Pad/Corkboard and RSX household data
 
 The reader `corkboard.parse_bytes()` inspects the measured **2,864-byte** ASCII/CR/NUL file and preserves both header words and residual bytes. The separate construction API (`create_note`, `update_note`, `clear_note`) reproduces published application-created notes byte for byte; every construction policy, including residual-byte preservation and the explicit above-capacity override, is a documented choice. Neither path infers an unknown header word. The matched two-line file was byte-identical for Personal DeskMate 2 **01.00.00** (`DMNOTEPD`), RSX OEM DeskMate **03.04.04** (`DMCORKBD`), and the tested SL/2 ROM Desktop with **03.03.01** program disks. Generic **03.05.00** produced a separate longer specimen with the same fixed layout. This is bounded edition evidence, not general cross-version support. [Format reference](reference/deskmate-corkboard-format.md)

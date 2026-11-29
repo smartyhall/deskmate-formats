@@ -50,7 +50,10 @@ Three separations are enforced throughout:
 
 Readiness is deliberately not collapsed into a percentage. Calendar, for
 example, is `repeatable` for decoding and native environment but only `bounded`
-for encoding and `evidence-acquired` for cross-version work.
+for encoding and `evidence-acquired` for cross-version work. The 2026-11-29
+FR-06 campaign has since moved Worksheet to `bounded` independent encoding and
+native interoperability; the Lotus relationship it was paired with is refuted
+rather than deferred, because the application writes a 1-2-3 `WK1` stream.
 
 ## Where the evidence base stands
 
@@ -61,7 +64,7 @@ for encoding and `evidence-acquired` for cross-version work.
 | Calendar | Bounded append, maintenance and multipage builder; native edit/save/reopen | Deletion, reclamation and non-ordinary event encodings |
 | Address Book | Ten-page reader; bounded 3.05 writer reproducing nine byte-exact native transitions (third to fifth insertion, ties, same-length and growing updates, delete-plus-append, deletion compaction); three published captures | Shrinking, reordering renames, page growth and reuse, duplicate and non-ASCII collation; six to nine contacts are structural only |
 | Filer | Native schema creation, row lifecycle, sort, deletion/churn and page pressure; bounded decoding | No writer; pre-close timing, reversing sort, conditional Find and the allocation boundary |
-| Worksheet | Full decode of all five cell categories; 44 native specimens | No writer; pointer rebase unmeasured |
+| Worksheet | Full decode of all five cell categories; 44 native specimens; a bounded writer whose empty and label output is byte-identical to native saves, and whose five tool-built sheets the application re-saved byte-identically | Formulas, inputs, text blocks, formats and widths unwritable; one installation only |
 | Text | Plain and formatted extraction; picture envelope | Headers, footers, fields, picture column; no writer |
 | Sound / Music | Decode and projection to WAV/MIDI/sampled audio | No SND or SNG container writer |
 | FF1 fonts | Reader, writer and native installation | Third-party producer variants |
@@ -200,7 +203,7 @@ outcomes rather than adding another observation:
 | Corkboard | Writer accepted on two editions | Workbench bundle plus Information Center round trip |
 | Print Companion `CRD`/`PER`/`NOT`/`NTG` | One specimen each | Real field maps and a parser |
 | FF1 | Writer accepted in Draw/Text | Acceptance in publishing applications |
-| Worksheet `WKS` | Decode only | Native-accepted one-cell writer and the pointer rule |
+| Worksheet `WKS` | Writer accepted byte-identically for labels and numbers | Formula, input and text-block serialization, plus format and width profiles |
 | Filer `FIL` | Native lifecycle measured, decode only | Allocator and ordering model and, if earned, a bounded writer |
 | Home Organizer DBs | Raw fields only | Typed schemas for three applications |
 

@@ -1,5 +1,33 @@
 # Project status — DeskMate formats
 
+## Worksheet encoding and a native-accepted writer — 2026-11-29
+
+The [FR-06 campaign](docs/research/worksheet-encoding-writer-20261129.md) turned
+the decoded Worksheet container into a bounded writer. Five tool-generated
+worksheets — empty, one label, one number, a mixed four-cell sheet and a single
+value at the R99C99 boundary — were opened by native Worksheet 3.05 and re-saved
+under its own control as **byte-identical files**. The number, mixed and
+boundary results were then cold-reopened in fresh guest processes. Nothing was
+normalized, so the result is byte-exact reproduction rather than bare
+acceptance.
+
+The pointer question resolved to a layout rule rather than a remembered
+address: in all 44 specimens and all 220 list descriptors,
+`start = 0x71E0 + (cells_start - 176)` and `end - start = count * size`. A
+no-op Save As of a native document loaded from disk changed zero bytes.
+
+Lotus Spreadsheet for DeskMate was identified offline as a Lotus 1-2-3 `WK1`
+producer: its preserved 1,443-byte specimen opens with a BOF record declaring
+version `0x0406`, not `0E WKS`. The shared-container hypothesis is refuted, and
+no Lotus conversion was attempted.
+
+Formulas, inputs, text blocks, number formats, column widths and Page Setup
+remain read-only profiles, and the writer is deliberately outside the Workbench
+contract. `tests/portable/test_worksheet_writer.py` covers the writer, its
+refusals and all 44 native specimens; three tool-generated fixtures are
+committed under `tests/fixtures/application-generated/worksheet/tool-generated/`
+with their native-acceptance provenance.
+
 ## Format research readiness 001 — consolidation and roadmap — 2026-11-29
 
 The [format readiness campaign](docs/research/format-readiness/README.md) consolidated

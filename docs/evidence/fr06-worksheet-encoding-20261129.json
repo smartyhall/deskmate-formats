@@ -1,0 +1,203 @@
+{
+  "campaign": "fr06-worksheet-encoding",
+  "date": "2026-11-29",
+  "provider": "Freebuff",
+  "provider_label": "Buffy (Freebuff Desktop agent)",
+  "execution_mode": "local native lab, visible emulator, authenticated loopback socket",
+  "base": "00884e3f8d31f749809c7d5a4056cf6c02354e15",
+  "branch": "freebuff/fr06-worksheet-encoding",
+  "report": "docs/research/worksheet-encoding-writer-20261129.md",
+  "field_map": "docs/reference/worksheet-structural-field-map.md",
+  "emulator": {
+    "name": "86Box",
+    "version": "7.0",
+    "protocol": 1,
+    "executable_sha256": "e7e1244588ea721aa239564a43fa2636611ae965ea8431672fdc06d8c12c280d",
+    "port": 8831,
+    "machine": "tandy1000rsx",
+    "cpu": "i386SX 25 MHz",
+    "ram_kb": 4096,
+    "video": "internal",
+    "time_sync": "disabled"
+  },
+  "machine": {
+    "clone_of": "applib-001-host-desk305-20261128",
+    "disk_bytes": 54525952,
+    "initial_disk_sha256": "cd530f8f9cbb7fd550d5af69632bdb0480d5eca0a5426c654bcb58d40cb32e41",
+    "final_disk_sha256": "feb1a04e87b30f67f27afdac84f66eb829a9ee1bd46518c9b9d657edffec8280",
+    "config_sha256": "c11b4c64bcbc93488e592e003b14675718ada09584167ff24f91ef6f972d91b4",
+    "nvr_sha256": "7658633fe73f0891bdf28818fbd00e832e706c14a54c5abafbcae41a6cbd01d0",
+    "config_source": "qualified Worksheet profile config and NVR; disk from the sealed DeskMate 3.05 host"
+  },
+  "installed_modules": {
+    "DESK.EXE": {
+      "size": 19047,
+      "sha256": "0f2a40243c997276904d2555a117c60eedf0016dde073285e8d63c8345a2eba3"
+    },
+    "WRKSHEET.PDM": {
+      "size": 59590,
+      "sha256": "f41bd48aac9328432fb814bc0636de3dab37080d1fd2d97dc3c2bf7d7a24eccc"
+    },
+    "DMGUF.R89": {
+      "size": 15066,
+      "sha256": "d35c8d241f1f5e3f910df08a6c353689e2029adaa59f3322e5e3c962bf97dd6b"
+    }
+  },
+  "media": {
+    "image": "720 KiB FAT12, label FR06WKS",
+    "bytes": 737280,
+    "sha256": "b98d92810f78f7ccabc5d5a55c648752220924aee20f9d34e00025c272c8c680",
+    "builder": "tools/experimental/application_library_media.py",
+    "members": {
+      "FR06C1.WKS": "9e756a9a49c54b00309b328c42144565e41931ee68f252efae845ca30c7986cd",
+      "FR06C2.WKS": "3f5d1224cce491314d021d5b8cf00b0bc5d92731d421ebae3eacf6895ab1bcfb",
+      "FR06C3.WKS": "69bb4f3238cd45bc1c5c57579d4146082be158ec0ac8fb1babdafd67f864996f",
+      "FR06C4.WKS": "2bed2313ca4da15dd7b5e0720a7ae29a60e92bb624d317616cb256fc19b0e2d1",
+      "FR06C5.WKS": "3547d9afe5e23cfa6ea467a4003cdf5e794db8085984e53b05552950ece729e1",
+      "WMIX.WKS": "c28a2ebe61953b140c251cff1f1b47411323a091e3e2ad8fc8d1149a01db9a07"
+    }
+  },
+  "setup_findings": [
+    "A disk image inheriting the sealed baseline's read-only attribute (mode 0444) is attached correctly but never boots; the guest BIOS reports 'No boot sector on hard disk'. Clearing the write attribute booted the identical bytes.",
+    "A hard reset in this profile stalls after the BIOS memory line and did not return to DOS within a further 23 s of emulated time, so each acceptance trial used a fresh process."
+  ],
+  "sessions": {
+    "socket_session_count": 10,
+    "emulated_ms_total": 422408,
+    "additional_emulated_ms": 44000,
+    "additional_scope": "one 16000 ms boot probe and two aborted 14000 ms post-reset attempts",
+    "scope": "W40 unchanged save, five acceptance trials, three cold reopens, one Find-cell probe"
+  },
+  "no_op_save": {
+    "trial": "W40",
+    "input": "deskmate 2026-11-17 WMIX.WKS staged through the floppy and copied in DOS",
+    "input_sha256": "c28a2ebe61953b140c251cff1f1b47411323a091e3e2ad8fc8d1149a01db9a07",
+    "native_action": "DESK WRKSHEET c:\\wrk\\wmix.wks, File Save As C:\\W40.WKS, no edit",
+    "output_sha256": "c28a2ebe61953b140c251cff1f1b47411323a091e3e2ad8fc8d1149a01db9a07",
+    "output_bytes": 404,
+    "changed_bytes": 0,
+    "result": "byte-identical"
+  },
+  "native_acceptance": {
+    "sequence_per_trial": "fresh launch, DOS prompt, cd C:\\WRK, DESK WRKSHEET <candidate>, capture, F2 Down x4 Enter <name> Enter, capture, quit, extract",
+    "trials": [
+      {
+        "opened": "FR06C1.WKS",
+        "displayed": "empty grid",
+        "saved_as": "N01.WKS",
+        "bytes": 232,
+        "sha256": "9e756a9a49c54b00309b328c42144565e41931ee68f252efae845ca30c7986cd",
+        "comparison": "byte-identical to input",
+        "cold_reopened": false
+      },
+      {
+        "opened": "FR06C2.WKS",
+        "displayed": "ALPHA7 at R1C1, indicator LABEL",
+        "saved_as": "N02.WKS",
+        "bytes": 245,
+        "sha256": "3f5d1224cce491314d021d5b8cf00b0bc5d92731d421ebae3eacf6895ab1bcfb",
+        "comparison": "byte-identical to input",
+        "cold_reopened": false
+      },
+      {
+        "opened": "FR06C3.WKS",
+        "displayed": "123.00 at R1C1, indicator NUMBER",
+        "saved_as": "N03.WKS",
+        "bytes": 253,
+        "sha256": "69bb4f3238cd45bc1c5c57579d4146082be158ec0ac8fb1babdafd67f864996f",
+        "comparison": "byte-identical to input",
+        "cold_reopened": true
+      },
+      {
+        "opened": "FR06C4.WKS",
+        "displayed": "2.00 R1C1, 3.00 R1C2, MIX7 R3C2, FNORD R5C4",
+        "saved_as": "N04.WKS",
+        "bytes": 293,
+        "sha256": "2bed2313ca4da15dd7b5e0720a7ae29a60e92bb624d317616cb256fc19b0e2d1",
+        "comparison": "byte-identical to input",
+        "cold_reopened": true
+      },
+      {
+        "opened": "FR06C5.WKS",
+        "displayed": "cell at R99C99 outside the initial viewport; extent 99,99",
+        "saved_as": "N05.WKS",
+        "bytes": 252,
+        "sha256": "3547d9afe5e23cfa6ea467a4003cdf5e794db8085984e53b05552950ece729e1",
+        "comparison": "byte-identical to input",
+        "cold_reopened": true
+      }
+    ],
+    "normalization_observed": false
+  },
+  "pointer_rule": {
+    "specimens": 44,
+    "descriptors": 220,
+    "start_pointer_base": 14304,
+    "start_pointer_base_hex": "0x71E0",
+    "distinct_bases": 1,
+    "span_invariant": "end - start == count * size in every descriptor",
+    "shipped_sample_base_hex": "0x6CE0",
+    "rebased_copy_accepted_natively": true,
+    "note": "base 0x71E0 = 29152; earlier reports listed 14304 only after subtracting the 176-byte cell region start"
+  },
+  "lotus": {
+    "specimen": "LOTUS-DM\\SYNTH001.WK1",
+    "bytes": 1443,
+    "sha256": "d05f8e1085b7995f27b8c23e2aaa02b60fc2eb28174cd34cb2ff789963ed372a",
+    "stopped_disk_sha256": "fa626de115c9701df774b16a9cfe294ca1b8671a77ed1d94538af52a50728c9a",
+    "first_bytes_hex": "000002000604060008000000000000000200960006000000000002002f0001000102000100",
+    "container": "Lotus 1-2-3 WK1 record stream",
+    "bof_record_type": "0x0000",
+    "bof_version": "0x0406",
+    "deskmate_container": false,
+    "hypothesis": "H-SS1 refuted",
+    "limits": "header and framing identification only; no WK1 decoding, no conversion, Lotus not installed or run",
+    "record_stream": "34 records of (u16 type, u16 length, payload) from offset 0, ending exactly at byte 1443 with a 0x0001 record of length 0",
+    "record_count": 34,
+    "trailing_residue_bytes": 0
+  },
+  "writer": {
+    "module": "src/deskmate_formats/worksheet_writer.py",
+    "entry_points": [
+      "build",
+      "write_new",
+      "check_pointers"
+    ],
+    "supported": [
+      "empty sheet",
+      "single-line CP437 labels",
+      "plain numbers with the native default display string",
+      "mixed cells at distinct coordinates 1..99"
+    ],
+    "refused": [
+      "formulas",
+      "inputs",
+      "text blocks",
+      "out-of-range and duplicate coordinates",
+      "empty, NUL, control or non-CP437 labels",
+      "labels over 255 bytes",
+      "NaN and infinities",
+      "non-default number formats",
+      "non-default column widths"
+    ],
+    "reader_change": "parse_bytes gained an optional expect_pointer_base argument; default behaviour is unchanged"
+  },
+  "portable_verification": {
+    "worksheet_writer_tests": 15,
+    "worksheet_native_tests": 13,
+    "native_corpus_files": 44,
+    "tool_generated_fixtures": [
+      "tests/fixtures/application-generated/worksheet/tool-generated/fr06c3.wks",
+      "tests/fixtures/application-generated/worksheet/tool-generated/fr06c4.wks",
+      "tests/fixtures/application-generated/worksheet/tool-generated/fr06c5.wks"
+    ]
+  },
+  "limitations": [
+    "One guest, one installation and one machine profile; no second-party reproduction.",
+    "The R99C99 boundary rests on stored bytes and independent parsing, not on a viewport capture.",
+    "The Search menu's Find cell searches values, not coordinates.",
+    "No static analysis of WRKSHEET.PDM; the rebasing rule is a measured layout property.",
+    "Formula, input and text-block generation remain unsupported."
+  ],
+  "private_evidence": "Campaign captures, journals, the guest image and the staged floppy remain outside Git."
+}
