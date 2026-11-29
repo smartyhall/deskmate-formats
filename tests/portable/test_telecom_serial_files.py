@@ -58,5 +58,84 @@ class PayloadTest(unittest.TestCase):
         self.assertEqual(len(serial_files.BINARY_PAYLOAD), 32)
 
 
+class PortAndGuardTest(unittest.TestCase):
+    def test_default_port_is_the_qualified_com1(self):
+        self.assertEqual(serial_files.DEFAULT_COM, 1)
+
+    def test_port_matches_requires_the_automation_device(self):
+        self.assertTrue(serial_files.port_matches({'port': 1, 'device': 'automation'}, 1))
+        self.assertFalse(serial_files.port_matches({'port': 2, 'device': 'automation'}, 1))
+        self.assertFalse(serial_files.port_matches({'port': 1, 'device': 'pipe'}, 1))
+        self.assertFalse(serial_files.port_matches({}, 1))
+
+    def test_prompt_and_queue_must_be_verified_before_mutation(self):
+        self.assertEqual(serial_files.ready_problems(True, 0), [])
+        self.assertEqual(serial_files.ready_problems(False, 0), ['no DOS prompt on screen'])
+        self.assertEqual(serial_files.ready_problems(True, 3),
+                         ['3 bytes still queued on the serial port'])
+        self.assertEqual(len(serial_files.ready_problems(False, 3)), 2)
+
+
+class FakeSerial:
+    def __init__(self, data=b'', error=None):
+        self.data = data
+        self.error = error
+
+    def receive_all(self):
+        if self.error:
+            raise self.error
+        return self.data, {'pos': 100, 'initial_taken': 2, 'initial_pending': 0}
+
+
+class FakeStation:
+    def __init__(self, name, serial):
+        self.name = name
+        self.serial = serial
+
+
+class DrainAndOutcomeTest(unittest.TestCase):
+    def test_final_output_is_accounted_for(self):
+        receipt = {}
+        events = []
+        data = serial_files.drain(FakeStation('a', FakeSerial(b'SOH' + bytes([1]))),
+                                  receipt, events.append)
+        self.assertEqual(data, b'SOH' + bytes([1]))
+        self.assertEqual(receipt['final_output']['a']['bytes'], 4)
+        self.assertEqual(receipt['final_output']['a']['sha256'],
+                         serial_files.sha256(b'SOH' + bytes([1])))
+        self.assertEqual(events[0]['event'], 'final_receive')
+
+    def test_final_read_failure_is_recorded_not_swallowed(self):
+        receipt = {}
+        events = []
+        serial_files.drain(FakeStation('b', FakeSerial(error=serial_files.LinkError('gone'))),
+                           receipt, events.append)
+        self.assertIn('error', receipt['final_output']['b'])
+        self.assertEqual(events[0]['event'], 'final_receive_error')
+        self.assertFalse(serial_files.script_outcome(receipt)['script_completed'])
+
+    def test_completed_script_is_not_a_verified_transfer(self):
+        receipt = {'stations': {'a': {'prompt': True, 'ready_problems': []},
+                                'b': {'prompt': True, 'ready_problems': []}},
+                   'final_output': {'a': {'bytes': 0}, 'b': {'bytes': 0}}}
+        outcome = serial_files.script_outcome(receipt)
+        self.assertTrue(outcome['script_completed'])
+        self.assertFalse(outcome['verified_transfer'])
+
+    def test_failed_guard_blocks_completion(self):
+        receipt = {'stations': {'a': {'prompt': False, 'ready_problems': ['no DOS prompt on screen']}},
+                   'error': 'a: port 2 is not COM1'}
+        outcome = serial_files.script_outcome(receipt)
+        self.assertFalse(outcome['script_completed'])
+        self.assertEqual(len(outcome['errors']), 3)
+
+    def test_leftover_bytes_block_completion(self):
+        receipt = {'stations': {'a': {'prompt': True, 'ready_problems': []}},
+                   'final_output': {'a': {'bytes': 4}}}
+        outcome = serial_files.script_outcome(receipt)
+        self.assertFalse(outcome['script_completed'])
+        self.assertEqual(outcome['unexpected_final_bytes'], {'a': 4})
+
+
 if __name__ == '__main__':
     unittest.main()

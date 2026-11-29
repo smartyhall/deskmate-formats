@@ -2480,8 +2480,8 @@
       "caption": "Station B's DeskMate Telecom terminal shows the application's own RING and CONNECT 300 lines followed by STATION A TO STATION B 002, the marker typed into station A.",
       "alt": "Blue Telecom terminal with the lines RING, CONNECT 300 and STATION A TO STATION B 002 above an On Line status line.",
       "rights_note": "Answerer terminal (station B) after the paired virtual-modem session; text originated in station A. Native DeskMate 3.05 Telecom framebuffer, unaltered. Historical UI documentation under the operator's 2026-11-21 authorization. Original interface: Tandy Corporation. Original vendor rights are retained.",
-      "page_id": "research.telecom-001",
-      "section_heading": "Bidirectional native terminal communication",
+      "page_id": "research.telecom-002",
+      "section_heading": "Native terminal communication, both directions",
       "loading": "eager"
     },
     {
@@ -2497,8 +2497,8 @@
       "caption": "Station A's DeskMate Telecom terminal shows STATION B ACKNOWLEDGES 002, the marker typed into station B, with the caller showing no local echo of its own typing.",
       "alt": "Blue Telecom terminal with a single line reading STATION B ACKNOWLEDGES 002 and an On Line status line.",
       "rights_note": "Caller terminal (station A) during the same session; text originated in station B. Native DeskMate 3.05 Telecom framebuffer, unaltered. Historical UI documentation under the operator's 2026-11-21 authorization. Original interface: Tandy Corporation. Original vendor rights are retained.",
-      "page_id": "research.telecom-001",
-      "section_heading": "Bidirectional native terminal communication",
+      "page_id": "research.telecom-002",
+      "section_heading": "Native terminal communication, both directions",
       "loading": "eager"
     },
     {
@@ -2514,8 +2514,8 @@
       "caption": "DeskMate Telecom's Transfer File dialog with a receive target named, the Send/Receive and ASCII/Xmodem radio groups, the line-ending filters and the 20-second timeout.",
       "alt": "Centered Transfer File dialog with a file list at left, a Filename box reading RECV9.BIN, Send and ASCII radio groups, three filter checkboxes and a Timeout box reading 20.",
       "rights_note": "Transfer File dialog captured while building an Autolog transfer row on station A. Native DeskMate 3.05 Telecom framebuffer, unaltered. Historical UI documentation under the operator's 2026-11-21 authorization. Original interface: Tandy Corporation. Original vendor rights are retained.",
-      "page_id": "research.telecom-001",
-      "section_heading": "Bidirectional native terminal communication",
+      "page_id": "research.telecom-002",
+      "section_heading": "The native transfer surface",
       "loading": "eager"
     }
   ]

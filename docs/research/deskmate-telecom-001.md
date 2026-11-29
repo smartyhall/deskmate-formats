@@ -7,6 +7,10 @@ Everything ran on one laboratory host with synthetic station identities and a
 fictional extension; no public telephone number, online service or third-party
 server was contacted.
 
+The follow-on campaign is recorded in the
+[Telecom 002 report](deskmate-telecom-002.md): it demonstrates bidirectional
+native terminal display and records its native file transfer as not completed.
+
 ## What was established
 
 Two disposable Tandy 1000 RSX guests, each with its own machine directory,

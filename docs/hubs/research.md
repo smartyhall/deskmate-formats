@@ -67,6 +67,7 @@ its run, oldest first.
 - **November 27, 2026** — [Historical DeskMate utility qualification](../research/historical-utility-qualification-20261127.md)
 - **November 28, 2026** — [Release Installation Atlas 001: the nine-disk DeskMate 3.05](../research/release-installation-atlas-001.md)
 - **November 28, 2026** — [DeskMate Telecom and paired virtual modems](../research/deskmate-telecom-001.md)
+- **November 29, 2026** — [DeskMate Telecom: bidirectional terminals and an attempted transfer](../research/deskmate-telecom-002.md)
 
 Three entries in this section carry no run date. The
 [TVDog descriptive directory index review](../ecosystem/tvdog-directory-index-review.md)

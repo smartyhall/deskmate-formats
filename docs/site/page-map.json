@@ -1144,6 +1144,19 @@
       "is_hub": false,
       "role": "current-guide",
       "source": "docs/ecosystem/profile-print-magic.md"
+    },
+    {
+      "id": "research.telecom-002",
+      "slug": "research/telecom-002",
+      "title": "DeskMate Telecom: bidirectional terminals and an attempted transfer",
+      "section": "research",
+      "subsection": "Application and system studies",
+      "order": 97,
+      "summary": "Dated follow-on to Telecom 001: both native terminals display each other, Layer A runs both ways, and the native file transfer is recorded as not completed.",
+      "date": "2026-11-29",
+      "is_hub": false,
+      "role": "dated-research",
+      "source": "docs/research/deskmate-telecom-002.md"
     }
   ]
 }

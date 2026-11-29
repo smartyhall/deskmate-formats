@@ -4,7 +4,9 @@ A practical procedure for bringing two emulated DeskMate stations into a native
 Telecom session on one host. It assumes the laboratory, authorization and
 evidence rules in [AGENTS.md](../../AGENTS.md) and the automation conventions in
 the [graphical automation runbook](graphical-automation-runbook.md). Read the
-[Telecom 001 report](deskmate-telecom-001.md) for what the procedure established.
+[Telecom 001 report](deskmate-telecom-001.md) for how the connection was first
+established, and the [Telecom 002 report](deskmate-telecom-002.md) for the
+bidirectional terminal result and the transfer attempt that did **not** complete.
 
 Everything here stays on loopback. Use fictional station identities and
 fictional extensions, and never dial anything that is not this host's own
@@ -143,6 +145,63 @@ reports it under `undelivered` with its hex identity, and separates `accepted`,
 The per-station `capabilities` block lists which commands were applied, which
 selectors were only recorded, and which commands were rejected, so a run cannot
 silently claim a configuration it did not apply.
+
+## 5a. Bidirectional terminal, as independently demonstrated
+
+This is the sequence that produced two terminals showing each other's text in
+Telecom 002, with a receipt of 26 bytes in each direction. It is a different
+shape from the single-originate run above and is the one to reproduce first.
+
+1. On the **answering** station (B), build one Autolog row: `Commands` → `Wait…`.
+   The string field does not take keyboard text reliably in this edition; the row
+   this campaign produced reads `Wait For "", 30 seconds` and still works,
+   because executing the row is what makes the application read the port.
+2. On the **calling** station (A), build one row: `Commands` → `Call…` with the
+   fictional extension.
+3. Leave both lists selected with **no modal dialog open**. This is not optional:
+   a `Ctrl+E` delivered while a dialog holds focus does not start the list, and
+   the receipt then shows no `dial` event at all.
+4. Start the relay (section 5), then send `Ctrl+E` to B, and about one second
+   later to A.
+5. Expect `RING` to B and `CONNECT 300` to both, then `connection` in the receipt.
+   Both applications switch to their terminal view and show **On Line**.
+6. Type a distinct marker into each terminal. The caller does not echo its own
+   typing; the text appears at the far end, in the other application's terminal.
+7. Take a framebuffer capture of **each** terminal after both markers have been
+   typed. That pair of captures is the evidence; the byte counters alone are not.
+
+The relay's JSON control channel is how a step is delivered while the relay owns
+the sockets: write `{"station": "b", "action": "key", "mods": ["ctrl"],
+"code": 18}` to the control file and the relay executes it, journals the intent
+and the outcome, and writes a result file. An accepted control instruction is not
+proof that the application acted on it — check the guest's screen.
+
+## 5b. Transfer steps — documented, NOT qualified
+
+Telecom 002 mapped this surface but never completed a transfer (no dial, no
+carrier, zero bytes). Treat every step below as untested procedure, not as a
+recipe that works, and do not report a transfer as verified until an image
+extraction confirms the destination bytes.
+
+1. `Transfer file…` is a row in the **Autolog** list, not a terminal command:
+   press `F3` then `T`, and the *Transfer File* dialog opens.
+2. With the pointer, click the `Filename:` field and type a name, click `Send` or
+   `Receive`, click `ASCII` or `Xmodem`, and accept with `OK`. The keyboard moves
+   the file list (`B` jumps to `B128.BIN`) and `Tab` reaches the filename field,
+   but it does **not** change the radio buttons reliably; the pointer does.
+3. The row appears as `"file",S|R,A,<timeout> seconds`. The third field stayed
+   `A` in every row this campaign created, even with `Xmodem` visibly selected.
+   Its meaning is unresolved; do not read it as ASCII or as XMODEM.
+4. Use a **fresh destination name** so the application does not raise
+   `OVERWRITE`, and keep the two roles straight: the caller dials, the answerer
+   waits, and either one may be the sender.
+5. Capture the first protocol exchange before interpreting it. Block size,
+   checksum or CRC, acknowledgments, termination and padding come from the wire,
+   never from the menu label.
+
+The [Telecommunications 003 procedure](deskmate-telecom-003-procedure.md) is the
+attempt that is planned next; sections 5a and 5b above are the parts of it that
+already exist, with 5a demonstrated and 5b only documented.
 
 ## 6. Failure signatures
 

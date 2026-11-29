@@ -1,0 +1,210 @@
+{
+  "schema": "deskmate-telecom-activity/1",
+  "campaign": "telecommunications-002",
+  "observed": "2026-11-28/2026-11-29 host local time; exact UTC instant not recorded",
+  "branch": "freebuff/telecommunications-002",
+  "base_commit": "def3987",
+  "status": "incomplete: bidirectional native terminal and Layer A verified; native file transfer measured as not completed",
+  "stations": {
+    "a": {
+      "role": "caller in the native session, receiver in the transfer attempt",
+      "guest_os": "MS-DOS 5.00",
+      "deskmate": "3.05 nine-disk installation on a tandy1000rsx guest",
+      "automation_endpoint": "127.0.0.1:8771",
+      "layer_a_port": "COM1 (automation character device)",
+      "telecom_port": "COM2 (automation character device)",
+      "telecom_executable": {
+        "guest_path": "DESKMATE/TELECOM.PDM",
+        "bytes": 35661,
+        "sha256": "492015d6d2bc51de123d61636cc97aacf4e78efd8576c23c3c2eab8061fb34b5"
+      },
+      "disk_image_sha256_prefix": "21021c04dad1f20f4700442c191e4222"
+    },
+    "b": {
+      "role": "answerer in the native session, sender in the transfer attempt",
+      "guest_os": "MS-DOS 5.00",
+      "deskmate": "3.05 nine-disk installation on a tandy1000rsx guest",
+      "automation_endpoint": "127.0.0.1:8772",
+      "layer_a_port": "COM1 (automation character device)",
+      "telecom_port": "COM2 (automation character device)",
+      "telecom_executable": {
+        "guest_path": "DESKMATE/TELECOM.PDM",
+        "bytes": 35661,
+        "sha256": "492015d6d2bc51de123d61636cc97aacf4e78efd8576c23c3c2eab8061fb34b5"
+      },
+      "disk_image_sha256_prefix": "175575d565c018108800e44302cea956"
+    }
+  },
+  "layer_a": {
+    "transport": "campaign NullModem relay between the two guests' COM1 automation devices",
+    "receipts": [
+      "layer-a-05",
+      "layer-a-06"
+    ],
+    "sentinel": {
+      "byte": "0x1a",
+      "role": "DOS end-of-input byte appended to each source file",
+      "in_payload": false,
+      "in_destination": false
+    },
+    "directions": [
+      {
+        "direction": "a_to_b",
+        "payload": {
+          "bytes": 78,
+          "sha256": "ea8e4475fc3a3a6c9b948c024ae209a59d4ba48dfe685300c2e3e682889ca1d4",
+          "hex": "4445534b4d4154452054454c45434f4d20303032204c4159455220410d0a53544154494f4e204120544f2053544154494f4e20420d0a53594e5448455449432054455854205041594c4f41440d0a"
+        },
+        "transmitted_bytes": 79,
+        "observed_wire_bytes": 79,
+        "destination": {
+          "guest_path": "RECVA.TXT",
+          "bytes": 79,
+          "sha256": "5ad7184e61688ee41e0bd91c07c72369a200814539134de2d8ad26fa7e5ef828",
+          "comparison": {
+            "source": {
+              "bytes": 78,
+              "sha256": "ea8e4475fc3a3a6c9b948c024ae209a59d4ba48dfe685300c2e3e682889ca1d4"
+            },
+            "received": {
+              "bytes": 79,
+              "sha256": "5ad7184e61688ee41e0bd91c07c72369a200814539134de2d8ad26fa7e5ef828"
+            },
+            "identical": false,
+            "first_difference_offset": 0,
+            "padding_bytes": 1,
+            "truncated_bytes": 0
+          }
+        }
+      },
+      {
+        "direction": "b_to_a",
+        "payload": {
+          "bytes": 32,
+          "sha256": "7430e6b502854271f97d139dc22fbd21ef7fa1ee8debba1384f4237c6523106a",
+          "hex": "000102032b2b2b0405062b411b5b306d7f808e9aa0aabfc0c7d1e0f0feff2d2b"
+        },
+        "transmitted_bytes": 33,
+        "observed_wire_bytes": 33,
+        "destination": {
+          "guest_path": "RECVB.BIN",
+          "bytes": 33,
+          "sha256": "b75f2b00817501c476a037490d2d64a8cc22f7c86817c2efe850a8af7052a4d3",
+          "comparison": {
+            "source": {
+              "bytes": 32,
+              "sha256": "7430e6b502854271f97d139dc22fbd21ef7fa1ee8debba1384f4237c6523106a"
+            },
+            "received": {
+              "bytes": 33,
+              "sha256": "b75f2b00817501c476a037490d2d64a8cc22f7c86817c2efe850a8af7052a4d3"
+            },
+            "identical": false,
+            "first_difference_offset": 0,
+            "padding_bytes": 1,
+            "truncated_bytes": 0
+          }
+        }
+      }
+    ],
+    "leading_byte": {
+      "value": "0x60",
+      "present_in_destination": true,
+      "present_in_wire_journal": false,
+      "explanation": "unresolved; one earlier probe was clean"
+    },
+    "observed_wire_counts": {
+      "a_to_b": 79,
+      "b_to_a": 33,
+      "repeat_run_identical": true
+    },
+    "note": "payload length, transmitted length (payload + sentinel) and destination length are distinct quantities; no byte-exact delivery is claimed"
+  },
+  "native_terminal": {
+    "receipt": "paired-04",
+    "dial_events": 1,
+    "connection_events": 1,
+    "baud": 300,
+    "bytes": {
+      "a_to_b": 26,
+      "b_to_a": 26
+    },
+    "markers": [
+      {
+        "origin": "a",
+        "text": "STATION A TO STATION B 002",
+        "bytes": 26,
+        "displayed_on": "b",
+        "framebuffer": {
+          "sha256": "6da9772acc91954e1ce041155848399624f172142b48a3290b8f10a42f1aa84a",
+          "bytes": 7165
+        }
+      },
+      {
+        "origin": "b",
+        "text": "STATION B ACKNOWLEDGES 002",
+        "bytes": 26,
+        "displayed_on": "a",
+        "framebuffer": {
+          "sha256": "bbfc7bb8780b8661012bdbdeeeaa3bb8b32441ed7b8b03fb75ff259223df9738",
+          "bytes": 6907
+        }
+      }
+    ],
+    "note": "each marker is counted as wire bytes and as a framebuffer observation; neither is inferred from the other"
+  },
+  "transfer_attempt": {
+    "receipt": "xfer-01",
+    "rows": {
+      "a": [
+        "Call 5550100",
+        "Transfer \"RECV9.BIN\",R,A,20 seconds"
+      ],
+      "b": [
+        "Wait For \"\", 30 seconds",
+        "Transfer \"SEND.BIN\",S,A,20 seconds"
+      ]
+    },
+    "source_file": {
+      "guest_path": "SEND.BIN",
+      "bytes": 64,
+      "sha256": "ce7ccfd59b8c3d5ca8bb16d35920e9373a5742e0017ca2e2eceafc44324cc657"
+    },
+    "observed": {
+      "a_to_b_bytes": 0,
+      "b_to_a_bytes": 0,
+      "dial_events": 0,
+      "connection_events": 0,
+      "station_a_screen": "OVERWRITE prompt for RECV9.BIN, then Processing",
+      "station_b_screen": "Off Line"
+    },
+    "conclusion": "failed below the protocol; no framing, checksum, block-size, termination or padding observation exists",
+    "row_third_field": {
+      "value": "A",
+      "meaning": "unresolved",
+      "note": "stayed A in every created row, including rows with the Xmodem radio selected"
+    }
+  },
+  "documentary_exemplars": {
+    "telecom-002/b-terminal-a-marker.png": {
+      "sha256": "6da9772acc91954e1ce041155848399624f172142b48a3290b8f10a42f1aa84a",
+      "bytes": 7165
+    },
+    "telecom-002/a-terminal-b-marker.png": {
+      "sha256": "bbfc7bb8780b8661012bdbdeeeaa3bb8b32441ed7b8b03fb75ff259223df9738",
+      "bytes": 6907
+    },
+    "telecom-002/transfer-file-dialog.png": {
+      "sha256": "98674e375ddba4aa9d47fb83bb0e24847c0697c21ad3c95b82390fa91fc04cfe",
+      "bytes": 22994
+    }
+  },
+  "limitations": [
+    "no completed native file transfer",
+    "straight ASCII transformations not measured",
+    "cross-version matrix has no executed cell; the 35,695-byte edition was not located as a runnable image",
+    "Layer A leading 0x60 byte unexplained",
+    "Autolog Wait string did not persist in the dialog",
+    "the transfer attempt's failure cause is not isolated; list focus is a hypothesis"
+  ]
+}

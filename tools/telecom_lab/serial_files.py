@@ -44,6 +44,8 @@ BINARY_PAYLOAD = bytes([0x00, 0x01, 0x02, 0x03, 0x2B, 0x2B, 0x2B, 0x04,
                         0x7F, 0x80, 0x8E, 0x9A, 0xA0, 0xAA, 0xBF, 0xC0,
                         0xC7, 0xD1, 0xE0, 0xF0, 0xFE, 0xFF, 0x2D, 0x2B])
 EOF = b'\x1a'
+#: The qualified Layer A character device. COM2 carries DeskMate Telecom.
+DEFAULT_COM = 1
 DEBUG_LINE_BYTES = 16
 #: The shipset keeps DEBUG in DOS; the guest PATH does not include it.
 DEBUG_COMMAND = 'C:\\DOS\\DEBUG'
@@ -71,6 +73,70 @@ def debug_commands(name, data):
     lines.append('W 100')
     lines.append('Q')
     return lines
+
+
+
+def port_matches(state, com):
+    """True when the station's attached character device is the intended port."""
+    return state.get('port') == com and state.get('device') == 'automation'
+
+
+def ready_problems(prompt, pending):
+    """Problems that must be fixed before the trial may mutate the guests."""
+    problems = []
+    if not prompt:
+        problems.append('no DOS prompt on screen')
+    if pending:
+        problems.append(f'{pending} bytes still queued on the serial port')
+    return problems
+
+
+def drain(station, receipt, journal):
+    """Read whatever is still in flight and account for it in the receipt."""
+    try:
+        data, meta = station.serial.receive_all()
+    except LinkError as exc:
+        receipt.setdefault('final_output', {})[station.name] = {'error': str(exc)}
+        journal({'event': 'final_receive_error', 'station': station.name, 'error': str(exc)})
+        return None
+    record = {'bytes': len(data), 'pos': meta['pos'],
+              'taken': meta.get('initial_taken'), 'pending': meta.get('initial_pending')}
+    if data:
+        record['sha256'] = sha256(data)
+        record['data'] = data.hex() if len(data) <= 512 else data[:512].hex() + '...'
+    receipt.setdefault('final_output', {})[station.name] = record
+    journal({'event': 'final_receive', 'station': station.name, 'bytes': len(data)})
+    return data
+
+
+def script_outcome(receipt):
+    """Summarise how far the script got, keeping completion apart from verification.
+
+    A completed script means the ordered native commands were issued without a
+    guard failing; it says nothing about whether a file arrived.  Only an
+    external run of ``verify_transfer.py`` against the stopped image can set
+    ``verified_transfer``.
+    """
+    errors = []
+    if 'error' in receipt:
+        errors.append(receipt['error'])
+    for name, station in sorted(receipt.get('stations', {}).items()):
+        if station.get('prompt') is False:
+            errors.append(f'{name}: prompt not verified')
+        for problem in station.get('ready_problems', []) or []:
+            errors.append(f'{name}: {problem}')
+    for name, record in sorted(receipt.get('final_output', {}).items()):
+        if record.get('error'):
+            errors.append(f'{name}: final read failed: {record["error"]}')
+    leftover = {name: record['bytes']
+                for name, record in receipt.get('final_output', {}).items()
+                if record.get('bytes')}
+    return {
+        'script_completed': not errors and not leftover,
+        'errors': errors,
+        'unexpected_final_bytes': leftover,
+        'verified_transfer': bool(receipt.get('verified_transfer', False)),
+    }
 
 
 class Station:
@@ -163,7 +229,9 @@ def main(argv=None):
     parser.add_argument('--b-machine', required=True)
     parser.add_argument('--a-port', type=int, default=8771)
     parser.add_argument('--b-port', type=int, default=8772)
-    parser.add_argument('--com', type=int, default=2)
+    parser.add_argument('--com', type=int, default=DEFAULT_COM,
+                        help='character device the DOS-level trial uses; the '
+                             'qualified Layer A port is COM1 (default 1)')
     parser.add_argument('--baud', type=int, default=9600)
     parser.add_argument('--capture-dir', required=True)
     parser.add_argument('--receipt', required=True)
@@ -176,7 +244,8 @@ def main(argv=None):
         events.append(event)
         print(json.dumps(event), flush=True)
 
-    receipt = {'trial': 'layer-a-bidirectional', 'stations': {'a': {}, 'b': {}},
+    receipt = {'trial': 'layer-a-bidirectional', 'verified_transfer': False,
+               'stations': {'a': {}, 'b': {}},
                'payloads': {
                    'text': {'bytes': len(TEXT_PAYLOAD), 'sha256': sha256(TEXT_PAYLOAD),
                             'data': TEXT_PAYLOAD.hex()},
@@ -189,11 +258,18 @@ def main(argv=None):
     try:
         a = Station('a', args.a_machine, args.a_port, args.com)
         b = Station('b', args.b_machine, args.b_port, args.com)
+        problems = []
         for station in (a, b):
             station.serial.check_attached()
+            state = station.serial.state()
+            receipt['stations'][station.name]['serial_before'] = state
             if station.client.status()['held']:
                 raise SystemExit(f'station {station.name} is held; release it first')
+            if not port_matches(state, args.com):
+                problems.append(f"{station.name}: port {state.get('port')} is not COM{args.com}")
             receipt['stations'][station.name]['cleared'] = station.clear_prompt()
+        if problems:
+            raise SystemExit('; '.join(problems))
         history = {}
         for station in (a, b):
             data, meta = station.serial.receive_all()
@@ -203,10 +279,21 @@ def main(argv=None):
             journal({'event': 'baseline', 'station': station.name, 'pos': meta['pos'],
                      'taken': meta['initial_taken'], 'pending': meta['initial_pending'],
                      'skipped_bytes': len(data)})
+            receipt['stations'][station.name]['baseline'] = {
+                'pos': meta['pos'], 'taken': meta['initial_taken'],
+                'pending': meta['initial_pending'], 'skipped_bytes': len(data)}
+        guard_problems = []
         for station in (a, b):
-            text = station.screen()
-            receipt['stations'][station.name]['prompt'] = any('>' in line for line in text)
-            receipt['stations'][station.name]['prompt_tail'] = [line for line in text if line][-3:]
+            screen = station.screen()
+            prompt = any('>' in line for line in screen)
+            baseline = receipt['stations'][station.name]['baseline']
+            problems = ready_problems(prompt, baseline['pending'])
+            receipt['stations'][station.name]['prompt'] = prompt
+            receipt['stations'][station.name]['prompt_tail'] = [line for line in screen if line][-3:]
+            receipt['stations'][station.name]['ready_problems'] = problems
+            guard_problems.extend(f'{station.name}: {problem}' for problem in problems)
+        if guard_problems:
+            raise SystemExit('; '.join(guard_problems))
         bridge = NullModem(a.serial, b.serial, journal=journal, strict=True)
         relay = Relay(bridge).start()
 
@@ -261,7 +348,7 @@ def main(argv=None):
         relay = None
         time.sleep(0.5)
         for station in (a, b):
-            station.serial.receive_all()
+            drain(station, receipt, journal)
         for station in (a, b):
             receipt['stations'][station.name]['status'] = station.serial.state()
         receipt['transport'] = {'totals': bridge.totals, 'offered': bridge.offered,
@@ -279,9 +366,11 @@ def main(argv=None):
         for station in (a, b):
             if station is not None:
                 station.close()
+        receipt['outcome'] = script_outcome(receipt)
         Path(args.receipt).write_text(json.dumps(receipt, indent=1), encoding='utf-8')
         print(f'receipt {args.receipt}')
-    return 0 if 'error' not in receipt else 1
+        print(json.dumps(receipt['outcome'], indent=1))
+    return 0 if receipt['outcome']['script_completed'] else 1
 
 
 if __name__ == '__main__':

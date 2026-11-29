@@ -65,15 +65,26 @@ The experiment runs at the DOS prompt on both guests, not inside DeskMate. Each
 direction carries a different payload, and the receiving station is stopped
 before the destination file is read out of the image:
 
-| Direction | Payload | Source bytes | Destination file | Destination bytes | Result |
+| Direction | Payload bytes (sentinel excluded) | Transmitted bytes (payload + `0x1a`) | Destination file | Destination bytes | Result |
 | --- | --- | --- | --- | --- | --- |
-| A → B | printable text, `0x1a` terminated | 78 | `RECVA.TXT` | 79 | payload crossed; one leading byte added |
-| B → A | binary, `0x1a` terminated | 32 | `RECVB.BIN` | 33 | payload crossed; one leading byte added |
+| A → B | 78 | 79 | `RECVA.TXT` | 79 | payload crossed; one leading `0x60` byte, sentinel removed |
+| B → A | 32 | 33 | `RECVB.BIN` | 33 | payload crossed; one leading `0x60` byte, sentinel removed |
+
+Every length in this report is stated with its scope, because three different
+numbers describe each direction. The **payload** is the synthetic data the
+campaign authored (78 and 32 bytes). The **transmitted** stream is the payload
+plus the single `0x1a` sentinel that ends the DOS `COPY` (79 and 33 bytes). The
+**destination file** is not a byte-exact copy of either: it is the payload with
+one leading `0x60` byte added and the sentinel removed, so it happens to be the
+same length as the transmitted stream for a different composition. No byte-exact
+delivery is claimed for Layer A.
 
 Both receivers reported DOS's own `1 file(s) copied`. The relay journal holds the
 exact bytes it carried in each direction, so guest transmission, transport
 observation, destination acceptance and the post-hoc image comparison are four
-separate records rather than one inferred claim.
+separate records rather than one inferred claim. The sanitized identities,
+counts and hashes are published in
+[`docs/evidence/telecom-002-activity.json`](../evidence/telecom-002-activity.json).
 
 Source and destination identities:
 
@@ -187,7 +198,7 @@ application's own *Transfer File* dialog. Recorded directly from the dialog:
 | `Filename:` | editable name, filled from the list selection | — |
 | Directory line | `C:\DESKMATE` | current directory |
 | Direction | `Send` / `Receive` | `Send` |
-| Protocol | `ASCII` / `Xmodem` | `Xmodem` |
+| Protocol | `ASCII` / `Xmodem` | `ASCII` |
 | `Add line feed after carriage return` | checkbox | off |
 | `Strip line feed after carriage return` | checkbox | off |
 | `Straight ASCII transfer` | checkbox | off |
@@ -196,12 +207,22 @@ application's own *Transfer File* dialog. Recorded directly from the dialog:
 | `Timeout:` | seconds | `20` |
 | Buttons | `OK`, `CANCEL` | — |
 
-Two facts follow directly from the dialog and matter for the protocol section:
-the application's *default* transfer is XMODEM send, and the same dialog carries
-the **Straight ASCII** options, including the start string and CR/LF filters —
-so ASCII mode is a distinct path in the same surface, not a synonym for XMODEM.
+Two facts follow from the dialog and matter for the protocol section. First, the
+defaults are **Send** and **ASCII** — the `Xmodem` radio is present and
+unselected when the dialog opens, and the campaign's own capture shows the
+`ASCII` radio marked while `Xmodem` is empty. An earlier draft of this report
+stated the reverse; the capture is authoritative and the correction is recorded
+here. Second, the same dialog carries the **Straight ASCII** options, including
+the start string and CR/LF filters, so ASCII mode is a distinct path in the same
+surface rather than a synonym for XMODEM.
+
 Neither the dialog text nor the menu name establishes block size, checksum form
-or termination; those are measured in the next section.
+or termination. The Autolog row the dialog produces reads
+`"file",S|R,A,<timeout> seconds`, and the third field stayed `A` in **every row
+this campaign created**, including rows made with the `Xmodem` radio visibly
+selected. Its meaning is therefore unresolved: it is not evidence that `A`
+means ASCII, and not evidence that the radio is ignored. Only a completed
+transfer with a wire capture can settle it.
 
 ## The transfer experiment as run
 
@@ -222,28 +243,31 @@ That is itself a finding, recorded under [driving the transfer surface](#driving
 
 ### What the run produced
 
-Station A executed its rows and reached its own receive path — the application
-raised **`OVERWRITE — File already exists, overwrite?`** for `RECV9.BIN` and then
-sat in **`Processing…`** — while station B showed **`Off Line`**. The transport
-receipt for that session records **zero bytes in both directions**:
+Station A's list demonstrably started: its own screen raised
+**`OVERWRITE — File already exists, overwrite?`** for `RECV9.BIN` and then sat in
+**`Processing…`**, which is the receiving side of a `Transfer` row. Station B's
+list left no guest-visible evidence of its `Transfer` row — it showed
+**`Off Line`** — so this report does **not** claim both scripts ran in order.
+The transport receipt for that session records **zero bytes in both directions**:
 
 ```
 totals {'a_to_b': 0, 'b_to_a': 0} status complete
 ```
 
-with no `dial` and no `connection` event. The failure is therefore *below* the
-transfer: the calling station never put a dial string on the wire, so the virtual
-modem pair never connected, and the receiving application waited for a carrier
-that did not exist. The attempt says nothing about XMODEM, ASCII framing or
-padding, and this report does not claim otherwise.
+That absence is the **measured** part: no dial string and no `CONNECT` reached
+the relay, and zero bytes crossed. The failure is therefore *below* the transfer:
+the calling station never put a dial string on the wire, the virtual modem pair
+never connected, and the receiving side waited for a carrier that did not exist.
+The attempt says nothing about XMODEM, ASCII framing or padding, and this report
+does not claim otherwise.
 
-The controlled variable for the next attempt is the dial, not the protocol: the
-earlier paired sessions that *did* connect executed `Ctrl+E` on a station whose
-Autolog list had focus, and this attempt executed it while a station-held dialog
-had focus. The receipt's absence of a `dial` event is the evidence for that
-distinction, and the pointer control path added to the relay (`{"action":
-"click"}`) is what a later campaign should use to guarantee list focus before
-`Ctrl+E`.
+A **hypothesis** — not a finding — is that the executing station's Autolog list
+did not hold focus, because the earlier paired sessions that did connect ran
+`Ctrl+E` from a list that had focus and this attempt ran it after dialog work.
+Nothing in this campaign isolated that variable, so it is recorded for the next
+procedure to test rather than presented as the cause. The relay's pointer control
+path (`{"action": "click"}`) exists to make list focus an explicit, verified step
+before `Ctrl+E`.
 
 ## Driving the transfer surface
 
@@ -345,7 +369,8 @@ covered by portable tests.
 - Drive menus and radio buttons with the pointer, and use the keyboard only for
   the file list and text fields. The two input paths fail in different, silent
   ways; the campaign's failures came from mixing them.
-  receipt as the signal that the script never started.
+- Verify list focus before `Ctrl+E`, and read the receipt's missing `dial` event
+  as the signal that the script never started.
 - Create the receive target as a *new* name so the application does not raise
   `OVERWRITE`, or answer that prompt with a pointer click.
 - Use a 64-byte source for the first block: it makes padding policy visible in a
@@ -355,3 +380,11 @@ covered by portable tests.
   `ACK`/`NAK`) is what settles it.
 - PC-Link work should wait for that capture, and should reuse the same relay,
   verifier and pointer qualification rather than a new transport.
+
+## Next: Telecommunications 003
+
+The next campaign's procedure is written, and deliberately not executed:
+[Telecommunications 003 — procedure](deskmate-telecom-003-procedure.md). It keeps
+connection qualification and transfer qualification separate, reproduces the
+connected session before it attempts a transfer, and treats this report's
+incomplete result as the state to build on.

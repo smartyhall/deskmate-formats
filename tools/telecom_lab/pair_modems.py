@@ -35,6 +35,7 @@ sent or received is journaled.
 """
 import argparse
 import json
+import re
 import sys
 import time
 from pathlib import Path
@@ -63,42 +64,160 @@ def build_station(machine, port, com, number, baud, auto_answer, label):
     return {'client': client, 'serial': serial, 'modem': modem, 'label': label}
 
 
+CONTROL_ACTIONS = ('key', 'keys', 'text', 'click', 'capture')
+CONTROL_MODIFIERS = {'ctrl': 0x1D, 'alt': 0x38}
+CONTROL_MAX_CODES = 32
+CONTROL_MAX_TEXT = 256
+CONTROL_LABEL = re.compile(r'[A-Za-z0-9._-]{1,64}')
+
+
+class ControlCommandError(ValueError):
+    """A control instruction that failed validation before any mutation."""
+
+
+def _bounded_int(value, low, high, field):
+    if type(value) is not int or not low <= value <= high:
+        raise ControlCommandError(f'{field} must be an integer {low}..{high}')
+    return value
+
+
+def validate_control(command, stations):
+    """Return a normalized instruction, or raise before anything is sent.
+
+    Everything a driver can get wrong is refused here rather than discovered
+    half-way through a mutation: unknown actions, unknown or absent stations,
+    unknown modifiers (which must never silently become Ctrl), out-of-range key
+    codes, oversized code lists, non-ASCII text and unsafe capture labels.
+    """
+    if not isinstance(command, dict):
+        raise ControlCommandError('control command must be a JSON object')
+    action = command.get('action')
+    if action not in CONTROL_ACTIONS:
+        raise ControlCommandError(f'unknown action {action!r}')
+    name = command.get('station')
+    if not isinstance(name, str) or stations.get(name) is None:
+        raise ControlCommandError(f'unknown station {name!r}')
+    clean = {'station': name, 'action': action}
+    if action == 'key':
+        mods = command.get('mods', [])
+        if not isinstance(mods, list):
+            raise ControlCommandError('mods must be a list')
+        for mod in mods:
+            if mod not in CONTROL_MODIFIERS:
+                raise ControlCommandError(f'unknown modifier {mod!r}')
+        clean['mods'] = list(mods)
+        clean['code'] = _bounded_int(command.get('code'), 1, 0x7F, 'code')
+    elif action == 'keys':
+        codes = command.get('codes')
+        if not isinstance(codes, list) or not 1 <= len(codes) <= CONTROL_MAX_CODES:
+            raise ControlCommandError(
+                f'codes must be a list of 1..{CONTROL_MAX_CODES} key codes')
+        clean['codes'] = [_bounded_int(code, 1, 0x7F, 'code') for code in codes]
+        gap = command.get('gap', 0.2)
+        if type(gap) not in (int, float) or not 0 <= gap <= 5:
+            raise ControlCommandError('gap must be a number of seconds 0..5')
+        clean['gap'] = float(gap)
+    elif action == 'text':
+        text = command.get('text')
+        if not isinstance(text, str) or not 1 <= len(text) <= CONTROL_MAX_TEXT:
+            raise ControlCommandError(
+                f'text must be a string of 1..{CONTROL_MAX_TEXT} characters')
+        if any(ord(ch) > 0x7F for ch in text):
+            raise ControlCommandError('text must be ASCII')
+        clean['text'] = text
+    elif action == 'click':
+        clean['x'] = _bounded_int(command.get('x'), 0, 8191, 'x')
+        clean['y'] = _bounded_int(command.get('y'), 0, 8191, 'y')
+    else:  # capture
+        label = command.get('label')
+        directory = command.get('directory')
+        if not isinstance(label, str) or not CONTROL_LABEL.fullmatch(label):
+            raise ControlCommandError('label must match [A-Za-z0-9._-]{1,64}')
+        if not isinstance(directory, str) or not directory.strip():
+            raise ControlCommandError('directory must be a non-empty path')
+        clean['label'] = label
+        clean['directory'] = directory
+    return clean
+
+
 def run_control(stations, path, journal):
     """Execute one queued control instruction while the relay owns the sockets.
 
     The relay keeps the automation connection for the whole session, so an
     interactive step has to be handed to it rather than opened beside it.  The
-    instruction is journaled before it is carried out, and the result file holds
-    the capture path so the evidence trail is outside the relay's log.
+    instruction is validated before anything is sent, its intent is journaled
+    before the mutation, and its outcome afterwards.  A successful automation
+    call is reported as an accepted request, never as a completed guest action:
+    the relay cannot see whether the application acted on the input.
+
+    A malformed instruction produces a controlled failure receipt instead of an
+    exception escaping the relay loop.
     """
     target = Path(path)
     if not target.exists():
         return
+    raw = None
+    result = {'ok': False, 'accepted': False, 'guest_action_verified': False}
     try:
-        command = json.loads(target.read_text(encoding='utf-8'))
-    except (OSError, ValueError) as exc:
-        journal({'event': 'control_error', 'error': str(exc)})
+        try:
+            raw = json.loads(target.read_text(encoding='utf-8'))
+        except (OSError, ValueError) as exc:
+            raise ControlCommandError(f'unreadable control command: {exc}') from exc
+        command = validate_control(raw, stations)
+    except ControlCommandError as exc:
+        result['command'] = raw
+        result['error'] = str(exc)
+        result['phase'] = 'validation'
+        journal({'event': 'control_rejected', 'command': raw, 'error': str(exc)})
+        target.unlink(missing_ok=True)
+        Path(str(path) + '.result').write_text(json.dumps(result, indent=1), encoding='utf-8')
         return
-    target.unlink()
-    station = stations.get(command.get('station'))
-    action = command.get('action')
-    result = {'command': command}
+
+    target.unlink(missing_ok=True)
+    result['command'] = command
+    result['accepted'] = True
+    journal({'event': 'control_intent', 'command': command})
+    station = stations[command['station']]
+    client = station['client']
+    pressed = []
+
+    def release_modifiers():
+        """Release every modifier this instruction pressed.
+
+        Returns False when a release could not be confirmed, because an unknown
+        guest keyboard state must be reported rather than assumed clean.
+        """
+        clean = True
+        while pressed:
+            code = pressed.pop()
+            try:
+                client.key('up', code)
+            except Exception:  # noqa: BLE001 - uncertainty is reported, not raised
+                clean = False
+        return clean
+
     try:
-        if station is None:
-            raise ValueError('unknown station')
-        client = station['client']
+        action = command['action']
         if action == 'key':
-            for mod in command.get('mods', []):
-                client.key('down', 0x38 if mod == 'alt' else 0x1D)
-            client.tap(int(command['code']))
-            for mod in reversed(command.get('mods', [])):
-                client.key('up', 0x38 if mod == 'alt' else 0x1D)
+            for mod in command['mods']:
+                client.key('down', CONTROL_MODIFIERS[mod])
+                pressed.append(CONTROL_MODIFIERS[mod])
+            client.tap(command['code'])
+            released = release_modifiers()
+            result['modifier_state'] = 'released' if released else 'uncertain'
+            # A modifier that cannot be released leaves later instructions
+            # unreliable, so the instruction is not reported as clean.
+            result['ok'] = released
+            if not released:
+                result['error'] = 'modifier release could not be verified'
         elif action == 'keys':
             for code in command['codes']:
-                client.tap(int(code))
-                time.sleep(float(command.get('gap', 0.2)))
+                client.tap(code)
+                time.sleep(command['gap'])
+            result['ok'] = True
         elif action == 'text':
             client.type_ascii(command['text'])
+            result['ok'] = True
         elif action == 'click':
             from deskmate_formats.automation.pointer import MemoryMouseOracle, Pointer
             oracle = MemoryMouseOracle.discover(client)
@@ -106,27 +225,32 @@ def run_control(stations, path, journal):
             client.hold()
             time.sleep(0.2)
             try:
-                receipt = pointer.click_at(int(command['x']), int(command['y']))
+                receipt = pointer.click_at(command['x'], command['y'])
             finally:
+                release_modifiers()
                 client.release()
-            result['ok'] = bool(receipt.ok)
             result['detail'] = receipt.detail
-        elif action == 'capture':
+            result['pointer_ok'] = bool(receipt.ok)
+            result['ok'] = bool(receipt.ok)
+            if not receipt.ok:
+                result['error'] = receipt.detail or 'pointer click failed'
+        else:  # capture
             png = client.framebuffer()[0]
             target_png = Path(command['directory']) / f"{station['label']}-{command['label']}.png"
             target_png.parent.mkdir(parents=True, exist_ok=True)
             target_png.write_bytes(png)
             result['capture'] = str(target_png)
-        else:
-            raise ValueError(f'unknown action {action!r}')
-        result['ok'] = True
+            result['ok'] = True
     except Exception as exc:  # noqa: BLE001 - report to the driver, do not abort
         result['ok'] = False
         result['error'] = str(exc)
-    journal({'event': 'control', 'command': command, 'ok': result['ok'],
-             'error': result.get('error')})
+        if pressed:
+            result['modifier_state'] = 'released' if release_modifiers() else 'uncertain'
+    journal({'event': 'control_outcome', 'command': command, 'ok': result['ok'],
+             'accepted': result['accepted'], 'error': result.get('error'),
+             'modifier_state': result.get('modifier_state'),
+             'guest_action_verified': result['guest_action_verified']})
     Path(str(path) + '.result').write_text(json.dumps(result, indent=1), encoding='utf-8')
-
 
 def journal_modem_output(station, journal):
     """Wrap a station's modem sink so every byte offered to its guest is logged."""

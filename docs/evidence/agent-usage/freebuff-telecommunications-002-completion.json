@@ -18,32 +18,127 @@
     "detail": "Relay receipts for modem events and per-byte journals, FAT extraction receipts for destination files, native framebuffer captures for application state."
   },
   "coverage": "Two-station campaign: Layer A bidirectional DOS serial transfer on COM1 with both destinations extracted and compared, one paired native Telecom session with both terminal views displaying the peer's distinct marker, the native Transfer File surface mapped end to end, the Autolog row encoding recorded, and one XMODEM transfer attempt that carried no bytes.",
-  "attribution_limits": "The native file transfer did not complete: the attempt's receipt records zero bytes in both directions with no dial and no connection, so no XMODEM, ASCII-transformation or cross-version claim is made. The Layer A destinations each carry one leading 0x60 byte that the transport journal does not contain; one earlier run was clean, so the artifact is recorded as unresolved rather than caused. Straight ASCII, the second corpus file and the 35,695-byte edition were not exercised.",
-  "status": "campaign handed off: verified bidirectional Layer A with extracted destinations, verified bidirectional native terminal display with wire receipts and framebuffer captures, native transfer-surface and row-format documentation, qualified pointer/keyboard/relay-control input paths, boot procedure that waits for the guest DOS prompt, portable tools and 5 passing portable tests; native XMODEM and ASCII transfer, cross-version matrix, modern peer and documentary exemplars outstanding",
+  "attribution_limits": "The native file transfer did not complete: its receipt records zero bytes in both directions with no dial and no connection event, so no XMODEM, ASCII-transformation or cross-version claim is made, and no state of a transfer protocol was observed. Failures of the relay control channel that this campaign found (a pointer result overwritten as success, unvalidated commands) were corrected and covered by mocked tests; no conclusion rests on them, and the independently captured framebuffers are unaffected. Layer A destination files each carry one leading 0x60 byte that the transport journal does not contain, with the transmitted 0x1a removed; one earlier run was clean, so the artifact is recorded as unresolved. Payload length, transmitted length and destination length are reported separately. The Autolog row field A and the meaning of the default protocol radio are recorded rather than inferred. Straight ASCII, the second corpus file and the 35,695-byte edition were not exercised.",
+  "status": "campaign handed off with the native transfer explicitly incomplete: bidirectional Layer A with extracted destinations, bidirectional native terminal display with wire receipts and framebuffer captures, sanitized activity receipt, native transfer-surface and row-format documentation, qualified pointer/keyboard/relay-control input paths, boot procedure that waits for the guest DOS prompt, portable tools and 38 focused portable telecommunications tests; native XMODEM and ASCII transfer, cross-version matrix, modern peer and documentary exemplars outstanding",
   "measurements": [
-    {"name": "layer_a_a_to_b_payload_bytes", "value": 78, "unit": "bytes",
-     "scope": "campaign", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
-    {"name": "layer_a_b_to_a_payload_bytes", "value": 32, "unit": "bytes",
-     "scope": "campaign", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
-    {"name": "layer_a_destination_files_extracted", "value": 2, "unit": "files",
-     "scope": "campaign", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null,
-     "note": "RECVA.TXT 79 bytes and RECVB.BIN 33 bytes, each the payload plus one leading 0x60 byte with the transmitted 0x1a removed."},
-    {"name": "paired_session_bytes_a_to_b", "value": 26, "unit": "bytes",
-     "scope": "campaign", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
-    {"name": "paired_session_bytes_b_to_a", "value": 26, "unit": "bytes",
-     "scope": "campaign", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
-    {"name": "native_terminal_peer_markers_displayed", "value": 2, "unit": "markers",
-     "scope": "campaign", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null,
-     "note": "One marker in each direction, each captured in the receiving application's framebuffer."},
-    {"name": "native_transfer_attempts", "value": 1, "unit": "attempts",
-     "scope": "campaign", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
-    {"name": "native_transfer_bytes_carried", "value": 0, "unit": "bytes",
-     "scope": "campaign", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null,
-     "note": "Measured, not assumed: the session receipt totals a_to_b 0 and b_to_a 0 with no dial and no connection event."},
-    {"name": "emulated_guest_time", "value": null, "unit": "ms",
-     "scope": "campaign", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null,
-     "note": "Emulators were left running at handoff, so no quit receipt records the total."}
+    {
+      "name": "layer_a_a_to_b_payload_bytes",
+      "value": 78,
+      "unit": "bytes",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "Payload only; the transmitted stream was 79 bytes (payload + 0x1a)."
+    },
+    {
+      "name": "layer_a_b_to_a_payload_bytes",
+      "value": 32,
+      "unit": "bytes",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "Payload only; the transmitted stream was 33 bytes (payload + 0x1a)."
+    },
+    {
+      "name": "layer_a_destination_files_extracted",
+      "value": 2,
+      "unit": "files",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "RECVA.TXT 79 bytes and RECVB.BIN 33 bytes, each the payload plus one leading 0x60 byte with the transmitted 0x1a removed."
+    },
+    {
+      "name": "paired_session_bytes_a_to_b",
+      "value": 26,
+      "unit": "bytes",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "paired_session_bytes_b_to_a",
+      "value": 26,
+      "unit": "bytes",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "native_terminal_peer_markers_displayed",
+      "value": 2,
+      "unit": "markers",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "One marker in each direction, each captured in the receiving application's framebuffer."
+    },
+    {
+      "name": "native_transfer_attempts",
+      "value": 1,
+      "unit": "attempts",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "native_transfer_bytes_carried",
+      "value": 0,
+      "unit": "bytes",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "Measured, not assumed: the session receipt totals a_to_b 0 and b_to_a 0 with no dial and no connection event."
+    },
+    {
+      "name": "emulated_guest_time",
+      "value": 4332473,
+      "unit": "ms",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "Sum of the two campaign quit receipts: station A 2335871 ms and station B 1996602 ms. Both stations were stopped by the campaign before handoff; the images were preserved."
+    },
+    {
+      "name": "layer_a_a_to_b_transmitted_bytes",
+      "value": 79,
+      "unit": "bytes",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "Observed on the relay in two runs; payload plus the DOS 0x1a sentinel."
+    },
+    {
+      "name": "layer_a_b_to_a_transmitted_bytes",
+      "value": 33,
+      "unit": "bytes",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "Observed on the relay in two runs; payload plus the DOS 0x1a sentinel."
+    },
+    {
+      "name": "native_transfer_dial_events",
+      "value": 0,
+      "unit": "events",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "Measured absence; the reason is not isolated and list focus remains a hypothesis."
+    }
   ],
-  "measurement_note": "Provider allowance, tokens, context size and quota remain unobservable to the agent. Emulated guest time is null because the stations were not quit; the campaign did not infer it from host wall clock. Payload byte counts come from the relay journal and the extraction receipts; the zero for the native transfer attempt is a measured value, not a placeholder.",
+  "measurement_note": "Provider allowance, tokens, context size and quota remain unobservable to the agent. Emulated guest time now comes from the campaign quit receipts recorded when both stations were stopped. Payload and wire byte counts come from the relay journals and the extraction receipts; the zeros for the native transfer attempt are measured values, not placeholders.",
   "private_evidence": "Relay receipts, per-byte journals, raw capture sequences, the two guest images and the campaign control scripts are retained outside Git."
 }
