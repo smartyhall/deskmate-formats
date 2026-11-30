@@ -36,8 +36,9 @@ On Windows, unless the environment was created with symbolic links,
 :file:`Scripts\\python.exe` is not a copy of the interpreter.  It is a small
 launcher, :file:`venvlauncher.exe`, which reads ``home`` from
 :file:`pyvenv.cfg`, starts that installation's interpreter as a child process,
-waits for it, and exits with the child's exit status.  This is why the
-environment keeps working when the base installation is upgraded in place.
+waits for it, and exits with the child's exit status.  ``home`` is read each
+time the launcher runs, so the environment follows the installation that the
+file names rather than a copy of the interpreter made when it was created.
 
 The interpreter that executes Python code is therefore the *base*
 installation's executable, while :data:`sys.executable` reports the
@@ -126,6 +127,13 @@ Notes for the reviewer
 * "exits with the child's exit status" is what `PC/venvlauncher.c` returns and
   what the probe measured: status 7 propagated through both processes, in 3.13
   and in 3.14.
+
+* "``home`` is read each time the launcher runs" describes `read_home()`, called
+  at line 479 of `PC/venvlauncher.c`, rather than claiming a consequence for
+  base upgrades.  An earlier draft said this is why the environment keeps
+  working when the base installation is upgraded in place; that upgrade was not
+  performed here, so the text now states the mechanism and makes no claim about
+  upgrading.
 
 * The bullet about termination is measured kernel behaviour of the launcher's
   own job object (`JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`, lines 415-416).  The

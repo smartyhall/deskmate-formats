@@ -2,8 +2,8 @@
 
 Date: 2026-11-29
 Campaign: `freebuff/upstream-cpython-venv-process-semantics-001`
-Base: `cddb7ef` (`origin/main` after #247; still the tip of `origin/main` when
-this revision was written)
+Base: `cddb7ef` (`origin/main` after #247), reconciled with `origin/main` at
+`128a730` (#259) on 2026-11-30
 Branch: `freebuff/upstream-cpython-venv-process-semantics-001`
 Pull request: [#250](https://github.com/smartyhall/deskmate-formats/pull/250)
 Origin: [DeskMate #215](https://github.com/smartyhall/deskmate-formats/issues/215), [PR #247](https://github.com/smartyhall/deskmate-formats/pull/247) and [PR #249](https://github.com/smartyhall/deskmate-formats/pull/249)
@@ -23,6 +23,16 @@ ownership rule has negative controls, the documentation text uses the correct
 `:gh:` role and qualifies its claims as observed behaviour of the shipped
 launcher, and the `multiprocessing` bypass is no longer conflated with a
 backchannel.
+
+**Integration reconciliation (2026-11-30).** This revision was merged with
+`origin/main` at `128a730` (#259). The merge was clean except in the usage
+ledger, where both sides appended a receipt entry at the same point; both are
+kept. Re-reading the candidate documentation against the measured scope removed
+one residual categorical claim: the launcher paragraph had explained an in-place
+base upgrade, which this campaign did not perform, and now states the mechanism
+`PC/venvlauncher.c` implements instead. No measurement, result table or proposed
+change was altered, so the published `results.json` and the journals behind it
+apply unchanged.
 
 ## 1. Result in one paragraph
 
@@ -50,7 +60,7 @@ defect is therefore a documentation gap, and the proposed change is confined to
 
 | Item | State |
 | --- | --- |
-| Dedicated worktree and branch | Yes; branch `freebuff/upstream-cpython-venv-process-semantics-001` at `cddb7ef` |
+| Dedicated worktree and branch | Yes; branch `freebuff/upstream-cpython-venv-process-semantics-001`, based on `cddb7ef` and reconciled with `origin/main` at `128a730` |
 | Standalone reproducer, standard library only | Yes: [`venv_process_probe.py`](upstream-cpython-venv-process-semantics-001/venv_process_probe.py) |
 | Reproducer platform scope | Windows only; exits with status 3 on any other platform and measures nothing |
 | Measured cells | 4 of 7 (§6) |
@@ -451,7 +461,10 @@ Both were re-checked in this revision against `main` at `0423fc6`:
   than describing them by inference;
 - no version range is claimed in the documentation text: the launcher is
   recorded as appearing in 3.7.2 by the file's own versionchanged notes, and the
-  measurements cover 3.13.17 and 3.14.10.
+  measurements cover 3.13.17 and 3.14.10;
+- the launcher paragraph states the mechanism `PC/venvlauncher.c` implements —
+  `read_home()` at launch — rather than explaining why an in-place base upgrade
+  keeps working, which was not measured here.
 
 ## 10. Limitations
 
@@ -530,7 +543,9 @@ Published artefacts:
 
 Usage receipts for this campaign are in the
 [supplementary ledger](../evidence/agent-usage/README.md): a startup checkpoint,
-a completion checkpoint, and a review-corrections receipt for this revision.
+a completion checkpoint, a review-corrections receipt for the reviewed revision,
+and a final-integration receipt for the reconciliation with `origin/main` at
+`128a730`.
 Provider token, credit and allowance figures were not observable to the agent
 and are recorded as null rather than inferred.
 

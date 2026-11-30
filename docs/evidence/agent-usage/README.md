@@ -34,7 +34,8 @@ The initial supplemental receipt contract (schema version 1) includes:
 
 - [Upstream CPython venv process semantics startup](freebuff-upstream-cpython-venv-process-semantics-001-20261129-startup.json),
   [completion](freebuff-upstream-cpython-venv-process-semantics-001-20261129-completion.json)
-  and [review corrections](freebuff-upstream-cpython-venv-process-semantics-001-20261129-review-corrections.json)
+  [review corrections](freebuff-upstream-cpython-venv-process-semantics-001-20261129-review-corrections.json)
+  and [final integration](freebuff-upstream-cpython-venv-process-semantics-001-20261130-final-integration.json)
   — receipts for the
   [upstream contribution qualification](../../research/upstream-cpython-venv-process-semantics-001.md).
   Measurements are the campaign's own probe runs, case observations, measured interpreters,
@@ -44,6 +45,11 @@ The initial supplemental receipt contract (schema version 1) includes:
   review-corrections receipt covers the round prompted by independent review of PR #250:
   eleven findings dispositioned, the probe re-run in six configurations, and the published
   results regenerated, with the Antigravity Research 004 and Freebuff attributions recorded.
+  The final-integration receipt records the merge of `origin/main` at `128a730`, the one
+  additive ledger conflict kept on both sides, the single documentation claim removed after
+  re-reading the candidate text against the measured scope, and the probe's invocation and
+  unsupported-platform checks. It counts one run for that invocation check and does not
+  restate the six-configuration matrix.
 - [Supervisor process-tree correction 001 startup](freebuff-supervisor-process-tree-correction-001-20261129-startup.json),
   [completion](freebuff-supervisor-process-tree-correction-001-20261129-completion.json),
   [reconciliation](freebuff-supervisor-process-tree-correction-001-20261129-reconciliation.json),
