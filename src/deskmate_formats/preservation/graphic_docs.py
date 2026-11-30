@@ -14,6 +14,7 @@ TEXT_STYLE = """
 .document p { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; min-height: 1.65em; }
 .document .dense-lines { white-space: pre-wrap; overflow-wrap: anywhere; }
 .document .center { text-align: center; }
+.document .field { border: 1px dashed currentColor; border-radius: .2rem; padding: 0 .2em; }
 .document figure { margin-block: .8rem; }
 .document figcaption { font: .85rem/1.5 system-ui, sans-serif; }
 .document .image { width: min(100%, 34rem); max-height: 36vh; }
@@ -110,6 +111,13 @@ def _picture_previews(document, conversion, outline_faces):
     return figures
 
 
+def _field_placeholder(control):
+    """A static stand-in for a dynamic field; the source keeps the real payload."""
+    kind = text.FIELD_SUBTYPES[control[1]].replace('-', ' ')
+    payload = html_text(control[2:-1].decode('cp437'))
+    return f'<span class="field">[{kind} field: {payload}]</span>'
+
+
 def _document_body(document, figures, *, use_controls, dense_lines):
     controls = document.controls if use_controls else ()
     events = [(item.text_offset, item.offset, item) for item in (*controls, *document.pictures)]
@@ -164,6 +172,8 @@ def _document_body(document, figures, *, use_controls, dense_lines):
                 unmeasured_layout = True
             else:
                 centered = event.raw == text.LAYOUT_COMMANDS[0]
+        elif event.raw[0] == 0x05:
+            line.append(_field_placeholder(event.raw))
         elif event.raw[0] in text.ATTRIBUTE_ON:
             active.add(event.raw[0])
         else:
@@ -199,6 +209,11 @@ def convert_text(document, filename, *, outline_faces=None):
             'are shown. The original retains every control byte.'))
     body, unmeasured_layout = _document_body(document, figures, use_controls=use_controls,
                                              dense_lines=dense_lines)
+    if document.fields and use_controls:
+        conversion.diagnostics.append(Diagnostic(
+            'text_field_placeholder', 'approximation',
+            'Dynamic fields appear as static placeholders with their stored payload. Text evaluates '
+            'the page number or date itself; the source document keeps only the subtype and payload.'))
     if unmeasured_layout:
         conversion.diagnostics.append(Diagnostic(
             'text_line_layout_omitted', 'omission',
