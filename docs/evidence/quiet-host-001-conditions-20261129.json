@@ -1,0 +1,833 @@
+{
+  "schema_version": 1,
+  "campaign": {
+    "id": "freebuff-quiet-host-performance-qualification-001",
+    "kind": "measurement campaign; no production, harness or gate change",
+    "plan": "docs/research/quiet-baseline-qualification-plan-20261127.md (gates \u00a74, unchanged)",
+    "report": "docs/research/quiet-host-performance-qualification-001-20261129.md"
+  },
+  "revision": {
+    "revision": "cddb7ef39c9e6aeb86993797beaef241b095ff94",
+    "branch": "freebuff/quiet-host-performance-qualification-001",
+    "dirty": false,
+    "worktree_digest": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+    "untracked_files": 0
+  },
+  "interpreter": {
+    "implementation": "CPython",
+    "version": "3.13.17",
+    "environment": "campaign-owned venv created with py -3.13 -m venv --copies",
+    "python_executable_name": "python.exe"
+  },
+  "wheel": {
+    "filename": "deskmate_formats-0.1.0.dev0-py3-none-any.whl",
+    "bytes": 628681,
+    "sha256": "cec70d8fdcfecdd055974f057b706b3803d14eb0ffb89156923e859cbf7ed931",
+    "built": "offline inside the campaign environment from the measured checkout"
+  },
+  "identity": {
+    "content_digests": {
+      "algorithm": "sha256 over each regular file's relative path and bytes, excluding __pycache__",
+      "checkout": {
+        "scope": "src/deskmate_formats of the measured checkout",
+        "digest": "730600dc951f09b66e06c8f5374491725da9581e2537918ee12696e3179f091e",
+        "files": 280
+      },
+      "campaign_environment": {
+        "scope": "Lib/site-packages/deskmate_formats of the campaign venv (installed wheel)",
+        "digest": "730600dc951f09b66e06c8f5374491725da9581e2537918ee12696e3179f091e",
+        "files": 280,
+        "matches_checkout": true
+      },
+      "machine_wide_installation": {
+        "scope": "the user-level Python 3.13 site-packages on this host",
+        "digest": "f33c65233c46b2d8301c276411ebc5d127d8853d9e57b37f9117bc70b9dd0f30",
+        "files": 220,
+        "matches_checkout": false,
+        "files_present_only_in_checkout": 60,
+        "note": "a stale, reduced copy; the PR #249 hazard, reproducible on this host"
+      }
+    },
+    "parent_runner": {
+      "imports": "checkout src/deskmate_formats",
+      "source_index": 1,
+      "source_first": true,
+      "source_first_certain": true,
+      "source_scope_gaps": [],
+      "matches_source": true,
+      "evidence": "meta.package of every recorded run"
+    },
+    "isolated_child": {
+      "invocation": "campaign interpreter with -I",
+      "imports": "campaign venv site-packages (the wheel)",
+      "matches_checkout_bytes": true,
+      "note": "the child's revision is provable by content equality, not by path adoption"
+    },
+    "suite_spawn_policy": {
+      "interpreter": "sys.executable",
+      "python_spawns_per_run": 618,
+      "total_spawns_per_run": 11836,
+      "path_contains_campaign_environment": false,
+      "note": "the venv was invoked by absolute path without activation; a bare python would have resolved the machine-wide installation"
+    },
+    "fixture_exemption": {
+      "test": "tests/portable/test_supervisor_process_tree.py",
+      "interpreter": "sys._base_executable (machine-wide)",
+      "imports_deskmate_formats": false,
+      "note": "a sleeper fixture for process-tree topology (#215); it cannot expose the older copy"
+    }
+  },
+  "environment_provisioning": {
+    "wheel_built_offline": true,
+    "dependencies_copied_from_an_existing_campaign_environment": true,
+    "build_only_tooling_removed_after_build": [
+      "setuptools",
+      "wheel",
+      "_distutils_hack",
+      "distutils-precedence.pth"
+    ],
+    "reason": "its .pth installed a sys.meta_path finder that made package.source_scope_gaps report meta-path-finder and failed two PackagePathOrderingTests"
+  },
+  "quiet_gate": {
+    "observed_utc": {
+      "started": "2026-11-29T12:38:38+00:00",
+      "finished": "2026-11-29T12:43:36+00:00"
+    },
+    "requested_seconds": 300.0,
+    "interval_seconds": 5.0,
+    "samples": 56,
+    "missing_cpu_samples": 0,
+    "cpu_mean_percent": 3.96,
+    "cpu_max_percent": 10.1,
+    "cpu_min_percent": 2.17,
+    "process_count_min": 227,
+    "process_count_max": 236,
+    "physical_total_bytes": 8588865536,
+    "physical_available_min_bytes": 2392559616,
+    "logical_cpus": 6,
+    "defender": {
+      "real_time_protection_enabled": true,
+      "quick_scan_started_ms": "/Date(1795927866726)/",
+      "quick_scan_ended_ms": "/Date(1795927979463)/",
+      "scan_in_progress": null
+    },
+    "gate": {
+      "cpu_mean_at_most_percent": 20,
+      "cpu_max_at_most_percent": 50,
+      "background_cpus_at_most": 2,
+      "pending_endpoint_scan": "none"
+    },
+    "verdict": "pass"
+  },
+  "host": {
+    "platform": "Windows-10-10.0.19045-SP0",
+    "processor": "Intel64 Family 6 Model 44 Stepping 2, GenuineIntel",
+    "logical_cpus": 6,
+    "physical_memory_bytes": 8588865536,
+    "shared": "laboratory VM"
+  },
+  "protocol": {
+    "profile": "portable",
+    "repeat_per_invocation": 1,
+    "recorded_iterations": 3,
+    "warm_up": "one discarded full-suite run",
+    "sample_interval_seconds": 5.0,
+    "trace_processes": true,
+    "trace_git_commands": true,
+    "deviations": [
+      "three separate --repeat 1 invocations instead of one --repeat 3, so each iteration keeps its own report and identity",
+      "invoked by absolute venv path with no shell activation",
+      "runtime dependencies copied from an existing campaign environment",
+      "build-only tooling removed after the wheel build"
+    ]
+  },
+  "recorded_runs": [
+    {
+      "label": "quiet-baseline-iter1",
+      "started_utc": "2026-11-29T13:59:42Z",
+      "finished_utc": "2026-11-29T14:22:43Z",
+      "suite_wall_seconds": 1380.055822,
+      "harness_seconds": 1381.397598,
+      "iterations": 1,
+      "discovered_tests": 2080,
+      "executed_tests": 2080,
+      "outcomes": {
+        "skipped": 63,
+        "success": 2017
+      },
+      "suite_errors": 0,
+      "successful": true,
+      "identity": {
+        "revision": "cddb7ef39c9e6aeb86993797beaef241b095ff94",
+        "source_state": "stable",
+        "dirty": false,
+        "untracked_files": 0,
+        "source_changed": false,
+        "worktree_digest": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+        "package_matches_source": true,
+        "package_source_first": true,
+        "package_source_first_certain": true,
+        "package_source_index": 1,
+        "package_source_scope_gaps": []
+      },
+      "host": {
+        "cpu_mean_percent": 22.25,
+        "cpu_median_percent": 21.88,
+        "cpu_max_percent": 50.87,
+        "cpu_min_percent": 5.02,
+        "memory_available_mean_bytes": 2737500056,
+        "memory_available_min_bytes": 2580545536,
+        "process_count_mean": 229.9,
+        "thread_count_max": 2098
+      },
+      "sampling": {
+        "interval_seconds": 5.0,
+        "samples": 276,
+        "expected_at_least": 278,
+        "complete": false,
+        "error": null,
+        "failures": 0
+      },
+      "instrumentation": {
+        "process_tracing": true,
+        "git_commands": true,
+        "per_test_host_sample": false,
+        "spawn_events_observed": 11838,
+        "run_events_observed": 11632,
+        "events_observed": 23470,
+        "hook_bookkeeping_seconds": 1.279486,
+        "hook_bookkeeping_unknown_iterations": 0,
+        "overhead_boundary": "a lower bound: the tracer's own recording cost, not the wrapper call or the retained events; total tracing overhead requires a matched uninstrumented control"
+      },
+      "gates": {
+        "source_complete_and_bound": true,
+        "source_unchanged": true,
+        "package_source_first": true,
+        "host_sampling_complete": false,
+        "workload_identical_and_no_new_failure": true
+      }
+    },
+    {
+      "label": "quiet-baseline-iter2",
+      "started_utc": "2026-11-29T14:22:46Z",
+      "finished_utc": "2026-11-29T14:46:06Z",
+      "suite_wall_seconds": 1399.865962,
+      "harness_seconds": 1401.263905,
+      "iterations": 1,
+      "discovered_tests": 2080,
+      "executed_tests": 2080,
+      "outcomes": {
+        "skipped": 63,
+        "success": 2017
+      },
+      "suite_errors": 0,
+      "successful": true,
+      "identity": {
+        "revision": "cddb7ef39c9e6aeb86993797beaef241b095ff94",
+        "source_state": "stable",
+        "dirty": false,
+        "untracked_files": 0,
+        "source_changed": false,
+        "worktree_digest": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+        "package_matches_source": true,
+        "package_source_first": true,
+        "package_source_first_certain": true,
+        "package_source_index": 1,
+        "package_source_scope_gaps": []
+      },
+      "host": {
+        "cpu_mean_percent": 23.0,
+        "cpu_median_percent": 22.01,
+        "cpu_max_percent": 80.26,
+        "cpu_min_percent": 3.63,
+        "memory_available_mean_bytes": 2729678409,
+        "memory_available_min_bytes": 2648764416,
+        "process_count_mean": 227.3,
+        "thread_count_max": 2053
+      },
+      "sampling": {
+        "interval_seconds": 5.0,
+        "samples": 280,
+        "expected_at_least": 281,
+        "complete": true,
+        "error": null,
+        "failures": 0
+      },
+      "instrumentation": {
+        "process_tracing": true,
+        "git_commands": true,
+        "per_test_host_sample": false,
+        "spawn_events_observed": 11838,
+        "run_events_observed": 11632,
+        "events_observed": 23470,
+        "hook_bookkeeping_seconds": 1.268532,
+        "hook_bookkeeping_unknown_iterations": 0,
+        "overhead_boundary": "a lower bound: the tracer's own recording cost, not the wrapper call or the retained events; total tracing overhead requires a matched uninstrumented control"
+      },
+      "gates": {
+        "source_complete_and_bound": true,
+        "source_unchanged": true,
+        "package_source_first": true,
+        "host_sampling_complete": true,
+        "workload_identical_and_no_new_failure": true
+      }
+    },
+    {
+      "label": "quiet-baseline-iter3",
+      "started_utc": "2026-11-29T14:46:10Z",
+      "finished_utc": "2026-11-29T15:09:51Z",
+      "suite_wall_seconds": 1421.484254,
+      "harness_seconds": 1423.073996,
+      "iterations": 1,
+      "discovered_tests": 2080,
+      "executed_tests": 2080,
+      "outcomes": {
+        "skipped": 63,
+        "success": 2017
+      },
+      "suite_errors": 0,
+      "successful": true,
+      "identity": {
+        "revision": "cddb7ef39c9e6aeb86993797beaef241b095ff94",
+        "source_state": "stable",
+        "dirty": false,
+        "untracked_files": 0,
+        "source_changed": false,
+        "worktree_digest": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+        "package_matches_source": true,
+        "package_source_first": true,
+        "package_source_first_certain": true,
+        "package_source_index": 1,
+        "package_source_scope_gaps": []
+      },
+      "host": {
+        "cpu_mean_percent": 22.76,
+        "cpu_median_percent": 22.01,
+        "cpu_max_percent": 61.92,
+        "cpu_min_percent": 0.62,
+        "memory_available_mean_bytes": 2721870069,
+        "memory_available_min_bytes": 2249723904,
+        "process_count_mean": 225.7,
+        "thread_count_max": 2056
+      },
+      "sampling": {
+        "interval_seconds": 5.0,
+        "samples": 284,
+        "expected_at_least": 286,
+        "complete": false,
+        "error": null,
+        "failures": 0
+      },
+      "instrumentation": {
+        "process_tracing": true,
+        "git_commands": true,
+        "per_test_host_sample": false,
+        "spawn_events_observed": 11838,
+        "run_events_observed": 11632,
+        "events_observed": 23470,
+        "hook_bookkeeping_seconds": 1.335664,
+        "hook_bookkeeping_unknown_iterations": 0,
+        "overhead_boundary": "a lower bound: the tracer's own recording cost, not the wrapper call or the retained events; total tracing overhead requires a matched uninstrumented control"
+      },
+      "gates": {
+        "source_complete_and_bound": true,
+        "source_unchanged": true,
+        "package_source_first": true,
+        "host_sampling_complete": false,
+        "workload_identical_and_no_new_failure": true
+      }
+    }
+  ],
+  "excluded_runs": [
+    {
+      "arm": "warm-up",
+      "wall_seconds": 846.393073,
+      "discovered": 2060,
+      "executed": 2060,
+      "outcomes": {
+        "success": 1887,
+        "skipped": 152,
+        "error": 19,
+        "failure": 2
+      },
+      "exclusion_reason": "warm-up; also exposed four environment defects fixed before measurement",
+      "defects": [
+        "18 jsonschema PackageNotFoundError errors",
+        "one test module failed to import because Pillow was absent (20 tests undiscovered)",
+        "2 PackagePathOrderingTests failures caused by build-only _distutils_hack meta-path finder"
+      ]
+    },
+    {
+      "arm": "excluded-partial-env",
+      "wall_seconds": 1241.408489,
+      "discovered": 2080,
+      "executed": 2080,
+      "outcomes": {
+        "success": 1955,
+        "skipped": 64,
+        "error": 59,
+        "failure": 2
+      },
+      "exclusion_reason": "59 ModuleNotFoundError errors for attr, fixed in the environment"
+    },
+    {
+      "arm": "excluded-missing-dev-tools",
+      "wall_seconds": 1347.289459,
+      "discovered": 2080,
+      "executed": 2080,
+      "outcomes": {
+        "success": 2013,
+        "skipped": 63,
+        "failure": 4
+      },
+      "exclusion_reason": "4 editing/timeout failures because reuse, ruff and click were absent; fixed in the environment"
+    }
+  ],
+  "gate_summary": {
+    "source_complete_and_bound": "pass for all three",
+    "source_unchanged": "pass for all three",
+    "package_source_first": "pass for all three",
+    "host_sampling_complete": "fail for iterations 1 and 3; pass for iteration 2",
+    "host_cpu_spread_points": 0.75,
+    "host_cpu_spread_tolerance_points": 15,
+    "workload_identical_and_no_new_failure": "pass for all three",
+    "compare_first_vs_last_all_dimensions_matched": "fail: only the host dimension is unknown",
+    "failing_dimension": "host.sampling.complete",
+    "cause": "expected_at_least is int(wall/interval)+2, which assumes a sample costs nothing; each sample costs about 20 ms, so a run whose samples span the whole wall can still be 1-2 short",
+    "campaign_verdict": "characterization baseline; no comparison-eligible pair; no speedup claim"
+  },
+  "matched_control": {
+    "same_revision": true,
+    "same_instrumentation": true,
+    "suite_wall_seconds": {
+      "baseline-1": 1380.055822,
+      "baseline-2": 1399.865962,
+      "baseline-3": 1421.484254
+    },
+    "suite_wall_range_seconds": 41.42843199999993,
+    "suite_wall_range_percent": 3.0019388592528924,
+    "identities_common_to_three_runs": 2080,
+    "per_test_abs_delta_1_2": {
+      "median_ms": 0.185,
+      "p95_ms": 119.594,
+      "max_ms": 10351.524,
+      "count_over_1s": 12
+    },
+    "per_test_abs_delta_2_3": {
+      "median_ms": 0.219,
+      "p95_ms": 147.957,
+      "max_ms": 7675.372,
+      "count_over_1s": 19
+    },
+    "net_delta_1_3": {
+      "sum_positive_seconds": 66.836,
+      "sum_negative_seconds": -25.342,
+      "tests_faster": 873,
+      "tests_slower": 1144,
+      "tests_unchanged": 63
+    },
+    "largest_increases": [
+      {
+        "test": "test_supervisor_editing.EditingTests.test_missing_backend_refused_before_reserving_workspace",
+        "delta_seconds": 6.433
+      },
+      {
+        "test": "test_supervisor_timeouts.EditingTimeoutTests.test_portable_full_timeout_blocks_checkpoint_and_retains_workspace",
+        "delta_seconds": 5.999
+      },
+      {
+        "test": "test_observer_codex_wrapper.CodexWrapperTests.test_safe_contention_retry_and_broken_raw_sink",
+        "delta_seconds": 2.936
+      },
+      {
+        "test": "test_supervisor_s2_live.LiveBridgeTests.test_live_cli_gates_and_installed_source_pin_with_synthetic_image",
+        "delta_seconds": 2.676
+      },
+      {
+        "test": "test_supervisor_editing.EditingTests.test_original_claim_attempt_marker_permanently_refuses_without_launch",
+        "delta_seconds": 2.474
+      },
+      {
+        "test": "test_supervisor_editing.EditingTests.test_live_profile_and_all_grants_using_only_synthetic_image",
+        "delta_seconds": 2.471
+      },
+      {
+        "test": "test_supervisor_s2_live.TextDispatchTests.test_faults_are_durable_and_never_replay",
+        "delta_seconds": 2.173
+      },
+      {
+        "test": "test_optical_faxback.FaxbackTests.test_verified_header_catalog_links_and_repeatable_index",
+        "delta_seconds": 2.019
+      },
+      {
+        "test": "test_supervisor_timeouts.EditingTimeoutTests.test_selected_cli_deadline_is_frozen_and_used_after_sixty_seconds",
+        "delta_seconds": 2.006
+      },
+      {
+        "test": "test_observer_codex_wrapper.CodexWrapperTests.test_preserves_stdout_and_distinct_exit_codes",
+        "delta_seconds": 1.48
+      }
+    ],
+    "largest_decreases": [
+      {
+        "test": "test_supervisor_editing.EditingTests.test_failure_scenarios_retain_and_never_replay",
+        "delta_seconds": -7.652
+      },
+      {
+        "test": "test_supervisor_s2_live.TextDispatchTests.test_unsupported_resource_and_oversized_context_refuse_without_child",
+        "delta_seconds": -3.414
+      },
+      {
+        "test": "test_supervisor_s2_live.TextDispatchTests.test_worktree_changes_are_not_prompt_inputs",
+        "delta_seconds": -0.85
+      },
+      {
+        "test": "test_supervisor_task_queue.QueueTests.test_conflicting_bytes_keys_and_revisions",
+        "delta_seconds": -0.774
+      },
+      {
+        "test": "test_supervisor_editing.EditingTests.test_git_metadata_mutation_and_ignored_new_file",
+        "delta_seconds": -0.533
+      },
+      {
+        "test": "test_supervisor_task_cli.TaskCliTests.test_process_exit_after_commit_recovers_one_receipt",
+        "delta_seconds": -0.527
+      },
+      {
+        "test": "test_verify_archive_mirror.VerifyMirrorTests.test_rejects_unsafe_local_mapping",
+        "delta_seconds": -0.49
+      },
+      {
+        "test": "test_campaign_env.QualifiedPreflightTest.test_drifted_package_content_and_a_moved_head_unqualify_the_measurement",
+        "delta_seconds": -0.461
+      },
+      {
+        "test": "test_supervisor_task_http.TaskHttpTests.test_decisions_replay_through_http_with_no_queue_git_or_native_work",
+        "delta_seconds": -0.414
+      },
+      {
+        "test": "test_supervisor_deterministic.DeterministicTests.test_successful_attempt_records_evidence_artifacts_and_structure",
+        "delta_seconds": -0.409
+      }
+    ]
+  },
+  "reliability": {
+    "supervisor_cancellation_lock_busy_occurrences": 0,
+    "searched": "warm-up and all three recorded runs, logs and raw reports",
+    "scope": "this host, this revision, these four passes; not a fix and not a general absence claim",
+    "intermittent_failures_in_recorded_runs": 0,
+    "excluded_run_failures": "all traced to the environment defects listed in excluded_runs and fixed before measurement"
+  },
+  "comparison": {
+    "pairs": [
+      {
+        "before": {
+          "revision": "cddb7ef39c9e6aeb86993797beaef241b095ff94",
+          "source_state": "stable",
+          "interpreter": "CPython 3.13.17",
+          "platform": "Windows-10-10.0.19045-SP0",
+          "suite_wall_seconds": 1380.056,
+          "tests": 2080,
+          "distinct_tests": 2080,
+          "iterations": 1,
+          "host_cpu_mean": 22.25,
+          "host_cpu_max": 50.87,
+          "host_memory_mean": 2737500056,
+          "host_samples": 276
+        },
+        "after": {
+          "revision": "cddb7ef39c9e6aeb86993797beaef241b095ff94",
+          "source_state": "stable",
+          "interpreter": "CPython 3.13.17",
+          "platform": "Windows-10-10.0.19045-SP0",
+          "suite_wall_seconds": 1421.484,
+          "tests": 2080,
+          "distinct_tests": 2080,
+          "iterations": 1,
+          "host_cpu_mean": 22.76,
+          "host_cpu_max": 61.92,
+          "host_memory_mean": 2721870069,
+          "host_samples": 284
+        },
+        "workload": {
+          "before": 2080,
+          "after": 2080,
+          "common": 2080
+        },
+        "totals": {
+          "before_seconds": 1380.056,
+          "after_seconds": 1421.484,
+          "delta_seconds": 41.428,
+          "comparable": false
+        },
+        "comparable": false,
+        "qualification": [
+          {
+            "dimension": "schema",
+            "status": "matched",
+            "detail": "both reports use schema version 2"
+          },
+          {
+            "dimension": "workload",
+            "status": "matched",
+            "detail": "the same 2080 test/iteration identities appear in both runs"
+          },
+          {
+            "dimension": "repetitions",
+            "status": "matched",
+            "detail": "each test was repeated 1 time(s) in both runs"
+          },
+          {
+            "dimension": "outcomes",
+            "status": "matched",
+            "detail": "every common identity has the same outcome in both runs"
+          },
+          {
+            "dimension": "interpreter",
+            "status": "matched",
+            "detail": "CPython 3.13.17"
+          },
+          {
+            "dimension": "platform",
+            "status": "matched",
+            "detail": "Windows-10-10.0.19045-SP0"
+          },
+          {
+            "dimension": "source",
+            "status": "matched",
+            "detail": "cddb7ef39c9e and cddb7ef39c9e, identical uncommitted change"
+          },
+          {
+            "dimension": "package",
+            "status": "matched",
+            "detail": "both runs imported deskmate_formats from the checkout they name"
+          },
+          {
+            "dimension": "instrumentation",
+            "status": "matched",
+            "detail": "both runs traced, sampled and diagnosed in the same way"
+          },
+          {
+            "dimension": "host",
+            "status": "unknown",
+            "detail": "mean host CPU 22.25 vs 22.76; host sampling in the earlier run covered less than its interval implies; host sampling in the later run covered less than its interval implies"
+          }
+        ],
+        "outcome_changes": {
+          "all": [],
+          "new_failures": [],
+          "resolved": []
+        },
+        "warnings": [
+          "host: mean host CPU 22.25 vs 22.76; host sampling in the earlier run covered less than its interval implies; host sampling in the later run covered less than its interval implies"
+        ]
+      },
+      {
+        "before": {
+          "revision": "cddb7ef39c9e6aeb86993797beaef241b095ff94",
+          "source_state": "stable",
+          "interpreter": "CPython 3.13.17",
+          "platform": "Windows-10-10.0.19045-SP0",
+          "suite_wall_seconds": 1399.866,
+          "tests": 2080,
+          "distinct_tests": 2080,
+          "iterations": 1,
+          "host_cpu_mean": 23.0,
+          "host_cpu_max": 80.26,
+          "host_memory_mean": 2729678409,
+          "host_samples": 280
+        },
+        "after": {
+          "revision": "cddb7ef39c9e6aeb86993797beaef241b095ff94",
+          "source_state": "stable",
+          "interpreter": "CPython 3.13.17",
+          "platform": "Windows-10-10.0.19045-SP0",
+          "suite_wall_seconds": 1421.484,
+          "tests": 2080,
+          "distinct_tests": 2080,
+          "iterations": 1,
+          "host_cpu_mean": 22.76,
+          "host_cpu_max": 61.92,
+          "host_memory_mean": 2721870069,
+          "host_samples": 284
+        },
+        "workload": {
+          "before": 2080,
+          "after": 2080,
+          "common": 2080
+        },
+        "totals": {
+          "before_seconds": 1399.866,
+          "after_seconds": 1421.484,
+          "delta_seconds": 21.618,
+          "comparable": false
+        },
+        "comparable": false,
+        "qualification": [
+          {
+            "dimension": "schema",
+            "status": "matched",
+            "detail": "both reports use schema version 2"
+          },
+          {
+            "dimension": "workload",
+            "status": "matched",
+            "detail": "the same 2080 test/iteration identities appear in both runs"
+          },
+          {
+            "dimension": "repetitions",
+            "status": "matched",
+            "detail": "each test was repeated 1 time(s) in both runs"
+          },
+          {
+            "dimension": "outcomes",
+            "status": "matched",
+            "detail": "every common identity has the same outcome in both runs"
+          },
+          {
+            "dimension": "interpreter",
+            "status": "matched",
+            "detail": "CPython 3.13.17"
+          },
+          {
+            "dimension": "platform",
+            "status": "matched",
+            "detail": "Windows-10-10.0.19045-SP0"
+          },
+          {
+            "dimension": "source",
+            "status": "matched",
+            "detail": "cddb7ef39c9e and cddb7ef39c9e, identical uncommitted change"
+          },
+          {
+            "dimension": "package",
+            "status": "matched",
+            "detail": "both runs imported deskmate_formats from the checkout they name"
+          },
+          {
+            "dimension": "instrumentation",
+            "status": "matched",
+            "detail": "both runs traced, sampled and diagnosed in the same way"
+          },
+          {
+            "dimension": "host",
+            "status": "unknown",
+            "detail": "mean host CPU 23.0 vs 22.76; host sampling in the later run covered less than its interval implies"
+          }
+        ],
+        "outcome_changes": {
+          "all": [],
+          "new_failures": [],
+          "resolved": []
+        },
+        "warnings": [
+          "host: mean host CPU 23.0 vs 22.76; host sampling in the later run covered less than its interval implies"
+        ]
+      },
+      {
+        "before": {
+          "revision": "cddb7ef39c9e6aeb86993797beaef241b095ff94",
+          "source_state": "stable",
+          "interpreter": "CPython 3.13.17",
+          "platform": "Windows-10-10.0.19045-SP0",
+          "suite_wall_seconds": 1380.056,
+          "tests": 2080,
+          "distinct_tests": 2080,
+          "iterations": 1,
+          "host_cpu_mean": 22.25,
+          "host_cpu_max": 50.87,
+          "host_memory_mean": 2737500056,
+          "host_samples": 276
+        },
+        "after": {
+          "revision": "cddb7ef39c9e6aeb86993797beaef241b095ff94",
+          "source_state": "stable",
+          "interpreter": "CPython 3.13.17",
+          "platform": "Windows-10-10.0.19045-SP0",
+          "suite_wall_seconds": 1399.866,
+          "tests": 2080,
+          "distinct_tests": 2080,
+          "iterations": 1,
+          "host_cpu_mean": 23.0,
+          "host_cpu_max": 80.26,
+          "host_memory_mean": 2729678409,
+          "host_samples": 280
+        },
+        "workload": {
+          "before": 2080,
+          "after": 2080,
+          "common": 2080
+        },
+        "totals": {
+          "before_seconds": 1380.056,
+          "after_seconds": 1399.866,
+          "delta_seconds": 19.81,
+          "comparable": false
+        },
+        "comparable": false,
+        "qualification": [
+          {
+            "dimension": "schema",
+            "status": "matched",
+            "detail": "both reports use schema version 2"
+          },
+          {
+            "dimension": "workload",
+            "status": "matched",
+            "detail": "the same 2080 test/iteration identities appear in both runs"
+          },
+          {
+            "dimension": "repetitions",
+            "status": "matched",
+            "detail": "each test was repeated 1 time(s) in both runs"
+          },
+          {
+            "dimension": "outcomes",
+            "status": "matched",
+            "detail": "every common identity has the same outcome in both runs"
+          },
+          {
+            "dimension": "interpreter",
+            "status": "matched",
+            "detail": "CPython 3.13.17"
+          },
+          {
+            "dimension": "platform",
+            "status": "matched",
+            "detail": "Windows-10-10.0.19045-SP0"
+          },
+          {
+            "dimension": "source",
+            "status": "matched",
+            "detail": "cddb7ef39c9e and cddb7ef39c9e, identical uncommitted change"
+          },
+          {
+            "dimension": "package",
+            "status": "matched",
+            "detail": "both runs imported deskmate_formats from the checkout they name"
+          },
+          {
+            "dimension": "instrumentation",
+            "status": "matched",
+            "detail": "both runs traced, sampled and diagnosed in the same way"
+          },
+          {
+            "dimension": "host",
+            "status": "unknown",
+            "detail": "mean host CPU 22.25 vs 23.0; host sampling in the earlier run covered less than its interval implies"
+          }
+        ],
+        "outcome_changes": {
+          "all": [],
+          "new_failures": [],
+          "resolved": []
+        },
+        "warnings": [
+          "host: mean host CPU 22.25 vs 23.0; host sampling in the earlier run covered less than its interval implies"
+        ]
+      }
+    ],
+    "eligibility": "not eligible: the host dimension is unknown in every pair"
+  },
+  "private_evidence": "raw run JSON, logs, markdown and summaries; excluded arms; quiet-gate samples and Defender probe; run_baseline.sh, host_probe.py, verify_identity.py, extract_gates.py, analyze_campaign.py \u2014 all outside Git"
+}

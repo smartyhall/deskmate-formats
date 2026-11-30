@@ -70,6 +70,41 @@ class TextNativeTest(unittest.TestCase):
             with self.subTest(malformed=malformed), self.assertRaises(text.TextFormatError):
                 text.extract_bytes(text.FORMATTED_HEADER + malformed + b'\x1a')
 
+    def test_measured_page_number_and_date_fields(self):
+        for name, subtype, payload in (
+            ('t17-page-number.doc', 0x09, b'###'),
+            ('t18-date-field.doc', 0x07, b'MM-DD-YYYY'),
+        ):
+            with self.subTest(name=name):
+                doc = text.parse_file(FIXTURES / name, include_controls=True)
+                self.assertEqual(doc.text, 'ALPHA\nBETA')
+                self.assertEqual(doc.pictures, ())
+                self.assertEqual(len(doc.fields), 1)
+                field = doc.fields[0]
+                self.assertEqual((field.offset, field.text_offset), (33, 10))
+                self.assertEqual((field.subtype, field.payload), (subtype, payload))
+                self.assertEqual(doc.controls, (
+                    text.TextControl(33, 10, bytes([0x05, subtype]) + payload + b'\x06'),
+                ))
+
+    def test_rejects_unmeasured_field_subtypes(self):
+        header = text.FORMATTED_HEADER
+        for raw in (header + b'\x05\x08\x41\x06\x1a', header + b'\x05\x09###' + b'\x1a',
+                    header + b'\x05' + b'\x1a'):
+            with self.subTest(raw=raw), self.assertRaises(text.TextFormatError):
+                text.parse_bytes(raw)
+
+    def test_measured_paragraph_indent_values(self):
+        for name, value in (('t19-indent-three.doc', 3), ('t20-indent-six.doc', 6)):
+            with self.subTest(name=name):
+                doc = text.parse_file(FIXTURES / name, include_controls=True)
+                self.assertEqual(doc.text, 'ALPHA\nBETA')
+                self.assertEqual(len(doc.margins), 1)
+                margin = doc.margins[0]
+                self.assertEqual((margin.offset, margin.text_offset), (29, 6))
+                self.assertEqual((margin.first_line, margin.left, margin.right), (value, 0, 0))
+                self.assertEqual(margin.raw, bytes([0x03, value, 0x00, 0x00, 0x04]))
+
     def test_rejects_truncation_and_unsupported_structure(self):
         raw = (FIXTURES / 't11.doc').read_bytes()
         for data in (

@@ -146,6 +146,35 @@ same keyword, or CLI `--profile sdk`. Existing calls retain their measured limit
 - Writer: six pages, no retired rows, original known schema and append policy;
   no allocation, editing, deletion or general index growth. Tied starts rejected.
 
+The [2026-11-29 record-lifecycle trials](research/calendar-record-lifecycle-20261129.md)
+added one native deletion and one annual occasion to the published eight-page
+month. Deletion retains the row as `0x44` at its original address, drops the
+index entry and leaves the following row in place; the next-ID candidate does
+not move and the retired ID is not reused. An annual occasion is an
+ordinary-framed row with the 1980 placeholder year, the marker `0x69`, default
+times and a description. The reader now classifies exactly that signature as
+`annual-occasion` (`occasion_month`, `occasion_day`, excluded from
+`appointments`), and the CLI lists it separately; every other byte combination
+keeps the ordinary decoding. `calendar.maintenance` still refuses both files, and
+now reports a file containing a normal retained row as outside its measured
+profile instead of as a layout error. Acceptance, the six-page append policy and
+the measured multipage normalization are unchanged: no writer deletes, reuses an
+ID or reclaims a retired span.
+
+Record categories stay distinct in every consumer instead of collapsing into
+`appointments`. Reader JSON now carries `annual_occasions` and
+`annual_occasion_count` at database and named-calendar level, with decoded
+fields, raw bytes, locators and warnings; the CLI counts and lists occasions
+separately; the preservation bundle previews each one in a labelled month-and-day
+table and marks it omitted from iCalendar; strict version-1 interchange refuses
+it (`unsupported_record`) and `lossy=True` reports one `omitted_annual_occasion`
+issue per occasion; and the six-page append writer, `capacity`, month maintenance
+and the three experimental creation paths refuse a snapshot containing one,
+because no insertion, sort or relocation rule for that row is measured. Month and
+day are storable field values, not a demonstrated recurrence rule: a pair that
+matches no date in any year (for example 30 February) parses with a warning, and
+29 February is reported as an undemonstrated leap-day rule.
+
 The [multicalendar campaign](research/calendar-multicalendar-reader-writer.md)
 reads both published native two-calendar specimens: 61 PERSONAL appointments,
 zero/one SECOND appointment, and two separate configurations. Separate opt-in
