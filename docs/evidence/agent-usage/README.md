@@ -253,6 +253,18 @@ The initial supplemental receipt contract (schema version 1) includes:
   in-process lock probe and the campaign's focused checks; no assertion was
   weakened, no retry or timeout added, no production Supervisor behaviour
   changed, and no full-suite run, emulator or hosted CI poll was taken.
+- [FF1 cross-application completion](freebuff-ff1-cross-application-001-completion.json)
+  and [review corrections](freebuff-ff1-cross-application-001-review-corrections.json)
+  — receipts for the
+  [cross-application font report](../../research/ff1-cross-application-20261129.md).
+  The completion round measures one exclusive emulator session, its emulated
+  time, its captures and the installed faces and First Publisher files it read.
+  The correction round launched no emulator and adds no native evidence; it
+  records the two upheld comparison-tool findings, their fixes, the
+  reconciliation with `origin/main` `3dded51` and the final integration
+  reconciliation with `128a730`, together with the status of both review
+  threads. Model identity, tokens and quota remain unknown and are recorded as
+  null.
 - [CI performance baseline startup](freebuff-ci-performance-baseline-001-20261129-startup.json)
   and [completion](freebuff-ci-performance-baseline-001-20261129-completion.json)
   — receipts for the [CI performance baseline campaign](../../research/ci-performance-baseline-001-20261129.md).

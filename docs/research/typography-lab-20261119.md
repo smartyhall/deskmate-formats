@@ -327,5 +327,27 @@ The original program and ROM identities follow the pinned RSX oracle.
 - Compare IBM raster jobs with LaserJet output and pair-table mutations.
   The earlier Marin AV result remains scoped to the observed VGA mode.
 - Use the [ecosystem inventory](../ecosystem/acquisitions.md) for First
-  Publisher, its FNT resource maps and the Atech font lead. Express
-  Publisher and the native DeskMate Q&A Write program remain unacquired.
+  Publisher, its FNT resource maps and the Atech font lead. The native
+  DeskMate Q&A Write program remains unacquired.
+
+## Cross-application follow-up
+
+Express Publisher 1.00 and PFS: First Publisher 2.01 were acquired and
+measured afterwards; the results are in the
+[FF1 cross-application report](ff1-cross-application-20261129.md). Two
+findings revise the picture above without changing any measurement in it:
+
+- Express Publisher's installed `COBB.FF1`, `DIXON.FF1` and `MARIN.FF1` are
+  byte-identical to the pinned DeskMate copies, so the base profile is shared
+  between the two applications. Two optional faces, `DINGBAT2.FF1` and
+  `SPRINGER.FF1`, use the extended profile `bd7a010101` / `1ef30001` that this
+  laboratory left unverified in Draw.
+- Express Publisher registers faces in its own `SLVEFONT.DAT` database, so a
+  structurally valid FF1 copied into its font directory is not listed until
+  the Font Install program accepts it. `FONTINST.PDM` also stores a per-face
+  character table, which is a second metrics representation that an FF1
+  round trip does not produce.
+
+First Publisher's `FNT` libraries are not an FF1 representation at all: they
+are big-endian resource maps of bitmap `FONT` strikes, and the distribution
+carries no FF1 resource and no DeskMate font module.
