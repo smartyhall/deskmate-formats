@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff desktop coding agent",
+  "campaign_id": "ci-performance-baseline-001",
+  "checkpoint": "completion",
+  "observed_at_utc": "2026-11-30T21:42:00Z",
+  "observed_at_note": "Approximate UTC reading taken after the review-correction commit and its repository checks. The exact shell time of each command is not separately recorded; the order of the checks and this receipt is fixed.",
+  "git_revision": "15830b6315b3ec13f7423b7674d78b6fe7f50daf",
+  "git_revision_note": "The review-correction commit: report, plan, sanitized evidence, reconciliation merge with main and the startup-receipt fix. This receipt is the commit after it, because a file cannot contain the hash of the commit that contains it; the branch freebuff/ci-performance-baseline-001 and pull request #259 record the delivered head.",
+  "review_corrections": {
+    "reviewed_head": "d4c0d966600f282b9b2eca90358ec91d5039d380",
+    "reconciled_main_revision": "08dafa26f8725ea873a3f8b494c10c9384b9a97e",
+    "threads_raised": 26,
+    "threads_corrected": 25,
+    "threads_without_code_change": 1,
+    "disposition_list": "docs/research/ci-performance-baseline-001-20261129.md §12",
+    "notable_corrections": "hosted critical path derived from job completion instants (Windows 3.14 last in two of four runs); subsystem arrays split by observation window; billing recorded as unavailable rather than zero; skipped jobs excluded from runner minutes; CodeQL cost in runner seconds; Git remainder 503 calls; importer counts 28 of 150 with revision and predicate; projections re-based on the all-leg mean job; concurrency and site-only REUSE requirements specified; consolidation moved to CI-OPT-002b",
+    "not_repeated": "no hosted workflow was dispatched, no full-suite benchmark was run, no workflow, ruleset, production code, test, fixture or timeout was changed, and nothing was merged"
+  },
+  "execution_mode": "local desktop agent in one dedicated sibling worktree; read-only API access to GitHub Actions, pull-request metadata and review threads; one merge of origin/main into the campaign branch. No hosted workflow was dispatched, no dummy pull request was created, no emulator was operated and no shared Python installation was modified.",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools and not independently verified. No paid provider was connected, no credits purchased and no additional worker dispatched.",
+  "source": {
+    "kind": "documented read-only API",
+    "version": "GitHub REST and GraphQL APIs through gh 2.103.3; committed evidence files; repository checks (REUSE 3.3, audit_repository, unittest)",
+    "detail": "Six assigned Actions runs with job and step timestamps plus the timing endpoint; run 46298739353 for the CodeQL job durations; the branch ruleset; three preserved schema-2 run projections from PR #251; the committed classifier and its tests; static AST import scanning at three revisions; pull-request review threads."
+  },
+  "coverage": "Completion of a measurement, analysis and planning campaign, revised after independent review. Retrieved and summarised six hosted runs (four ci.yml pull-request runs, one routine browser qualification, one site preview) with queue delay, start offsets, completion instants, job and step durations and aggregate runner minutes; recorded that billed minutes are unavailable and that the timing endpoint returned zero milliseconds; re-analysed the three preserved PR #251 full-suite projections without re-running the suite, recomputing subsystem, setup/teardown, Git-call, subcommand and spawn attribution, the module partition and the inventory at cddb7ef, 5ebf9db and 08dafa2; reconciled the previously reported 348.4 s and 299.5 s figures to iteration 3; verified the four required check contexts against the active ruleset; built an import-based dependency matrix and classified fourteen representative path sets with the committed classifier; projected selection costs and a duration-balanced sharding inventory; wrote the baseline report, the improvement plan, a sanitized machine-readable evidence summary with derivation blocks and these receipts; and dispositioned 26 review threads, 25 of which produced corrections.",
+  "attribution_limits": "Hosted durations are GitHub Actions observations and local durations are re-analyses of another campaign's preserved reports; neither is provider consumption. No per-campaign or account-level provider allowance is observable to the agent. Projected values are local measurements scaled by a stated factor and are labelled projected everywhere they appear. Per-subcommand Git duration is inferred from code paths, not measured. Shard isolation and browser-qualification savings are explicitly unproven.",
+  "status": "completion: report, plan, sanitized evidence, derivation blocks and receipts written and revised; review corrections applied and dispositioned; focused repository checks passed; no workflow, production code, test, fixture, supported Python version, timeout, ruleset or branch protection was changed; no optimization was implemented; nothing self-merged",
+  "measurements": [
+    {
+      "name": "hosted_runs_analyzed",
+      "value": 6,
+      "unit": "runs",
+      "scope": "campaign",
+      "semantics": "count of assigned run ids retrieved and summarised",
+      "observed_at": "2026-11-30T07:05:00Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "preserved_iterations_reanalyzed",
+      "value": 3,
+      "unit": "suite iterations",
+      "scope": "campaign",
+      "semantics": "count of PR #251 projections read from the committed evidence and re-analysed",
+      "observed_at": "2026-11-30T07:30:00Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "portable_tests_executed",
+      "value": 34,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "the repository checks in this campaign executed 34 tests: 6 in test_ci_scope and 28 in test_reference_pages. The full portable suite was deliberately not run during this assignment, because the campaign is measurement, analysis and planning only",
+      "observed_at": "2026-11-30T21:40:00Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "workflows_dispatched",
+      "value": 0,
+      "unit": "workflow dispatches",
+      "scope": "campaign",
+      "semantics": "no hosted benchmarking workflow was started and no pull request was created for measurement",
+      "observed_at": "2026-11-30T21:42:00Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "review_threads_dispositioned",
+      "value": 26,
+      "unit": "review threads",
+      "scope": "campaign",
+      "semantics": "open threads on the first pushed head, each answered and resolved with either a correction or a stated reason for no change",
+      "observed_at": "2026-11-30T21:30:00Z",
+      "reset_boundary": null
+    }
+  ],
+  "verification": {
+    "json_evidence_valid": true,
+    "json_receipt_valid": true,
+    "check_reference_pages": "passed (91 valid staged pages)",
+    "audit_repository": "passed (4820 source files, 365 application-generated fixtures, 11 example-derived specimens, 558 draw-comparison artifacts, 168 documentary images)",
+    "reuse_lint": "compliant with REUSE 3.3 (2408/2408 files)",
+    "test_ci_scope_and_reference_pages": "34 tests, OK",
+    "not_run": "the full portable suite, Ruff over unchanged Python sources, any hosted workflow, any emulator"
+  }
+}
