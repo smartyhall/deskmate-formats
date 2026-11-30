@@ -323,7 +323,7 @@ recorded boolean.
   geometry rules, cadence-versus-coverage, timestamp resolution, the preserved
   gap histograms, report integration, the `coverage` subcommand, iteration
   composition and the legacy-metadata refusals.
-- Focused checks run: `test_perf_sampling_coverage` (33 tests) and
+- Focused checks run: `test_perf_sampling_coverage` (45 tests) and
   `test_perf_harness` (116 tests, 1 skip) under `PYTHONPATH=src`, plus
   `ruff check src/deskmate_formats/perf tests/portable/test_perf_sampling_coverage.py`
   and `tools/sampling_coverage_evidence.py`.
@@ -398,19 +398,42 @@ the reported example: joined `complete: true`, composed `complete: false` with
 
 ### Reconciliation and remaining dependency
 
-`main` has moved on since this branch was cut: `origin/main` at `099f1ae`
-carries the Telecommunications 003 campaign, whose files this branch does not
-touch. The branch is stacked on PR #251's head rather than on `main` because
-#251 is the evidence-producing predecessor: it supplies the three preserved
-projections and the schema-2 output this criterion is judged against, and it is
-still open. Until #251 merges, PR #252's diff against `main` includes #251's
-commit `d21e17f`; after it merges, that commit becomes common history and the
-remaining diff is this campaign alone. No code here depends on #251 beyond the
-schema-2 record shape it reads; the criterion itself needs only the timeline
-fields that schema 3 writes.
+`main` has moved on twice since this branch was cut: `origin/main` at `099f1ae`
+carried the Telecommunications 003 campaign, whose files this branch does not
+touch, and PR #251 has since merged as `c629057` with main advancing again
+through PR #255 to `5ebf9db`. The branch was stacked on #251's head (`d21e17f`)
+because #251 is the evidence-producing predecessor: it supplies the three
+preserved projections and the schema-2 output this criterion is judged against.
+While #251 was open, PR #252's diff against `main` therefore included that
+commit.
+
+That dependency is now closed. The reconciliation merge of `5ebf9db` into this
+branch needed no conflict resolution, and every #251 measurement record —
+`quiet-host-001-iteration-{1,2,3}.public.json`, the conditions and comparison
+files, and the qualification report — is byte-identical to `main`'s copy
+(reproduce at the merge head with `git diff origin/main --
+docs/evidence/quiet-host-001-iteration-1.public.json
+docs/evidence/quiet-host-001-iteration-2.public.json
+docs/evidence/quiet-host-001-iteration-3.public.json
+docs/evidence/quiet-host-001-conditions-20261129.json
+docs/evidence/quiet-host-001-comparison-20261129.json
+docs/research/quiet-host-performance-qualification-001-20261129.md`;
+it prints nothing). The remaining diff against `main` is this campaign alone. No code here depends on #251 beyond the schema-2 record shape it reads;
+the criterion itself needs only the timeline fields that schema 3 writes.
 
 Verification for the correction: 45 coverage regressions and 116 harness tests
 (1 documented skip), `ruff`, `reuse lint`, and a regeneration of the evidence
 file whose three inputs' SHA-256 values are unchanged before and after. No
 full-suite run, emulator, production Supervisor path or hosted CI poll was part
 of it, and the PR was not self-merged.
+
+Verification for the reconciliation merge, re-run on the merged tree and not
+inherited from the pre-merge runs: the same 45 coverage and 116 harness tests
+(1 documented skip), `ruff check` over the changed perf modules and the new test
+module, `python -m build` followed by `python tools/audit_repository.py`
+(`status: passed`, 363 application-generated fixtures checked, no binary fixture
+in the wheel), `reuse lint` over every file, and an evidence regeneration that
+reproduced the committed file byte for byte. The `coverage` subcommand still
+exits 0 on the three preserved projections, which were not edited. No new
+measurement was taken, no research was repeated, and no full-suite benchmark was
+run.

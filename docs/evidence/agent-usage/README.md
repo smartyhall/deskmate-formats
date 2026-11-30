@@ -216,6 +216,14 @@ The initial supplemental receipt contract (schema version 1) includes:
   measurements are the campaign's own focused runs and read-only replay, and no
   full-suite run, emulator, production Supervisor path or hosted CI poll was
   taken.
+- [Integration reconciliation](freebuff-performance-harness-reliability-002-20261129-reconciliation.json)
+  — receipt for the final reconciliation of the same campaign with `origin/main`
+  after PR #251 merged. It records the merge of `5ebf9db` with no conflict
+  resolution, the byte-identical comparison of PR #251's measurement records
+  against main, and the focused tests, evidence regeneration, packaging build,
+  repository audit, Ruff and REUSE checks on the merged tree. No new
+  measurement, full-suite run, emulator, production Supervisor path or hosted CI
+  poll was taken.
 Freebuff's initial read-only evaluation reported that its agent tools did not
 expose model identity, context size or quota. The desktop model selector and
 usage UI are possible manual observation sources, but API/collector support,

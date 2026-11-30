@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff desktop coding agent",
+  "campaign_id": "freebuff/performance-harness-reliability-002",
+  "checkpoint": "integration-reconciliation",
+  "observed_at_utc": "2026-11-30T02:12:00Z",
+  "observed_at_note": "Approximate UTC reading taken while writing this receipt. The commit that ships it is later than the reading, as it must be.",
+  "git_revision": "833313ae35249fbe81339453db8054691684ea66",
+  "git_revision_note": "The exact head GitHub refused to merge, and the head whose focused checks this receipt re-verifies. The reconciliation commit is identified by the branch freebuff/performance-harness-reliability-002 and pull request #252; a receipt cannot contain the commit it is committed in.",
+  "merged_main": "5ebf9db9b1932b46215091d5d1538bc1c912860d",
+  "merged_main_note": "origin/main after PR #255. PR #251, the evidence-producing predecessor, merged as c629057 before it. The reconciliation merge applied with no conflict resolution.",
+  "execution_mode": "local desktop agent in the existing worktree (.worktrees/performance-harness-reliability-002). No other worktree, branch or interpreter was modified; no emulator was launched; no production Supervisor path was touched; no full-suite performance benchmark was run; hosted CI was not polled and the pull request was not merged.",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools and not independently verified. No paid provider was connected, no credits purchased and no worker dispatched.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "deskmate_formats.perf coverage-v1 (composite); unittest; ruff; REUSE; python -m build; audit_repository",
+    "detail": "The reconciliation merge, a byte-for-byte comparison of PR #251's measurement records against main, the campaign's focused harness test modules, the deterministic evidence generator, and the repository checks over the merged tree."
+  },
+  "coverage": "Final integration reconciliation of PR #252. GitHub refused the exact head 833313a as unmergeable with main; origin/main at 5ebf9db (PR #251 merged as c629057, PR #255 as 5ebf9db) was merged into the campaign branch, applied cleanly with no conflict resolution. Preserved unchanged: PR #251's three measurement projections, conditions and comparison records and qualification report (byte-identical to main), the coverage-v1 criterion, individual-iteration qualification, the legacy reassessment refusals and the 45 coverage regressions. Not done: no new measurement, no research repeated, no full-suite benchmark, no emulator, no production Supervisor modification, no relaxation of any gate, no self-merge and no hosted CI polling.",
+  "attribution_limits": "The reassessed measurements are PR #251's; this reconciliation measured only its own focused test runs, archive inspection and a read-only replay. Sample counts, spans, gaps and per-sample costs are harness observations on a shared laboratory VM; host CPU and memory are not provider consumption. No per-campaign or account-level provider allowance is observable to the agent.",
+  "status": "reconciliation: origin/main merged with no conflicts, #251 records byte-identical, focused checks and repository audit passing on the merged tree; ready for independent integration review, not merged",
+  "measurements": [
+    {
+      "name": "merge_conflicts_resolved_manually",
+      "value": 0,
+      "unit": "conflicts",
+      "scope": "reconciliation",
+      "semantics": "delta",
+      "observed_at": "2026-11-30T02:12:00Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "preserved_measurement_records_changed",
+      "value": 0,
+      "unit": "files",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "2026-11-30T02:12:00Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "coverage_regressions_passing",
+      "value": 45,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "2026-11-30T02:12:00Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "harness_regressions_passing",
+      "value": 116,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "2026-11-30T02:12:00Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "harness_regressions_skipped",
+      "value": 1,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "2026-11-30T02:12:00Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "evidence_regeneration_inputs_unchanged",
+      "value": 1,
+      "unit": "comparisons",
+      "scope": "reconciliation",
+      "semantics": "delta",
+      "observed_at": "2026-11-30T02:12:00Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "reuse_compliant_files",
+      "value": 2404,
+      "unit": "files",
+      "scope": "repository",
+      "semantics": "delta",
+      "observed_at": "2026-11-30T02:12:00Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "full_suite_runs",
+      "value": 0,
+      "unit": "runs",
+      "scope": "reconciliation",
+      "semantics": "delta",
+      "observed_at": "reconciliation completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "emulator_sessions",
+      "value": 0,
+      "unit": "sessions",
+      "scope": "reconciliation",
+      "semantics": "delta",
+      "observed_at": "reconciliation completion",
+      "reset_boundary": null
+    }
+  ],
+  "measurement_note": "Test counts are the campaign's own unittest runs on the merged tree; the single skip is the harness's documented self-measurement skip, not a disabled check. merge_conflicts_resolved_manually is zero because the merge applied cleanly, not because conflicts were suppressed. preserved_measurement_records_changed covers PR #251's three projections, its conditions and comparison files and its qualification report, each compared against main with git diff. evidence_regeneration_inputs_unchanged records that regenerating the evidence file reproduced it byte for byte (SHA-256 179f5959f032f0f8bd966b5ba99d38e0c56333b69d358b6294cc4956fa887c0f). The zero-valued measurements record that no full-suite benchmark and no emulator session took place. Token, credit and allowance figures were not observable to the agent and are absent rather than inferred.",
+  "private_evidence": "None. The reconciliation read committed records only and added no private material."
+}
