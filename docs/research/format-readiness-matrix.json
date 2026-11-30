@@ -148,6 +148,7 @@
       "fixtures_private": 42,
       "differential_experiments": [
         "E00-E19 single-variable calendar controls",
+        "FR-08 native retained-deletion and annual-occasion trials (2026-11-29)",
         "native 61-appointment month edit/save/reopen (2026-11-17)",
         "index-maintenance trigger trials",
         "native two-calendar specimens"
@@ -185,25 +186,26 @@
         "per-table configuration",
         "index subdivisions",
         "packed-12 data chains",
-        "retired-row framing"
+        "retired-row framing",
+        "retained 0x44 deletion rows"
       ],
       "unresolved": [
         "general allocator",
-        "edit and deletion",
+        "deletion under writer control",
         "compaction and hole reuse",
-        "alarm triggers, reminders, annual events",
+        "alarm triggers, reminders, annual-occasion time fields and recurrence",
         "arbitrary text and non-ASCII",
         "midnight/overnight encodings",
         "third and later calendars"
       ],
       "cross_version": "03.03.01 and 03.04.04 applications open and save, but their file structures have not been compared byte-wise with 3.05",
-      "native_acceptance": "bounded: one selected same-length edit saved and reopened; operator-reported 14-day display; 30-day eight-page candidate not yet accepted",
+      "native_acceptance": "bounded: one selected same-length edit saved and reopened; operator-reported 14-day display; the eight-page 30-day candidate opened, accepted a deletion and an annual occasion and saved in one session, but only one date was reviewed on screen",
       "blockers": [
-        "30-day multipage candidate native acceptance pending",
-        "no measured deletion or reclamation model",
-        "alarm/reminder/annual encodings unavailable for generation"
+        "30-day multipage candidate per-date visual review pending",
+        "no reclamation or hole-reuse model; two deletion trials disagree on compaction",
+        "alarm and reminder encodings and annual-occasion time fields unavailable for generation"
       ],
-      "next_experiment": "single-variable deletion and record-replacement trials on a controlled month database, then alarm/reminder/annual differentials",
+      "next_experiment": "ordinary creation after a deletion to settle ID and span reuse, alarm-offset and reminder differentials, then the per-date 30-day review",
       "resources": [
         "exclusive 86Box guest with the 3.05 installation",
         "private E02 and month sources"
@@ -215,9 +217,10 @@
         "docs/research/calendar-native-save-20261117.md",
         "docs/research/calendar-writer-maintenance-20261117.md",
         "docs/research/calendar-index-trigger-20261117.md",
-        "docs/research/dmdb-page-allocator.md"
+        "docs/research/dmdb-page-allocator.md",
+        "docs/research/calendar-record-lifecycle-20261129.md"
       ],
-      "uncertainty": "high for allocation and lifecycle; low for the measured six-page append profile",
+      "uncertainty": "high for allocation, reclamation and recurrence; low for the measured six-page append profile and the measured deletion/insertion pair",
       "readiness": {
         "historical_identification": "repeatable",
         "native_environment": "repeatable",
@@ -631,7 +634,8 @@
       "differential_experiments": [
         "T00-T11 one-operation controls",
         "Draw picture paste into Text TP06",
-        "To ASCII conversion T10"
+        "To ASCII conversion T10",
+        "FR-04 field, indent and To ASCII single-variable trials"
       ],
       "known_tools": {
         "readers": [
@@ -658,16 +662,21 @@
         "0x16 body start",
         "bold/underline controls",
         "centering/margin controls",
-        "length-delimited picture envelope"
+        "length-delimited picture envelope",
+        "measured page-number field 05 09 ### 06",
+        "measured date field 05 07 plus the selected format string 06",
+        "measured paragraph indent record with three verbatim bytes",
+        "picture display column isolated to one byte at file offset 38"
       ],
       "unresolved": [
         "header and footer sections",
-        "dynamic date, page and Address Book fields",
-        "picture display-column metadata",
         "EOF inside picture payload",
         "To ASCII per-case semantics",
-        "general paragraph margin values",
-        "non-CP437 encodings"
+        "non-CP437 encodings",
+        "Address Book field payload",
+        "picture final payload byte meaning",
+        "header and footer section bytes (header-pane input blocker)",
+        "To ASCII of field-bearing and picture-bearing documents"
       ],
       "cross_version": "03.03.01 and 03.04.04 exist; formatted-stream comparison not performed",
       "native_acceptance": "not applicable: no Text writer",
@@ -675,7 +684,7 @@
         "no writer",
         "structured controls beyond the measured subset undocumented by experiment"
       ],
-      "next_experiment": "single-variable header/footer, field and picture-column trials to complete the formatted-stream map before any writer",
+      "next_experiment": "header/footer section bytes through a working header-pane exit or pointer, Address Book field activation, and To ASCII of field and picture documents",
       "resources": [
         "exclusive 86Box guest",
         "native Text corpus"
@@ -686,9 +695,10 @@
       "evidence": [
         "docs/research/text-native-20261117.md",
         "docs/research/graphics-native-20261117.md",
-        "docs/research/graphics-cross-application-plan-20261117.md"
+        "docs/research/graphics-cross-application-plan-20261117.md",
+        "docs/research/text-structured-controls-20261129.md"
       ],
-      "uncertainty": "moderate: container framing measured, control semantics partial",
+      "uncertainty": "moderate: fields, indent records and the picture envelope are measured; headers, footers and the picture's final payload byte remain unknown",
       "readiness": {
         "historical_identification": "repeatable",
         "native_environment": "repeatable",
@@ -1943,7 +1953,8 @@
         "draw-to-text paste TP06",
         "Filer card/report forms G00-G18",
         "Print Companion illustrated notice",
-        "browser-authored FIG readback"
+        "browser-authored FIG readback",
+        "FR-04 five-pair Draw/Text form comparison"
       ],
       "known_tools": {
         "readers": [
@@ -1968,10 +1979,12 @@
         "prefix",
         "display list",
         "stroke lists",
-        "opaque trailing bytes"
+        "opaque trailing bytes",
+        "Text picture payload is the Draw form re-serialized with a selection-bounds group and a uniform translation to (100, 110)"
       ],
       "unresolved": [
-        "whether Text picture payload equals the Draw form exactly",
+        "meaning of the final picture payload byte",
+        "reserved Text picture header words and the display scale",
         "ASCII encoding of Filer GRAPHICS",
         "CLP container",
         "unmeasured tags"
@@ -1981,7 +1994,7 @@
       "blockers": [
         "no Filer or Text graphics writer"
       ],
-      "next_experiment": "change only the Text picture display column and byte-compare the envelope",
+      "next_experiment": "copy a saved Text picture back into Draw, re-save it, and byte-compare the recovered form with the source form",
       "resources": [
         "exclusive guest"
       ],
@@ -1991,7 +2004,8 @@
       "evidence": [
         "docs/research/graphics-native-20261117.md",
         "docs/research/draw-shared-graphics-20261119.md",
-        "docs/reference/deskmate-print-companion-formats.md"
+        "docs/reference/deskmate-print-companion-formats.md",
+        "docs/research/text-structured-controls-20261129.md"
       ],
       "uncertainty": "moderate",
       "readiness": {
@@ -3801,18 +3815,20 @@
     },
     {
       "id": "H-GFX1",
-      "question": "Is the Text embedded picture payload the Draw graphics form without the file header and palette?",
+      "question": "Is the Text picture payload a lossless re-serialization of the Draw form, and what do its reserved header words and final payload byte encode?",
       "evidence": [
         "native Draw-to-Text paste TP06",
         "manufacturer states the payload is passed to vid-draw-form",
-        "the measured picture envelope has little-endian lengths and a display column"
+        "the measured picture envelope has little-endian lengths and a display column",
+        "FR-04 five matched Draw/Text pairs: element grammar shared, byte identity refuted, coordinates uniformly translated",
+        "FR-04 varied neither the reserved header words nor the final payload byte"
       ],
       "competing": [
-        "identical inner form",
-        "converted form",
+        "lossless re-serialization of the same form",
+        "converted form with unmeasured normalization",
         "form plus clipboard-specific wrapper"
       ],
-      "discriminating_experiment": "Change only the display column of a pasted picture and byte-compare the envelope; separately compare the embedded span with the source Draw inner form.",
+      "discriminating_experiment": "Copy a saved Text picture back into Draw, re-save it, and byte-compare the recovered form with the source form; then vary one reserved header word and the final payload byte in a synthetic payload and check that both applications still render it.",
       "campaign": "fr04-text-structured-controls"
     },
     {

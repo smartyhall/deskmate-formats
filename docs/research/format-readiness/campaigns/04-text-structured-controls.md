@@ -1,6 +1,10 @@
 # FR-04: Text structured controls and embedded graphics envelope
 
-Status: **proposed, not authorized**. Planning document only.
+Status: **executed 2026-11-29** on
+`freebuff/format-fr04-text-structured-controls`. Results and byte maps are in
+[the FR-04 report](../../text-structured-controls-20261129.md). Fields, indent
+records, the picture envelope and the H-GFX1 comparison are measured; headers,
+footers, the Address Book field and To ASCII of fields or pictures remain open.
 
 Matrix campaign: `fr04-text-structured-controls`. Readiness rows:
 `text.030500`, `graphics.form-clipboard`, and hypothesis `H-TXT1` / `H-GFX1`.
@@ -87,6 +91,22 @@ instead, so use the verified list selection.
 
 All controls beyond those observed need a short qualification step: capture the
 menu label, then perform one action, then inspect before continuing.
+
+Measured during execution (2026-11-29), so the next campaign does not repeat it:
+
+- Number the File menu from `New` as step 0 and count each separator as a step:
+  `down:4` = `Save as...`, `down:11` = `To ASCII`. In the Layout menu
+  `down:4` = `Page number`, `down:5` = `Today's date...`, `down:6` =
+  `Add field...`. A menu reopens at its last activated item, so recount from the
+  observed highlight instead of assuming `New`.
+- Reliable save recipe: `F2`, wait, `down:4`, `enter`, type the basename,
+  `enter`. One control per fresh editor session is more reliable than `File >
+  New` chaining.
+- Inside the header/footer pane the menu clamps its highlight but never
+  activates an item; no header or footer bytes can be captured this way, and
+  the guest pointer did not respond under `ps2` or `msserial`.
+- `Add field...` reached its highlight but did not open; no Address Book field
+  payload is measurable through keyboard input yet.
 
 ## Expected evidence artifacts
 

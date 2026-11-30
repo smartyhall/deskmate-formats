@@ -95,7 +95,7 @@ outside this byte-preservation format.
 | Text | `preview.html`, `text.txt`, picture SVGs | CP437 literal text, normalized LF hard breaks and measured EOF padding behavior. HTML displays measured bold, underline and the observed center/reset controls at line boundaries. Picture positions and order come from the stream. |
 | Draw | `preview.html`, `drawing.svg` | Measured FIG geometry and stored RGB palette. The SVG view box frames rendered objects in world coordinates. |
 | Filer / Form Setup | `preview.html`, `records.csv`, card/report SVGs when present | Native DATA field names, schema order, index order and printable values. Recovered GRAPHICS geometry and raw LAYOUTS have different evidence and coverage. |
-| Calendar | `preview.html`, one `.ics` per nonempty supported calendar, strict `interchange-v1.json` when representable | SDK-derived ordinary date and quarter-hour time codecs. All parsed rows, raw fields and control records are available in the archival JSON. |
+| Calendar | `preview.html` (appointment and annual-occasion tables), one `.ics` per nonempty supported calendar, strict `interchange-v1.json` when representable | SDK-derived ordinary date and quarter-hour time codecs; annual occasions are month and day only. All parsed rows, raw fields, annual occasions and control records are available in the archival JSON. |
 | Address Book | `preview.html`, `contacts.vcf`, strict `interchange-v1.json` when representable | The measured ten-page profile exposes first name, last name, city and work phone. The archival JSON includes the opaque contact bytes. |
 | Sound | `preview.html`, `assets/sample-01.wav` and additional sample WAVs | Independently decoded mono PCM at the stored rate. Preserves original sample offsets, compressed regions and pitch/range/sustain metadata. |
 | Music | `preview.html`, `composition.mid` when representable, `assets/composition.wav` with an explicit instrument collection | Three written voice streams and a conductor, including supported repeats, endings, note connections and annotations. WAV includes approximate sampled playback and the selected instrument hashes. |
@@ -134,7 +134,10 @@ derived from the original SHA-256, calendar ordinal and row ID. Editing the
 original can change every generated UID. `DTSTAMP` is the fixed UTC placeholder
 `19800101T000000Z`, required for the file syntax and explicitly identified as
 export metadata. Internal/control records, retired rows and undecoded records
-stay in archival JSON. The strict version-1 interchange limits still apply,
+stay in archival JSON. Annual occasions appear in their own month-and-day table
+and are omitted from iCalendar with a diagnostic each, because the recovered
+profile has no year, time, alarm or recurrence. The strict version-1 interchange
+limits still apply,
 including the rejection of multicalendar collections.
 [Interoperability contract](interoperability.md)
 
