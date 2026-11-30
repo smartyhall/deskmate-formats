@@ -2796,6 +2796,38 @@
       "loading": "eager"
     },
     {
+      "id": "ui.calendar.fr08-day-after-removal",
+      "path": "format-fr08/ui.calendar.fr08-day-after-removal.png",
+      "sha256": "bda904721c361a82d85dec11da258408b3e66850d1d2582cf63dd8c1dd84157e",
+      "source_sha256": "bda904721c361a82d85dec11da258408b3e66850d1d2582cf63dd8c1dd84157e",
+      "size": 14690,
+      "width": 640,
+      "height": 480,
+      "origin": "documentary-software-ui-capture",
+      "source_id": "fr08-calendar-lifecycle-20261129-delete",
+      "caption": "Calendar day view for Wednesday, November 4, 2026 after the native removal: only the 14:15-15:15 \"Review 13 / allocator trial\" event remains.",
+      "alt": "Blue day view listing one timed event at 2:15 PM to 3:15 PM and an empty schedule below.",
+      "rights_note": "Historical UI documentation under the operator's 2026-11-21 documentary-image authorization. Original interface: Tandy Corporation. Original vendor rights are retained.",
+      "page_id": "formats.calendar",
+      "section_heading": "Evidence and provenance"
+    },
+    {
+      "id": "ui.calendar.fr08-annual-occasion",
+      "path": "format-fr08/ui.calendar.fr08-annual-occasion.png",
+      "sha256": "05e917ad90c9b01329bae915931c4946c7d77301089ecf0a2780ca0a80cf4d53",
+      "source_sha256": "05e917ad90c9b01329bae915931c4946c7d77301089ecf0a2780ca0a80cf4d53",
+      "size": 15204,
+      "width": 640,
+      "height": 480,
+      "origin": "documentary-software-ui-capture",
+      "source_id": "fr08-calendar-lifecycle-20261129-annual",
+      "caption": "Calendar day view for the same date after an annual occasion was saved: a yellow \"Annual Occasion\" row with \"FR08 ANNIV\" sits above the timed event.",
+      "alt": "Blue day view with a highlighted Annual Occasion row above one timed event.",
+      "rights_note": "Historical UI documentation under the operator's 2026-11-21 documentary-image authorization. Original interface: Tandy Corporation. Original vendor rights are retained.",
+      "page_id": "formats.calendar",
+      "section_heading": "Evidence and provenance"
+    },
+    {
       "id": "ui.text.page-number-field",
       "path": "text-fr04/page-number-field.png",
       "sha256": "ebab149fd54562619cfa1265a42e5ebd1a5d0d57c6d1f80a0d80265d77f92eb0",

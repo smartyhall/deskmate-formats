@@ -18,8 +18,13 @@ def _profile(source, experimental):
     source = bytes(source)
     if len(source) != 8192:
         raise ValueError('requires measured eight-page month profile')
-    raw = database.parse_bytes(source)
+    # Retained 0x44 rows are a normal application state (FR-08, 2026-11-29), so read
+    # them and let the explicit profile gate below report the unsupported boundary.
+    raw = database.parse_bytes(source, allow_retired=True)
     calendar = parse_bytes(source, profile='sdk')
+    if calendar.annual_occasions:
+        raise ValueError('annual-occasion rows are outside the measured month '
+                         'maintenance profile')
     if tuple(t.name for t in raw.tables) != ('DBCOLS', 'PERSONAL'):
         raise ValueError('only single-calendar PERSONAL maintenance supported')
     table = raw.table('PERSONAL')
