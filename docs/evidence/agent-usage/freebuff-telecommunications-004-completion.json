@@ -152,6 +152,28 @@
         "answerer_execution_language": "residual categorical wording is replaced with observed absence of execution; the caller-side sending-row execution and the offset-19 payload identity are unchanged"
       }
     },
+    "round_3": {
+      "request": "final integration reconciliation before merge",
+      "head_reviewed": "c17a899e23ab01eac3d105b5b56cfb94a5ca0e90",
+      "reconciled_with_main": "08dafa2, the merge of pull request #257 (FR-08 Calendar record lifecycle), merged into this branch as f866064; the previous reconciliation was with 5ebf9db, pull request #255",
+      "merge_conflict": "website/reference-images.json was the only conflict: both branches appended entries before the same record. The resolution keeps all seven additions, the five telecom-004 entries and the two FR-08 Calendar entries, for 173 entries with unique ids.",
+      "review_summary_correction": "the pull request's earlier review-correction summary still said only per-block framing was excluded because 0x06 occurs once. The round-2 withdrawal above supersedes that sentence, and the pull request body now says so; the report, activity receipt, runbook and 005 procedure already carried the withdrawn wording, so no evidentiary text changed in this round.",
+      "preserved": [
+        "the FR-08 Calendar research record, readiness updates, fixtures, receipts and reference images integrated from main",
+        "every telecom-004 journal, capture, hash, receipt, reference image and limitation",
+        "the page map, reference-image manifest and licensing sidecars from both branches"
+      ],
+      "constraints_observed": "no native experimentation, no change to the established findings, and no Telecommunications 005 execution",
+      "verification": {
+        "json_validity": "the activity receipt, this receipt, the page map, the reference-image manifest, the readiness matrix, the fixture manifest and both FR-08 receipts parse",
+        "licensing": "python -m reuse lint, 2412 of 2412 files",
+        "repository_audit": "python tools/audit_repository.py, 173 documentary site images",
+        "reference_pages": "python tools/check_reference_pages.py, 92 valid staged pages",
+        "generated_site": "python website/scripts/check_generated_site.py website/_site /, 100 pages and 6140 internal references with no issues",
+        "website_unit_tests": "npm test in website, 56 passed and 0 failed",
+        "website_build": "npm run build in website, _site/research/telecom-004/index.html generated"
+      }
+    },
     "verification": {
       "json_validity": "all receipts, page map and reference-image manifest parse",
       "licensing": "python -m reuse lint",
