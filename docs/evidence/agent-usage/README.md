@@ -224,6 +224,17 @@ The initial supplemental receipt contract (schema version 1) includes:
   repository audit, Ruff and REUSE checks on the merged tree. No new
   measurement, full-suite run, emulator, production Supervisor path or hosted CI
   poll was taken.
+- [Hosted CI triage](freebuff-performance-harness-reliability-002-20261129-hosted-ci-triage.json)
+  — receipt for the one hosted matrix leg that failed at head `567af76`. It
+  preserves the exact job, test and tracebacks, records that the failure is an
+  independent pre-existing cancellation lock-contention defect in the Supervisor
+  rather than this campaign, and points at the
+  [triage record](../../research/performance-harness-reliability-002-hosted-ci-triage-20261130.md)
+  carrying the attribution argument and the narrowly scoped follow-up
+  specification. Measurements are the hosted run's own totals, a bounded
+  in-process lock probe and the campaign's focused checks; no assertion was
+  weakened, no retry or timeout added, no production Supervisor behaviour
+  changed, and no full-suite run, emulator or hosted CI poll was taken.
 Freebuff's initial read-only evaluation reported that its agent tools did not
 expose model identity, context size or quota. The desktop model selector and
 usage UI are possible manual observation sources, but API/collector support,

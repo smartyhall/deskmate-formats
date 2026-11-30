@@ -437,3 +437,54 @@ reproduced the committed file byte for byte. The `coverage` subcommand still
 exits 0 on the three preserved projections, which were not edited. No new
 measurement was taken, no research was repeated, and no full-suite benchmark was
 run.
+
+## 12. Hosted CI failure at head `567af76`, and the second reconciliation
+
+The hosted matrix at this campaign's head `567af76375021bb978eb35b7ef0c4bce158f2e0c`
+(workflow run `46372136963`, job `141691255662`, `ubuntu-latest / Python 3.14`)
+failed one test:
+`test_supervisor_deterministic_cli.DeterministicCliTests.test_failure_timing_out_and_cancellation_are_distinguishable`.
+Its `cancel` invocation exited `6` with `event journal is busy` instead of `0`,
+and the failure then surfaced a secondary `Directory not empty` error when the
+temporary attempt directory was cleaned up while the attempt thread was still
+running.
+
+**The failure is independent of this campaign and pre-existing.** The campaign's
+changeset contains no Supervisor, observer or journal code and does not touch
+the failing test module; the involved code was last changed on 2026-11-06,
+2026-11-26 and 2026-11-27, before this branch existed. The same `LockBusy` from
+the same raise site had already been recorded at an unrelated head (`6c277f3`,
+run `46253350259`) on a *different* test in the same module. Three of the four
+matrix legs passed at this head on identical source, which is the signature of an
+ordering race rather than a source-dependent defect. The mechanism is a test
+readiness probe that treats the visibility of `attempt.json` as proof that the
+fence lock has been released, when the fence write happens inside the lock.
+
+Nothing was suppressed, retried, relaxed or repaired: no assertion changed, no
+timeout raised, no retry added, no production behaviour modified, and no cleanup
+flag used to hide the secondary error. The evidence, the attribution argument and
+the narrowly scoped follow-up specification are in
+[the hosted CI triage record](performance-harness-reliability-002-hosted-ci-triage-20261130.md).
+No Antigravity Research 003 artifact was found anywhere in the laboratory
+private-evidence tree, so that interrupted investigation is treated as
+incomplete and no conclusion here rests on it; the only Antigravity campaign
+present is Research 004, which concerns the unrelated Windows process-topology
+defect in #215.
+
+Separately, `origin/main` advanced again to `08dafa2` (PR #257) after the first
+reconciliation. That was merged into the campaign branch with no conflict
+resolution, and PR #251's three measurement projections, its conditions and
+comparison records and its qualification report were re-checked and remain
+byte-identical to main.
+
+Verification for this triage round, run on the merged tree: the 45 coverage
+regressions and the 116 harness tests (1 documented skip), `ruff check` over
+`src`, `tests` and `tools`, `reuse lint` compliant across 2414 files, an evidence
+regeneration that reproduced the committed file byte for byte (SHA-256
+`179f5959f032f0f8bd966b5ba99d38e0c56333b69d358b6294cc4956fa887c0f`), the
+`coverage` subcommand exiting 0 on the three preserved projections, and
+`python -m build` followed by `tools/audit_repository.py` (`status: passed`, 4832
+source files, 365 application-generated fixtures, no application-generated
+fixture in the wheel, and no host user path in either archive). No full-suite
+benchmark, no emulator, no production Supervisor change and no self-merge was
+part of it.
