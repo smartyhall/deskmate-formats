@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff desktop coding agent",
+  "campaign_id": "ci-performance-baseline-001",
+  "checkpoint": "completion",
+  "observed_at_utc": "2026-11-30T07:52:00Z",
+  "observed_at_note": "Approximate UTC reading when the repository checks finished. The exact shell time of each command is not separately recorded; the order of the verification command and this receipt is fixed.",
+  "git_revision": "5ebf9db9b1932b46215091d5d1538bc1c912860d",
+  "git_revision_note": "origin/main at campaign start and the clean base of the campaign worktree. The receipt ships with its own commit, so it cannot contain that commit's identity; the branch freebuff/ci-performance-baseline-001 and the pull request carry the delivered head.",
+  "execution_mode": "local desktop agent in one dedicated sibling worktree; read-only API access to GitHub Actions and pull-request metadata; read-only inspection of another campaign's existing worktree for PR #252. No hosted workflow was dispatched, no dummy pull request was created, no emulator was operated and no shared Python installation was modified.",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools and not independently verified. No paid provider was connected, no credits purchased and no additional worker dispatched.",
+  "source": {
+    "kind": "documented read-only API",
+    "version": "GitHub REST API v2022-11-28 through gh 2.103.3; committed evidence files; repository checks (REUSE 3.3, audit_repository, unittest)",
+    "detail": "Six assigned Actions runs with job and step timings plus the timing endpoint; the branch ruleset; three preserved schema-2 run projections from PR #251; the committed classifier and its tests; static import scanning of tests/portable."
+  },
+  "coverage": "Completion of a measurement, analysis and planning campaign. Retrieved and summarised six hosted runs (four ci.yml pull-request runs, one routine browser qualification, one site preview) with queue delay, job and step durations and aggregate runner minutes; recorded that the timing endpoint reports zero billed milliseconds and did not infer billing. Re-analysed the three preserved PR #251 full-suite projections without re-running the suite: module, subsystem, setup/teardown, Git-call, subcommand and spawn attribution, inventory reconciliation against static counting, and reconciliation of the previously reported 348.4 s and 299.5 s figures to iteration 3. Verified the four required check contexts against the active ruleset. Built an import-based dependency matrix and classified fourteen representative path sets with the committed classifier. Produced projected selection costs and a duration-balanced sharding inventory. Wrote the baseline report, the improvement plan, a sanitized machine-readable evidence summary and these receipts.",
+  "attribution_limits": "Hosted durations are GitHub Actions observations and local durations are re-analyses of another campaign's preserved reports; neither is provider consumption. No per-campaign or account-level provider allowance is observable to the agent. Projected values are local measurements scaled by a stated factor and are labelled projected everywhere they appear. Per-subcommand Git duration is inferred from code paths, not measured.",
+  "status": "completion: report, plan, sanitized evidence and receipts written; focused repository checks passed; no workflow, production code, test, fixture, supported Python version, timeout, ruleset or branch protection was changed; no optimization was implemented",
+  "measurements": [
+    {
+      "name": "hosted_runs_analyzed",
+      "value": 6,
+      "unit": "runs",
+      "scope": "campaign",
+      "semantics": "count of assigned run ids retrieved and summarised",
+      "observed_at": "2026-11-30T07:05:00Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "preserved_iterations_reanalyzed",
+      "value": 3,
+      "unit": "suite iterations",
+      "scope": "campaign",
+      "semantics": "count of PR #251 projections read from the committed evidence and re-analysed",
+      "observed_at": "2026-11-30T07:30:00Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "portable_tests_executed",
+      "value": 0,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "the full portable suite was deliberately not run during this assignment; only the 34 tests of test_ci_scope and test_reference_pages were executed as repository checks",
+      "observed_at": "2026-11-30T07:50:00Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "workflows_dispatched",
+      "value": 0,
+      "unit": "workflow dispatches",
+      "scope": "campaign",
+      "semantics": "no hosted benchmarking workflow was started and no pull request was created for measurement",
+      "observed_at": "2026-11-30T07:52:00Z",
+      "reset_boundary": null
+    }
+  ],
+  "verification": {
+    "json_evidence_valid": true,
+    "json_receipt_valid": true,
+    "check_reference_pages": "passed (91 valid staged pages)",
+    "audit_repository": "passed (4786 source files, 359 application-generated fixtures, 163 documentary images)",
+    "reuse_lint": "compliant with REUSE 3.3 (2391/2391 files)",
+    "test_ci_scope": "6 tests, OK",
+    "test_reference_pages": "28 tests, OK",
+    "not_run": "the full portable suite, Ruff over unchanged Python sources, any hosted workflow, any emulator"
+  }
+}

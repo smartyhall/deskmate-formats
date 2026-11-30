@@ -197,6 +197,14 @@ The initial supplemental receipt contract (schema version 1) includes:
   not a fix; the hosted failure recorded above for job `141316382779` remains
   open evidence under its own investigation. No production or harness code was
   changed and no gate was weakened.
+- [CI performance baseline startup](freebuff-ci-performance-baseline-001-20261129-startup.json)
+  and [completion](freebuff-ci-performance-baseline-001-20261129-completion.json)
+  — receipts for the [CI performance baseline campaign](../../research/ci-performance-baseline-001-20261129.md).
+  Hosted durations are GitHub Actions observations and local durations are
+  re-analyses of another campaign's preserved run projections. Provider usage is
+  unobservable, so the startup receipt records no measurement and the completion
+  receipt records campaign workload only, never quota or credits.
+
 Freebuff's initial read-only evaluation reported that its agent tools did not
 expose model identity, context size or quota. The desktop model selector and
 usage UI are possible manual observation sources, but API/collector support,
