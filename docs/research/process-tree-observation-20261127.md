@@ -169,6 +169,18 @@ is `unknown` with reason `scope-loses-orphans`, and `stopped()` is false on Wind
 job object (§6) can make absence meaningful there. This corrects an earlier draft of this
 document, which treated the static chain as lossless.
 
+**A launcher creates that chain by accident.** On Windows a virtual environment built
+without symlink support copies `venvlauncher.exe` to `Scripts\python.exe`. Starting that path
+does not start the interpreter that runs the code: the launcher starts the base executable one
+level down, inside a job object carrying both `KILL_ON_JOB_CLOSE` and `SILENT_BREAKAWAY_OK`.
+Ending the launcher therefore ends that level while what the level started survives, still
+pointing at the parent that just exited — the loss above, produced by the interpreter rather
+than by the procedure. The answer is still `unknown`: a caller that recorded the PID of a
+launcher recorded the launcher, and this contract has nothing better to offer for it. The
+process-tree fixture therefore starts the interpreter the environment was created from and
+asserts that the PID it claimed is the process running its spawner
+([correction 001](supervisor-process-tree-correction-001-20261129.md)).
+
 **A breakaway child** can leave a job (§6), which the parent chain does not model either.
 
 ## 5. Recovery consequences
@@ -252,6 +264,7 @@ execution contract rather than fixing an observation.
 | A record from another plan is not this attempt's evidence | `test_a_record_from_another_plan_is_never_read_as_this_attempt` |
 | Owner absence is not propagated to the tree | `test_owner_absence_is_not_propagated_to_the_tree` (host-independent) |
 | A grandchild behind a dead parent is not proof of absence | `test_a_grandchild_behind_a_dead_parent_is_not_proof_of_absence` (Windows) |
+| The fixture's own chain is the one level it claims | owner-identity premise in `ProcessTreeTests.spawn` |
 | Job containment (Windows) | `test_supervisor_job_object` |
 
 Local result after the change: `Ran 218 tests ... OK (skipped=4)` for the Supervisor suite,
