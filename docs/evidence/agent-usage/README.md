@@ -44,6 +44,12 @@ The initial supplemental receipt contract (schema version 1) includes:
   repository-audit copy. Measurements are this round's focused runs and the
   wheel-content comparison; token, credit and allowance figures remain unknown
   and absent rather than inferred. No native session was run.
+- [Format FR-03 integration reconciliation](freebuff-format-fr03-home-organizer-container-20261129-integration-reconciliation.json)
+  — receipt for the final reconciliation: the merge of `main` `128a730`, the two
+  additive conflicts resolved by keeping both campaigns' blocks, and the focused
+  checks on the merged tree. Measurements are this round's own runs; token,
+  credit and allowance figures remain unknown and absent rather than inferred.
+  No native session was run.
 - [Supervisor process-tree correction 001 startup](freebuff-supervisor-process-tree-correction-001-20261129-startup.json),
   [completion](freebuff-supervisor-process-tree-correction-001-20261129-completion.json),
   [reconciliation](freebuff-supervisor-process-tree-correction-001-20261129-reconciliation.json),

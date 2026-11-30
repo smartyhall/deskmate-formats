@@ -206,6 +206,20 @@ the fixture allowlist entry reaching only `tools/audit_repository.py`; the
 packaged copy was restored byte-identically. No new native sessions were run and
 the H11–H18 blocked rows are unchanged.
 
+### Integration reconciliation (2026-11-30)
+
+`main` `128a730` was merged at `3ff64bb`. Two files conflicted and both were
+additive: the usage ledger's receipt list and the application-generated fixture
+manifest. Each keeps both campaigns' blocks verbatim, so the manifest carries 366
+fixtures with no duplicate path. The format-readiness matrix, the campaign list,
+`docs/compatibility.md`, `docs/inventory.md`, the site page map and the audit
+allowlist merged cleanly; the merged matrix holds eight campaigns, 22 families
+and 41 profiles, and `tools/audit_repository.py` and its packaged copy stay
+byte-identical (49,822 bytes) with both sides' entries. Nothing in this
+campaign's inspector changed: one supported profile, the same bounds, the same
+lossless JSON byte form and the empty-table rule, and its 31 table and
+command-line tests. No native session was run and no profile was added.
+
 ## Deliverables
 
 1. Native report with H10–H18 results and the cross-application table.
