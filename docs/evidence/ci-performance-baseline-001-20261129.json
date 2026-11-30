@@ -3,22 +3,24 @@
   "title": "CI performance baseline 001 \u2014 sanitized evidence summary",
   "campaign_id": "ci-performance-baseline-001",
   "provider": "Freebuff",
-  "generated_at_utc": "2026-11-30T07:30:00Z",
+  "generated_at_utc": "2026-11-30T09:35:00Z",
+  "supersedes_revision_note": "revises the first pushed revision d4c0d966 after 26 independent review threads; every changed value is a recomputation from the same observations",
   "base_revision": "5ebf9db9b1932b46215091d5d1538bc1c912860d",
+  "reconciled_main_revision": "08dafa26f8725ea873a3f8b494c10c9384b9a97e",
   "planning_reference_revision": "099f1ae639ea7746b140f5750ea9529d71eda37c",
   "report": "docs/research/ci-performance-baseline-001-20261129.md",
   "plan": "docs/research/ci-performance-improvement-plan-20261129.md",
   "units": {
     "seconds": "duration in seconds; job and run durations are wall clock as reported by the Actions API",
-    "minutes": "duration in minutes; aggregate_runner_minutes is the sum of job durations divided by 60, not billed minutes",
+    "minutes": "duration in minutes; aggregate_runner_minutes is the sum of executed job durations divided by 60, not billed minutes",
     "counts": "integer counts of events, calls or tests as recorded",
     "share_percent": "fraction of the stated denominator, given in the field name"
   },
   "measurement_boundaries": {
-    "hosted": "GitHub Actions job and step timestamps for the six assigned run ids, read through the REST API on 2026-11-30; no workflow was dispatched and no pull request was created for measurement.",
+    "hosted": "GitHub Actions job, step and timestamp fields for the six assigned run ids, read through the REST API on 2026-11-30 (observed window 2026-11-29T17:04Z\u201318:26Z), plus run 46298739353 for the CodeQL figures; no workflow was dispatched and no pull request was created for measurement.",
     "local": "the three schema-2 instrumented projections committed by PR #251 at revision cddb7ef39c9e6aeb86993797beaef241b095ff94; re-analysed from the preserved files, not re-run. Suite wall excludes provenance queries; per-test wall includes that test's setup and teardown.",
     "projection": "values derived by scaling local measurements to hosted runners with a stated factor are labelled projected, never observed.",
-    "excluded": "billed minutes, CodeQL and publication costs are outside the six assigned runs and are recorded separately or not at all."
+    "excluded": "billed minutes are unavailable; CodeQL and publication costs are outside the six assigned runs and are recorded separately or not at all."
   },
   "classifications": {
     "observed": "read directly from an API response or a preserved report file",
@@ -37,6 +39,7 @@
       "ubuntu-latest / Python 3.14",
       "windows-latest / Python 3.14"
     ],
+    "missing_context_consequence": "a required check that is never reported leaves the pull request waiting; it is not read as satisfied",
     "classic_branch_protection": "absent (404 Branch not protected)",
     "classification": "observed"
   },
@@ -55,14 +58,19 @@
         "ubuntu-latest": 5.95,
         "windows-latest": 30.38
       },
-      "billed_minutes": 0,
-      "billed_note": "the /timing endpoint reported total_ms 0 for every job of every run; this is the observed API value for a public repository and is not a billing inference",
+      "executed_jobs": 5,
+      "skipped_jobs": 0,
+      "billed_minutes": null,
+      "billed_note": "billed minutes are unavailable; the /timing endpoint returned total_ms 0 for every job, recorded separately as observed_api_timing_total_ms",
+      "observed_api_timing_total_ms": 0,
       "jobs": [
         {
           "name": "changes",
           "conclusion": "success",
           "start_delay_seconds": 2.0,
           "duration_seconds": 6.0,
+          "end_offset_seconds": 8.0,
+          "counted_in_runner_minutes": true,
           "steps": [
             {
               "name": "Set up job",
@@ -102,6 +110,8 @@
           "conclusion": "success",
           "start_delay_seconds": 37.0,
           "duration_seconds": 965.0,
+          "end_offset_seconds": 1002.0,
+          "counted_in_runner_minutes": true,
           "steps": [
             {
               "name": "Set up job",
@@ -237,6 +247,8 @@
           "conclusion": "success",
           "start_delay_seconds": 10.0,
           "duration_seconds": 858.0,
+          "end_offset_seconds": 868.0,
+          "counted_in_runner_minutes": true,
           "steps": [
             {
               "name": "Set up job",
@@ -372,6 +384,8 @@
           "conclusion": "success",
           "start_delay_seconds": 10.0,
           "duration_seconds": 191.0,
+          "end_offset_seconds": 201.0,
+          "counted_in_runner_minutes": true,
           "steps": [
             {
               "name": "Set up job",
@@ -507,6 +521,8 @@
           "conclusion": "success",
           "start_delay_seconds": 21.0,
           "duration_seconds": 160.0,
+          "end_offset_seconds": 181.0,
+          "counted_in_runner_minutes": true,
           "steps": [
             {
               "name": "Set up job",
@@ -638,7 +654,17 @@
           "classification": "observed"
         }
       ],
-      "classification": "observed"
+      "classification": "observed",
+      "critical_path": {
+        "last_job": "windows-latest / Python 3.13",
+        "last_completion_offset_seconds": 1002.0,
+        "windows_313_end_offset_seconds": 1002.0,
+        "windows_314_end_offset_seconds": 868.0,
+        "windows_gap_seconds": 134.0,
+        "elapsed_minus_last_end_seconds": 1.0,
+        "elapsed_saving_if_314_never_ran_seconds": 0.0,
+        "classification": "derived"
+      }
     },
     {
       "run_id": 46288395607,
@@ -654,14 +680,19 @@
         "ubuntu-latest": 6.22,
         "windows-latest": 26.43
       },
-      "billed_minutes": 0,
-      "billed_note": "the /timing endpoint reported total_ms 0 for every job of every run; this is the observed API value for a public repository and is not a billing inference",
+      "executed_jobs": 5,
+      "skipped_jobs": 0,
+      "billed_minutes": null,
+      "billed_note": "billed minutes are unavailable; the /timing endpoint returned total_ms 0 for every job, recorded separately as observed_api_timing_total_ms",
+      "observed_api_timing_total_ms": 0,
       "jobs": [
         {
           "name": "changes",
           "conclusion": "success",
           "start_delay_seconds": 2.0,
           "duration_seconds": 4.0,
+          "end_offset_seconds": 6.0,
+          "counted_in_runner_minutes": true,
           "steps": [
             {
               "name": "Set up job",
@@ -701,6 +732,8 @@
           "conclusion": "success",
           "start_delay_seconds": 8.0,
           "duration_seconds": 822.0,
+          "end_offset_seconds": 830.0,
+          "counted_in_runner_minutes": true,
           "steps": [
             {
               "name": "Set up job",
@@ -836,6 +869,8 @@
           "conclusion": "success",
           "start_delay_seconds": 8.0,
           "duration_seconds": 764.0,
+          "end_offset_seconds": 772.0,
+          "counted_in_runner_minutes": true,
           "steps": [
             {
               "name": "Set up job",
@@ -971,6 +1006,8 @@
           "conclusion": "success",
           "start_delay_seconds": 8.0,
           "duration_seconds": 170.0,
+          "end_offset_seconds": 178.0,
+          "counted_in_runner_minutes": true,
           "steps": [
             {
               "name": "Set up job",
@@ -1106,6 +1143,8 @@
           "conclusion": "success",
           "start_delay_seconds": 8.0,
           "duration_seconds": 199.0,
+          "end_offset_seconds": 207.0,
+          "counted_in_runner_minutes": true,
           "steps": [
             {
               "name": "Set up job",
@@ -1237,7 +1276,17 @@
           "classification": "observed"
         }
       ],
-      "classification": "observed"
+      "classification": "observed",
+      "critical_path": {
+        "last_job": "windows-latest / Python 3.13",
+        "last_completion_offset_seconds": 830.0,
+        "windows_313_end_offset_seconds": 830.0,
+        "windows_314_end_offset_seconds": 772.0,
+        "windows_gap_seconds": 58.0,
+        "elapsed_minus_last_end_seconds": 0.0,
+        "elapsed_saving_if_314_never_ran_seconds": 0.0,
+        "classification": "derived"
+      }
     },
     {
       "run_id": 46287486254,
@@ -1253,14 +1302,19 @@
         "ubuntu-latest": 5.78,
         "windows-latest": 29.17
       },
-      "billed_minutes": 0,
-      "billed_note": "the /timing endpoint reported total_ms 0 for every job of every run; this is the observed API value for a public repository and is not a billing inference",
+      "executed_jobs": 5,
+      "skipped_jobs": 0,
+      "billed_minutes": null,
+      "billed_note": "billed minutes are unavailable; the /timing endpoint returned total_ms 0 for every job, recorded separately as observed_api_timing_total_ms",
+      "observed_api_timing_total_ms": 0,
       "jobs": [
         {
           "name": "changes",
           "conclusion": "success",
           "start_delay_seconds": 2.0,
           "duration_seconds": 7.0,
+          "end_offset_seconds": 9.0,
+          "counted_in_runner_minutes": true,
           "steps": [
             {
               "name": "Set up job",
@@ -1300,6 +1354,8 @@
           "conclusion": "success",
           "start_delay_seconds": 11.0,
           "duration_seconds": 867.0,
+          "end_offset_seconds": 878.0,
+          "counted_in_runner_minutes": true,
           "steps": [
             {
               "name": "Set up job",
@@ -1435,6 +1491,8 @@
           "conclusion": "success",
           "start_delay_seconds": 11.0,
           "duration_seconds": 152.0,
+          "end_offset_seconds": 163.0,
+          "counted_in_runner_minutes": true,
           "steps": [
             {
               "name": "Set up job",
@@ -1570,6 +1628,8 @@
           "conclusion": "success",
           "start_delay_seconds": 10.0,
           "duration_seconds": 883.0,
+          "end_offset_seconds": 893.0,
+          "counted_in_runner_minutes": true,
           "steps": [
             {
               "name": "Set up job",
@@ -1705,6 +1765,8 @@
           "conclusion": "success",
           "start_delay_seconds": 11.0,
           "duration_seconds": 188.0,
+          "end_offset_seconds": 199.0,
+          "counted_in_runner_minutes": true,
           "steps": [
             {
               "name": "Set up job",
@@ -1836,7 +1898,17 @@
           "classification": "observed"
         }
       ],
-      "classification": "observed"
+      "classification": "observed",
+      "critical_path": {
+        "last_job": "windows-latest / Python 3.14",
+        "last_completion_offset_seconds": 893.0,
+        "windows_313_end_offset_seconds": 878.0,
+        "windows_314_end_offset_seconds": 893.0,
+        "windows_gap_seconds": 15.0,
+        "elapsed_minus_last_end_seconds": 0.0,
+        "elapsed_saving_if_314_never_ran_seconds": 15.0,
+        "classification": "derived"
+      }
     },
     {
       "run_id": 46286679578,
@@ -1852,14 +1924,19 @@
         "ubuntu-latest": 6.23,
         "windows-latest": 24.97
       },
-      "billed_minutes": 0,
-      "billed_note": "the /timing endpoint reported total_ms 0 for every job of every run; this is the observed API value for a public repository and is not a billing inference",
+      "executed_jobs": 5,
+      "skipped_jobs": 0,
+      "billed_minutes": null,
+      "billed_note": "billed minutes are unavailable; the /timing endpoint returned total_ms 0 for every job, recorded separately as observed_api_timing_total_ms",
+      "observed_api_timing_total_ms": 0,
       "jobs": [
         {
           "name": "changes",
           "conclusion": "success",
           "start_delay_seconds": 3.0,
           "duration_seconds": 6.0,
+          "end_offset_seconds": 9.0,
+          "counted_in_runner_minutes": true,
           "steps": [
             {
               "name": "Set up job",
@@ -1899,6 +1976,8 @@
           "conclusion": "success",
           "start_delay_seconds": 11.0,
           "duration_seconds": 173.0,
+          "end_offset_seconds": 184.0,
+          "counted_in_runner_minutes": true,
           "steps": [
             {
               "name": "Set up job",
@@ -2034,6 +2113,8 @@
           "conclusion": "success",
           "start_delay_seconds": 11.0,
           "duration_seconds": 195.0,
+          "end_offset_seconds": 206.0,
+          "counted_in_runner_minutes": true,
           "steps": [
             {
               "name": "Set up job",
@@ -2169,6 +2250,8 @@
           "conclusion": "success",
           "start_delay_seconds": 11.0,
           "duration_seconds": 736.0,
+          "end_offset_seconds": 747.0,
+          "counted_in_runner_minutes": true,
           "steps": [
             {
               "name": "Set up job",
@@ -2304,6 +2387,8 @@
           "conclusion": "success",
           "start_delay_seconds": 14.0,
           "duration_seconds": 762.0,
+          "end_offset_seconds": 776.0,
+          "counted_in_runner_minutes": true,
           "steps": [
             {
               "name": "Set up job",
@@ -2435,7 +2520,17 @@
           "classification": "observed"
         }
       ],
-      "classification": "observed"
+      "classification": "observed",
+      "critical_path": {
+        "last_job": "windows-latest / Python 3.14",
+        "last_completion_offset_seconds": 776.0,
+        "windows_313_end_offset_seconds": 747.0,
+        "windows_314_end_offset_seconds": 776.0,
+        "windows_gap_seconds": 29.0,
+        "elapsed_minus_last_end_seconds": 0.0,
+        "elapsed_saving_if_314_never_ran_seconds": 29.0,
+        "classification": "derived"
+      }
     },
     {
       "run_id": 46290625157,
@@ -2446,18 +2541,23 @@
       "conclusion": "success",
       "queue_seconds": 0.0,
       "elapsed_seconds": 283.0,
-      "aggregate_runner_minutes": 4.63,
+      "aggregate_runner_minutes": 4.67,
       "runner_minutes_by_os": {
-        "ubuntu-latest": 4.65
+        "ubuntu-latest": 4.67
       },
-      "billed_minutes": 0,
-      "billed_note": "the /timing endpoint reported total_ms 0 for every job of every run; this is the observed API value for a public repository and is not a billing inference",
+      "executed_jobs": 1,
+      "skipped_jobs": 2,
+      "billed_minutes": null,
+      "billed_note": "billed minutes are unavailable; the /timing endpoint returned total_ms 0 for every job, recorded separately as observed_api_timing_total_ms",
+      "observed_api_timing_total_ms": 0,
       "jobs": [
         {
           "name": "routine",
           "conclusion": "success",
           "start_delay_seconds": 2.0,
           "duration_seconds": 280.0,
+          "end_offset_seconds": 282.0,
+          "counted_in_runner_minutes": true,
           "steps": [
             {
               "name": "Set up job",
@@ -2550,7 +2650,9 @@
           "name": "focused",
           "conclusion": "skipped",
           "start_delay_seconds": 1.0,
-          "duration_seconds": -1.0,
+          "duration_seconds": null,
+          "end_offset_seconds": null,
+          "counted_in_runner_minutes": false,
           "steps": [],
           "classification": "observed"
         },
@@ -2558,7 +2660,9 @@
           "name": "comprehensive",
           "conclusion": "skipped",
           "start_delay_seconds": 1.0,
-          "duration_seconds": -1.0,
+          "duration_seconds": null,
+          "end_offset_seconds": null,
+          "counted_in_runner_minutes": false,
           "steps": [],
           "classification": "observed"
         }
@@ -2578,14 +2682,19 @@
       "runner_minutes_by_os": {
         "ubuntu-latest": 0.28
       },
-      "billed_minutes": 0,
-      "billed_note": "the /timing endpoint reported total_ms 0 for every job of every run; this is the observed API value for a public repository and is not a billing inference",
+      "executed_jobs": 1,
+      "skipped_jobs": 0,
+      "billed_minutes": null,
+      "billed_note": "billed minutes are unavailable; the /timing endpoint returned total_ms 0 for every job, recorded separately as observed_api_timing_total_ms",
+      "observed_api_timing_total_ms": 0,
       "jobs": [
         {
           "name": "build",
           "conclusion": "success",
           "start_delay_seconds": 2.0,
           "duration_seconds": 17.0,
+          "end_offset_seconds": 19.0,
+          "counted_in_runner_minutes": true,
           "steps": [
             {
               "name": "Set up job",
@@ -2686,42 +2795,127 @@
   ],
   "hosted_step_means": {
     "windows_seconds": {
-      "Portable tests only (no lab fixtures)": 730.1,
-      "Build wheel and source archive": 24.1,
-      "Install the built wheel with its MCP extra": 11.5,
-      "Install build and static analysis tools": 9.9,
-      "Observer tests without image dependency": 9.5,
-      "Checkout": 9.4,
-      "Official MCP SDK stdio integration": 6.6,
-      "Audit repository content": 5.5,
-      "Install optional schema and outline tools": 5.1,
-      "Install built wheel with observer image extra": 4.2,
+      "Set up job": 0.62,
+      "Record intentional site-only portable skip": 0.12,
+      "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": 9.38,
+      "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": 0.38,
+      "Install build and static analysis tools": 9.88,
+      "License declarations (REUSE)": 2.38,
+      "Build wheel and source archive": 24.12,
+      "Install built wheel": 2.25,
       "Check imports and CLI entry points": 3.5,
-      "License declarations (REUSE)": 2.4,
-      "Install built wheel": 2.2,
-      "Deployment script portability tests": 1.2,
-      "Static analysis": 0.4,
-      "fixed_non_test_total": 102.0
+      "Observer tests without image dependency": 9.5,
+      "Install built wheel with observer image extra": 4.25,
+      "Install optional schema and outline tools": 5.12,
+      "Portable tests only (no lab fixtures)": 730.12,
+      "Deployment script portability tests (synthetic; no VM media)": 1.25,
+      "Static analysis": 0.38,
+      "Audit repository content": 5.5,
+      "Install the built wheel with its MCP extra": 11.5,
+      "Official MCP SDK stdio integration (synthetic native peer)": 6.62,
+      "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": 0.25,
+      "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": 2.12,
+      "Complete job": 0.12
     },
     "ubuntu_seconds": {
-      "Portable tests only (no lab fixtures)": 131.1,
+      "Set up job": 1.0,
+      "Record intentional site-only portable skip": 0.0,
+      "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": 2.62,
+      "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": 0.38,
+      "Install build and static analysis tools": 5.12,
+      "License declarations (REUSE)": 2.38,
       "Build wheel and source archive": 7.5,
-      "Install build and static analysis tools": 5.1,
-      "Observer tests without image dependency": 4.9,
-      "Official MCP SDK stdio integration": 4.5,
-      "Audit repository content": 4.4,
-      "Install the built wheel with its MCP extra": 3.6,
-      "Checkout": 2.6,
+      "Install built wheel": 1.0,
+      "Check imports and CLI entry points": 1.75,
+      "Observer tests without image dependency": 4.88,
+      "Install built wheel with observer image extra": 1.62,
       "Install optional schema and outline tools": 2.5,
-      "License declarations (REUSE)": 2.4,
-      "Check imports and CLI entry points": 1.8,
-      "Install built wheel with observer image extra": 1.6,
-      "Deployment script portability tests": 0.1,
-      "Static analysis": 0.1,
-      "fixed_non_test_total": 45.0
+      "Portable tests only (no lab fixtures)": 131.12,
+      "Deployment script portability tests (synthetic; no VM media)": 0.12,
+      "Static analysis": 0.12,
+      "Audit repository content": 4.38,
+      "Install the built wheel with its MCP extra": 3.62,
+      "Official MCP SDK stdio integration (synthetic native peer)": 4.5,
+      "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": 0.38,
+      "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": 0.12,
+      "Complete job": 0.0
     },
     "sample_size": "8 legs per operating system across the four ci.yml runs",
+    "job_mean_seconds": {
+      "windows": 832.12,
+      "ubuntu": 178.5
+    },
+    "step_sum_mean_seconds": {
+      "windows": 829.36,
+      "ubuntu": 175.11
+    },
+    "job_level_fixed_seconds": {
+      "windows": 102.0,
+      "ubuntu": 47.38
+    },
+    "fixed_seconds_per_leg_windows": [
+      114.0,
+      100.0,
+      103.0,
+      98.0,
+      102.0,
+      117.0,
+      90.0,
+      92.0
+    ],
     "classification": "derived"
+  },
+  "codeql": {
+    "run_id": 46298739353,
+    "head_sha": "63f8335d",
+    "jobs": [
+      {
+        "job": "Analyze (javascript-typescript)",
+        "seconds": 62.0
+      },
+      {
+        "job": "Analyze (java-kotlin)",
+        "seconds": 143.0
+      },
+      {
+        "job": "Analyze (python)",
+        "seconds": 82.0
+      },
+      {
+        "job": "Analyze (actions)",
+        "seconds": 35.0
+      }
+    ],
+    "runner_seconds": 322.0,
+    "runner_minutes": 5.37,
+    "longest_job_seconds": 143.0,
+    "classification": "observed"
+  },
+  "browser_qualification": {
+    "run_id": 46290625157,
+    "elapsed_seconds": 283.0,
+    "job_seconds": 280.0,
+    "step_seconds": {
+      "Set up job": 1.0,
+      "Run actions/checkout@v4": 2.0,
+      "Run actions/setup-node@v4": 1.0,
+      "Install site dependencies": 3.0,
+      "Build custom-domain root": 1.0,
+      "Install qualification dependencies": 2.0,
+      "Test qualification harness": 0.0,
+      "Install browsers": 40.0,
+      "Select pages": 1.0,
+      "Qualify": 223.0,
+      "Upload qualification artifacts": 2.0,
+      "Post Run actions/setup-node@v4": 0.0,
+      "Post Run actions/checkout@v4": 1.0,
+      "Complete job": 0.0
+    },
+    "skipped_jobs": [
+      "focused",
+      "comprehensive"
+    ],
+    "classification": "observed"
   },
   "local_suite": {
     "iterations": [
@@ -2775,130 +2969,321 @@
       "failure": 0,
       "error": 0
     },
-    "static_inventory_at_cddb7ef": {
-      "modules": 149,
-      "test_methods": 2080
+    "skip_composition": {
+      "harness_self_measurement": 18,
+      "environmental": 45,
+      "environmental_note": "platform-, privilege- or extra-dependent, so ordinary uninstrumented discovery on the same host skips them too"
     },
-    "static_inventory_at_5ebf9db": {
-      "modules": 150,
-      "test_methods": 2096
+    "static_inventory": {
+      "cddb7ef": {
+        "modules": 149,
+        "test_methods": 2080
+      },
+      "5ebf9db": {
+        "modules": 150,
+        "test_methods": 2100
+      },
+      "08dafa2": {
+        "modules": 151,
+        "test_methods": 2115
+      }
     },
+    "static_inventory_predicate": "count of `def test_` methods in tests/portable/test_*.py at the stated revision",
     "git_call_share_of_suite_wall_percent": 66.5,
     "setup_share_percent": 16.5,
     "matched_control_range_seconds": 41.43,
     "matched_control_range_percent": 3.0,
     "classification": "observed"
   },
-  "subsystem_shares_iteration_1": [
-    {
-      "subsystem": "supervisor",
-      "tests": 290,
-      "wall_seconds": 1159.587,
-      "share_percent": 84.09
-    },
-    {
-      "subsystem": "other",
-      "tests": 869,
-      "wall_seconds": 73.395,
-      "share_percent": 5.32
-    },
-    {
-      "subsystem": "campaign-env",
-      "tests": 88,
-      "wall_seconds": 68.263,
-      "share_percent": 4.95
-    },
-    {
-      "subsystem": "perf",
-      "tests": 116,
-      "wall_seconds": 34.261,
-      "share_percent": 2.48
-    },
-    {
-      "subsystem": "archive",
-      "tests": 103,
-      "wall_seconds": 18.584,
-      "share_percent": 1.35
-    },
-    {
-      "subsystem": "observer-mcp",
-      "tests": 84,
-      "wall_seconds": 14.875,
-      "share_percent": 1.08
-    },
-    {
-      "subsystem": "calendar",
-      "tests": 91,
-      "wall_seconds": 10.478,
-      "share_percent": 0.76
-    },
-    {
-      "subsystem": "draw",
-      "tests": 30,
-      "wall_seconds": 7.335,
-      "share_percent": 0.53
-    },
-    {
-      "subsystem": "telecom",
-      "tests": 192,
-      "wall_seconds": 4.397,
-      "share_percent": 0.32
-    },
-    {
-      "subsystem": "worksheet",
-      "tests": 47,
-      "wall_seconds": 3.046,
-      "share_percent": 0.22
-    },
-    {
-      "subsystem": "preservation",
-      "tests": 20,
-      "wall_seconds": 2.302,
-      "share_percent": 0.17
-    },
-    {
-      "subsystem": "faxback",
-      "tests": 8,
-      "wall_seconds": 0.985,
-      "share_percent": 0.07
-    },
-    {
-      "subsystem": "addressbook",
-      "tests": 35,
-      "wall_seconds": 0.926,
-      "share_percent": 0.07
-    },
-    {
-      "subsystem": "filer",
-      "tests": 39,
-      "wall_seconds": 0.494,
-      "share_percent": 0.04
-    },
-    {
-      "subsystem": "86box-observer",
-      "tests": 27,
-      "wall_seconds": 0.414,
-      "share_percent": 0.03
-    },
-    {
-      "subsystem": "music",
-      "tests": 13,
-      "wall_seconds": 0.071,
-      "share_percent": 0.01
-    },
-    {
-      "subsystem": "corkboard",
-      "tests": 22,
-      "wall_seconds": 0.022,
-      "share_percent": 0.0
-    },
-    {
-      "subsystem": "font",
-      "tests": 6,
-      "wall_seconds": 0.012,
-      "share_percent": 0.0
-    }
-  ],
+  "subsystem_shares_iteration_1": {
+    "denominator_seconds": 1378.991,
+    "module_total": 149,
+    "test_total": 2080,
+    "share_sum_percent": 100.0,
+    "rows": [
+      {
+        "subsystem": "supervisor",
+        "modules": 27,
+        "tests": 290,
+        "wall_seconds": 1145.73,
+        "share_percent_of_iteration_1": 83.08,
+        "git_calls": 10436
+      },
+      {
+        "subsystem": "other",
+        "modules": 56,
+        "tests": 869,
+        "wall_seconds": 71.62,
+        "share_percent_of_iteration_1": 5.19,
+        "git_calls": 43
+      },
+      {
+        "subsystem": "campaign-env",
+        "modules": 1,
+        "tests": 88,
+        "wall_seconds": 68.19,
+        "share_percent_of_iteration_1": 4.94,
+        "git_calls": 421
+      },
+      {
+        "subsystem": "perf",
+        "modules": 1,
+        "tests": 116,
+        "wall_seconds": 34.07,
+        "share_percent_of_iteration_1": 2.47,
+        "git_calls": 260
+      },
+      {
+        "subsystem": "archive",
+        "modules": 9,
+        "tests": 103,
+        "wall_seconds": 18.33,
+        "share_percent_of_iteration_1": 1.33,
+        "git_calls": 0
+      },
+      {
+        "subsystem": "observer-mcp",
+        "modules": 13,
+        "tests": 84,
+        "wall_seconds": 13.43,
+        "share_percent_of_iteration_1": 0.97,
+        "git_calls": 0
+      },
+      {
+        "subsystem": "calendar",
+        "modules": 12,
+        "tests": 91,
+        "wall_seconds": 10.47,
+        "share_percent_of_iteration_1": 0.76,
+        "git_calls": 0
+      },
+      {
+        "subsystem": "draw",
+        "modules": 3,
+        "tests": 30,
+        "wall_seconds": 7.16,
+        "share_percent_of_iteration_1": 0.52,
+        "git_calls": 0
+      },
+      {
+        "subsystem": "worksheet",
+        "modules": 3,
+        "tests": 47,
+        "wall_seconds": 3.11,
+        "share_percent_of_iteration_1": 0.23,
+        "git_calls": 0
+      },
+      {
+        "subsystem": "telecom",
+        "modules": 8,
+        "tests": 192,
+        "wall_seconds": 2.46,
+        "share_percent_of_iteration_1": 0.18,
+        "git_calls": 0
+      },
+      {
+        "subsystem": "preservation",
+        "modules": 1,
+        "tests": 20,
+        "wall_seconds": 2.25,
+        "share_percent_of_iteration_1": 0.16,
+        "git_calls": 0
+      },
+      {
+        "subsystem": "addressbook",
+        "modules": 3,
+        "tests": 35,
+        "wall_seconds": 0.94,
+        "share_percent_of_iteration_1": 0.07,
+        "git_calls": 0
+      },
+      {
+        "subsystem": "filer",
+        "modules": 3,
+        "tests": 39,
+        "wall_seconds": 0.49,
+        "share_percent_of_iteration_1": 0.04,
+        "git_calls": 0
+      },
+      {
+        "subsystem": "86box-observer",
+        "modules": 4,
+        "tests": 27,
+        "wall_seconds": 0.41,
+        "share_percent_of_iteration_1": 0.03,
+        "git_calls": 0
+      },
+      {
+        "subsystem": "faxback",
+        "modules": 2,
+        "tests": 8,
+        "wall_seconds": 0.23,
+        "share_percent_of_iteration_1": 0.02,
+        "git_calls": 0
+      },
+      {
+        "subsystem": "music",
+        "modules": 1,
+        "tests": 13,
+        "wall_seconds": 0.07,
+        "share_percent_of_iteration_1": 0.01,
+        "git_calls": 0
+      },
+      {
+        "subsystem": "corkboard",
+        "modules": 1,
+        "tests": 22,
+        "wall_seconds": 0.02,
+        "share_percent_of_iteration_1": 0.0,
+        "git_calls": 0
+      },
+      {
+        "subsystem": "font",
+        "modules": 1,
+        "tests": 6,
+        "wall_seconds": 0.01,
+        "share_percent_of_iteration_1": 0.0,
+        "git_calls": 0
+      }
+    ],
+    "classification": "derived"
+  },
+  "subsystem_shares_mean": {
+    "denominator_seconds": 1399.45,
+    "window": "mean of the three preserved iterations; every duration and share uses this same denominator",
+    "module_total": 149,
+    "test_total": 2080,
+    "share_sum_percent": 100.0,
+    "rows": [
+      {
+        "subsystem": "supervisor",
+        "modules": 27,
+        "tests": 290,
+        "wall_seconds": 1159.59,
+        "share_percent_of_mean": 82.86
+      },
+      {
+        "subsystem": "other",
+        "modules": 56,
+        "tests": 869,
+        "wall_seconds": 73.4,
+        "share_percent_of_mean": 5.24
+      },
+      {
+        "subsystem": "campaign-env",
+        "modules": 1,
+        "tests": 88,
+        "wall_seconds": 68.26,
+        "share_percent_of_mean": 4.88
+      },
+      {
+        "subsystem": "perf",
+        "modules": 1,
+        "tests": 116,
+        "wall_seconds": 34.26,
+        "share_percent_of_mean": 2.45
+      },
+      {
+        "subsystem": "archive",
+        "modules": 9,
+        "tests": 103,
+        "wall_seconds": 18.58,
+        "share_percent_of_mean": 1.33
+      },
+      {
+        "subsystem": "observer-mcp",
+        "modules": 13,
+        "tests": 84,
+        "wall_seconds": 14.88,
+        "share_percent_of_mean": 1.06
+      },
+      {
+        "subsystem": "calendar",
+        "modules": 12,
+        "tests": 91,
+        "wall_seconds": 10.48,
+        "share_percent_of_mean": 0.75
+      },
+      {
+        "subsystem": "draw",
+        "modules": 3,
+        "tests": 30,
+        "wall_seconds": 7.34,
+        "share_percent_of_mean": 0.52
+      },
+      {
+        "subsystem": "worksheet",
+        "modules": 3,
+        "tests": 47,
+        "wall_seconds": 3.05,
+        "share_percent_of_mean": 0.22
+      },
+      {
+        "subsystem": "telecom",
+        "modules": 8,
+        "tests": 192,
+        "wall_seconds": 4.4,
+        "share_percent_of_mean": 0.31
+      },
+      {
+        "subsystem": "preservation",
+        "modules": 1,
+        "tests": 20,
+        "wall_seconds": 2.3,
+        "share_percent_of_mean": 0.16
+      },
+      {
+        "subsystem": "addressbook",
+        "modules": 3,
+        "tests": 35,
+        "wall_seconds": 0.93,
+        "share_percent_of_mean": 0.07
+      },
+      {
+        "subsystem": "filer",
+        "modules": 3,
+        "tests": 39,
+        "wall_seconds": 0.49,
+        "share_percent_of_mean": 0.04
+      },
+      {
+        "subsystem": "86box-observer",
+        "modules": 4,
+        "tests": 27,
+        "wall_seconds": 0.41,
+        "share_percent_of_mean": 0.03
+      },
+      {
+        "subsystem": "faxback",
+        "modules": 2,
+        "tests": 8,
+        "wall_seconds": 0.98,
+        "share_percent_of_mean": 0.07
+      },
+      {
+        "subsystem": "music",
+        "modules": 1,
+        "tests": 13,
+        "wall_seconds": 0.07,
+        "share_percent_of_mean": 0.01
+      },
+      {
+        "subsystem": "corkboard",
+        "modules": 1,
+        "tests": 22,
+        "wall_seconds": 0.02,
+        "share_percent_of_mean": 0.0
+      },
+      {
+        "subsystem": "font",
+        "modules": 1,
+        "tests": 6,
+        "wall_seconds": 0.01,
+        "share_percent_of_mean": 0.0
+      }
+    ],
+    "classification": "derived"
+  },
   "modules": [
     {
       "module": "test_supervisor_editing",
@@ -6306,6 +6691,15 @@
       "share_pct": 0.01
     }
   ],
+  "git_subcommand_remainder": {
+    "total_calls": 11160,
+    "named_calls": 10657,
+    "remainder_calls": 503,
+    "remainder_share_pct": 4.51,
+    "table_rows": 25,
+    "note": "the eleven named rows plus the remainder equal the 11160 recorded calls; per-subcommand seconds are not measured",
+    "classification": "derived"
+  },
   "git_subcommand_duration_note": "only call counts and per-test durations are measured; per-subcommand seconds would be a proportional allocation and are not reported",
   "supervisor_module_reconciliation": {
     "test_supervisor_editing": {
@@ -6366,16 +6760,25 @@
     }
   },
   "import_boundary": {
+    "revision": "5ebf9db9b1932b46215091d5d1538bc1c912860d",
+    "predicate": "module imports deskmate_formats.supervisor (any of 'import deskmate_formats.supervisor', 'from deskmate_formats import supervisor', 'from deskmate_formats.supervisor...')",
+    "test_modules_in_tree": 150,
     "test_modules_importing_supervisor": 28,
+    "by_name_count": 26,
     "non_supervisor_named_modules_importing_supervisor": [
       "test_draw_comparison_audit",
       "test_task_fixture_isolation"
     ],
-    "counts": {
-      "independent-of-supervisor": 121,
-      "non-supervisor-name-but-imports": 2,
-      "supervisor-by-name": 27
+    "measured_revision_counts": {
+      "revision": "cddb7ef39c9e6aeb86993797beaef241b095ff94",
+      "modules": 149,
+      "importers": 28,
+      "by_name": 26
     },
+    "helper_importers": [
+      "tests/portable/task_fixture.py",
+      "tests/portable/app_server_fixture.py"
+    ],
     "classification": "observed"
   },
   "routing_examples": {
@@ -6488,95 +6891,185 @@
     "classification": "observed"
   },
   "selection_cost_projection": {
-    "fixed_cost_seconds_windows": 102,
-    "scale_factor_hosted_over_local": 0.5217,
+    "model": "projected_windows_job_seconds = local_seconds * scale_factor_hosted_over_local + fixed_cost_seconds_windows",
+    "scale_factor_hosted_over_local": 0.52172,
+    "scale_factor_inputs": {
+      "hosted_windows_test_step_mean_seconds": 730.12,
+      "local_suite_mean_seconds": 1399.45
+    },
+    "fixed_cost_seconds_windows": 102.0,
+    "calibration_note": "the full-suite row equals the observed all-leg mean job by construction, so it is an identity rather than an independent validation; the Windows 3.13 legs averaged 847.5 s and the 3.14 legs 817.0 s",
     "sets": [
       {
-        "name": "T3 full suite",
-        "local_seconds": 1399.4,
-        "tests_retained": 2096,
-        "projected_windows_job_seconds": 832
+        "name": "T1-calendar-app-plus-contract",
+        "local_seconds": 16.31,
+        "projected_windows_job_seconds": 110.5
       },
       {
-        "name": "T2 all non-Supervisor",
-        "local_seconds": 239.9,
-        "tests_retained": 1806,
-        "projected_windows_job_seconds": 227
+        "name": "A-doc-consumers",
+        "local_seconds": 9.42,
+        "projected_windows_job_seconds": 106.9
       },
       {
-        "name": "T1 format app plus contract tests",
-        "local_seconds": 20,
-        "projected_windows_job_seconds": 112
+        "name": "T2-all-non-supervisor",
+        "local_seconds": 239.86,
+        "projected_windows_job_seconds": 227.1
       },
       {
-        "name": "A docs prose consumers",
-        "local_seconds": 7,
-        "projected_windows_job_seconds": 106
+        "name": "T3-full",
+        "local_seconds": 1399.45,
+        "projected_windows_job_seconds": 832.1
       },
       {
-        "name": "E Supervisor change",
-        "local_seconds": 1159.6,
-        "tests_retained": 290,
-        "projected_windows_job_seconds": 707
+        "name": "E-supervisor",
+        "local_seconds": 1159.59,
+        "projected_windows_job_seconds": 707.0
       }
     ],
     "classification": "projected"
   },
   "sharding": {
     "partition_method": "greedy longest-processing-time over three-iteration mean module wall; modules never split",
-    "supervisor_seconds_mean": 1159.6,
+    "supervisor_seconds_mean": 1159.59,
     "supervisor_share_percent": 82.86,
-    "rest_seconds_mean": 239.9,
+    "rest_seconds_mean": 239.86,
     "partitions": [
       {
+        "k": 1,
+        "shard_load_local_seconds": 1399.45,
+        "projected_shard_test_seconds": 730.1,
+        "projected_shard_job_seconds": 832.1,
+        "projected_aggregate_minutes_per_python_leg": 13.87
+      },
+      {
         "k": 2,
-        "imbalance_percent": 0.0,
-        "projected_windows_critical_path_seconds": 467.0,
-        "projected_windows_aggregate_minutes_per_python_leg": 15.6
+        "shard_load_local_seconds": 699.72,
+        "projected_shard_test_seconds": 365.1,
+        "projected_shard_job_seconds": 467.1,
+        "projected_aggregate_minutes_per_python_leg": 15.57
       },
       {
         "k": 3,
-        "imbalance_percent": 0.0,
-        "projected_windows_critical_path_seconds": 345.4,
-        "projected_windows_aggregate_minutes_per_python_leg": 17.3
+        "shard_load_local_seconds": 466.48,
+        "projected_shard_test_seconds": 243.4,
+        "projected_shard_job_seconds": 345.4,
+        "projected_aggregate_minutes_per_python_leg": 17.27
       },
       {
         "k": 4,
-        "imbalance_percent": 0.0,
-        "projected_windows_critical_path_seconds": 284.5,
-        "projected_windows_aggregate_minutes_per_python_leg": 19.0
+        "shard_load_local_seconds": 349.86,
+        "projected_shard_test_seconds": 182.5,
+        "projected_shard_job_seconds": 284.5,
+        "projected_aggregate_minutes_per_python_leg": 18.97
       }
     ],
+    "supervisor_split": {
+      "shard_a_local_seconds": 1159.59,
+      "shard_b_local_seconds": 239.86,
+      "shard_a_projected_job_seconds": 707.0,
+      "shard_b_projected_job_seconds": 227.1,
+      "critical_path_seconds": 707.0,
+      "aggregate_minutes_per_leg": 15.57
+    },
+    "isolation_note": "a single-process pass is observed only; a disjoint-shard run and a cross-module-state check are adoption requirements",
     "classification": "projected"
   },
+  "derivations": [
+    {
+      "id": "critical_path",
+      "formula": "end_offset = job.start_delay_seconds + job.duration_seconds; last job = argmax(end_offset)",
+      "inputs": "job started_at/completed_at relative to run_started_at, per run",
+      "window": "six assigned runs",
+      "classification": "derived"
+    },
+    {
+      "id": "aggregate_runner_minutes",
+      "formula": "sum(duration of executed jobs) / 60; skipped jobs (duration -1) excluded",
+      "inputs": "per-job durations",
+      "window": "per run",
+      "classification": "derived"
+    },
+    {
+      "id": "hosted_step_mean",
+      "formula": "mean over 8 legs of the step's reported seconds",
+      "inputs": "per-leg step durations",
+      "window": "four ci.yml runs x two OS",
+      "classification": "derived"
+    },
+    {
+      "id": "job_level_fixed_cost",
+      "formula": "mean(job.duration - Portable tests only duration)",
+      "inputs": "per-leg job and test-step durations",
+      "window": "eight legs per OS",
+      "classification": "derived"
+    },
+    {
+      "id": "selection_projection",
+      "formula": "local_seconds * 0.52172 + 102.0",
+      "inputs": "local module or set wall means",
+      "window": "three local iterations",
+      "classification": "projected"
+    },
+    {
+      "id": "subsystem_share",
+      "formula": "sum(module wall for the subsystem) / sum(module wall for all 149 modules)",
+      "inputs": "per-module wall by iteration",
+      "window": "iteration 1 (denominator 1378.991 s) and three-iteration mean (denominator 1399.45 s), reported separately",
+      "classification": "derived"
+    },
+    {
+      "id": "git_remainder",
+      "formula": "11160 - sum(eleven named subcommand rows)",
+      "inputs": "subcommand call counts",
+      "window": "iteration 1",
+      "classification": "derived"
+    },
+    {
+      "id": "shard_job",
+      "formula": "shard_load_local * 0.52172 + 102.0",
+      "inputs": "LPT partition loads from per-module means",
+      "window": "three local iterations",
+      "classification": "projected"
+    },
+    {
+      "id": "import_boundary",
+      "formula": "count of tests/portable/test_*.py whose AST imports deskmate_formats.supervisor",
+      "inputs": "source at each revision",
+      "window": "cddb7ef, 5ebf9db, 08dafa2",
+      "classification": "observed"
+    }
+  ],
   "observed_anomalies": [
     {
-      "item": "site-only skip message claims coverage reference-preview does not provide",
-      "evidence": "ci.yml prints 'full tests covered by reference preview'; reference-preview.yml runs the source-map check, classifier tests, publication audit, npm test, build, generated-link audit and theme check only",
-      "action_taken": "none; recorded for Phase 1a correction"
+      "item": "site-only skip message claims coverage reference-preview does not provide, and no required context checks licences for a site-only diff",
+      "evidence": "ci.yml prints 'full tests covered by reference preview' and gates the REUSE lint on portable == true; reference-preview.yml is not one of the four required contexts",
+      "action_taken": "none; CI-OPT-002 must report REUSE through a required context"
     },
     {
       "item": "three Publish DeskMate reference failures within one minute",
-      "evidence": "runs 46294741537, 46294783058, 46294838088 failed in actions/deploy-pages with 'Fetching artifact metadata failed' and 'No artifacts named github-pages were found'; the fresh-main guard passed",
-      "action_taken": "none; operational item, not a CI scheduling result"
+      "evidence": "runs 46294741537, 46294783058, 46294838088 failed in actions/deploy-pages with 'Fetching artifact metadata failed'; the fresh-main guard passed, and the workflow's REST index check is not the index deploy-pages uses",
+      "action_taken": "none; symptom recorded, cause not established"
     },
     {
       "item": "CodeQL and Dependabot dynamic workflows run on pull requests outside the assigned workflow set",
-      "evidence": "CodeQL analyse jobs for python, javascript-typescript, actions and java-kotlin, ~106 s wall and ~283 s runner minutes on the observed run",
+      "evidence": "run 46298739353: python 82 s, javascript-typescript 62 s, actions 35 s, java-kotlin 143 s = 322 runner seconds (5.4 runner minutes)",
       "action_taken": "none; settings are outside this campaign"
     },
     {
-      "item": "PR #252 is conflicted after PR #251 merged",
-      "evidence": "head 833313ae35249fbe81339453db8054691684ea66 stacked on #251's head d21e17f; API mergeStateStatus DIRTY on 2026-11-30",
+      "item": "PR #252 is open and blocked after PR #251 merged",
+      "evidence": "head 567af76375021bb978eb35b7ef0c4bce158f2e0c against base 5ebf9db; mergeStateStatus BLOCKED on 2026-11-30, previously DIRTY while stacked on #251",
       "action_taken": "preserved original verdicts; reassessment treated as proposed, not adopted"
     }
   ],
   "limitations": [
-    "hosted-to-local scale factor is an assumption, not a measurement",
-    "tracing overhead relative to an uninstrumented suite remains unquantified",
+    "hosted-to-local scale factor and fixed cost are calibrated on the all-leg mean job, so the full-suite projection is an identity; the 3.13 and 3.14 splits differ from the model by about 15 s each",
+    "the 0.52172 factor mixes tracing overhead, runner speed and VM contention, none of which is quantified",
     "local evidence is one Windows host, CPython 3.13.17, six vCPUs; POSIX local behaviour unmeasured",
     "billed minutes unavailable; aggregate runner minutes only",
     "per-subcommand Git duration inferred from code paths, not measured",
-    "test_pointer (33.0 s, zero Git, zero spawns) unexplained"
+    "step durations do not reconcile exactly with job durations (2.7 s Windows, 3.4 s Ubuntu per leg)",
+    "test_pointer (33.0 s wall, 33.0 s parent CPU, zero Git, zero spawns) is CPU-bound in this sample but its cost is unexplained",
+    "shard isolation is unproven: only a single-process pass is observed",
+    "browser-qualification savings are unquantified because the routine run is already route-scoped"
   ]
 }

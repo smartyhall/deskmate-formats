@@ -7,7 +7,7 @@
   "observed_at_utc": "2026-11-30T07:00:06Z",
   "observed_at_note": "The UTC reading taken by the shell immediately after fetching origin/main. The dedicated worktree was created before it from the same fetched revision; no separate clock reading was taken for that step.",
   "git_revision": "5ebf9db9b1932b46215091d5d1538bc1c912860d",
-  "git_revision_note": "origin/main at campaign start. The planning reference 099f1ae639ea7746b140f5750ea9529d71eda37c had advanced by two merges (#251, #254, #255) before this campaign began; the campaign worktree is based on the newer head. A receipt that ships with its own commit cannot contain that commit's identity; the branch freebuff/ci-performance-baseline-001 and the pull request carry it.",
+  "git_revision_note": "origin/main at campaign start. The planning reference 099f1ae639ea7746b140f5750ea9529d71eda37c had advanced by three merges before this campaign began, in order #251, #254 and #255; the campaign worktree is based on the newer head (5ebf9db). A receipt that ships with its own commit cannot contain that commit's identity; the branch freebuff/ci-performance-baseline-001 and the pull request carry it. main later advanced to 08dafa26 (PR #257) and the campaign branch was reconciled by merge; this startup observation is unchanged.",
   "execution_mode": "local desktop agent in one dedicated sibling worktree on the shared laboratory VM; read-only access to the primary checkout's Git objects and to another campaign's existing worktree for PR #252 inspection. No other worktree, branch, interpreter, virtual environment or process was modified. No hosted workflow was dispatched and no emulator was operated.",
   "model": null,
   "reasoning_effort": null,
