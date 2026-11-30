@@ -62,6 +62,7 @@ SYNTHETIC_NOTE_STORAGE = {
     'corkboard/seeded-writer-002-20261128/DMCORKBD',
     'notebook/rsx-two-loans.db',
     'notebook/rsx-edited-loan.db',
+    'notebook/rsx-open-bookmark-cleared.db',
     'information-center/rsx-native-removed-pilot.db',
     'collections/rsx-two-items.col',
     'collections/rsx-edited-item.col',

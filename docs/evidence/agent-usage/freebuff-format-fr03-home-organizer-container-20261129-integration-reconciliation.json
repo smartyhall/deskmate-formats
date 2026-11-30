@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff native desktop agent",
+  "campaign_id": "fr03-home-organizer-container",
+  "checkpoint": "integration-reconciliation",
+  "observed_at_utc": "2026-11-30",
+  "observed_at_note": "Host date 2026-11-30; the exact UTC instant is not exposed to agent tools.",
+  "git_revision": null,
+  "git_revision_note": "This receipt ships inside the commit it describes; the branch freebuff/format-fr03-home-organizer-container and pull request #253 carry the exact head.",
+  "execution_mode": "native desktop agent; dedicated worktree; Python-only reconciliation; no emulator session; no host input injection; no cloud execution",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools. No paid provider was connected, no credit was purchased and no usage reset was redeemed.",
+  "source": {
+    "kind": "manual UI observation",
+    "version": null,
+    "detail": "The operator's hosted-workflow result for c8fbac9 and its instruction to reconcile with origin/main, plus git's own merge output and the local check runs recorded below."
+  },
+  "coverage": "Merge of origin/main 128a730 into the campaign branch, resolution of the two additive conflicts, and verification of the merged tree. Both review corrections are retained: the lossless JSON byte-token form, the empty-table next-ID rule, the bounded refusals and their command-line tests.",
+  "attribution_limits": "Reconciliation only. No native measurement was repeated, no inspector profile was added or widened, and no campaign finding, specimen or blocked row was reinterpreted.",
+  "status": "reconciliation complete: origin/main 128a730 merged at 3ff64bb, both campaigns' contributions kept in every shared artifact, and the focused checks green on the merged tree",
+  "reconciliation": {
+    "campaign_base": "099f1ae",
+    "merged_main_head": "128a730",
+    "conflicts": [
+      "docs/evidence/agent-usage/README.md - additive; both campaigns' receipt blocks kept, nothing removed",
+      "tests/fixtures/application-generated/manifest.json - additive; both entries kept, 366 fixtures with no duplicate path"
+    ],
+    "auto_merged_and_rechecked": [
+      "docs/research/format-readiness-matrix.json - eight campaigns, 22 families and 41 profiles, with the FR-03 rows and the FR-04/FR-05/FR-08 additions together",
+      "docs/research/format-readiness/README.md - all eight campaign specifications listed",
+      "docs/compatibility.md - the Home Organizer container section and the Text, Print Companion, Calendar and Telecom additions coexist",
+      "tools/audit_repository.py and src/deskmate_formats/supervisor/repository_audit.py - byte-identical after both sides' allowlist entries, 49,822 bytes each",
+      "docs/inventory.md, docs/site/page-map.json and the remaining reference and research pages - auto-merged with no conflict"
+    ],
+    "preserved_unchanged": [
+      "tools/experimental/home_organizer_container.py: same single supported profile, same bounds, same lossless JSON byte form",
+      "tests/portable/test_home_organizer_container.py: 31 tests, unchanged by the merge",
+      "tests/fixtures/application-generated/notebook/rsx-open-bookmark-cleared.db: the campaign's one new fixture, unchanged"
+    ]
+  },
+  "measurements": [
+    {"name": "main_heads_merged", "value": 1, "unit": "merges",
+     "scope": "campaign", "semantics": "incremental", "observed_at": "completion", "reset_boundary": null},
+    {"name": "conflicts_resolved", "value": 2, "unit": "files",
+     "scope": "campaign", "semantics": "final", "observed_at": "completion", "reset_boundary": null},
+    {"name": "native_sessions", "value": 0, "unit": "launches",
+     "scope": "campaign", "semantics": "incremental", "observed_at": "completion", "reset_boundary": null},
+    {"name": "focused_portable_tests", "value": 31, "unit": "tests",
+     "scope": "campaign", "semantics": "final", "observed_at": "completion", "reset_boundary": null},
+    {"name": "readiness_tests", "value": 11, "unit": "tests",
+     "scope": "campaign", "semantics": "final", "observed_at": "completion", "reset_boundary": null}
+  ],
+  "measurement_note": "Provider allowance, tokens, context size and quota remain unobservable to the agent. No figure is estimated.",
+  "checks": {
+    "focused_suite": "python -m unittest discover -s tests/portable -p test_home_organizer_container.py - 31 tests, OK",
+    "readiness": "python tools/verify_format_readiness.py - exit 0; python -m unittest discover -s tests/portable -p test_format_readiness.py - 11 tests, OK",
+    "packaged_audit": "PYTHONPATH=src python -m unittest discover -s tests/portable -p test_supervisor_editing.py -k packaged - 1 test, OK",
+    "packaged_audit_equality": "cmp tools/audit_repository.py src/deskmate_formats/supervisor/repository_audit.py - identical, 49,822 bytes each",
+    "packaging": "python -m build --wheel - exit 0; the wheel's deskmate_formats/supervisor/repository_audit.py is byte-identical to tools/audit_repository.py and no application-generated fixture is packaged",
+    "repository_audit": "python tools/audit_repository.py - exit 0",
+    "ruff": "python -m ruff check src tests/portable tools - exit 0",
+    "reuse": "python -m reuse lint - compliant, 2,425/2,425 files",
+    "preservation": "PYTHONPATH=src python -m unittest discover -s tests/portable -p test_preservation.py - 21 tests, OK; the same command without PYTHONPATH fails on the merged Text field fixtures because this host's installed deskmate_formats predates the merged reader, and origin/main fails identically there",
+    "full_portable_suite": "not run in this reconciliation; the focused suites cover this campaign's surface and the merged contributions were already green on main"
+  },
+  "private_evidence": "The eight native trial directories, the extracted installation tree and the 70 captures remain under local-results/fr03 and outside Git; this round added no native evidence."
+}

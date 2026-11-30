@@ -43,6 +43,21 @@ The reader `corkboard.parse_bytes()` inspects the measured **2,864-byte** ASCII/
 
 The RSX Information Center **3.61** dashboard and Corkboard share `DMCORKBD`, but its pinned messages live in a distinct `INFOCNTR.DB` DMDB-style database. The measured Information Center, Financial Notebook `NOTEBOOK.DB`, Collections `.COL`, and Filer files have common low-level indexed framing and distinct schemas. The Information Center parser uses an application-specific profile; the generic reader does not automatically accept its nonzero directory tail. Static DMDB call sites do **not** prove runtime dispatch or identical deletion, sorting, or allocation semantics. [Native experiments](research/deskmate-corkboard-20261123.md)
 
+All seven Home Organizer programs keep their records in that same container
+grammar: 1 KiB pages, a directory page of table descriptors, a DBCOLS
+self-schema, indexed data pages and two-byte record IDs whose high bits carry the
+row type. Nineteen databases and 44 table descriptors were measured; seven
+schemas differ, three files carry a two-byte `02 03` directory tail, four carry
+a `03FIL` creation signature, and two deletion outcomes appear inside the same
+container. A table may hold more than 255 live rows (`TRAVEL.DB` reaches ID 314),
+and the next-ID token is `max(ID) + 1`, not `16 + live rows`, once a row has been
+removed. Information Center message dates are ASCII `YYYYDDD`, times are ASCII
+`h:mm am/pm`, Financial Notebook loan amounts are ASCII cents, and Collections
+category rows store `name 08 value 08` pairs. Opening Financial Notebook rewrites
+the displayed card's `Bookmark` byte from `A` to `N` even when nothing is edited,
+so a no-edit session is not byte-identical. No writer exists for any of these
+files. [Shared container qualification](research/home-organizer-container-20261129.md)
+
 Filer 3.05 keeps edits in memory until a clean close, numbers records by row position rather than identity, compacts after a delete without reusing freed space, and refuses nothing at the framing level that the shared reader now has evidence for. Its optional writer, `deskmate_formats.filer_writer`, is pinned to the measured QRECORD `K`-column profile; it reproduces the native one-record file byte-for-byte, its output was accepted by native Filer with no byte changed, and it refuses every other schema, page count, retired-row state, index state, field type and collation. Appending to a nonempty table remains structural extrapolation. Eleven published CARMAINT specimens document the native lifecycle states, and the shared parser's default acceptance is unchanged. [Lifecycle and allocator report](research/filer-lifecycle-20261129.md)
 
 ## Multimedia profiles
