@@ -9,8 +9,9 @@ application's transfer row executes.
 
 It does. When the send row is reached, the application streams the file's bytes
 onto the wire and the receiving row writes them to its destination. The campaign
-also found why 003 saw silence: the send row was on the answering station,
-behind a `Wait` row whose completion ends that station's list.
+also found where 003's silence came from: the send row was on the answering
+station, behind a `Wait` row, and no transfer row behind that row was observed
+to run.
 
 | Qualification | Result |
 | --- | --- |
@@ -63,7 +64,7 @@ session.
 | S1 | `Call 5550100` | `Wait For "", 30 seconds` | 1 | 10 / 10 | passed; both terminals show the peer's marker |
 | S2 | `Call 5550100`, `Transfer "RCV006.BIN",R,A,20 seconds` | `Wait For "", 30 seconds`, `Transfer "NOSUCH4.BIN",S,A,20 seconds` | 1 | 0 / 0 | A created `RCV006.BIN` empty; B created nothing |
 | S3 | `Call 5550100`, `Transfer "RCV007.BIN",R,A,20 seconds` | `Wait For "", 30 seconds`, `Transfer "SND004.BIN",S,A,20 seconds` | 1 | 0 / 0 | A created `RCV007.BIN` empty; no exchange |
-| S4 | `Call 5550100`, `Transfer "SND004.BIN",S,A,20 seconds` | `Wait For "", 30 seconds`, `Transfer "RCV008.BIN",R,A,20 seconds` | 1 | 64 / 1 | send row transmitted the source; B's receive row never ran |
+| S4 | `Call 5550100`, `Transfer "SND004.BIN",S,A,20 seconds` | `Wait For "", 30 seconds`, `Transfer "RCV008.BIN",R,A,20 seconds` | 1 | 64 / 1 | send row transmitted the source; B produced no destination |
 | S5 | `Call 5550100`, `Transfer "SND004.BIN",S,A,20 seconds` | `Transfer "RCV009.BIN",R,A,20 seconds` | 1 | 64 / 1 | send row transmitted; receive row wrote 83 bytes, the payload byte-identical at offset 19 |
 
 The dial and the carrier are measured, not inferred: every session's journal
@@ -86,9 +87,13 @@ both guests, and one `dial` and one `connection` event.
    `RCV007.BIN` as 0-byte files in the same session as the dial. The creation
    instant was not recorded, but the files exist, so the list continues past the
    `Call` row that completes the dial.
-4. **The answerer's row after `Wait` does not execute.** In S2, S3, and S4,
-   station B's list was `Wait …, Transfer …`; B created no destination file at
-   all, and no byte left B. The `Wait` row's completion is where that list ends.
+4. **No transfer row behind the answerer's `Wait` was observed to execute.**
+   In S2, S3, and S4, station B's list was `Wait …, Transfer …`, and B created
+   no destination file in any of them. S2 and S3 put no byte on the wire in
+   either direction; S4 carried one application-originated `0x06` from B, whose
+   role is unresolved (see below), but still created no destination. That is an
+   observed absence of sending activity from those rows, not proof that the
+   interpreter terminated at `Wait`.
 5. **The send row executes and transmits when it is reached.** In S4 and S5 the
    send row sat on the caller, whose second row is proven to run. Each session
    put exactly 64 bytes on the wire, the whole source file, beginning about
@@ -99,17 +104,18 @@ both guests, and one `dial` and one `connection` event.
    transmitted. The elapsed time is 2.29 s of emulated time, which is 64 bytes at
    300 baud with no protocol gaps.
 7. **The receiver writes what its row reads.** In S5 the receive row was the
-   only row on B, so it was open before the carrier answered; it wrote the
-   modem's own `RING\r\nCONNECT 300\r\n` (19 bytes) and then the 64-byte payload.
+   only row on B, so it was already open when the modem's answer text arrived:
+   the destination begins with the modem's own `RING\r\nCONNECT 300\r\n`
+   (19 bytes, delivered before `CONNECT`), followed by the 64-byte payload.
    The payload is byte-identical to the source at offset 19, and the file is 83
    bytes.
 8. **Which view owns the port decides what happens to the bytes.** In S4 B's
-   receive row never ran, so the same 64 bytes arrived at a terminal view: the
-   application left Telecom for the desktop, and A reported `NO CARRIER` about
-   fifty-five seconds into the session.    In S5 the receive row owned the port, the
-   bytes were written to the file, and B stayed `On Line`; its terminal also
-   displayed the stream as characters, so the same bytes reached both the
-   destination file and the application's display.
+   receive row produced no destination, so the same 64 bytes arrived at a
+   terminal view: the application left Telecom for the desktop, and A reported
+   `NO CARRIER` about fifty-five seconds into the session. In S5 the receive row
+   owned the port, the bytes were written to the file, and B stayed `On Line`;
+   its terminal also displayed the stream as characters, so the same bytes
+   reached both the destination file and the application's display.
 
 ## The first exchange, byte by byte
 
@@ -134,15 +140,17 @@ reproduced across two independent sessions.
 - **`0x06` is application-originated, not a chord.** No control chord was sent
   in S4 or S5. In both sessions `0x06` appears between the sender's third byte
   (`0x1b`) and its fourth (`0x26`), 2.229 to 2.286 s after `CONNECT`, within
-  about 55 ms of the `0x1b`. Its mechanism is unresolved: it could be a response
-  to an escape character, an acknowledgment, or an artifact of the receive path.
-  It is not repeated per block and is not framing, because the file body is
-  unframed and `0x06` occurs once.
+  about 55 ms of the `0x1b`. Both its mechanism and its protocol role are
+  unresolved: it could be a response to an escape character, an acknowledgment
+  of a received control byte, a once-per-transfer control, or an artifact of the
+  receive path. It occurs once, so it is not per-block framing, but a single
+  transfer cannot exclude a once-per-transfer control role.
 - **Payload bytes that look like control codes are data.** `0x05`, `0x1b`,
   `0x02`, `0x0d`, and `0x0a` all occur inside the file. In S4, where a terminal
   view consumed the stream, they acted on the interface; in S5, where the receive
-  row consumed it, they were written verbatim. Neither case shows the application
-  generating a protocol control byte.
+  row consumed it, they were written verbatim. Neither case shows those payload
+  bytes to be protocol; the separate `0x06` is discussed above and its role is
+  unresolved.
 - **This is not the 003 chord byte.** 003's `0x05` and `0x14` were the ASCII
   codes of the `Ctrl+E` and `Ctrl+T` chords that a terminal view forwarded as
   data. No such chord explains the S4/S5 sequence: the first `0x05` is followed
@@ -187,21 +195,23 @@ directly.
 
 | 003 explanation | Status after 004 | Evidence |
 | --- | --- | --- |
-| The sending row never executed, because the list that dials may not continue past the row that completes the call | **Excluded as a general rule; refined by role.** The caller's second row executes. On the answerer, a row after `Wait` does not | S2/S3 created destinations from the caller's row 2; S2–S4's answerer created nothing |
+| The sending row never executed, because the list that dials may not continue past the row that completes the call | **Excluded as a general rule; refined by role.** The caller's second row executes. No transfer row behind the answerer's `Wait` was observed to execute | S2/S3 created destinations from the caller's row 2; S2–S4's answerer created no destination |
 | The sending row executed and both endpoints wait for the other to speak first | **Not supported.** When the send row is reached, bytes flow immediately, with no handshake | S4/S5: first byte 2.17 s after `CONNECT` |
 | The sending row executed and the transfer stopped on a condition 003 never observed | **Not supported for the dialled-default path.** The 64 bytes complete in 2.29 s | S4/S5 timing and byte-complete payload |
 
-The residual question is different from any of the three: why the answering
-station's list ends at the completed `Wait` row, and what the single `0x06`
-is. Neither is inferred here from an absence of traffic.
+The residual question is different from any of the three: why no transfer row
+behind the answering station's completed `Wait` row was observed to run, and
+what the single `0x06` is. Neither is inferred here from an absence of traffic.
 
 ## Answers to the questions 003 left open
 
 - **Does the dialling list continue past the row that completes the call?** It
-  depends on the station. On the caller it does, proven by the empty destination
-  files S2 and S3 created before the carrier. On the answerer it does not, proven
-  by the absent destinations in S2, S3, and S4. The procedure's own question is
-  therefore answered for both roles, not by implication.
+  depends on the station. On the caller it does: S2 and S3 created empty
+  destinations from row 2 in the same session as the dial, though the creation
+  instants were not recorded. On the answerer, no transfer row behind `Wait`
+  produced a destination in S2, S3, or S4, and S2/S3 recorded no sending
+  activity. The caller half is established; the answerer half is an observed
+  absence of execution, not a demonstrated interpreter stop.
 - **Does a transfer row execute when it is the only row in the list?** Yes. S5's
   answerer had one `Transfer` row and no `Call` or `Wait` row; it opened
   `RCV009.BIN` and wrote 83 bytes.
@@ -233,8 +243,8 @@ is. Neither is inferred here from an absence of traffic.
 3. **Two role-swap sessions were added (S4 and S5).** They vary the station that
    holds the send row, which is the single variable that separates "the row never
    ran" from "the row ran and waited". Without them the procedure's stated design
-   cannot answer its primary question, because 003 had already shown the
-   answerer's second row does not run.
+   cannot answer its primary question, because 003 had already shown that no
+   transfer row behind the answerer's `Wait` was observed to run.
 4. **S1 attempt 1 is retained.** It typed before the row completed and is the
    evidence for the keyboard-queue finding; it is not a failed connection.
 5. **No `Xmodem` row was created,** so the `A` field remains unresolved and no
@@ -247,15 +257,17 @@ is. Neither is inferred here from an absence of traffic.
    payload is byte-identical at offset 19; the file as a whole is not identical
    to the source.
 2. **`0x06` is unexplained.** It is measured, reproducible, and application
-   originated, but its trigger and meaning are not established.
+   originated, but its trigger, its meaning, and whether it carries any protocol
+   role are not established.
 3. **No timeout was signalled, and none is claimed to have fired.** The
    configured `20 seconds` was never observed to bound anything.
 4. **The `A` field is still unresolved**, and no XMODEM transfer was attempted.
 5. **The `Wait` string still does not persist**, so the string comparison remains
    unexercised.
-6. **The answerer's list-ending behaviour is described, not explained.** Whether
-   the interpreter stops at a completed `Wait` row, or the transfer surface
-   refuses to start after the terminal view appears, is not distinguished.
+6. **The answerer's missing execution is observed, not explained.** Whether the
+   interpreter stops at a completed `Wait` row, or the transfer surface refuses
+   to start after the terminal view appears, is not distinguished; the campaign
+   does not claim that interpreter termination was proven.
 7. **The guests are independently clocked**, so all intervals are reported per
    station; data bytes carry no host timestamp and are bracketed, not stamped.
 8. **S2 has no session receipt** because the harness was terminated by the

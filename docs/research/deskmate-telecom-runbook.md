@@ -187,8 +187,8 @@ sequence 004 executed. Two placement rules matter more than any dialog step:
 executes; on the answerer, a row after `Wait` does not, so put the send row on the
 caller or give the answerer a single `Transfer` row with no `Wait`.
 - **The receive row must own the port before the data arrives.** A single receive
-row, first in its list, opens its destination before the carrier answers; a
-receive row after `Wait` never runs.
+row, first in its list, is already open when the modem's answer text arrives; a
+receive row after `Wait` was not observed to run.
 
 A transfer started this way is real but carries a prefix: the modem's own
 `RING`/`CONNECT 300` result text is delivered after the receive row opens, so the
@@ -235,10 +235,10 @@ already exist, with 5a demonstrated and 5b only documented.
 | Payload arrives late, or a plus run reaches the peer | A `+++` run held for the guard interval is payload unless the escape is validated; a healthy `close` forwards anything still held, an aborted one withholds it. |
 | A selector has no effect | It was accepted and recorded only (`X`, `M`, `Q`, `S7`, `S10`, ampersand selectors); read the station's `capabilities` block. |
 | Pointer calls refuse | `MDIAG` is not resident, or the pointing device was set to none in Setup. |
-| A send row behind `Wait` never runs | The answerer's list ends when its `Wait` row completes; move the send row to the caller or remove the `Wait`. |
-| A destination is longer than the source and starts with `RING` | The receive row opened before the carrier answered and wrote the modem's own result text; the payload starts after it. |
-| A single `0x06` arrives from the receiver | Measured after the sender's `0x1b` in both 004 sessions; mechanism unresolved. It is not a chord (none was sent) and not framing (it occurs once). |
-| Typed text is truncated while a row is `Processing` | The application's input queue is limited and input is gated by the executing row; type after the row completes, in small chunks. |
+| No sending activity from a send row behind `Wait` | Observed in 004: when the answerer's `Wait` row completes, no transfer row behind it was seen to run, though interpreter termination is not proven. Move the send row to the caller or remove the `Wait`. |
+| A destination is longer than the source and starts with `RING` | The receive row was open when the modem's answer text arrived and wrote that text; the payload starts after it. |
+| A single `0x06` arrives from the receiver | Measured after the sender's `0x1b` in both 004 sessions. It is not a chord (none was sent), and it is not per-block framing (it occurs once), but its protocol role is unresolved: a once-per-transfer control is not excluded. |
+| Typed text is truncated while a row is `Processing` | Observed input loss while a row is executing. A limited application input queue is one unmeasured explanation, not an established cause. Type after the row completes, in small chunks. |
 
 ## 7. Shut down
 

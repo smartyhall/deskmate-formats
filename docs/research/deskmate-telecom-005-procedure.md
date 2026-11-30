@@ -38,22 +38,34 @@ after the execute chords.
 
 ## Objectives
 
-1. **P1 — isolate `0x06`.** Send a 64-byte source whose third byte is an ordinary
-   printable byte (for example `0x41`) and whose remaining bytes keep the 004
-   pattern. Record whether a byte travels B→A. If none does, `0x06` is a response
-   to the `0x1b` in the payload; if one does, it belongs to the receive path.
-   Do not interpret a single byte as an acknowledgment without this comparison.
+1. **P1 — test whether `0x06` itself persists.** Send a 64-byte source whose
+   third byte is an ordinary printable byte (for example `0x41`) and whose
+   remaining bytes keep the 004 pattern. Record every byte that travels B→A,
+   with its emulated bracket relative to `CONNECT` and to the sender's bytes.
+   The finding concerns `0x06` specifically: only an observation that `0x06`
+   itself still occurs, at a comparable position, supports a response-to-`0x1b`
+   explanation. A different reverse byte, a different count, or a different
+   timing is a changed observation, not evidence that `0x06` persists, and the
+   explanation must then stay unresolved. Do not interpret any single reverse
+   byte as an acknowledgment in any outcome.
 2. **P2 — remove the prefix.** Start the answerer's receive row after `CONNECT`
    without sending a chord. The route this campaign should try first is the
    application's own `Commands` menu opened with the oracle pointer while the
    station is `On Line`; if the menu refuses while online, record the refusal and
-   do not substitute a chord. Then extract the destination and compare it as a
-   whole file with the source.
+   do not substitute a chord. Record the emulated instant at which the receive
+   row opens, relative to `CONNECT` and to the first payload byte, and state
+   whether the row was open before that byte. If the row opens after the first
+   payload byte, leading bytes can reach the terminal view instead of the
+   destination; a destination that begins inside the payload is a lost-prefix
+   result, not prefix removal. Count P2 as successful prefix removal only when the
+   destination begins with the payload's first byte at offset 0 and continues
+   without a gap; then extract and compare the whole file with the source.
 3. **P3 — continuity past one block.** Send 128 bytes and record whether the
    stream is continuous, whether the transfer duration is still line rate
-   (`128 × 10 / 300 = 4.27 s`), and whether any byte other than the file content
-   crosses. This does not assume XMODEM; it tests whether the unframed stream has
-   any length limit.
+   (`128 × 10 / 300 = 4.27 s`), and every byte that crosses outside the file
+   content, including any repeat of `0x06`. This does not assume XMODEM; it tests
+   whether the unframed stream has any length limit and whether the reverse byte
+   recurs within one transfer.
 4. **Record every session's observation interval.** Emulated counter at
    `CONNECT`, emulated counter at the last observation receipt, per station, with
    the stop condition (budget expiry, carrier drop, application message, or
@@ -80,11 +92,14 @@ after the execute chords.
 
 ## What would count as success
 
-- P1 gives a definite answer about `0x06` in either direction.
-- P2 produces a destination whose whole content equals the source, or records
-  precisely why the row cannot be opened after the carrier.
+- P1 records whether `0x06` itself persists, with every reverse byte and its
+  timing; a changed reverse response is recorded as unresolved, not as an answer.
+- P2 records when the receive row opened relative to `CONNECT` and the first
+  payload byte, and produces a destination that begins with the payload at offset
+  0 and equals the source as a whole file, or records precisely why the row
+  cannot be opened after the carrier and whether leading bytes were lost.
 - P3 shows whether the stream is continuous at 128 bytes, with the measured
-  duration.
+  duration and any recurrence of the reverse byte.
 
 A negative P2 is a valid result. The prefix is transport text, and a campaign that
 cannot remove it should say so and keep reporting payload offsets.

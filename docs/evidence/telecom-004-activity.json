@@ -89,7 +89,7 @@
       "emulated_at_connect_ms": {"a": 216819, "b": 147020},
       "emulated_elapsed_ms": {"a": 128973, "b": 128974},
       "destination_created": {"a": "RCV007.BIN, 0 bytes", "b": "none"},
-      "outcome": "no exchange; the answerer's send row behind Wait did not execute",
+      "outcome": "no exchange; no sending activity was observed from the answerer's send row behind Wait",
       "stop_condition": "relay budget of 150 s expired"
     },
     {
@@ -107,12 +107,12 @@
       "last_byte_after_connect": {"a_to_b_s": 4.463},
       "ack_byte_after_connect": {"b_to_a_s_lower": 2.232, "b_to_a_s_upper": 2.286},
       "destination_created": {"a": "none", "b": "none"},
-      "outcome": "the whole 64-byte source crossed; the answerer's receive row never ran, so the bytes reached the terminal view, the application left Telecom, and station A reported NO CARRIER at about 55 s",
+      "outcome": "the whole 64-byte source crossed; the answerer's receive row produced no destination, the bytes reached the terminal view, the application left Telecom, and station A reported NO CARRIER at about 55 s",
       "stop_condition": "relay budget of 150 s expired; carrier already dropped"
     },
     {
       "id": "S5",
-      "purpose": "receive-only row on the answerer, opened before the carrier exists",
+      "purpose": "receive-only row on the answerer, open when the modem's answer text is delivered",
       "rows": {
         "a": ["Call 5550100", "Transfer \"SND004.BIN\",S,A,20 seconds"],
         "b": ["Transfer \"RCV009.BIN\",R,A,20 seconds"]
@@ -159,7 +159,7 @@
     "mode_observed": "unframed byte stream of the file content in order",
     "block_size": "not applicable in the observed mode: the whole 64-byte file crossed continuously",
     "transfer_duration": "2.29 s of emulated time for 64 bytes at 300 baud, consistent with line-rate streaming",
-    "acknowledgment": "one application-originated 0x06 from the receiver, reproducible in S4 and S5, ~55 ms after the sender's 0x1b; mechanism unresolved",
+    "acknowledgment": "one application-originated 0x06 from the receiver, reproducible in S4 and S5, ~55 ms after the sender's 0x1b; both mechanism and protocol role unresolved (a response to the 0x1b, an acknowledgment, a once-per-transfer control, or an artifact of the receive path)",
     "termination": "the stream ended after the last file byte; no terminator was transmitted",
     "row_third_field": {"value": "A", "meaning": "unresolved: every row was built with the dialog default"}
   },
@@ -167,24 +167,25 @@
     "principle": "control-looking bytes are classified by origin, never by value",
     "payload_control_codes": "0x05, 0x1b, 0x02, 0x0d, and 0x0a occur inside the source file and are file data; in S5 they were written verbatim",
     "terminal_forwarded_chords": "none in S4 or S5: no control chord was sent after the execute chords",
-    "application_originated": "the single 0x06 from the receiver; it is not framing (it occurs once) and is not a chord (none was sent)",
+    "application_originated": "the single 0x06 from the receiver; it is not a chord (none was sent), it occurs once so it is not per-block framing, and its protocol role is unresolved: a once-per-transfer control role is not excluded by a single transfer",
     "prior_campaign_contrast": "003's 0x05 and 0x14 were the ASCII codes of Ctrl+E and Ctrl+T forwarded by a terminal view; the 004 sequence starts with the file's own 0x05 followed by 0x10 and 0x1b at line rate"
   },
   "row_execution_findings": {
-    "caller_second_row": "executes: S2 and S3 created 0-byte destinations before the carrier existed",
-    "answerer_second_row_after_wait": "does not execute: S2, S3 and S4 created no destination on the answerer",
+    "caller_second_row": "executes: S2 and S3 created 0-byte destinations from row 2 in the same session as the dial; the creation instants were not recorded, so their timing relative to the carrier is not claimed",
+    "answerer_second_row_after_wait": "not observed to execute: S2, S3 and S4 created no destination on the answerer, and S2/S3 put no sending byte on the wire; S4 carried one 0x06 from the answerer whose role is unresolved",
+    "interpreter_termination": "not proven: the campaign records an observed absence of sending activity from transfer rows behind the completed Wait row, not a demonstrated interpreter stop",
     "answerer_single_transfer_row": "executes: S5 opened RCV009.BIN and wrote 83 bytes",
     "send_row_when_reached": "transmits the file immediately: 64 bytes in 2.29 s with no handshake",
     "typed_input": "accepted only after the executing row completes; while the Wait row ran, station B showed Processing and originated nothing, and the caller's 26-character marker reached the wire as 24 bytes"
   },
   "resolved_explanations": {
-    "003_explanation_1": "excluded as a general rule and refined by role: the caller's list continues past the dial row, while the answerer's list ends at the completed Wait row",
+    "003_explanation_1": "excluded as a general rule and refined by role: the caller's list continues past the dial row, while no transfer row behind the answerer's completed Wait row was observed to execute; interpreter termination at Wait is not claimed as proven",
     "003_explanation_2": "not supported: when the send row is reached the sender transmits immediately with no handshake",
     "003_explanation_3": "not supported for the observed default path: the 64-byte file completes in 2.29 s",
-    "residual": "why the answerer's list ends at a completed Wait row, and what the single 0x06 is"
+    "residual": "why no transfer row behind the answerer's completed Wait row was observed to run, and what the single 0x06 is"
   },
   "open_questions": {
-    "dial_list_continuation": "answered by role: caller yes, answerer no",
+    "dial_list_continuation": "answered for the caller (the list continues past the dial row); on the answerer, no transfer row behind Wait was observed to execute, which is an observed absence rather than a proven interpreter stop",
     "single_row_transfer": "answered: a single receive row executes and writes",
     "row_timeout_scope": "unresolved: no timeout message was observed, and no proven running row waited",
     "view_after_ctrl_t": "not exercised in 004; no chord was sent",
@@ -203,7 +204,7 @@
     "no timeout was signalled, and none is claimed to have fired",
     "the row field A remains unresolved and no XMODEM transfer was attempted",
     "the Wait string still does not persist",
-    "why the answerer's list ends at Wait is described, not explained",
+    "the answerer's missing execution is observed, not explained; interpreter termination at Wait is not claimed as proven",
     "the guests are independently clocked and data records carry no host timestamp, so byte instants are bracketed",
     "S2 has no session receipt because the harness was terminated by the command cap"
   ]

@@ -17,8 +17,8 @@
     "version": "deskmate_formats.automation.client protocol 1; deskmate_formats.telecom relay; campaign boot and prepare scripts",
     "detail": "Relay receipts and per-byte journals for six sessions, FAT extraction receipts for the source and every destination, native framebuffer captures sampled about twice a second on the sender, and the guest's own memory oracle for pointer liveness."
   },
-  "coverage": "Two-station campaign executing the Telecommunications 004 procedure: the connection gate reproduced with captured markers, one transfer row executed per station per session, the caller's second row proven to execute, the answerer's row after Wait proven not to execute, and two sessions that carried the first genuine native file-transfer exchange.",
-  "attribution_limits": "The transfer is qualified, not whole-file identical. The sender's row executed and streamed the complete 64-byte source unframed at 300 baud, beginning 2.17 s after CONNECT and ending about 4.47 s after it, with no instruction after the execute chords. The receiver's single row wrote the payload byte-identically but prefixed it with 19 bytes of the virtual modem's own RING and CONNECT 300 result text, because the row opened before the carrier answered; RCV009.BIN is therefore 83 bytes and only its offset-19 payload matches the source. One byte crossed back, 0x06, reproducible within about 55 ms of the sender's 0x1b in both sessions; it is application-originated (no chord was sent) and its mechanism is unresolved. Control-looking payload bytes 0x05, 0x1b, 0x02, 0x0d and 0x0a are file data, not chord codes. No timeout message was observed; the configured 20 seconds is not shown to bound anything. The row field A remains unresolved and no XMODEM row was created. The answerer's list ending at a completed Wait row is described, not explained. S2 has no session receipt because the harness was terminated by the 295 s command cap; its measurement rests on the preserved journal.",
+  "coverage": "Two-station campaign executing the Telecommunications 004 procedure: the connection gate reproduced with captured markers, one transfer row executed per station per session, the caller's second row proven to execute, no transfer row behind the answerer's Wait row observed to execute, and two sessions that carried the first genuine native file-transfer exchange.",
+  "attribution_limits": "The transfer is qualified, not whole-file identical. The sender's row executed and streamed the complete 64-byte source unframed at 300 baud, beginning 2.17 s after CONNECT and ending about 4.47 s after it, with no instruction after the execute chords. The receiver's single row wrote the payload byte-identically but prefixed it with 19 bytes of the virtual modem's own RING and CONNECT 300 result text, which is delivered before CONNECT; RCV009.BIN is therefore 83 bytes and only its offset-19 payload matches the source. One byte crossed back, 0x06, reproducible within about 55 ms of the sender's 0x1b in both sessions; it is application-originated (no chord was sent), it occurs once so it is not per-block framing, and both its mechanism and its protocol role are unresolved, since a once-per-transfer control role is not excluded by one transfer. Control-looking payload bytes 0x05, 0x1b, 0x02, 0x0d and 0x0a are file data, not chord codes. No timeout message was observed; the configured 20 seconds is not shown to bound anything. The row field A remains unresolved and no XMODEM row was created. The answerer's missing execution is observed, not explained: the campaign records an absence of sending activity from transfer rows behind the completed Wait row, not a demonstrated interpreter stop. S2 has no session receipt because the harness was terminated by the 295 s command cap; its measurement rests on the preserved journal.",
   "status": "campaign complete with a qualified transfer: sender-row execution established, first native exchange captured and reproduced, payload byte-verified at offset 19, and the residual prefix and 0x06 specified for a 005 procedure",
   "measurements": [
     {
@@ -121,5 +121,34 @@
     "licensing": "python -m reuse lint",
     "website_unit_tests": "npm test in website",
     "website_build": "npm run build in website"
+  },
+  "correction": {
+    "round": "independent-review corrections on the first submitted revision",
+    "pull_request": "https://github.com/smartyhall/deskmate-formats/pull/258",
+    "reviewed_head": "8d9ed64a201c04b085809d57fe8ad9a8bfb78f12",
+    "correction_head_note": "the corrected receipt ships with the commit it describes; the pull request records the exact corrected head",
+    "reconciled_with_main": "5ebf9db, the merge of pull request #255 (FR-04 text structured controls)",
+    "findings_addressed": {
+      "pre_carrier_creation": "removed from the activity receipt and the report's answer to the 003 question: the empty destination files establish that the caller reached its receive row in the same session as the dial, and the creation instants were not recorded, so no timing relative to carrier is claimed",
+      "s4_reverse_byte": "the S2/S3/S4 summary is corrected to separate the observations: S2 and S3 carried no B-to-A byte, while S4 carried one application-originated 0x06 and still created no destination",
+      "0x06_role": "left unresolved in the report, activity receipt, runbook and 005 procedure: one occurrence is not per-block framing, but a once-per-transfer control role is not excluded by a single transfer",
+      "005_p1_persistence": "the 005 P1 objective now tests whether 0x06 itself persists, records every reverse byte and its timing, and keeps a changed response unresolved",
+      "005_p2_activation": "the 005 P2 objective now requires the emulated instant the receive row opens relative to CONNECT and to the first payload byte, and separates successful prefix removal from lost leading payload bytes",
+      "input_queue_hypothesis": "the runbook keeps the limited-input-queue explanation hypothetical and retains the observed input loss plus the instruction to wait for row completion",
+      "interpreter_termination": "the answerer's absence of sending activity is recorded as an observation, not as proof of interpreter termination"
+    },
+    "preserved": [
+      "the caller-side sending-row execution established in S4 and S5",
+      "the byte-identical 64-byte payload at destination offset 19",
+      "every journal, fixture, capture, hash and limitation from the first revision"
+    ],
+    "verification": {
+      "json_validity": "all receipts, page map and reference-image manifest parse",
+      "licensing": "python -m reuse lint",
+      "repository_audit": "python tools/audit_repository.py",
+      "website_unit_tests": "npm test in website",
+      "website_build": "npm run build in website",
+      "not_run": "no native experimentation; no tooling changed, so no portable test was added"
+    }
   }
 }
