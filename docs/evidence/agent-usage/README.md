@@ -283,6 +283,17 @@ The initial supplemental receipt contract (schema version 1) includes:
   negative observation, not a fix: no Supervisor, journal or failing-test file
   changed. No measurement was repeated, no full-suite run, emulator, production
   Supervisor path or hosted CI poll was taken.
+- [Third integration reconciliation](freebuff-performance-harness-reliability-002-20261130-integration-reconciliation-002.json)
+  — receipt for the integration-only reconciliation with `origin/main`
+  `8f72ca6` after FR-07 cross-application FF1 (PR #256). It records the one
+  usage-ledger conflict, resolved by keeping both sides' entries, the
+  byte-identical re-check of PR #251's measurement records, the regeneration
+  round trip that reproduced the committed evidence bytes, and the focused
+  tests, packaging build, repository audit, Ruff and REUSE checks on the merged
+  tree. The hosted matrix passing at `80321b0` is recorded as a bounded negative
+  observation, not a fix. No measurement was repeated, no research reopened, no
+  full-suite run, emulator, production Supervisor path or hosted CI poll was
+  taken.
 
 Freebuff's initial read-only evaluation reported that its agent tools did not
 expose model identity, context size or quota. The desktop model selector and

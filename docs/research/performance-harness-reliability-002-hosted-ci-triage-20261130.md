@@ -278,3 +278,17 @@ no retry, timeout or assertion adjustment was made, and the ordering race
 analyzed in §2 is untouched. The appropriate reading is the one §4 already
 gave: intermittent, source-independent, and still open under §7's follow-up
 specification, which needs its own reviewed change and issue.
+
+## 9. After the third reconciliation
+
+The campaign branch merged `origin/main` again, at
+`8f72ca601c1ed1e4a84726d8ed530b62d6522b37` (FR-07 cross-application FF1, PR
+#256), as merge `0ad2039` while keeping its head content unchanged. Nothing in
+this triage record was edited: the job identifiers, the tracebacks in §1 and the
+analysis in §2 stand as recorded.
+
+No new hosted run was inspected and CI was not polled. The reading of §8 is
+unchanged and still applies — the passing matrix at `80321b0` is a bounded
+negative observation, and this merge neither addresses nor worsens the race,
+because it changed no Supervisor, journal or `test_supervisor_deterministic_cli`
+file. §7's follow-up specification remains the route for a real fix.

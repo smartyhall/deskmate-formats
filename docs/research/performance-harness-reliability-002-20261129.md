@@ -533,3 +533,47 @@ fixture in the wheel, and no host user path in either archive). The larger REUSE
 and audit counts than in §12 are the three merged campaigns' files. No
 full-suite benchmark, no emulator, no measurement repeated, no production
 Supervisor change and no self-merge was part of it.
+
+## 14. Third integration reconciliation
+
+`origin/main` advanced again, to `8f72ca601c1ed1e4a84726d8ed530b62d6522b37`,
+carrying FR-07 cross-application FF1 (PR #256). It was merged into the campaign
+branch at `80321b0` as merge `0ad2039`.
+
+One conflict occurred, in the same usage ledger, for the same reason: both sides
+had appended entries at the same place. It was resolved the same way, by keeping
+both sides' entries where they were. The resolution adds twelve lines and removes
+none, so no ledger entry was removed, reordered or reworded.
+
+Preserved unchanged, and re-checked against main rather than assumed: PR #251's
+three measurement projections, its conditions and comparison records and its
+qualification report are byte-identical (`git diff` against `origin/main` is
+empty for all of them), the `coverage-v1` criterion, per-iteration composition,
+the twelve composition regressions, the legacy-metadata refusals and the 45
+coverage regressions are untouched, the hosted-CI triage record and its verbatim
+tracebacks are untouched, and the separate Supervisor cancellation-race
+investigation specification is untouched. The only file the new main touched
+under `src/deskmate_formats/supervisor/` is `repository_audit.py`, and that
+change arrives from main; `deterministic.py`, `_private_storage.py`,
+`deterministic_cli.py` and `test_supervisor_deterministic_cli.py` are byte-for-byte
+main's. The coverage evidence file differs from main only because this branch
+adds it.
+
+The hosted matrix at `80321b0` passed every workflow, including the Linux
+portable leg that failed at `567af76`. That remains a bounded negative
+observation, not a fix, for the reason §13 gives: no Supervisor, journal or
+failing-test file changed between the failing and passing heads. §8 of the
+triage record carries this, and the race stays open under its own follow-up.
+
+Verification for this round, run on the merged tree `0ad2039`: the 45 coverage
+regressions, the 116 harness tests (1 documented skip) and FR-07's 20 font
+profile tests, `ruff check` over `src`, `tests` and `tools`, `reuse lint`
+compliant across 2448 files, an evidence regeneration round trip that reproduced
+the committed bytes exactly (SHA-256
+`179f5959f032f0f8bd966b5ba99d38e0c56333b69d358b6294cc4956fa887c0f`) leaving the
+tree clean, the `coverage` subcommand exiting 0 on the three preserved
+projections, and `python -m build` followed by `tools/audit_repository.py`
+(`status: passed`, 4900 source files, 368 application-generated fixtures). The
+larger REUSE and audit counts than in §13 are FR-07's files. No full-suite
+benchmark, no emulator, no measurement repeated, no production Supervisor change
+and no self-merge was part of it.
