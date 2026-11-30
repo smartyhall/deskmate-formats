@@ -16,8 +16,8 @@ def data_floppy(files):
     fat[:3] = b'\xf0\xff\xff'
     next_cluster = 2
     for index, (name, data) in enumerate(sorted(files.items()), 1):
-        if not re.fullmatch(r'[A-Z0-9]{1,8}\.(?:FIG|DOC|FIL)', name):
-            raise ValueError('expected unique uppercase DOS FIG, DOC or FIL names')
+        if not re.fullmatch(r'[A-Z0-9]{1,8}\.(?:FIG|DOC|FIL|FF1)', name):
+            raise ValueError('expected unique uppercase DOS FIG, DOC, FIL or FF1 names')
         blocks = (len(data) + 511) // 512
         if blocks < 1 or next_cluster + blocks > 2849:
             raise ValueError('floppy capacity exceeded')

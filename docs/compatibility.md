@@ -17,6 +17,43 @@ and hash and preserves the original document. The RSX raster and
 offline FIG editor have their own measured profiles. See
 [Draw II evidence](research/draw-ii-20261119.md).
 
+## Font resources across applications
+
+`deskmate-font compare CANDIDATE --target TARGET` reports whether a resource
+satisfies the measured reader conditions of a named consumer. Targets are
+DeskMate Draw and Text 03.05, Express Publisher 1.00 and PFS: First Publisher
+2.01. The candidate may be FF1 or another container, and need not parse as FF1:
+a First Publisher `FNT` library, a damaged FF1 file and an unrelated file each
+produce a report rather than an error.
+
+Each report keeps the gates apart. `checks` are the reader's structural
+preconditions, including a `glyph_outlines` check that decodes every glyph
+payload, and `structural` summarises them as `pass`,
+`pass-with-unmeasured-preconditions` or `fail`. `stages` then records
+`registration`, `native_loading`, `glyph_rendering` and
+`measured_interoperability` separately and leaves them `unmeasured` unless that
+evidence exists. No report claims that the consumer renders anything.
+
+Measured limits, from the
+[FF1 cross-application report](research/ff1-cross-application-20261129.md):
+
+- Draw and Text 03.05 scan the DeskMate directory for `*.FF1`; a
+  single-variant resource built by this project installed, rendered, saved and
+  reopened there.
+- Express Publisher 1.00 ships DeskMate's own Cobb, Dixon and Marin files
+  byte-for-byte, plus two faces in the second observed outline profile. It
+  registers faces in its own `SLVEFONT.DAT` database through Font Install, so a
+  valid FF1 lying in its font directory is **not** listed. Registration is
+  unmeasured, so no Express Publisher rendering, save or reopen is claimed.
+- First Publisher 2.01 does not consume FF1 at all: its `FNT` libraries are
+  big-endian resource maps of bitmap `FONT` strikes and its distribution has no
+  FF1 resource and no DeskMate font module.
+
+Round trips through modern outlines preserve outlines and nominal advances.
+They do not preserve the other nine descriptors of a ten-descriptor face, and
+they do not produce the per-face metrics that Express Publisher keeps outside
+the FF1 file.
+
 ## Worksheet construction
 
 `deskmate_formats.worksheet_writer` is an experimental, opt-in builder, not a
