@@ -183,6 +183,27 @@ class GraphicsPreservationTest(unittest.TestCase):
             item, = json.loads(result.files['content.json'])['controls']
             self.assertEqual(item['raw'], margin.hex())
 
+    def test_native_text_field_documents_convert_with_static_placeholders(self):
+        cases = (
+            ('t17-page-number.doc', 0x09, b'###',
+             b'<p>BETA<span class="field">[page number field: ###]</span></p>'),
+            ('t18-date-field.doc', 0x07, b'MM-DD-YYYY',
+             b'<p>BETA<span class="field">[date field: MM-DD-YYYY]</span></p>'),
+        )
+        for name, subtype, payload, markup in cases:
+            with self.subTest(path=name):
+                path = FIXTURES / 'text' / name
+                result = bundle.prepare(path, application='text')
+                field, = json.loads(result.files['content.json'])['fields']
+                self.assertEqual((field['offset'], field['text_offset'], field['subtype'],
+                                  field['payload']), (33, 10, subtype, payload.hex()))
+                page = result.files['preview.html']
+                self.assertIn(b'<p>ALPHA</p>', page)
+                self.assertIn(markup, page)
+                self.assertIn('text_field_placeholder', codes(result))
+                self.assertEqual(result.files['text.txt'].decode(),
+                                 text.parse_file(path).text)
+
     def test_draw_native_palette_and_opaque_elements(self):
         for path in sorted((FIXTURES / 'draw').glob('*.fig')):
             with self.subTest(path=path.name):
