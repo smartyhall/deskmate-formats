@@ -7,7 +7,7 @@
   "observed_at_utc": "2026-11-30T02:12:00Z",
   "observed_at_note": "Approximate UTC reading taken while writing this receipt. The commit that ships it is later than the reading, as it must be.",
   "git_revision": "833313ae35249fbe81339453db8054691684ea66",
-  "git_revision_note": "The exact head GitHub refused to merge, and the head whose focused checks this receipt re-verifies. The reconciliation commit is identified by the branch freebuff/performance-harness-reliability-002 and pull request #252; a receipt cannot contain the commit it is committed in.",
+  "git_revision_note": "The exact head GitHub refused to merge, and the campaign content this receipt reconciles. No campaign file changed in the merge, so the merged tree (8c24f55) carries that content unchanged; the focused checks below were re-run on the merged tree, not on the pre-merge checkout. The reconciliation commit is identified by the branch freebuff/performance-harness-reliability-002 and pull request #252; a receipt cannot contain the commit it is committed in.",
   "merged_main": "5ebf9db9b1932b46215091d5d1538bc1c912860d",
   "merged_main_note": "origin/main after PR #255. PR #251, the evidence-producing predecessor, merged as c629057 before it. The reconciliation merge applied with no conflict resolution.",
   "execution_mode": "local desktop agent in the existing worktree (.worktrees/performance-harness-reliability-002). No other worktree, branch or interpreter was modified; no emulator was launched; no production Supervisor path was touched; no full-suite performance benchmark was run; hosted CI was not polled and the pull request was not merged.",
