@@ -191,6 +191,31 @@ ID-reuse behaviour was added to any writer.
   dates were not reviewed visually.
 - **Second calendar (K20), alarms and reminders (K15/K16/K18)** were not run.
 
+## Integration review follow-up (2026-11-30)
+
+Independent review of PR #257 found the new classification was not carried
+through the downstream consumers. No emulator operation was performed for this
+follow-up; it is source, documentation and regression work only.
+
+- `CalendarDatabase.to_dict()` serializes `annual_occasions` and
+  `annual_occasion_count` at database and named-calendar level, so reader JSON no
+  longer drops the row.
+- The preservation converter previews each occasion in a labelled month-and-day
+  table and records `calendar_annual_occasion_omitted` per row for iCalendar; the
+  strict-interchange refusal stays an explicit diagnostic.
+- `interchange.export_calendar()` refuses an annual occasion in strict mode at
+  `$.native.annual_occasions[n]` and reports one `omitted_annual_occasion` per
+  occasion under `lossy=True`.
+- The six-page append writer and `capacity`, month maintenance and the three
+  experimental creation paths refuse a snapshot containing an annual occasion. A
+  tombstone-free derivation of the published fixture shows the refusal does not
+  depend on the retained deletion row.
+- Month and day bounds (`1..12`, `1..31`) are field bounds. Impossible pairs and
+  29 February obtain warnings; no recurrence semantics are invented.
+
+`tests/portable/test_calendar_record_lifecycle.py` holds 15 cases, seven of them
+consumer-level, and still asserts the original literal row positions.
+
 ## Fixtures
 
 | File | Size | SHA-256 | Source |

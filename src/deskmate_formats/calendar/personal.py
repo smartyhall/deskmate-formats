@@ -130,16 +130,27 @@ class CalendarDatabase:
         return tuple(r for r in self.records if r.kind == 'annual-occasion')
 
     def to_dict(self) -> dict:
+        """Serialize every decoded record category, not appointments alone.
+
+        Annual occasions are not appointments, so they get their own array and
+        count at database and named-calendar level. Decoded fields, raw bytes,
+        locators and warnings travel with them; nothing readable is dropped.
+        """
+        calendars = self.calendars or (NamedCalendar('PERSONAL', self.records),)
         return {'source': self.source, 'sha256': self.sha256, 'size': self.size,
                 'scope': ('SDK ordinary codecs; bounded multipage/multicalendar reading' if self.metadata.get('codec_profile') == 'sdk' else SCOPE), 'metadata': self.metadata,
                 'warnings': list(self.warnings),
                 'appointment_count': len(self.appointments),
                 'appointments': [r.to_dict() for r in self.appointments],
+                'annual_occasion_count': len(self.annual_occasions),
+                'annual_occasions': [r.to_dict() for r in self.annual_occasions],
                 'internal_records': [r.to_dict() for r in self.internal_records],
                 'calendars': [{'name': c.name, 'appointment_count': len(c.appointments),
                                'appointments': [r.to_dict() for r in c.appointments],
+                               'annual_occasion_count': len(c.annual_occasions),
+                               'annual_occasions': [r.to_dict() for r in c.annual_occasions],
                                'internal_records': [r.to_dict() for r in c.internal_records]}
-                              for c in self.calendars or (NamedCalendar('PERSONAL', self.records),)]}
+                              for c in calendars]}
 
 
 def _decimal(raw: bytes, label: str, offset: int) -> int:
@@ -303,13 +314,24 @@ def _decode(data: bytes, entry: IndexEntry, end: int, values: list[bytes], names
     if sdk and _is_annual_occasion(raw):
         month, day = raw['Date'][1] - 0x61, raw['Date'][2] - 0x61
         _require(1 <= month <= 12 and 1 <= day <= 31, 'invalid_date',
-                 'annual occasion month/day outside calendar bounds', entry.address)
+                 'annual occasion month/day outside storable field bounds', entry.address)
         text = (raw['Description'].decode('ascii')
                 if all(0x20 <= x < 0x7F for x in raw['Description']) else None)
         unknown = {n: fields[n] for n in ('Date', 'DayOfWeek', 'Duration', 'StartTime',
                                           'EndTime', 'Protected')}
         warnings = ['Annual occasion: the stored year is the 1980 placeholder and the '
                     'time fields are native defaults; only month and day are decoded.']
+        # Month and day are storable field values, not a demonstrated rule: only the
+        # 2026-11-04 row was produced natively, so no recurrence is inferred here.
+        try:
+            date(2000, month, day)  # A leap year admits 29 February.
+        except ValueError:
+            warnings.append('Annual occasion month/day is retained but matches no date in '
+                            'any year; native behaviour for this value is unmeasured.')
+        else:
+            if (month, day) == (2, 29):
+                warnings.append('Annual occasion stores 29 February; a leap-day recurrence '
+                                'rule is not demonstrated.')
         if text is None:
             unknown['Description'] = fields['Description']
             warnings.append('Non-printable/non-ASCII description retained raw; '

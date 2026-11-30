@@ -1108,3 +1108,17 @@ routing key `8f 6b 80 01 68 01 a8 01 ab 01`. All 61 live rows kept their bytes,
 addresses and IDs; the retired ID 53 was neither reused nor moved. The reader
 therefore no longer treats every non-internal row as an appointment: the exact
 signature is classified as `annual-occasion` and kept out of `appointments`.
+
+Month and day are storable values, not a demonstrated rule. The reader accepts
+`1..12`/`1..31` as field bounds, warns when the pair matches no date in any year
+(for example 30 February), and warns separately for 29 February, whose leap-year
+recurrence is unobserved. Every consumer keeps the category distinct: JSON reports
+`annual_occasions` and its count at database and named-calendar level with decoded
+fields, raw bytes, locators and warnings; the CLI counts and lists occasions
+separately; the preservation preview shows a labelled month-and-day table and
+records `calendar_annual_occasion_omitted` for iCalendar; version 1 interchange
+refuses the category (`unsupported_record`) and reports one
+`omitted_annual_occasion` per occasion in lossy mode; and the append writer,
+`capacity`, month maintenance and the experimental creation paths refuse it
+rather than dropping it from a reconstructed index. Annual-occasion writing, ID
+reuse and reclamation remain unimplemented.

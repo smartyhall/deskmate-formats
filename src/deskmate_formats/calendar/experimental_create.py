@@ -34,6 +34,8 @@ def create_second(source, *, name='SECOND', experimental=False):
         raise ValueError('only exact name SECOND; normalization/other names unqualified')
     db = database.parse_bytes(source)
     calendar = parse_bytes(source, profile='sdk')
+    if calendar.annual_occasions:
+        raise ValueError('annual-occasion rows are outside the measured creation profile')
     schema, personal = db.table('DBCOLS'), db.table('PERSONAL')
     if (tuple(t.name for t in db.tables) != ('DBCOLS', 'PERSONAL')
             or schema.data_pages != (2,) or personal.data_pages != (4, 6, 7)

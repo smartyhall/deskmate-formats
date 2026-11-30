@@ -7,10 +7,12 @@ from .personal import CalendarParseError, parse_file
 
 def format_listing(database):
     lines = [f'Calendar database: {len(database.appointments)} user appointment(s), '
+             f'{len(database.annual_occasions)} annual occasion(s), '
              f'{len(database.internal_records)} internal/control record(s)',
              f'Source: {database.source or "<bytes>"}', f'SHA-256: {database.sha256}', '']
     for calendar in database.calendars:
         lines.append(f'Calendar {calendar.name}: {len(calendar.appointments)} appointment(s), '
+                     f'{len(calendar.annual_occasions)} annual occasion(s), '
                      f'{len(calendar.internal_records)} internal/control record(s)')
     for record in database.appointments:
         value = lambda v: '<undecoded>' if v is None else v
