@@ -75,6 +75,14 @@ def _appointment_row(row):
                   {True: 'On', False: 'Off'}.get(row.alarm_enabled)))
 
 
+def _occasion_row(row):
+    """Month and day only: the stored year, times and alarm are not decoded."""
+    return tuple(value if value is not None else 'Undecoded' for value in
+                 (f'{row.occasion_month:02d}' if row.occasion_month is not None else None,
+                  f'{row.occasion_day:02d}' if row.occasion_day is not None else None,
+                  row.description))
+
+
 def convert_calendar(snapshot, filename):
     content = snapshot.to_dict()
     content['standard_exports'] = []
@@ -89,12 +97,27 @@ def convert_calendar(snapshot, filename):
     if snapshot.metadata['retired_rows']:
         conversion.diagnostics.append(Diagnostic(
             'calendar_retired_rows_omitted', 'omission', 'Retired native rows are retained in content.json only.'))
+    if snapshot.annual_occasions:
+        conversion.diagnostics.append(Diagnostic(
+            'calendar_annual_occasion_scope', 'notice',
+            'Annual occasions are previewed separately with month and day only. No year, '
+            'time, alarm or recurrence rule is decoded, and no standard export can '
+            'represent them; content.json retains every decoded field and raw byte.'))
     _interchange(conversion, interchange.export_calendar, snapshot)
     body = []
     for number, named in enumerate(snapshot.calendars, 1):
         appointments = []
-        for row in named.appointments:
-            if _ordinary_event(row):
+        for row in named.records:
+            if row.kind == 'annual-occasion':
+                conversion.diagnostics.append(Diagnostic(
+                    'calendar_annual_occasion_omitted', 'omission',
+                    'Annual occasion is shown in the preview table with month and day only '
+                    'and omitted from iCalendar: the recovered profile has no year, time, '
+                    'alarm or recurrence rule. Decoded fields, raw bytes and reader warnings '
+                    'are retained in content.json.', f'{named.name}, file offset {row.offset}'))
+            elif row.kind != 'appointment':
+                continue
+            elif _ordinary_event(row):
                 appointments.append(row)
             else:
                 conversion.diagnostics.append(Diagnostic(
@@ -119,6 +142,10 @@ def convert_calendar(snapshot, filename):
                                   map(_appointment_row, named.appointments), 'Indexed appointment rows')
         else:
             section += '<p>No indexed appointment rows.</p>'
+        if named.annual_occasions:
+            section += html_table(
+                ('Month', 'Day', 'Description'), map(_occasion_row, named.annual_occasions),
+                'Annual occasions: month and day only, no year, time or recurrence')
         body.append(section + '</section>')
     if content['standard_exports']:
         conversion.diagnostics.extend([
@@ -130,7 +157,8 @@ def convert_calendar(snapshot, filename):
                        'Alarm triggers and recurrence rules are outside the recovered profile.'),
         ])
     conversion.artifacts['preview.html'] = html_page(
-        filename, 'DeskMate Calendar · indexed appointments', ''.join(body), diagnostics=conversion.diagnostics)
+        filename, 'DeskMate Calendar · indexed appointments and annual occasions',
+        ''.join(body), diagnostics=conversion.diagnostics)
     return conversion
 
 

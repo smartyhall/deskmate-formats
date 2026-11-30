@@ -15,6 +15,16 @@ increasing start/end times and empty Duration yields false for Protected
 and `undecoded_fields` retain the complete Protected byte.
 [Controlled Alarm trial](../../research/calendar-alarm-encoding.md)
 
+The SDK profile also reports a separate `annual_occasions` array and
+`annual_occasion_count`, at database and named-calendar level, with calendar
+ownership, decoded month and day, raw fields, locators and warnings. Month and
+day are storable field values, not a demonstrated recurrence rule: a pair that
+matches no date in any year is retained with a warning, and 29 February is
+reported as an undemonstrated leap-day rule. The stored year, times, alarm and
+recurrence semantics stay undecoded, so no writer creates, moves or indexes an
+annual occasion.
+[Record-lifecycle report](../../research/calendar-record-lifecycle-20261129.md)
+
 # Initial read-only PERSONAL.CLN parser
 
 Python 3.10+ and standard library only; validated here with installed Python 3.13.

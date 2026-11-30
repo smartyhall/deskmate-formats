@@ -86,9 +86,15 @@ Supported append/create operations preserve them directly from the native source
 No native editing, deletion or JSON-to-native reconstruction without a source
 template is implemented. Use `write_new` to avoid overwriting source files.
 
-`export_calendar(db)` fails on unrepresentable ordinary records.
-`export_calendar(db, lossy=True)` skips them and returns `ConversionIssue` entries
-with code `skipped_record`. It does not invent text, timezones or recurrence.
+`export_calendar(db)` fails on unrepresentable records, including a native annual
+occasion: version 1 has no year-less recurrence field, so that category can never
+round-trip. `export_calendar(db, lossy=True)` skips such records and returns
+`ConversionIssue` entries — `skipped_record` for an unrepresentable ordinary row,
+and one `omitted_annual_occasion` per occasion at `$.native.annual_occasions[n]`.
+It does not invent text, timezones or recurrence. The preservation bundle keeps
+the occasion in archival `content.json`, previews it in a labelled month-and-day
+table, and records `calendar_annual_occasion_omitted` for the iCalendar
+projection alongside the strict-interchange refusal diagnostic.
 `export_addressbook(book)` fails when opaque contact fields differ from the
 observed defaults, or known fields cannot be represented by `Contact`.
 With `lossy=True`, nondefault opaque fields are omitted with
