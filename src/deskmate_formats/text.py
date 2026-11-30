@@ -10,6 +10,8 @@ FORMATTED_HEADER = bytes.fromhex('0d 44 4f 43 00 01 2b 2d 2d 05 64 2d 2d 05 46 4
 LAYOUT_COMMANDS = (b'\x03\x21\x00\x00\x04', b'\x03\x00\x00\x00\x04')
 ATTRIBUTE_ON = {0x11, 0x13}
 ATTRIBUTE_OFF = {0x10: 0x11, 0x12: 0x13}
+FIELD_SUBTYPES = {0x07: 'date', 0x09: 'page-number'}
+FIELD_PAYLOAD_LIMIT = 64
 MAX_BYTES = 1024 * 1024
 
 
@@ -27,6 +29,28 @@ class Picture:
     column: int
     text_offset: int
     payload: bytes
+
+
+@dataclass(frozen=True)
+class Field:
+    """A measured 0x05 field: subtype, literal payload and terminator offsets."""
+
+    offset: int
+    text_offset: int
+    subtype: int
+    payload: bytes
+
+
+@dataclass(frozen=True)
+class Margin:
+    """A measured 0x03 paragraph record with its three indent bytes verbatim."""
+
+    offset: int
+    text_offset: int
+    first_line: int
+    left: int
+    right: int
+    raw: bytes
 
 
 @dataclass(frozen=True, slots=True)
@@ -47,6 +71,8 @@ class Document:
     pictures: tuple[Picture, ...]
     controls: tuple[TextControl, ...] = ()
     control_count: int = 0
+    fields: tuple[Field, ...] = ()
+    margins: tuple[Margin, ...] = ()
 
 
 def _picture(data, offset, end, text_offset):
@@ -71,6 +97,10 @@ def parse_bytes(source, *, include_controls=False, control_limit=None):
     Opt in to collect measured formatting controls, in file order, with both
     offsets. A control limit caps the recorded list while control_count still
     reports the total number seen. Both options keep strict stream validation.
+    Fields and paragraph margin records are always decoded into their own
+    tuples: a field records its measured subtype and literal payload, and a
+    margin record keeps all three indent bytes verbatim. Unmeasured field
+    subtypes are rejected rather than skipped.
     """
     if not isinstance(source, (bytes, bytearray, memoryview)):
         raise TextFormatError('expected a byte snapshot')
@@ -92,6 +122,8 @@ def parse_bytes(source, *, include_controls=False, control_limit=None):
     output = bytearray()
     pictures = []
     controls = []
+    fields = []
+    margins = []
     control_count = 0
     picture_allowed = formatted
     while cursor < end:
@@ -115,8 +147,21 @@ def parse_bytes(source, *, include_controls=False, control_limit=None):
         elif formatted and ATTRIBUTE_OFF.get(byte) in active:
             active.remove(ATTRIBUTE_OFF[byte])
             control_length = 1
+        elif formatted and byte == 0x05 and not active:
+            subtype = data[cursor + 1] if cursor + 2 < end else None
+            if subtype not in FIELD_SUBTYPES:
+                raise TextFormatError(
+                    f'unsupported field subtype 0x{subtype:02X} at 0x{cursor:04X}' if subtype is not None
+                    else f'truncated field at 0x{cursor:04X}')
+            close = data.find(b'\x06', cursor + 2, min(end, cursor + 2 + FIELD_PAYLOAD_LIMIT))
+            if close < 0:
+                raise TextFormatError(f'unterminated field at 0x{cursor:04X}')
+            fields.append(Field(cursor, len(output), subtype, data[cursor + 2:close]))
+            control_length = close - cursor + 1
         elif formatted and byte == 0x03 and cursor + 5 <= end and data[cursor + 4] == 0x04:
-            # Tandy documents three opaque margin bytes between these markers.
+            # Measured first-line/left/right indent bytes, in character units.
+            margins.append(Margin(cursor, len(output), data[cursor + 1], data[cursor + 2],
+                                  data[cursor + 3], data[cursor:cursor + 5]))
             control_length = 5
         else:
             raise TextFormatError(f'unsupported byte or control 0x{byte:02X} at 0x{cursor:04X}')
@@ -128,7 +173,8 @@ def parse_bytes(source, *, include_controls=False, control_limit=None):
     if active:
         raise TextFormatError('unterminated character attribute')
     return Document(FORMATTED_HEADER if formatted else b'', output.decode('cp437'),
-                    tuple(pictures), tuple(controls), control_count)
+                    tuple(pictures), tuple(controls), control_count, tuple(fields),
+                    tuple(margins))
 
 
 def extract_bytes(source):

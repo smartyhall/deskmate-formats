@@ -1,0 +1,186 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff native desktop agent",
+  "campaign_id": "telecommunications-004",
+  "checkpoint": "completion",
+  "observed_at_utc": "2026-11-29",
+  "observed_at_note": "Host date 2026-11-29; exact UTC instant unknown to agent tools.",
+  "git_revision": null,
+  "git_revision_note": "The receipt ships with the commit it describes; the branch freebuff/telecommunications-004 and the pull request carry the exact head.",
+  "execution_mode": "native desktop agent; two simultaneously visible 86Box sessions; guest control only over the authenticated loopback automation socket; pointer clicks through the guest INT 33h diagnostic while the emulated machine is held; no host input injection; no MCP server",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools. No paid provider was connected, no credits were purchased and no reset was redeemed.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "deskmate_formats.automation.client protocol 1; deskmate_formats.telecom relay; campaign boot and prepare scripts",
+    "detail": "Relay receipts and per-byte journals for six sessions, FAT extraction receipts for the source and every destination, native framebuffer captures sampled about twice a second on the sender, and the guest's own memory oracle for pointer liveness."
+  },
+  "coverage": "Two-station campaign executing the Telecommunications 004 procedure: the connection gate reproduced with captured markers, one transfer row executed per station per session, the caller's second row proven to execute, no transfer row behind the answerer's Wait row observed to execute, and two sessions that carried the first genuine native file-transfer exchange.",
+  "attribution_limits": "The transfer is qualified, not whole-file identical. The sender's row executed and streamed the complete 64-byte source unframed at 300 baud, beginning 2.17 s after CONNECT and ending about 4.47 s after it, with no instruction after the execute chords. The receiver's single row wrote the payload byte-identically but prefixed it with 19 bytes of the virtual modem's own RING and CONNECT 300 result text, which is delivered before CONNECT; RCV009.BIN is therefore 83 bytes and only its offset-19 payload matches the source. One byte crossed back, 0x06, reproducible within about 55 ms of the sender's 0x1b in both sessions; it is application-originated (no chord was sent), it occurs once in a 64-byte transfer, which neither establishes nor excludes per-block behavior because a block can be longer than the payload, and both its mechanism and its protocol role are unresolved, since a once-per-transfer control role is not excluded by one transfer. Control-looking payload bytes 0x05, 0x1b, 0x02, 0x0d and 0x0a are file data, not chord codes. No timeout message was observed; the configured 20 seconds is not shown to bound anything. The row field A remains unresolved and no XMODEM row was created. The answerer's missing execution is observed, not explained: the campaign records an absence of sending activity from transfer rows behind the completed Wait row, not a demonstrated interpreter stop. S2 has no session receipt because the harness was terminated by the 295 s command cap; its measurement rests on the preserved journal.",
+  "status": "campaign complete with a qualified transfer: sender-row execution established, first native exchange captured and reproduced, payload byte-verified at offset 19, and the residual prefix and 0x06 specified for a 005 procedure",
+  "measurements": [
+    {
+      "name": "sessions_executed",
+      "value": 6,
+      "unit": "sessions",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "S1 attempt 1, S1, S2, S3, S4 and S5; each has its own journal, and all but S2 have a session receipt."
+    },
+    {
+      "name": "connection_events_total",
+      "value": 6,
+      "unit": "events",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "One measured dial and one measured carrier per session."
+    },
+    {
+      "name": "s1_marker_bytes_a_to_b",
+      "value": 10,
+      "unit": "bytes",
+      "scope": "session",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": "connection event of S1",
+      "note": "The marker FROM A 004, displayed on station B."
+    },
+    {
+      "name": "s1_marker_bytes_b_to_a",
+      "value": 10,
+      "unit": "bytes",
+      "scope": "session",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": "connection event of S1",
+      "note": "The marker FROM B 004, displayed on station A."
+    },
+    {
+      "name": "transfer_protocol_bytes_a_to_b",
+      "value": 128,
+      "unit": "bytes",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "64 bytes in S4 and the same 64 in S5; each is the complete source file."
+    },
+    {
+      "name": "transfer_protocol_bytes_b_to_a",
+      "value": 2,
+      "unit": "bytes",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "One 0x06 in S4 and one in S5; application-originated, mechanism unresolved."
+    },
+    {
+      "name": "destinations_with_payload",
+      "value": 1,
+      "unit": "files",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "RCV009.BIN, 83 bytes, payload identical to SND004.BIN at offset 19."
+    },
+    {
+      "name": "verified_payload_bytes",
+      "value": 64,
+      "unit": "bytes",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "The source's 64 bytes, compared byte for byte after extraction from the stopped image."
+    },
+    {
+      "name": "emulated_guest_time_accounted",
+      "value": 5304619,
+      "unit": "ms",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "Sum of eight quit receipts from S2 to S5: S2 1496994 and 1431244, S3 444474 and 374981, S4 462093 and 380893, S5 397955 and 315985. This is emulator lifetime at stop, not an observation interval; the S1 sessions were reset rather than quit and have no quit receipt."
+    }
+  ],
+  "measurement_note": "Provider allowance, tokens, context size and quota remain unobservable to the agent. Wire byte counts come from the relay journals, payload identity from the hardened FAT reader on the stopped images, byte instants from interpolation between observation receipts, and emulated time from the quit receipts. Per-session observation windows are recorded in docs/evidence/telecom-004-activity.json.",
+  "private_evidence": "Relay receipts, per-byte journals, raw capture sequences, the two guest images, the campaign control and driver scripts, and the extracted files are retained outside Git under private-evidence/telecom-004-20261129.",
+  "verification": {
+    "json_validity": "activity receipt, this receipt, page map and reference-image manifest parse",
+    "portable_tests": "tests/portable suite unaffected; no tooling changed, so no portable test was added",
+    "repository_audit": "python tools/audit_repository.py",
+    "licensing": "python -m reuse lint",
+    "website_unit_tests": "npm test in website",
+    "website_build": "npm run build in website"
+  },
+  "correction": {
+    "round": "independent-review corrections on the first submitted revision",
+    "pull_request": "https://github.com/smartyhall/deskmate-formats/pull/258",
+    "reviewed_head": "8d9ed64a201c04b085809d57fe8ad9a8bfb78f12",
+    "correction_head_note": "the corrected receipt ships with the commit it describes; the pull request records the exact corrected head",
+    "reconciled_with_main": "5ebf9db, the merge of pull request #255 (FR-04 text structured controls)",
+    "findings_addressed": {
+      "pre_carrier_creation": "removed from the activity receipt and the report's answer to the 003 question: the empty destination files establish that the caller reached its receive row in the same session as the dial, and the creation instants were not recorded, so no timing relative to carrier is claimed",
+      "s4_reverse_byte": "the S2/S3/S4 summary is corrected to separate the observations: S2 and S3 carried no B-to-A byte, while S4 carried one application-originated 0x06 and still created no destination",
+      "0x06_role": "left unresolved in the report, activity receipt, runbook and 005 procedure: one occurrence in a 64-byte transfer neither establishes nor excludes per-block behavior, and a once-per-transfer control role is not excluded by a single transfer",
+      "005_p1_persistence": "the 005 P1 objective now tests whether 0x06 itself persists, records every reverse byte and its timing, and keeps a changed response unresolved",
+      "005_p2_activation": "the 005 P2 objective now requires the emulated instant the receive row opens relative to CONNECT and to the first payload byte, and separates successful prefix removal from lost leading payload bytes",
+      "input_queue_hypothesis": "the runbook keeps the limited-input-queue explanation hypothetical and retains the observed input loss plus the instruction to wait for row completion",
+      "interpreter_termination": "the answerer's absence of sending activity is recorded as an observation, not as proof of interpreter termination"
+    },
+    "preserved": [
+      "the caller-side sending-row execution established in S4 and S5",
+      "the byte-identical 64-byte payload at destination offset 19",
+      "every journal, fixture, capture, hash and limitation from the first revision"
+    ],
+    "round_2": {
+      "request": "narrow final evidentiary correction of the 005 P1 inference",
+      "reviewed_head": "a19045e71f9c468048698ec0a6ae272ea6f6eef8",
+      "findings": {
+        "p1_inference_reversed": "the 005 P1 objective, the report's next-work bullet and the 005 success criteria now apply the asymmetric interpretation: disappearance of 0x06 supports but does not prove an escape-dependent response; persistence at a comparable position argues against 0x1b being a necessary trigger; changed byte values, counts or timing remain unresolved",
+        "per_block_exclusion": "the claim that one occurrence excludes per-block framing is removed from the report, activity receipt, runbook and this receipt: a 64-byte payload cannot exclude a block longer than the transfer",
+        "p2_activation_vs_buffering": "the 005 P2 objective and success criteria now report timely receive-row activation and any demonstrated buffering as separate results, and state that a whole-file match with the row already open does not demonstrate buffering",
+        "answerer_execution_language": "residual categorical wording is replaced with observed absence of execution; the caller-side sending-row execution and the offset-19 payload identity are unchanged"
+      }
+    },
+    "round_3": {
+      "request": "final integration reconciliation before merge",
+      "head_reviewed": "c17a899e23ab01eac3d105b5b56cfb94a5ca0e90",
+      "reconciled_with_main": "08dafa2, the merge of pull request #257 (FR-08 Calendar record lifecycle), merged into this branch as f866064; the previous reconciliation was with 5ebf9db, pull request #255",
+      "merge_conflict": "website/reference-images.json was the only conflict: both branches appended entries before the same record. The resolution keeps all seven additions, the five telecom-004 entries and the two FR-08 Calendar entries, for 173 entries with unique ids.",
+      "review_summary_correction": "the pull request's earlier review-correction summary still said only per-block framing was excluded because 0x06 occurs once. The round-2 withdrawal above supersedes that sentence, and the pull request body now says so; the report, activity receipt, runbook and 005 procedure already carried the withdrawn wording, so no evidentiary text changed in this round.",
+      "preserved": [
+        "the FR-08 Calendar research record, readiness updates, fixtures, receipts and reference images integrated from main",
+        "every telecom-004 journal, capture, hash, receipt, reference image and limitation",
+        "the page map, reference-image manifest and licensing sidecars from both branches"
+      ],
+      "constraints_observed": "no native experimentation, no change to the established findings, and no Telecommunications 005 execution",
+      "verification": {
+        "json_validity": "the activity receipt, this receipt, the page map, the reference-image manifest, the readiness matrix, the fixture manifest and both FR-08 receipts parse",
+        "licensing": "python -m reuse lint, 2412 of 2412 files",
+        "repository_audit": "python tools/audit_repository.py, 173 documentary site images",
+        "reference_pages": "python tools/check_reference_pages.py, 92 valid staged pages",
+        "generated_site": "python website/scripts/check_generated_site.py website/_site /, 100 pages and 6140 internal references with no issues",
+        "website_unit_tests": "npm test in website, 56 passed and 0 failed",
+        "website_build": "npm run build in website, _site/research/telecom-004/index.html generated"
+      }
+    },
+    "verification": {
+      "json_validity": "all receipts, page map and reference-image manifest parse",
+      "licensing": "python -m reuse lint",
+      "repository_audit": "python tools/audit_repository.py",
+      "website_unit_tests": "npm test in website",
+      "website_build": "npm run build in website",
+      "not_run": "no native experimentation; no tooling changed, so no portable test was added"
+    }
+  }
+}

@@ -47,6 +47,8 @@ def build_new(source, events, *, experimental=False):
     if not additions:
         raise ValueError('at least one addition required')
     db = parse_bytes(source, profile='sdk')
+    if db.annual_occasions:
+        raise ValueError('annual-occasion rows are outside the measured E02 build profile')
     output = bytearray(source)
     page = 4
     cursor = max(r.offset + r.length for r in db.records)

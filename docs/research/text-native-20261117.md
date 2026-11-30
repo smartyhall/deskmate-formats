@@ -102,3 +102,14 @@ two exact layout controls. Coverage ends at changed headers and other controls
 such as pictures, page features and indentation. An otherwise identical
 pair with a single page or indentation setting changed is the shortest
 path to extending the reader's layout coverage.
+
+## Structured controls
+
+FR-04 (2026-11-29) extended this corpus with the measured dynamic fields
+`05 09 ### 06` (page number) and `05 07 "MM-DD-YYYY" 06` (date), and with the
+paragraph-indent record `03 <first-line> <left> <right> 04`. The reader now
+decodes both control families, and the preservation preview shows each field as
+a static placeholder instead of a computed page number or date. The
+screenshots below are the native dialog and editor states behind those
+specimens; see [the FR-04 report](text-structured-controls-20261129.md) for the
+bytes and hashes.

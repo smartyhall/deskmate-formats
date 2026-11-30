@@ -37,6 +37,17 @@ little-endian lengths and columns, an initial picture immediately after the
 header, adjacent picture envelopes, and an extra byte inside the measured
 graphics payload. The framing below describes the manufacturer prediction.
 
+**Native status (2026-11-29, FR-04):** confirmed with little-endian lengths and
+columns across `TP01`–`TP09`, `TPASCII` and the arc documents. The trailing
+length mirrors the leading length in every specimen and the closing `02` ends
+the envelope, so the text stream resumes immediately after it; the last payload
+byte — the final byte the length counts, sitting just before the mirrored
+length, not after `02` — is constant for identical payloads and its meaning is
+unknown. None of `sum8`, `sum16`, 16-bit XOR, signed sums, CRC-8 variants or
+word folds reproduced it. `TP01` → `TP02` isolates the display column to one
+byte at file offset 38 with an unchanged payload. See
+[the FR-04 report](../research/text-structured-controls-20261129.md).
+
 A picture is a paragraph preceded by CRLF or another picture end. The manufacturer gives this envelope, where `n` is the clipboard-picture length and `col` is the display column:
 
 ```text
@@ -51,6 +62,14 @@ The picture's storage position is independent of its display column. Changing on
 
 A margin record uses `03` (begin), three **one-byte** values, and `04` (end). The three interior values represent first-line indentation, later-line left indentation, and right indentation. Margin data precedes the first printable character of the paragraph. Native Text T08 already measured a distinct five-byte centering control; investigate whether it is this envelope and which positions vary. The manual does not provide all enum meanings or numeric bounds.
 
+**Native status (2026-11-29, FR-04):** confirmed as this envelope. Ctrl+I with
+first-line indent `3` produced `03 03 00 00 04` and `6` produced
+`03 06 00 00 04` before the paragraph's first character, so the first byte is
+the entered value in character cells; left and right stayed `00`. Reapplying
+the dialog overwrote the record instead of adding a second one. T08's centring
+record `03 21 00 00 04` is consistent with the same first-line field holding a
+cell count, not with a separate control; that reading is not separately tested.
+
 ## Dynamic fields
 
 The field envelope is `05 … 06`. Tandy describes three families:
@@ -63,6 +82,15 @@ The field envelope is `05 … 06`. Tandy describes three families:
 
 A field is edited as an indivisible unit in Text. Address Book merge values are substituted **when printing**, not necessarily written into the saved document. The appendix says fifteen Address Book fields are available, plus two date formats and one page-number field. The precise field spellings, printed formats and alternate variants should be confirmed natively.
 
+**Native status (2026-11-29, FR-04):** two of the three families are measured.
+`Layout > Page number` writes `05 09 23 23 23 06` (three `#` placeholder
+cells), and `Layout > Today's date...` writes `05 07` followed by the literal
+selected format string, `4D 4D 2D 44 44 2D 59 59 59 59` (`MM-DD-YYYY`), then
+`06`. The dialog offers `MM-DD-YYYY` and `MMM DD, YYYY`; only the first was
+saved. The saved file stores the format, not a resolved date or page value.
+`Layout > Add field...` did not open its dialog under keyboard input, so no
+Address Book payload was captured.
+
 ## Headers and footers
 
 Tandy supplies separate sample structures for document headers/footers. The formatted PGSETUP is followed by optional **section markers**:
@@ -74,9 +102,23 @@ Tandy supplies separate sample structures for document headers/footers. The form
 
 Tandy's guide includes examples for no section, header-only, footer-only, and both. This summary intentionally avoids copying the raw sample dumps. **Native verification is outstanding**, especially when picture payloads contain internal `1A`; the source states such bytes must be skipped. Do not implement a generic first-/second-EOF splitter without recognizing nested constructs.
 
+**Native status (2026-11-29, FR-04):** the dialog is mapped — `Layout >
+Header...` offers `No header`, `Header on all pages` and `Header on all pages
+except first page`, and the status bar shows `Header` inside the pane — but no
+section bytes were captured. Keyboard input inside the header pane clamps the
+menu highlight without activating any item (Enter, keypad Enter, Space, Tab,
+Alt+R, Alt+Enter, Ctrl+Enter, Esc), while the same sequence activates menus in
+document mode, and the guest pointer did not respond. Treat the section grammar
+below as vendor-documented but unmeasured.
+
 ## Reader development and minimum regression corpus
 
 The existing `deskmate_formats.text` extractor in PR #110 intentionally accepts only measured plain/default-header formats, attributes and two measured layout controls. Keep that fail-closed behavior until additional native evidence arrives.
+
+As of the 2026-11-29 FR-04 campaign it also decodes the measured `0x07` date
+and `0x09` page-number fields into `Field` records and the `03 … 04` paragraph
+record into `Margin` records, rejecting unmeasured field subtypes and keeping
+unknown spans intact. Header and footer sections remain rejected.
 
 Suggested tests, each preserving exact application-produced before/after files:
 

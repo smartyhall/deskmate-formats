@@ -1,9 +1,12 @@
-# Telecommunications 004 — procedure (not executed)
+# Telecommunications 004 — procedure (executed)
 
-A narrow procedure for the next campaign, written from what Telecommunications 003
-left unresolved after its integration correction. Nothing here has been run: this
-is the plan the next campaign is authorized to attempt, and every objective must be
-recorded as passed, failed or not reached against its own evidence.
+A narrow procedure written from what Telecommunications 003 left unresolved after
+its integration correction. Every objective is recorded as passed, failed, or not
+reached against its own evidence in
+[the Telecom 004 report](deskmate-telecom-004.md). The procedure's session table
+was superseded where it assumed a connection that outlives a relay session; the
+report records that deviation and the role-swap sessions the primary question
+required.
 
 Read the [Telecom 003 report](deskmate-telecom-003.md) first. Its result stands as
 corrected: the bidirectional native terminal reproduced, list focus was verified per
