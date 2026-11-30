@@ -1170,6 +1170,32 @@
       "is_hub": false,
       "role": "dated-research",
       "source": "docs/research/deskmate-telecom-002.md"
+    },
+    {
+      "id": "research.telecom-003",
+      "slug": "research/telecom-003",
+      "title": "DeskMate Telecom: native file transfer qualification",
+      "section": "research",
+      "subsection": "Application and system studies",
+      "order": 98,
+      "summary": "Telecom 003 executes the transfer procedure: the terminal connection reproduces and list focus is verified, while the receiver creates an empty destination and no protocol byte crosses, for reasons the campaign leaves unresolved.",
+      "date": "2026-11-29",
+      "is_hub": false,
+      "role": "dated-research",
+      "source": "docs/research/deskmate-telecom-003.md"
+    },
+    {
+      "id": "research.telecom-004",
+      "slug": "research/telecom-004",
+      "title": "DeskMate Telecom: the sending row executes",
+      "section": "research",
+      "subsection": "Application and system studies",
+      "order": 99,
+      "summary": "Telecom 004 establishes that the sending application executes its transfer row: the caller streams the file unframed, the receiver writes the payload, and the role of the Wait row explains the silence 003 measured.",
+      "date": "2026-11-29",
+      "is_hub": false,
+      "role": "dated-research",
+      "source": "docs/research/deskmate-telecom-004.md"
     }
   ]
 }

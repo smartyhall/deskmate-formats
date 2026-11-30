@@ -1,6 +1,8 @@
 # FR-08: Calendar deletion, reuse and non-ordinary event encodings
 
-Status: **proposed, not authorized**. Planning document only.
+Status: **executed 2026-11-29** on `freebuff/format-fr08-calendar-record-lifecycle`
+from `origin/main` at `3dded51`. Results: [native record-lifecycle report](../../calendar-record-lifecycle-20261129.md). The planning text below is kept as
+written; the measured outcomes are recorded at the end of this file.
 
 Matrix campaign: `fr08-calendar-lifecycle`. Readiness rows:
 `calendar.personal.030500`, `dmdb.shared-framing`.
@@ -170,3 +172,29 @@ files.
 3. Bounded maintenance extensions and tests.
 4. An updated `calendar.personal.030500` readiness statement and a decision on
    the general allocator question.
+
+## Results — 2026-11-29
+
+Two owned, socket-driven native trials on the published eight-page month
+candidate, each from a fresh disposable clone, each closed cleanly and decoded
+twice independently.
+
+| ID | Status | Result |
+| --- | --- | --- |
+| K10 | not rerun | The no-edit baseline is already measured in the index-trigger report; this trial opened, deleted, saved and exited once. |
+| K11 | done | Deletion leaves a retained `0x44` row at its original address, removes the index entry, shifts the group tail, does not compact the next row, and moves the count and an opaque token. |
+| K12 | not run | Merged with K11; one deletion was enough to establish the storage policy. |
+| K13 | blocked | The Add dialog's minute field was unreliable under socket-driven entry; no ambiguous save was recorded. An annual occasion answered the insertion half instead. |
+| K14–K16, K18 | not run | Page pressure, quarter-hour alarms, reminders and offsets remain unmeasured. |
+| K17 | done | An annual occasion is an ordinary-framed row with the 1980 placeholder year, marker `0x69`, default times and a description; it allocates the next ID and does not reuse the retired span. |
+| K19 | partly done | The eight-page candidate opened, accepted an edit and saved natively; only 2026-11-04 was reviewed visually, not all 30 dates. |
+| K20 | not run | The second calendar was untouched. |
+
+Success criteria met: the deletion policy, index and counter effects and the
+next-ID behaviour are stated with evidence; a non-ordinary event type has a raw
+field map; the 30-day candidate survives a native save. Not met: a matched
+control for allocation versus reuse, and any claim about the general allocator.
+
+Deliverables: the native report, two published fixtures, a narrow reader
+correction with regressions, a bounded writer-refusal clarification, and the
+readiness/compatibility updates.

@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff desktop coding agent",
+  "campaign_id": "ci-performance-baseline-001",
+  "checkpoint": "startup",
+  "observed_at_utc": "2026-11-30T07:00:06Z",
+  "observed_at_note": "The UTC reading taken by the shell immediately after fetching origin/main. The dedicated worktree was created before it from the same fetched revision; no separate clock reading was taken for that step.",
+  "git_revision": "5ebf9db9b1932b46215091d5d1538bc1c912860d",
+  "git_revision_note": "origin/main at campaign start. The planning reference 099f1ae639ea7746b140f5750ea9529d71eda37c had advanced by three merges before this campaign began, in order #251, #254 and #255; the campaign worktree is based on the newer head (5ebf9db). A receipt that ships with its own commit cannot contain that commit's identity; the branch freebuff/ci-performance-baseline-001 and the pull request carry it. main later advanced to 08dafa26 (PR #257) and the campaign branch was reconciled by merge; this startup observation is unchanged.",
+  "execution_mode": "local desktop agent in one dedicated sibling worktree on the shared laboratory VM; read-only access to the primary checkout's Git objects and to another campaign's existing worktree for PR #252 inspection. No other worktree, branch, interpreter, virtual environment or process was modified. No hosted workflow was dispatched and no emulator was operated.",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools and not independently verified. No paid provider was connected, no credits purchased and no additional worker dispatched.",
+  "source": {
+    "kind": "documented read-only API",
+    "version": "GitHub REST API v2022-11-28 through gh 2.103.3; repository files; gh pr view/list",
+    "detail": "Actions run, job and timing endpoints plus job logs for six assigned run ids; the branch ruleset; changed-file lists for representative merged pull requests; the repository's governance documents and committed evidence files."
+  },
+  "coverage": "Startup only: origin/main fetched and pinned; the campaign worktree created at 5ebf9db; assignment-required workflows, classifier, tests, packaging metadata and research documents read; the six hosted runs and their job/step timings retrieved; the active ruleset read and its four required contexts recorded; PR #251 and PR #252 integration status inspected. No analysis output existed yet and nothing had been written to the repository.",
+  "attribution_limits": "All durations describe GitHub-hosted runners or a shared laboratory VM and are not provider consumption. No per-campaign or account-level provider allowance is observable to the agent.",
+  "status": "startup: base pinned, evidence gathered, nothing measured or written yet",
+  "measurements": []
+}

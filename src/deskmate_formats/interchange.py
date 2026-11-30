@@ -142,12 +142,26 @@ def _minutes(value):
 
 
 def export_calendar(database, *, lossy=False):
-    """Export ordinary events. Explicit lossy mode skips unrepresentable rows."""
+    """Export ordinary events; an annual occasion is unrepresentable in version 1.
+
+    Strict mode refuses the first unrepresentable record, including every native
+    annual occasion, because the envelope has no year-less recurrence field.
+    ``lossy=True`` skips such records and reports one issue per omitted occasion.
+    """
     _check(type(lossy) is bool, 'invalid_option', '$.options.lossy', 'expected explicit boolean')
     _check(len(getattr(database, 'calendars', ())) <= 1,
            'unsupported_calendars', '$.native.calendars',
            'version 1 has no calendar ownership field; multicalendar export is unsupported')
     items, issues = [], []
+    # Checked before ordinary rows so the refusal does not depend on which other
+    # record an export happens to meet first.
+    for n, row in enumerate(getattr(database, 'annual_occasions', ())):
+        path = f'$.native.annual_occasions[{n}]'
+        message = ('annual occasion stores month and day only; version 1 has no '
+                   'year-less recurrence field, so it cannot be represented')
+        if not lossy:
+            raise InterchangeError('unsupported_record', path, message)
+        issues.append(ConversionIssue('omitted_annual_occasion', path, message))
     for n, row in enumerate(database.appointments):
         path = f'$.native.appointments[{n}]'
         try:

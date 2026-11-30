@@ -23,6 +23,22 @@ class Appointment:
 
 TARGET = Appointment(date(2027,11,1),660,720,'BETA456')
 
+# The measured append policy has one ordinary sort key and one configuration row.
+UNMEASURED_RECORD = ('annual-occasion rows have no measured writer, index-insertion '
+                     'or relocation behaviour; only ordinary appointments and one '
+                     'internal/control row are supported')
+
+
+def _refuse_unmeasured(db):
+    """Refuse a category the append oracle cannot index or preserve.
+
+    An annual occasion sorts before ordinary events in the measured file, so an
+    append would have to invent an insertion rule; keeping it out of the
+    reconstructed index would instead drop a readable record. Both are refused.
+    """
+    if db.annual_occasions:
+        raise ValueError(UNMEASURED_RECORD)
+
 def _validate(event, *, profile='observed'):
     if profile not in ('observed', 'sdk'):
         raise ValueError('unknown Calendar profile')
@@ -48,6 +64,7 @@ def _validate(event, *, profile='observed'):
 def capacity(source, *, profile='observed'):
     """Available new row bytes exclude required list marker; reserve index sentinel."""
     db=parse_bytes(source, profile=profile);t=db.metadata['tables']['PERSONAL']
+    _refuse_unmeasured(db)
     if db.size != FILE_SIZE:
         raise ValueError('writing additional-page layouts requires unresolved allocation policy')
     if (db.metadata.get('retired_rows') or t['raw_tokens_hex'][5] != '30 30 30'
@@ -62,6 +79,7 @@ def capacity(source, *, profile='observed'):
 def append_appointment(source, event=TARGET, *, profile='observed'):
     _validate(event, profile=profile)
     data=bytes(source);db=parse_bytes(data, profile=profile);t=db.metadata['tables']['PERSONAL']
+    _refuse_unmeasured(db)
     if db.size != FILE_SIZE or db.metadata.get('retired_rows'):
         raise ValueError('writing additional-page/retired layouts unsupported')
     if t['raw_tokens_hex'][5] != '30 30 30':

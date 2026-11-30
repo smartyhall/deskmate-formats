@@ -1,0 +1,7075 @@
+{
+  "schema_version": 1,
+  "title": "CI performance baseline 001 \u2014 sanitized evidence summary",
+  "campaign_id": "ci-performance-baseline-001",
+  "provider": "Freebuff",
+  "generated_at_utc": "2026-11-30T09:35:00Z",
+  "supersedes_revision_note": "revises the first pushed revision d4c0d966 after 26 independent review threads; every changed value is a recomputation from the same observations",
+  "base_revision": "5ebf9db9b1932b46215091d5d1538bc1c912860d",
+  "reconciled_main_revision": "08dafa26f8725ea873a3f8b494c10c9384b9a97e",
+  "planning_reference_revision": "099f1ae639ea7746b140f5750ea9529d71eda37c",
+  "report": "docs/research/ci-performance-baseline-001-20261129.md",
+  "plan": "docs/research/ci-performance-improvement-plan-20261129.md",
+  "units": {
+    "seconds": "duration in seconds; job and run durations are wall clock as reported by the Actions API",
+    "minutes": "duration in minutes; aggregate_runner_minutes is the sum of executed job durations divided by 60, not billed minutes",
+    "counts": "integer counts of events, calls or tests as recorded",
+    "share_percent": "fraction of the stated denominator, given in the field name"
+  },
+  "measurement_boundaries": {
+    "hosted": "GitHub Actions job, step and timestamp fields for the six assigned run ids, read through the REST API on 2026-11-30 (observed window 2026-11-29T17:04Z\u201318:26Z), plus run 46298739353 for the CodeQL figures; no workflow was dispatched and no pull request was created for measurement.",
+    "local": "the three schema-2 instrumented projections committed by PR #251 at revision cddb7ef39c9e6aeb86993797beaef241b095ff94; re-analysed from the preserved files, not re-run. Suite wall excludes provenance queries; per-test wall includes that test's setup and teardown.",
+    "projection": "values derived by scaling local measurements to hosted runners with a stated factor are labelled projected, never observed.",
+    "excluded": "billed minutes are unavailable; CodeQL and publication costs are outside the six assigned runs and are recorded separately or not at all."
+  },
+  "classifications": {
+    "observed": "read directly from an API response or a preserved report file",
+    "derived": "arithmetic on observed values within the same measurement (e.g. a sum or a share)",
+    "projected": "a local measurement scaled to a hosted environment with a stated factor",
+    "inferred": "a conclusion from reading code against counts, not a timing measurement"
+  },
+  "required_status_checks": {
+    "ruleset_id": 26284411,
+    "ruleset_name": "Protect main \u2014 tested pull requests",
+    "enforcement": "active",
+    "strict_required_status_checks_policy": false,
+    "contexts": [
+      "ubuntu-latest / Python 3.13",
+      "windows-latest / Python 3.13",
+      "ubuntu-latest / Python 3.14",
+      "windows-latest / Python 3.14"
+    ],
+    "missing_context_consequence": "a required check that is never reported leaves the pull request waiting; it is not read as satisfied",
+    "classic_branch_protection": "absent (404 Branch not protected)",
+    "classification": "observed"
+  },
+  "hosted_runs": [
+    {
+      "run_id": 46287530725,
+      "workflow": "Portable tests and packaging",
+      "event": "pull_request",
+      "head_sha": "ff3dacbf423330ee4aa9a6833b2de1981f7b9448",
+      "head_branch": "freebuff/supervisor-process-tree-correction-001",
+      "conclusion": "success",
+      "queue_seconds": 0.0,
+      "elapsed_seconds": 1003.0,
+      "aggregate_runner_minutes": 36.33,
+      "runner_minutes_by_os": {
+        "ubuntu-latest": 5.95,
+        "windows-latest": 30.38
+      },
+      "executed_jobs": 5,
+      "skipped_jobs": 0,
+      "billed_minutes": null,
+      "billed_note": "billed minutes are unavailable; the /timing endpoint returned total_ms 0 for every job, recorded separately as observed_api_timing_total_ms",
+      "observed_api_timing_total_ms": 0,
+      "jobs": [
+        {
+          "name": "changes",
+          "conclusion": "success",
+          "start_delay_seconds": 2.0,
+          "duration_seconds": 6.0,
+          "end_offset_seconds": 8.0,
+          "counted_in_runner_minutes": true,
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success",
+              "seconds": 3.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Classify changes conservatively",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            }
+          ],
+          "classification": "observed"
+        },
+        {
+          "name": "windows-latest / Python 3.13",
+          "conclusion": "success",
+          "start_delay_seconds": 37.0,
+          "duration_seconds": 965.0,
+          "end_offset_seconds": 1002.0,
+          "counted_in_runner_minutes": true,
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Record intentional site-only portable skip",
+              "conclusion": "skipped",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success",
+              "seconds": 10.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "conclusion": "success",
+              "seconds": 1.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install build and static analysis tools",
+              "conclusion": "success",
+              "seconds": 13.0,
+              "classification": "observed"
+            },
+            {
+              "name": "License declarations (REUSE)",
+              "conclusion": "success",
+              "seconds": 3.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Build wheel and source archive",
+              "conclusion": "success",
+              "seconds": 28.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install built wheel",
+              "conclusion": "success",
+              "seconds": 3.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Check imports and CLI entry points",
+              "conclusion": "success",
+              "seconds": 3.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Observer tests without image dependency",
+              "conclusion": "success",
+              "seconds": 10.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install built wheel with observer image extra",
+              "conclusion": "success",
+              "seconds": 4.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install optional schema and outline tools",
+              "conclusion": "success",
+              "seconds": 5.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Portable tests only (no lab fixtures)",
+              "conclusion": "success",
+              "seconds": 851.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Deployment script portability tests (synthetic; no VM media)",
+              "conclusion": "success",
+              "seconds": 2.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Static analysis",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Audit repository content",
+              "conclusion": "success",
+              "seconds": 7.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install the built wheel with its MCP extra",
+              "conclusion": "success",
+              "seconds": 13.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Official MCP SDK stdio integration (synthetic native peer)",
+              "conclusion": "success",
+              "seconds": 7.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success",
+              "seconds": 3.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            }
+          ],
+          "classification": "observed"
+        },
+        {
+          "name": "windows-latest / Python 3.14",
+          "conclusion": "success",
+          "start_delay_seconds": 10.0,
+          "duration_seconds": 858.0,
+          "end_offset_seconds": 868.0,
+          "counted_in_runner_minutes": true,
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Record intentional site-only portable skip",
+              "conclusion": "skipped",
+              "seconds": 1.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success",
+              "seconds": 9.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install build and static analysis tools",
+              "conclusion": "success",
+              "seconds": 9.0,
+              "classification": "observed"
+            },
+            {
+              "name": "License declarations (REUSE)",
+              "conclusion": "success",
+              "seconds": 3.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Build wheel and source archive",
+              "conclusion": "success",
+              "seconds": 23.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install built wheel",
+              "conclusion": "success",
+              "seconds": 2.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Check imports and CLI entry points",
+              "conclusion": "success",
+              "seconds": 4.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Observer tests without image dependency",
+              "conclusion": "success",
+              "seconds": 9.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install built wheel with observer image extra",
+              "conclusion": "success",
+              "seconds": 4.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install optional schema and outline tools",
+              "conclusion": "success",
+              "seconds": 5.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Portable tests only (no lab fixtures)",
+              "conclusion": "success",
+              "seconds": 758.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Deployment script portability tests (synthetic; no VM media)",
+              "conclusion": "success",
+              "seconds": 1.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Static analysis",
+              "conclusion": "success",
+              "seconds": 1.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Audit repository content",
+              "conclusion": "success",
+              "seconds": 5.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install the built wheel with its MCP extra",
+              "conclusion": "success",
+              "seconds": 12.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Official MCP SDK stdio integration (synthetic native peer)",
+              "conclusion": "success",
+              "seconds": 7.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "conclusion": "success",
+              "seconds": 1.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success",
+              "seconds": 2.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            }
+          ],
+          "classification": "observed"
+        },
+        {
+          "name": "ubuntu-latest / Python 3.13",
+          "conclusion": "success",
+          "start_delay_seconds": 10.0,
+          "duration_seconds": 191.0,
+          "end_offset_seconds": 201.0,
+          "counted_in_runner_minutes": true,
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Record intentional site-only portable skip",
+              "conclusion": "skipped",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success",
+              "seconds": 2.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "conclusion": "success",
+              "seconds": 1.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install build and static analysis tools",
+              "conclusion": "success",
+              "seconds": 5.0,
+              "classification": "observed"
+            },
+            {
+              "name": "License declarations (REUSE)",
+              "conclusion": "success",
+              "seconds": 2.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Build wheel and source archive",
+              "conclusion": "success",
+              "seconds": 9.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install built wheel",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Check imports and CLI entry points",
+              "conclusion": "success",
+              "seconds": 2.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Observer tests without image dependency",
+              "conclusion": "success",
+              "seconds": 5.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install built wheel with observer image extra",
+              "conclusion": "success",
+              "seconds": 2.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install optional schema and outline tools",
+              "conclusion": "success",
+              "seconds": 3.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Portable tests only (no lab fixtures)",
+              "conclusion": "success",
+              "seconds": 142.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Deployment script portability tests (synthetic; no VM media)",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Static analysis",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Audit repository content",
+              "conclusion": "success",
+              "seconds": 6.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install the built wheel with its MCP extra",
+              "conclusion": "success",
+              "seconds": 4.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Official MCP SDK stdio integration (synthetic native peer)",
+              "conclusion": "success",
+              "seconds": 5.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            }
+          ],
+          "classification": "observed"
+        },
+        {
+          "name": "ubuntu-latest / Python 3.14",
+          "conclusion": "success",
+          "start_delay_seconds": 21.0,
+          "duration_seconds": 160.0,
+          "end_offset_seconds": 181.0,
+          "counted_in_runner_minutes": true,
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success",
+              "seconds": 2.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Record intentional site-only portable skip",
+              "conclusion": "skipped",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success",
+              "seconds": 3.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "conclusion": "success",
+              "seconds": 1.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install build and static analysis tools",
+              "conclusion": "success",
+              "seconds": 6.0,
+              "classification": "observed"
+            },
+            {
+              "name": "License declarations (REUSE)",
+              "conclusion": "success",
+              "seconds": 3.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Build wheel and source archive",
+              "conclusion": "success",
+              "seconds": 6.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install built wheel",
+              "conclusion": "success",
+              "seconds": 2.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Check imports and CLI entry points",
+              "conclusion": "success",
+              "seconds": 1.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Observer tests without image dependency",
+              "conclusion": "success",
+              "seconds": 5.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install built wheel with observer image extra",
+              "conclusion": "success",
+              "seconds": 1.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install optional schema and outline tools",
+              "conclusion": "success",
+              "seconds": 3.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Portable tests only (no lab fixtures)",
+              "conclusion": "success",
+              "seconds": 112.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Deployment script portability tests (synthetic; no VM media)",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Static analysis",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Audit repository content",
+              "conclusion": "success",
+              "seconds": 3.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install the built wheel with its MCP extra",
+              "conclusion": "success",
+              "seconds": 3.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Official MCP SDK stdio integration (synthetic native peer)",
+              "conclusion": "success",
+              "seconds": 4.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "conclusion": "success",
+              "seconds": 1.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            }
+          ],
+          "classification": "observed"
+        }
+      ],
+      "classification": "observed",
+      "critical_path": {
+        "last_job": "windows-latest / Python 3.13",
+        "last_completion_offset_seconds": 1002.0,
+        "windows_313_end_offset_seconds": 1002.0,
+        "windows_314_end_offset_seconds": 868.0,
+        "windows_gap_seconds": 134.0,
+        "elapsed_minus_last_end_seconds": 1.0,
+        "elapsed_saving_if_314_never_ran_seconds": 0.0,
+        "classification": "derived"
+      }
+    },
+    {
+      "run_id": 46288395607,
+      "workflow": "Portable tests and packaging",
+      "event": "pull_request",
+      "head_sha": "401d2e5271bdf9e98858435a412f621620cdded0",
+      "head_branch": "freebuff/performance-harness-reliability-002",
+      "conclusion": "success",
+      "queue_seconds": 0.0,
+      "elapsed_seconds": 830.0,
+      "aggregate_runner_minutes": 32.65,
+      "runner_minutes_by_os": {
+        "ubuntu-latest": 6.22,
+        "windows-latest": 26.43
+      },
+      "executed_jobs": 5,
+      "skipped_jobs": 0,
+      "billed_minutes": null,
+      "billed_note": "billed minutes are unavailable; the /timing endpoint returned total_ms 0 for every job, recorded separately as observed_api_timing_total_ms",
+      "observed_api_timing_total_ms": 0,
+      "jobs": [
+        {
+          "name": "changes",
+          "conclusion": "success",
+          "start_delay_seconds": 2.0,
+          "duration_seconds": 4.0,
+          "end_offset_seconds": 6.0,
+          "counted_in_runner_minutes": true,
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success",
+              "seconds": 2.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Classify changes conservatively",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success",
+              "seconds": 1.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            }
+          ],
+          "classification": "observed"
+        },
+        {
+          "name": "windows-latest / Python 3.13",
+          "conclusion": "success",
+          "start_delay_seconds": 8.0,
+          "duration_seconds": 822.0,
+          "end_offset_seconds": 830.0,
+          "counted_in_runner_minutes": true,
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success",
+              "seconds": 1.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Record intentional site-only portable skip",
+              "conclusion": "skipped",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success",
+              "seconds": 11.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install build and static analysis tools",
+              "conclusion": "success",
+              "seconds": 11.0,
+              "classification": "observed"
+            },
+            {
+              "name": "License declarations (REUSE)",
+              "conclusion": "success",
+              "seconds": 2.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Build wheel and source archive",
+              "conclusion": "success",
+              "seconds": 22.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install built wheel",
+              "conclusion": "success",
+              "seconds": 2.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Check imports and CLI entry points",
+              "conclusion": "success",
+              "seconds": 3.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Observer tests without image dependency",
+              "conclusion": "success",
+              "seconds": 9.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install built wheel with observer image extra",
+              "conclusion": "success",
+              "seconds": 3.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install optional schema and outline tools",
+              "conclusion": "success",
+              "seconds": 6.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Portable tests only (no lab fixtures)",
+              "conclusion": "success",
+              "seconds": 719.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Deployment script portability tests (synthetic; no VM media)",
+              "conclusion": "success",
+              "seconds": 2.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Static analysis",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Audit repository content",
+              "conclusion": "success",
+              "seconds": 6.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install the built wheel with its MCP extra",
+              "conclusion": "success",
+              "seconds": 14.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Official MCP SDK stdio integration (synthetic native peer)",
+              "conclusion": "success",
+              "seconds": 6.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success",
+              "seconds": 2.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            }
+          ],
+          "classification": "observed"
+        },
+        {
+          "name": "windows-latest / Python 3.14",
+          "conclusion": "success",
+          "start_delay_seconds": 8.0,
+          "duration_seconds": 764.0,
+          "end_offset_seconds": 772.0,
+          "counted_in_runner_minutes": true,
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success",
+              "seconds": 1.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Record intentional site-only portable skip",
+              "conclusion": "skipped",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success",
+              "seconds": 9.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "conclusion": "success",
+              "seconds": 1.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install build and static analysis tools",
+              "conclusion": "success",
+              "seconds": 10.0,
+              "classification": "observed"
+            },
+            {
+              "name": "License declarations (REUSE)",
+              "conclusion": "success",
+              "seconds": 2.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Build wheel and source archive",
+              "conclusion": "success",
+              "seconds": 23.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install built wheel",
+              "conclusion": "success",
+              "seconds": 2.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Check imports and CLI entry points",
+              "conclusion": "success",
+              "seconds": 5.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Observer tests without image dependency",
+              "conclusion": "success",
+              "seconds": 11.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install built wheel with observer image extra",
+              "conclusion": "success",
+              "seconds": 4.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install optional schema and outline tools",
+              "conclusion": "success",
+              "seconds": 4.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Portable tests only (no lab fixtures)",
+              "conclusion": "success",
+              "seconds": 666.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Deployment script portability tests (synthetic; no VM media)",
+              "conclusion": "success",
+              "seconds": 1.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Static analysis",
+              "conclusion": "success",
+              "seconds": 1.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Audit repository content",
+              "conclusion": "success",
+              "seconds": 4.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install the built wheel with its MCP extra",
+              "conclusion": "success",
+              "seconds": 9.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Official MCP SDK stdio integration (synthetic native peer)",
+              "conclusion": "success",
+              "seconds": 7.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success",
+              "seconds": 1.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success",
+              "seconds": 1.0,
+              "classification": "observed"
+            }
+          ],
+          "classification": "observed"
+        },
+        {
+          "name": "ubuntu-latest / Python 3.13",
+          "conclusion": "success",
+          "start_delay_seconds": 8.0,
+          "duration_seconds": 170.0,
+          "end_offset_seconds": 178.0,
+          "counted_in_runner_minutes": true,
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Record intentional site-only portable skip",
+              "conclusion": "skipped",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success",
+              "seconds": 3.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install build and static analysis tools",
+              "conclusion": "success",
+              "seconds": 4.0,
+              "classification": "observed"
+            },
+            {
+              "name": "License declarations (REUSE)",
+              "conclusion": "success",
+              "seconds": 2.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Build wheel and source archive",
+              "conclusion": "success",
+              "seconds": 6.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install built wheel",
+              "conclusion": "success",
+              "seconds": 1.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Check imports and CLI entry points",
+              "conclusion": "success",
+              "seconds": 1.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Observer tests without image dependency",
+              "conclusion": "success",
+              "seconds": 5.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install built wheel with observer image extra",
+              "conclusion": "success",
+              "seconds": 1.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install optional schema and outline tools",
+              "conclusion": "success",
+              "seconds": 2.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Portable tests only (no lab fixtures)",
+              "conclusion": "success",
+              "seconds": 129.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Deployment script portability tests (synthetic; no VM media)",
+              "conclusion": "success",
+              "seconds": 1.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Static analysis",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Audit repository content",
+              "conclusion": "success",
+              "seconds": 4.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install the built wheel with its MCP extra",
+              "conclusion": "success",
+              "seconds": 4.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Official MCP SDK stdio integration (synthetic native peer)",
+              "conclusion": "success",
+              "seconds": 3.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "conclusion": "success",
+              "seconds": 1.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            }
+          ],
+          "classification": "observed"
+        },
+        {
+          "name": "ubuntu-latest / Python 3.14",
+          "conclusion": "success",
+          "start_delay_seconds": 8.0,
+          "duration_seconds": 199.0,
+          "end_offset_seconds": 207.0,
+          "counted_in_runner_minutes": true,
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Record intentional site-only portable skip",
+              "conclusion": "skipped",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success",
+              "seconds": 3.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install build and static analysis tools",
+              "conclusion": "success",
+              "seconds": 6.0,
+              "classification": "observed"
+            },
+            {
+              "name": "License declarations (REUSE)",
+              "conclusion": "success",
+              "seconds": 3.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Build wheel and source archive",
+              "conclusion": "success",
+              "seconds": 9.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install built wheel",
+              "conclusion": "success",
+              "seconds": 1.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Check imports and CLI entry points",
+              "conclusion": "success",
+              "seconds": 2.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Observer tests without image dependency",
+              "conclusion": "success",
+              "seconds": 5.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install built wheel with observer image extra",
+              "conclusion": "success",
+              "seconds": 2.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install optional schema and outline tools",
+              "conclusion": "success",
+              "seconds": 3.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Portable tests only (no lab fixtures)",
+              "conclusion": "success",
+              "seconds": 147.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Deployment script portability tests (synthetic; no VM media)",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Static analysis",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Audit repository content",
+              "conclusion": "success",
+              "seconds": 5.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install the built wheel with its MCP extra",
+              "conclusion": "success",
+              "seconds": 4.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Official MCP SDK stdio integration (synthetic native peer)",
+              "conclusion": "success",
+              "seconds": 6.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            }
+          ],
+          "classification": "observed"
+        }
+      ],
+      "classification": "observed",
+      "critical_path": {
+        "last_job": "windows-latest / Python 3.13",
+        "last_completion_offset_seconds": 830.0,
+        "windows_313_end_offset_seconds": 830.0,
+        "windows_314_end_offset_seconds": 772.0,
+        "windows_gap_seconds": 58.0,
+        "elapsed_minus_last_end_seconds": 0.0,
+        "elapsed_saving_if_314_never_ran_seconds": 0.0,
+        "classification": "derived"
+      }
+    },
+    {
+      "run_id": 46287486254,
+      "workflow": "Portable tests and packaging",
+      "event": "pull_request",
+      "head_sha": "1d5ecca06e049ba225357dda36428c624c493a00",
+      "head_branch": "freebuff/upstream-cpython-venv-process-semantics-001",
+      "conclusion": "success",
+      "queue_seconds": 0.0,
+      "elapsed_seconds": 893.0,
+      "aggregate_runner_minutes": 34.95,
+      "runner_minutes_by_os": {
+        "ubuntu-latest": 5.78,
+        "windows-latest": 29.17
+      },
+      "executed_jobs": 5,
+      "skipped_jobs": 0,
+      "billed_minutes": null,
+      "billed_note": "billed minutes are unavailable; the /timing endpoint returned total_ms 0 for every job, recorded separately as observed_api_timing_total_ms",
+      "observed_api_timing_total_ms": 0,
+      "jobs": [
+        {
+          "name": "changes",
+          "conclusion": "success",
+          "start_delay_seconds": 2.0,
+          "duration_seconds": 7.0,
+          "end_offset_seconds": 9.0,
+          "counted_in_runner_minutes": true,
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success",
+              "seconds": 2.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success",
+              "seconds": 3.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Classify changes conservatively",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            }
+          ],
+          "classification": "observed"
+        },
+        {
+          "name": "windows-latest / Python 3.13",
+          "conclusion": "success",
+          "start_delay_seconds": 11.0,
+          "duration_seconds": 867.0,
+          "end_offset_seconds": 878.0,
+          "counted_in_runner_minutes": true,
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success",
+              "seconds": 1.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Record intentional site-only portable skip",
+              "conclusion": "skipped",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success",
+              "seconds": 9.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "conclusion": "success",
+              "seconds": 1.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install build and static analysis tools",
+              "conclusion": "success",
+              "seconds": 9.0,
+              "classification": "observed"
+            },
+            {
+              "name": "License declarations (REUSE)",
+              "conclusion": "success",
+              "seconds": 2.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Build wheel and source archive",
+              "conclusion": "success",
+              "seconds": 25.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install built wheel",
+              "conclusion": "success",
+              "seconds": 2.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Check imports and CLI entry points",
+              "conclusion": "success",
+              "seconds": 4.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Observer tests without image dependency",
+              "conclusion": "success",
+              "seconds": 8.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install built wheel with observer image extra",
+              "conclusion": "success",
+              "seconds": 4.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install optional schema and outline tools",
+              "conclusion": "success",
+              "seconds": 5.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Portable tests only (no lab fixtures)",
+              "conclusion": "success",
+              "seconds": 765.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Deployment script portability tests (synthetic; no VM media)",
+              "conclusion": "success",
+              "seconds": 1.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Static analysis",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Audit repository content",
+              "conclusion": "success",
+              "seconds": 7.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install the built wheel with its MCP extra",
+              "conclusion": "success",
+              "seconds": 11.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Official MCP SDK stdio integration (synthetic native peer)",
+              "conclusion": "success",
+              "seconds": 7.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success",
+              "seconds": 3.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            }
+          ],
+          "classification": "observed"
+        },
+        {
+          "name": "ubuntu-latest / Python 3.13",
+          "conclusion": "success",
+          "start_delay_seconds": 11.0,
+          "duration_seconds": 152.0,
+          "end_offset_seconds": 163.0,
+          "counted_in_runner_minutes": true,
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success",
+              "seconds": 2.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Record intentional site-only portable skip",
+              "conclusion": "skipped",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success",
+              "seconds": 3.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "conclusion": "success",
+              "seconds": 1.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install build and static analysis tools",
+              "conclusion": "success",
+              "seconds": 6.0,
+              "classification": "observed"
+            },
+            {
+              "name": "License declarations (REUSE)",
+              "conclusion": "success",
+              "seconds": 2.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Build wheel and source archive",
+              "conclusion": "success",
+              "seconds": 6.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install built wheel",
+              "conclusion": "success",
+              "seconds": 1.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Check imports and CLI entry points",
+              "conclusion": "success",
+              "seconds": 2.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Observer tests without image dependency",
+              "conclusion": "success",
+              "seconds": 4.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install built wheel with observer image extra",
+              "conclusion": "success",
+              "seconds": 2.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install optional schema and outline tools",
+              "conclusion": "success",
+              "seconds": 1.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Portable tests only (no lab fixtures)",
+              "conclusion": "success",
+              "seconds": 108.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Deployment script portability tests (synthetic; no VM media)",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Static analysis",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Audit repository content",
+              "conclusion": "success",
+              "seconds": 3.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install the built wheel with its MCP extra",
+              "conclusion": "success",
+              "seconds": 3.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Official MCP SDK stdio integration (synthetic native peer)",
+              "conclusion": "success",
+              "seconds": 3.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            }
+          ],
+          "classification": "observed"
+        },
+        {
+          "name": "windows-latest / Python 3.14",
+          "conclusion": "success",
+          "start_delay_seconds": 10.0,
+          "duration_seconds": 883.0,
+          "end_offset_seconds": 893.0,
+          "counted_in_runner_minutes": true,
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success",
+              "seconds": 1.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Record intentional site-only portable skip",
+              "conclusion": "skipped",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success",
+              "seconds": 9.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install build and static analysis tools",
+              "conclusion": "success",
+              "seconds": 9.0,
+              "classification": "observed"
+            },
+            {
+              "name": "License declarations (REUSE)",
+              "conclusion": "success",
+              "seconds": 3.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Build wheel and source archive",
+              "conclusion": "success",
+              "seconds": 29.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install built wheel",
+              "conclusion": "success",
+              "seconds": 2.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Check imports and CLI entry points",
+              "conclusion": "success",
+              "seconds": 4.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Observer tests without image dependency",
+              "conclusion": "success",
+              "seconds": 12.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install built wheel with observer image extra",
+              "conclusion": "success",
+              "seconds": 9.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install optional schema and outline tools",
+              "conclusion": "success",
+              "seconds": 7.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Portable tests only (no lab fixtures)",
+              "conclusion": "success",
+              "seconds": 766.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Deployment script portability tests (synthetic; no VM media)",
+              "conclusion": "success",
+              "seconds": 1.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Static analysis",
+              "conclusion": "success",
+              "seconds": 1.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Audit repository content",
+              "conclusion": "success",
+              "seconds": 5.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install the built wheel with its MCP extra",
+              "conclusion": "success",
+              "seconds": 12.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Official MCP SDK stdio integration (synthetic native peer)",
+              "conclusion": "success",
+              "seconds": 7.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "conclusion": "success",
+              "seconds": 1.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success",
+              "seconds": 2.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            }
+          ],
+          "classification": "observed"
+        },
+        {
+          "name": "ubuntu-latest / Python 3.14",
+          "conclusion": "success",
+          "start_delay_seconds": 11.0,
+          "duration_seconds": 188.0,
+          "end_offset_seconds": 199.0,
+          "counted_in_runner_minutes": true,
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success",
+              "seconds": 3.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Record intentional site-only portable skip",
+              "conclusion": "skipped",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success",
+              "seconds": 2.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install build and static analysis tools",
+              "conclusion": "success",
+              "seconds": 5.0,
+              "classification": "observed"
+            },
+            {
+              "name": "License declarations (REUSE)",
+              "conclusion": "success",
+              "seconds": 3.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Build wheel and source archive",
+              "conclusion": "success",
+              "seconds": 8.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install built wheel",
+              "conclusion": "success",
+              "seconds": 1.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Check imports and CLI entry points",
+              "conclusion": "success",
+              "seconds": 2.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Observer tests without image dependency",
+              "conclusion": "success",
+              "seconds": 5.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install built wheel with observer image extra",
+              "conclusion": "success",
+              "seconds": 2.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install optional schema and outline tools",
+              "conclusion": "success",
+              "seconds": 3.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Portable tests only (no lab fixtures)",
+              "conclusion": "success",
+              "seconds": 136.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Deployment script portability tests (synthetic; no VM media)",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Static analysis",
+              "conclusion": "success",
+              "seconds": 1.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Audit repository content",
+              "conclusion": "success",
+              "seconds": 4.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install the built wheel with its MCP extra",
+              "conclusion": "success",
+              "seconds": 3.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Official MCP SDK stdio integration (synthetic native peer)",
+              "conclusion": "success",
+              "seconds": 5.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success",
+              "seconds": 1.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            }
+          ],
+          "classification": "observed"
+        }
+      ],
+      "classification": "observed",
+      "critical_path": {
+        "last_job": "windows-latest / Python 3.14",
+        "last_completion_offset_seconds": 893.0,
+        "windows_313_end_offset_seconds": 878.0,
+        "windows_314_end_offset_seconds": 893.0,
+        "windows_gap_seconds": 15.0,
+        "elapsed_minus_last_end_seconds": 0.0,
+        "elapsed_saving_if_314_never_ran_seconds": 15.0,
+        "classification": "derived"
+      }
+    },
+    {
+      "run_id": 46286679578,
+      "workflow": "Portable tests and packaging",
+      "event": "pull_request",
+      "head_sha": "edd5382651c2f81aebb36cdd911b9a99acc20ef8",
+      "head_branch": "freebuff/telecommunications-003",
+      "conclusion": "success",
+      "queue_seconds": 0.0,
+      "elapsed_seconds": 776.0,
+      "aggregate_runner_minutes": 31.2,
+      "runner_minutes_by_os": {
+        "ubuntu-latest": 6.23,
+        "windows-latest": 24.97
+      },
+      "executed_jobs": 5,
+      "skipped_jobs": 0,
+      "billed_minutes": null,
+      "billed_note": "billed minutes are unavailable; the /timing endpoint returned total_ms 0 for every job, recorded separately as observed_api_timing_total_ms",
+      "observed_api_timing_total_ms": 0,
+      "jobs": [
+        {
+          "name": "changes",
+          "conclusion": "success",
+          "start_delay_seconds": 3.0,
+          "duration_seconds": 6.0,
+          "end_offset_seconds": 9.0,
+          "counted_in_runner_minutes": true,
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success",
+              "seconds": 3.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Classify changes conservatively",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            }
+          ],
+          "classification": "observed"
+        },
+        {
+          "name": "ubuntu-latest / Python 3.13",
+          "conclusion": "success",
+          "start_delay_seconds": 11.0,
+          "duration_seconds": 173.0,
+          "end_offset_seconds": 184.0,
+          "counted_in_runner_minutes": true,
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success",
+              "seconds": 1.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Record intentional site-only portable skip",
+              "conclusion": "skipped",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success",
+              "seconds": 3.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install build and static analysis tools",
+              "conclusion": "success",
+              "seconds": 5.0,
+              "classification": "observed"
+            },
+            {
+              "name": "License declarations (REUSE)",
+              "conclusion": "success",
+              "seconds": 2.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Build wheel and source archive",
+              "conclusion": "success",
+              "seconds": 7.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install built wheel",
+              "conclusion": "success",
+              "seconds": 1.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Check imports and CLI entry points",
+              "conclusion": "success",
+              "seconds": 2.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Observer tests without image dependency",
+              "conclusion": "success",
+              "seconds": 5.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install built wheel with observer image extra",
+              "conclusion": "success",
+              "seconds": 1.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install optional schema and outline tools",
+              "conclusion": "success",
+              "seconds": 2.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Portable tests only (no lab fixtures)",
+              "conclusion": "success",
+              "seconds": 128.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Deployment script portability tests (synthetic; no VM media)",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Static analysis",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Audit repository content",
+              "conclusion": "success",
+              "seconds": 4.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install the built wheel with its MCP extra",
+              "conclusion": "success",
+              "seconds": 4.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Official MCP SDK stdio integration (synthetic native peer)",
+              "conclusion": "success",
+              "seconds": 4.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "conclusion": "success",
+              "seconds": 1.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            }
+          ],
+          "classification": "observed"
+        },
+        {
+          "name": "ubuntu-latest / Python 3.14",
+          "conclusion": "success",
+          "start_delay_seconds": 11.0,
+          "duration_seconds": 195.0,
+          "end_offset_seconds": 206.0,
+          "counted_in_runner_minutes": true,
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Record intentional site-only portable skip",
+              "conclusion": "skipped",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success",
+              "seconds": 2.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install build and static analysis tools",
+              "conclusion": "success",
+              "seconds": 4.0,
+              "classification": "observed"
+            },
+            {
+              "name": "License declarations (REUSE)",
+              "conclusion": "success",
+              "seconds": 2.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Build wheel and source archive",
+              "conclusion": "success",
+              "seconds": 9.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install built wheel",
+              "conclusion": "success",
+              "seconds": 1.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Check imports and CLI entry points",
+              "conclusion": "success",
+              "seconds": 2.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Observer tests without image dependency",
+              "conclusion": "success",
+              "seconds": 5.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install built wheel with observer image extra",
+              "conclusion": "success",
+              "seconds": 2.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install optional schema and outline tools",
+              "conclusion": "success",
+              "seconds": 3.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Portable tests only (no lab fixtures)",
+              "conclusion": "success",
+              "seconds": 147.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Deployment script portability tests (synthetic; no VM media)",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Static analysis",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Audit repository content",
+              "conclusion": "success",
+              "seconds": 6.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install the built wheel with its MCP extra",
+              "conclusion": "success",
+              "seconds": 4.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Official MCP SDK stdio integration (synthetic native peer)",
+              "conclusion": "success",
+              "seconds": 6.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            }
+          ],
+          "classification": "observed"
+        },
+        {
+          "name": "windows-latest / Python 3.13",
+          "conclusion": "success",
+          "start_delay_seconds": 11.0,
+          "duration_seconds": 736.0,
+          "end_offset_seconds": 747.0,
+          "counted_in_runner_minutes": true,
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success",
+              "seconds": 1.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Record intentional site-only portable skip",
+              "conclusion": "skipped",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success",
+              "seconds": 8.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install build and static analysis tools",
+              "conclusion": "success",
+              "seconds": 9.0,
+              "classification": "observed"
+            },
+            {
+              "name": "License declarations (REUSE)",
+              "conclusion": "success",
+              "seconds": 2.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Build wheel and source archive",
+              "conclusion": "success",
+              "seconds": 21.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install built wheel",
+              "conclusion": "success",
+              "seconds": 3.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Check imports and CLI entry points",
+              "conclusion": "success",
+              "seconds": 2.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Observer tests without image dependency",
+              "conclusion": "success",
+              "seconds": 9.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install built wheel with observer image extra",
+              "conclusion": "success",
+              "seconds": 3.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install optional schema and outline tools",
+              "conclusion": "success",
+              "seconds": 4.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Portable tests only (no lab fixtures)",
+              "conclusion": "success",
+              "seconds": 646.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Deployment script portability tests (synthetic; no VM media)",
+              "conclusion": "success",
+              "seconds": 1.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Static analysis",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Audit repository content",
+              "conclusion": "success",
+              "seconds": 5.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install the built wheel with its MCP extra",
+              "conclusion": "success",
+              "seconds": 11.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Official MCP SDK stdio integration (synthetic native peer)",
+              "conclusion": "success",
+              "seconds": 6.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success",
+              "seconds": 2.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            }
+          ],
+          "classification": "observed"
+        },
+        {
+          "name": "windows-latest / Python 3.14",
+          "conclusion": "success",
+          "start_delay_seconds": 14.0,
+          "duration_seconds": 762.0,
+          "end_offset_seconds": 776.0,
+          "counted_in_runner_minutes": true,
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Record intentional site-only portable skip",
+              "conclusion": "skipped",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success",
+              "seconds": 10.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install build and static analysis tools",
+              "conclusion": "success",
+              "seconds": 9.0,
+              "classification": "observed"
+            },
+            {
+              "name": "License declarations (REUSE)",
+              "conclusion": "success",
+              "seconds": 2.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Build wheel and source archive",
+              "conclusion": "success",
+              "seconds": 22.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install built wheel",
+              "conclusion": "success",
+              "seconds": 2.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Check imports and CLI entry points",
+              "conclusion": "success",
+              "seconds": 3.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Observer tests without image dependency",
+              "conclusion": "success",
+              "seconds": 8.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install built wheel with observer image extra",
+              "conclusion": "success",
+              "seconds": 3.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install optional schema and outline tools",
+              "conclusion": "success",
+              "seconds": 5.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Portable tests only (no lab fixtures)",
+              "conclusion": "success",
+              "seconds": 670.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Deployment script portability tests (synthetic; no VM media)",
+              "conclusion": "success",
+              "seconds": 1.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Static analysis",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Audit repository content",
+              "conclusion": "success",
+              "seconds": 5.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install the built wheel with its MCP extra",
+              "conclusion": "success",
+              "seconds": 10.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Official MCP SDK stdio integration (synthetic native peer)",
+              "conclusion": "success",
+              "seconds": 6.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "conclusion": "success",
+              "seconds": 2.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            }
+          ],
+          "classification": "observed"
+        }
+      ],
+      "classification": "observed",
+      "critical_path": {
+        "last_job": "windows-latest / Python 3.14",
+        "last_completion_offset_seconds": 776.0,
+        "windows_313_end_offset_seconds": 747.0,
+        "windows_314_end_offset_seconds": 776.0,
+        "windows_gap_seconds": 29.0,
+        "elapsed_minus_last_end_seconds": 0.0,
+        "elapsed_saving_if_314_never_ran_seconds": 29.0,
+        "classification": "derived"
+      }
+    },
+    {
+      "run_id": 46290625157,
+      "workflow": "Reference browser qualification",
+      "event": "pull_request",
+      "head_sha": "1bd0fba52f29db8bd817d0dc367268e0c49a618c",
+      "head_branch": "freebuff/format-fr04-text-structured-controls",
+      "conclusion": "success",
+      "queue_seconds": 0.0,
+      "elapsed_seconds": 283.0,
+      "aggregate_runner_minutes": 4.67,
+      "runner_minutes_by_os": {
+        "ubuntu-latest": 4.67
+      },
+      "executed_jobs": 1,
+      "skipped_jobs": 2,
+      "billed_minutes": null,
+      "billed_note": "billed minutes are unavailable; the /timing endpoint returned total_ms 0 for every job, recorded separately as observed_api_timing_total_ms",
+      "observed_api_timing_total_ms": 0,
+      "jobs": [
+        {
+          "name": "routine",
+          "conclusion": "success",
+          "start_delay_seconds": 2.0,
+          "duration_seconds": 280.0,
+          "end_offset_seconds": 282.0,
+          "counted_in_runner_minutes": true,
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success",
+              "seconds": 1.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "conclusion": "success",
+              "seconds": 2.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "conclusion": "success",
+              "seconds": 1.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install site dependencies",
+              "conclusion": "success",
+              "seconds": 3.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Build custom-domain root",
+              "conclusion": "success",
+              "seconds": 1.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install qualification dependencies",
+              "conclusion": "success",
+              "seconds": 2.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Test qualification harness",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install browsers",
+              "conclusion": "success",
+              "seconds": 40.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Select pages",
+              "conclusion": "success",
+              "seconds": 1.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Qualify",
+              "conclusion": "success",
+              "seconds": 223.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Upload qualification artifacts",
+              "conclusion": "success",
+              "seconds": 2.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "conclusion": "success",
+              "seconds": 1.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            }
+          ],
+          "classification": "observed"
+        },
+        {
+          "name": "focused",
+          "conclusion": "skipped",
+          "start_delay_seconds": 1.0,
+          "duration_seconds": null,
+          "end_offset_seconds": null,
+          "counted_in_runner_minutes": false,
+          "steps": [],
+          "classification": "observed"
+        },
+        {
+          "name": "comprehensive",
+          "conclusion": "skipped",
+          "start_delay_seconds": 1.0,
+          "duration_seconds": null,
+          "end_offset_seconds": null,
+          "counted_in_runner_minutes": false,
+          "steps": [],
+          "classification": "observed"
+        }
+      ],
+      "classification": "observed"
+    },
+    {
+      "run_id": 46290625107,
+      "workflow": "Reference site preview",
+      "event": "pull_request",
+      "head_sha": "1bd0fba52f29db8bd817d0dc367268e0c49a618c",
+      "head_branch": "freebuff/format-fr04-text-structured-controls",
+      "conclusion": "success",
+      "queue_seconds": 0.0,
+      "elapsed_seconds": 20.0,
+      "aggregate_runner_minutes": 0.28,
+      "runner_minutes_by_os": {
+        "ubuntu-latest": 0.28
+      },
+      "executed_jobs": 1,
+      "skipped_jobs": 0,
+      "billed_minutes": null,
+      "billed_note": "billed minutes are unavailable; the /timing endpoint returned total_ms 0 for every job, recorded separately as observed_api_timing_total_ms",
+      "observed_api_timing_total_ms": 0,
+      "jobs": [
+        {
+          "name": "build",
+          "conclusion": "success",
+          "start_delay_seconds": 2.0,
+          "duration_seconds": 17.0,
+          "end_offset_seconds": 19.0,
+          "counted_in_runner_minutes": true,
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "conclusion": "success",
+              "seconds": 2.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "conclusion": "success",
+              "seconds": 1.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Validate source map",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Check CI change-scope classifier",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Audit repository publication boundaries",
+              "conclusion": "success",
+              "seconds": 4.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Install pinned direct dependencies",
+              "conclusion": "success",
+              "seconds": 4.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Test navigation and hosting paths",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Build custom-domain root preview",
+              "conclusion": "success",
+              "seconds": 2.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Audit generated internal links",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Verify upstream theme is packaged with the preview",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Upload preview without public deployment",
+              "conclusion": "success",
+              "seconds": 2.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "conclusion": "success",
+              "seconds": 0.0,
+              "classification": "observed"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success",
+              "seconds": 1.0,
+              "classification": "observed"
+            }
+          ],
+          "classification": "observed"
+        }
+      ],
+      "classification": "observed"
+    }
+  ],
+  "hosted_step_means": {
+    "windows_seconds": {
+      "Set up job": 0.62,
+      "Record intentional site-only portable skip": 0.12,
+      "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": 9.38,
+      "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": 0.38,
+      "Install build and static analysis tools": 9.88,
+      "License declarations (REUSE)": 2.38,
+      "Build wheel and source archive": 24.12,
+      "Install built wheel": 2.25,
+      "Check imports and CLI entry points": 3.5,
+      "Observer tests without image dependency": 9.5,
+      "Install built wheel with observer image extra": 4.25,
+      "Install optional schema and outline tools": 5.12,
+      "Portable tests only (no lab fixtures)": 730.12,
+      "Deployment script portability tests (synthetic; no VM media)": 1.25,
+      "Static analysis": 0.38,
+      "Audit repository content": 5.5,
+      "Install the built wheel with its MCP extra": 11.5,
+      "Official MCP SDK stdio integration (synthetic native peer)": 6.62,
+      "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": 0.25,
+      "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": 2.12,
+      "Complete job": 0.12
+    },
+    "ubuntu_seconds": {
+      "Set up job": 1.0,
+      "Record intentional site-only portable skip": 0.0,
+      "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": 2.62,
+      "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": 0.38,
+      "Install build and static analysis tools": 5.12,
+      "License declarations (REUSE)": 2.38,
+      "Build wheel and source archive": 7.5,
+      "Install built wheel": 1.0,
+      "Check imports and CLI entry points": 1.75,
+      "Observer tests without image dependency": 4.88,
+      "Install built wheel with observer image extra": 1.62,
+      "Install optional schema and outline tools": 2.5,
+      "Portable tests only (no lab fixtures)": 131.12,
+      "Deployment script portability tests (synthetic; no VM media)": 0.12,
+      "Static analysis": 0.12,
+      "Audit repository content": 4.38,
+      "Install the built wheel with its MCP extra": 3.62,
+      "Official MCP SDK stdio integration (synthetic native peer)": 4.5,
+      "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": 0.38,
+      "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": 0.12,
+      "Complete job": 0.0
+    },
+    "sample_size": "8 legs per operating system across the four ci.yml runs",
+    "job_mean_seconds": {
+      "windows": 832.12,
+      "ubuntu": 178.5
+    },
+    "step_sum_mean_seconds": {
+      "windows": 829.36,
+      "ubuntu": 175.11
+    },
+    "job_level_fixed_seconds": {
+      "windows": 102.0,
+      "ubuntu": 47.38
+    },
+    "fixed_seconds_per_leg_windows": [
+      114.0,
+      100.0,
+      103.0,
+      98.0,
+      102.0,
+      117.0,
+      90.0,
+      92.0
+    ],
+    "classification": "derived"
+  },
+  "codeql": {
+    "run_id": 46298739353,
+    "head_sha": "63f8335d",
+    "jobs": [
+      {
+        "job": "Analyze (javascript-typescript)",
+        "seconds": 62.0
+      },
+      {
+        "job": "Analyze (java-kotlin)",
+        "seconds": 143.0
+      },
+      {
+        "job": "Analyze (python)",
+        "seconds": 82.0
+      },
+      {
+        "job": "Analyze (actions)",
+        "seconds": 35.0
+      }
+    ],
+    "runner_seconds": 322.0,
+    "runner_minutes": 5.37,
+    "longest_job_seconds": 143.0,
+    "classification": "observed"
+  },
+  "browser_qualification": {
+    "run_id": 46290625157,
+    "elapsed_seconds": 283.0,
+    "job_seconds": 280.0,
+    "step_seconds": {
+      "Set up job": 1.0,
+      "Run actions/checkout@v4": 2.0,
+      "Run actions/setup-node@v4": 1.0,
+      "Install site dependencies": 3.0,
+      "Build custom-domain root": 1.0,
+      "Install qualification dependencies": 2.0,
+      "Test qualification harness": 0.0,
+      "Install browsers": 40.0,
+      "Select pages": 1.0,
+      "Qualify": 223.0,
+      "Upload qualification artifacts": 2.0,
+      "Post Run actions/setup-node@v4": 0.0,
+      "Post Run actions/checkout@v4": 1.0,
+      "Complete job": 0.0
+    },
+    "skipped_jobs": [
+      "focused",
+      "comprehensive"
+    ],
+    "classification": "observed"
+  },
+  "local_suite": {
+    "iterations": [
+      {
+        "iteration": 1,
+        "suite_wall_seconds": 1380.056,
+        "attributed_test_wall_seconds": 1378.991,
+        "unattributed_seconds": 1.065,
+        "setup_seconds": 227.299,
+        "teardown_seconds": 0.774,
+        "git_calls": 11160.0,
+        "git_call_duration_sum_seconds": 918.328,
+        "spawns": 11836.0,
+        "subprocess_calls": 11630.0,
+        "subprocess_duration_sum_seconds": 1040.784,
+        "parent_cpu_seconds": 266.625
+      },
+      {
+        "iteration": 2,
+        "suite_wall_seconds": 1399.866,
+        "attributed_test_wall_seconds": 1398.864,
+        "unattributed_seconds": 1.002,
+        "setup_seconds": 230.693,
+        "teardown_seconds": 1.063,
+        "git_calls": 11160.0,
+        "git_call_duration_sum_seconds": 928.257,
+        "spawns": 11836.0,
+        "subprocess_calls": 11630.0,
+        "subprocess_duration_sum_seconds": 1048.744,
+        "parent_cpu_seconds": 276.359
+      },
+      {
+        "iteration": 3,
+        "suite_wall_seconds": 1421.484,
+        "attributed_test_wall_seconds": 1420.485,
+        "unattributed_seconds": 1.0,
+        "setup_seconds": 235.905,
+        "teardown_seconds": 0.791,
+        "git_calls": 11160.0,
+        "git_call_duration_sum_seconds": 925.478,
+        "spawns": 11836.0,
+        "subprocess_calls": 11630.0,
+        "subprocess_duration_sum_seconds": 1047.577,
+        "parent_cpu_seconds": 290.75
+      }
+    ],
+    "tests_per_iteration": 2080,
+    "outcomes_per_iteration": {
+      "success": 2017,
+      "skipped": 63,
+      "failure": 0,
+      "error": 0
+    },
+    "skip_composition": {
+      "harness_self_measurement": 18,
+      "environmental": 45,
+      "environmental_note": "platform-, privilege- or extra-dependent, so ordinary uninstrumented discovery on the same host skips them too"
+    },
+    "static_inventory": {
+      "cddb7ef": {
+        "modules": 149,
+        "test_methods": 2080
+      },
+      "5ebf9db": {
+        "modules": 150,
+        "test_methods": 2100
+      },
+      "08dafa2": {
+        "modules": 151,
+        "test_methods": 2115
+      }
+    },
+    "static_inventory_predicate": "count of `def test_` methods in tests/portable/test_*.py at the stated revision",
+    "git_call_share_of_suite_wall_percent": 66.5,
+    "setup_share_percent": 16.5,
+    "matched_control_range_seconds": 41.43,
+    "matched_control_range_percent": 3.0,
+    "classification": "observed"
+  },
+  "subsystem_shares_iteration_1": {
+    "denominator_seconds": 1378.991,
+    "module_total": 149,
+    "test_total": 2080,
+    "share_sum_percent": 100.0,
+    "rows": [
+      {
+        "subsystem": "supervisor",
+        "modules": 27,
+        "tests": 290,
+        "wall_seconds": 1145.73,
+        "share_percent_of_iteration_1": 83.08,
+        "git_calls": 10436
+      },
+      {
+        "subsystem": "other",
+        "modules": 56,
+        "tests": 869,
+        "wall_seconds": 71.62,
+        "share_percent_of_iteration_1": 5.19,
+        "git_calls": 43
+      },
+      {
+        "subsystem": "campaign-env",
+        "modules": 1,
+        "tests": 88,
+        "wall_seconds": 68.19,
+        "share_percent_of_iteration_1": 4.94,
+        "git_calls": 421
+      },
+      {
+        "subsystem": "perf",
+        "modules": 1,
+        "tests": 116,
+        "wall_seconds": 34.07,
+        "share_percent_of_iteration_1": 2.47,
+        "git_calls": 260
+      },
+      {
+        "subsystem": "archive",
+        "modules": 9,
+        "tests": 103,
+        "wall_seconds": 18.33,
+        "share_percent_of_iteration_1": 1.33,
+        "git_calls": 0
+      },
+      {
+        "subsystem": "observer-mcp",
+        "modules": 13,
+        "tests": 84,
+        "wall_seconds": 13.43,
+        "share_percent_of_iteration_1": 0.97,
+        "git_calls": 0
+      },
+      {
+        "subsystem": "calendar",
+        "modules": 12,
+        "tests": 91,
+        "wall_seconds": 10.47,
+        "share_percent_of_iteration_1": 0.76,
+        "git_calls": 0
+      },
+      {
+        "subsystem": "draw",
+        "modules": 3,
+        "tests": 30,
+        "wall_seconds": 7.16,
+        "share_percent_of_iteration_1": 0.52,
+        "git_calls": 0
+      },
+      {
+        "subsystem": "worksheet",
+        "modules": 3,
+        "tests": 47,
+        "wall_seconds": 3.11,
+        "share_percent_of_iteration_1": 0.23,
+        "git_calls": 0
+      },
+      {
+        "subsystem": "telecom",
+        "modules": 8,
+        "tests": 192,
+        "wall_seconds": 2.46,
+        "share_percent_of_iteration_1": 0.18,
+        "git_calls": 0
+      },
+      {
+        "subsystem": "preservation",
+        "modules": 1,
+        "tests": 20,
+        "wall_seconds": 2.25,
+        "share_percent_of_iteration_1": 0.16,
+        "git_calls": 0
+      },
+      {
+        "subsystem": "addressbook",
+        "modules": 3,
+        "tests": 35,
+        "wall_seconds": 0.94,
+        "share_percent_of_iteration_1": 0.07,
+        "git_calls": 0
+      },
+      {
+        "subsystem": "filer",
+        "modules": 3,
+        "tests": 39,
+        "wall_seconds": 0.49,
+        "share_percent_of_iteration_1": 0.04,
+        "git_calls": 0
+      },
+      {
+        "subsystem": "86box-observer",
+        "modules": 4,
+        "tests": 27,
+        "wall_seconds": 0.41,
+        "share_percent_of_iteration_1": 0.03,
+        "git_calls": 0
+      },
+      {
+        "subsystem": "faxback",
+        "modules": 2,
+        "tests": 8,
+        "wall_seconds": 0.23,
+        "share_percent_of_iteration_1": 0.02,
+        "git_calls": 0
+      },
+      {
+        "subsystem": "music",
+        "modules": 1,
+        "tests": 13,
+        "wall_seconds": 0.07,
+        "share_percent_of_iteration_1": 0.01,
+        "git_calls": 0
+      },
+      {
+        "subsystem": "corkboard",
+        "modules": 1,
+        "tests": 22,
+        "wall_seconds": 0.02,
+        "share_percent_of_iteration_1": 0.0,
+        "git_calls": 0
+      },
+      {
+        "subsystem": "font",
+        "modules": 1,
+        "tests": 6,
+        "wall_seconds": 0.01,
+        "share_percent_of_iteration_1": 0.0,
+        "git_calls": 0
+      }
+    ],
+    "classification": "derived"
+  },
+  "subsystem_shares_mean": {
+    "denominator_seconds": 1399.45,
+    "window": "mean of the three preserved iterations; every duration and share uses this same denominator",
+    "module_total": 149,
+    "test_total": 2080,
+    "share_sum_percent": 100.0,
+    "rows": [
+      {
+        "subsystem": "supervisor",
+        "modules": 27,
+        "tests": 290,
+        "wall_seconds": 1159.59,
+        "share_percent_of_mean": 82.86
+      },
+      {
+        "subsystem": "other",
+        "modules": 56,
+        "tests": 869,
+        "wall_seconds": 73.4,
+        "share_percent_of_mean": 5.24
+      },
+      {
+        "subsystem": "campaign-env",
+        "modules": 1,
+        "tests": 88,
+        "wall_seconds": 68.26,
+        "share_percent_of_mean": 4.88
+      },
+      {
+        "subsystem": "perf",
+        "modules": 1,
+        "tests": 116,
+        "wall_seconds": 34.26,
+        "share_percent_of_mean": 2.45
+      },
+      {
+        "subsystem": "archive",
+        "modules": 9,
+        "tests": 103,
+        "wall_seconds": 18.58,
+        "share_percent_of_mean": 1.33
+      },
+      {
+        "subsystem": "observer-mcp",
+        "modules": 13,
+        "tests": 84,
+        "wall_seconds": 14.88,
+        "share_percent_of_mean": 1.06
+      },
+      {
+        "subsystem": "calendar",
+        "modules": 12,
+        "tests": 91,
+        "wall_seconds": 10.48,
+        "share_percent_of_mean": 0.75
+      },
+      {
+        "subsystem": "draw",
+        "modules": 3,
+        "tests": 30,
+        "wall_seconds": 7.34,
+        "share_percent_of_mean": 0.52
+      },
+      {
+        "subsystem": "worksheet",
+        "modules": 3,
+        "tests": 47,
+        "wall_seconds": 3.05,
+        "share_percent_of_mean": 0.22
+      },
+      {
+        "subsystem": "telecom",
+        "modules": 8,
+        "tests": 192,
+        "wall_seconds": 4.4,
+        "share_percent_of_mean": 0.31
+      },
+      {
+        "subsystem": "preservation",
+        "modules": 1,
+        "tests": 20,
+        "wall_seconds": 2.3,
+        "share_percent_of_mean": 0.16
+      },
+      {
+        "subsystem": "addressbook",
+        "modules": 3,
+        "tests": 35,
+        "wall_seconds": 0.93,
+        "share_percent_of_mean": 0.07
+      },
+      {
+        "subsystem": "filer",
+        "modules": 3,
+        "tests": 39,
+        "wall_seconds": 0.49,
+        "share_percent_of_mean": 0.04
+      },
+      {
+        "subsystem": "86box-observer",
+        "modules": 4,
+        "tests": 27,
+        "wall_seconds": 0.41,
+        "share_percent_of_mean": 0.03
+      },
+      {
+        "subsystem": "faxback",
+        "modules": 2,
+        "tests": 8,
+        "wall_seconds": 0.98,
+        "share_percent_of_mean": 0.07
+      },
+      {
+        "subsystem": "music",
+        "modules": 1,
+        "tests": 13,
+        "wall_seconds": 0.07,
+        "share_percent_of_mean": 0.01
+      },
+      {
+        "subsystem": "corkboard",
+        "modules": 1,
+        "tests": 22,
+        "wall_seconds": 0.02,
+        "share_percent_of_mean": 0.0
+      },
+      {
+        "subsystem": "font",
+        "modules": 1,
+        "tests": 6,
+        "wall_seconds": 0.01,
+        "share_percent_of_mean": 0.0
+      }
+    ],
+    "classification": "derived"
+  },
+  "modules": [
+    {
+      "module": "test_supervisor_editing",
+      "subsystem": "supervisor",
+      "tests": 13,
+      "wall_seconds_by_iteration": [
+        344.161,
+        338.867,
+        348.364
+      ],
+      "wall_mean_seconds": 343.797,
+      "git_calls_by_iteration": [
+        3498,
+        3498,
+        3498
+      ],
+      "spawns_by_iteration": [
+        3610,
+        3610,
+        3610
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_supervisor_s2_live",
+      "subsystem": "supervisor",
+      "tests": 13,
+      "wall_seconds_by_iteration": [
+        294.624,
+        309.827,
+        299.458
+      ],
+      "wall_mean_seconds": 301.303,
+      "git_calls_by_iteration": [
+        3566,
+        3566,
+        3566
+      ],
+      "spawns_by_iteration": [
+        3590,
+        3590,
+        3590
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_supervisor_timeouts",
+      "subsystem": "supervisor",
+      "tests": 8,
+      "wall_seconds_by_iteration": [
+        104.819,
+        103.103,
+        113.974
+      ],
+      "wall_mean_seconds": 107.299,
+      "git_calls_by_iteration": [
+        950,
+        950,
+        950
+      ],
+      "spawns_by_iteration": [
+        994,
+        994,
+        994
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_supervisor_driver",
+      "subsystem": "supervisor",
+      "tests": 34,
+      "wall_seconds_by_iteration": [
+        73.026,
+        80.326,
+        73.971
+      ],
+      "wall_mean_seconds": 75.774,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        80,
+        80,
+        80
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_campaign_env",
+      "subsystem": "campaign-env",
+      "tests": 88,
+      "wall_seconds_by_iteration": [
+        68.19,
+        67.006,
+        69.594
+      ],
+      "wall_mean_seconds": 68.263,
+      "git_calls_by_iteration": [
+        421,
+        421,
+        421
+      ],
+      "spawns_by_iteration": [
+        449,
+        449,
+        449
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_supervisor_execution_source",
+      "subsystem": "supervisor",
+      "tests": 17,
+      "wall_seconds_by_iteration": [
+        57.132,
+        60.184,
+        57.734
+      ],
+      "wall_mean_seconds": 58.35,
+      "git_calls_by_iteration": [
+        342,
+        342,
+        342
+      ],
+      "spawns_by_iteration": [
+        433,
+        433,
+        433
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_supervisor_task_queue",
+      "subsystem": "supervisor",
+      "tests": 7,
+      "wall_seconds_by_iteration": [
+        46.243,
+        44.891,
+        45.963
+      ],
+      "wall_mean_seconds": 45.699,
+      "git_calls_by_iteration": [
+        573,
+        573,
+        573
+      ],
+      "spawns_by_iteration": [
+        573,
+        573,
+        573
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_supervisor_bridge",
+      "subsystem": "supervisor",
+      "tests": 8,
+      "wall_seconds_by_iteration": [
+        42.421,
+        44.19,
+        42.996
+      ],
+      "wall_mean_seconds": 43.202,
+      "git_calls_by_iteration": [
+        506,
+        506,
+        506
+      ],
+      "spawns_by_iteration": [
+        510,
+        510,
+        510
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_supervisor_deterministic",
+      "subsystem": "supervisor",
+      "tests": 25,
+      "wall_seconds_by_iteration": [
+        37.333,
+        36.498,
+        37.973
+      ],
+      "wall_mean_seconds": 37.268,
+      "git_calls_by_iteration": [
+        111,
+        111,
+        111
+      ],
+      "spawns_by_iteration": [
+        164,
+        164,
+        164
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_perf_harness",
+      "subsystem": "perf",
+      "tests": 116,
+      "wall_seconds_by_iteration": [
+        34.072,
+        34.154,
+        34.558
+      ],
+      "wall_mean_seconds": 34.261,
+      "git_calls_by_iteration": [
+        260,
+        260,
+        260
+      ],
+      "spawns_by_iteration": [
+        261,
+        261,
+        261
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_pointer",
+      "subsystem": "other",
+      "tests": 70,
+      "wall_seconds_by_iteration": [
+        32.987,
+        32.944,
+        32.791
+      ],
+      "wall_mean_seconds": 32.907,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_supervisor_deterministic_cli",
+      "subsystem": "supervisor",
+      "tests": 5,
+      "wall_seconds_by_iteration": [
+        31.966,
+        33.113,
+        32.093
+      ],
+      "wall_mean_seconds": 32.391,
+      "git_calls_by_iteration": [
+        286,
+        286,
+        286
+      ],
+      "spawns_by_iteration": [
+        302,
+        302,
+        302
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_supervisor_task_cli",
+      "subsystem": "supervisor",
+      "tests": 4,
+      "wall_seconds_by_iteration": [
+        22.163,
+        21.546,
+        22.18
+      ],
+      "wall_mean_seconds": 21.963,
+      "git_calls_by_iteration": [
+        16,
+        16,
+        16
+      ],
+      "spawns_by_iteration": [
+        46,
+        46,
+        46
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_supervisor_task_deterministic",
+      "subsystem": "supervisor",
+      "tests": 7,
+      "wall_seconds_by_iteration": [
+        16.635,
+        16.05,
+        16.546
+      ],
+      "wall_mean_seconds": 16.41,
+      "git_calls_by_iteration": [
+        182,
+        182,
+        182
+      ],
+      "spawns_by_iteration": [
+        185,
+        185,
+        185
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_supervisor_windows_backend",
+      "subsystem": "supervisor",
+      "tests": 4,
+      "wall_seconds_by_iteration": [
+        12.572,
+        12.556,
+        13.379
+      ],
+      "wall_mean_seconds": 12.836,
+      "git_calls_by_iteration": [
+        76,
+        76,
+        76
+      ],
+      "spawns_by_iteration": [
+        93,
+        93,
+        93
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_supervisor_task_http",
+      "subsystem": "supervisor",
+      "tests": 2,
+      "wall_seconds_by_iteration": [
+        12.259,
+        11.425,
+        11.543
+      ],
+      "wall_mean_seconds": 11.742,
+      "git_calls_by_iteration": [
+        138,
+        138,
+        138
+      ],
+      "spawns_by_iteration": [
+        138,
+        138,
+        138
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_supervisor_task_git",
+      "subsystem": "supervisor",
+      "tests": 5,
+      "wall_seconds_by_iteration": [
+        11.288,
+        12.579,
+        11.392
+      ],
+      "wall_mean_seconds": 11.753,
+      "git_calls_by_iteration": [
+        130,
+        130,
+        130
+      ],
+      "spawns_by_iteration": [
+        130,
+        130,
+        130
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_supervisor_process_tree",
+      "subsystem": "supervisor",
+      "tests": 14,
+      "wall_seconds_by_iteration": [
+        7.386,
+        7.447,
+        7.498
+      ],
+      "wall_mean_seconds": 7.444,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        21,
+        21,
+        21
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_archive_compression",
+      "subsystem": "archive",
+      "tests": 35,
+      "wall_seconds_by_iteration": [
+        7.279,
+        7.487,
+        7.422
+      ],
+      "wall_mean_seconds": 7.396,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        25,
+        25,
+        25
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_archive_mirror",
+      "subsystem": "archive",
+      "tests": 12,
+      "wall_seconds_by_iteration": [
+        6.9,
+        6.902,
+        6.953
+      ],
+      "wall_mean_seconds": 6.918,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_supervisor_snapshot",
+      "subsystem": "supervisor",
+      "tests": 9,
+      "wall_seconds_by_iteration": [
+        6.845,
+        6.9,
+        6.963
+      ],
+      "wall_mean_seconds": 6.903,
+      "git_calls_by_iteration": [
+        18,
+        18,
+        18
+      ],
+      "spawns_by_iteration": [
+        27,
+        27,
+        27
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_draw_comparison_audit",
+      "subsystem": "draw",
+      "tests": 7,
+      "wall_seconds_by_iteration": [
+        6.357,
+        6.665,
+        6.546
+      ],
+      "wall_mean_seconds": 6.523,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_supervisor_workers",
+      "subsystem": "supervisor",
+      "tests": 7,
+      "wall_seconds_by_iteration": [
+        6.29,
+        6.541,
+        6.29
+      ],
+      "wall_mean_seconds": 6.374,
+      "git_calls_by_iteration": [
+        31,
+        31,
+        31
+      ],
+      "spawns_by_iteration": [
+        39,
+        39,
+        39
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_supervisor_protocol",
+      "subsystem": "supervisor",
+      "tests": 8,
+      "wall_seconds_by_iteration": [
+        5.981,
+        6.012,
+        6.084
+      ],
+      "wall_mean_seconds": 6.026,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        18,
+        18,
+        18
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_disk_images",
+      "subsystem": "other",
+      "tests": 28,
+      "wall_seconds_by_iteration": [
+        4.75,
+        4.844,
+        4.744
+      ],
+      "wall_mean_seconds": 4.779,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_fat_volume",
+      "subsystem": "other",
+      "tests": 27,
+      "wall_seconds_by_iteration": [
+        4.509,
+        5.649,
+        4.736
+      ],
+      "wall_mean_seconds": 4.965,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_supervisor_ledger",
+      "subsystem": "supervisor",
+      "tests": 8,
+      "wall_seconds_by_iteration": [
+        4.42,
+        4.58,
+        5.196
+      ],
+      "wall_mean_seconds": 4.732,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        14,
+        14,
+        14
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_repository_audit",
+      "subsystem": "other",
+      "tests": 46,
+      "wall_seconds_by_iteration": [
+        4.326,
+        4.015,
+        4.233
+      ],
+      "wall_mean_seconds": 4.191,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_supervisor_procedure_limits",
+      "subsystem": "supervisor",
+      "tests": 9,
+      "wall_seconds_by_iteration": [
+        4.193,
+        4.112,
+        4.277
+      ],
+      "wall_mean_seconds": 4.194,
+      "git_calls_by_iteration": [
+        13,
+        13,
+        13
+      ],
+      "spawns_by_iteration": [
+        20,
+        20,
+        20
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_task_fixture_isolation",
+      "subsystem": "other",
+      "tests": 4,
+      "wall_seconds_by_iteration": [
+        4.118,
+        4.009,
+        4.235
+      ],
+      "wall_mean_seconds": 4.121,
+      "git_calls_by_iteration": [
+        43,
+        43,
+        43
+      ],
+      "spawns_by_iteration": [
+        43,
+        43,
+        43
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_calendar_maintenance",
+      "subsystem": "calendar",
+      "tests": 10,
+      "wall_seconds_by_iteration": [
+        4.064,
+        4.106,
+        4.213
+      ],
+      "wall_mean_seconds": 4.128,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        1,
+        1,
+        1
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_audio_formats",
+      "subsystem": "other",
+      "tests": 42,
+      "wall_seconds_by_iteration": [
+        3.792,
+        3.717,
+        4.036
+      ],
+      "wall_mean_seconds": 3.848,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_observer_codex_wrapper",
+      "subsystem": "observer-mcp",
+      "tests": 11,
+      "wall_seconds_by_iteration": [
+        3.645,
+        3.927,
+        8.129
+      ],
+      "wall_mean_seconds": 5.234,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        9,
+        9,
+        9
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_observer_http",
+      "subsystem": "observer-mcp",
+      "tests": 15,
+      "wall_seconds_by_iteration": [
+        3.531,
+        3.49,
+        3.554
+      ],
+      "wall_mean_seconds": 3.525,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_calendar_multicalendar",
+      "subsystem": "calendar",
+      "tests": 19,
+      "wall_seconds_by_iteration": [
+        3.286,
+        3.286,
+        3.438
+      ],
+      "wall_mean_seconds": 3.337,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        8,
+        8,
+        8
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_observer_codex_http",
+      "subsystem": "observer-mcp",
+      "tests": 3,
+      "wall_seconds_by_iteration": [
+        2.83,
+        2.559,
+        2.521
+      ],
+      "wall_mean_seconds": 2.637,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        3,
+        3,
+        3
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_ghidra_driver",
+      "subsystem": "other",
+      "tests": 63,
+      "wall_seconds_by_iteration": [
+        2.67,
+        3.108,
+        2.687
+      ],
+      "wall_mean_seconds": 2.822,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_preservation_worksheet",
+      "subsystem": "worksheet",
+      "tests": 6,
+      "wall_seconds_by_iteration": [
+        2.55,
+        2.433,
+        2.444
+      ],
+      "wall_mean_seconds": 2.476,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_preservation",
+      "subsystem": "preservation",
+      "tests": 20,
+      "wall_seconds_by_iteration": [
+        2.254,
+        2.394,
+        2.259
+      ],
+      "wall_mean_seconds": 2.302,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_input_delivery",
+      "subsystem": "other",
+      "tests": 88,
+      "wall_seconds_by_iteration": [
+        2.113,
+        2.386,
+        2.096
+      ],
+      "wall_mean_seconds": 2.198,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_supervisor_http",
+      "subsystem": "supervisor",
+      "tests": 3,
+      "wall_seconds_by_iteration": [
+        1.868,
+        1.911,
+        2.235
+      ],
+      "wall_mean_seconds": 2.005,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        3,
+        3,
+        3
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_calendar_multipage",
+      "subsystem": "calendar",
+      "tests": 11,
+      "wall_seconds_by_iteration": [
+        1.647,
+        1.408,
+        1.433
+      ],
+      "wall_mean_seconds": 1.496,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        5,
+        5,
+        5
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_sector_image_bounds",
+      "subsystem": "other",
+      "tests": 14,
+      "wall_seconds_by_iteration": [
+        1.607,
+        1.577,
+        1.625
+      ],
+      "wall_mean_seconds": 1.603,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_observer_event_cli",
+      "subsystem": "observer-mcp",
+      "tests": 1,
+      "wall_seconds_by_iteration": [
+        1.559,
+        1.54,
+        1.551
+      ],
+      "wall_mean_seconds": 1.55,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        6,
+        6,
+        6
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_format_readiness",
+      "subsystem": "other",
+      "tests": 11,
+      "wall_seconds_by_iteration": [
+        1.189,
+        1.184,
+        1.244
+      ],
+      "wall_mean_seconds": 1.206,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_archive_launcher",
+      "subsystem": "archive",
+      "tests": 1,
+      "wall_seconds_by_iteration": [
+        1.037,
+        1.069,
+        1.15
+      ],
+      "wall_mean_seconds": 1.085,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        2,
+        2,
+        2
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_verify_archive_mirror",
+      "subsystem": "archive",
+      "tests": 4,
+      "wall_seconds_by_iteration": [
+        1.03,
+        0.798,
+        0.924
+      ],
+      "wall_mean_seconds": 0.917,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_telecom_pair_control",
+      "subsystem": "telecom",
+      "tests": 23,
+      "wall_seconds_by_iteration": [
+        1.008,
+        0.819,
+        0.755
+      ],
+      "wall_mean_seconds": 0.861,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_archive_index_migration",
+      "subsystem": "archive",
+      "tests": 13,
+      "wall_seconds_by_iteration": [
+        0.991,
+        1.002,
+        1.441
+      ],
+      "wall_mean_seconds": 1.145,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_prepare_history_figures",
+      "subsystem": "other",
+      "tests": 21,
+      "wall_seconds_by_iteration": [
+        0.977,
+        0.983,
+        1.034
+      ],
+      "wall_mean_seconds": 0.998,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_document_catalog",
+      "subsystem": "other",
+      "tests": 20,
+      "wall_seconds_by_iteration": [
+        0.886,
+        0.845,
+        0.993
+      ],
+      "wall_mean_seconds": 0.908,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_supervisor_job_object",
+      "subsystem": "supervisor",
+      "tests": 4,
+      "wall_seconds_by_iteration": [
+        0.88,
+        0.853,
+        0.84
+      ],
+      "wall_mean_seconds": 0.858,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        5,
+        5,
+        5
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_observer_owner",
+      "subsystem": "observer-mcp",
+      "tests": 13,
+      "wall_seconds_by_iteration": [
+        0.847,
+        0.831,
+        0.952
+      ],
+      "wall_mean_seconds": 0.877,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_archive_intelligence",
+      "subsystem": "archive",
+      "tests": 8,
+      "wall_seconds_by_iteration": [
+        0.84,
+        0.824,
+        0.864
+      ],
+      "wall_mean_seconds": 0.843,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_telecom_fatdisk",
+      "subsystem": "telecom",
+      "tests": 22,
+      "wall_seconds_by_iteration": [
+        0.827,
+        0.831,
+        6.966
+      ],
+      "wall_mean_seconds": 2.875,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_lab_storage",
+      "subsystem": "other",
+      "tests": 10,
+      "wall_seconds_by_iteration": [
+        0.81,
+        0.871,
+        0.82
+      ],
+      "wall_mean_seconds": 0.834,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        5,
+        5,
+        5
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_draw_writer",
+      "subsystem": "draw",
+      "tests": 16,
+      "wall_seconds_by_iteration": [
+        0.799,
+        0.803,
+        0.834
+      ],
+      "wall_mean_seconds": 0.812,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        6,
+        6,
+        6
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_calendar_corpus",
+      "subsystem": "calendar",
+      "tests": 3,
+      "wall_seconds_by_iteration": [
+        0.792,
+        0.784,
+        0.783
+      ],
+      "wall_mean_seconds": 0.786,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_ram_regions",
+      "subsystem": "other",
+      "tests": 10,
+      "wall_seconds_by_iteration": [
+        0.734,
+        0.735,
+        0.767
+      ],
+      "wall_mean_seconds": 0.745,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        4,
+        4,
+        4
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_ghidra_toolchain",
+      "subsystem": "other",
+      "tests": 22,
+      "wall_seconds_by_iteration": [
+        0.713,
+        0.759,
+        0.817
+      ],
+      "wall_mean_seconds": 0.763,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_ghidra_report",
+      "subsystem": "other",
+      "tests": 37,
+      "wall_seconds_by_iteration": [
+        0.697,
+        0.787,
+        1.033
+      ],
+      "wall_mean_seconds": 0.839,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_supervisor_campaigns",
+      "subsystem": "supervisor",
+      "tests": 13,
+      "wall_seconds_by_iteration": [
+        0.68,
+        0.695,
+        0.724
+      ],
+      "wall_mean_seconds": 0.7,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_intelligence_extract",
+      "subsystem": "other",
+      "tests": 16,
+      "wall_seconds_by_iteration": [
+        0.625,
+        0.506,
+        0.839
+      ],
+      "wall_mean_seconds": 0.657,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_observer_journal",
+      "subsystem": "observer-mcp",
+      "tests": 7,
+      "wall_seconds_by_iteration": [
+        0.582,
+        0.554,
+        0.556
+      ],
+      "wall_mean_seconds": 0.564,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        1,
+        1,
+        1
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_worksheet_writer",
+      "subsystem": "worksheet",
+      "tests": 29,
+      "wall_seconds_by_iteration": [
+        0.536,
+        0.539,
+        0.561
+      ],
+      "wall_mean_seconds": 0.545,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_calendar_sdk",
+      "subsystem": "calendar",
+      "tests": 7,
+      "wall_seconds_by_iteration": [
+        0.526,
+        0.502,
+        0.519
+      ],
+      "wall_mean_seconds": 0.516,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_readonly_adapter",
+      "subsystem": "other",
+      "tests": 18,
+      "wall_seconds_by_iteration": [
+        0.508,
+        0.494,
+        0.46
+      ],
+      "wall_mean_seconds": 0.487,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_research_leads",
+      "subsystem": "other",
+      "tests": 5,
+      "wall_seconds_by_iteration": [
+        0.506,
+        0.707,
+        0.642
+      ],
+      "wall_mean_seconds": 0.618,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_supervisor_process_control",
+      "subsystem": "supervisor",
+      "tests": 43,
+      "wall_seconds_by_iteration": [
+        0.473,
+        0.485,
+        0.506
+      ],
+      "wall_mean_seconds": 0.488,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        11,
+        11,
+        11
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_arc_crunch",
+      "subsystem": "other",
+      "tests": 12,
+      "wall_seconds_by_iteration": [
+        0.446,
+        0.428,
+        0.436
+      ],
+      "wall_mean_seconds": 0.437,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_telecom_verify_transfer",
+      "subsystem": "telecom",
+      "tests": 6,
+      "wall_seconds_by_iteration": [
+        0.44,
+        0.444,
+        0.539
+      ],
+      "wall_mean_seconds": 0.474,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_filer_writer",
+      "subsystem": "filer",
+      "tests": 25,
+      "wall_seconds_by_iteration": [
+        0.432,
+        0.434,
+        0.442
+      ],
+      "wall_mean_seconds": 0.436,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_reference_pages",
+      "subsystem": "other",
+      "tests": 28,
+      "wall_seconds_by_iteration": [
+        0.41,
+        0.428,
+        0.46
+      ],
+      "wall_mean_seconds": 0.433,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_observer_agent_http",
+      "subsystem": "observer-mcp",
+      "tests": 2,
+      "wall_seconds_by_iteration": [
+        0.362,
+        0.355,
+        0.481
+      ],
+      "wall_mean_seconds": 0.399,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_addressbook_native_second",
+      "subsystem": "addressbook",
+      "tests": 6,
+      "wall_seconds_by_iteration": [
+        0.345,
+        0.329,
+        0.333
+      ],
+      "wall_mean_seconds": 0.336,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        1,
+        1,
+        1
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_addressbook",
+      "subsystem": "addressbook",
+      "tests": 8,
+      "wall_seconds_by_iteration": [
+        0.315,
+        0.319,
+        0.305
+      ],
+      "wall_mean_seconds": 0.313,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_addressbook_multicontact",
+      "subsystem": "addressbook",
+      "tests": 21,
+      "wall_seconds_by_iteration": [
+        0.28,
+        0.275,
+        0.276
+      ],
+      "wall_mean_seconds": 0.277,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_catalog_verify",
+      "subsystem": "other",
+      "tests": 5,
+      "wall_seconds_by_iteration": [
+        0.273,
+        0.381,
+        0.461
+      ],
+      "wall_mean_seconds": 0.372,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_ocr_triage",
+      "subsystem": "other",
+      "tests": 10,
+      "wall_seconds_by_iteration": [
+        0.226,
+        0.428,
+        2.307
+      ],
+      "wall_mean_seconds": 0.987,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_86box_client",
+      "subsystem": "86box-observer",
+      "tests": 18,
+      "wall_seconds_by_iteration": [
+        0.205,
+        0.223,
+        0.194
+      ],
+      "wall_mean_seconds": 0.207,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_database_trial_report",
+      "subsystem": "other",
+      "tests": 10,
+      "wall_seconds_by_iteration": [
+        0.197,
+        0.108,
+        0.109
+      ],
+      "wall_mean_seconds": 0.138,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_86box_checkpoint",
+      "subsystem": "86box-observer",
+      "tests": 3,
+      "wall_seconds_by_iteration": [
+        0.184,
+        0.174,
+        0.18
+      ],
+      "wall_mean_seconds": 0.179,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_visual_evidence",
+      "subsystem": "other",
+      "tests": 5,
+      "wall_seconds_by_iteration": [
+        0.177,
+        0.146,
+        0.14
+      ],
+      "wall_mean_seconds": 0.154,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_tandy_dos5_media",
+      "subsystem": "other",
+      "tests": 4,
+      "wall_seconds_by_iteration": [
+        0.175,
+        0.175,
+        0.181
+      ],
+      "wall_mean_seconds": 0.177,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_archive_capabilities",
+      "subsystem": "archive",
+      "tests": 14,
+      "wall_seconds_by_iteration": [
+        0.15,
+        0.182,
+        0.178
+      ],
+      "wall_mean_seconds": 0.17,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_automation23_mock",
+      "subsystem": "other",
+      "tests": 9,
+      "wall_seconds_by_iteration": [
+        0.133,
+        0.135,
+        0.133
+      ],
+      "wall_mean_seconds": 0.134,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_research_campaigns",
+      "subsystem": "other",
+      "tests": 8,
+      "wall_seconds_by_iteration": [
+        0.125,
+        0.121,
+        0.12
+      ],
+      "wall_mean_seconds": 0.122,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_faxback_ocr",
+      "subsystem": "faxback",
+      "tests": 2,
+      "wall_seconds_by_iteration": [
+        0.12,
+        0.273,
+        0.16
+      ],
+      "wall_mean_seconds": 0.184,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_optical_faxback",
+      "subsystem": "faxback",
+      "tests": 6,
+      "wall_seconds_by_iteration": [
+        0.111,
+        0.165,
+        2.126
+      ],
+      "wall_mean_seconds": 0.801,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_tvdog_references",
+      "subsystem": "other",
+      "tests": 2,
+      "wall_seconds_by_iteration": [
+        0.103,
+        0.104,
+        0.104
+      ],
+      "wall_mean_seconds": 0.104,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_dosimage",
+      "subsystem": "other",
+      "tests": 48,
+      "wall_seconds_by_iteration": [
+        0.096,
+        0.115,
+        0.104
+      ],
+      "wall_mean_seconds": 0.105,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_application_library_media",
+      "subsystem": "other",
+      "tests": 4,
+      "wall_seconds_by_iteration": [
+        0.089,
+        0.087,
+        0.088
+      ],
+      "wall_mean_seconds": 0.088,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_calendar",
+      "subsystem": "calendar",
+      "tests": 15,
+      "wall_seconds_by_iteration": [
+        0.086,
+        0.101,
+        0.253
+      ],
+      "wall_mean_seconds": 0.147,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_telecom_corpus",
+      "subsystem": "telecom",
+      "tests": 3,
+      "wall_seconds_by_iteration": [
+        0.085,
+        0.071,
+        0.1
+      ],
+      "wall_mean_seconds": 0.085,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_graphics_raster",
+      "subsystem": "other",
+      "tests": 4,
+      "wall_seconds_by_iteration": [
+        0.084,
+        0.085,
+        0.085
+      ],
+      "wall_mean_seconds": 0.085,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_pre_boundary",
+      "subsystem": "other",
+      "tests": 2,
+      "wall_seconds_by_iteration": [
+        0.082,
+        0.083,
+        0.081
+      ],
+      "wall_mean_seconds": 0.082,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_archive_classification",
+      "subsystem": "archive",
+      "tests": 12,
+      "wall_seconds_by_iteration": [
+        0.075,
+        0.088,
+        0.096
+      ],
+      "wall_mean_seconds": 0.086,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_dm_music_control",
+      "subsystem": "music",
+      "tests": 13,
+      "wall_seconds_by_iteration": [
+        0.071,
+        0.07,
+        0.071
+      ],
+      "wall_mean_seconds": 0.071,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_collection_inventory",
+      "subsystem": "other",
+      "tests": 6,
+      "wall_seconds_by_iteration": [
+        0.07,
+        0.071,
+        0.073
+      ],
+      "wall_mean_seconds": 0.071,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_supervisor_readiness_probe",
+      "subsystem": "supervisor",
+      "tests": 4,
+      "wall_seconds_by_iteration": [
+        0.06,
+        0.075,
+        0.075
+      ],
+      "wall_mean_seconds": 0.07,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_graphics_native",
+      "subsystem": "other",
+      "tests": 24,
+      "wall_seconds_by_iteration": [
+        0.059,
+        0.06,
+        0.067
+      ],
+      "wall_mean_seconds": 0.062,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_codex_usage",
+      "subsystem": "other",
+      "tests": 3,
+      "wall_seconds_by_iteration": [
+        0.055,
+        0.055,
+        0.055
+      ],
+      "wall_mean_seconds": 0.055,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_calendar_writer_acceptance",
+      "subsystem": "calendar",
+      "tests": 2,
+      "wall_seconds_by_iteration": [
+        0.046,
+        0.047,
+        0.047
+      ],
+      "wall_mean_seconds": 0.047,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_database",
+      "subsystem": "other",
+      "tests": 15,
+      "wall_seconds_by_iteration": [
+        0.046,
+        0.042,
+        0.042
+      ],
+      "wall_mean_seconds": 0.043,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_filer_example_specimens",
+      "subsystem": "filer",
+      "tests": 9,
+      "wall_seconds_by_iteration": [
+        0.045,
+        0.046,
+        0.047
+      ],
+      "wall_mean_seconds": 0.046,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_telecom_runner",
+      "subsystem": "telecom",
+      "tests": 3,
+      "wall_seconds_by_iteration": [
+        0.045,
+        0.036,
+        0.045
+      ],
+      "wall_mean_seconds": 0.042,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_ff1",
+      "subsystem": "other",
+      "tests": 8,
+      "wall_seconds_by_iteration": [
+        0.041,
+        0.041,
+        0.04
+      ],
+      "wall_mean_seconds": 0.041,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_observer_campaigns",
+      "subsystem": "observer-mcp",
+      "tests": 5,
+      "wall_seconds_by_iteration": [
+        0.036,
+        0.057,
+        0.057
+      ],
+      "wall_mean_seconds": 0.05,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_telecom_serial_files",
+      "subsystem": "telecom",
+      "tests": 25,
+      "wall_seconds_by_iteration": [
+        0.036,
+        0.044,
+        0.039
+      ],
+      "wall_mean_seconds": 0.04,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_pssj_capture",
+      "subsystem": "other",
+      "tests": 2,
+      "wall_seconds_by_iteration": [
+        0.035,
+        0.034,
+        0.034
+      ],
+      "wall_mean_seconds": 0.034,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_guest_canary",
+      "subsystem": "other",
+      "tests": 7,
+      "wall_seconds_by_iteration": [
+        0.029,
+        0.029,
+        0.032
+      ],
+      "wall_mean_seconds": 0.03,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_interchange",
+      "subsystem": "other",
+      "tests": 8,
+      "wall_seconds_by_iteration": [
+        0.026,
+        0.025,
+        0.025
+      ],
+      "wall_mean_seconds": 0.025,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_archive_module_names",
+      "subsystem": "archive",
+      "tests": 4,
+      "wall_seconds_by_iteration": [
+        0.025,
+        0.023,
+        0.024
+      ],
+      "wall_mean_seconds": 0.024,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_worksheet_native",
+      "subsystem": "worksheet",
+      "tests": 12,
+      "wall_seconds_by_iteration": [
+        0.025,
+        0.025,
+        0.025
+      ],
+      "wall_mean_seconds": 0.025,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_86box_launch",
+      "subsystem": "86box-observer",
+      "tests": 5,
+      "wall_seconds_by_iteration": [
+        0.024,
+        0.03,
+        0.023
+      ],
+      "wall_mean_seconds": 0.026,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_corkboard",
+      "subsystem": "corkboard",
+      "tests": 22,
+      "wall_seconds_by_iteration": [
+        0.022,
+        0.022,
+        0.021
+      ],
+      "wall_mean_seconds": 0.022,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_parser_mutations",
+      "subsystem": "other",
+      "tests": 37,
+      "wall_seconds_by_iteration": [
+        0.021,
+        0.021,
+        0.021
+      ],
+      "wall_mean_seconds": 0.021,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_historical_utility_fixtures",
+      "subsystem": "other",
+      "tests": 2,
+      "wall_seconds_by_iteration": [
+        0.02,
+        0.021,
+        0.021
+      ],
+      "wall_mean_seconds": 0.021,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_deskmate_release_comparison",
+      "subsystem": "other",
+      "tests": 4,
+      "wall_seconds_by_iteration": [
+        0.019,
+        0.019,
+        0.019
+      ],
+      "wall_mean_seconds": 0.019,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_structure",
+      "subsystem": "other",
+      "tests": 5,
+      "wall_seconds_by_iteration": [
+        0.019,
+        0.02,
+        0.02
+      ],
+      "wall_mean_seconds": 0.02,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_observer_agents",
+      "subsystem": "observer-mcp",
+      "tests": 7,
+      "wall_seconds_by_iteration": [
+        0.015,
+        0.015,
+        0.016
+      ],
+      "wall_mean_seconds": 0.015,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        1,
+        1,
+        1
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_telecom_modem",
+      "subsystem": "telecom",
+      "tests": 71,
+      "wall_seconds_by_iteration": [
+        0.015,
+        0.015,
+        0.015
+      ],
+      "wall_mean_seconds": 0.015,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_text_native",
+      "subsystem": "other",
+      "tests": 6,
+      "wall_seconds_by_iteration": [
+        0.015,
+        0.014,
+        0.014
+      ],
+      "wall_mean_seconds": 0.014,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_filer_native",
+      "subsystem": "filer",
+      "tests": 5,
+      "wall_seconds_by_iteration": [
+        0.012,
+        0.013,
+        0.012
+      ],
+      "wall_mean_seconds": 0.012,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_retained_page",
+      "subsystem": "other",
+      "tests": 2,
+      "wall_seconds_by_iteration": [
+        0.012,
+        0.013,
+        0.005
+      ],
+      "wall_mean_seconds": 0.01,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_font_resources",
+      "subsystem": "font",
+      "tests": 6,
+      "wall_seconds_by_iteration": [
+        0.011,
+        0.012,
+        0.012
+      ],
+      "wall_mean_seconds": 0.012,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_observer_codex_exec",
+      "subsystem": "observer-mcp",
+      "tests": 5,
+      "wall_seconds_by_iteration": [
+        0.01,
+        0.01,
+        0.011
+      ],
+      "wall_mean_seconds": 0.01,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_calendar_dialog_state",
+      "subsystem": "calendar",
+      "tests": 12,
+      "wall_seconds_by_iteration": [
+        0.008,
+        0.008,
+        0.008
+      ],
+      "wall_mean_seconds": 0.008,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_observer_events",
+      "subsystem": "observer-mcp",
+      "tests": 3,
+      "wall_seconds_by_iteration": [
+        0.007,
+        0.007,
+        0.007
+      ],
+      "wall_mean_seconds": 0.007,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_observer_publication",
+      "subsystem": "observer-mcp",
+      "tests": 8,
+      "wall_seconds_by_iteration": [
+        0.007,
+        0.007,
+        0.007
+      ],
+      "wall_mean_seconds": 0.007,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_supervisor_procedures",
+      "subsystem": "supervisor",
+      "tests": 6,
+      "wall_seconds_by_iteration": [
+        0.007,
+        0.007,
+        0.006
+      ],
+      "wall_mean_seconds": 0.007,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_calendar_index_controls",
+      "subsystem": "calendar",
+      "tests": 2,
+      "wall_seconds_by_iteration": [
+        0.006,
+        0.006,
+        0.006
+      ],
+      "wall_mean_seconds": 0.006,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_demonstrator_purchase_facts",
+      "subsystem": "other",
+      "tests": 2,
+      "wall_seconds_by_iteration": [
+        0.006,
+        0.006,
+        0.006
+      ],
+      "wall_mean_seconds": 0.006,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_rsx_ibm_graphic",
+      "subsystem": "other",
+      "tests": 5,
+      "wall_seconds_by_iteration": [
+        0.005,
+        0.005,
+        0.005
+      ],
+      "wall_mean_seconds": 0.005,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_telecom_link",
+      "subsystem": "telecom",
+      "tests": 39,
+      "wall_seconds_by_iteration": [
+        0.005,
+        0.005,
+        0.005
+      ],
+      "wall_mean_seconds": 0.005,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_calendar_sdk_crosswalk",
+      "subsystem": "calendar",
+      "tests": 3,
+      "wall_seconds_by_iteration": [
+        0.004,
+        0.004,
+        0.004
+      ],
+      "wall_mean_seconds": 0.004,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_deskmate_install_media",
+      "subsystem": "other",
+      "tests": 3,
+      "wall_seconds_by_iteration": [
+        0.003,
+        0.008,
+        0.003
+      ],
+      "wall_mean_seconds": 0.005,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_calendar_native_second_event",
+      "subsystem": "calendar",
+      "tests": 3,
+      "wall_seconds_by_iteration": [
+        0.002,
+        0.002,
+        0.002
+      ],
+      "wall_mean_seconds": 0.002,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_ci_scope",
+      "subsystem": "other",
+      "tests": 6,
+      "wall_seconds_by_iteration": [
+        0.002,
+        0.002,
+        0.002
+      ],
+      "wall_mean_seconds": 0.002,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_ghidra_firewall_deployment",
+      "subsystem": "other",
+      "tests": 2,
+      "wall_seconds_by_iteration": [
+        0.002,
+        0.002,
+        0.002
+      ],
+      "wall_mean_seconds": 0.002,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_86box_award_setup",
+      "subsystem": "86box-observer",
+      "tests": 1,
+      "wall_seconds_by_iteration": [
+        0.001,
+        0.001,
+        0.001
+      ],
+      "wall_mean_seconds": 0.001,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_calendar_window_context",
+      "subsystem": "calendar",
+      "tests": 4,
+      "wall_seconds_by_iteration": [
+        0.001,
+        0.001,
+        0.001
+      ],
+      "wall_mean_seconds": 0.001,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_cp290_replay",
+      "subsystem": "other",
+      "tests": 3,
+      "wall_seconds_by_iteration": [
+        0.001,
+        0.001,
+        0.001
+      ],
+      "wall_mean_seconds": 0.001,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_draw_disk_names",
+      "subsystem": "draw",
+      "tests": 7,
+      "wall_seconds_by_iteration": [
+        0.001,
+        0.001,
+        0.001
+      ],
+      "wall_mean_seconds": 0.001,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_mz_structure",
+      "subsystem": "other",
+      "tests": 5,
+      "wall_seconds_by_iteration": [
+        0.001,
+        0.001,
+        0.001
+      ],
+      "wall_mean_seconds": 0.001,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_ram_text",
+      "subsystem": "other",
+      "tests": 4,
+      "wall_seconds_by_iteration": [
+        0.001,
+        0.001,
+        0.001
+      ],
+      "wall_mean_seconds": 0.001,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_segment_forms",
+      "subsystem": "other",
+      "tests": 7,
+      "wall_seconds_by_iteration": [
+        0.001,
+        0.001,
+        0.001
+      ],
+      "wall_mean_seconds": 0.001,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_supervisor_scheduling",
+      "subsystem": "supervisor",
+      "tests": 10,
+      "wall_seconds_by_iteration": [
+        0.001,
+        0.001,
+        0.001
+      ],
+      "wall_mean_seconds": 0.001,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    },
+    {
+      "module": "test_mcp_stdio",
+      "subsystem": "observer-mcp",
+      "tests": 4,
+      "wall_seconds_by_iteration": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "wall_mean_seconds": 0.0,
+      "git_calls_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "spawns_by_iteration": [
+        0,
+        0,
+        0
+      ],
+      "classification": "observed"
+    }
+  ],
+  "git_subcommands_iteration_1": [
+    {
+      "subcommand": "cat-file",
+      "calls": 3251,
+      "share_pct": 29.13
+    },
+    {
+      "subcommand": "ls-tree",
+      "calls": 1253,
+      "share_pct": 11.23
+    },
+    {
+      "subcommand": "symbolic-ref",
+      "calls": 1151,
+      "share_pct": 10.31
+    },
+    {
+      "subcommand": "rev-parse",
+      "calls": 923,
+      "share_pct": 8.27
+    },
+    {
+      "subcommand": "show-ref",
+      "calls": 887,
+      "share_pct": 7.95
+    },
+    {
+      "subcommand": "config",
+      "calls": 824,
+      "share_pct": 7.38
+    },
+    {
+      "subcommand": "hash-object",
+      "calls": 672,
+      "share_pct": 6.02
+    },
+    {
+      "subcommand": "update-index",
+      "calls": 672,
+      "share_pct": 6.02
+    },
+    {
+      "subcommand": "merge-base",
+      "calls": 417,
+      "share_pct": 3.74
+    },
+    {
+      "subcommand": "status",
+      "calls": 407,
+      "share_pct": 3.65
+    },
+    {
+      "subcommand": "commit",
+      "calls": 200,
+      "share_pct": 1.79
+    },
+    {
+      "subcommand": "add",
+      "calls": 99,
+      "share_pct": 0.89
+    },
+    {
+      "subcommand": "init",
+      "calls": 84,
+      "share_pct": 0.75
+    },
+    {
+      "subcommand": "ls-files",
+      "calls": 79,
+      "share_pct": 0.71
+    },
+    {
+      "subcommand": "update-ref",
+      "calls": 72,
+      "share_pct": 0.65
+    },
+    {
+      "subcommand": "diff",
+      "calls": 61,
+      "share_pct": 0.55
+    },
+    {
+      "subcommand": "remote",
+      "calls": 23,
+      "share_pct": 0.21
+    },
+    {
+      "subcommand": "checkout",
+      "calls": 22,
+      "share_pct": 0.2
+    },
+    {
+      "subcommand": "clone",
+      "calls": 22,
+      "share_pct": 0.2
+    },
+    {
+      "subcommand": "for-each-ref",
+      "calls": 22,
+      "share_pct": 0.2
+    },
+    {
+      "subcommand": "show",
+      "calls": 9,
+      "share_pct": 0.08
+    },
+    {
+      "subcommand": "commit-tree",
+      "calls": 4,
+      "share_pct": 0.04
+    },
+    {
+      "subcommand": "write-tree",
+      "calls": 4,
+      "share_pct": 0.04
+    },
+    {
+      "subcommand": "diff-tree",
+      "calls": 1,
+      "share_pct": 0.01
+    },
+    {
+      "subcommand": "branch",
+      "calls": 1,
+      "share_pct": 0.01
+    }
+  ],
+  "git_subcommand_remainder": {
+    "total_calls": 11160,
+    "named_calls": 10657,
+    "remainder_calls": 503,
+    "remainder_share_pct": 4.51,
+    "table_rows": 25,
+    "note": "the eleven named rows plus the remainder equal the 11160 recorded calls; per-subcommand seconds are not measured",
+    "classification": "derived"
+  },
+  "git_subcommand_duration_note": "only call counts and per-test durations are measured; per-subcommand seconds would be a proportional allocation and are not reported",
+  "supervisor_module_reconciliation": {
+    "test_supervisor_editing": {
+      "tests": [
+        13,
+        13,
+        13
+      ],
+      "wall": [
+        344.161,
+        338.867,
+        348.364
+      ],
+      "wall_mean": 343.797,
+      "git_calls": [
+        3498,
+        3498,
+        3498
+      ],
+      "spawns": [
+        3610,
+        3610,
+        3610
+      ],
+      "setup": [
+        68.805,
+        69.827,
+        72.154
+      ]
+    },
+    "test_supervisor_s2_live": {
+      "tests": [
+        13,
+        13,
+        13
+      ],
+      "wall": [
+        294.624,
+        309.827,
+        299.458
+      ],
+      "wall_mean": 301.303,
+      "git_calls": [
+        3566,
+        3566,
+        3566
+      ],
+      "spawns": [
+        3590,
+        3590,
+        3590
+      ],
+      "setup": [
+        29.849,
+        31.31,
+        31.281
+      ]
+    }
+  },
+  "import_boundary": {
+    "revision": "5ebf9db9b1932b46215091d5d1538bc1c912860d",
+    "predicate": "module imports deskmate_formats.supervisor (any of 'import deskmate_formats.supervisor', 'from deskmate_formats import supervisor', 'from deskmate_formats.supervisor...')",
+    "test_modules_in_tree": 150,
+    "test_modules_importing_supervisor": 28,
+    "by_name_count": 26,
+    "non_supervisor_named_modules_importing_supervisor": [
+      "test_draw_comparison_audit",
+      "test_task_fixture_isolation"
+    ],
+    "measured_revision_counts": {
+      "revision": "cddb7ef39c9e6aeb86993797beaef241b095ff94",
+      "modules": 149,
+      "importers": 28,
+      "by_name": 26
+    },
+    "helper_importers": [
+      "tests/portable/task_fixture.py",
+      "tests/portable/app_server_fixture.py"
+    ],
+    "classification": "observed"
+  },
+  "routing_examples": {
+    "classifier": "tools/ci_scope.py needs_portable",
+    "examples": [
+      {
+        "category": "internal-prose",
+        "paths": [
+          "docs/research/print-companion-field-maps-20261129.md"
+        ],
+        "portable_required_today": true
+      },
+      {
+        "category": "governance",
+        "paths": [
+          "AGENTS.md"
+        ],
+        "portable_required_today": true
+      },
+      {
+        "category": "published-article",
+        "paths": [
+          "docs/reference/deskmate-print-companion-formats.md"
+        ],
+        "portable_required_today": true
+      },
+      {
+        "category": "shared-website",
+        "paths": [
+          "website/src/_includes/base.njk",
+          "website/src/assets/app.css"
+        ],
+        "portable_required_today": false
+      },
+      {
+        "category": "site-page-map",
+        "paths": [
+          "docs/site/page-map.json"
+        ],
+        "portable_required_today": false
+      },
+      {
+        "category": "format-isolated",
+        "paths": [
+          "src/deskmate_formats/print_companion.py",
+          "tests/portable/test_print_companion.py",
+          "tests/fixtures/application-generated/print-companion/p11-card-inside-longer.CRD"
+        ],
+        "portable_required_today": true
+      },
+      {
+        "category": "supervisor",
+        "paths": [
+          "src/deskmate_formats/supervisor/task_git.py",
+          "tests/portable/test_supervisor_task_git.py"
+        ],
+        "portable_required_today": true
+      },
+      {
+        "category": "packaging",
+        "paths": [
+          "pyproject.toml"
+        ],
+        "portable_required_today": true
+      },
+      {
+        "category": "ci-infrastructure",
+        "paths": [
+          ".github/workflows/ci.yml",
+          "tools/ci_scope.py"
+        ],
+        "portable_required_today": true
+      },
+      {
+        "category": "mixed",
+        "paths": [
+          "src/deskmate_formats/calendar.py",
+          "website/lib/reference.cjs"
+        ],
+        "portable_required_today": true
+      },
+      {
+        "category": "renamed-out-of-site",
+        "paths": [
+          "docs/site/page-map.json",
+          "docs/research/page-map.json"
+        ],
+        "portable_required_today": true
+      },
+      {
+        "category": "deleted-site-asset",
+        "paths": [
+          "website/src/assets/old.png"
+        ],
+        "portable_required_today": false
+      },
+      {
+        "category": "unknown",
+        "paths": [
+          "notes/scratch.txt"
+        ],
+        "portable_required_today": true
+      },
+      {
+        "category": "empty-diff",
+        "paths": [],
+        "portable_required_today": true
+      }
+    ],
+    "classification": "observed"
+  },
+  "selection_cost_projection": {
+    "model": "projected_windows_job_seconds = local_seconds * scale_factor_hosted_over_local + fixed_cost_seconds_windows",
+    "scale_factor_hosted_over_local": 0.52172,
+    "scale_factor_inputs": {
+      "hosted_windows_test_step_mean_seconds": 730.12,
+      "local_suite_mean_seconds": 1399.45
+    },
+    "fixed_cost_seconds_windows": 102.0,
+    "calibration_note": "the full-suite row equals the observed all-leg mean job by construction, so it is an identity rather than an independent validation; the Windows 3.13 legs averaged 847.5 s and the 3.14 legs 817.0 s",
+    "sets": [
+      {
+        "name": "T1-calendar-app-plus-contract",
+        "local_seconds": 16.31,
+        "projected_windows_job_seconds": 110.5
+      },
+      {
+        "name": "A-doc-consumers",
+        "local_seconds": 9.42,
+        "projected_windows_job_seconds": 106.9
+      },
+      {
+        "name": "T2-all-non-supervisor",
+        "local_seconds": 239.86,
+        "projected_windows_job_seconds": 227.1
+      },
+      {
+        "name": "T3-full",
+        "local_seconds": 1399.45,
+        "projected_windows_job_seconds": 832.1
+      },
+      {
+        "name": "E-supervisor",
+        "local_seconds": 1159.59,
+        "projected_windows_job_seconds": 707.0
+      }
+    ],
+    "classification": "projected"
+  },
+  "sharding": {
+    "partition_method": "greedy longest-processing-time over three-iteration mean module wall; modules never split",
+    "supervisor_seconds_mean": 1159.59,
+    "supervisor_share_percent": 82.86,
+    "rest_seconds_mean": 239.86,
+    "partitions": [
+      {
+        "k": 1,
+        "shard_load_local_seconds": 1399.45,
+        "projected_shard_test_seconds": 730.1,
+        "projected_shard_job_seconds": 832.1,
+        "projected_aggregate_minutes_per_python_leg": 13.87
+      },
+      {
+        "k": 2,
+        "shard_load_local_seconds": 699.72,
+        "projected_shard_test_seconds": 365.1,
+        "projected_shard_job_seconds": 467.1,
+        "projected_aggregate_minutes_per_python_leg": 15.57
+      },
+      {
+        "k": 3,
+        "shard_load_local_seconds": 466.48,
+        "projected_shard_test_seconds": 243.4,
+        "projected_shard_job_seconds": 345.4,
+        "projected_aggregate_minutes_per_python_leg": 17.27
+      },
+      {
+        "k": 4,
+        "shard_load_local_seconds": 349.86,
+        "projected_shard_test_seconds": 182.5,
+        "projected_shard_job_seconds": 284.5,
+        "projected_aggregate_minutes_per_python_leg": 18.97
+      }
+    ],
+    "supervisor_split": {
+      "shard_a_local_seconds": 1159.59,
+      "shard_b_local_seconds": 239.86,
+      "shard_a_projected_job_seconds": 707.0,
+      "shard_b_projected_job_seconds": 227.1,
+      "critical_path_seconds": 707.0,
+      "aggregate_minutes_per_leg": 15.57
+    },
+    "isolation_note": "a single-process pass is observed only; a disjoint-shard run and a cross-module-state check are adoption requirements",
+    "classification": "projected"
+  },
+  "derivations": [
+    {
+      "id": "critical_path",
+      "formula": "end_offset = job.start_delay_seconds + job.duration_seconds; last job = argmax(end_offset)",
+      "inputs": "job started_at/completed_at relative to run_started_at, per run",
+      "window": "six assigned runs",
+      "classification": "derived"
+    },
+    {
+      "id": "aggregate_runner_minutes",
+      "formula": "sum(duration of executed jobs) / 60; skipped jobs (duration -1) excluded",
+      "inputs": "per-job durations",
+      "window": "per run",
+      "classification": "derived"
+    },
+    {
+      "id": "hosted_step_mean",
+      "formula": "mean over 8 legs of the step's reported seconds",
+      "inputs": "per-leg step durations",
+      "window": "four ci.yml runs x two OS",
+      "classification": "derived"
+    },
+    {
+      "id": "job_level_fixed_cost",
+      "formula": "mean(job.duration - Portable tests only duration)",
+      "inputs": "per-leg job and test-step durations",
+      "window": "eight legs per OS",
+      "classification": "derived"
+    },
+    {
+      "id": "selection_projection",
+      "formula": "local_seconds * 0.52172 + 102.0",
+      "inputs": "local module or set wall means",
+      "window": "three local iterations",
+      "classification": "projected"
+    },
+    {
+      "id": "subsystem_share",
+      "formula": "sum(module wall for the subsystem) / sum(module wall for all 149 modules)",
+      "inputs": "per-module wall by iteration",
+      "window": "iteration 1 (denominator 1378.991 s) and three-iteration mean (denominator 1399.45 s), reported separately",
+      "classification": "derived"
+    },
+    {
+      "id": "git_remainder",
+      "formula": "11160 - sum(eleven named subcommand rows)",
+      "inputs": "subcommand call counts",
+      "window": "iteration 1",
+      "classification": "derived"
+    },
+    {
+      "id": "shard_job",
+      "formula": "shard_load_local * 0.52172 + 102.0",
+      "inputs": "LPT partition loads from per-module means",
+      "window": "three local iterations",
+      "classification": "projected"
+    },
+    {
+      "id": "import_boundary",
+      "formula": "count of tests/portable/test_*.py whose AST imports deskmate_formats.supervisor",
+      "inputs": "source at each revision",
+      "window": "cddb7ef, 5ebf9db, 08dafa2",
+      "classification": "observed"
+    }
+  ],
+  "observed_anomalies": [
+    {
+      "item": "site-only skip message claims coverage reference-preview does not provide, and no required context checks licences for a site-only diff",
+      "evidence": "ci.yml prints 'full tests covered by reference preview' and gates the REUSE lint on portable == true; reference-preview.yml is not one of the four required contexts",
+      "action_taken": "none; CI-OPT-002 must report REUSE through a required context"
+    },
+    {
+      "item": "three Publish DeskMate reference failures within one minute",
+      "evidence": "runs 46294741537, 46294783058, 46294838088 failed in actions/deploy-pages with 'Fetching artifact metadata failed'; the fresh-main guard passed, and the workflow's REST index check is not the index deploy-pages uses",
+      "action_taken": "none; symptom recorded, cause not established"
+    },
+    {
+      "item": "CodeQL and Dependabot dynamic workflows run on pull requests outside the assigned workflow set",
+      "evidence": "run 46298739353: python 82 s, javascript-typescript 62 s, actions 35 s, java-kotlin 143 s = 322 runner seconds (5.4 runner minutes)",
+      "action_taken": "none; settings are outside this campaign"
+    },
+    {
+      "item": "PR #252 is open and blocked after PR #251 merged",
+      "evidence": "head 567af76375021bb978eb35b7ef0c4bce158f2e0c against base 5ebf9db; mergeStateStatus BLOCKED on 2026-11-30, previously DIRTY while stacked on #251",
+      "action_taken": "preserved original verdicts; reassessment treated as proposed, not adopted"
+    }
+  ],
+  "limitations": [
+    "hosted-to-local scale factor and fixed cost are calibrated on the all-leg mean job, so the full-suite projection is an identity; the 3.13 and 3.14 splits differ from the model by about 15 s each",
+    "the 0.52172 factor mixes tracing overhead, runner speed and VM contention, none of which is quantified",
+    "local evidence is one Windows host, CPython 3.13.17, six vCPUs; POSIX local behaviour unmeasured",
+    "billed minutes unavailable; aggregate runner minutes only",
+    "per-subcommand Git duration inferred from code paths, not measured",
+    "step durations do not reconcile exactly with job durations (2.7 s Windows, 3.4 s Ubuntu per leg)",
+    "test_pointer (33.0 s wall, 33.0 s parent CPU, zero Git, zero spawns) is CPU-bound in this sample but its cost is unexplained",
+    "shard isolation is unproven: only a single-process pass is observed",
+    "browser-qualification savings are unquantified because the routine run is already route-scoped"
+  ]
+}

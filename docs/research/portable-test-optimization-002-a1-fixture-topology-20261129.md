@@ -262,3 +262,29 @@ consistent and neither depends on the other.
    unblocked, with its own before/after pair and a content-addressed cache.
 2. **A4** — the separately reported owner-termination failure, which is a different
    defect from #215 and was not reproduced by any measurement in this campaign.
+
+## 10. Reconciliation with correction 001 (2026-11-29)
+
+A1's fixture change has been reconciled with the independent correction 001 campaign,
+which verified the `venvlauncher.exe` and job-object mechanism directly, and the
+combined form is carried by PR #249 as the successor to this pull request. This
+branch's commits are preserved unchanged in that history: the atomic PID-marker
+publication, the descheduled-spawner regression and its control, the living-owner
+regression, the exact surviving-child assertions and the A3 research are all kept.
+Two things changed in the fixture: the payload now carries the spawner's own PID
+alongside the child's — still one atomic replacement — and the interpreter selection
+uses a helper with an existence and equality fallback. The marker read is a single
+read per poll rather than an existence test followed by a read, and the fixture's
+recorded child is cleaned up only while its creation stamp still matches.
+
+The measurements, controls and limits above remain this campaign's own and are not
+restated. The directly measured mechanism, the interpreter identities and the
+reconciliation record are in the
+[correction 001 record](supervisor-process-tree-correction-001-20261129.md).
+
+PR #247 has since merged to `main` as `cddb7ef`. The final round on the reconciled
+fixture is recorded in that record's §12: an existing empty marker is now counted
+as a partial publication rather than folded into absence, the base-interpreter
+substitution is restricted to Windows, and the remaining fixture cleanup paths are
+identity-checked with the residual window stated. The history, measurements and
+controls above are unchanged.

@@ -20,9 +20,9 @@ FAT16 reader and 7-Zip 26.05 extracted identical bytes.
 
 The first four files live in separate application directories under
 `DESKMATE/DOCUMENT`. Save As asks for a description, and the application
-chooses the `W…` basename. Only one basename per type was examined. The
-common leading layout suggests related editor containers, while each
-file's remaining layout needs tests that change one field at a time.
+chooses the `W…` basename. The common leading layout, the per-type field
+maps from three single-variable trials, and the reader built from them are
+recorded below and in the [field-map report](../research/print-companion-field-maps-20261129.md).
 The existing recovery suite has no writer for these four extensions.
 
 Graphics Manager created its file under `DESKMATE/DOCUMENT/ILLSTRTN`
@@ -45,3 +45,41 @@ The IBM stream encodes columns of printer dots, and the HP stream
 encodes PCL raster rows. Neither capture provides a lossless path
 back to the editor's document fields. See the
 [printer-stream description](../research/print-companion-20261123.md#two-print-streams-from-one-card).
+
+## Measured field profiles
+
+The 2026-11-29 trials changed one text field at a time and confirmed the
+counted-string rules for Greeting Cards and the uncounted Notice body. Offsets
+are absolute file offsets; lengths are little-endian 16-bit values.
+
+| Type | Offset | Size | Field | Evidence |
+| --- | --- | ---: | --- | --- |
+| all | 0x00 | 23 | description, NUL-terminated, zero-padded | four specimens |
+| Card | 0x17 | 84 | front style block, face name at 0x2B | 0x17–0x6A identical to the Notice |
+| Card | 0x6B | 2 | front text length including NUL (11, then 15 in P12) | P12 |
+| Card | 0x6D | 23 | zero in every measured specimen | P11, P12, original |
+| Card | 0x84 | 84 | inside style block, identical to the front block | original |
+| Card | 0xD8 | 2 | inside text length including NUL (13, then 18 in P11) | P11 |
+| Card | 0xDA | varies | front string, then inside string, NUL-terminated | P11, P12 |
+| Notice | 0x17 | 80 | notice header | plain and illustrated |
+| Notice | 0x67 | 2 | embedded graphics span length, 0 when absent | illustrated control |
+| Notice | 0x6B | varies | body, NUL-terminated, 0x0D between lines, no length word | P16 |
+| Letter | 0x17 | 83 | style block, face name at 0x2A | original |
+| Letter | 0x6A | 8 | date, salutation, body and closing lengths | original arithmetic |
+| Letter | 0x72 | 4 | the words 1 and 1 in the measured specimen | original |
+| Letter | 0x76 | varies | four counted strings in table order | original |
+| Tag | 0x17 | 26 | tag header | original |
+| Tag | 0x31 | ≤16 | face name, NUL-terminated | original |
+| Tag | 0x40 | varies | no typed body text was written for this profile | cold control |
+
+Cards and Notices are byte-identical from 0x17 to 0x6A, so they share the
+leading block; the Notice body starts where that block ends, and the Card
+continues with its second pane. Length-counted strings are therefore a Card and
+Letter feature, not a Print Companion container feature. The illustrated
+Notice satisfies `text offset = 0x6B + value at 0x67`, which places the six
+unparsed bytes inside the declared span rather than after it.
+
+[`src/deskmate_formats/print_companion.py`](../../src/deskmate_formats/print_companion.py)
+reads these four profiles, exposes the unresolved spans as opaque regions, and
+rejects any document that departs from them. It does not write.
+
