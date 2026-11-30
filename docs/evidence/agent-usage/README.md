@@ -32,6 +32,24 @@ The initial supplemental receipt contract (schema version 1) includes:
 
 ## Receipts
 
+- [Format FR-03 Home Organizer container completion](freebuff-format-fr03-home-organizer-container-20261129.json)
+  — receipt for the shared-container campaign. Measurements are the campaign's
+  own eight native sessions, the measured corpus size and the focused suite;
+  token, credit and allowance figures remain unknown and absent rather than
+  inferred. No startup receipt was written separately: the campaign ran inside
+  one agent turn, so this completion receipt is the only checkpoint.
+- [Format FR-03 review corrections](freebuff-format-fr03-home-organizer-container-20261129-review-corrections.json)
+  — receipt for the correction round: the JSON byte-token defect, the
+  empty-table next-ID rule, the bounds review and the restored packaged
+  repository-audit copy. Measurements are this round's focused runs and the
+  wheel-content comparison; token, credit and allowance figures remain unknown
+  and absent rather than inferred. No native session was run.
+- [Format FR-03 integration reconciliation](freebuff-format-fr03-home-organizer-container-20261129-integration-reconciliation.json)
+  — receipt for the final reconciliation: the merge of `main` `128a730`, the two
+  additive conflicts resolved by keeping both campaigns' blocks, and the focused
+  checks on the merged tree. Measurements are this round's own runs; token,
+  credit and allowance figures remain unknown and absent rather than inferred.
+  No native session was run.
 - [Supervisor process-tree correction 001 startup](freebuff-supervisor-process-tree-correction-001-20261129-startup.json),
   [completion](freebuff-supervisor-process-tree-correction-001-20261129-completion.json),
   [reconciliation](freebuff-supervisor-process-tree-correction-001-20261129-reconciliation.json),
@@ -235,6 +253,14 @@ The initial supplemental receipt contract (schema version 1) includes:
   in-process lock probe and the campaign's focused checks; no assertion was
   weakened, no retry or timeout added, no production Supervisor behaviour
   changed, and no full-suite run, emulator or hosted CI poll was taken.
+- [CI performance baseline startup](freebuff-ci-performance-baseline-001-20261129-startup.json)
+  and [completion](freebuff-ci-performance-baseline-001-20261129-completion.json)
+  — receipts for the [CI performance baseline campaign](../../research/ci-performance-baseline-001-20261129.md).
+  Hosted durations are GitHub Actions observations and local durations are
+  re-analyses of another campaign's preserved run projections. Provider usage is
+  unobservable, so the startup receipt records no measurement and the completion
+  receipt records campaign workload only, never quota or credits.
+
 Freebuff's initial read-only evaluation reported that its agent tools did not
 expose model identity, context size or quota. The desktop model selector and
 usage UI are possible manual observation sources, but API/collector support,
