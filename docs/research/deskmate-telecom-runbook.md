@@ -237,7 +237,7 @@ already exist, with 5a demonstrated and 5b only documented.
 | Pointer calls refuse | `MDIAG` is not resident, or the pointing device was set to none in Setup. |
 | No sending activity from a send row behind `Wait` | Observed in 004: when the answerer's `Wait` row completes, no transfer row behind it was seen to run, though interpreter termination is not proven. Move the send row to the caller or remove the `Wait`. |
 | A destination is longer than the source and starts with `RING` | The receive row was open when the modem's answer text arrived and wrote that text; the payload starts after it. |
-| A single `0x06` arrives from the receiver | Measured after the sender's `0x1b` in both 004 sessions. It is not a chord (none was sent), and it is not per-block framing (it occurs once), but its protocol role is unresolved: a once-per-transfer control is not excluded. |
+| A single `0x06` arrives from the receiver | Measured after the sender's `0x1b` in both 004 sessions. It is not a chord (none was sent), but its protocol role is unresolved: one occurrence in a 64-byte transfer neither establishes nor excludes per-block behavior, and a once-per-transfer control is not excluded either. Replacing the `0x1b` tests an escape trigger; absence would support it, persistence would argue against it. |
 | Typed text is truncated while a row is `Processing` | Observed input loss while a row is executing. A limited application input queue is one unmeasured explanation, not an established cause. Type after the row completes, in small chunks. |
 
 ## 7. Shut down

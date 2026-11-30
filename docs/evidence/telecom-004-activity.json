@@ -167,7 +167,7 @@
     "principle": "control-looking bytes are classified by origin, never by value",
     "payload_control_codes": "0x05, 0x1b, 0x02, 0x0d, and 0x0a occur inside the source file and are file data; in S5 they were written verbatim",
     "terminal_forwarded_chords": "none in S4 or S5: no control chord was sent after the execute chords",
-    "application_originated": "the single 0x06 from the receiver; it is not a chord (none was sent), it occurs once so it is not per-block framing, and its protocol role is unresolved: a once-per-transfer control role is not excluded by a single transfer",
+    "application_originated": "the single 0x06 from the receiver; it is not a chord (none was sent), and its protocol role is unresolved: one occurrence in a 64-byte transfer neither establishes nor excludes per-block behavior, and a once-per-transfer control role is not excluded by a single transfer",
     "prior_campaign_contrast": "003's 0x05 and 0x14 were the ASCII codes of Ctrl+E and Ctrl+T forwarded by a terminal view; the 004 sequence starts with the file's own 0x05 followed by 0x10 and 0x1b at line rate"
   },
   "row_execution_findings": {

@@ -143,8 +143,10 @@ reproduced across two independent sessions.
   about 55 ms of the `0x1b`. Both its mechanism and its protocol role are
   unresolved: it could be a response to an escape character, an acknowledgment
   of a received control byte, a once-per-transfer control, or an artifact of the
-  receive path. It occurs once, so it is not per-block framing, but a single
-  transfer cannot exclude a once-per-transfer control role.
+  receive path. It occurs once in a 64-byte transfer, which neither establishes
+  a per-block pattern nor excludes one: a block can be longer than this payload.
+  A single occurrence therefore also cannot exclude a once-per-transfer control
+  role.
 - **Payload bytes that look like control codes are data.** `0x05`, `0x1b`,
   `0x02`, `0x0d`, and `0x0a` all occur inside the file. In S4, where a terminal
   view consumed the stream, they acted on the interface; in S5, where the receive
@@ -282,11 +284,16 @@ sits in front of the payload, and the single `0x06`. Both can be isolated by
 changing only the source and the moment the receive row opens.
 
 - Probe `0x06` by sending a source whose third byte is not `0x1b`. If `0x06`
-  disappears, it is a response to an escape character; if it persists, it is part
-  of the receive path.
+  disappears, that supports, but does not prove, an escape-dependent response.
+  If it persists at a comparable position, the `0x1b` is not necessary for it,
+  which argues against an escape-specific trigger. A different reverse byte
+  value, count, or timing is neither result and remains unresolved.
 - Probe the prefix by opening the receive row after the modem's result text has
   been delivered, or by configuring the virtual modem to answer without verbose
-  text, and then compare the destination with the source as a whole file.
+  text, and then compare the destination with the source as a whole file. Record
+  the emulated instant the row opens relative to `CONNECT` and the first payload
+  byte: a timely activation is what the session tests, and it does not by itself
+  demonstrate that the application buffers bytes delivered before the row opens.
 - Only after those two are settled should framing, `ACK`/`NAK`, `EOT`, and the
   `A`/XMODEM question be read from a captured block.
 

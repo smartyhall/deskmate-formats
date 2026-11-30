@@ -38,16 +38,27 @@ after the execute chords.
 
 ## Objectives
 
-1. **P1 — test whether `0x06` itself persists.** Send a 64-byte source whose
-   third byte is an ordinary printable byte (for example `0x41`) and whose
-   remaining bytes keep the 004 pattern. Record every byte that travels B→A,
-   with its emulated bracket relative to `CONNECT` and to the sender's bytes.
-   The finding concerns `0x06` specifically: only an observation that `0x06`
-   itself still occurs, at a comparable position, supports a response-to-`0x1b`
-   explanation. A different reverse byte, a different count, or a different
-   timing is a changed observation, not evidence that `0x06` persists, and the
-   explanation must then stay unresolved. Do not interpret any single reverse
-   byte as an acknowledgment in any outcome.
+1. **P1 — test whether `0x06` depends on the `0x1b` byte.** Send a 64-byte
+   source whose third byte is an ordinary printable byte (for example `0x41`)
+   and whose remaining bytes keep the 004 pattern. Record every byte that
+   travels B→A, with its emulated bracket relative to `CONNECT` and to the
+   sender's bytes. The interpretation is asymmetric:
+
+   - If no reverse byte occurs, that is consistent with a response to the
+     `0x1b`, and supports an escape-dependent trigger, but does not prove it:
+     one session on one payload cannot separate an escape dependency from any
+     other difference between the sessions.
+   - If `0x06` still occurs at a comparable position and within a comparable
+     interval, the `0x1b` is not necessary for it, which argues against an
+     escape-specific trigger.
+   - A different reverse byte value, a different count, or a materially
+     different timing is neither of the above: record it exactly and leave the
+     explanation unresolved.
+
+   Do not interpret any single reverse byte as an acknowledgment in any
+   outcome, and do not treat one occurrence as excluding per-block
+   acknowledgment behavior: this payload is only 64 bytes, so a per-block
+   pattern with a longer block would not yet appear.
 2. **P2 — remove the prefix.** Start the answerer's receive row after `CONNECT`
    without sending a chord. The route this campaign should try first is the
    application's own `Commands` menu opened with the oracle pointer while the
@@ -60,6 +71,11 @@ after the execute chords.
    result, not prefix removal. Count P2 as successful prefix removal only when the
    destination begins with the payload's first byte at offset 0 and continues
    without a gap; then extract and compare the whole file with the source.
+   Report activation and buffering separately: a timely activation is shown by
+   the recorded open instant, while buffering would require evidence that bytes
+   delivered before the row opened still reached the destination. A row opened
+   before the first payload byte does not test buffering; a row opened during the
+   payload can, but a lost prefix in that case is not prefix removal.
 3. **P3 — continuity past one block.** Send 128 bytes and record whether the
    stream is continuous, whether the transfer duration is still line rate
    (`128 × 10 / 300 = 4.27 s`), and every byte that crosses outside the file
@@ -92,12 +108,19 @@ after the execute chords.
 
 ## What would count as success
 
-- P1 records whether `0x06` itself persists, with every reverse byte and its
-  timing; a changed reverse response is recorded as unresolved, not as an answer.
+- P1 records whether any reverse byte occurs and, if so, whether `0x06` itself
+  persists at a comparable position and interval, with every reverse byte and
+  its timing. Absence is reported as support for, not proof of, an
+  escape-dependent response; persistence is reported as arguing against an
+  escape-specific trigger; a changed byte value, count, or timing is recorded as
+  unresolved.
 - P2 records when the receive row opened relative to `CONNECT` and the first
-  payload byte, and produces a destination that begins with the payload at offset
-  0 and equals the source as a whole file, or records precisely why the row
-  cannot be opened after the carrier and whether leading bytes were lost.
+  payload byte, and reports activation and buffering as separate results:
+  timely activation is demonstrated by that instant, while buffering is not
+  demonstrated by a whole-file match when the row was already open before the
+  first payload byte. It produces a destination that begins with the payload at
+  offset 0 and equals the source as a whole file, or records precisely why the
+  row cannot be opened after the carrier and whether leading bytes were lost.
 - P3 shows whether the stream is continuous at 128 bytes, with the measured
   duration and any recurrence of the reverse byte.
 
