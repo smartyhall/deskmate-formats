@@ -319,8 +319,10 @@ claim. Regression coverage was added at both the API and CLI levels for a valid
 FF1 fixture, the mutated fixture, a First Publisher resource map (including one
 larger than the FF1 snapshot limit) and an unrelated container. The correction
 reconciled with `origin/main` at `3dded51`, preserving the integrated fixtures,
-manifests, research records and audit allowlists. No emulator was launched for
-it and no native result changed.
+manifests, research records and audit allowlists. A final integration
+reconciliation against `origin/main` `128a730` resolved three append collisions
+the same way and changed no comparison behaviour. No emulator was launched for
+either round and no native result changed.
 
 ## What this campaign did not do
 

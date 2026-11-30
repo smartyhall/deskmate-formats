@@ -7,7 +7,7 @@
   "observed_at_utc": "2026-11-29",
   "observed_at_note": "Host date 2026-11-29; exact UTC instant unknown to agent tools.",
   "git_revision": null,
-  "git_revision_note": "The receipt ships with the commit it describes; the branch freebuff/format-fr07-ff1-cross-application and pull request #256 carry the exact head. Reconciliation base was origin/main 3dded51.",
+  "git_revision_note": "The receipt ships with the commit it describes; the branch freebuff/format-fr07-ff1-cross-application and pull request #256 carry the exact head. The correction round was based on origin/main 3dded51; the final reconciliation in this receipt was against origin/main 128a730.",
   "execution_mode": "native desktop agent; dedicated worktree; no emulator launched; no guest disk or image touched; no host input injection; no MCP server",
   "model": null,
   "reasoning_effort": null,
@@ -19,7 +19,7 @@
   },
   "coverage": "Correction round on the FR-07 comparison tool only: compare reads bounded raw candidates instead of requiring a prior FF1 parse, glyph payloads are validated through the outline parser, and the structural summary is separated from registration, native loading, glyph rendering and measured interoperability. Regression coverage spans valid FF1, malformed FF1, First Publisher FNT and incompatible container candidates at both the API and CLI levels. The integrated origin/main was reconciled and the previously committed fixtures, manifests, research records and audit allowlists were preserved.",
   "attribution_limits": "One build each of Express Publisher 1.00 and PFS: First Publisher 2.01, one DeskMate 03.05 host and one emulator executable remain the native scope of the earlier checkpoint. This round added no native evidence and changed no native result; the earlier registration, rendering, save and cold-reopen gaps stand unchanged. Commercial font bytes stay private and are identified only by hash.",
-  "status": "review corrections complete: both upheld findings fixed and regression-tested, origin/main reconciled, and the earlier bounded native result preserved without new experimentation",
+  "status": "review corrections and integration reconciliation complete: both upheld findings fixed and regression-tested, the final origin/main reconciliation changed no comparison behaviour, and the earlier bounded native result is preserved without new experimentation",
   "measurements": [
     {
       "name": "focused_portable_tests",
@@ -76,5 +76,49 @@
       "regression": "stage assertions in the Draw, Express Publisher and FNT comparison tests, and documentation updates in the report and compatibility page"
     }
   ],
+  "review_threads": [
+    {
+      "thread": "PRRT_kwDOVd93s869Q42v",
+      "finding": "compare enforced FF1 validity before reaching the comparison API, so a First Publisher FNT file or a damaged FF1 candidate ended in a parser error",
+      "status": "satisfied at e2dc42b and re-verified at the reconciled head; no further code change was required",
+      "evidence": "font_cli.main dispatches compare before any parse and passes read_candidate(args.source) to compare_face, while inspect, validate, roundtrip, export and specimen still read through read_resource and parse_resource. FontCliComparisonTests covers a valid FF1 fixture, the mutated fixture, a First Publisher resource map, a resource map larger than the 128 KiB FF1 snapshot limit, an unrelated container, an FF1 candidate against the FNT target and strict-command rejection.",
+      "thread_state": "GitHub already marked the thread outdated because the reviewed lines are gone; it is resolved here after the re-verification."
+    },
+    {
+      "thread": "PRRT_kwDOVd93s869Q42w",
+      "finding": "compare_face reported structural compatibility while a glyph payload was malformed, because only extents were validated",
+      "status": "satisfied at e2dc42b and re-verified at the reconciled head; no further code change was required",
+      "evidence": "font_profile._ff1_checks decodes every glyph payload through parse_glyph_outline and adds a glyph_outlines check, and _finalise turns any failing check into structural fail. MalformedGlyphTests sets the first contour opcode of the committed fonts/fr07-marker-base.ff1 to 0xff, asserts the structural result is fail, and keeps the strict-parser rejection as a control.",
+      "thread_state": "resolved here. GitHub reported it as current rather than outdated only because the replacement check sits within the commented line's diff context, not because the reported behaviour remains."
+    }
+  ],
+  "reconciliation": {
+    "request": "final integration reconciliation for pull request #256 before merge",
+    "head_reviewed": "e2dc42b15b332513649427b754d50688ca24c85e",
+    "reconciled_with_main": "128a730, the merge of pull requests #255, #257, #258 and #259 after the earlier 3dded51 base of the correction round",
+    "conflicts": "three append collisions, all at the tail of an ordered list: the usage ledger, tests/fixtures/application-generated/manifest.json and website/reference-images.json. The two JSON files were rebuilt from the origin/main blob and only the FR-07 records were appended, so their diffs against main are additions only. The result is 367 fixtures and 174 reference images with main's bytes, ordering and formatting intact.",
+    "preserved": [
+      "the FR-04 Text structured-control fixtures, captures, report and readiness rows",
+      "the FR-08 Calendar record-lifecycle fixtures, captures, receipts and report",
+      "the Telecom 004 report, activity evidence, receipts and captures, and the CI performance baseline receipts",
+      "every FR-07 marker face, capture, report, readiness row, audit allowlist entry and the supervisor copy of the repository audit"
+    ],
+    "unchanged_by_this_round": [
+      "the bounded raw-candidate comparison dispatch",
+      "per-glyph outline validation through parse_glyph_outline",
+      "strict FF1 parsing for inspect, validate, roundtrip, create, marker, import, export and specimen",
+      "the separation of structural from registration, native loading, glyph rendering and measured interoperability"
+    ],
+    "constraints_observed": "no native experiment was repeated, no emulator was launched, and Express Publisher font registration was not investigated",
+    "verification": {
+      "focused_suite": "PYTHONPATH=src python -m unittest tests.portable.test_font_profile tests.portable.test_ff1 tests.portable.test_font_resources - 34 tests, OK",
+      "readiness": "python tools/verify_format_readiness.py - exit 0, eight campaigns including fr07-ff1-cross-application",
+      "packaged_audit_equality": "tools/audit_repository.py and src/deskmate_formats/supervisor/repository_audit.py are byte-identical; tests.portable.test_draw_comparison_audit - 7 tests, OK with 1 skip",
+      "packaging": "python -m build - wheel and sdist built; global-exclude keeps both *.ff1 marker faces out of the package, leaving only their REUSE sidecars as for every fixture",
+      "repository_audit": "python tools/audit_repository.py - passed, 174 documentary site images and 558 draw artifacts",
+      "ruff": "ruff check on the touched Python files - all checks passed",
+      "reuse": "reuse lint - compliant, 2426 of 2426 files"
+    }
+  },
   "private_evidence": "The earlier campaign registry, driver scripts, framebuffer captures, staged floppy image and stopped guest disk remain outside Git and were not opened by this round; the report publishes hashes and representative captures only."
 }
