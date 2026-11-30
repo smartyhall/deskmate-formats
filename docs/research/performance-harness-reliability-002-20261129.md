@@ -488,3 +488,48 @@ source files, 365 application-generated fixtures, no application-generated
 fixture in the wheel, and no host user path in either archive). No full-suite
 benchmark, no emulator, no production Supervisor change and no self-merge was
 part of it.
+
+## 13. Final integration reconciliation, and the hosted matrix recovering
+
+`origin/main` advanced to `9dd5bdbe5eef13a57348b9c1f41fff0f776a9b6c` after §12,
+carrying Telecommunications 004 (PR #258), the CI performance baseline (PR #259)
+and FR-03 Home Organizer (PR #253). It was merged into the campaign branch at
+`80321b0` as merge `f37724e`.
+
+One conflict occurred, in the usage ledger `docs/evidence/agent-usage/README.md`,
+because both sides had appended entries at the same place. It was resolved by
+keeping both sides' entries where they were: no ledger entry was removed,
+reordered or reworded, and this campaign's four receipt entries and the three
+merged campaigns' entries are all present.
+
+Preserved unchanged, and re-checked against main rather than assumed: PR #251's
+three measurement projections, its conditions and comparison records and its
+qualification report are byte-identical (`git diff` against `origin/main` is
+empty), the `coverage-v1` criterion, per-iteration composition, the twelve
+composition regressions, the legacy-metadata refusals and the 45 coverage
+regressions are untouched, the hosted-CI triage record and its verbatim
+tracebacks are untouched, and the separate Supervisor cancellation-race
+investigation specification is untouched. No Supervisor, journal or
+failing-test file differs from main.
+
+The hosted matrix at `80321b0` completed with every workflow passing, including
+the Linux portable leg that failed at `567af76`. That is a bounded negative
+observation, not a fix: between the two heads the only code changes arrived with
+main's PR #257 (calendar record lifecycle), and no Supervisor, journal or
+`test_supervisor_deterministic_cli` file changed at all, so the readiness race
+described in §12 was not addressed. The intermittent failure therefore remains
+open under its own investigation and the failing test remains unmodified and
+unweakened.
+
+Verification for this round, run on the merged tree `f37724e`: the 45 coverage
+regressions and the 116 harness tests (1 documented skip), `ruff check` over
+`src`, `tests` and `tools`, `reuse lint` compliant across 2438 files, an evidence
+regeneration that reproduced the committed file byte for byte (SHA-256
+`179f5959f032f0f8bd966b5ba99d38e0c56333b69d358b6294cc4956fa887c0f`), the
+`coverage` subcommand exiting 0 on the three preserved projections, and
+`python -m build` followed by `tools/audit_repository.py` (`status: passed`, 4880
+source files, 366 application-generated fixtures, no application-generated
+fixture in the wheel, and no host user path in either archive). The larger REUSE
+and audit counts than in §12 are the three merged campaigns' files. No
+full-suite benchmark, no emulator, no measurement repeated, no production
+Supervisor change and no self-merge was part of it.

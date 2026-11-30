@@ -260,6 +260,17 @@ The initial supplemental receipt contract (schema version 1) includes:
   re-analyses of another campaign's preserved run projections. Provider usage is
   unobservable, so the startup receipt records no measurement and the completion
   receipt records campaign workload only, never quota or credits.
+- [Final integration reconciliation](freebuff-performance-harness-reliability-002-20261130-integration-reconciliation.json)
+  — receipt for the second integration-only reconciliation of the same campaign,
+  this time with `origin/main` at `9dd5bdb` after Telecommunications 004, the CI
+  performance baseline and FR-03 Home Organizer. It records the one usage-ledger
+  conflict and the resolution that kept both sides' entries, the byte-identical
+  re-check of PR #251's measurement records, and the focused tests, evidence
+  regeneration, packaging build, repository audit, Ruff and REUSE checks on the
+  merged tree. The hosted matrix passing at `80321b0` is recorded as a bounded
+  negative observation, not a fix: no Supervisor, journal or failing-test file
+  changed. No measurement was repeated, no full-suite run, emulator, production
+  Supervisor path or hosted CI poll was taken.
 
 Freebuff's initial read-only evaluation reported that its agent tools did not
 expose model identity, context size or quota. The desktop model selector and

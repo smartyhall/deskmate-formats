@@ -263,3 +263,18 @@ is run and credited, not for this defect.
 **Constraints.** This work must not ride on the performance-harness pull request
 and must not alter its receipts. Production Supervisor behaviour changes need
 their own reviewed change. No emulator, no paid provider, no hosted CI polling.
+
+## 8. After the reconciliation: the matrix recovered at `80321b0`
+
+The hosted matrix at `80321b082933c13610a7125b3afff5f07a50ea60` completed with
+every workflow passing, including the Linux portable leg that failed at
+`567af76`.
+
+This is a bounded negative observation, not a fix and not evidence that the
+defect is gone. Between the two heads no Supervisor, journal or
+`test_supervisor_deterministic_cli` file changed; the only code changes in that
+range arrived by merging main's PR #257. The failing test is still unmodified,
+no retry, timeout or assertion adjustment was made, and the ordering race
+analyzed in §2 is untouched. The appropriate reading is the one §4 already
+gave: intermittent, source-independent, and still open under §7's follow-up
+specification, which needs its own reviewed change and issue.
