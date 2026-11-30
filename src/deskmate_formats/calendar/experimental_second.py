@@ -36,6 +36,8 @@ def append_first_second(source, event, *, calendar='SECOND', experimental=False)
     parsed = parse_bytes(data, profile='sdk')
     table = db.table(calendar)
     named = parsed.calendar(calendar)
+    if named.annual_occasions:
+        raise ValueError('annual-occasion rows are outside the measured SECOND profile')
     if (tuple(t.name for t in db.tables) != ('DBCOLS', 'PERSONAL', 'SECOND')
             or table.data_pages != (table.data_page,)
             or table.record_count != 1 or named.appointments

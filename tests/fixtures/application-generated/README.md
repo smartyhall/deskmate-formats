@@ -73,3 +73,21 @@ complete independently checked bytes equal the distinct native A/B oracles.
 The filenames retain their generated provenance despite byte equality. See
 [bounded reader/writer campaign](../../../docs/research/calendar-multicalendar-reader-writer.md)
 and the manifest for exact source hashes, commands, contents and limits.
+
+The exact `calendar/native-delete-save-20261129.cln` file is an **application-saved
+deletion of one synthetic event** from the published eight-page month. Calendar
+03.05.00 removed ID 53 through `Event → Remove → This event only` in a disposable
+guest driven only over the authenticated 86Box socket, then exited to DOS. The
+row stays at `0x1A28` with its payload intact and prefix `44 35`; the index group
+drops to 40 live entries and the count falls to `00061`, while the next-ID
+candidate stays `00078`. SHA-256 is
+`27e3fa3d128f85d73e62a423f5845e58eda758c0332a8c03fbbf02700581ebd9`. See
+[the lifecycle report](../../../docs/research/calendar-record-lifecycle-20261129.md).
+
+The exact `calendar/native-annual-occasion-save-20261129.cln` file is the
+**application-saved annual occasion** added on top of that deletion in a second
+sequential launch. It adds a 27-byte row at `0x1E52`, ID 78, with the 1980
+placeholder year, marker `0x69`, default times and description `FR08 ANNIV`;
+the count rises to `00062` and the index repartitions to `[20,21,21,0]`. SHA-256
+is `b6b8434ea8d05384152e1131fd1526e381ab6c0488126da411da7c7d583d840d`. Both
+files contain only the existing synthetic test contents.
