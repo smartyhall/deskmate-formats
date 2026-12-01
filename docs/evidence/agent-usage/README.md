@@ -35,7 +35,7 @@ The initial supplemental receipt contract (schema version 1) includes:
 - [Upstream CPython venv process semantics startup](freebuff-upstream-cpython-venv-process-semantics-001-20261129-startup.json),
   [completion](freebuff-upstream-cpython-venv-process-semantics-001-20261129-completion.json)
   [review corrections](freebuff-upstream-cpython-venv-process-semantics-001-20261129-review-corrections.json)
-  and [final integration](freebuff-upstream-cpython-venv-process-semantics-001-20261130-final-integration.json)
+  [final integration](freebuff-upstream-cpython-venv-process-semantics-001-20261130-final-integration.json)
   and [integration reconciliation](freebuff-upstream-cpython-venv-process-semantics-001-20261201-integration-reconciliation.json)
   — receipts for the
   [upstream contribution qualification](../../research/upstream-cpython-venv-process-semantics-001.md).
