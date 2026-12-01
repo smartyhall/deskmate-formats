@@ -36,6 +36,7 @@ The initial supplemental receipt contract (schema version 1) includes:
   [completion](freebuff-upstream-cpython-venv-process-semantics-001-20261129-completion.json)
   [review corrections](freebuff-upstream-cpython-venv-process-semantics-001-20261129-review-corrections.json)
   and [final integration](freebuff-upstream-cpython-venv-process-semantics-001-20261130-final-integration.json)
+  and [integration reconciliation](freebuff-upstream-cpython-venv-process-semantics-001-20261201-integration-reconciliation.json)
   — receipts for the
   [upstream contribution qualification](../../research/upstream-cpython-venv-process-semantics-001.md).
   Measurements are the campaign's own probe runs, case observations, measured interpreters,
@@ -49,7 +50,12 @@ The initial supplemental receipt contract (schema version 1) includes:
   additive ledger conflict kept on both sides, the single documentation claim removed after
   re-reading the candidate text against the measured scope, and the probe's invocation and
   unsupported-platform checks. It counts one run for that invocation check and does not
-  restate the six-configuration matrix.
+  restate the six-configuration matrix. The 2026-12-01 integration reconciliation records
+  the merge of `origin/main` at `855cd6d` (27 commits across the FR-03 Home Organizer
+  container, FR-07 FF1 and Performance Harness Reliability 002), the one additive ledger
+  conflict kept on both sides, the byte-identical comparison of the reviewed artefacts
+  against `3e62a0b`, and the repository checks; it counts no experiment run and does not
+  re-establish the earlier documentation review.
 - [Format FR-03 Home Organizer container completion](freebuff-format-fr03-home-organizer-container-20261129.json)
   — receipt for the shared-container campaign. Measurements are the campaign's
   own eight native sessions, the measured corpus size and the focused suite;

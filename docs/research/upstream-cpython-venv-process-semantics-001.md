@@ -3,7 +3,7 @@
 Date: 2026-11-29
 Campaign: `freebuff/upstream-cpython-venv-process-semantics-001`
 Base: `cddb7ef` (`origin/main` after #247), reconciled with `origin/main` at
-`128a730` (#259) on 2026-11-30
+`128a730` (#259) on 2026-11-30 and again at `855cd6d` (#252) on 2026-12-01
 Branch: `freebuff/upstream-cpython-venv-process-semantics-001`
 Pull request: [#250](https://github.com/smartyhall/deskmate-formats/pull/250)
 Origin: [DeskMate #215](https://github.com/smartyhall/deskmate-formats/issues/215), [PR #247](https://github.com/smartyhall/deskmate-formats/pull/247) and [PR #249](https://github.com/smartyhall/deskmate-formats/pull/249)
@@ -34,6 +34,21 @@ base upgrade, which this campaign did not perform, and now states the mechanism
 change was altered, so the published `results.json` and the journals behind it
 apply unchanged.
 
+**Integration reconciliation (2026-12-01).** Merged again with `origin/main` at
+`855cd6d` (#252): 27 commits and 81 files, bringing in the FR-03 Home Organizer
+container (PR #253), the FR-07 FF1 cross-application interchange (PR #256) and
+Performance Harness Reliability 002 (PR #252). The merge was clean except in the
+usage ledger, where all three campaigns append receipt entries at the same
+anchor; this campaign's entry and the three FR-03 entries are both kept, each in
+the order its side already had, so no entry was dropped, duplicated or moved.
+The reproducer, `results.json`, the proposed issue text, the proposed
+documentation changes and every REUSE sidecar are byte-identical to the reviewed
+head `3e62a0b`; the reproducer is still SHA-256
+`6ba86f230be345da8158cc2ae4e63d1e91d75f759f8e6ecf19e26c03ba08d362`, so the
+published journals apply unchanged. No measurement was repeated and the
+six-configuration matrix was not re-run; the only edits in this round are the base
+rows above, this note and §11.2.
+
 ## 1. Result in one paragraph
 
 The DeskMate #215 investigation attributed a test failure to an intermediate
@@ -60,7 +75,7 @@ defect is therefore a documentation gap, and the proposed change is confined to
 
 | Item | State |
 | --- | --- |
-| Dedicated worktree and branch | Yes; branch `freebuff/upstream-cpython-venv-process-semantics-001`, based on `cddb7ef` and reconciled with `origin/main` at `128a730` |
+| Dedicated worktree and branch | Yes; branch `freebuff/upstream-cpython-venv-process-semantics-001`, based on `cddb7ef` and reconciled with `origin/main` at `855cd6d` |
 | Standalone reproducer, standard library only | Yes: [`venv_process_probe.py`](upstream-cpython-venv-process-semantics-001/venv_process_probe.py) |
 | Reproducer platform scope | Windows only; exits with status 3 on any other platform and measures nothing |
 | Measured cells | 4 of 7 (§6) |
@@ -544,8 +559,8 @@ Published artefacts:
 Usage receipts for this campaign are in the
 [supplementary ledger](../evidence/agent-usage/README.md): a startup checkpoint,
 a completion checkpoint, a review-corrections receipt for the reviewed revision,
-and a final-integration receipt for the reconciliation with `origin/main` at
-`128a730`.
+and two final-integration receipts for the reconciliations with `origin/main` at
+`128a730` and `855cd6d`.
 Provider token, credit and allowance figures were not observable to the agent
 and are recorded as null rather than inferred.
 
