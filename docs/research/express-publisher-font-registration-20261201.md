@@ -8,43 +8,73 @@ the [FF1 cross-application report](ff1-cross-application-20261129.md): Express
 Publisher accepted nothing that was merely copied into `C:\EXPRESS\FONT`, and
 its Font Install path had never been reached.
 
-This campaign stopped at **Phase A**. Phase B, the native qualification, was
-not started because Telecommunications 005 held emulator custody throughout the
-run, and both of its stations were live on loopback automation ports when the
-launch was attempted. No guest was launched, no image was mutated and no
-registration, rendering or interoperability claim is made here. What follows is
-documentary evidence read from inspected pages, measured properties of the
-installed files and media, bounded static analysis, and one executable
-experiment matrix for the next exclusive session.
+The campaign ran **both phases**. Phase A read the manual pages, inventoried
+the distribution media and decomposed the two databases. Phase B began once
+Telecommunications 005 had released emulator custody, and drove the
+application's own installation program to the font installer in a private,
+disposable clone.
+
+The native result is negative but sharp, and it changes the FR-07 conclusion.
+The documented installer **never accepted either synthetic marker face**: with
+both FF1 files sitting in the font directory beside the shipped faces it
+reported *Unsupported fonts were found and ignored*, and the Select Fonts dialog
+listed only the faces that the master catalogue already describes. A controlled
+positive run on the shipped, catalogued `DINGBAT2` face then registered cleanly
+and proved what a registration record actually is: **the 1,081-byte master
+catalogue record, copied byte for byte**. Registration is a catalogue operation,
+not an FF1 conversion, and a face without a catalogue record has no path through
+the documented procedure. No marker face was ever registered, so none of the
+rendering, save or reopen checks could run; they are recorded as not performed,
+not as failures.
 
 ## Summary
 
 | Question | Answer | Basis |
 | --- | --- | --- |
-| What is the documented installation procedure? | Copy the FF1 into the font directory, run the Installation Program, tick **Install Atech FastFonts**, highlight and double-click each face, then press **Install**. Twelve typefaces at a time. | Manual pages 97, 139 and 140, inspected as page images |
+| What is the documented installation procedure? | Copy the FF1 into the font directory, run the Installation Program, tick **Install Atech FastFonts**, highlight and double-click each face, then press **Install**. Twelve typefaces at a time. | Manual pages 97, 139 and 140, inspected as page images; executed natively as F41 |
+| Did the documented procedure run end to end? | **Yes.** `INSTALL.BAT` from Disk 1 installed the runtime (Disk 3 was requested for `DMFONT.RES`), the DeskMate-style Installation Program then offered its five options and its Font Install step ran. | F41, emulated session 1 |
+| Can a face without a catalogue record be registered? | **No.** With `FR07BASE.FF1` and `FR07EXT.FF1` in the font directory the installer reported *Unsupported fonts were found and ignored*, and neither face ever appeared in Available Fonts. | F42 and F45, captured dialogs |
+| What does registration write? | **The master catalogue record, byte for byte.** Installing `DINGBAT2` grew `SLVEFONT.DAT` from 4,324 to 5,405 bytes; the new record equals `MSTRFONT.DAT` record 207 (ID 185) at every one of the 1,081 offsets, and it was inserted in name order, not appended. | F43, stopped-image hashes and record comparison |
+| What decides "supported"? | The **master catalogue**, not the FF1 content. A byte-identical copy of `DINGBAT2.FF1` under a second filename was not listed at all, and a one-byte header probe on the marker face changed nothing. | F44 and the F45 probe |
 | Do the distribution media contain what FR-07's continuation plan named? | **Partly.** The plan named "Disk 1 and Disk 3". Disk 1 carries `INSTALL.PDM` and `FONT.EPB`; Disk 3 carries only the runtime font module `DMFONT.EPB`; the purchased faces are on **Disk 2** as `XTRAFONT.EPB`. All three images are present and verified. | FAT12 inventory of the three built images, hashes below |
 | What is in the font databases? | `MSTRFONT.DAT` is 238 fixed 1,081-byte records; `SLVEFONT.DAT` is four records of the same size. Every `SLVEFONT` record is **byte-identical** to its `MSTRFONT` counterpart. | Whole-file and record-level comparison |
 | Where does a registration record come from? | The purchased-face package `XTRAFONT.EPB` ships **no database**, and `FONT.EPB` ships both databases. The only available source of a record for a purchased face is therefore the master catalogue, which is consistent with the measured byte-identity and inconsistent with the slave being computed from the FF1 file. | Package inventory plus record comparison; still a static inference |
 | Is the slave a per-character metrics cache? | **Not established, and the earlier 224-entry reading is not supported.** The record's shared region is identical across 176 of 238 catalogue faces, so it cannot be per-face advance data. | Record-level measurement corrected below |
 | Is registration, rendering or save measured? | **No.** Phase B is blocked; nothing here is a native result. | Emulator custody |
 
-## Why this phase stopped where it did
+## Custody and sessions
 
 Before any mutation the campaign checked custody the way the governance rules
 require: no writable guest is touched while another campaign owns the emulator.
-Two `86Box.exe` processes were running from
+At Phase A two `86Box.exe` processes were running from
 `private-evidence/telecom-005-20261201/station-a` and `station-b`, listening on
-`127.0.0.1:8783` and `127.0.0.1:8784`. The first launch attempt failed on port
-binding rather than on hardware, which is itself the observation: the ports the
-FR-07 campaign reserved (`8781`-`8782`) are now habitually occupied by another
-campaign's stations, so a continuation must reserve a free port and re-check
-custody immediately before launching.
+`127.0.0.1:8783` and `127.0.0.1:8784`, and the first launch attempt failed on
+port binding rather than on hardware. Phase A therefore produced an explicit
+checkpoint and published nothing native.
 
-The clone was therefore created and left unstarted. `machines/fr07b-express`
-holds a private copy of the FR-07 stopped disk
-(`9440921726a875b2eef9abc0409396e93d700f33c6df3cc6e53eb8b25f44260d`), which
-already contains the two synthetic marker faces staged in `C:\EXPRESS\FONT` by
-the previous campaign. Its use is the first step of the continuation below.
+Custody was verified free immediately before Phase B: no `86Box.exe` process
+remained and no listener held `8783`-`8785`. Phase B then ran in two emulated
+sessions on port `8785`, both against `machines/fr07b-express`, a private copy
+of the FR-07 stopped disk
+(`9440921726a875b2eef9abc0409396e93d700f33c6df3cc6e53eb8b25f44260d`) that
+already carried the two synthetic marker faces staged in `C:\EXPRESS\FONT` by
+the previous campaign.
+
+| Session | Emulated ms | Frames | Work | Stopped-image evidence |
+| --- | --- | --- | --- | --- |
+| 1 | 785,066 | 53,865 | F40-F43: boot, runtime install from Disks 1 and 3, Installation Program, `DINGBAT2` registration | `SLVEFONT.DAT` 5,405 bytes `cc2bd238…`; `MSTRFONT.DAT` unchanged `2a9bdec2…` |
+| 2 | 233,120 | 15,003 | F44 and the F45 probe: duplicate-filename test, one-byte header probe, second and third installer runs | `SLVEFONT.DAT` still 5,405 bytes; every face file unchanged except the probed byte |
+
+Both sessions were driven only through the authenticated loopback socket, with
+the machine held and advanced in 1,000 ms quanta. The guest has **no mouse
+driver**: `CONFIG.SYS` contains only `FILES=`, and neither `C:\DOS` nor
+`C:\DESKMATE` holds a `MOUSE` file, so no `INT 33h` handler exists and pointer
+motion produces no framebuffer change. Every dialog in this campaign was
+therefore driven from the keyboard, which is recorded here because it shaped
+the observations: the font installer's two list boxes respond to the extended
+(`E0`-prefixed) arrow codes and the checkboxes respond to `Tab` plus `Space`,
+but focus is not drawn, so each toggle was confirmed by comparing the checkbox
+glyphs in the framebuffer before and after the key.
 
 ## 1. Documentary evidence
 
@@ -305,16 +335,157 @@ So the likely sequence is:
 6. on Remove, delete the face and its record, refusing for the three required
    faces.
 
-**The relationship among the FF1 resource, the typeface descriptors and the
-metrics record is the open question, and it has exactly two shapes.** Either
-the installer reads the face's identity out of the FF1 variant descriptor and
-uses the master catalogue only to decide whether the face is supported, or it
-matches the DOS filename against the catalogue and takes ID, name and the
-record itself from there. Both are consistent with the strings, because the
-unsupported-face message prints an ID that could come from either. The
-discriminator is a single cheap experiment on vendor bytes (§6, cell F41).
+The static reading left one question open: whether the installer reads a face's
+identity out of the FF1 descriptor and consults the catalogue, or matches the
+DOS filename against the catalogue and takes ID, name and record from there.
+Both are consistent with the strings, because the unsupported-face message prints
+an ID that could come from either. §6 answers it: **the catalogue record is the
+unit of registration**, the slave file receives a verbatim copy of that record,
+and the FF1 file is admitted or refused according to it.
 
-## 6. Experiment matrix
+## 6. Native qualification results
+
+### F41 — the documented procedure runs, but `INSTALL.BAT` is only half of it
+
+Disk 1 was mounted in drive A: and `A:\EINSTALL` was run, which is what
+`INSTALL.BAT` calls first. The program is the runtime installer described in
+§2: it accepted the default program directory `C:\EXPRESS\`, confirmed "OK to
+proceed with installation for Runtime Install?", extracted `INSTALL.PDM`,
+`DMPD1.RES`, `COBB.FF1` and `MARIN.FF1`, then asked for **Disk 3**, which it
+used to place `DMFONT.RES`. It finished with "Transferring to Runtime
+Install..." and returned to the DOS prompt.
+
+`DIR C:\EXPRESS\FONT` after that run is identical to the F40 baseline: twelve
+entries, same sizes, same timestamps, and both synthetic faces still in place.
+The runtime installer had therefore changed nothing in the font directory, and
+no font was registered by it.
+
+The DeskMate-style Installation Program is reached by running `INSTPDM`, which
+`INSTALL.BAT` only chains on an error return. It opens in graphics mode, first
+shows an information dialog, and then the **Express Publisher Installation**
+dialog with five directory fields (`C:\EXPRESS\`, `\DOCS`, `\TEXT`, `\FONT`,
+`\ART`) and five options. Pressing OK with nothing ticked answers **Nothing to
+install!**; ticking only **Install Atech FastFont** leads to
+**Install Fonts?** (YES/NO/CANCEL), then the manual's own instruction page
+("Copy the font(s) … Double-click on the typeface … Press the install button"),
+then Select Fonts.
+
+That sequence is the documented procedure running end to end. It also corrects
+the continuation plan in §8 of the Phase A checkpoint, which supposed that
+`INSTALL.BAT` alone would present the font options.
+
+![Installation Program with only Install Atech FastFont ticked](../../website/src/assets/reference/express-publisher-font-registration-001/ui.express-publisher-fastfont.installer-options.png)
+
+### F42 — Available is the directory, Installed is the database
+
+With the font directory in its F40 state, Select Fonts lists:
+
+| List | Contents | Count |
+| --- | --- | --- |
+| Available Fonts | Cobb, Dingbat2, Dixon, Marin, Springer | 5 |
+| Installed Fonts | Cobb, Dixon, Marin, Springer | 4 |
+
+The two counts are the measurement: **five FF1 files are present in
+`C:\EXPRESS\FONT` and `SLVEFONT.DAT` holds exactly four records**, and the two
+lists agree face for face. Neither synthetic face appears, and the font
+installer had already said why before the dialog opened:
+
+![Unsupported fonts were found and ignored](../../website/src/assets/reference/express-publisher-font-registration-001/ui.express-publisher-fastfont.unsupported-notice.png)
+
+That notice is the F45 result arriving early, and it is the first native
+evidence that the installer inspects FF1 content rather than merely listing the
+directory: `FR07BASE.FF1` and `FR07EXT.FF1` are present, readable, correct in
+size, and still rejected.
+
+### F43 — positive control: the shipped Dingbat2 registers cleanly
+
+`DINGBAT2` was added to the selection (Enter on the list item moves it into the
+Installed list, INSTALL commits) and the run completed. From the stopped image:
+
+| File | Before | After |
+| --- | --- | --- |
+| `SLVEFONT.DAT` | 4,324 bytes `ad56f4d6287e1bf0` | 5,405 bytes `cc2bd238767b5378` |
+| `MSTRFONT.DAT` | 257,278 bytes `2a9bdec2a61cc310` | unchanged |
+| `COBB`, `DIXON`, `MARIN`, `DINGBAT2`, `SPRINGER`, `FR07BASE`, `FR07EXT` | baselines | all unchanged |
+
+The growth is exactly one 1,081-byte record. The record appears at **position
+2, between Cobb and Dixon**, not at the end, and all five records are
+byte-identical to their master counterparts:
+
+| Slave position | Typeface | ID | Master record | Identical |
+| --- | --- | --- | --- | --- |
+| 0 | Cobb | 1 | 0 | yes |
+| 1 | Dingbat2 | 185 | 207 | yes |
+| 2 | Dixon | 2 | 2 | yes |
+| 3 | Marin | 14 | 3 | yes |
+| 4 | Springer | 144 | 45 | yes |
+
+Two conclusions follow directly. First, the slave file is an **ordered, subset
+copy of the master catalogue**: registration does not compute, measure or
+derive anything from the FF1 file, so the "per-character metrics cache" reading
+is not supported for this path — the record is the descriptor the master
+already held. Second, the slave is kept **sorted by typeface name**, not by ID
+and not in master order, which any independent reader of the file must
+reproduce.
+
+### F44 — the duplicate-filename test
+
+`DINGBAT2.FF1` was copied to `MYFACE.FF1` inside the same directory and the
+installer was run again. Available Fonts still listed five faces: **the copy was
+not listed**, while Dingbat2 was already listed once from its own record. A face
+is therefore offered because a catalogue record accounts for it, not because a
+`.FF1` file with valid content is present.
+
+This is the discriminating observation §5 asked for, with one honest limit: the
+copy carries Dingbat2's identity, so the listing could also be collapsing a
+duplicate identity. Copying a face to the filename of a catalogue record that
+has no file (for example `MEMO.FF1`, record 5) would separate those two readings
+and is left as the first cell of a follow-up run.
+
+### F45 — the marker face is refused, and one header byte is not the gate
+
+The synthetic `FR07 Marker` face (`FR07BASE.FF1`, ID 40, profile `bd7a000101`)
+never became available, at any point in either session. Its header differs from
+the shipped faces at `+0x0A` (`0001` where Cobb, Dixon, Marin and Dingbat2 all
+carry `000A`) and at the two offset words that follow, so a single-byte probe was
+run inside the guest with `DEBUG`: offset `0x0A` was changed from `0x01` to
+`0x0A`, the file was rewritten by DOS, and the installer was run again.
+
+| Probe | Change | Result |
+| --- | --- | --- |
+| none | baseline `FR07BASE.FF1`, 61,722 bytes `5887201122b2e9f0` | unsupported, absent from Available |
+| `DEBUG` edit | offset `0x0A` `0x01` → `0x0A`, file `7f81dbb81b00cf67`, one byte different | unsupported, absent from Available |
+
+The version-style field is not the acceptance test, and no amount of header
+cosmetics made the face appear. Combined with F43 and F44 the supported reading
+is that **the master catalogue is the gate**: a face is installable when
+`MSTRFONT.DAT` already carries its record, and the installer copies that record
+into `SLVEFONT.DAT`. `FR07 Marker` has ID 40, and no master record carries that
+ID, so there is nothing to copy and nothing to list.
+
+Manufacturing a master record to get past that gate was explicitly out of
+scope. It would have tested a hand-built database, not the application's
+registration, and the campaign therefore stops at the refusal rather than
+editing a catalogue it does not own.
+
+### What this leaves unperformed
+
+- **F46, F47 (rendering, save, cold reopen)**: cannot run, because no synthetic
+  face was registered. They are recorded as not performed. Claiming a marker
+  glyph from the structural acceptance of the FF1 would be exactly the error
+  this campaign was asked to avoid.
+- **F48 (the extended profile `FR07EXT.FF1`)**: refused in the same way and for
+  the same reason; no separate profile behaviour was observable.
+- **The application's own Typeface list** was not reached in this session. The
+  menus of Express Publisher 1.00 are pointer-driven, the guest has no mouse
+  driver (§ Custody and sessions), and running `FONTINST.PDM` under another name
+  boots Express Publisher itself rather than the font dialog — an incidental
+  observation worth recording, since it identifies the module as part of the
+  application's own runtime family. The Choose Font evidence for the
+  pre-registration state therefore remains the FR-07 capture published earlier,
+  which listed the four registered faces.
+
+## 7. Experiment matrix
 
 Cells F40–F48 continue FR-07's F31–F33 rather than replacing them. Every cell
 runs in the private clone `fr07b-express`, on a port that is free at the time,
@@ -322,67 +493,83 @@ with the three media images mounted read-only from the private evidence
 directory. No commercial face is overwritten, no file outside the clone is
 written, and the sealed baseline is never launched.
 
-| ID | Operation | Changed variable | Expected observation | Stop condition |
-| --- | --- | --- | --- | --- |
-| F40 | Boot the clone to DOS, `DIR C:\EXPRESS\FONT` | none (control) | five faces, two databases, `FONTINST.PDM` present; `SLVEFONT` hash equals `ad56f4d6…` | any hash differs from the recorded baseline |
-| F41 | Mount Disk 1, run `INSTALL.BAT`, untick "Install Express Publisher", tick "Install Atech FastFont", confirm | installer path | the Font Install dialog appears with the left list populated from the font directory | the installer demands a full reinstall, or offers to place the runtime in `C:\DESKMATE` |
-| F42 | Read the two list boxes without changing anything | classification key | left list shows `DINGBAT2` as available and the installed four on the right; note whether `FR07 Marker` (`FR07BASE.FF1`) appears at all | any prompt to overwrite `COBB`, `DIXON` or `MARIN` |
-| F43 | Install `DINGBAT2` (vendor face, present but unregistered) | one vendor face | `SLVEFONT.DAT` grows by exactly 1,081 bytes; the new record is byte-identical to the master record at catalogue index 207 | the write fails, or a face file other than `DINGBAT2.FF1` changes |
-| F44 | Identify the classification key: copy `DINGBAT2.FF1` to a second name in the same directory, restart Font Install | filename versus embedded identity | if the copy is reported unsupported, the key is the filename; if both copies are installable, the key is the embedded ID/name | the copy is mistaken for the original and deletes it |
-| F45 | Attempt `FR07 Marker` (`FR07BASE.FF1`, ID 40, profile `bd7a000101`) | synthetic face without a catalogue record | either available-and-installable, or reported unsupported; record the exact wording | a "required system font" failure |
-| F46 | If F45 registers: Choose Font | Typeface list | the list contains the marker family; twelve-face ceiling not reached | a list shorter than expected for another reason |
-| F47 | If F45 registers: place marker text, save, cold restart, reopen | persistence | glyph bars decode the character codes; document reopens | corruption of the application tree |
-| F48 | Repeat F45–F47 for `FR07EXT.FF1` (ID 41, profile `bd7a010101`) | second outline profile | as F45, separately reported | as F45 |
+| ID | Operation | Outcome |
+| --- | --- | --- |
+| F40 | Boot the clone, `DIR C:\EXPRESS\FONT` | **done**: five faces, two databases, `FONTINST.PDM`; `SLVEFONT` `ad56f4d6…` as recorded |
+| F41 | Run the documented install, tick **Install Atech FastFont** | **done**: runtime installed from Disks 1 and 3, `INSTPDM` reached the font options, Font Install ran |
+| F42 | Read both list boxes unchanged | **done**: Available 5 (the FF1 files), Installed 4 (the `SLVEFONT` records), both synthetic faces absent, "Unsupported fonts" reported |
+| F43 | Install the shipped `DINGBAT2` | **done**: `SLVEFONT` +1,081 bytes, record byte-identical to master 207, inserted at slave position 1, nothing else changed |
+| F44 | Duplicate `DINGBAT2.FF1` under a second filename | **done**: the copy is not listed; the catalogue is the key |
+| F45 | Attempt `FR07 Marker` (`FR07BASE.FF1`, ID 40) | **done, refused**: unsupported both before and after a one-byte `+0x0A` header probe |
+| F46 | Typeface list after registration | **not performed**: no synthetic face registered; the application's menus are pointer-driven and the guest has no mouse driver |
+| F47 | Marker text, save, cold reopen | **not performed**, same reason |
+| F48 | Extended profile `FR07EXT.FF1` (ID 41) | **done, refused**: also unsupported, so no separate profile behaviour was observable |
 
-Controls and expectations that keep the claims honest:
+What keeps these claims honest:
 
-- F40 is a hash control, not a formality: it fixes the before-state of
-  `SLVEFONT.DAT`, `MSTRFONT.DAT`, `DMFONT.RES` and each face so that any later
-  change is attributable.
-- F43 is the positive control for the whole mechanism, using vendor bytes and a
-  catalogue record that already exists. It answers "does the documented
-  procedure work here" before any synthetic face is involved.
-- F44 is the discriminator described in §5 and needs only a duplicate of a
-  vendor face; it does not create a database record.
-- F45 is the negative-branch test. If the marker face is refused, the refusal
-  is the result, and manufacturing a `MSTRFONT`/`SLVEFONT` entry to get past it
-  is explicitly out of scope: that would test a hand-built database, not the
-  application's registration.
-- A before/after `SLVEFONT` comparison answers which field interpretations the
-  observations support. If F43's new record is a byte copy of the master
-  record, the record is confirmed as catalogue data; if the installer writes
-  different bytes, the per-face region is at least partly derived at install
-  time, and the two-region reading in §4 becomes testable against the FF1
-  file's own advance words.
+- F40 fixed the before-state of `SLVEFONT.DAT`, `MSTRFONT.DAT` and each face, so
+  every later change is attributable.
+- F43 is the positive control and it passed: the same procedure, on vendor bytes
+  with an existing catalogue record, registered cleanly. The refusal in F45 is
+  therefore a property of the face's standing, not of a broken experiment.
+- F44 and the F45 probe test the two candidate gates — filename, embedded
+  identity, header version — and none of the cosmetic ones moves the outcome.
+- Manufacturing a `MSTRFONT`/`SLVEFONT` entry to get the marker past the gate
+  stayed out of scope: that would test a hand-built database, not the
+  application's registration. The campaign stops at the refusal and says so.
 
-## 7. Continuation procedure
+## 8. Remaining work and continuation
 
-The next session needs exclusive emulator custody and nothing else this
-campaign did not already prepare.
+Three things are unfinished, and each has a concrete next step that needs only
+exclusive emulator custody.
 
-1. Re-check custody: no `86Box.exe` process, no listener on the intended port,
-   no `automation.token` in another campaign's machine directory. Choose a
-   port outside `8781`-`8784`.
-2. `C:\DeskMateLab\machines\fr07b-express` already holds the clone with both
-   marker faces staged in `C:\EXPRESS\FONT`. Copy the machine directory to a
-   fresh clone for each attempt so a failed trial leaves a clean start.
-3. Launch with `tools/86box_launch.py --machine <clone> --port <free> --mode
-   visible`, then drive it only through the authenticated socket.
-4. Mount `epdisk1.img` in drive A: and run `INSTALL.BAT` from it. Untick
-   "Install Express Publisher" and tick "Install Atech FastFont". If Disk 2 is
-   requested, mount `epdisk2.img`; Disk 3 is only needed for the runtime
-   `DMFONT.RES` upgrade, which this campaign does not need.
-5. Run F42 through F48 in order. Record each dialog as a framebuffer capture,
-   and hash `SLVEFONT.DAT`, `MSTRFONT.DAT` and every face file after each cell
-   from the stopped image, not from the running guest.
-6. Quit through the socket, record emulated milliseconds and frames, hash the
-   stopped disk, and release the port and the machine directory.
+1. **Split the two gate readings (F44 continued).** Copy `DINGBAT2.FF1` to the
+   filename of a catalogue record that has no file present, for example
+   `MEMO.FF1` (master record 5, "Memo", ID 2749). If Available Fonts then lists
+   `Memo`, the catalogue keys the list by record filename and identity is not
+   consulted; if the copy is still ignored, identity is. This one run separates
+   the two readings that F44 could not.
+2. **Reach the application's own Typeface list.** Express Publisher's menus are
+   pointer-driven and the clone has no mouse driver: `CONFIG.SYS` carries only
+   `FILES=`, and no `MOUSE` file exists in `C:\DOS` or `C:\DESKMATE`, so no
+   `INT 33h` handler is present and pointer motion changes no pixels. Either
+   supply an `INT 33h` driver in a disposable clone (a lab decision about
+   third-party binaries, not a repository change) or find a keyboard route to
+   Choose Font. Until then the app-level list can only be cited from the FR-07
+   capture.
+3. **A genuinely new face.** Any registration of a face that is not in the
+   catalogue needs a catalogue record, which this project does not own and will
+   not fabricate. The legitimate variants are a purchased face the media already
+   installs (Disk 2 ships `DINGBAT2` and `SPRINGER`, and `SPRINGER` is already
+   registered) or a future independent reader that consumes the measured record
+   layout without claiming vendor interoperability.
 
-If the Font Install dialog cannot be reached, the checkpoint to record is the
-exact installer screen and the exact wording it reports, not an inference that
-registration is impossible.
+Operational notes for the next session, all confirmed here:
 
-## 8. Publication boundaries
+- Re-check custody before launching: no `86Box.exe`, no listener on the chosen
+  port, no `automation.token` in another campaign's machine directory. Port
+  `8785` was free and is the port these sessions used.
+- Launch with `tools/86box_launch.py --machine <clone> --port <free> --mode
+  visible` and drive it only through the authenticated socket, holding the
+  machine and advancing in 1,000 ms quanta.
+- **Eject drive A: before a reset.** A non-bootable floppy left mounted stalls
+  the cold boot at the BIOS banner; the guest then needs the floppy removed and
+  a hard reset.
+- Run `A:\EINSTALL` from Disk 1, accept `C:\EXPRESS\`, and expect a **Disk 3**
+  prompt for `DMFONT.RES`. The DeskMate-style Installation Program is a second
+  program: run `INSTPDM` from `C:\EXPRESS`.
+- In the options dialog, `Tab` reaches the five directory fields then the
+  options; focus is not drawn, so confirm each toggle by comparing the checkbox
+  glyph cells in the framebuffer. Only **Install Atech FastFont** is needed; OK
+  with nothing ticked answers "Nothing to install!".
+- In Select Fonts, the list boxes take the **extended** arrow codes (`0x150`
+  down, `0x148` up); a plain `0x50` is ignored. `Enter` on an Available item
+  moves it to Installed, and the INSTALL button commits.
+- Hash `SLVEFONT.DAT`, `MSTRFONT.DAT` and every face file from the **stopped**
+  image, not from the running guest, then quit through the socket and record
+  emulated milliseconds and frames.
+
+## 9. Publication boundaries
 
 - No commercial font bytes, no application executable, no installation media
   and no manual page is published here. Commercial resources appear only as
@@ -393,11 +580,14 @@ registration is impossible.
 - The private evidence for this campaign — extracted files, database dumps,
   Ghidra project, rendered manual pages, supplementary scripts — stays in
   `private-evidence/fr07b-font-registration-20261201` and is not committed.
-- Visual exemplars are **not applicable** to this phase: the only images
-  produced are third-party manual pages, which this project does not
-  redistribute.
+- Three native captures are published under the documentary-image
+  authorization: the Installation Program with only its font option ticked, the
+  "Unsupported fonts" notice, and the Select Fonts dialog after the control
+  registration. They show application chrome and the typeface names that the
+  manual's public appendix already lists; no glyph bitmap, no font byte and no
+  database record is reproduced. Manual pages remain unpublished.
 
-## 9. Verification
+## 10. Verification
 
 | Check | Result |
 | --- | --- |
@@ -409,11 +599,19 @@ registration is impossible.
 | Installed face hashes against the FF1 cross-application report | identical |
 | Ghidra import of `FONTINST.PDM` | imported and analysed: 130 functions, 6,000 instructions, 6 blocks |
 | String-reference scan | Capstone 5.0.7, 24 hits over 21 strings, reproducible from the stored bytes |
-| Emulator | none launched; no guest mutated; custody recorded as held by Telecommunications 005 |
+| Emulator | two sessions, port `8785`, 1,018,186 emulated ms and 68,868 frames total; custody verified free first |
+| F40 before-state | `SLVEFONT.DAT` `ad56f4d6…`, `MSTRFONT.DAT` `2a9bdec2…`, faces unchanged |
+| F41 install | runtime files installed; `DIR C:\EXPRESS\FONT` unchanged after it |
+| F42 lists | Available 5, Installed 4, matching the directory and `SLVEFONT` exactly |
+| F43 registration | `SLVEFONT.DAT` 5,405 bytes `cc2bd238…`; all five records byte-identical to their master records, zero differing offsets |
+| F43 no side effects | `MSTRFONT.DAT` and all seven face files unchanged |
+| F45 refusal | unsupported before and after the `+0x0A` probe; probe changed exactly one byte |
+| Repository checks | `python tools/audit_repository.py` and `reuse lint` run on the committed tree |
 
-What was **not** done: no native session, no registration, no rendering, no
-document save or reopen, no cold start, no before/after database comparison. The
-Ghidra import analysed only the loader's declared image, so the string table
-past that point has no cross-references in the project; the reference list above
-comes from the independent decoder sweep instead, and the import receipt is kept
-private as evidence rather than published as an analysis.
+What was **not** done: no synthetic face was registered, so no marker rendering,
+document save, cold reopen or extended-profile behaviour exists to report; the
+application's own Typeface list was not reached (§8). The Ghidra import analysed
+only the loader's declared image, so the string table past that point has no
+cross-references in the project; the reference list above comes from the
+independent decoder sweep instead, and the import receipt is kept private as
+evidence rather than published as an analysis.

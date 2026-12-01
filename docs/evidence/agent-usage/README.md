@@ -400,17 +400,19 @@ The initial supplemental receipt contract (schema version 1) includes:
   classification fixes. The corpus, extraction results and page counts are
   unchanged and no OCR page was repeated; token, credit and allowance figures
   remain unknown and absent rather than inferred.
-- [Express Publisher font registration checkpoint](freebuff-express-publisher-font-registration-001-20261201-checkpoint.json)
-  — checkpoint receipt for the
+- [Express Publisher font registration completion](freebuff-express-publisher-font-registration-001-20261201-completion.json)
+  — completion receipt for the
   [FR-07B registration qualification](../../research/express-publisher-font-registration-20261201.md).
-  Measurements are the campaign's own file and media hashes, its 242 database
-  records, three manual pages read as images, one Ghidra import and 24 decoder
-  string-reference hits; token, credit and allowance figures remain unknown and
-  absent rather than inferred. One emulator launch was attempted and refused at
-  the loopback port because Telecommunications 005 held two live stations, so
-  no guest ran: emulated time is recorded as absent rather than zero, no
-  registration, rendering or save is claimed, and the receipt names the blocked
-  Phase B cells that the continuation procedure covers.
+  Two emulated sessions on loopback port 8785, totalling 1,018,186 emulated
+  milliseconds and 68,868 frames, ran the application's documented installation
+  procedure, registered the shipped Dingbat2 control face and recorded both
+  synthetic marker faces as refused. Measurements are the campaign's own file
+  and media hashes, its 243 database records, three manual pages read as
+  images, one Ghidra import, 24 decoder string-reference hits and three
+  published reference images; token, credit and allowance figures remain
+  unknown and absent rather than inferred. The receipt names the cells that
+  could not run and the single catalogue probe that would settle the remaining
+  discriminator.
 
 Freebuff's initial read-only evaluation reported that its agent tools did not
 expose model identity, context size or quota. The desktop model selector and

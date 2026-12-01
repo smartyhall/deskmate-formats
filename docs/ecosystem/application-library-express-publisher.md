@@ -229,16 +229,18 @@ installation. This page records the observation for campaign
   not FF1, and its distribution carries no FF1 resource and no DeskMate font
   module. Print Magic is still uncompared. See the
   [FF1 cross-application report](../research/ff1-cross-application-20261129.md).
-- Complete a measured Font Install registration so a project-built face can be
-  selected, rendered and saved in Express Publisher. The documented procedure
-  is now established from the manual (copy the face into the font directory,
-  run the Installation Program, tick **Install Atech FastFonts**, highlight and
-  double-click, then press **Install**, twelve faces at a time), the media
-  inventory and the database structure are measured, and the native trial is
-  queued as an executable matrix in the
-  [FR-07B record](../research/express-publisher-font-registration-20261201.md).
-  `DINGBAT2.FF1` is already present in this baseline's font directory but
-  absent from `SLVEFONT.DAT`, so it is the natural unregistered control face.
+- Registration in Express Publisher is a **catalogue operation, not an FF1
+  conversion**. The [FR-07B record](../research/express-publisher-font-registration-20261201.md)
+  now contains the measured result: the documented procedure (copy the face
+  into the font directory, run the Installation Program, tick **Install Atech
+  FastFonts**, highlight and double-click, then press **Install**, twelve faces
+  at a time) ran end to end, the shipped `DINGBAT2.FF1` control registered, and
+  both project-built marker faces were refused as unsupported. Installed Fonts
+  is the `SLVEFONT.DAT` record set and Available Fonts is the subset of faces
+  the master catalogue accounts for, so a project-built face cannot be
+  registered without a `MSTRFONT.DAT` entry the project does not own. The
+  remaining work is an independent reader of the measured record layout, not
+  another native trial; the one cheap discriminator left is written up there.
 - Analyse the existing qualified `SYNTH02.EPD` container against the `.EPB`
   package format, and compare it with additional controlled specimens written
   through the same save path, varying frame count, fonts, and page size rather
