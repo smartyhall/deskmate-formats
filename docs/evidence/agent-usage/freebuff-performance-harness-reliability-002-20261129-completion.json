@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff desktop coding agent",
+  "campaign_id": "freebuff/performance-harness-reliability-002",
+  "checkpoint": "completion-before-handoff",
+  "observed_at_utc": "2026-11-29T17:11:17Z",
+  "observed_at_note": "The UTC reading taken at the final local verification run, immediately before the campaign's committing checkpoint. The commit that ships this receipt is later than the reading, as it must be.",
+  "git_revision": "d21e17ff15d13bb51d9cf1333c3560c73af2de1a",
+  "git_revision_note": "The PR #251 head this campaign branched from. The branch freebuff/performance-harness-reliability-002 and the pull request carry the committed checkpoint's identity; a receipt cannot contain the commit it is committed in.",
+  "execution_mode": "local desktop agent in one dedicated worktree (.worktrees/performance-harness-reliability-002). No other worktree, branch, interpreter, emulator or process was modified; no production Supervisor path was touched; no hosted CI job was polled.",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools and not independently verified. No paid provider was connected, no credits purchased and no worker dispatched.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "deskmate_formats.perf coverage-v1; unittest; ruff; REUSE",
+    "detail": "The campaign's coverage subcommand and evidence generator over the preserved public projections, the two focused portable test modules, and the repository checks over the changed files."
+  },
+  "coverage": "Completion of the authorized scope: the mechanism derived from the preserved records, criterion coverage-v1 implemented and integrated into the sampler, runner, report and CLI, 33 new portable regressions, a deterministic evidence generator and its JSON, the campaign report, the harness documentation update, and these receipts. Conservative comparison qualification is preserved: no tolerance was widened, the CPU and memory dimensions are untouched, and schema 3 reports are not comparable with schema 2 ones. Not done: no full-suite benchmark, no emulator, no production Supervisor modification, no optimization, no noise threshold adopted, no self-merge and no CI polling.",
+  "attribution_limits": "The reassessed measurements are PR #251's; this campaign measured only its own focused test runs and a read-only replay. Sample counts, spans, gaps and per-sample costs are harness observations on a shared laboratory VM; host CPU and memory are not provider consumption. No per-campaign or account-level provider allowance is observable to the agent.",
+  "status": "completion: implementation, regressions, evidence and report ready for independent review; pushed for handoff, not merged",
+  "measurements": [
+    {
+      "name": "preserved_runs_reassessed",
+      "value": 3,
+      "unit": "run reports",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "2026-11-29T17:10:49Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "preserved_runs_reassessed_complete",
+      "value": 3,
+      "unit": "run reports",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "2026-11-29T17:10:49Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "preserved_input_files_modified",
+      "value": 0,
+      "unit": "files",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "2026-11-29T17:11:17Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "new_portable_regressions",
+      "value": 33,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "2026-11-29T17:11:17Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "new_portable_regressions_passing",
+      "value": 33,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "2026-11-29T17:11:17Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "harness_regressions_passing",
+      "value": 116,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "2026-11-29T17:11:17Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "harness_regressions_skipped",
+      "value": 1,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "2026-11-29T17:11:17Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "evidence_json_regenerations_identical",
+      "value": 1,
+      "unit": "comparisons",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "2026-11-29T17:11:17Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "full_suite_runs",
+      "value": 0,
+      "unit": "runs",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "emulator_sessions",
+      "value": 0,
+      "unit": "sessions",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "completion",
+      "reset_boundary": null
+    }
+  ],
+  "measurement_note": "Test counts are the campaign's own unittest runs; the single skip is the harness's documented self-measurement skip, not a disabled check. The zero-valued measurements record that no full-suite run and no emulator session took place. Token, credit and allowance figures were not observable to the agent and are absent rather than inferred.",
+  "private_evidence": "None. The campaign read committed projections only, and the committed evidence JSON records each input's SHA-256 before and after to show they were not edited."
+}

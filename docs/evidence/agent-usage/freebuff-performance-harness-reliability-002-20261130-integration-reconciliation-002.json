@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff desktop coding agent",
+  "campaign_id": "freebuff/performance-harness-reliability-002",
+  "checkpoint": "integration-reconciliation-003",
+  "observed_at_utc": "2026-11-30T10:50:00Z",
+  "observed_at_note": "Approximate UTC reading taken while writing this receipt. The commit that ships it is later than the reading, as it must be.",
+  "git_revision": "80321b082933c13610a7125b3afff5f07a50ea60",
+  "git_revision_note": "The exact head at which the hosted matrix completed with every workflow passing, and the campaign content this receipt reconciles. No campaign source or test file changed in the merge, so the merged tree (0ad2039) carries that content unchanged; the focused checks below were re-run on the merged tree, not on the pre-merge checkout. The reconciliation commit is identified by the branch freebuff/performance-harness-reliability-002 and pull request #252; a receipt cannot contain the commit it is committed in.",
+  "merged_main": "8f72ca601c1ed1e4a84726d8ed530b62d6522b37",
+  "merged_main_note": "origin/main after PR #256 (FR-07 FF1 cross-application), which is the only change since the previous reconciliation merged 9dd5bdb (Telecommunications 004, CI performance baseline 001, FR-03 Home Organizer). The reconciliation merge applied with one conflict, in docs/evidence/agent-usage/README.md, where both sides had appended ledger entries; it was resolved by keeping both sides' entries in place, so no entry was removed, reordered or reworded. The resolution is a pure addition: 12 lines added, none removed.",
+  "execution_mode": "local desktop agent in the existing worktree (.worktrees/performance-harness-reliability-002). No other worktree, branch or interpreter was modified; no emulator was launched; no production Supervisor path was touched; no full-suite performance benchmark or campaign measurement was repeated; hosted CI was not polled and the pull request was not merged.",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools and not independently verified. No paid provider was connected, no credits purchased and no worker dispatched.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "deskmate_formats.perf coverage-v1 (composite); unittest; ruff; REUSE; python -m build; audit_repository",
+    "detail": "The reconciliation merge, a byte-for-byte comparison of PR #251's measurement records against main, the campaign's two focused harness test modules, a byte-identical round trip of the deterministic evidence generator, the coverage subcommand over the three preserved projections, and the repository checks over the merged tree."
+  },
+  "coverage": "Third integration-only reconciliation of PR #252. origin/main at 8f72ca6 was merged into the campaign branch, with one usage-ledger conflict resolved by retaining both sides' entries. Preserved unchanged: PR #251's three measurement projections, conditions and comparison records and its qualification report (byte-identical to main), the coverage-v1 criterion, per-iteration qualification, the legacy reassessment refusals, the 45 coverage regressions, the hosted-CI triage record with its verbatim tracebacks, and the separate Supervisor cancellation-race investigation specification. Not done: no measurement repeated, no research reopened, no full-suite benchmark, no emulator, no production Supervisor modification, no relaxation of any gate, no self-merge and no hosted CI polling.",
+  "attribution_limits": "The reassessed measurements are PR #251's; this reconciliation measured only its own focused test runs, a deterministic regeneration comparison and a read-only replay. Sample counts, spans, gaps and per-sample costs are harness observations on a shared laboratory VM; host CPU and memory are not provider consumption. No per-campaign or account-level provider allowance is observable to the agent. The hosted matrix result at 80321b0 was taken from the integration handoff's check state, not by polling.",
+  "status": "reconciliation: origin/main 8f72ca6 merged with one ledger conflict resolved by keeping both sides, #251 records byte-identical, focused checks and repository audit passing on the merged tree; ready for independent integration review, not merged",
+  "measurements": [
+    {
+      "name": "merge_conflicts_resolved_manually",
+      "value": 1,
+      "unit": "conflicts",
+      "scope": "reconciliation",
+      "semantics": "delta",
+      "observed_at": "2026-11-30T10:50:00Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "ledger_entries_removed_by_resolution",
+      "value": 0,
+      "unit": "entries",
+      "scope": "reconciliation",
+      "semantics": "delta",
+      "observed_at": "2026-11-30T10:50:00Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "preserved_measurement_records_changed",
+      "value": 0,
+      "unit": "files",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "2026-11-30T10:50:00Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "coverage_regressions_passing",
+      "value": 45,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "2026-11-30T10:50:00Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "harness_regressions_passing",
+      "value": 116,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "2026-11-30T10:50:00Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "harness_regressions_skipped",
+      "value": 1,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "2026-11-30T10:50:00Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "evidence_regeneration_round_trips_identical",
+      "value": 1,
+      "unit": "comparisons",
+      "scope": "reconciliation",
+      "semantics": "delta",
+      "observed_at": "2026-11-30T10:50:00Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "coverage_subcommand_exit_status",
+      "value": 0,
+      "unit": "exit status",
+      "scope": "reconciliation",
+      "semantics": "delta",
+      "observed_at": "2026-11-30T10:50:00Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "reuse_compliant_files",
+      "value": 2448,
+      "unit": "files",
+      "scope": "repository",
+      "semantics": "delta",
+      "observed_at": "2026-11-30T10:50:00Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "repository_audit_source_files",
+      "value": 4900,
+      "unit": "files",
+      "scope": "repository",
+      "semantics": "delta",
+      "observed_at": "2026-11-30T10:50:00Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "repository_audit_fixtures",
+      "value": 368,
+      "unit": "files",
+      "scope": "repository",
+      "semantics": "delta",
+      "observed_at": "2026-11-30T10:50:00Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "full_suite_runs",
+      "value": 0,
+      "unit": "runs",
+      "scope": "reconciliation",
+      "semantics": "delta",
+      "observed_at": "reconciliation completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "emulator_sessions",
+      "value": 0,
+      "unit": "sessions",
+      "scope": "reconciliation",
+      "semantics": "delta",
+      "observed_at": "reconciliation completion",
+      "reset_boundary": null
+    }
+  ],
+  "measurement_note": "Test counts are the campaign's own unittest runs on the merged tree; the single skip is the harness's documented self-measurement skip, not a disabled check. merge_conflicts_resolved_manually is one because both sides appended to the usage ledger; the resolution kept every entry from both sides, which is why ledger_entries_removed_by_resolution is zero. preserved_measurement_records_changed covers PR #251's three projections, its conditions and comparison files and its qualification report, each compared against main with git diff, and is zero; the coverage evidence file differs from main only because this branch adds it. evidence_regeneration_round_trips_identical records that regenerating the evidence file reproduced the committed bytes exactly (SHA-256 179f5959f032f0f8bd966b5ba99d38e0c56333b69d358b6294cc4956fa887c0f) and left the tree clean. The larger REUSE and audit counts than the previous reconciliation are the FR-07 campaign's files plus this round's own record, not a change in this campaign's measurement scope. The zero-valued measurements record that no full-suite benchmark and no emulator session took place. Token, credit and allowance figures were not observable to the agent and are absent rather than inferred.",
+  "private_evidence": "None. The reconciliation read committed records only and added no private material."
+}
