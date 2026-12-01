@@ -14,6 +14,13 @@
 # suites. Each required context depends on the shared job and fails when it did
 # not succeed, so a shared failure, cancellation or skip can never leave four
 # green contexts with nothing behind them.
+#
+# Moving a check into the shared job does not move the tools its *tests* need. The
+# portable suite exercises the Supervisor checkpoint validation, which runs
+# `python -m reuse lint` as an external procedure on the controller interpreter,
+# so every required context installs REUSE as a test dependency regardless of
+# where the licensing check itself runs. Installing only the build backend there
+# failed all four legs at head 9eb8a05 (PR #264, run 46621613576).
 name: Portable tests and packaging
 
 on:
@@ -184,10 +191,15 @@ jobs:
         if: ${{ steps.selection.outputs.mode == 'full-portable-suite' }}
         run: 'echo "Full portable selection: this required context builds and installs the wheel for this platform and interpreter, checks imports and CLI entry points, and runs the portable suite, the observer tests without the image extra, the deployment-script portability tests and the official MCP SDK stdio integration. Licence declarations, Ruff static analysis and the repository audit are shared invariant checks: they run once in the invariant checks (Linux) job, and this context fails when that job does not succeed."'
       # This leg still builds the wheel itself, so it installs the build backend.
-      # The licence, lint and audit tooling belongs to the shared invariant job.
-      - name: Install the build backend
+      # The licence, lint and audit *checks* belong to the shared invariant job, but
+      # REUSE must still be importable here: the portable suite drives the Supervisor
+      # checkpoint validation, whose `reuse` step is `python -m reuse lint` on the
+      # controller interpreter (src/deskmate_formats/supervisor/procedures.py). That
+      # makes REUSE a test dependency of all four legs, not only a top-level check.
+      # Ruff has no such caller, so it stays out of the matrix.
+      - name: Install the build backend and the test dependencies
         if: ${{ steps.selection.outputs.portable == 'true' }}
-        run: python -m pip install build
+        run: python -m pip install build "reuse[charset-normalizer]"
       - name: Build wheel and source archive
         if: ${{ steps.selection.outputs.portable == 'true' }}
         run: python -m build

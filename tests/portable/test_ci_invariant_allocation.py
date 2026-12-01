@@ -114,11 +114,38 @@ def job_settings(block):
     return settings
 
 
+# The complete prerequisite gate. It is pinned literally because substring
+# assertions on its two halves both hold when `||` is weakened to `&&`, and a
+# conjunction skips the gate whenever only one prerequisite failed.
+GATE_CONDITION = (
+    "if: ${{ needs.changes.result != 'success' "
+    "|| needs.invariants.result != 'success' }}"
+)
+
+
 def build(paths, *, event="pull_request", root=ROOT):
     return ci_scope.build_manifest(
         event=event, paths=set(paths), revision=REVISION, root=root,
         generated_at="2026-12-01T00:00:00Z",
     )
+
+
+def gate_step(text):
+    """Return the required context's prerequisite gate step from a workflow text."""
+    return next(
+        step for step in step_blocks(job_blocks(text)["portable"])
+        if step_name(step) == "Require successful qualification prerequisites"
+    )
+
+
+def assert_complete_gate(test, text):
+    """Assert the gate is the complete logical OR of both prerequisites and exits."""
+    gate = gate_step(text)
+    test.assertEqual(
+        [line.strip() for line in gate if line.strip().startswith("if:")],
+        [GATE_CONDITION],
+    )
+    test.assertTrue(any("exit 1" in line for line in gate))
 
 
 class SharedJobStructureTests(unittest.TestCase):
@@ -150,6 +177,34 @@ class SharedJobStructureTests(unittest.TestCase):
             with self.subTest(check=check):
                 self.assertIn(step, shared_steps)
                 self.assertNotIn(step, matrix_steps)
+
+    def test_each_leg_installs_the_reuse_cli_its_tests_invoke(self):
+        # Consolidating the licensing *check* does not make REUSE optional for the
+        # matrix. The portable suite drives the Supervisor checkpoint validation,
+        # which runs `python -m reuse lint` on the controller interpreter, so the
+        # tool is a test dependency of all four legs. At head 9eb8a05 every leg
+        # installed only `build`; the reuse step exited 1 with no module and four
+        # Supervisor tests failed on all four legs (run 46621613576).
+        install = next(
+            step for step in step_blocks(self.matrix)
+            if step_name(step) == "Install the build backend and the test dependencies"
+        )
+        run = " ".join(install)
+        self.assertIn('"reuse[charset-normalizer]"', run)
+        self.assertIn("python -m pip install build", run)
+
+    def test_the_portable_suite_still_depends_on_the_reuse_cli(self):
+        # The reason the dependency is retained above. If the Supervisor procedures
+        # ever stop invoking REUSE, this test is the place that says so, rather than
+        # the matrix install quietly carrying an unused tool.
+        procedures = (
+            ROOT / "src/deskmate_formats/supervisor/procedures.py"
+        ).read_text(encoding="utf-8")
+        self.assertIn('return ["-m", "reuse", "lint"]', procedures)
+        workspace = (
+            ROOT / "src/deskmate_formats/supervisor/workspace.py"
+        ).read_text(encoding="utf-8")
+        self.assertIn('("reuse", ("tool", "-m", "reuse", "lint"))', workspace)
 
     def test_required_contexts_keep_platform_specific_qualification(self):
         matrix_steps = step_names(self.matrix)
@@ -202,14 +257,24 @@ class FailClosedDependencyTests(unittest.TestCase):
                 self.assertNotIn(f"needs.invariants.result == '{result}'", self.matrix)
 
     def test_required_context_does_not_continue_past_a_failed_gate(self):
-        gate = next(
-            step for step in step_blocks(job_blocks(source())["portable"])
-            if step_name(step) == "Require successful qualification prerequisites"
-        )
-        self.assertTrue(any("exit 1" in line for line in gate))
-        for line in gate:
+        assert_complete_gate(self, source())
+        for line in gate_step(source()):
             if line.strip().startswith("continue-on-error"):
                 self.fail("a failing prerequisite gate must not continue on error")
+
+    def test_gate_assertion_rejects_a_weakened_conjunction(self):
+        # Mutation control for the assertion above. Substring checks on the two
+        # halves of the condition still hold when `||` becomes `&&`, so the whole
+        # condition has to be pinned for the regression to be real.
+        weakened = source().replace(
+            GATE_CONDITION, GATE_CONDITION.replace(" || ", " && ")
+        )
+        self.assertNotEqual(weakened, source())
+        joined = " ".join(job_blocks(weakened)["portable"])
+        self.assertIn("if: ${{ needs.changes.result != 'success'", joined)
+        self.assertIn("needs.invariants.result != 'success'", joined)
+        with self.assertRaises(AssertionError):
+            assert_complete_gate(self, weakened)
 
     def test_shared_job_is_itself_fail_closed_on_classification(self):
         self.assertIn("needs: changes", self.shared)
@@ -381,6 +446,38 @@ class ManifestAllocationValidationTests(unittest.TestCase):
         shared = manifest["check_allocation"]["shared_invariant_job"]
         shared["selection_gated_checks"] = ["static_analysis"]
         self.assertRefused(manifest, "must partition allocated_checks")
+
+    def test_an_unconditional_check_must_also_be_active(self):
+        # "Ruff and the audit always run" and "Ruff and the audit are inactive"
+        # are contradictory claims the partition check cannot see, because it only
+        # compares the two declarations with each other.
+        manifest = build(SITE_PATHS)
+        shared = manifest["check_allocation"]["shared_invariant_job"]
+        shared["unconditional_checks"] = list(ci_scope.INVARIANT_CHECKS)
+        shared["selection_gated_checks"] = []
+        self.assertRefused(manifest, "unconditional_checks must also be active")
+
+    def test_the_aggregate_platform_inventory_cannot_be_reduced(self):
+        manifest = build({CODE_PATH})
+        contexts = manifest["check_allocation"]["required_contexts"]
+        contexts["platform_checks"] = [
+            "manifest_validation", *ci_scope.GUARDED_PLATFORM_CHECKS
+        ]
+        self.assertRefused(
+            manifest, "must declare the complete platform-check inventory"
+        )
+
+    def test_a_context_platform_inventory_cannot_be_reduced(self):
+        manifest = build({CODE_PATH})
+        contexts = manifest["check_allocation"]["required_contexts"]["contexts"]
+        contexts[ci_scope.REQUIRED_CONTEXTS[1]]["platform_checks"] = [
+            "manifest_validation", *ci_scope.GUARDED_PLATFORM_CHECKS
+        ]
+        self.assertRefused(
+            manifest,
+            "required context 'ubuntu-latest / Python 3.14' must declare the "
+            "complete platform-check inventory",
+        )
 
     def test_context_cannot_give_up_platform_qualification(self):
         manifest = build({CODE_PATH})

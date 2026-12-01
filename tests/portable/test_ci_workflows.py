@@ -126,8 +126,12 @@ class RequiredContextTests(unittest.TestCase):
             "the shared invariant job must run the licence declarations",
         )
         self.assertFalse(
-            any("reuse lint" in line for line in indented_block(source(CI), "portable")),
-            "licensing must not be duplicated back into the required contexts",
+            any(
+                line.strip().startswith("run:") and "reuse lint" in line
+                for line in indented_block(source(CI), "portable")
+            ),
+            "the licensing check must not be duplicated back into the required "
+            "contexts; the tool is installed there as a test dependency",
         )
         lines = source(CI).splitlines()
         index = next(
@@ -170,8 +174,13 @@ class FailClosedPrerequisiteTests(unittest.TestCase):
 
     def test_unhappy_prerequisite_fails_the_required_job(self):
         block = " ".join(indented_block(source(CI), "portable"))
-        self.assertIn("if: ${{ needs.changes.result != 'success'", block)
-        self.assertIn("needs.invariants.result != 'success'", block)
+        # The whole condition, not its two halves: `||` weakened to `&&` satisfies
+        # both substring checks and then skips the gate with one prerequisite bad.
+        self.assertIn(
+            "if: ${{ needs.changes.result != 'success' "
+            "|| needs.invariants.result != 'success' }}",
+            block,
+        )
         self.assertIn("exit 1", block)
         # A success-only gate would silently skip the failing step and leave the
         # job green with nothing behind it. That holds for either prerequisite.

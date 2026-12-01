@@ -78,30 +78,46 @@
     {"label": "measured", "metric": "pre-change aggregate runner minutes per full-selection run", "value": 33.28, "unit": "runner_minutes"},
     {"label": "measured", "metric": "pip install build ruff reuse[charset-normalizer], cold cache, Windows host", "value": 26.8, "unit": "duration_seconds"},
     {"label": "measured", "metric": "pip install build, cold cache, Windows host", "value": 3.8, "unit": "duration_seconds"},
-    {"label": "measured", "metric": "distributions resolved by the current tool install", "value": 17, "unit": "distributions"},
-    {"label": "measured", "metric": "distributions resolved by the retained build-backend install", "value": 5, "unit": "distributions"},
+    {"label": "measured", "metric": "distributions resolved by the base tool install (build, ruff, reuse)", "value": 17, "unit": "distributions"},
+    {"label": "measured", "metric": "distributions resolved by the retained install (build, reuse)", "value": 15, "unit": "distributions"},
+    {"label": "measured", "metric": "distributions a build-only install would resolve (withdrawn allocation)", "value": 5, "unit": "distributions"},
     {"label": "measured", "metric": "portable test modules at this revision", "value": 159, "unit": "modules"}
   ],
-  "projection": {
-    "label": "projected",
-    "removed_from_matrix_seconds": 44.3,
-    "removed_from_matrix_seconds_upper": 56.9,
-    "shared_job_cost_seconds": 23.8,
-    "net_runner_minutes_per_pull_request": 0.34,
-    "net_runner_minutes_per_pull_request_upper": 0.55,
-    "elapsed_time_change_seconds": 0,
-    "site_only_net": "approximately zero; not measured",
+  "outcome": {
+    "label": "negative result",
+    "removed_from_matrix_seconds": 31.7,
+    "shared_job_cost_seconds": 31,
+    "shared_job_cost_source": "measured, run 46621613576 job 142552602869, 2026-12-01T09:57:00Z to 09:57:31Z",
+    "install_saving": "withdrawn: the independent review restored reuse[charset-normalizer] to every matrix leg because the portable suite invokes python -m reuse lint through the Supervisor checkpoint validation",
+    "net_runner_minutes_per_pull_request": 0.01,
+    "net_runner_minutes_basis": "31.7 s removed minus 31 s added = 0.7 s, inside the 648-932 s spread of one Windows leg in the pre-change sample",
+    "elapsed_time_change_seconds": 21,
+    "elapsed_time_change_seconds_upper": 25,
+    "elapsed_time_basis": "the shared job is a sequential prerequisite: 31 s added to every leg's start minus the 6.4-9.6 s each leg stops running",
+    "site_only_net": "a small loss on both measures; still not measured",
     "roadmap_projection_runner_minutes": 2.0,
-    "difference_reason": "the roadmap bundle included wheel build, install, import checks, observer tests, MCP stdio and deployment tests, which dependency verification shows are platform-observable and must stay in the matrix"
+    "difference_reason": "the roadmap bundle included wheel build, install, import checks, observer tests, MCP stdio and deployment tests, which dependency verification shows are platform-observable and must stay in the matrix",
+    "recommendation": "withdraw; report section 11 records the negative result and asks for closure without merge"
+  },
+  "hosted_observations": {
+    "run": 46621613576,
+    "head": "9eb8a05ed552fff581d16a7ef5b1263dfd6979d8",
+    "changes": "success",
+    "invariant_checks_linux": "success, 31 s, the three checks ran once",
+    "matrix_legs": "failure on all four legs: reuse step exit_status 1, validation blocked, four Supervisor tests failed",
+    "cause": "the matrix install step had been narrowed to build alone; the Supervisor checkpoint validation the portable suite drives runs python -m reuse lint on the controller interpreter",
+    "fix": "Install the build backend and the test dependencies: build and reuse[charset-normalizer]"
   },
   "verification": {
     "unittest_ci_scope": "6 tests, OK",
     "unittest_ci_selection_manifest": "47 tests, OK",
     "unittest_ci_workflows": "16 tests, OK",
-    "unittest_ci_invariant_allocation": "32 tests, OK",
-    "unittest_ci_modules_combined": "101 tests, OK",
+    "unittest_ci_invariant_allocation": "38 tests, OK",
+    "unittest_ci_modules_combined": "107 tests, OK",
+    "supervisor_tests_that_failed_hosted": "the four tests named in run 46621613576 pass locally at this head with REUSE installed",
+    "reuse_cli_mechanism": "python -m reuse lint exits 1 with 'No module named reuse' in a bare virtual environment and reports the tree compliant where REUSE is installed",
     "ruff": "python -m ruff check src tests/portable tools - all checks passed",
-    "workflow_yaml": "parsed with js-yaml read-only from a sibling worktree's node_modules; three jobs; invariants 11 steps on ubuntu-latest; portable 18 steps with needs [changes, invariants] and an unchanged name and matrix",
+    "workflow_yaml": "parsed with js-yaml installed into a temporary directory outside the project; three jobs; invariants 11 steps on ubuntu-latest; portable 18 steps with needs [changes, invariants], an unchanged name and matrix, the complete OR gate condition and the build-plus-REUSE install step",
     "cli_validation": [
       "full selection: exit 0, portable=true, mode=full-portable-suite, shared active checks = 3",
       "site-only selection: exit 0, portable=false, mode=site-only-licensing, shared active checks = reuse_lint",
@@ -116,13 +132,15 @@
     "artifact download by a fifth consumer under permissions: contents: read",
     "site-only licensing failure reaching a required context on a hosted run",
     "absence of a collision between the new job name and the four protected contexts on a hosted run",
-    "the projected aggregate runner-minute saving"
+    "the corrected aggregate runner-minute and elapsed-time figures end to end; they are composed from measured components",
+    "a hosted run of the corrected head, including the four Supervisor tests"
   ],
   "limitations": [
     "no disposable pull request, main push or dispatch was created",
     "workflow tests read YAML as text with a small structural parser; external parsing was performed once and is not part of the suite",
-    "the archive-content audit now inspects Linux-built archives; member-and-content equivalence is argued, not demonstrated byte-for-byte",
-    "the shared job pins Python 3.13, so a 3.14-only lint regression would surface on the nightly full matrix"
+    "the archive-content audit now inspects Linux-built archives only; its content rules have no OS branch, but the archive inventory built on Windows is no longer observed and equivalence is argued, not demonstrated byte-for-byte",
+    "the shared job pins Python 3.13 and is the only job running Ruff or the repository audit, and the nightly schedule runs the same workflow, so Python-3.14-only lint or audit coverage is removed rather than deferred",
+    "REUSE remains a test dependency of every matrix leg, so the shared job removes its execution only, not its installation"
   ],
   "scope_notes": [
     "no documentation-aware routing, Supervisor isolation, sharding, Python-version tiering or caching",

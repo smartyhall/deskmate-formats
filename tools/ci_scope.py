@@ -21,6 +21,14 @@ shared job did not succeed. Moving one of those checks back into the matrix, or 
 required context that stops depending on the shared job, is a validation failure
 rather than a silent change in what a green required context means.
 
+The allocation is also checked for internal consistency, because a self-consistent
+but reduced claim would otherwise validate: every declared unconditional check must
+also be *active*, and the platform-check inventory must be declared in full at both
+the aggregate and the per-context level, then matched by the active lists. A manifest
+that records "Ruff always runs" while also recording Ruff inactive, or that trims a
+platform check out of the declaration and the active list together, describes less
+qualification than four green contexts are taken to mean.
+
 Usage::
 
     python tools/ci_scope.py               # classify this event, write the manifest
@@ -513,6 +521,12 @@ def _validate_allocation(
             if sorted(active) != sorted(wanted):
                 fail("shared_invariant_job.active_checks must be "
                      + ", ".join(wanted) + " for this selection")
+    # A check cannot be both unconditional and inactive. The partition above only
+    # compares the two declarations with each other, so it accepts "all three are
+    # unconditional" alongside an active list of one.
+    inactive = [check for check in unconditional if check not in active]
+    if inactive:
+        fail("unconditional_checks must also be active: " + ", ".join(inactive))
 
     contexts = allocation.get("required_contexts")
     if not isinstance(contexts, dict):
@@ -547,6 +561,13 @@ def _validate_allocation(
         if duplicated:
             fail("invariant checks must not be duplicated in the required "
                  "contexts: " + ", ".join(duplicated[:5]))
+        if sorted(platform) != sorted(PLATFORM_CHECKS):
+            # The inventory is a declaration of what the four contexts own, so it
+            # must name all of it: trimming the declaration and the active list
+            # together would otherwise describe a smaller platform qualification
+            # while still validating.
+            fail("required_contexts.platform_checks must declare the complete "
+                 "platform-check inventory: " + ", ".join(PLATFORM_CHECKS))
 
     active_platform = _strings(contexts.get("active_platform_checks"))
     if active_platform is None:
@@ -596,6 +617,9 @@ def _validate_allocation(
             if duplicated:
                 fail(f"required context {name!r} must not duplicate the shared "
                      "invariant checks: " + ", ".join(duplicated[:5]))
+            if sorted(entry_platform) != sorted(PLATFORM_CHECKS):
+                fail(f"required context {name!r} must declare the complete "
+                     "platform-check inventory")
         entry_active = _strings(entry.get("active_platform_checks"))
         if entry_active is None:
             fail(f"required context {name!r} is missing active_platform_checks")

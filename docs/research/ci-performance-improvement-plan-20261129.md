@@ -4,12 +4,15 @@
 (CI-OPT-002) is implemented on a review branch** and is recorded in
 [CI scheduling and auditable selection manifests](ci-scheduling-and-selection-manifests-001-20261201.md),
 which also lists the hosted behaviour that only an integration run can confirm.
-**Phase 1a′ (CI-OPT-002b) is implemented on a review branch** and is recorded in
+**Phase 1a′ (CI-OPT-002b) was implemented on a review branch and measured: the result
+is negative**, recorded in
 [OS-independent CI invariant consolidation](ci-invariant-consolidation-001-20261201.md).
-That record also corrects this plan's Phase 1a′ projection: dependency verification
-shows that only REUSE, Ruff and the repository audit are genuinely invariant, so the
-achievable net is about **0.3–0.6 runner minutes per pull request**, not the 1.5–2
-the row below estimated for a bundle that also moved platform-observable work.
+Dependency verification leaves only REUSE, Ruff and the repository audit genuinely
+invariant, and REUSE is also a test dependency the matrix must keep installing, so
+the shared job does not remove its install either. Hosted measurement puts the
+removed work at 31.7 s and the shared job at 31 s: a wash on aggregate runner
+minutes and ~20 s worse on elapsed time. That record recommends withdrawal rather
+than merge, and this plan's 1.5–2 runner-minute Phase 1a′ estimate is not achievable.
 Companion to [CI performance baseline 001](ci-performance-baseline-001-20261129.md),
 which supplies every measurement quoted here.
 
@@ -70,7 +73,7 @@ which check and its net saving is projected, not measured.
 
 | Change | Evidence | Risk | Verification |
 | --- | --- | --- | --- |
-| Consolidate OS-independent audits into one Linux job: REUSE, wheel build, install, import check, observer tests, MCP stdio tests, repository audit, Ruff, deployment tests | ~58 s Windows + ~26 s Ubuntu per leg, four repeats = 2.8 duplicated runner min/PR | Low | Before/after on one PR: identical step conclusions on the merged job; measured net runner-minute saving |
+| Consolidate OS-independent audits into one Linux job: REUSE, wheel build, install, import check, observer tests, MCP stdio tests, repository audit, Ruff, deployment tests | Bundle estimate ~58 s Windows + ~26 s Ubuntu per leg = 2.8 duplicated runner min/PR, but only ~32 s of it is genuinely invariant | Low | **Measured 2026-12-01: 31.7 s removed vs 31 s added ≈ 0.01 runner min/PR, +21–25 s elapsed — negative result, recommend withdrawal** (report §11) |
 | Keep platform-specific installation, packaging and import checks on both operating systems | Windows install/build is 21–29 s and behaves differently (copy-mode venvs, no symlink privilege) | — | Both OS legs still build and install the wheel and run `tools/check_install.py` |
 
 **Explicit non-goal:** consolidation must not claim an elapsed-time reduction — the
@@ -221,7 +224,7 @@ observer/MCP (13.4 s), Calendar (10.5 s), Draw (7.2 s).
 | Order | Assignment | Content | Review gate |
 | --- | --- | --- | --- |
 | 1 | CI-OPT-002 | Concurrency keyed by event; selection manifest + fail-closed aggregator; site-only REUSE in a required context; nightly + manual full | Independent review; no routing change |
-| 2 | CI-OPT-002b | Consolidate OS-independent invariant checks | Measured before/after net runner-minute saving; no elapsed claim |
+| 2 | CI-OPT-002b | Consolidate OS-independent invariant checks | **Measured 2026-12-01: negative (~0.01 runner min, +21–25 s elapsed); recommend withdrawal** |
 | 3 | CI-OPT-003 | Documentation-aware tiers A/B with T1/T2 format selection | Selection-correctness replay required |
 | 4 | CI-OPT-004 | Supervisor isolation for isolated format changes | Dependency-boundary re-verification at the implemented revision |
 | 5 | CI-OPT-005 | Windows sharding evaluation | Measured duplicate cost, disjoint-shard run and aggregator-name proof |

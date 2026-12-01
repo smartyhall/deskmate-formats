@@ -2,9 +2,11 @@
 
 **Status:** Phase 1a′ of the
 [CI performance improvement plan](ci-performance-improvement-plan-20261129.md)
-implemented on a review branch. This document records what changed, why each check
-was classified as it was, the pre-change hosted reference, and what only a hosted
-run can confirm. Nothing was self-merged, no pull request was created for
+implemented on a review branch, **then measured after independent review
+(2026-12-01) and found to be a negative result: §11 recommends withdrawal rather
+than merge.** This document records what changed, why each check was classified as
+it was, the pre-change hosted reference, the measured hosted outcome, and what only
+a hosted run can confirm. Nothing was self-merged, no pull request was created for
 measurement, and no `main` push or workflow dispatch was manufactured.
 
 **Campaign:** `ci-invariant-consolidation-001` (Freebuff, CI-OPT-002b)
@@ -58,7 +60,7 @@ legs per matrix cell (§5.1); they are context for the classification, not its b
 | Validate the selection manifest (fail closed) | 0.5 / 1.0 | 1.0 / 1.5 | Engine of the fail-closed contract | **Stays** — a required context must validate what it runs |
 | Record site-only / record full selection | 0.0 / 0.0 | 0.0–0.5 | Description | **Stays**, text updated for the new allocation |
 | Install licence declaration tool (site-only diffs) | 0.0 / 0.0 | 0.0 / 0.0 | Install of an invariant tool | **Removed** — the shared job installs it |
-| Install build and static analysis tools | 4.5 / 5.1 | 9.5 / 10.2 | Mixed | **Narrowed** to `python -m pip install build` |
+| Install build and static analysis tools | 4.5 / 5.1 | 9.5 / 10.2 | Mixed | **Narrowed** to `python -m pip install build "reuse[charset-normalizer]"` — REUSE stays because the portable suite invokes it (§11.1) |
 | License declarations (REUSE) | 2.1 / 2.8 | 2.4 / 2.5 | Platform-independent | **Moved** to the shared job |
 | Static analysis (Ruff) | 0.1 / 0.0 | 0.8 / 0.2 | Platform-independent | **Moved** to the shared job |
 | Audit repository content | 4.2 / 4.6 | 6.4 / 5.6 | Platform-independent **given a build** | **Moved**, with a build in the shared job (§3.2) |
@@ -209,7 +211,7 @@ All eight sampled runs selected the full portable suite, so this reference
 establishes the **full-selection** cost only. The site-only path was not observed in
 any of them and no site-only figure is claimed.
 
-### 5.2 What the change removes (projected)
+### 5.2 What the change removes (measured step means)
 
 Summed hosted step means for the three checks that leave the matrix:
 
@@ -221,57 +223,71 @@ Summed hosted step means for the three checks that leave the matrix:
 | Windows 3.14 | 2.5 | 0.2 | 5.6 | 8.3 s |
 | **All four legs** | | | | **31.7 s** |
 
-Each leg also stops installing the licence and lint tooling. `Install build and
-static analysis tools` currently resolves 17 distributions; `python -m pip install
-build` resolves 5. A bounded local cold-cache measurement on the campaign host
-(Windows, two fresh virtual environments, no pip cache) took **26.8 s for the
-current command and 3.8 s for the proposed one**.
+Each leg also stops installing Ruff, but **not REUSE**. The first version of this
+section projected an install shrink from resolving 17 distributions down to 5; the
+independent review (§11) found that the portable suite itself invokes `python -m
+reuse lint` — the Supervisor checkpoint validation runs it as an external procedure
+on the controller interpreter — so REUSE is a test dependency of all four legs and
+has been restored to every leg. What remains is dropping Ruff alone, one wheel out
+of the set, which sits inside the noise of the hosted install step (means 4.5–5.1 s
+on Ubuntu, 9.5–10.2 s on Windows; the post-change Ubuntu step measured 5 s with the
+build backend alone). **No install saving is claimed.**
 
-That local ratio is not a hosted measurement. Hosted means are 4.5–5.1 s (Ubuntu)
-and 9.5–10.2 s (Windows), so the projected saving is quoted as a band covering
-half to the full local reduction:
-
-| Removal | Projected saving |
+| Removal | Status |
 | --- | --- |
-| Three checks, four legs | 31.7 s |
-| Tool-install shrink, four legs | 12.6–25.2 s |
-| **Total removed from the matrix** | **44.3–56.9 s ≈ 0.74–0.95 runner min** |
+| Three checks, four legs | 31.7 s, from the measured per-step means above |
+| Tool-install shrink, four legs | **withdrawn**: REUSE is a test dependency and stays installed |
+| **Total removed from the matrix** | **31.7 s ≈ 0.53 runner min** |
 
-### 5.3 What the change adds (projected)
+### 5.3 What the change adds (measured)
 
-The shared job is costed from hosted Ubuntu means for the steps that have a direct
-analogue, at the same command where the command is the same:
+The shared job has run hosted, so this is a measurement rather than a projection.
+Run [`46621613576`](https://github.com/smartyhall/deskmate-formats/actions/runs/46621613576),
+job `invariant checks (Linux)`, `09:57:00`–`09:57:31Z`:
 
-| Shared-job step | Projected |
+| Shared-job step | Measured |
 | --- | --- |
-| Set up job, checkout, setup-python, post-checkout | 0.8 + 2.5 + 0.1 + 0.6 |
-| Download and validate the manifest | 1.0 + 0.5 |
-| Install invariant check tools | 4.5 |
-| Build archives for the audit | 7.4 |
-| REUSE, Ruff, audit | 2.1 + 0.1 + 4.2 |
-| **Total** | **≈ 23.8 s ≈ 0.40 runner min** |
+| Set up job, checkout, setup-python, post-job steps | 2 + 3 + 0 + 2 |
+| Download and validate the manifest, record the allocation | 0 + 1 + 0 |
+| Install invariant check tools | 5 |
+| Build archives for the audit | 9 |
+| REUSE, Ruff, audit | 2 + 0 + 5 |
+| **Total** | **31 s ≈ 0.52 runner min** |
 
-### 5.4 Net, stated as a projection
+The archive build is not optional. `tools/audit_repository.py` ends with
+`for path in (ROOT / 'dist').glob('*')`, so an audit without a build inspects no
+packaged content at all and still reports success; the 9 s is the price of a real
+archive check on a machine that did not otherwise need `dist/`.
 
-**≈ 0.34–0.55 aggregate runner minutes per full-matrix pull request** (20.5–33.1 s),
-against a measured pre-change baseline of 33.28 runner minutes. That is roughly
-1–2% of aggregate runner cost. **Elapsed time is projected to change by zero**: the
-four legs run in parallel and the slowest Windows leg is ~815 s, so a ~24 s shared
-job is nowhere near the critical path.
+### 5.4 Net: a negative result
 
-This is smaller than the 1.5–2 runner minutes the roadmap projected, and the gap is
-the finding: that projection bundled wheel build, install, import checks, the
-observer suite, the MCP suite and the deployment suite into the movable subset.
-Verification (§4) shows those are platform-observable, so only about a third of the
-originally claimed duplicate work is genuinely invariant. **The saving is not the
-whole argument for the change**; the shared job also reduces the number of places a
-single flaky tool installation can fail a required check from four to one, and it
-makes licensing a single, auditable verdict rather than four that could in
-principle disagree.
+**Aggregate runner minutes: 31.7 s removed − 31 s added ≈ 0.7 s ≈ 0.01 runner
+minutes** per full-selection pull request, against the 33.28 runner-minute baseline.
+That is 0.02% of aggregate runner cost, and far inside the spread of one Windows leg
+in the reference sample (648–932 s). **There is no measurable aggregate saving.**
 
-On a **site-only** diff the four legs give up the `reuse` install and lint (~5 s each)
-and the shared job pays ~10–13 s for checkout, manifest handling and the lint, so the
-net is projected at approximately zero. This was not measured (§5.1).
+**Elapsed time: +21 to +25 s.** The shared job is a *sequential* prerequisite. The
+four legs started at `09:57:33`, immediately after `invariant checks (Linux)`
+finished at `09:57:31`; the previous workflow started them as soon as `changes`
+succeeded, about 35 s earlier. Every leg's start moves later by the shared job's
+31 s and earlier by only the 6.4–9.6 s it no longer runs. An earlier draft of this
+report claimed elapsed time would change by zero because a ~24 s shared job was
+"nowhere near the critical path"; that was wrong — a prerequisite is on the
+critical path by definition, however short it is (§11).
+
+On a **site-only** diff the legs skip a ~2.5 s lint but still install REUSE, and the
+shared job still costs its full 31 s, so that path is a loss on both measures.
+Unmeasured (§5.1), but bounded by the same arithmetic.
+
+**Recommendation: do not merge.** Measured, the change is a wash on aggregate runner
+minutes and a regression on elapsed time, in exchange for a fifth job, a schema-2
+allocation contract and roughly two hundred lines of new validation and tests. The
+roadmap's 1.5–2 runner-minute projection assumed wheel build, installation, import
+checks, the observer suite, the MCP suite and the deployment suite could move as
+well; §4 shows they cannot, and once only REUSE, Ruff and the audit move, the
+remaining 31.7 s cannot pay for a 31 s Ubuntu job. This is a negative result; §11
+records the corrections that produced it and recommends withdrawal of the change
+rather than forcing it through.
 
 ### 5.5 Reproducible before/after procedure for independent hosted qualification
 
@@ -286,8 +302,9 @@ Any hosted comparison must satisfy the baseline's protocol (§8 of
    effect being measured is ~20–30 s. A single pair cannot resolve it.
 3. **Report three quantities separately**: queue delay (run created → started, plus
    per-job start latency), execution time (run and job), and **aggregate runner
-   minutes**. Never present one as another. The expected result is a change in
-   aggregate runner minutes only.
+   minutes**. Never present one as another. The measured result (§5.4) is a change
+   in neither quantity, so a re-run should reproduce a wash inside its own spread
+   rather than a saving.
 4. **Reconcile identity and outcomes.** On both arms record `discover -s
    tests/portable` module count, executed count, skips and failures. At this
    revision a full selection names **159** portable modules; a site-only selection
@@ -347,7 +364,16 @@ with a first step that fails the job when **either** prerequisite is not
 `!= 'success'` rather than an equality test against each failure name is
 intentional: failure, cancellation, skip and any future result name all satisfy it,
 and a required context can never be *skipped* into looking satisfied. The gate step
-has no `continue-on-error`, asserted by test.
+has no `continue-on-error`, asserted by test, and the test pins the complete
+condition rather than its two halves: weakening `||` to `&&` would skip the gate when
+only one prerequisite failed, and a mutation control requires the assertion to catch
+that (§11.2).
+
+The install step is the other change: `Install the build backend and the test
+dependencies` installs `build "reuse[charset-normalizer]"`. REUSE stays because the
+portable suite drives the Supervisor checkpoint validation, which runs the REUSE CLI
+on the controller interpreter, so removing the check did not make the tool optional
+(§11.1).
 
 ### 6.3 Required-context licensing for site-only changes
 
@@ -447,17 +473,18 @@ created for measurement and no `main` push was manufactured.
 | `python -m unittest tests.portable.test_ci_scope` | 6 tests, OK |
 | `python -m unittest tests.portable.test_ci_selection_manifest` | 47 tests, OK |
 | `python -m unittest tests.portable.test_ci_workflows` | 16 tests, OK |
-| `python -m unittest tests.portable.test_ci_invariant_allocation` | 32 tests, OK |
-| All four CI modules together | 101 tests, OK |
+| `python -m unittest tests.portable.test_ci_invariant_allocation` | 38 tests, OK |
+| All four CI modules together | 107 tests, OK |
+| The four Supervisor tests that failed on all four hosted legs (§11.1) | pass locally at this head with REUSE installed |
 | `python -m ruff check src tests/portable tools` | all checks passed |
-| Workflow YAML parsed with `js-yaml` (read-only, from a sibling worktree's `node_modules`; not a project dependency) | three jobs `changes`, `invariants`, `portable`; `invariants` = 11 steps on `ubuntu-latest` with `needs: changes`; `portable` = 18 steps with `needs: [changes, invariants]`, unchanged matrix and name |
+| Workflow YAML parsed with `js-yaml` (installed into a temporary directory outside the project; still not a project dependency) | three jobs `changes`, `invariants`, `portable`; `invariants` = 11 steps on `ubuntu-latest` with `needs: changes`; `portable` = 18 steps with `needs: [changes, invariants]`, unchanged matrix and name; gate `if:` and the install step's `run:` read back from the parsed document |
 | CLI classification and validation, full selection | schema 2; shared job active checks = all three; contexts depend on `[changes, invariants]`; exit 0 with `portable=true` |
 | CLI classification and validation, site-only selection | schema 2; shared active checks = `[reuse_lint]`; context active platform checks = `[manifest_validation]`; exit 0 with `portable=false` |
 | CLI, missing gating output | exit 1, `EXPECTED_PORTABLE is missing or empty` |
 | CLI, gated value disagreeing with the manifest | exit 1, `disagrees with the value the workflow gated on` |
 | CLI, a context that drops the shared dependency | exit 1, `must depend on the shared invariant checks` |
 | CLI, no allocation at all | exit 1, `check_allocation is missing or not an object` |
-| Local cold-cache `pip install` comparison (Windows, two fresh venvs) | 26.8 s / 17 distributions vs 3.8 s / 5 distributions |
+| Local cold-cache `pip install` comparison (Windows, two fresh venvs) | 26.8 s / 17 distributions for `build ruff reuse[charset-normalizer]` vs 3.8 s / 5 for `build` alone; the retained install (`build`, `reuse[charset-normalizer]`) resolves **15**, so this comparison no longer supports an install saving (§5.2) |
 
 Test coverage of the new contract, all deterministic and offline:
 
@@ -483,15 +510,17 @@ downloaded by five jobs under `permissions: contents: read`.
    the shared job.
 4. **No collision with the four protected names.** Branch protection records four
    contexts and no more; the new job name is not one of them.
-5. **Aggregate runner minutes.** The §5.2/§5.4 projection is confirmed or corrected
-   by the procedure in §5.5.
+5. **Aggregate runner minutes.** Answered for the flow itself, not for a merge
+   decision: §5.4 is measured from the shared job's hosted duration and the
+   pre-change step means, and it is a wash. The procedure in §5.5 remains the way
+   to confirm it end to end.
 
 ## 9. Limitations
 
 - Hosted behaviour of the new wiring is unverified by construction (§8).
-- The projected saving is a projection built from hosted step means plus one local
-  cold-cache `pip` comparison; it has a two-to-one spread (§5.2) and must not be
-  quoted as measured.
+- §5.4's figures are composed rather than end-to-end: the removed work and the
+  shared job's 31 s are measured hosted durations, but their difference is not a
+  measured before/after pair of the same run. It must not be quoted as one.
 - The pre-change reference contains only full-selection runs, so the site-only path
   is projected, not measured.
 - The workflow contract tests read YAML as text with a small structural parser, not
@@ -501,11 +530,15 @@ downloaded by five jobs under `permissions: contents: read`.
 - The archive-content audit now inspects Linux-built archives. Member-and-content
   equivalence is argued in §3.2 from the source tree and `MANIFEST.in`, not
   demonstrated byte-for-byte across platforms.
-- The shared job pins Python 3.13. It runs checks that do not depend on the
-  interpreter version, but it is one interpreter rather than two; a 3.14-only lint
-  or audit regression would now be found by the nightly full matrix rather than on
-  every pull request. That is the same trade-off the plan records for Phase 4, at a
-  much smaller scale, and it is stated here rather than left implicit.
+- The shared job pins Python 3.13 and is the only job that runs Ruff or the
+  repository audit. **That coverage is removed, not deferred:** the nightly
+  `schedule` runs this same workflow, whose 3.14 legs no longer run either check, so
+  a regression visible only on 3.14 has no detection path here. The first version of
+  this report claimed the nightly matrix would catch it; the independent review
+  found that unsupported (§11.2).
+- REUSE is now both a shared check and a per-leg test dependency, so the shared job
+  does not remove the REUSE installation from the matrix — only its execution.
+  §5.2 states the consequence: no install saving.
 - No emulator was launched and no local performance benchmark was run.
 
 ## 10. Handoff
@@ -524,3 +557,107 @@ downloaded by five jobs under `permissions: contents: read`.
   evidence of a completed review.
 - **Merge authority:** not claimed. This producing campaign does not approve or merge
   its own pull request.
+- **Recommendation:** withdrawal (§11.4). The PR carries the negative result; it is
+  not proposed for merge.
+
+## 11. Independent-review corrections and the measured outcome
+
+An independent review of head `9eb8a05` (PR #264) found a hosted failure, six
+advisory findings and a modelling error. All are addressed here; this section records
+the dispositions so the next reviewer can check them rather than re-derive them.
+
+### 11.1 The four-leg failure: a missing test dependency, not the consolidation
+
+The hosted portable workflow failed on all four matrix legs in
+[run `46621613576`](https://github.com/smartyhall/deskmate-formats/actions/runs/46621613576)
+while `invariant checks (Linux)` passed. The four failures were
+`test_complete_flow_expected_commit_and_observatory`,
+`test_incomplete_checkpoint_and_interrupted_owner_are_fenced`,
+`test_live_profile_and_all_grants_using_only_synthetic_image` and
+`test_selected_cli_deadline_is_frozen_and_used_after_sixty_seconds`.
+
+**Cause, confirmed from the logs.** The Supervisor checkpoint validation these tests
+drive runs a `reuse` step: `workspace.checkpoint` appends
+`("reuse", ("tool", "-m", "reuse", "lint"))`, and `procedures._build_reuse` returns
+`["-m", "reuse", "lint"]` executed by the controller interpreter. Three of the four
+receipts in the job log record that step as
+
+```
+{'step': 'reuse', 'state': 'failed',
+ 'argv': ['/opt/hostedtoolcache/Python/3.13.18/x64/bin/python3.13', '-m', 'reuse', 'lint'],
+ 'exit_status': 1, ...}
+{'state': 'blocked', 'reason': 'validation failed; changes and diagnostics retained'}
+```
+
+and the fourth assertion (`KeyboardInterrupt not raised`) is the same cause one step
+further on: validation raised `DriverError` before the `update-ref` that test
+interrupts. This change had narrowed the matrix install step to `python -m pip
+install build`, and the base workflow's `Install build and static analysis tools` was
+what made `python -m reuse` importable on the runner. Removing the *check* also
+removed the *tool* its tests need.
+
+**Reproduction, controlled.** In a bare virtual environment `python -m reuse lint`
+exits 1 with `No module named reuse`; with REUSE installed the same command reports
+the tree compliant. Re-running the four tests locally at this head with REUSE present
+passes (§7). The hosted receipts are the end-to-end evidence; the local run qualifies
+the fixed state.
+
+**Fix.** The matrix step is now `Install the build backend and the test dependencies`
+and installs `build "reuse[charset-normalizer]"`, with a comment saying why and two
+regression tests: `test_each_leg_installs_the_reuse_cli_its_tests_invoke` fails if the
+dependency is dropped again, and
+`test_the_portable_suite_still_depends_on_the_reuse_cli` pins the Supervisor call
+sites that justify it. Ruff has no such caller and stays out of the matrix. **No test
+assertion and no validation contract was weakened or removed**; the four failing
+tests are unchanged.
+
+**The consequence is the negative result.** Restoring REUSE removes the projected
+install saving (§5.2), which is what turns the 0.34–0.55 runner-minute projection
+into the ~0 measured in §5.4.
+
+### 11.2 The advisory findings
+
+| Finding | Disposition |
+| --- | --- |
+| The evidence record claimed a 3.14-only lint regression would surface on the nightly matrix | **Corrected**: the shared job is the only Ruff and audit runner and pins 3.13, and the nightly schedule runs the same workflow, so that coverage is removed rather than deferred (evidence `limitations`, §9) |
+| The elapsed-time model ignored the sequential shared prerequisite | **Corrected and recomputed**: the legs start only after the shared job (measured `09:57:31` → `09:57:33`), so elapsed time is +21 to +25 s, not zero (§5.4) |
+| The report claimed nightly qualification would restore 3.14 lint and audit coverage | **Removed**: same correction as the first row; no nightly path exists |
+| Substring assertions on the prerequisite gate pass when the OR is weakened to AND | **Fixed with a mutation control**: both modules assert the complete condition on the named step, and `test_gate_assertion_rejects_a_weakened_conjunction` rewrites the operator, shows the old substring assertions still hold, and requires the full-condition assertion to fail |
+| `_validate_allocation` accepted checks declared unconditional but inactive | **Fixed**: every `unconditional_checks` entry must appear in `active_checks`, with `test_an_unconditional_check_must_also_be_active` |
+| The platform-check inventory could be trimmed in the declaration and the active list together | **Fixed at both levels**: the aggregate and each context's `platform_checks` must equal `PLATFORM_CHECKS` exactly, one regression test per level. The automated prompt suggested *accepting* a reduced platform list for a full selection; that contradicts the objective, so the stricter reading was implemented |
+
+### 11.3 Does a Linux-only audit preserve the original publication checks?
+
+Partly, and the residue is one more reason not to merge.
+
+The audit's archive rules are content rules with no OS branch: for each `dist/`
+member it rejects excluded directories and extensions, the commercial-software
+marker, draw-audit projections, native text exports, private Observatory spool files
+and JSONL traces in the wheel, and it scans decoded text for the pattern set. The
+build backend is `setuptools.build_meta` and the package is pure Python, so the
+artifacts are `py3-none-any` and their text is LF-pinned by `.gitattributes`; on
+those grounds the same member contents should produce the same verdict on either
+platform.
+
+What is lost is that the *inventory* of those archives is produced by the builder. A
+platform-dependent inclusion or path-normalisation difference — case folding, a
+symlink, a stray build directory — was previously caught on the Windows legs and is
+now not observed on Windows at all. That equivalence is argued from the
+configuration, not demonstrated byte-for-byte, because the two arms' archives were
+not retained. The accurate claim is therefore not "the Windows publication check is
+preserved" but "the content rules are platform-independent, and the Windows-built
+inventory is no longer checked".
+
+### 11.4 Recommendation
+
+Withdraw. The measured aggregate change is ~0.01 runner minutes (inside noise), the
+critical path grows by 21–25 s, and a fifth job, a schema-2 allocation contract, its
+validation and 38 regression tests do not buy anything measurable while the
+Windows-built archive inventory stops being audited. The correct outcome is a
+documented negative result — this section — and closure of PR #264 without merge.
+
+Nothing here argues for skipping the checks it moved: REUSE, Ruff and the audit all
+still run, exactly once, in `invariant checks (Linux)`. They simply cost as much as
+they save, and §5.4 says so.
+
+CI-OPT-003 is not started in this pull request and is not implied by this document.
