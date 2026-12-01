@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff coding agent (desktop client, local filesystem and shell tools)",
+  "campaign_id": "supervisor-reliability-004-marker-availability",
+  "checkpoint": "per-path-refusal-correction",
+  "observed_at_utc": "2026-12-01",
+  "observed_at_note": "Host date 2026-12-01; exact UTC instant unknown to agent tools.",
+  "git_revision": "e4fa9385138052cccbc1ab5edeb58dd054508615",
+  "git_revision_note": "The reviewed head this correction addresses. The correction commit is identified by the branch freebuff/supervisor-reliability-004-marker-availability and pull request #263; a receipt cannot contain the commit it is committed in.",
+  "execution_mode": "repository and test work in a dedicated provider-managed campaign worktree on one Windows 10 laboratory host; the focused fixture module under the system interpreter; one temporary negative-control copy of the module outside Git; no emulator, guest, host-input or production Supervisor work; no hosted CI polled and nothing merged",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools; recorded as unknown rather than inferred.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "unittest; ruff; REUSE; repository audit",
+    "detail": "The focused fixture module, the same module with the pre-correction helper restored, and the repository checks over the corrected tree."
+  },
+  "coverage": "Targeted correction to PR #263 for one review finding on head e4fa9385138052cccbc1ab5edeb58dd054508615. The shared wait in the Windows grandchild fixture held one refused value for every pending path, so an ABSENT or PARTIAL observation on one path cleared a persistent denial observed on another in the same polling cycle; the report therefore depended on argument order. Refusals are now tracked per path and each is cleared only by that path's own next non-refusal read, with the first still standing in argument order returned. A deterministic portable regression denies one path, leaves another absent, and exercises both argument orders. Unchanged: one shared deadline for both PID files, cleanup registered as each verified PID arrives, the single-owner HeldFile, the event-coordinated release, and every visibility, partial-publication and identity assertion. Not done: no full-suite run, no emulator, no production Supervisor change, no retry or timeout change, no self-merge and no hosted CI polling.",
+  "attribution_limits": "One Windows 10 host with CPython 3.13.17. The reported interpreter (3.14.10) is still unavailable, and the negative control establishes only that the regression detects the single-slot helper; it says nothing about how often a refusal occurs on a hosted runner.",
+  "status": "correction: one review finding dispositioned, focused module and negative control run, record and receipt updated; ready for re-review, not merged",
+  "measurements": [
+    {
+      "name": "review_findings_addressed",
+      "value": 1,
+      "unit": "findings",
+      "scope": "correction",
+      "semantics": "delta",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "focused_fixture_runs",
+      "value": 1,
+      "unit": "runs",
+      "scope": "correction",
+      "semantics": "delta",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "fixture_tests_passing",
+      "value": 18,
+      "unit": "tests",
+      "scope": "correction",
+      "semantics": "delta",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "fixture_skips",
+      "value": 2,
+      "unit": "tests",
+      "scope": "correction",
+      "semantics": "delta",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "negative_control_runs",
+      "value": 1,
+      "unit": "runs",
+      "scope": "correction",
+      "semantics": "delta",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "negative_control_failures",
+      "value": 1,
+      "unit": "subTests",
+      "scope": "correction",
+      "semantics": "delta",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "production_modules_changed",
+      "value": 0,
+      "unit": "files",
+      "scope": "correction",
+      "semantics": "delta",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "leftover_fixture_processes",
+      "value": 0,
+      "unit": "processes",
+      "scope": "correction",
+      "semantics": "delta",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "full_suite_runs",
+      "value": 0,
+      "unit": "runs",
+      "scope": "correction",
+      "semantics": "delta",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "emulator_sessions",
+      "value": 0,
+      "unit": "sessions",
+      "scope": "correction",
+      "semantics": "delta",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    }
+  ],
+  "measurement_note": "The fixture run is this round's own, over the corrected module; the two skips are the module's existing POSIX-only tests, which skip because no POSIX interpreter is available on this host. The negative control is the same module with the single-slot helper restored: exactly one of the two argument orders fails, which is the order dependence the defect had. The zero-valued measurements record that no full-suite run, emulator session or production change took place, and the leftover-process count is an enumeration of python*.exe command lines after the runs, finding none. Token, credit and allowance figures were not observable to the agent and are absent rather than inferred.",
+  "private_evidence": "The captured test output and the temporary negative-control copy of the module stay outside Git and were deleted after the run. No new probe was executed: the measurements in the campaign record remain the producing round's own."
+}

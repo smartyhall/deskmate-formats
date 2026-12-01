@@ -352,6 +352,18 @@ The initial supplemental receipt contract (schema version 1) includes:
   [triage record](../../research/supervisor-protocol-hosted-transport-triage-20261201.md)
   and no protocol correction was attempted; token, credit and allowance figures
   remain unknown and absent rather than inferred.
+- [Per-path refusal correction](freebuff-supervisor-reliability-004-20261201-per-path-refusal-correction.json)
+  — the receipt for the ninth review finding on PR #263. The grandchild
+  fixture's shared wait kept one `refused` value for every pending path, so a
+  sibling's absence could clear a persistent denial in the same polling cycle and
+  whether a denial was reported depended on argument order. Refusals are now
+  tracked per path and cleared only by that path's own next non-refusal read,
+  with the shared deadline, cleanup registration, single-owner handle and
+  coordinated release unchanged, and a portable regression exercises both
+  argument orders. Measurements are this round's focused module run and its
+  negative control against the single-slot helper, where exactly one order
+  fails; token, credit and allowance figures remain unknown and absent rather
+  than inferred.
 
 Freebuff's initial read-only evaluation reported that its agent tools did not
 expose model identity, context size or quota. The desktop model selector and

@@ -228,11 +228,17 @@ def await_pids(*paths, timeout=12.0):
 
     Returns ``(found, refused)``: one value per path in the order given, with
     ``None`` where the file was still not a PID when the shared bound ran out,
-    and the last refusal still standing at that point, or ``None``.  These files
-    are written in place rather than replaced, so a short or empty one is a
-    publication that has started; it is waited on and never converted.  A
-    refused read is waited on as :func:`await_marker` waits on it, and a refusal
-    that cleared is dropped as soon as any other observation arrives.
+    and the first refusal still standing at that point, or ``None``.  These
+    files are written in place rather than replaced, so a short or empty one is
+    a publication that has started; it is waited on and never converted.  A
+    refused read is waited on as :func:`await_marker` waits on it.
+
+    A refusal belongs to the path that produced it.  Each path has its own
+    slot, and it is cleared only by that path's own next non-refusal read, so a
+    denial that outlasts the wait is reported whichever order the paths are
+    given in.  One shared slot would let a sibling's absence overwrite it in the
+    same polling cycle, which is a report that depends on argument order rather
+    than on what the filesystem did.
 
     The shared deadline is the point.  Two sequential waits would each be
     allowed the whole bound, so a chain that never appeared would take twice as
@@ -246,7 +252,7 @@ def await_pids(*paths, timeout=12.0):
     """
     deadline = time.monotonic() + timeout
     found = [None] * len(paths)
-    refused = None
+    refused = [None] * len(paths)
     while time.monotonic() < deadline:
         pending = [index for index, value in enumerate(found) if value is None]
         if not pending:
@@ -255,13 +261,15 @@ def await_pids(*paths, timeout=12.0):
             status, payload = read_once(paths[index])
             if status == PRESENT and payload.strip().isdigit():
                 found[index] = int(payload)
+                refused[index] = None
             else:
-                refused = payload if status == INACCESSIBLE else None
+                refused[index] = payload if status == INACCESSIBLE else None
         if any(value is None for value in found):
             time.sleep(0.02)
-    if all(value is not None for value in found):
-        refused = None
-    return tuple(found), refused
+    # A path that never published keeps its slot; the first one still standing
+    # in argument order is reported, so the choice does not depend on the
+    # order the filesystem happened to answer in.
+    return tuple(found), next((value for value in refused if value is not None), None)
 
 
 class HeldFile:
@@ -865,6 +873,41 @@ class MarkerAvailabilityTests(unittest.TestCase):
                                  "the releasing thread never finished")
         self.assertTrue(held.closed.is_set(), "the handle was never released")
         self.assertEqual(read_marker(published), (COMPLETE, (1234, 5678)))
+
+
+    def test_a_denial_on_one_path_is_not_cleared_by_absence_on_another(self):
+        """Portable: refusals are tracked per path, not per polling cycle.
+
+        One shared slot for "the refusal" let a sibling's `ABSENT` observation
+        overwrite this path's denial in the same cycle, so whether a persistent
+        denial was reported at all depended on the order the paths were given
+        in.  Both orders are exercised because only one of them overwrote it:
+        with the denied path read last the shared slot still held the refusal,
+        which is why a single-order test would have passed against the defect.
+
+        The injected refusal is the real exception the reader produces, and it
+        is the same object on every poll, so a report of it can be told apart
+        from a substitute by identity.
+        """
+        denied = self.root / "denied"
+        absent = self.root / "absent"          # never created
+        refusal = PermissionError(13, "Permission denied", str(denied))
+        original = Path.read_text
+
+        def deny(path, *args, **kwargs):
+            if path == denied:
+                raise refusal
+            return original(path, *args, **kwargs)
+
+        with mock.patch.object(Path, "read_text", deny):
+            for order in ((denied, absent), (absent, denied)):
+                with self.subTest(order=[path.name for path in order]):
+                    found, standing = await_pids(*order, timeout=0.4)
+                    self.assertEqual(found, (None, None),
+                                     "neither path published a PID")
+                    self.assertIs(standing, refusal,
+                                  "a denial that outlasted the wait must be "
+                                  "reported, not cleared by a sibling")
 
 
 class IdentityStampTests(unittest.TestCase):

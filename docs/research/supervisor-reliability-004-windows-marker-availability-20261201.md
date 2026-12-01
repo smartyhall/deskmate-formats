@@ -375,9 +375,11 @@ output; there is no visual state to publish.
 ## 11. Independent-review corrections
 
 The independent review of head `109e8fae073f76a526bd8a7fabc56b43a5354c97` raised eight
-findings. The measured results in §4 are unchanged, the four marker states are unchanged,
-and nothing in the observation contract moved; the corrections are to the fixture's
-waiting, ownership and documentation.
+findings. A targeted review of head `e4fa9385138052cccbc1ab5edeb58dd054508615` then
+raised a ninth, about how the shared wait keeps a refusal; it is the last row below. The
+measured results in §4 are unchanged, the four marker states are unchanged, and nothing
+in the observation contract moved; the corrections are to the fixture's waiting,
+ownership and documentation.
 
 | Finding | Disposition |
 | --- | --- |
@@ -388,7 +390,14 @@ waiting, ownership and documentation.
 | `read_once` said a directory propagates immediately | Corrected: Windows reports a directory as `PermissionError`, so it is `INACCESSIBLE` and raised at the bound; POSIX's `IsADirectoryError` propagates. The docstring now says which platform does which instead of generalising one |
 | The regression required identical exception fields | The equality is kept as a **measured observation of this host** (§4.1) and is no longer asserted. The test requires that both refusals arrive as `PermissionError` and that behaviour separates them — the contract the fixture actually depends on |
 | The original holder could be read as established | §1, §5 and the test class's docstring now state that the holder is unresolved and that reproducing the mechanism is not identifying it |
+| One `refused` variable was shared by every path in `await_pids` | A sibling's `ABSENT` or `PARTIAL` observation overwrote a persistent denial in the same polling cycle, so a denial was reported only when the denied path happened to be read last. Each path now has its own slot, cleared only by **that path's** own next non-refusal read, and the report is the first refusal still standing in argument order. The regression denies one path and leaves another absent in both orders: against the single-slot helper the `denied`-first order fails, which is the order the chain fixture does not use |
 | Visibility, partial publication and assertion strength | Re-checked: a persistent refusal still raises the same exception object, `PARTIAL` is still a distinct state counted by the descheduled-spawner regression, and every PID premise and identity guard is intact. The diff removes no assertion except the field-equality comparison above, which was demoted deliberately |
+
+The ninth correction leaves the rest of this section intact: one shared deadline for both
+PID files, cleanup registered as each verified PID arrives (including when a sibling stays
+unreadable and its refusal is raised), the single-owner `HeldFile`, the coordinated
+release, and every visibility, partial-publication and identity assertion are unchanged.
+Only the bookkeeping that decides *which* refusal is reported moved.
 
 Nothing else changed: no broad retry, no timeout increase, no production Supervisor
 module, no emulator and no hosted CI poll. The writer-side replacement hazard of §9 is
