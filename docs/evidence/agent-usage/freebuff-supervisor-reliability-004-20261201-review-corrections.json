@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff coding agent (desktop client, local filesystem and shell tools)",
+  "campaign_id": "supervisor-reliability-004-marker-availability",
+  "checkpoint": "independent-review-correction",
+  "observed_at_utc": "2026-12-01",
+  "observed_at_note": "Host date 2026-12-01; exact UTC instant unknown to agent tools.",
+  "git_revision": "109e8fae073f76a526bd8a7fabc56b43a5354c97",
+  "git_revision_note": "The reviewed head this correction addresses. The correction commit is identified by the branch freebuff/supervisor-reliability-004-marker-availability and pull request #263; a receipt cannot contain the commit it is committed in.",
+  "execution_mode": "repository and test work in a dedicated provider-managed campaign worktree on one Windows 10 laboratory host; one disposable copy-mode virtual environment created for this round and deleted afterwards; the focused fixture module under two interpreters; no emulator, guest, host-input or production Supervisor work; no hosted CI polled and nothing merged",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools; recorded as unknown rather than inferred.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "unittest; ruff; REUSE; repository audit",
+    "detail": "The focused fixture module, its captured output and the repository checks run over the corrected tree."
+  },
+  "coverage": "Independent-review correction to PR #263. The eight findings are dispositioned in the campaign record: one shared deadline for the Windows grandchild fixture's two PID files instead of two sequential bounds; cleanup registered as soon as each verified PID is known, including when the sibling marker stays unreadable; a single-owner handle that cannot be double-closed; a coordinated rather than timed release in the Windows regression; a corrected read_once docstring for a directory at the marker path; exception-field equality demoted from assertion to recorded observation; the original holder kept explicitly unresolved; and visibility, partial-publication and identity assertions re-checked. Not done: no full-suite run, no emulator, no production Supervisor modification, no retry or timeout change, no self-merge and no hosted CI polling.",
+  "attribution_limits": "One Windows 10 host with CPython 3.13.17 in both the system and copy-mode roles. The reported interpreter (3.14.10) is still not available, and the specific process that held the marker on the hosted runner remains unidentified; the correction preserves that as a limitation rather than a result.",
+  "status": "correction: eight review findings dispositioned, focused module passing under both interpreters, record and receipts updated; ready for re-review, not merged",
+  "measurements": [
+    {
+      "name": "review_findings_addressed",
+      "value": 8,
+      "unit": "findings",
+      "scope": "correction",
+      "semantics": "delta",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "focused_fixture_runs",
+      "value": 2,
+      "unit": "runs",
+      "scope": "correction",
+      "semantics": "delta",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "fixture_tests_passing",
+      "value": 17,
+      "unit": "tests",
+      "scope": "correction",
+      "semantics": "delta",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "fixture_skips",
+      "value": 2,
+      "unit": "tests",
+      "scope": "correction",
+      "semantics": "delta",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "production_modules_changed",
+      "value": 0,
+      "unit": "files",
+      "scope": "correction",
+      "semantics": "delta",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "leftover_fixture_processes",
+      "value": 0,
+      "unit": "processes",
+      "scope": "correction",
+      "semantics": "delta",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "full_suite_runs",
+      "value": 0,
+      "unit": "runs",
+      "scope": "correction",
+      "semantics": "delta",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "emulator_sessions",
+      "value": 0,
+      "unit": "sessions",
+      "scope": "correction",
+      "semantics": "delta",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    }
+  ],
+  "measurement_note": "Both focused runs are this round's own; the two skips are the module's existing POSIX-only tests, which skip because no POSIX interpreter is available on this host. The leftover-process count is an enumeration of python*.exe command lines after the runs and found none. The zero-valued measurements record that no full-suite run, emulator session or production change took place. Token, credit and allowance figures were not observable to the agent and are absent rather than inferred.",
+  "private_evidence": "The captured test output files and the deleted disposable environment stay outside Git. No new probe was run in this round: the measurements in the campaign record are the producing round's own."
+}

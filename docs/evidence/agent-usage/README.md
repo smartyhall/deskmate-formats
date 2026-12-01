@@ -331,7 +331,17 @@ The initial supplemental receipt contract (schema version 1) includes:
   same exception by every field Python exposes, and therefore corrects the
   fixture with a fourth marker state and a bounded wait that raises the
   retained refusal instead of converting it. No production Supervisor module,
-  assertion, timeout or retry was changed, and no hosted CI was polled.
+  assertion, timeout or retry was changed, and no hosted CI was polled. Its
+  [review corrections](freebuff-supervisor-reliability-004-20261201-review-corrections.json)
+  receipt covers the round prompted by independent review of PR #263: eight
+  findings dispositioned (one shared deadline instead of two sequential waits,
+  cleanup registered as each verified PID arrives, a single-owner handle that
+  cannot be double-closed, a coordinated rather than timed release, a corrected
+  `read_once` note on directories, exception-field equality demoted from
+  assertion to recorded observation, the original holder kept explicitly
+  unresolved, and visibility and identity assertions re-checked). Measurements
+  are this round's two focused runs and its zero leftover processes; token,
+  credit and allowance figures remain unknown and absent rather than inferred.
 
 Freebuff's initial read-only evaluation reported that its agent tools did not
 expose model identity, context size or quota. The desktop model selector and

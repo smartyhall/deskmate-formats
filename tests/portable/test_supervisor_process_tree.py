@@ -135,18 +135,26 @@ def read_once(path):
     The third state is not a convenience.  On Windows an open for reading is
     refused with ``EACCES`` both when a file is briefly held against readers --
     by a scanner, or by the replacement this fixture publishes with, which needs
-    delete access to the file being read -- and when it is denied permanently by
-    the file's own attributes or ACL.  The two are indistinguishable from the
-    exception: both are ``PermissionError`` with ``errno`` 13, ``winerror``
-    ``None``, ``strerror`` ``"Permission denied"`` and the path appended, because
-    the CRT reports the sharing violation through ``errno`` alone (measured, see
-    the campaign record).  Nothing here reads them as different; what separates
-    them is whether the refusal survives the wait, which is
-    :func:`await_marker`'s decision rather than this function's.
+    delete access to the file being read -- and when it is denied permanently,
+    by the file's own attributes or ACL or by a **directory** occupying the path.
+    On the tested host those refusals reach the reader identically: each is
+    ``PermissionError`` with ``errno`` 13, ``winerror`` ``None``, ``strerror``
+    ``"Permission denied"`` and the path appended, because the CRT reports the
+    sharing violation through ``errno`` alone (measured, see the campaign
+    record).  That equality is an observation of this platform and is recorded
+    as one; it is not a contract, because nothing here reads the refusals as
+    different.  What separates them is whether the refusal survives the wait,
+    which is :func:`await_marker`'s decision rather than this function's.
 
-    Every other failure propagates untouched.  A missing file is absence; a
-    directory, a non-``EACCES`` I/O error and every non-``OSError`` are the
-    caller's problem and are never folded into a quieter state.
+    A directory at the path is therefore not special-cased: Windows reports it
+    as ``PermissionError``, so it reads as ``INACCESSIBLE`` here and stays
+    visible as a raised refusal when the bound runs out instead of being
+    silently classified.  On POSIX the same read raises ``IsADirectoryError``,
+    which propagates like any other non-``EACCES`` error.
+
+    Every other failure propagates untouched: a non-``EACCES`` ``OSError`` and
+    every non-``OSError`` are the caller's problem and are never folded into a
+    quieter state.  A missing file is absence.
     """
     try:
         return PRESENT, path.read_text(encoding="ascii")
@@ -215,26 +223,70 @@ def await_marker(path, timeout=12.0):
     return None
 
 
-def await_pid(path, timeout=12.0):
-    """Return the single PID a synthetic script wrote to ``path``, or ``None``.
+def await_pids(*paths, timeout=12.0):
+    """Wait for several PID files written in place under one shared deadline.
 
-    These files are written in place rather than replaced, so a short or empty
-    one is a publication that has started; it is waited on and never converted.
-    A refused read is handled as :func:`await_marker` handles it: waited on
-    within the same bound, and raised if it is still being refused when the
-    bound runs out.
+    Returns ``(found, refused)``: one value per path in the order given, with
+    ``None`` where the file was still not a PID when the shared bound ran out,
+    and the last refusal still standing at that point, or ``None``.  These files
+    are written in place rather than replaced, so a short or empty one is a
+    publication that has started; it is waited on and never converted.  A
+    refused read is waited on as :func:`await_marker` waits on it, and a refusal
+    that cleared is dropped as soon as any other observation arrives.
+
+    The shared deadline is the point.  Two sequential waits would each be
+    allowed the whole bound, so a chain that never appeared would take twice as
+    long to report, and the second wait would start with a budget the first had
+    already spent.
+
+    The refusal is returned rather than raised so the caller can register
+    cleanup for whatever *did* arrive before it reports the failure: a member
+    that was read is this fixture's process whether or not its sibling ever
+    became readable, and it must not be left to expire behind a raise.
     """
     deadline = time.monotonic() + timeout
+    found = [None] * len(paths)
     refused = None
     while time.monotonic() < deadline:
-        status, payload = read_once(path)
-        if status == PRESENT and payload.strip().isdigit():
-            return int(payload)
-        refused = payload if status == INACCESSIBLE else None
-        time.sleep(0.02)
-    if refused is not None:
-        raise refused
-    return None
+        pending = [index for index, value in enumerate(found) if value is None]
+        if not pending:
+            break
+        for index in pending:
+            status, payload = read_once(paths[index])
+            if status == PRESENT and payload.strip().isdigit():
+                found[index] = int(payload)
+            else:
+                refused = payload if status == INACCESSIBLE else None
+        if any(value is None for value in found):
+            time.sleep(0.02)
+    if all(value is not None for value in found):
+        refused = None
+    return tuple(found), refused
+
+
+class HeldFile:
+    """One exclusive handle with a single owner, closed at most once.
+
+    The regression that needs a real refusal has two parties that can end the
+    hold: the releasing thread and the ``finally`` that must not leak a handle
+    when an assertion fails first.  Both call :meth:`close`; the lock makes
+    exactly one of them perform the close, so there is no double close and no
+    window in which both believe the handle is theirs.  The event records that
+    it happened, so the other party can wait for it instead of sleeping past it.
+    """
+
+    def __init__(self, kernel32, handle):
+        self._kernel32 = kernel32
+        self._handle = handle
+        self._lock = threading.Lock()
+        self.closed = threading.Event()
+
+    def close(self):
+        with self._lock:
+            if self.closed.is_set():
+                return
+            self._kernel32.CloseHandle(self._handle)
+            self.closed.set()
 
 
 def hold_against_readers(path):
@@ -243,8 +295,11 @@ def hold_against_readers(path):
     ``CreateFileW`` with ``dwShareMode = 0`` makes every other open fail with
     ``ERROR_SHARING_VIOLATION``, which the CRT reports as ``EACCES``: the exact
     ``PermissionError`` the fixture has to survive.  Nothing portable can create
-    that state, so only the Windows tests use this, and they close the handle
-    themselves.  Returns ``(kernel32, handle)``.
+    that state, so only the Windows tests use this.
+
+    Returns a :class:`HeldFile`, which owns the handle: ``close()`` may be
+    called by the releasing thread and by the test's ``finally`` alike, and
+    exactly one of them closes it.
     """
     kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
     kernel32.CreateFileW.argtypes = [ctypes.c_wchar_p, ctypes.c_uint32,
@@ -257,7 +312,7 @@ def hold_against_readers(path):
     handle = kernel32.CreateFileW(str(path), 0x80000000, 0, None, 3, 0x80, None)
     if handle is None or handle == ctypes.c_void_p(-1).value:
         raise ctypes.WinError(ctypes.get_last_error())
-    return kernel32, handle
+    return HeldFile(kernel32, handle)
 
 
 def kill(pid):
@@ -551,12 +606,25 @@ class ProcessTreeTests(unittest.TestCase):
                         process_health.process_health_identity(owner.pid))
         claim = process_tree.tree_claim(owner.pid)
         self.assertIsNotNone(claim)
-        leaf = await_pid(leaf_pid)
-        middle = await_pid(middle_pid)
+        # One shared bound for both files.  Two sequential waits would each be
+        # allowed the whole of it, so a chain that never appeared would take
+        # twice as long to report, and the second wait would start with a budget
+        # the first had already spent.
+        pids, refused = await_pids(leaf_pid, middle_pid)
+        # Register each member the moment its identity is known -- before any
+        # assertion can fail and before a standing refusal is reported.  The
+        # shared wait can return one PID and run out on the other; the one that
+        # arrived is still this fixture's process and must not be left to expire
+        # because its sibling stayed unreadable.
+        for pid in pids:
+            if pid is not None:
+                self.addCleanup(self.clean_member, pid,
+                                process_health.process_health_identity(pid))
+        if refused is not None:
+            raise refused
+        leaf, middle = pids
         self.assertIsNotNone(leaf, "the synthetic chain never reported its leaf")
         self.assertIsNotNone(middle, "the synthetic chain never reported its middle")
-        self.addCleanup(self.clean_member, leaf,
-                        process_health.process_health_identity(leaf))
         self.assertEqual(process_tree.tree_state(claim)["descendants"], "alive")
         # This kill is the test's own act, not cleanup: it removes the level
         # that hides the leaf.  Checking that the number is still alive narrows
@@ -664,11 +732,15 @@ class MarkerAvailabilityTests(unittest.TestCase):
     """What a poll may answer: absent, partial, complete, or unobservable.
 
     A refusal has to be its own answer rather than an error escaping the reader.
-    The hosted Windows failure was a read of this marker refused while it was
-    being published, and a permanent denial raises the identical exception, so
-    the answers differ only in what happens next: the refusal that clears
-    publishes the pair within the existing bound, and the refusal that does not
-    is raised instead of being converted into ``None``, absence or a value.
+    The hosted Windows failure was a ``PermissionError`` from a read of this
+    marker; the fixture's own read and its own replacement reproduce that
+    exception, and **what held the file on that runner remains unresolved** --
+    reproducing the mechanism is not identifying the holder (the campaign record
+    says so in as many words).  A permanent denial reaches the reader the same
+    way on the tested host, so the answers differ only in what happens next: the
+    refusal that clears publishes the pair within the existing bound, and the
+    refusal that does not is raised instead of being converted into ``None``,
+    absence or a value.
     """
 
     def setUp(self):
@@ -719,54 +791,79 @@ class MarkerAvailabilityTests(unittest.TestCase):
 
     @unittest.skipIf(os.name != "nt", "only Windows refuses an open that shares nothing")
     def test_a_sharing_refusal_and_a_permanent_denial_differ_only_in_outcome(self):
-        """Windows: the two real refusals, compared rather than assumed apart.
+        """Windows: the two real refusals, separated by outcome and not by fields.
 
         Both controls are operating-system refusals on files this test created:
         ``hold_against_readers`` provokes the sharing violation the hosted
         failure was, and a directory at the marker path provokes a permanent
-        denial.  Their exception fields are compared, so a future difference
-        between them fails here by name instead of quietly justifying a filter.
-        The distinction the fixture relies on is behavioural, which is why the
-        assertions that carry it are the last two: the refusal that clears
+        denial.  On this host the two arrive with identical fields -- same type,
+        ``errno`` 13, no ``winerror`` -- and that equality is recorded in the
+        campaign record as a measured observation of the tested environment.  It
+        is deliberately **not** asserted here: a future Windows or CPython that
+        reports the two differently would not make this fixture wrong, because
+        the fixture never depends on telling them apart.  What it depends on is
+        that each arrives as ``PermissionError`` and that behaviour separates
+        them, which is what the assertions below fence: the refusal that clears
         publishes a complete pair, and the one that does not stays an error.
+
+        The release is coordinated, not timed.  The releasing thread closes the
+        handle only after the wait has itself observed a refusal, so the release
+        lands inside the wait rather than at a guessed moment, and the handle has
+        one owner that closes it at most once, so no failure path can close it
+        twice or leave the thread running.
         """
         published = self.root / "spawned"
         published.write_text("1234 5678", encoding="ascii")
-        kernel32, handle = hold_against_readers(published)
-        released = []
-        try:
-            transient = read_marker(published)
-            self.assertEqual(transient[0], INACCESSIBLE)
-            self.assertIsInstance(transient[1], PermissionError)
 
-            denied = self.root / "denied"
-            denied.mkdir()
-            permanent = read_marker(denied)
-            self.assertEqual(permanent[0], INACCESSIBLE)
-            self.assertIsInstance(permanent[1], PermissionError)
-
-            def shape(exc):
-                return (type(exc).__name__, exc.errno, exc.winerror, exc.strerror)
-
-            self.assertEqual(shape(transient[1]), shape(permanent[1]),
-                             "a transient refusal and a permanent denial raise "
-                             "the same exception, so only the outcome separates them")
-
-            def release():
-                time.sleep(0.25)
-                kernel32.CloseHandle(handle)
-                released.append(True)
-
-            thread = threading.Thread(target=release)
-            thread.start()
-            self.assertEqual(await_marker(published, timeout=12.0), (1234, 5678))
-            thread.join()
-        finally:
-            if not released:
-                kernel32.CloseHandle(handle)
-
+        # The permanent denial needs no coordination: nothing makes a directory
+        # become readable, so the refusal is observed directly and then required
+        # to survive its own short wait.
+        denied = self.root / "denied"
+        denied.mkdir()
+        permanent = read_marker(denied)
+        self.assertEqual(permanent[0], INACCESSIBLE)
+        self.assertIsInstance(permanent[1], PermissionError)
         with self.assertRaises(PermissionError):
             await_marker(denied, timeout=0.4)
+
+        observed = threading.Event()
+        original = read_marker
+        held = hold_against_readers(published)
+
+        def note_refusal(path):
+            """The real reader, plus the signal that a refusal was seen."""
+            status, value = original(path)
+            if status == INACCESSIBLE:
+                observed.set()
+            return status, value
+
+        def release_once_refused():
+            observed.wait(12.0)
+            held.close()
+
+        releaser = threading.Thread(target=release_once_refused,
+                                    name="marker-releaser")
+        try:
+            with mock.patch.object(sys.modules[__name__], "read_marker", note_refusal):
+                transient = read_marker(published)
+                self.assertEqual(transient[0], INACCESSIBLE)
+                self.assertIsInstance(transient[1], PermissionError)
+                # The signal recorded above is this test's own observation; it
+                # must come from the wait, so it is cleared before the thread is
+                # allowed to look for it.
+                observed.clear()
+                releaser.start()
+                self.assertEqual(await_marker(published, timeout=12.0), (1234, 5678))
+        finally:
+            # Idempotent by construction: whichever party gets the lock first
+            # performs the one close, and the other returns without touching it.
+            held.close()
+            observed.set()
+            if releaser.ident is not None:
+                releaser.join(timeout=15.0)
+                self.assertFalse(releaser.is_alive(),
+                                 "the releasing thread never finished")
+        self.assertTrue(held.closed.is_set(), "the handle was never released")
         self.assertEqual(read_marker(published), (COMPLETE, (1234, 5678)))
 
 

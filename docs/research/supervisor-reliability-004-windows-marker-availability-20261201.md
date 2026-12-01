@@ -13,9 +13,11 @@ Predecessors: [correction 001](supervisor-process-tree-correction-001-20261129.m
 ## 1. Outcome
 
 The failing read was refused by Windows, not by the marker's contents. The refusal is
-a **transient sharing restriction**: the marker file was open elsewhere at the moment
-the fixture's read asked for it, was readable again afterwards, and the hosted rerun
-passed with no source change.
+a **transient sharing restriction** — the class a reader meets while the file it is
+reading is open for replacement elsewhere — the marker was readable again afterwards,
+and the hosted rerun passed with no source change. **Which process held that file on the
+runner is unresolved (§5).** Reproducing the exception proves the mechanism, not the
+holder, and this record claims nothing more than that.
 
 The correction is nevertheless **not** "retry a Windows `PermissionError`". The
 measurement that decided the design is §4.1: a sharing restriction and a permanent
@@ -197,7 +199,7 @@ the same head, looks like.
 | Corrected read against the same refusal | returns `(1234, 5678)` once the holder releases |
 | Corrected read against a permanent denial | raises `PermissionError` after the bound, same object |
 
-## 5. Attribution: established, and not established
+## 5. Attribution: a reproduced mechanism and an unresolved holder
 
 **Established.** A read of the marker can be refused with exactly the hosted exception,
 from a transient sharing restriction, with no permanent defect and no third-party
@@ -210,7 +212,9 @@ the fixture's own `os.replace` (measured to refuse readers that do not grant
 `FILE_SHARE_DELETE`, §4.2), a scanner such as Defender's real-time protection, and any
 other process that happened to open the freshly created file. The hosted runner's
 software inventory cannot be inspected from this host, no anti-virus was observed, and
-the event was not reproduced on the runner. This is a limitation, not a result.
+the event was not reproduced on the runner. This is a limitation, not a result, and
+reproducing the mechanism does not narrow it: §4.2 shows what *kind* of holder refuses
+such a read, not which one refused this read.
 
 **Why the correction does not depend on resolving it.** Every candidate is a transient
 sharing restriction, and the fixture's correct behaviour is the same for all of them:
@@ -224,7 +228,11 @@ operating system's own exception instead of a timeout — which is more than it 
 
 * **`read_once()`** is the one low-level read and answers `PRESENT`, `ABSENT` or
   `INACCESSIBLE`, carrying the `PermissionError` in the last case. `FileNotFoundError` is
-  absence; every other `OSError`, and every non-`OSError`, propagates untouched.
+  absence; every other `OSError`, and every non-`OSError`, propagates untouched. A
+  directory at the path is not special-cased: Windows reports it as `PermissionError`, so
+  it reads as `INACCESSIBLE` and stays visible as a raised refusal at the bound, while
+  POSIX's `IsADirectoryError` propagates like any other non-`EACCES` error (corrected
+  after review; the docstring previously claimed directories propagate everywhere).
 * **`read_marker()`** keeps its four-value contract: `ABSENT` (nothing at the path),
   `PARTIAL` (a file that is not yet two integers, including the empty one), `COMPLETE`
   (both PIDs from one read) and now `INACCESSIBLE` (the read was refused).
@@ -233,13 +241,20 @@ operating system's own exception instead of a timeout — which is more than it 
   retained refusal is dropped as soon as any other observation arrives, so an old
   transient refusal cannot outlive the condition that caused it; and if the last
   observation the bound allows is still a refusal, **that exception is raised**.
-* **`await_pid()`** is the same contract for the single-PID files the Windows grandchild
+* **`await_pids()`** is the same contract for the single-PID files the Windows grandchild
   test's synthetic scripts write in place, replacing that test's duplicated
   `path.exists() and path.read_text()` (which read each file twice per poll and had the
-  same unchecked exposure).
+  same unchecked exposure). It polls every outstanding file under **one** deadline and
+  returns `(found, refused)` — the values that arrived plus any refusal still standing —
+  so the caller can register cleanup for what it did read before it reports the failure.
+  It replaced an `await_pid()` that the first version of this correction introduced as two
+  sequential calls; two waits would each have been allowed the whole of what is meant to
+  be a single bound, doubling the fixture's permitted wait to approximately 24 s.
 * **`hold_against_readers()`** is a test helper: `CreateFileW` with `dwShareMode = 0`,
-  which is the only way to create the real sharing violation deterministically. It is
-  used by the Windows-only test and closes its handle itself.
+  which is the only way to create the real sharing violation deterministically. It returns
+  a `HeldFile`, which owns the handle: `close()` takes a lock, closes at most once and
+  records that it did, so the releasing thread and the regression's `finally` cannot
+  double-close the handle however the test fails.
 
 Three regressions were added, and the module went from 14 to 17 tests. Nothing was
 removed, relaxed or skipped that was not already platform-skipped:
@@ -252,9 +267,12 @@ removed, relaxed or skipped that was not already platform-skipped:
    a refusal that outlives the bound surfaces as **the same exception object**, so it can
    never become `None`, absence or a value.
 3. `test_a_sharing_refusal_and_a_permanent_denial_differ_only_in_outcome` (Windows, both
-   refusals real): compares the two exceptions field by field — so a future platform
-   difference fails here instead of silently justifying a filter — then requires the
-   clearing one to publish the complete pair and the permanent one to raise.
+   refusals real): requires each control to arrive as `PermissionError`, then requires the
+   clearing one to publish the complete pair and the permanent one to raise. The
+   field-by-field equality is recorded in §4.1 as a **measured observation of this host**
+   and is deliberately not asserted: a future Windows or CPython that reports the two
+   differently would not make this fixture wrong, because it never depends on telling them
+   apart. Its release is coordinated rather than timed (see §11).
 
 The descheduled-spawner regression keeps `partial == []` exactly as it was. It now
 counts refused polls separately and reports the count only in the failure message,
@@ -269,7 +287,9 @@ either bucket — it produces `PARTIAL` observations, which it does not grant.
 | --- | --- |
 | Catch `PermissionError` and keep polling | Swallows permanent denials: a denied marker would be reported as "never published", which is a false statement about the fixture |
 | Retry only when `winerror == 32` | Would not have caught this failure: the CRT reports sharing violations through `errno`, with `winerror` `None` (§4.1) |
-| Distinguish by `errno`/`winerror`/message | They are identical; the probe in §4.1 compares them field by field |
+| Distinguish by `errno`/`winerror`/message | They are identical on this host; the probe in §4.1 compares them field by field |
+| Make identical fields part of what the fixture requires | Would fail a future Windows or CPython for a difference the fixture does not depend on; the equality is a recorded observation, and the contract is behavioural (§6, §11) |
+| Keep the two waits sequential | Each would be allowed the whole bound, doubling a permitted wait the fixture's own history set at approximately 12 s (§11) |
 | Raise the poll rate or the timeout | Not needed: the refusal clears within milliseconds, and the existing bound already covers it. Raising it would change what the fixture waits for to hide a race |
 | Add an unconditional retry around `os.replace` | Forbidden by the task, and it would hide the writer-side refusal in §9 rather than answer it |
 | Open the marker with `FILE_SHARE_DELETE` via `ctypes` in the fixture | Measured to remove the reader refusal, but it puts a Windows-specific open in a portable fixture and leaves the writer side untouched; the state machine covers both platforms and both holders without one |
@@ -282,8 +302,9 @@ All runs from this campaign's worktree with `PYTHONPATH=src`.
 
 | Check | Result |
 | --- | --- |
-| `test_supervisor_process_tree`, system CPython 3.13.17 | 17 tests, `OK (skipped=2)`, 35.618 s |
-| `test_supervisor_process_tree`, copy-mode environment 3.13.17 | 17 tests, `OK (skipped=2)`, 20.670 s |
+| `test_supervisor_process_tree`, system CPython 3.13.17 | 17 tests, `OK (skipped=2)`, 7.888 s |
+| `test_supervisor_process_tree`, copy-mode environment 3.13.17 | 17 tests, `OK (skipped=2)`, 8.685 s |
+| Residual processes after both runs (`python*.exe` command lines enumerated) | 0 |
 | Control: pre-correction read vs corrected read, same refusals | 5 cases, as tabulated in §4.4 |
 | `ruff check src tests/portable tools` | all checks passed |
 | `python -m reuse lint` | 2 486 / 2 486 files compliant |
@@ -302,9 +323,12 @@ the wheel carries no test or fixture member.
 The two skips are the module's existing POSIX-only tests, which skip on this host for the
 same reason correction 001 recorded: no POSIX interpreter is available in the laboratory.
 
-Cleanup: every probe used a `TemporaryDirectory` and closed its handles; the two tests
-that hold a handle release it in a `finally`. No probe or test process was left behind,
-and no emulator was launched. The residual-process check enumerated `python.exe`
+Cleanup: every probe used a `TemporaryDirectory` and closed its handles. After review the
+release path is stronger than a `finally` that closes a handle it may no longer own: the
+handle is a `HeldFile` with one owner, the releasing thread is joined on every path and
+asserted finished, and each PID the process-tree fixture reads is registered for cleanup
+before any assertion can fail, including the case where its sibling marker stays
+unreadable. No probe or test process was left behind, and no emulator was launched. The residual-process check enumerated `python.exe`
 command lines and matched this campaign's own markers (§9).
 
 ## 9. Limitations and residual exposure
@@ -347,3 +371,25 @@ reviewer owns the run after it.
 
 Visual exemplars: not applicable. The evidence is exception fields, poll counts and test
 output; there is no visual state to publish.
+
+## 11. Independent-review corrections
+
+The independent review of head `109e8fae073f76a526bd8a7fabc56b43a5354c97` raised eight
+findings. The measured results in §4 are unchanged, the four marker states are unchanged,
+and nothing in the observation contract moved; the corrections are to the fixture's
+waiting, ownership and documentation.
+
+| Finding | Disposition |
+| --- | --- |
+| The grandchild fixture's two waits could consume two separate bounds | `await_pid()` became `await_pids()`, which polls every outstanding file under **one** deadline. The permitted wait is again approximately 12 s, not twice that, and a chain that never appears reports in one bound |
+| Cleanup was registered only after both markers had been read | The shared wait returns whatever arrived, the test registers `clean_member` for each PID it got **before** any assertion, and only then raises a refusal that is still standing — so a member that was read is ended even when its sibling stayed unreadable |
+| The regression's thread and its `finally` could both close the same handle | `hold_against_readers()` returns a `HeldFile` that owns the handle. `close()` takes a lock, closes at most once and records it, so the two parties cannot double-close it and neither depends on the other's bookkeeping |
+| The release was timed (`time.sleep(0.25)`) | The releasing thread waits on an event that the wait itself sets on its first refused poll, so the release lands inside the wait deterministically instead of at a guessed instant. The thread is joined on every path and asserted finished, and is never started if the test fails before it |
+| `read_once` said a directory propagates immediately | Corrected: Windows reports a directory as `PermissionError`, so it is `INACCESSIBLE` and raised at the bound; POSIX's `IsADirectoryError` propagates. The docstring now says which platform does which instead of generalising one |
+| The regression required identical exception fields | The equality is kept as a **measured observation of this host** (§4.1) and is no longer asserted. The test requires that both refusals arrive as `PermissionError` and that behaviour separates them — the contract the fixture actually depends on |
+| The original holder could be read as established | §1, §5 and the test class's docstring now state that the holder is unresolved and that reproducing the mechanism is not identifying it |
+| Visibility, partial publication and assertion strength | Re-checked: a persistent refusal still raises the same exception object, `PARTIAL` is still a distinct state counted by the descheduled-spawner regression, and every PID premise and identity guard is intact. The diff removes no assertion except the field-equality comparison above, which was demoted deliberately |
+
+Nothing else changed: no broad retry, no timeout increase, no production Supervisor
+module, no emulator and no hosted CI poll. The writer-side replacement hazard of §9 is
+still a separate investigation and was not addressed here.
