@@ -89,6 +89,15 @@ none, and builds the topic index. It never writes to the archive, never executes
 archived content, and imports PyMuPDF only for PDF documents, so the portable
 tests need no PDF dependency.
 
+The index is built from a text store that has to bind back to the manifest. Each
+record must name a manifest document and carry that document's container digest,
+and its member list, page count, page numbering, locators and text methods must
+agree with the document's kind. A record that is stale, duplicated, foreign,
+missing or inconsistent stops the run, and the index records the manifest digest,
+the store digest and every source identity so a later reader can re-check it.
+Index output is locator-only by default; matched text requires
+`--private-excerpts`, and `verify-index` re-checks a published index.
+
 | Measure | Result |
 | --- | ---: |
 | Documents | 10 |
@@ -157,14 +166,21 @@ scanned them. It is uneven in ways that break naive searching.
 The campaign's rule follows from this: a machine-text claim about an identifier,
 a version, a hexadecimal value, a filename, or a procedure is recorded as
 unverified unless the rendered page was inspected or a plain-text publisher file
-carries the same fact. Four findings met that bar for a page image
-(`F01`, `F02`, `F03`, `F06`); the exact-plain-text findings rest on the shipped
-headers (`F04`, `F05`). Everything else is labelled `machine-text-only`.
+carries the same fact. Four findings met that bar for a page image — `F01`, the
+manual page in `F02`, the annotation in `F03`, and the page 21-13 locator in
+`F06`, whose layer mangles the identifiers it names. Exact plain text is kept as
+a separate class rather than folded into page images: the shipped headers carry
+`F04`, `F05`, `F02`'s `DMDB.H` locator and `F06`'s PSSJ locator. Everything else
+is `machine-text-only`.
+
+Each locator carries its own evidence and verification class, because one
+finding can rest on a rendered page and a header at the same time, and the two
+are not the same kind of check.
 
 ## 5. Findings
 
 Findings live in [`archival-findings-005.json`](archival-findings-005.json) with
-their locators and verification class. Summary:
+their locators and a per-locator evidence and verification class. Summary:
 
 **Newly established.**
 
@@ -173,11 +189,15 @@ their locators and verification class. Summary:
   are purchased by coupon and installed with its `INSTALL` program (manual page
   113, printed page 97; page image inspected). This is the first document-level
   account of the registration path the native campaigns could not reach.
-- **The CSR accessory codes are published directly** in `CSRBASE.H`: Note Pad and
-  Corkboard both `0x02`, Calendar `0x03`, Clipboard `0x04`, Colors `0x05`, Comm
-  `0x06`, Date/Time `0x07`, Mouse `0x08`, Printer `0x09`, Help `0x0A`, Page Setup
-  `0x0B`, Phone `0x0C`, DeskLink `0x0D`, Video `0x0E`, Task Switch `0x0F`, Spell
-  `0x10`, Alarm `0x11`, Setup `0x12`, Talk `0x13`.
+- **The CSR accessory codes are published directly** in `CSRBASE.H`:
+  `ACC_CALC` `0x00`, Note Pad and Corkboard both `0x02`, the calendar `0x03`,
+  Clipboard `0x04`, Colors `0x05`, Comm `0x06`, Date/Time `0x07`, Mouse `0x08`,
+  Printer `0x09`, Help `0x0A`, Page Setup `0x0B`, Phone `0x0C`, DeskLink `0x0D`,
+  Video `0x0E`, Task Switch `0x0F`, Spell `0x10`, Alarm `0x11`, Setup `0x12`,
+  Talk `0x13`, `ACC_TODO` `0x14` and `ACC_MORE` `0x15`, with `0x01` left
+  undefined for MS-DOS parameter reasons. The codes are the header's own
+  identifiers; the calculator (`ACC_CALC`) and the calendar (`ACC_CAL`) are
+  separate.
 - **The CSR holds fixed low-memory entry points**: segment `0` offsets `0x0384`
   and `0x0386` carry the task-independent and per-task data block addresses, and
   the executive must keep the second current.
@@ -194,7 +214,9 @@ their locators and verification class. Summary:
 - **The Tandy Digital Sound Library and the PSSJ toolkit are the same API.**
   Printed page 21-13 declares `snd_compress_part` and states that only one
   compression type currently exists, `CTYPE_DESKMATE88` — the same identifier the
-  PSSJ header defines as `0`.
+  PSSJ header defines as `0`. That page's text layer reads `snd-compressjart` and
+  `CTYPE DESKMATE88`, so the claim is recorded as page-image evidence rather than
+  machine text.
 - **The Tandy 1000 guide corroborates the communications model** in `CSRCFG.H`
   from a different publisher document, and gives the period hardware rule: a
   300-baud modem board, or an RS-232 option board plus an external modem.
@@ -202,17 +224,20 @@ their locators and verification class. Summary:
 **Contradiction worth recording.**
 
 - **The "DeskMate Technical Reference" is a 03.05 replacement-page packet, not a
-  continuous manual.** Its first two pages are lists of pages to remove and
-  insert, and its body is numbered by section (`Page 6-4`, `Page 21-13`). Citing
-  it as one coherent edition, or citing a PDF page number without the section
-  page, would misrepresent it.
+  continuous manual.** Its first two pages are section-by-section lists of pages
+  to replace or add, including one section replaced in full, and its body is
+  numbered by section (`Page 6-4`, `Page 21-13`). Citing it as one coherent
+  edition, or citing a PDF page number without the section page, would
+  misrepresent it.
 
 **Leads, explicitly not facts.**
 
 - A **handwritten** marginal note on page 6-4 claims the maximum numeric field is
   39 characters. The handwriting is legible on the rendered page, but it is a
-  previous owner's annotation, not printed text, and it is absent from the
-  header. It is a bounded testable lead, not a constraint to implement.
+  previous owner's annotation, not printed text, absent from the header, and its
+  region of the page resolves in the text layer only as OCR noise, so it is
+  recorded as page-image evidence alone. It is a bounded testable lead, not a
+  constraint to implement.
 
 ## 6. Comparison with existing project knowledge
 
@@ -231,7 +256,10 @@ No existing statement was corrected or withdrawn by this campaign.
 
 - **No document text, transcription, or recognised text is published.** The
   published index contains document IDs, titles, page locators, hit counts,
-  evidence classes, and flags. Excerpts exist only in the private index.
+  evidence classes, flags, and the manifest and source digests it was built
+  from. Locator-only output is the tool's default, and the published file
+  declares `locators_only: true`. Excerpts exist only in a private index built
+  with an explicit `--private-excerpts`.
 - **No scanned page, manual, or manual excerpt is published.** The three pages
   rendered for verification are third-party manual pages and stay private; the
   Express Publisher manual itself is not redistributed. Visual exemplars are
@@ -249,12 +277,15 @@ No existing statement was corrected or withdrawn by this campaign.
 
 | Check | Result |
 | --- | --- |
-| `python -m unittest tests.portable.test_document_mining` | 20 tests, pass |
+| `python -m unittest tests.portable.test_document_mining` | 55 tests, pass |
 | `verify` over the corpus manifest | 10 containers, all `ok` |
 | Container re-hash at extraction | all ten match the manifest |
+| `verify-index` against manifest and store | `verified: true`, 0 problems |
+| Topic hit totals against the previous published index | identical |
 | Express Publisher manual digest against the ecosystem catalogue | identical |
-| Page-image inspection | 4 findings (`F01`, `F02`, `F03`, `F06`) |
-| Published index excerpt scan | 0 `match_excerpt` fields present |
+| Page-image inspection | 4 findings across three rendered pages |
+| Committed findings locator audit | every locator resolves in the store |
+| Published index content scan | 0 excerpts, 0 private paths, 0 text fields |
 
 What was **not** done: no full transcriptions were produced, no page was
 human-reviewed into the catalogue, no native or emulated confirmation was
@@ -272,16 +303,83 @@ python tools/archive/document_mining.py extract docs/research/archival-research-
 python tools/archive/document_mining.py status STORE.jsonl
 python tools/archive/document_mining.py index docs/research/archival-research-005-corpus.json \
   --store STORE.jsonl --topics docs/research/archival-research-005-topics.json \
-  --output INDEX.json --max-per-topic 60
+  --output INDEX.json --max-per-topic 60 --private-excerpts
 python tools/archive/document_mining.py index docs/research/archival-research-005-corpus.json \
   --store STORE.jsonl --topics docs/research/archival-research-005-topics.json \
-  --output docs/research/archival-evidence-index-005.json --max-per-topic 5 --public
+  --output docs/research/archival-evidence-index-005.json --max-per-topic 5
+python tools/archive/document_mining.py verify-index docs/research/archival-evidence-index-005.json \
+  --manifest docs/research/archival-research-005-corpus.json --store STORE.jsonl
 ```
 
-`--public` omits matched text, which is what makes the published index safe to
-commit.
+Index output is locator-only unless `--private-excerpts` is given, which is what
+makes the published index safe to commit; `--public` still parses as a
+deprecated no-op. `verify-index` refuses an index that carries matched text or
+whose documents, container digests or page counts disagree with the manifest.
 
-## 10. Remaining limits and follow-ups
+## 10. Independent-review corrections
+
+Independent inspection of pull request 262 found that the index builder accepted
+a store without proving it belonged to the manifest, that matched text was
+emitted unless a flag suppressed it, and that two findings attributed to the
+text layer wording the layer does not contain. The corrections below are
+confined to the tool, the index, the findings and the tests. The corpus, the
+extraction results and the page counts are unchanged, and no page was recognised
+again.
+
+**Store binding.** `build_index` validates the store before collecting a hit and
+refuses a record that is stale, duplicated, foreign, missing, inconsistent with
+its kind, or whose container digest, container path, member list, member digests,
+page count, page numbering, locators or text method disagree with the manifest.
+Records are returned in manifest order, so nothing downstream depends on how the
+store happened to be written. `manifest_identity()` digests the sorted document
+identities, so reordering the manifest does not change the corpus; a record that
+carries the digest it was extracted under must match it.
+
+**Index provenance.** Every index now carries a `provenance` block: tool and
+schema versions, the manifest digest and document count, the store digest and
+record count, whether the store was bound by digest or by verified content
+identities, and, per document, the archive-relative container path, container
+size and SHA-256, member or member list, and page count. `verify-index`
+recomputes all of it and re-validates the store when one is supplied. The
+retained store predates the `manifest_sha256` field, so the regenerated index
+records `manifest_binding: content-identities` — every record was checked
+against the manifest, but the store itself does not carry the digest it was
+extracted under. New extractions record it and report `manifest-digest`.
+
+**Locator-only default.** `build_index` and the `index` subcommand emit matched
+text only with an explicit `--private-excerpts`; `--public` is retained as a
+deprecated no-op. `verify-index` refuses an index that carries matched text or
+does not declare `locators_only`, unless `--allow-excerpts` is given.
+
+**Findings.** Each locator now states its own evidence and verification class,
+so a manual page read from a rendered image is no longer described in the same
+terms as a header read as plain text. Four corrections follow:
+
+- `F03` and the page 21-13 locator of `F06` are now **page-image** evidence. The
+  handwriting on page 6-4 resolves in the text layer only as OCR noise, and page
+  21-13's layer reads `snd-compressjart` and `CTYPE DESKMATE88`, so neither claim
+  can honestly be attributed to the machine text.
+- `F02`'s page 168 locator is page-image evidence for the milder reason that the
+  layer renders `MAX_REC_SIZE` as `MAX REC S I Z E`; its `DMDB.H` locator is
+  exact source text, and the finding now records both classes.
+- `F04` quotes the complete accessory block. The first revision stopped at
+  `0x13` and thereby dropped `ACC_CALC 0x00`, `ACC_TODO 0x14` and `ACC_MORE
+  0x15`, and its "Calendar `0x03`" gloss hid the separate calculator code. The
+  claim now uses the header's own identifiers and records the deliberate `0x01`
+  gap.
+- `F09` describes the replacement lists as pages to replace or add, which is what
+  page 2 says, instead of paraphrasing them as pages to remove and insert.
+
+`F10` and `F12`, the two negative claims, were recomputed over the retained store
+for this revision: zero of 945 Technical Reference pages match `FF1` or `outline
+font`, and the Programmer's Reference still has zero `DeskMate` pages across its
+16 enumerated empty pages. No other finding's claim, class or locator changed.
+
+The portable suite now reads the committed findings file and fails if a
+locator's evidence class is paired with a verification class it cannot support,
+so that conflation cannot return unnoticed.
+
+## 11. Remaining limits and follow-ups
 
 Limits:
 

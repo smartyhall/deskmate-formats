@@ -22,9 +22,9 @@ its `INSTALL` program; the Database Resource constants match the shipped `DMDB.H
 exactly; and printed page 21-13 names `CTYPE_DESKMATE88` as the only sound
 compression type, tying the Tandy Digital Sound Library to the PSSJ header. The
 `CSRBASE.H` accessory codes independently support the Note Pad/Corkboard `0x02`
-identity and separate Phone (`0x0C`) from DeskLink (`0x0D`). A **handwritten**
-marginal note claiming a 39-character numeric field limit is recorded as a lead,
-not a fact.
+identity and separate Phone (`0x0C`) from DeskLink (`0x0D`); the full block runs
+from `ACC_CALC 0x00` to `ACC_MORE 0x15`. A **handwritten** marginal note claiming
+a 39-character numeric field limit is recorded as a lead, not a fact.
 
 Two limits shape how this should be used. The Technical Reference PDF is a 03.05
 **replacement-page packet**, not a continuous manual, and its text layer is itself
@@ -32,6 +32,17 @@ OCR-derived — 266 of its 945 pages need tolerant search patterns. Nothing was
 reproduced in DeskMate, so every statement is documentary. The predecessor
 Antigravity campaign left no commits and no uncommitted work, so no artifact was
 recovered from it. No emulator was launched and no Faxback page was re-recognised.
+
+Independent review of the pull request tightened the tool and corrected several
+classifications. The index builder now refuses a text store that does not bind to
+the corpus manifest — stale, duplicated, foreign, missing or inconsistent records
+stop the run — and the published index carries the manifest digest, the store
+digest and every container identity so it can be re-checked with `verify-index`.
+Locator-only output is the default, with matched text behind an explicit private
+flag. `F03` and the page 21-13 locator of `F06` are recorded as page-image
+evidence rather than text-layer evidence, `F04` quotes the complete accessory
+block, and `F09` describes the replacement lists as printed. The corpus, the
+extraction results and the 2,785 page units are unchanged.
 
 ## Worksheet encoding and a native-accepted writer — 2026-11-29
 

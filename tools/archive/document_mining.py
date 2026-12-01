@@ -15,10 +15,19 @@ obtained so a reader can decide whether to check the original.
 
 Subcommands:
 
-    verify  MANIFEST --root ROOT
-    extract MANIFEST --root ROOT --output STORE.jsonl [--ocr] [--rasters DIR]
-    index   MANIFEST --store STORE.jsonl --topics TOPICS.json --output INDEX.json
-    status  STORE.jsonl
+    verify       MANIFEST --root ROOT
+    extract      MANIFEST --root ROOT --output STORE.jsonl [--ocr] [--rasters DIR]
+    index        MANIFEST --store STORE.jsonl --topics TOPICS.json --output INDEX.json
+    verify-index INDEX.json --manifest MANIFEST [--store STORE.jsonl]
+    status       STORE.jsonl
+
+The index is built only from a store that has been bound back to the corpus
+manifest: every record must name a manifest document, carry that document's
+container digest, and present a page inventory that matches its kind. A store
+record that is stale, duplicated, foreign or missing fails the run instead of
+yielding a plausible index with wrong provenance. Index output is locator-only
+by default; matched source text is emitted only with `--private-excerpts`, and
+`verify-index` re-checks a published index against the manifest.
 
 PyMuPDF is imported only for PDF documents, so text-only manifests and the
 portable tests need no PDF dependency.
@@ -39,9 +48,16 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+TOOL_NAME = 'document_mining.py'
+TOOL_VERSION = '1.1.0'
+
 MANIFEST_SCHEMA = 'deskmate-document-mining-manifest/1'
 STORE_SCHEMA = 'deskmate-document-text/1'
-INDEX_SCHEMA = 'deskmate-document-evidence-index/1'
+INDEX_SCHEMA = 'deskmate-document-evidence-index/2'
+
+PAGE_METHODS = ('source-text', 'embedded-text', 'ocr', 'empty')
+STORED_KEYS = ('document_id', 'title', 'kind', 'container_path',
+               'container_sha256', 'page_count', 'pages')
 
 # Evidence classes, strongest first. A hit inherits the class of the page text
 # that produced it; only a reviewed correction is exempt from page checking.
@@ -73,6 +89,10 @@ class ManifestError(ValueError):
 
 class IdentityError(ValueError):
     """A container or member does not match its recorded identity."""
+
+
+class StoreError(ValueError):
+    """The extraction store does not correspond to the corpus manifest."""
 
 
 # ---------------------------------------------------------------------------
@@ -248,6 +268,168 @@ def verify(manifest, root):
     return rows
 
 
+def manifest_identity(manifest):
+    """Digest of the document identities a store has to match.
+
+    Only identity fields take part, so editing a note or a source URL does not
+    change it, while adding a document, replacing a container, or changing a
+    member list does.
+    """
+    canonical = []
+    for document in sorted(manifest['documents'], key=lambda item: item['id']):
+        entry = {
+            'id': document['id'],
+            'kind': document['kind'],
+            'container': {
+                'path': document['container']['path'],
+                'bytes': int(document['container']['bytes']),
+                'sha256': document['container']['sha256'],
+            },
+            'member': document.get('member'),
+            'members': list(document.get('members') or []),
+        }
+        digests = document.get('member_digests')
+        if digests:
+            entry['member_digests'] = dict(sorted(digests.items()))
+        canonical.append(entry)
+    payload = json.dumps(
+        {'schema': MANIFEST_SCHEMA, 'documents': canonical},
+        sort_keys=True, separators=(',', ':')).encode('utf-8')
+    return digest_bytes(payload)
+
+
+def _require(condition, message):
+    if not condition:
+        raise StoreError(message)
+
+
+def _validate_record(document, row):
+    """Refuse any record whose identity or page inventory disagrees."""
+    document_id = document['id']
+    for key in STORED_KEYS:
+        _require(key in row, f'{document_id}: store record is missing {key!r}')
+    _require(row['title'] == document['title'],
+             f'{document_id}: title differs from the manifest')
+    _require(row['kind'] == document['kind'],
+             f'{document_id}: kind {row["kind"]!r} is not the manifest '
+             f'kind {document["kind"]!r}')
+    _require(row['container_path'] == document['container']['path'],
+             f'{document_id}: container path {row["container_path"]!r} is not '
+             f'the manifest path {document["container"]["path"]!r}')
+    _require(row['container_sha256'] == document['container']['sha256'],
+             f'{document_id}: container SHA-256 {row["container_sha256"]!r} '
+             'does not match the manifest')
+
+    members = list(document.get('members') or [])
+    digests = dict(document.get('member_digests') or {})
+    if members:
+        _require(list(row.get('members') or []) == members,
+                 f'{document_id}: store members {row.get("members")!r} do not '
+                 f'match the manifest members {members!r}')
+        _require(not row.get('member'),
+                 f'{document_id}: a grouped record must not name one member')
+    else:
+        if document.get('member'):
+            _require(row.get('member') == document['member'],
+                     f'{document_id}: member {row.get("member")!r} is not the '
+                     f'manifest member {document["member"]!r}')
+        body = document.get('body') or {}
+        if body.get('sha256'):
+            _require(row.get('body_sha256') == body['sha256'],
+                     f'{document_id}: body SHA-256 does not match the manifest')
+        if body.get('bytes') is not None:
+            _require(row.get('body_bytes') == int(body['bytes']),
+                     f'{document_id}: body size does not match the manifest')
+
+    pages = row['pages']
+    _require(isinstance(pages, list) and pages,
+             f'{document_id}: store record has no pages')
+    _require(row['page_count'] == len(pages),
+             f'{document_id}: page_count {row["page_count"]!r} does not match '
+             f'{len(pages)} page records')
+    numbers = [page.get('page') for page in pages]
+    _require(numbers == list(range(1, len(pages) + 1)),
+             f'{document_id}: page numbers are not 1..{len(pages)} without '
+             f'gaps: {numbers[:12]}')
+    locators = [page.get('locator') for page in pages]
+    _require(all(locators), f'{document_id}: a page has no locator')
+    _require(len(set(locators)) == len(locators),
+             f'{document_id}: page locators are not unique')
+    for index, page in enumerate(pages):
+        method = page.get('method')
+        _require(method in PAGE_METHODS,
+                 f'{document_id} page {index + 1}: unknown text method '
+                 f'{method!r}')
+        if document['kind'] == 'pdf':
+            _require(method != 'source-text',
+                     f'{document_id} page {index + 1}: a PDF page cannot be '
+                     'plain source text')
+            _require(page['locator'] == f'page {index + 1}',
+                     f'{document_id} page {index + 1}: locator '
+                     f'{page["locator"]!r} does not describe its page')
+        elif members:
+            _require(page.get('member') == members[index],
+                     f'{document_id} page {index + 1}: member '
+                     f'{page.get("member")!r} is not {members[index]!r}; the '
+                     'store and the manifest are out of order')
+            expected = digests.get(members[index])
+            if expected:
+                _require(page.get('member_sha256') == expected,
+                         f'{document_id} page {index + 1}: member SHA-256 does '
+                         f'not match the manifest for {members[index]!r}')
+            _require(method not in ('embedded-text', 'ocr'),
+                     f'{document_id} page {index + 1}: a plain-text member is '
+                     f'recorded as {method!r}')
+        else:
+            _require(len(pages) == 1,
+                     f'{document_id}: a single-body text document must have '
+                     'exactly one page')
+            _require(str(page['locator']).startswith('lines 1-'),
+                     f'{document_id}: locator {page["locator"]!r} does not '
+                     'describe the single text page')
+
+
+def validate_store(manifest, rows):
+    """Bind every store record to exactly one manifest document and back.
+
+    Returns the records in manifest order, so nothing downstream depends on how
+    the store happened to be written. Any duplicate, foreign, missing,
+    mismatched or stale record raises StoreError before a hit is collected.
+    """
+    _require(rows, 'extraction store has no records')
+    digest = manifest_identity(manifest)
+    by_id = {}
+    for row in rows:
+        schema = row.get('schema')
+        _require(schema == STORE_SCHEMA,
+                 f'store record has schema {schema!r}, not {STORE_SCHEMA!r}; '
+                 're-extract instead of indexing it')
+        document_id = row.get('document_id')
+        _require(document_id, 'store record has no document_id')
+        _require(document_id not in by_id,
+                 f'duplicate store record for {document_id!r}')
+        by_id[document_id] = row
+    known = {document['id'] for document in manifest['documents']}
+    foreign = [document_id for document_id in by_id if document_id not in known]
+    _require(not foreign,
+             'store records are not in the manifest: ' + ', '.join(sorted(foreign)))
+    missing = [document['id'] for document in manifest['documents']
+               if document['id'] not in by_id]
+    _require(not missing,
+             'manifest documents have no store record: ' + ', '.join(missing))
+    ordered = []
+    for document in manifest['documents']:
+        row = by_id[document['id']]
+        bound = row.get('manifest_sha256')
+        _require(bound in (None, digest),
+                 f'{document["id"]}: record was extracted under manifest '
+                 f'{bound!r}, which is not this manifest ({digest!r}); it is '
+                 'stale')
+        _validate_record(document, row)
+        ordered.append(row)
+    return ordered
+
+
 # ---------------------------------------------------------------------------
 # Text extraction
 
@@ -381,12 +563,14 @@ def group_pages(document, data):
     return pages
 
 
-def extract_document(document, root, raster_root, ocr, pixels, language):
+def extract_document(document, root, raster_root, ocr, pixels, language,
+                     *, manifest_sha256=None):
     _, data = read_container(document, root)
     if document.get('members'):
         pages = group_pages(document, data)
         return {
             'schema': STORE_SCHEMA,
+            'manifest_sha256': manifest_sha256,
             'document_id': document['id'],
             'title': document['title'],
             'kind': 'text',
@@ -420,6 +604,7 @@ def extract_document(document, root, raster_root, ocr, pixels, language):
         attempts = []
     row = {
         'schema': STORE_SCHEMA,
+        'manifest_sha256': manifest_sha256,
         'document_id': document['id'],
         'title': document['title'],
         'kind': document['kind'],
@@ -471,14 +656,67 @@ def first_line(text, match_start):
     return text.count('\n', 0, match_start) + 1
 
 
-def build_index(manifest, rows, topics, max_per_topic, include_excerpts=True):
-    corpus_pages = sum(row['page_count'] for row in rows)
+def index_provenance(manifest, rows, manifest_digest, store_digest):
+    """Everything an index depends on, in a form a reader can re-check."""
+    documents = []
+    for document, row in zip(manifest['documents'], rows):
+        entry = {
+            'document_id': document['id'],
+            'container_path': document['container']['path'],
+            'container_bytes': int(document['container']['bytes']),
+            'container_sha256': document['container']['sha256'],
+            'page_count': len(row['pages']),
+        }
+        members = list(document.get('members') or [])
+        if members:
+            entry['members'] = members
+        elif document.get('member'):
+            entry['member'] = document['member']
+        documents.append(entry)
+    bound = all(row.get('manifest_sha256') for row in rows)
+    return {
+        'tool': {
+            'name': TOOL_NAME,
+            'version': TOOL_VERSION,
+            'manifest_schema': MANIFEST_SCHEMA,
+            'store_schema': STORE_SCHEMA,
+        },
+        'manifest': {
+            'schema': MANIFEST_SCHEMA,
+            'digest': manifest_digest,
+            'documents': len(documents),
+            'campaign': manifest.get('campaign'),
+            'archive_root': manifest.get('archive_root'),
+        },
+        'store': {
+            'schema': STORE_SCHEMA,
+            'digest': store_digest,
+            'records': len(rows),
+            'manifest_binding': (
+                'manifest-digest' if bound else 'content-identities'),
+        },
+        'documents': documents,
+    }
+
+
+def build_index(manifest, rows, topics, max_per_topic, *,
+                include_excerpts=False, store_digest=None):
+    """Build the topic index, but only from a store bound to the manifest.
+
+    Locator-only output is the default. Matched source text is emitted only
+    when the caller asks for it, so a published index cannot carry recognised
+    or transcribed material by accident.
+    """
+    rows = validate_store(manifest, rows)
+    manifest_digest = manifest_identity(manifest)
+    corpus_pages = sum(len(row['pages']) for row in rows)
     with_text = sum(
         1 for row in rows for page in row['pages']
         if has_usable_text(page['text']))
     index = {
         'schema': INDEX_SCHEMA,
         'generated_utc': utc(),
+        'locators_only': not include_excerpts,
         'corpus': {
             'documents': len(rows),
             'pages': corpus_pages,
@@ -491,6 +729,8 @@ def build_index(manifest, rows, topics, max_per_topic, include_excerpts=True):
             'obtained. It is not a technical claim. Embedded PDF text and OCR '
             'are machine-derived and must be read on the original page before '
             'any identifier, procedure or value is repeated.'),
+        'provenance': index_provenance(
+            manifest, rows, manifest_digest, store_digest),
         'topics': [],
     }
     for topic in topics:
@@ -520,20 +760,106 @@ def build_index(manifest, rows, topics, max_per_topic, include_excerpts=True):
                 }
                 if page['method'] == 'ocr':
                     hit['ocr_profile'] = page.get('ocr_profile')
-                if include_excerpts and len(hits) < max_per_topic:
-                    hit['match_excerpt'] = snippet
-                hits.append(hit)
+                hits.append((hit, snippet))
+        retained = hits[:max_per_topic]
+        if include_excerpts:
+            for hit, snippet in retained:
+                hit['match_excerpt'] = snippet
         index['topics'].append({
             'id': topic['id'],
             'title': topic['title'],
             'query': topic['query'],
             'require': topic['require'],
             'documents_with_hits': len(documents_hit),
-            'hits_returned': min(len(hits), max_per_topic),
+            'hits_returned': len(retained),
             'hits_total': len(hits),
-            'hits': hits[:max_per_topic],
+            'hits': [hit for hit, _ in retained],
         })
     return index
+
+
+def excerpt_paths(value, prefix=''):
+    """Locate every field that would carry matched source text."""
+    found = []
+    if isinstance(value, dict):
+        for key, item in value.items():
+            if key in ('match_excerpt', 'text'):
+                found.append(f'{prefix}.{key}'.lstrip('.'))
+            found.extend(excerpt_paths(item, f'{prefix}.{key}'))
+    elif isinstance(value, list):
+        for position, item in enumerate(value):
+            found.extend(excerpt_paths(item, f'{prefix}[{position}]'))
+    return found
+
+
+def verify_index(index, manifest, store_digest=None, store_rows=None, *,
+                 allow_excerpts=False):
+    """Re-check a published index against the manifest that should make it.
+
+    Returns human-readable problems; an empty list means the index names the
+    same documents, the same container digests and the same page inventory as
+    the manifest, and carries no matched text unless that was allowed.
+    """
+    problems = []
+    if index.get('schema') != INDEX_SCHEMA:
+        problems.append(
+            f'index schema {index.get("schema")!r} is not {INDEX_SCHEMA!r}')
+    provenance = index.get('provenance') or {}
+    digest = manifest_identity(manifest)
+    recorded = (provenance.get('manifest') or {}).get('digest')
+    if recorded != digest:
+        problems.append(
+            f'manifest digest {recorded!r} is not the digest of the supplied '
+            f'manifest ({digest!r})')
+    listed = provenance.get('documents') or []
+    expected = manifest['documents']
+    if len(listed) != len(expected):
+        problems.append(
+            f'index lists {len(listed)} documents, the manifest has '
+            f'{len(expected)}')
+    for document, entry in zip(expected, listed):
+        document_id = document['id']
+        if entry.get('document_id') != document_id:
+            problems.append(
+                f'expected {document_id!r} in the index, found '
+                f'{entry.get("document_id")!r}')
+            continue
+        if entry.get('container_path') != document['container']['path']:
+            problems.append(f'{document_id}: container path differs')
+        if entry.get('container_sha256') != document['container']['sha256']:
+            problems.append(f'{document_id}: container digest differs')
+        members = list(document.get('members') or [])
+        if members and list(entry.get('members') or []) != members:
+            problems.append(f'{document_id}: member list differs')
+    corpus = index.get('corpus') or {}
+    if listed and corpus.get('pages') != sum(
+            int(entry.get('page_count') or 0) for entry in listed):
+        problems.append(
+            'the corpus page count is not the sum of the document page counts')
+    if store_digest is not None:
+        stored = (provenance.get('store') or {}).get('digest')
+        if stored != store_digest:
+            problems.append(
+                f'index was built from store {stored!r}, not the supplied '
+                f'store ({store_digest!r})')
+    if store_rows is not None:
+        rows = validate_store(manifest, store_rows)
+        for entry, row in zip(listed, rows):
+            if entry.get('page_count') != len(row['pages']):
+                problems.append(
+                    f'{row["document_id"]}: index page count does not match '
+                    'the store')
+    if not allow_excerpts:
+        if index.get('locators_only') is not True:
+            problems.append(
+                'index does not declare locator-only output; public output '
+                'must carry locators only')
+        found = excerpt_paths(index)
+        if found:
+            problems.append(
+                f'index carries {len(found)} matched-text field(s), first at '
+                f'{found[0]}')
+    return problems
 
 
 def store_status(path):
@@ -585,8 +911,17 @@ def main(argv=None):
     index_parser.add_argument('--output', required=True)
     index_parser.add_argument('--max-per-topic', type=int, default=40)
     index_parser.add_argument(
+        '--private-excerpts', action='store_true',
+        help='emit matched source text; output is locator-only by default')
+    index_parser.add_argument(
         '--public', action='store_true',
-        help='omit matched text so the index carries locators only')
+        help='deprecated: locator-only output is now the default')
+
+    verify_index_parser = commands.add_parser('verify-index')
+    verify_index_parser.add_argument('index')
+    verify_index_parser.add_argument('--manifest', required=True)
+    verify_index_parser.add_argument('--store')
+    verify_index_parser.add_argument('--allow-excerpts', action='store_true')
 
     status_parser = commands.add_parser('status')
     status_parser.add_argument('store')
@@ -599,26 +934,48 @@ def main(argv=None):
         return 0 if all(row['status'] == 'ok' for row in rows) else 1
     if args.command == 'extract':
         manifest = load_manifest(args.manifest)
+        digest = manifest_identity(manifest)
         raster_root = Path(args.rasters or
                            Path(tempfile.gettempdir()) / 'document-mining-rasters')
         rows = []
         for document in manifest['documents']:
             row = extract_document(document, args.root, raster_root,
-                                   args.ocr, args.pixels, args.language)
+                                   args.ocr, args.pixels, args.language,
+                                   manifest_sha256=digest)
             rows.append(row)
             print(f'{document["id"]}: {row["page_count"]} pages', file=sys.stderr)
         write_store(rows, args.output)
         return 0
     if args.command == 'index':
+        if args.private_excerpts and args.public:
+            parser.error('--public and --private-excerpts are mutually '
+                         'exclusive')
         manifest = load_manifest(args.manifest)
         rows = read_store(args.store)
         index = build_index(manifest, rows, load_topics(args.topics),
                             args.max_per_topic,
-                            include_excerpts=not args.public)
+                            include_excerpts=args.private_excerpts,
+                            store_digest=digest_file(args.store))
         with open(args.output, 'w', encoding='utf-8') as handle:
             json.dump(index, handle, indent=1, ensure_ascii=False)
             handle.write('\n')
+        if args.private_excerpts:
+            print('private excerpts written; keep this file out of Git',
+                  file=sys.stderr)
         return 0
+    if args.command == 'verify-index':
+        manifest = load_manifest(args.manifest)
+        with open(args.index, encoding='utf-8') as handle:
+            index = json.load(handle)
+        problems = verify_index(
+            index, manifest,
+            store_digest=digest_file(args.store) if args.store else None,
+            store_rows=read_store(args.store) if args.store else None,
+            allow_excerpts=args.allow_excerpts)
+        json.dump({'verified': not problems, 'problems': problems},
+                  sys.stdout, indent=1)
+        sys.stdout.write('\n')
+        return 0 if not problems else 1
     if args.command == 'status':
         json.dump(store_status(args.store), sys.stdout, indent=1)
         sys.stdout.write('\n')

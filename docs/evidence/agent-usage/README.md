@@ -328,6 +328,12 @@ The initial supplemental receipt contract (schema version 1) includes:
   VM or socket was used, so no emulated time is reported. The receipt records the
   predecessor Antigravity campaign's zero-commit state rather than attributing
   any result to it.
+- [Archival research 005 review correction](freebuff-archival-research-005-20261201-correction.json)
+  — correction receipt for the same campaign's independent-review pass: store
+  binding, index provenance, locator-only default and four findings
+  classification fixes. The corpus, extraction results and page counts are
+  unchanged and no OCR page was repeated; token, credit and allowance figures
+  remain unknown and absent rather than inferred.
 
 Freebuff's initial read-only evaluation reported that its agent tools did not
 expose model identity, context size or quota. The desktop model selector and

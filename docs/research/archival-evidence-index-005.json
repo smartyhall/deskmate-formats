@@ -1,6 +1,7 @@
 {
- "schema": "deskmate-document-evidence-index/1",
- "generated_utc": "2026-12-01T06:59:33Z",
+ "schema": "deskmate-document-evidence-index/2",
+ "generated_utc": "2026-12-01T08:12:44Z",
+ "locators_only": true,
  "corpus": {
   "documents": 10,
   "pages": 2785,
@@ -14,6 +15,159 @@
   "ocr"
  ],
  "caution": "A hit records where a topic term appears and how that text was obtained. It is not a technical claim. Embedded PDF text and OCR are machine-derived and must be read on the original page before any identifier, procedure or value is repeated.",
+ "provenance": {
+  "tool": {
+   "name": "document_mining.py",
+   "version": "1.1.0",
+   "manifest_schema": "deskmate-document-mining-manifest/1",
+   "store_schema": "deskmate-document-text/1"
+  },
+  "manifest": {
+   "schema": "deskmate-document-mining-manifest/1",
+   "digest": "62fa22fed514d8e258990d95b9f900a27f6d991dbdd029c057a4c043828aed70",
+   "documents": 10,
+   "campaign": "freebuff/archival-research-005",
+   "archive_root": "http://ftp.oldskool.org/pub/tvdog/"
+  },
+  "store": {
+   "schema": "deskmate-document-text/1",
+   "digest": "682deda87ed7b743bb97a9900f60fe1187a240a82611018860b1639d4983d443",
+   "records": 10,
+   "manifest_binding": "content-identities"
+  },
+  "documents": [
+   {
+    "document_id": "sdk-technical-reference",
+    "container_path": "tandy1000/wares/DeskMate-Development-System-3.03/DeskMate-Technical-Reference.zip",
+    "container_bytes": 24102757,
+    "container_sha256": "28c1fe248800e1a22f44511e849628076dd16e2e202890ff38a928704383ca34",
+    "page_count": 945,
+    "member": "DeskMate-Technical-Reference.pdf"
+   },
+   {
+    "document_id": "sdk-development-guide",
+    "container_path": "tandy1000/wares/DeskMate-Development-System-3.03/DeskMate-Development-Guide.zip",
+    "container_bytes": 15858190,
+    "container_sha256": "2f573eb49e79ffb4ba01e40e10815981ebb0385cb7d192884c9717d6eed2fff5",
+    "page_count": 493,
+    "member": "DeskMate-Development-Guide.pdf"
+   },
+   {
+    "document_id": "sdk-api-headers",
+    "container_path": "tandy1000/wares/DeskMate-Development-System-3.03/Development-Disk-1.zip",
+    "container_bytes": 63553,
+    "container_sha256": "924a25c479b69a2c27e9ee51adbe14356fba8534d73bd4afd41b9d2832759747",
+    "page_count": 15,
+    "members": [
+     "AUTOLOAD.H",
+     "CSRBASE.H",
+     "CSRCFG.H",
+     "CSRCMPS.H",
+     "CSRFORM.H",
+     "CSRKEYS.H",
+     "CSRPRT.H",
+     "CSRVID.H",
+     "DMDB.H",
+     "DMDECL.H",
+     "DMEXEC.H",
+     "DMGUF.H",
+     "DMTHES.H",
+     "SPELL.H",
+     "VENDOR.H"
+    ]
+   },
+   {
+    "document_id": "sdk-pssj-sound-api",
+    "container_path": "tandy1000/wares/DeskMate-Development-System-3.03/PSSJ-Toolkit.zip",
+    "container_bytes": 576582,
+    "container_sha256": "3085a225a5138f310f15a25b959f62db35bc689c9e40f5902d6936630fdef59a",
+    "page_count": 10,
+    "members": [
+     "README",
+     "README.1ST",
+     "LIBSRC/SOUND.H",
+     "LIBSRC/SOUND.INC",
+     "LIBSRC/MAGIC.INC",
+     "LIBSRC/EXTERNAL.INC",
+     "LIBSRC/DECOMP.H",
+     "LIBDOC/README",
+     "LIBDOC/MAN/INTRO.N",
+     "LIBDOC/CAT/INTRO.CAT"
+    ]
+   },
+   {
+    "document_id": "sdk-tandy-sound-toolkit",
+    "container_path": "tandy1000/wares/DeskMate-Development-System-3.03/Tandy-Sound-Toolkit.zip",
+    "container_bytes": 100888,
+    "container_sha256": "892bfc3c0922f7091c81dbb7816a05668462d28ce1165497885446fed1fc6e60",
+    "page_count": 19,
+    "members": [
+     "SOUND.H",
+     "BUILD.BAT",
+     "DEMO",
+     "DEMO1.C",
+     "DEMO2.C",
+     "DEMO3.C",
+     "DGETBUF.C",
+     "DLOAD.C",
+     "DPLAY.C",
+     "DRECORD.C",
+     "DSAVE.C",
+     "DSETUP.C",
+     "DESKMATE/DMDEMO.C",
+     "DESKMATE/DMMENU.H",
+     "DESKMATE/DMSEGS.INC",
+     "DESKMATE/DMJOY.ASM",
+     "DESKMATE/DEMODLG.H",
+     "DESKMATE/DEMOINFO.H",
+     "DESKMATE/SOUND.H"
+    ]
+   },
+   {
+    "document_id": "sdk-runtime-notes",
+    "container_path": "tandy1000/wares/DeskMate-Development-System-3.03/Runtime-Disk-3.zip",
+    "container_bytes": 55362,
+    "container_sha256": "96efe3c722658b8ae0d24d3a019d5251ccaa106dee99d424205bf0a9fda4d335",
+    "page_count": 2,
+    "members": [
+     "DMVID.DOC",
+     "INSTALL.TEM"
+    ]
+   },
+   {
+    "document_id": "tandy1000-programmers-reference",
+    "container_path": "tandy1000/documents/1kprog.zip",
+    "container_bytes": 6328051,
+    "container_sha256": "ad522caff5256888a206e1e0d4083382e067c5bdffdde09eb2c61b9daf717535",
+    "page_count": 251,
+    "member": "1kprog.pdf"
+   },
+   {
+    "document_id": "tandy1000-technical-reference",
+    "container_path": "tandy1000/documents/1ktech.zip",
+    "container_bytes": 8452242,
+    "container_sha256": "518dcdbe38322b367d92022fdb05dc37493327f13d17edd0a2258cdc06c7c029",
+    "page_count": 497,
+    "member": "1ktech.pdf"
+   },
+   {
+    "document_id": "guide-to-tandy1000",
+    "container_path": "tandy1000/documents/1kguide.zip",
+    "container_bytes": 6612856,
+    "container_sha256": "bc7dfc77312152dae0724ddcd1618f618c477390106e0169d4e4255ce64b6fa1",
+    "page_count": 337,
+    "member": "1kguide.pdf"
+   },
+   {
+    "document_id": "express-publisher-manual",
+    "container_path": "tandy1000/wares/Express-Publisher-for-DeskMate/EPMan.zip",
+    "container_bytes": 6824572,
+    "container_sha256": "b612fae43988e5be0223689beab240396510281bb0f477c13e24cea8a4831f4e",
+    "page_count": 216,
+    "member": "epman.pdf"
+   }
+  ]
+ },
  "topics": [
   {
    "id": "sdk-internals",

@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff native desktop agent",
+  "campaign_id": "freebuff/archival-research-005",
+  "checkpoint": "review-correction",
+  "observed_at_utc": "2026-12-01",
+  "observed_at_note": "Host date 2026-12-01; the exact UTC instant is not exposed to agent tools.",
+  "git_revision": null,
+  "git_revision_note": "The receipt ships with the correction commit it describes; the branch freebuff/archival-research-005 and the pull request carry the exact base and head.",
+  "execution_mode": "native desktop agent; existing campaign worktree; no emulator, VM, socket or guest image; no MCP server; no external OCR, analysis or indexing service",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools. No paid provider was connected, no credits purchased and no reset redeemed.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "tools/archive/document_mining.py 1.1.0, store schema deskmate-document-text/1, index schema deskmate-document-evidence-index/2",
+    "detail": "The campaign's retained private text store, its per-page extraction receipts, and the committed corpus manifest and findings."
+  },
+  "coverage": "Correction pass over the ten-document corpus: store-to-manifest binding, index provenance, locator-only default, negative regression tests, and a locator and classification audit of the twelve committed findings.",
+  "attribution_limits": "Documentary evidence only. No statement was reproduced in DeskMate, so no claim is native-confirmed. Page-image evidence covers four findings across three rendered pages; the remainder rest on machine-derived text and is labelled machine-text-only. One OCR engine only, with no confidence values.",
+  "status": "correction complete at a bounded checkpoint: store binding and index provenance added, locator-only output made the default, a verify-index subcommand added, 21 refusal tests added, and the findings' per-locator evidence and verification classes corrected. The corpus, extraction results, page counts and topic hit totals are unchanged; no page was recognised again.",
+  "corrections": [
+    {
+      "area": "store binding",
+      "detail": "build_index validates the store against the manifest before collecting a hit: schema, document identity, container path and digest, member list and digests, page count, page numbering, locators and text method. Stale, duplicated, foreign, missing or inconsistent records raise StoreError, and records are returned in manifest order."
+    },
+    {
+      "area": "index provenance",
+      "detail": "Each index now records the tool version, manifest digest, store digest, binding mode and per-document container identity and page count. The verify-index subcommand recomputes them and re-validates the store when supplied."
+    },
+    {
+      "area": "excerpt default",
+      "detail": "Locator-only output is the default for build_index and the index subcommand; matched text requires --private-excerpts, and verify-index rejects an index that carries matched text or does not declare locators_only."
+    },
+    {
+      "area": "findings",
+      "detail": "Per-locator evidence and verification classes added. F03 and F06's page 21-13 locator reclassified as page-image evidence; F02 split between page-image and exact-source-text; F04 corrected to quote the complete accessory block; F09 reworded to match the printed replacement lists."
+    }
+  ],
+  "measurements": [
+    {"name": "documents_in_corpus", "value": 10, "unit": "documents",
+     "scope": "campaign", "semantics": "unchanged", "observed_at": "correction", "reset_boundary": null},
+    {"name": "page_units", "value": 2785, "unit": "pages",
+     "scope": "campaign", "semantics": "unchanged", "observed_at": "correction", "reset_boundary": null},
+    {"name": "findings_reviewed", "value": 12, "unit": "findings",
+     "scope": "campaign", "semantics": "final", "observed_at": "correction", "reset_boundary": null},
+    {"name": "findings_locators_reclassified", "value": 4, "unit": "findings",
+     "scope": "campaign", "semantics": "final", "observed_at": "correction", "reset_boundary": null},
+    {"name": "portable_tests", "value": 55, "unit": "tests",
+     "scope": "campaign", "semantics": "final", "observed_at": "correction", "reset_boundary": null},
+    {"name": "refusal_tests", "value": 21, "unit": "tests",
+     "scope": "campaign", "semantics": "final", "observed_at": "correction", "reset_boundary": null},
+    {"name": "index_verification_problems", "value": 0, "unit": "problems",
+     "scope": "campaign", "semantics": "final", "observed_at": "correction", "reset_boundary": null},
+    {"name": "ocr_pages_repeated", "value": 0, "unit": "pages",
+     "scope": "campaign", "semantics": "final", "observed_at": "correction", "reset_boundary": null}
+  ],
+  "measurement_note": "Provider allowance, tokens, context size and quota remain unobservable to the agent. No figure is estimated. Wall-clock time is not reported because no clock reading was taken at start or finish.",
+  "checks": {
+    "focused_suite": "python -m unittest tests.portable.test_document_mining - 55 tests, OK",
+    "index_regenerated": "index built from the retained private store, 10 documents and 2,785 pages",
+    "index_verified": "verify-index against manifest and store - verified true, 0 problems",
+    "hit_totals_preserved": "per-topic hits_total and hits_returned identical to the previously committed index",
+    "published_index_scan": "0 match_excerpt fields, 0 private absolute paths, 0 text fields",
+    "findings_locator_audit": "every committed locator resolved in the retained store; F10 and F12 negative claims recomputed",
+    "page_image_inspection": "existing rendered pages re-read for classification only: Express Publisher 113, Technical Reference 168 and 643",
+    "ruff": "ruff check on the touched Python files",
+    "reuse": "python -m reuse lint",
+    "repository_audit": "python tools/audit_repository.py",
+    "full_portable_suite": "not run locally; left to hosted CI"
+  },
+  "private_evidence": "The text store, private index with excerpts, per-document accounting, rendered verification pages, campaign virtual environment and manifest generator remain outside Git and were not modified except by reading."
+}
