@@ -319,6 +319,16 @@ The initial supplemental receipt contract (schema version 1) includes:
   full-suite run, emulator, production Supervisor path or hosted CI poll was
   taken.
 
+- [Archival research 005 completion](freebuff-archival-research-005-20261201-completion.json)
+  — completion receipt for the
+  [historical documentation recovery campaign](../../research/archival-research-005-20261201.md).
+  Measurements are the campaign's own document, page, OCR-attempt and finding
+  counts from its private text store, and its 20 portable tests; token, credit and
+  allowance figures remain unknown and absent rather than inferred. No emulator,
+  VM or socket was used, so no emulated time is reported. The receipt records the
+  predecessor Antigravity campaign's zero-commit state rather than attributing
+  any result to it.
+
 Freebuff's initial read-only evaluation reported that its agent tools did not
 expose model identity, context size or quota. The desktop model selector and
 usage UI are possible manual observation sources, but API/collector support,

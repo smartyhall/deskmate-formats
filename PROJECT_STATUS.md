@@ -1,5 +1,38 @@
 # Project status — DeskMate formats
 
+## Archival research 005 — SDK documentation and evidence indexing — 2026-12-01
+
+The [archival research 005 campaign](docs/research/archival-research-005-20261201.md)
+mined ten documents that sat outside the Faxback catalogue, including the DeskMate
+Development System 3.03 technical reference and development guide, its API header
+set, the PSSJ and Tandy sound toolkits, two Tandy 1000 technical manuals, the guide
+that ships a DeskMate tutorial, and the Express Publisher manual. It produced
+**2,785 page units**, of which 2,763 carry text: 2,677 from PDF text layers, 46
+from plain-text publisher files and 40 recovered by OCR. Twenty-two pages remain
+without text and are enumerated rather than treated as blank.
+
+[Twelve findings](docs/research/archival-findings-005.json) are bound to document
+and page locators, and [the published index](docs/research/archival-evidence-index-005.json)
+carries locators and evidence classes only — no document text. The corpus manifest
+records archive-relative paths, public source URLs and measured hashes.
+
+Four findings were verified against rendered page images. Express Publisher caps
+loaded Atech FastFont typefaces at twelve and installs additional faces through
+its `INSTALL` program; the Database Resource constants match the shipped `DMDB.H`
+exactly; and printed page 21-13 names `CTYPE_DESKMATE88` as the only sound
+compression type, tying the Tandy Digital Sound Library to the PSSJ header. The
+`CSRBASE.H` accessory codes independently support the Note Pad/Corkboard `0x02`
+identity and separate Phone (`0x0C`) from DeskLink (`0x0D`). A **handwritten**
+marginal note claiming a 39-character numeric field limit is recorded as a lead,
+not a fact.
+
+Two limits shape how this should be used. The Technical Reference PDF is a 03.05
+**replacement-page packet**, not a continuous manual, and its text layer is itself
+OCR-derived — 266 of its 945 pages need tolerant search patterns. Nothing was
+reproduced in DeskMate, so every statement is documentary. The predecessor
+Antigravity campaign left no commits and no uncommitted work, so no artifact was
+recovered from it. No emulator was launched and no Faxback page was re-recognised.
+
 ## Worksheet encoding and a native-accepted writer — 2026-11-29
 
 The [FR-06 campaign](docs/research/worksheet-encoding-writer-20261129.md) turned
