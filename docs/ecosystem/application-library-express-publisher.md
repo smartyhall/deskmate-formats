@@ -90,7 +90,9 @@ runtime's 570K conventional-memory requirement and its expectation of
 
 Measured in campaign `fr07-ff1-cross-application`
 ([report](../research/ff1-cross-application-20261129.md)). `C:\EXPRESS\FONT`
-holds five FF1 resources:
+holds the five FF1 resources the distribution ships; the FR-07B working clone
+later carried two campaign-owned synthetic files beside them, so listings taken
+there show seven:
 
 - `COBB.FF1`, `DIXON.FF1` and `MARIN.FF1` are **byte-identical** to the
   DeskMate 03.05 copies (SHA-256 `891e9f07…`, `f6cd8ced…`, `6ecdba8a…`), in
@@ -99,15 +101,23 @@ holds five FF1 resources:
   `bd7a010101` / `1ef30001`, so this application ships and consumes both
   measured FF1 profiles.
 
-Two databases sit beside the faces. `MSTRFONT.DAT` (257,278 bytes) is a
-catalogue of roughly forty name and filename pairs, including faces that are
-not installed, so it lists what *can* be installed. `SLVEFONT.DAT` (4,324
-bytes) holds one fixed-size record per **installed** face, keyed by the native
-ID word and name, and each record carries a per-character table of 16-bit
-words. Its units are not established, but it is the source of the Typeface
-list: after copying two structurally valid FF1 files into `C:\EXPRESS\FONT`
-and restarting, Choose Font… still offered only Cobb, Dixon, Marin and
-Springer, and both databases were unchanged afterwards.
+Two databases sit beside the faces. `MSTRFONT.DAT` (257,278 bytes) decomposes
+exactly into 238 fixed 1,081-byte records, a catalogue of name and filename
+pairs that includes faces which are not installed; `SLVEFONT.DAT` (4,324 bytes)
+holds four records of the same size, one per **installed** face, and the
+registration of `DINGBAT2` recorded in the
+[FR-07B record](../research/express-publisher-font-registration-20261201.md)
+made it five. Each installed record is byte-identical to its master
+counterpart, and 176 of the 238 catalogue records share one 278-byte region, so
+neither file is a simple per-face per-character table; the record's units and
+the region's meaning are not established, and no table interpretation is
+claimed. What the campaign did establish is the installer's own view: its
+Installed list is exactly the `SLVEFONT` record set, and its Available list is
+the faces the master catalogue accounts for — five of the seven FF1 files
+present, because two structurally valid project-built files were refused. After
+the earlier campaign copied those two files into `C:\EXPRESS\FONT` and
+restarted, Choose Font… still offered only Cobb, Dixon, Marin and Springer, and
+both databases were unchanged afterwards.
 
 Registration therefore runs through `FONTINST.PDM`, which `INSTALL.PDM` calls
 with "setting up font installation call". Its strings require
@@ -229,18 +239,27 @@ installation. This page records the observation for campaign
   not FF1, and its distribution carries no FF1 resource and no DeskMate font
   module. Print Magic is still uncompared. See the
   [FF1 cross-application report](../research/ff1-cross-application-20261129.md).
-- Registration in Express Publisher is a **catalogue operation, not an FF1
-  conversion**. The [FR-07B record](../research/express-publisher-font-registration-20261201.md)
-  now contains the measured result: the documented procedure (copy the face
-  into the font directory, run the Installation Program, tick **Install Atech
+- Registration in Express Publisher copies a **catalogue record, not an FF1
+  conversion**, for the one registration measured. The [FR-07B
+  record](../research/express-publisher-font-registration-20261201.md) now
+  contains the native result: the documented procedure (copy the face into the
+  font directory, run the Installation Program, tick **Install Atech
   FastFonts**, highlight and double-click, then press **Install**, twelve faces
-  at a time) ran end to end, the shipped `DINGBAT2.FF1` control registered, and
-  both project-built marker faces were refused as unsupported. Installed Fonts
-  is the `SLVEFONT.DAT` record set and Available Fonts is the subset of faces
-  the master catalogue accounts for, so a project-built face cannot be
-  registered without a `MSTRFONT.DAT` entry the project does not own. The
-  remaining work is an independent reader of the measured record layout, not
-  another native trial; the one cheap discriminator left is written up there.
+  at a time) ran end to end, the shipped `DINGBAT2.FF1` control registered a
+  byte-identical copy of its master catalogue record, and both project-built
+  marker faces were refused in every trial. Installed Fonts was the
+  `SLVEFONT.DAT` record set and Available Fonts offered the five vendor faces
+  out of the seven FF1 files present, so the listing follows the master
+  catalogue rather than the directory scan the manual's wording suggests. That
+  is consistent with a project-built face needing a `MSTRFONT.DAT` entry the
+  project does not own and will not fabricate, but it does not make catalogue
+  membership the only acceptance condition: the duplicate-filename and one-byte
+  header probes were single-factor trials that neither confirm nor rule out the
+  remaining candidates. A registered record also says nothing yet about
+  application-level typeface visibility, rendering, document persistence or
+  metrics consumption; none of those was measured. The remaining work is an
+  independent reader of the measured record layout plus the one cheap
+  single-factor probe, both written up in that record.
 - Analyse the existing qualified `SYNTH02.EPD` container against the `.EPB`
   package format, and compare it with additional controlled specimens written
   through the same save path, varying frame count, fonts, and page size rather

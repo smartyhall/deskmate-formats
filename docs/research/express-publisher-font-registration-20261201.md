@@ -14,18 +14,22 @@ Telecommunications 005 had released emulator custody, and drove the
 application's own installation program to the font installer in a private,
 disposable clone.
 
-The native result is negative but sharp, and it changes the FR-07 conclusion.
-The documented installer **never accepted either synthetic marker face**: with
-both FF1 files sitting in the font directory beside the shipped faces it
-reported *Unsupported fonts were found and ignored*, and the Select Fonts dialog
-listed only the faces that the master catalogue already describes. A controlled
-positive run on the shipped, catalogued `DINGBAT2` face then registered cleanly
-and proved what a registration record actually is: **the 1,081-byte master
-catalogue record, copied byte for byte**. Registration is a catalogue operation,
-not an FF1 conversion, and a face without a catalogue record has no path through
-the documented procedure. No marker face was ever registered, so none of the
-rendering, save or reopen checks could run; they are recorded as not performed,
-not as failures.
+The native result is negative but bounded, and it changes the FR-07 conclusion
+in one direction only. The documented installer **refused both synthetic marker
+faces in every trial recorded here**: with both FF1 files sitting in the font
+directory beside the shipped faces it reported *Unsupported fonts were found and
+ignored*, and the Select Fonts dialog offered only the five vendor faces that
+the master catalogue already describes. A controlled positive run on the
+shipped, catalogued `DINGBAT2` face then registered, and the record it wrote is
+**the 1,081-byte master catalogue record, copied byte for byte** — a record
+copy, not an FF1 conversion. That is what one observed registration does. It
+does not make catalogue membership the *sole* acceptance condition: two
+project-built faces were refused and one catalogue-carrying vendor face was
+accepted, which is consistent with the catalogue being necessary and leaves any
+further condition untested. No marker face was ever registered, so
+application-level typeface visibility, rendering, document persistence and
+metrics consumption were never observed for one; they are recorded as not
+performed, not as failures.
 
 ## Summary
 
@@ -33,14 +37,17 @@ not as failures.
 | --- | --- | --- |
 | What is the documented installation procedure? | Copy the FF1 into the font directory, run the Installation Program, tick **Install Atech FastFonts**, highlight and double-click each face, then press **Install**. Twelve typefaces at a time. | Manual pages 97, 139 and 140, inspected as page images; executed natively as F41 |
 | Did the documented procedure run end to end? | **Yes.** `INSTALL.BAT` from Disk 1 installed the runtime (Disk 3 was requested for `DMFONT.RES`), the DeskMate-style Installation Program then offered its five options and its Font Install step ran. | F41, emulated session 1 |
-| Can a face without a catalogue record be registered? | **No.** With `FR07BASE.FF1` and `FR07EXT.FF1` in the font directory the installer reported *Unsupported fonts were found and ignored*, and neither face ever appeared in Available Fonts. | F42 and F45, captured dialogs |
-| What does registration write? | **The master catalogue record, byte for byte.** Installing `DINGBAT2` grew `SLVEFONT.DAT` from 4,324 to 5,405 bytes; the new record equals `MSTRFONT.DAT` record 207 (ID 185) at every one of the 1,081 offsets, and it was inserted in name order, not appended. | F43, stopped-image hashes and record comparison |
-| What decides "supported"? | The **master catalogue**, not the FF1 content. A byte-identical copy of `DINGBAT2.FF1` under a second filename was not listed at all, and a one-byte header probe on the marker face changed nothing. | F44 and the F45 probe |
+| Can a face without a catalogue record be registered? | **Not observed.** `FR07BASE.FF1` and `FR07EXT.FF1` sat in the font directory, readable and correctly sized, and were reported *Unsupported fonts were found and ignored*; neither ever appeared in Available Fonts. Two refusals bound this procedure for these faces; they do not show that a catalogue record is the only thing that would have admitted them. | F42 and F45, captured dialogs |
+| What does registration write? | **Observed once: the master catalogue record, byte for byte.** Installing `DINGBAT2` grew `SLVEFONT.DAT` from 4,324 to 5,405 bytes; the new record equals `MSTRFONT.DAT` record 207 (ID 185) at every one of the 1,081 offsets, and it was inserted in name order, not appended. One registration is one observation, not a general rule. | F43, stopped-image hashes and record comparison |
+| What decides "supported"? | **Not resolved to a single condition.** Both project-built faces were refused in every trial; the one accepted face was a shipped face the master catalogue already describes, and its acceptance copied that record. Catalogue membership fits every observation and is not shown to be the only condition. | F42–F45 |
 | Do the distribution media contain what FR-07's continuation plan named? | **Partly.** The plan named "Disk 1 and Disk 3". Disk 1 carries `INSTALL.PDM` and `FONT.EPB`; Disk 3 carries only the runtime font module `DMFONT.EPB`; the purchased faces are on **Disk 2** as `XTRAFONT.EPB`. All three images are present and verified. | FAT12 inventory of the three built images, hashes below |
 | What is in the font databases? | `MSTRFONT.DAT` is 238 fixed 1,081-byte records; `SLVEFONT.DAT` is four records of the same size. Every `SLVEFONT` record is **byte-identical** to its `MSTRFONT` counterpart. | Whole-file and record-level comparison |
 | Where does a registration record come from? | The purchased-face package `XTRAFONT.EPB` ships **no database**, and `FONT.EPB` ships both databases. The only available source of a record for a purchased face is therefore the master catalogue, which is consistent with the measured byte-identity and inconsistent with the slave being computed from the FF1 file. | Package inventory plus record comparison; still a static inference |
-| Is the slave a per-character metrics cache? | **Not established, and the earlier 224-entry reading is not supported.** The record's shared region is identical across 176 of 238 catalogue faces, so it cannot be per-face advance data. | Record-level measurement corrected below |
-| Is registration, rendering or save measured? | **No.** Phase B is blocked; nothing here is a native result. | Emulator custody |
+| Is the slave a per-character metrics cache? | **Not established, and the earlier 224-entry reading is not supported.** The record's shared region is identical across 176 of 238 catalogue faces, so it is not per-face advance data. What the region holds, and whether advances come from the record or the FF1, is unestablished. | Record-level measurement corrected below |
+| Was registration measured natively? | **Yes, once, for a shipped vendor face.** The documented procedure ran end to end and `DINGBAT2`'s registration is a stopped-image file change. No project-built face was registered. | F41 and F43 |
+| Was installer-level listing measured? | **Yes.** The Font Install dialog's Available list offered the five vendor faces out of the seven FF1 files present, and its Installed list was exactly the `SLVEFONT.DAT` set. | F42 and F43, captured dialogs |
+| Was application-level typeface visibility measured? | **No.** Express Publisher's own Choose Font / Typeface list was never reached; the installer's dialog is a different surface, and its listing is not evidence about the application's. | F46, §8 |
+| Were rendering, document persistence or metrics consumption measured? | **No.** All three needed a registered marker face, which does not exist, and metrics consumption additionally needed its own controlled comparison. | F46 and F47 not performed |
 
 ## Custody and sessions
 
@@ -175,10 +182,34 @@ checkbox and the `%s\FONT` default path.
 ## 3. The installed tree and the installer modules
 
 The sealed application-library baseline (`applib-002-express-20261128`) was
-inventoried read-only. `C:\EXPRESS\FONT` holds five faces
-(`COBB`, `DIXON`, `MARIN`, `DINGBAT2`, `SPRINGER`), the two databases, and
+inventoried read-only. At that point `C:\EXPRESS\FONT` held five **vendor**
+faces (`COBB`, `DIXON`, `MARIN`, `DINGBAT2`, `SPRINGER`), the two databases and
 `FONTINST.PDM`. The application root holds `EINSTALL.EXE`, `INSTPDM.EXE`,
 `EPDM.EXE`, `EPDM.PDM`, `INSTALL.PDM` and the bundled DeskMate runtime.
+
+The Phase B clone is a copy of that stopped disk with the two **project-built**
+marker faces already staged beside them by the previous campaign, so the F40
+baseline and every later listing show **seven** FF1 files, not five. Both
+counts are correct descriptions of different objects, and the campaign keeps
+them apart:
+
+| Thing counted | Count | Basis |
+| --- | ---: | --- |
+| Vendor FF1 files in the sealed font directory | 5 | baseline inventory, F40 |
+| Project-built FF1 files staged by the previous campaign | 2 | `FR07BASE.FF1` (marker, ID 40) and `FR07EXT.FF1` (extended, ID 41) |
+| FF1 files present during Phase B | 7 | F40 `DIR`, unchanged by the F41 runtime install |
+| Master catalogue entries (`MSTRFONT.DAT` records) | 238 | exact record decomposition |
+| Catalogue entries accounting for a present vendor file | 5 | all five installed records match their masters after F43 |
+| Faces offered in the installer's **Available** list | 5 | F42, after both refusals |
+| Registered records in `SLVEFONT.DAT` | 4 before, 5 after | F42 and F43 |
+
+The Available figure is the load-bearing one: seven readable FF1 files were
+present and five were offered, so the list is not the plain directory scan that
+the manual's wording suggests on its own. It is the subset the master catalogue
+accounts for — here the five vendor faces — while the two project-built files
+were reported unsupported before the dialog opened.
+
+The modules and databases themselves measure as follows:
 
 | File | Bytes | SHA-256 (short) | Character |
 | --- | ---: | --- | --- |
@@ -241,13 +272,17 @@ A record's measured fields:
 
 Two corrections follow from that measurement.
 
-**The +42 region is not a per-character advance table.** The earlier report
-described "a table beginning near +0x2c" with "224 entries, one per character
-slot". At +0x2a (42) the region is 278 bytes, and 176 of 238 catalogue faces
-share it byte for byte. Faces with file sizes from 42,049 to 105,653 bytes
-cannot share a per-character advance table, so this region is a class table
-that the catalogue assigns, not face metrics. Its unit and purpose are
-unestablished.
+**The +42 region is not per-face data.** The earlier report described "a table
+beginning near +0x2c" with "224 entries, one per character slot". At +0x2a (42)
+the region is 278 bytes, and 176 of 238 catalogue faces share it byte for byte,
+so it cannot be a distinct advance table for each of those faces. That much is
+measured. What it is remains unestablished. Identical bytes across faces whose
+FF1 files range from 42,049 to 105,653 bytes are equally consistent with a
+shared class or family table, with metrics common to a set of faces, and with
+data that is not metrics at all; a differing FF1 file size does not decide
+between those readings, because nothing measured here establishes that the
+record and the FF1 file hold the same or comparable quantities. No table
+interpretation — class, family or advance — is claimed.
 
 **The per-face region's structure is also unestablished.** It is 761 bytes,
 unique for every catalogue record, and it does not decode as a monotone or
@@ -255,11 +290,13 @@ unique for every catalogue record, and it does not decode as a monotone or
 for it; that is what the continuation's controlled comparison is for.
 
 The consequence for the format question is narrower than the earlier report
-implied but firmer: a face cannot be listed by the application without a
-database record, because the Typeface list is built from the installed set, and
-the installed set is `SLVEFONT.DAT`. Whether that record is *read* to obtain
-per-character advances, or only to obtain the face identity and let the FF1
-supply the advances, is unresolved. The measured fact that `SLVEFONT` records
+implied. What was measured is the **installer's** view: its Available list
+offered the catalogue-accounted faces and its Installed list was exactly the
+`SLVEFONT.DAT` record set. Whether the **application's** Typeface list is built
+from the same set, and whether the record is *read* to obtain per-character
+advances or only to obtain face identity and let the FF1 supply them, are both
+unresolved; §6 records the first as not performed and the second as not
+measured. The measured fact that `SLVEFONT` records
 are byte-identical copies of `MSTRFONT` records, and that `XTRAFONT.EPB` ships
 no database, is consistent with the master catalogue being the only origin of
 the record; it is still an inference about the installer's code, not an
@@ -339,9 +376,11 @@ The static reading left one question open: whether the installer reads a face's
 identity out of the FF1 descriptor and consults the catalogue, or matches the
 DOS filename against the catalogue and takes ID, name and record from there.
 Both are consistent with the strings, because the unsupported-face message prints
-an ID that could come from either. §6 answers it: **the catalogue record is the
-unit of registration**, the slave file receives a verbatim copy of that record,
-and the FF1 file is admitted or refused according to it.
+an ID that could come from either. §6 narrows this rather than settling it: the
+one registration observed wrote a **verbatim copy of a master catalogue record**
+into the slave file, and both project-built faces were refused. One accepted
+vendor face and two refusals do not identify which of the two matchings the
+classifier performs, nor show that a catalogue record is the only condition.
 
 ## 6. Native qualification results
 
@@ -385,17 +424,22 @@ With the font directory in its F40 state, Select Fonts lists:
 | Available Fonts | Cobb, Dingbat2, Dixon, Marin, Springer | 5 |
 | Installed Fonts | Cobb, Dixon, Marin, Springer | 4 |
 
-The two counts are the measurement: **five FF1 files are present in
-`C:\EXPRESS\FONT` and `SLVEFONT.DAT` holds exactly four records**, and the two
-lists agree face for face. Neither synthetic face appears, and the font
-installer had already said why before the dialog opened:
+The two counts are the measurement: **seven FF1 files are present in
+`C:\EXPRESS\FONT` — five vendor faces and the two project-built marker faces —
+five of them are offered, and `SLVEFONT.DAT` holds exactly four records**. The
+Available list is therefore not a directory scan: it is the vendor faces the
+master catalogue accounts for, and both staged faces are absent from it.
+Installed agrees face for face with the database. The font installer had
+already reported the staged faces before the dialog opened:
 
 ![Unsupported fonts were found and ignored](../../website/src/assets/reference/express-publisher-font-registration-001/ui.express-publisher-fastfont.unsupported-notice.png)
 
 That notice is the F45 result arriving early, and it is the first native
-evidence that the installer inspects FF1 content rather than merely listing the
-directory: `FR07BASE.FF1` and `FR07EXT.FF1` are present, readable, correct in
-size, and still rejected.
+evidence that the installer does not accept every `.FF1` file in its directory:
+`FR07BASE.FF1` and `FR07EXT.FF1` are present, readable, correct in size, and
+still rejected. It is a classification report, not an explanation; the campaign's
+later cells test which condition could account for it and none of them settles
+it.
 
 ### F43 — positive control: the shipped Dingbat2 registers cleanly
 
@@ -420,29 +464,33 @@ byte-identical to their master counterparts:
 | 3 | Marin | 14 | 3 | yes |
 | 4 | Springer | 144 | 45 | yes |
 
-Two conclusions follow directly. First, the slave file is an **ordered, subset
-copy of the master catalogue**: registration does not compute, measure or
-derive anything from the FF1 file, so the "per-character metrics cache" reading
-is not supported for this path — the record is the descriptor the master
-already held. Second, the slave is kept **sorted by typeface name**, not by ID
-and not in master order, which any independent reader of the file must
-reproduce.
+Two things follow from the measurement, both bounded by it. First, the record the
+installer **wrote** was not computed from the FF1 file: it is the descriptor the
+master already held, copied verbatim, so the "per-character metrics cache"
+reading is not supported for this path. The run does not show what else the
+installer checked before copying — content, header, or the presence of the
+face's file — so it does not identify the acceptance condition. Second, the
+slave is kept **sorted by typeface name**, not by ID and not in master order,
+which any independent reader of the file must reproduce.
 
 ### F44 — the duplicate-filename test
 
 `DINGBAT2.FF1` was copied to `MYFACE.FF1` inside the same directory and the
 installer was run again. Available Fonts still listed five faces: **the copy was
-not listed**, while Dingbat2 was already listed once from its own record. A face
-is therefore offered because a catalogue record accounts for it, not because a
-`.FF1` file with valid content is present.
+not listed**, while Dingbat2 was already listed once from its own record.
 
-This is the discriminating observation §5 asked for, with one honest limit: the
-copy carries Dingbat2's identity, so the listing could also be collapsing a
-duplicate identity. Copying a face to the filename of a catalogue record that
-has no file (for example `MEMO.FF1`, record 5) would separate those two readings
-and is left as the first cell of a follow-up run.
+The observation is preserved as measured, and it does **not** resolve the
+filename-versus-identity question §5 left open. The copy carries Dingbat2's
+embedded identity *and* Dingbat2 had already been registered by F43 in the same
+image, so at least three readings fit the same pixels: the classifier keys on
+embedded identity and suppressed a duplicate, it keys on filename but suppresses
+a face whose identity is already installed, or it requires the two to agree with
+a catalogue entry. What F44 shows is only that placing a `.FF1` file with valid
+content under a new filename does not by itself add a list entry. §8 writes up
+the cheaper continuation and why even that remains a single-factor probe rather
+than a decision between the readings.
 
-### F45 — the marker face is refused, and one header byte is not the gate
+### F45 — the marker face is refused, and one header byte was not enough
 
 The synthetic `FR07 Marker` face (`FR07BASE.FF1`, ID 40, profile `bd7a000101`)
 never became available, at any point in either session. Its header differs from
@@ -456,26 +504,37 @@ run inside the guest with `DEBUG`: offset `0x0A` was changed from `0x01` to
 | none | baseline `FR07BASE.FF1`, 61,722 bytes `5887201122b2e9f0` | unsupported, absent from Available |
 | `DEBUG` edit | offset `0x0A` `0x01` → `0x0A`, file `7f81dbb81b00cf67`, one byte different | unsupported, absent from Available |
 
-The version-style field is not the acceptance test, and no amount of header
-cosmetics made the face appear. Combined with F43 and F44 the supported reading
-is that **the master catalogue is the gate**: a face is installable when
-`MSTRFONT.DAT` already carries its record, and the installer copies that record
-into `SLVEFONT.DAT`. `FR07 Marker` has ID 40, and no master record carries that
-ID, so there is nothing to copy and nothing to list.
+What this establishes is narrow: **this one-byte change was insufficient** to
+obtain acceptance, and no header cosmetic tried here moved the face into
+Available. It does not establish that the `+0x0A` field plays no part in
+acceptance. A single byte changed in isolation, on a face that still had no
+catalogue record, cannot separate "irrelevant" from "necessary but not
+sufficient", and the probe varied the header only.
 
-Manufacturing a master record to get past that gate was explicitly out of
-scope. It would have tested a hand-built database, not the application's
-registration, and the campaign therefore stops at the refusal rather than
-editing a catalogue it does not own.
+The measured position after F42–F45 is cumulative rather than decisive: two
+project-built faces were refused in every trial, the one accepted face was a
+catalogued vendor face whose record was copied verbatim, and no trial varied
+only the presence of a catalogue record. `FR07 Marker` carries ID 40 and no
+master record carries that ID, which is consistent with the refusals and is not
+proof that the missing record was the only reason.
+
+Manufacturing a master record to test that reading was explicitly out of scope.
+It would have tested a hand-built database, not the application's registration,
+and the campaign therefore stops at the refusals rather than editing a catalogue
+it does not own.
 
 ### What this leaves unperformed
 
-- **F46, F47 (rendering, save, cold reopen)**: cannot run, because no synthetic
-  face was registered. They are recorded as not performed. Claiming a marker
-  glyph from the structural acceptance of the FF1 would be exactly the error
-  this campaign was asked to avoid.
-- **F48 (the extended profile `FR07EXT.FF1`)**: refused in the same way and for
-  the same reason; no separate profile behaviour was observable.
+- **F46, F47 (application Typeface list, marker text, save, cold reopen)**:
+  cannot run, because no synthetic face was registered. They are recorded as not
+  performed. Claiming a marker glyph from the structural acceptance of the FF1
+  would be exactly the error this campaign was asked to avoid.
+- **F48 (the extended profile `FR07EXT.FF1`)**: **classification only, not an
+  attempted registration.** `FR07EXT.FF1` sat in the font directory throughout
+  both sessions and the installer's directory pass reported it unsupported, the
+  same way it reported `FR07BASE.FF1`. No run selected the extended profile for
+  installation, so there is no independent F48 trial and no profile-specific
+  result: the matrix row says "classification only" rather than "done".
 - **The application's own Typeface list** was not reached in this session. The
   menus of Express Publisher 1.00 are pointer-driven, the guest has no mouse
   driver (§ Custody and sessions), and running `FONTINST.PDM` under another name
@@ -483,7 +542,28 @@ editing a catalogue it does not own.
   observation worth recording, since it identifies the module as part of the
   application's own runtime family. The Choose Font evidence for the
   pre-registration state therefore remains the FR-07 capture published earlier,
-  which listed the four registered faces.
+  which listed the four registered faces. Loading and verifying a mouse driver
+  is the prerequisite for retrying this, not an optional convenience (§8).
+
+### The six states kept apart
+
+The campaign was told not to claim registration, rendering or interoperability
+from structural acceptance. The same discipline applies upwards, so the states
+are listed separately with what is actually known about each:
+
+| State | Measured here? | What would show it |
+| --- | --- | --- |
+| Registration — a face's record entering `SLVEFONT.DAT` | **Yes, once**, for the vendor face `DINGBAT2` (F43) | stopped-image record comparison |
+| Installer-level listing — the face in the Font Install dialog's Available or Installed list | **Yes** (F42, F43) | captured dialog |
+| Application-level typeface visibility — the face in Express Publisher's own Choose Font / Typeface list | **No** | a capture of that list, which needs pointer input (§8) |
+| Rendering — a glyph drawn on a page from that face | **No** | text placed with the face and captured |
+| Document persistence — the face reference surviving save and cold reopen | **No** | a saved `.EPD` and a reopened page |
+| Metrics consumption — the application taking advances from the record or from the FF1 | **No** | a controlled advance comparison, not attempted here |
+
+None of the first two states implies any of the last four. In particular a
+registered face is not evidence of a rendering path: a structurally valid FF1
+has already been shown, elsewhere in this research, to be no guarantee that an
+application can draw with it.
 
 ## 7. Experiment matrix
 
@@ -495,57 +575,84 @@ written, and the sealed baseline is never launched.
 
 | ID | Operation | Outcome |
 | --- | --- | --- |
-| F40 | Boot the clone, `DIR C:\EXPRESS\FONT` | **done**: five faces, two databases, `FONTINST.PDM`; `SLVEFONT` `ad56f4d6…` as recorded |
+| F40 | Boot the clone, `DIR C:\EXPRESS\FONT` | **done**: seven FF1 files (five vendor, two project-built), two databases, `FONTINST.PDM`; `SLVEFONT` `ad56f4d6…` as recorded |
 | F41 | Run the documented install, tick **Install Atech FastFont** | **done**: runtime installed from Disks 1 and 3, `INSTPDM` reached the font options, Font Install ran |
-| F42 | Read both list boxes unchanged | **done**: Available 5 (the FF1 files), Installed 4 (the `SLVEFONT` records), both synthetic faces absent, "Unsupported fonts" reported |
+| F42 | Read both list boxes unchanged | **done**: Available 5 of the 7 FF1 files present, Installed 4 (the `SLVEFONT` records), both project-built faces absent, "Unsupported fonts" reported |
 | F43 | Install the shipped `DINGBAT2` | **done**: `SLVEFONT` +1,081 bytes, record byte-identical to master 207, inserted at slave position 1, nothing else changed |
-| F44 | Duplicate `DINGBAT2.FF1` under a second filename | **done**: the copy is not listed; the catalogue is the key |
-| F45 | Attempt `FR07 Marker` (`FR07BASE.FF1`, ID 40) | **done, refused**: unsupported both before and after a one-byte `+0x0A` header probe |
-| F46 | Typeface list after registration | **not performed**: no synthetic face registered; the application's menus are pointer-driven and the guest has no mouse driver |
+| F44 | Duplicate `DINGBAT2.FF1` under a second filename | **done, confounded**: the copy is not listed, but it repeats an installed identity under a second name, so the cell does not separate filename from identity matching |
+| F45 | Attempt `FR07 Marker` (`FR07BASE.FF1`, ID 40) | **done, refused**: unsupported both before and after a one-byte `+0x0A` header probe; the probe shows that change was insufficient, not that the field is irrelevant |
+| F46 | Typeface list after registration | **not performed**: no synthetic face registered, and the application's pointer-driven menus need a guest mouse driver the clone lacks |
 | F47 | Marker text, save, cold reopen | **not performed**, same reason |
-| F48 | Extended profile `FR07EXT.FF1` (ID 41) | **done, refused**: also unsupported, so no separate profile behaviour was observable |
+| F48 | Extended profile `FR07EXT.FF1` (ID 41) | **classification only**: reported unsupported by the directory pass; no independent registration was attempted, so no profile-specific result exists |
 
 What keeps these claims honest:
 
 - F40 fixed the before-state of `SLVEFONT.DAT`, `MSTRFONT.DAT` and each face, so
   every later change is attributable.
 - F43 is the positive control and it passed: the same procedure, on vendor bytes
-  with an existing catalogue record, registered cleanly. The refusal in F45 is
-  therefore a property of the face's standing, not of a broken experiment.
-- F44 and the F45 probe test the two candidate gates — filename, embedded
-  identity, header version — and none of the cosmetic ones moves the outcome.
+  with an existing catalogue record, registered cleanly. The refusals are
+  therefore not the product of a procedure that never worked — but the control
+  does not show *why* the synthetic faces were refused, only that they were.
+- F44 and the F45 probe touch the two candidate gates — filename, embedded
+  identity, header version — and neither moves the outcome. Both are
+  single-factor trials on faces that also lacked a catalogue record, so neither
+  shows that a factor is irrelevant; they add constraints.
 - Manufacturing a `MSTRFONT`/`SLVEFONT` entry to get the marker past the gate
   stayed out of scope: that would test a hand-built database, not the
-  application's registration. The campaign stops at the refusal and says so.
+  application's registration. The campaign stops at the refusals and says so.
 
 ## 8. Remaining work and continuation
 
 Three things are unfinished, and each has a concrete next step that needs only
 exclusive emulator custody.
 
-1. **Split the two gate readings (F44 continued).** Copy `DINGBAT2.FF1` to the
-   filename of a catalogue record that has no file present, for example
-   `MEMO.FF1` (master record 5, "Memo", ID 2749). If Available Fonts then lists
-   `Memo`, the catalogue keys the list by record filename and identity is not
-   consulted; if the copy is still ignored, identity is. This one run separates
-   the two readings that F44 could not.
-2. **Reach the application's own Typeface list.** Express Publisher's menus are
-   pointer-driven and the clone has no mouse driver: `CONFIG.SYS` carries only
+1. **A single-factor probe of the acceptance condition, not a decisive one
+   (F44 continued).** Copy `DINGBAT2.FF1` to the filename of a catalogue record
+   that has no file present, for example `MEMO.FF1` (master record 5, "Memo", ID
+   2749), in a clone where Dingbat2 has **not** been registered. That tests one
+   thing only: whether the classifier keys on the filename it sees or on the
+   identity embedded in the file, without F44's duplicate identity in the
+   picture. Even a clean result stays one factor among several. A listing would
+   not show that any filename in the catalogue is accepted: the copied content
+   is still validated, an identity already installed may still be suppressed,
+   the required three faces must still be present, and whatever the installer
+   checks in the header is still checked. Continued silence would not show that
+   identity is the key either, because the copy may fail a content check that
+   its own face passes. Read the run as adding one constraint, not closing the
+   question, and record it that way.
+2. **Qualify the guest pointer, then reach the application's own Typeface list —
+   a prerequisite, not an alternative.** Express Publisher's menus are
+   pointer-driven and this clone has no mouse driver: `CONFIG.SYS` carries only
    `FILES=`, and no `MOUSE` file exists in `C:\DOS` or `C:\DESKMATE`, so no
-   `INT 33h` handler is present and pointer motion changes no pixels. Either
-   supply an `INT 33h` driver in a disposable clone (a lab decision about
-   third-party binaries, not a repository change) or find a keyboard route to
-   Choose Font. Until then the app-level list can only be cited from the FR-07
-   capture.
-3. **A genuinely new face.** Any registration of a face that is not in the
-   catalogue needs a catalogue record, which this project does not own and will
-   not fabricate. The legitimate variants are a purchased face the media already
-   installs (Disk 2 ships `DINGBAT2` and `SPRINGER`, and `SPRINGER` is already
-   registered) or a future independent reader that consumes the measured record
-   layout without claiming vendor interoperability.
+   `INT 33h` handler is resident and pointer motion changes no pixels. Under the
+   mouse-ready baseline policy this project adopted for research installations
+   (operator decision 2026-12-01, with the repair procedure in the [graphical
+   automation runbook](graphical-automation-runbook.md)), a missing driver is a
+   preflight failure to repair, not a reason to carry on with keyboard
+   workarounds: load a compatible driver from approved private media in a
+   campaign-owned clone of `fr07b-express`, arrange automatic loading at boot,
+   reboot, and verify driver residency and actual pointer response before
+   running the application again. Record the driver identity, the startup
+   change and the cold-boot result, and keep the repaired derivative and its
+   parent identity — the sealed baseline is never altered in place. A passing
+   pointer preflight does not promise that every Express Publisher control
+   accepts the pointer, and a documented keyboard route found after a passing
+   preflight is still a valid observation. Until then the app-level list can
+   only be cited from the FR-07 capture.
+3. **A genuinely new face.** The refusals suggest, without proving, that a face
+   outside the catalogue needs a catalogue record that this project does not own
+   and will not fabricate. The legitimate variants are a purchased face the
+   media already installs (Disk 2 ships `DINGBAT2` and `SPRINGER`, and `SPRINGER`
+   is already registered) or a future independent reader that consumes the
+   measured record layout without claiming vendor interoperability.
 
 Operational notes for the next session, all confirmed here:
 
+- **Qualify the guest pointer first.** This clone fails mouse readiness
+  (`CONFIG.SYS` carries only `FILES=`; no driver file in `C:\DOS` or
+  `C:\DESKMATE`), so the next campaign repairs a campaign-owned clone, reboots
+  it and verifies actual pointer response before any application experiment.
+  Do not spend the session forcing keyboard-only workarounds.
 - Re-check custody before launching: no `86Box.exe`, no listener on the chosen
   port, no `automation.token` in another campaign's machine directory. Port
   `8785` was free and is the port these sessions used.
@@ -586,6 +693,13 @@ Operational notes for the next session, all confirmed here:
   registration. They show application chrome and the typeface names that the
   manual's public appendix already lists; no glyph bitmap, no font byte and no
   database record is reproduced. Manual pages remain unpublished.
+- The independent-review correction round changed wording only. It ran no
+  emulator, added no capture, and left every hash, record comparison and image
+  in this record as measured. Its edits are the qualification of the
+  catalogue-gate, duplicate-filename, header-probe and extended-profile
+  conclusions, the reconciliation of the five vendor faces with the two staged
+  synthetic ones, and the mouse-readiness prerequisite now required before
+  further application experiments.
 
 ## 10. Verification
 
@@ -606,11 +720,16 @@ Operational notes for the next session, all confirmed here:
 | F43 registration | `SLVEFONT.DAT` 5,405 bytes `cc2bd238…`; all five records byte-identical to their master records, zero differing offsets |
 | F43 no side effects | `MSTRFONT.DAT` and all seven face files unchanged |
 | F45 refusal | unsupported before and after the `+0x0A` probe; probe changed exactly one byte |
+| F48 scope | directory classification only; no independent extended-profile registration attempted |
+| Face accounting | 5 vendor + 2 project-built = 7 FF1 files; 5 catalogue-accounted; 4 then 5 installed records |
+| Review correction round | wording only: no emulator, no new capture, no hash or record change; mouse preflight added as a prerequisite |
 | Repository checks | `python tools/audit_repository.py` and `reuse lint` run on the committed tree |
 
-What was **not** done: no synthetic face was registered, so no marker rendering,
-document save, cold reopen or extended-profile behaviour exists to report; the
-application's own Typeface list was not reached (§8). The Ghidra import analysed
+What was **not** done: no synthetic face was registered and no independent
+extended-profile registration was attempted, so no marker rendering, document
+save, cold reopen, extended-profile behaviour or metrics-consumption measurement
+exists to report; the application's own Typeface list was not reached (§8). The
+Ghidra import analysed
 only the loader's declared image, so the string table past that point has no
 cross-references in the project; the reference list above comes from the
 independent decoder sweep instead, and the import receipt is kept private as

@@ -411,8 +411,13 @@ The initial supplemental receipt contract (schema version 1) includes:
   images, one Ghidra import, 24 decoder string-reference hits and three
   published reference images; token, credit and allowance figures remain
   unknown and absent rather than inferred. The receipt names the cells that
-  could not run and the single catalogue probe that would settle the remaining
-  discriminator.
+  could not run and the single-factor catalogue probe that would add one
+  constraint rather than settle the remaining discriminator. Its
+  [review corrections](freebuff-express-publisher-font-registration-001-20261201-review-corrections.json)
+  receipt covers the round prompted by independent review: ten findings
+  dispositioned across the record, the application-library summary, the
+  completion receipt and the three published captions, with no emulator
+  launched and no hash, record comparison or capture changed.
 
 Freebuff's initial read-only evaluation reported that its agent tools did not
 expose model identity, context size or quota. The desktop model selector and
