@@ -110,6 +110,21 @@ class DeterministicTests(unittest.TestCase):
         self.assertEqual(outcome["state"], "cancelled")
         self.assertTrue(outcome["cancelled"])
 
+    def test_failed_cancellation_assertion_reaps_child_before_fixture_cleanup(self):
+        attempt = self.prepare(SLEEP_SCRIPT, timeout=60)
+
+        def failed_assertion():
+            self.fail("injected cancellation assertion")
+
+        with patch.object(deterministic, "_stop_tree", wraps=deterministic._stop_tree) as stop:
+            with self.assertRaisesRegex(AssertionError, "injected cancellation assertion"):
+                with after_child_publication(self.state, failed_assertion):
+                    deterministic.run(self.state, authorization=attempt.plan_sha256)
+        stop.assert_called_once()
+        child = stop.call_args.args[0]
+        self.assertIsNotNone(child.returncode)
+        self.assertTrue((self.state / "outcome.json").is_file())
+
     def test_authorization_mismatch_and_bad_plans_write_no_fence(self):
         attempt = self.prepare("print('never')\n")
         with self.assertRaises(deterministic.DeterministicError):
