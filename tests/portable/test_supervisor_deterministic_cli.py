@@ -4,14 +4,13 @@ import json
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
-from threading import Thread
-import time
 import unittest
 from unittest.mock import patch
 
 from deskmate_formats.supervisor import deterministic, deterministic_cli, procedures
 from deskmate_formats.supervisor.task_queue import open_queue
 
+from deterministic_fixture import after_child_publication
 from task_fixture import TASK_PATH, TaskRepo
 
 PYTHON = str(Path(sys.executable).resolve())
@@ -112,20 +111,17 @@ class DeterministicCliTests(unittest.TestCase):
                     "--working-directory", str(self.repo.path),
                     "--timeout", str(timeout)]), 0)
             _, token = deterministic.load_plan(state)
-            result = {}
-            thread = Thread(target=lambda: result.update(code=deterministic_cli.main(
-                ["run", "--state", str(state), "--authorization", token])))
-            thread.start()
-            for _ in range(600):
-                if (state / "attempt.json").exists():
-                    break
-                time.sleep(0.02)
+            run = ["run", "--state", str(state), "--authorization", token]
             if name == "cancelled":
-                self.assertEqual(deterministic_cli.main(
-                    ["cancel", "--state", str(state), "--authorization", token]), 0)
-            thread.join(60)
-            self.assertFalse(thread.is_alive())
-            self.assertEqual(result["code"], expected, name)
+                def cancel():
+                    self.assertEqual(deterministic_cli.main(
+                        ["cancel", "--state", str(state), "--authorization", token]), 0)
+
+                with after_child_publication(state, cancel):
+                    code = deterministic_cli.main(run)
+            else:
+                code = deterministic_cli.main(run)
+            self.assertEqual(code, expected, name)
 
 
 if __name__ == "__main__":

@@ -14,6 +14,8 @@ from unittest.mock import patch
 from deskmate_formats.observer.events import encode_json
 from deskmate_formats.supervisor import deterministic, procedures
 
+from deterministic_fixture import after_child_publication
+
 PYTHON = str(Path(sys.executable).resolve())
 ARTIFACT_SCRIPT = (
     "import os, pathlib, sys\n"
@@ -99,19 +101,14 @@ class DeterministicTests(unittest.TestCase):
 
     def test_authorized_cancellation_interrupts_a_running_attempt(self):
         attempt = self.prepare(SLEEP_SCRIPT, timeout=60)
-        result = {}
-        thread = Thread(target=lambda: result.update(
-            outcome=deterministic.run(self.state, authorization=attempt.plan_sha256)))
-        thread.start()
-        for _ in range(400):
-            if (self.state / "attempt.json").exists():
-                break
-            time.sleep(0.02)
-        deterministic.cancel(self.state, authorization=attempt.plan_sha256)
-        thread.join(60)
-        self.assertFalse(thread.is_alive())
-        self.assertEqual(result["outcome"]["state"], "cancelled")
-        self.assertTrue(result["outcome"]["cancelled"])
+
+        def cancel():
+            self.assertTrue(deterministic.cancel(self.state, authorization=attempt.plan_sha256))
+
+        with after_child_publication(self.state, cancel):
+            outcome = deterministic.run(self.state, authorization=attempt.plan_sha256)
+        self.assertEqual(outcome["state"], "cancelled")
+        self.assertTrue(outcome["cancelled"])
 
     def test_authorization_mismatch_and_bad_plans_write_no_fence(self):
         attempt = self.prepare("print('never')\n")
