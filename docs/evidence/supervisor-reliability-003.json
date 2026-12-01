@@ -93,5 +93,34 @@
       "outcome_present_before_fixture_cleanup": true
     },
     "linux_controlled_runs": 0
+  },
+  "recovery": {
+    "interruption_reason": "Operator-reported Codex allowance exhaustion; resumed after reported reset.",
+    "pre_interruption_commit": "a1716a69e0e879138aecea4982ab7a0801a73422",
+    "verified_main": "3d5e3671af7eb9ffd1736c9c3ef2e4c22036f5c3",
+    "integrated_source": "1b32159e6828eb65b72a3ffd9b3af312de9f2b58",
+    "preserved_hashes_verified": 7,
+    "original_two_module_run": {
+      "run": 30,
+      "failures": 1,
+      "skipped": 2,
+      "failed_case": "test_prepare_task_binds_the_acceptance_and_run_refuses_without_revalidation",
+      "isolated_case": "passed"
+    },
+    "candidate_harness": {
+      "run": 6,
+      "passed": 5,
+      "errors": 1,
+      "exit": 1,
+      "error_stage": "CLI case setUp, TrustedSource._tip / git show-ref before cancellation",
+      "error_message": "Git inspection failed or timed out"
+    },
+    "isolated_cli_case": "passed",
+    "injected_assertion_case": "passed",
+    "private_transcript_sha256": {
+      "integrated-candidate.txt": "63d48163d63e5276d7a8b16c6914ec3062c7662b150f77f020e45b8b0cfde855",
+      "integrated-cli-isolated.txt": "db7b02d023f323b66b76236d86fc479c76d61aa9e1d4405da9c6cefc4463d7fc",
+      "integrated-fault.txt": "a8d0a5783cb3c37f02e284d0f742f90be909582c0213cfef240597b61002ef95"
+    }
   }
 }
