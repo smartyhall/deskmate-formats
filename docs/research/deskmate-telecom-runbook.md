@@ -5,8 +5,10 @@ Telecom session on one host. It assumes the laboratory, authorization and
 evidence rules in [AGENTS.md](../../AGENTS.md) and the automation conventions in
 the [graphical automation runbook](graphical-automation-runbook.md). Read the
 [Telecom 001 report](deskmate-telecom-001.md) for how the connection was first
-established, and the [Telecom 002 report](deskmate-telecom-002.md) for the
-bidirectional terminal result and the transfer attempt that did **not** complete.
+established, the [Telecom 002 report](deskmate-telecom-002.md) for the
+bidirectional terminal result and the transfer attempt that did **not** complete,
+and [Telecom 005](deskmate-telecom-005.md) for the reverse-byte, prefix and
+text-EOF results that now bound this surface.
 
 Everything here stays on loopback. Use fictional station identities and
 fictional extensions, and never dial anything that is not this host's own
@@ -196,6 +198,18 @@ destination is that text followed by the payload. Report a payload match at the
 measured offset, not a whole-file match, unless a later campaign removes it.
 Read [the 004 report](deskmate-telecom-004.md) before quoting any byte as protocol.
 
+[Telecom 005](deskmate-telecom-005.md) adds three bounds. The reverse `0x06` does
+not depend on the third payload byte: replacing `0x1b` with `0x41` left it in
+place at a comparable interval, one stream byte earlier. Its trigger is still
+unknown and it is not an established acknowledgment. The native `Commands` menu
+cannot be opened with the pointer — not on the Autolog menu bar and not on the
+online terminal — so a receive row cannot be started after `CONNECT` by that
+route; with no row the answerer stays in Autolog, and with a `Wait` row it is
+`Processing` and then returns to Autolog. A 128-byte source stopped at its first
+`0x1a`: 96 bytes crossed, the receiver wrote the 95 bytes before that value, and
+the `0x1a` itself was not written. Treat `0x1a` as a text-mode end-of-file
+boundary in this mode, not as a length limit.
+
 1. `Transfer file…` is a row in the **Autolog** list, not a terminal command:
    press `F3` then `T`, and the *Transfer File* dialog opens.
 2. With the pointer, click the `Filename:` field and type a name, click `Send` or
@@ -237,7 +251,9 @@ already exist, with 5a demonstrated and 5b only documented.
 | Pointer calls refuse | `MDIAG` is not resident, or the pointing device was set to none in Setup. |
 | No sending activity from a send row behind `Wait` | Observed in 004: when the answerer's `Wait` row completes, no transfer row behind it was seen to run, though interpreter termination is not proven. Move the send row to the caller or remove the `Wait`. |
 | A destination is longer than the source and starts with `RING` | The receive row was open when the modem's answer text arrived and wrote that text; the payload starts after it. |
-| A single `0x06` arrives from the receiver | Measured after the sender's `0x1b` in both 004 sessions. It is not a chord (none was sent), but its protocol role is unresolved: one occurrence in a 64-byte transfer neither establishes nor excludes per-block behavior, and a once-per-transfer control is not excluded either. Replacing the `0x1b` tests an escape trigger; absence would support it, persistence would argue against it. |
+| A single `0x06` arrives from the receiver | Measured after the sender's `0x1b` in both 004 sessions. It is not a chord (none was sent), but its protocol role is unresolved: one occurrence in a 64-byte transfer neither establishes nor excludes per-block behavior, and a once-per-transfer control is not excluded either. Telecom 005 replaced the `0x1b` with `0x41` and the `0x06` persisted at a comparable interval, so an escape-specific trigger is not supported. |
+| A transfer stops partway through the source | Telecom 005: the stream ended at the source's first `0x1a` (index 95 of a 128-byte file); 96 bytes crossed and the receiver wrote 95. This is a text-mode end-of-file boundary, not a length limit. |
+| A pointer click on `Commands` does nothing | Telecom 005: the pointer opens the Transfer File dialog's fields and radios but does not open the application's menu bar, at the Autolog top bar or on the online bottom bar. Do not substitute a chord for a failed menu activation in a P2-style experiment. |
 | Typed text is truncated while a row is `Processing` | Observed input loss while a row is executing. A limited application input queue is one unmeasured explanation, not an established cause. Type after the row completes, in small chunks. |
 
 ## 7. Shut down

@@ -1196,6 +1196,19 @@
       "is_hub": false,
       "role": "dated-research",
       "source": "docs/research/deskmate-telecom-004.md"
+    },
+    {
+      "id": "research.telecom-005",
+      "slug": "research/telecom-005",
+      "title": "DeskMate Telecom: the reverse byte without 0x1b",
+      "section": "research",
+      "subsection": "Application and system studies",
+      "order": 100,
+      "summary": "Telecom 005 replaces the source's 0x1b and the reverse 0x06 persists, records the native Commands menu as a blocked route for post-CONNECT receive activation, and measures a 128-byte transfer stopping at the first 0x1a.",
+      "date": "2026-12-01",
+      "is_hub": false,
+      "role": "dated-research",
+      "source": "docs/research/deskmate-telecom-005.md"
     }
   ]
 }

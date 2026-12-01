@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff native desktop agent",
+  "campaign_id": "telecommunications-005",
+  "checkpoint": "completion",
+  "observed_at_utc": "2026-12-01",
+  "observed_at_note": "Host date 2026-12-01; exact UTC instant unknown to agent tools.",
+  "git_revision": null,
+  "git_revision_note": "The receipt ships with the commit it describes; the branch freebuff/telecom-005-native-file-transfer-characterization and the pull request carry the exact head.",
+  "execution_mode": "native desktop agent; two simultaneously visible 86Box sessions; guest control only over the authenticated loopback automation socket; pointer clicks through the guest INT 33h diagnostic while the emulated machine is held; no host input injection; no MCP server",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools. No paid provider was connected, no credits were purchased and no reset was redeemed.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "deskmate_formats.automation.client protocol 1; deskmate_formats.telecom relay; campaign setup, boot, row, probe and extraction scripts",
+    "detail": "Relay receipts and per-byte journals for five sessions, FAT extraction receipts for both sources and both destinations, native framebuffer captures sampled about twice a second, quit receipts for every emulator lifetime, and the guest's own memory oracle for pointer liveness."
+  },
+  "coverage": "Two-station campaign executing the Telecommunications 005 procedure: P1 replaced the source's third byte and measured the reverse channel; P2 attempted the native online Commands route through three probes and recorded a refusal; P3 sent a 128-byte source and measured its termination at the first 0x1a.",
+  "attribution_limits": "P1: 0x06 persists without 0x1b at 55-214 ms after the first payload byte, one stream byte earlier than 004; this argues against an escape-specific trigger but does not identify the trigger. The destination RCV010.BIN is 83 bytes and the 64-byte payload is identical only at offset 19. P2: the pointer does not open the application's menu bar, B remains in Autolog with no row and is Processing with a Wait row, and it returns to Autolog when that row completes; no receive row was started after CONNECT, no chord was substituted, no destination was created, and whole-file equality without the prefix was not established. P3: 96 of 128 bytes crossed and the 96th is the source's first 0x1a (index 95); the destination RCV012.BIN is 114 bytes, a 19-byte prefix plus 95 identical payload bytes, and the 0x1a itself was not written. One 0x06 occurred early and did not recur. No timeout message was observed; the row field A and XMODEM remain unresolved. The guests are independently clocked and data bytes are bracketed, not stamped.",
+  "status": "campaign complete with one measured positive (P1 reverse-byte persistence), one blocked objective (P2 menu activation) and one measured truncation (P3 0x1a text boundary)",
+  "measurements": [
+    {
+      "name": "relay_sessions_executed",
+      "value": 5,
+      "unit": "sessions",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "P1, P2 probe 1, P2 probe 2, P2 probe 3 and P3. Each has its own journal and session receipt."
+    },
+    {
+      "name": "connection_events_total",
+      "value": 5,
+      "unit": "events",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "One measured dial and one measured carrier per relay session."
+    },
+    {
+      "name": "boot_cycles",
+      "value": 6,
+      "unit": "cycles",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "Twelve station boots: one initial source-creation boot and five session boots, each confirmed from the guest's DOS prompt and screen."
+    },
+    {
+      "name": "transfer_protocol_bytes_a_to_b",
+      "value": 352,
+      "unit": "bytes",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "64 in each of the four 64-byte sessions and 96 in P3, where the stream stopped at 0x1a."
+    },
+    {
+      "name": "transfer_protocol_bytes_b_to_a",
+      "value": 4,
+      "unit": "bytes",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "One 0x06 in P1, one in each of P2 probes 2 and 3, and one in P3; P2 probe 1, with no row on B, carried none."
+    },
+    {
+      "name": "destinations_with_payload",
+      "value": 2,
+      "unit": "files",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "RCV010.BIN, 83 bytes, and RCV012.BIN, 114 bytes. No P2 destination was created."
+    },
+    {
+      "name": "verified_payload_bytes",
+      "value": 159,
+      "unit": "bytes",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "64 bytes in P1 at offset 19 and 95 bytes in P3 at offset 19, compared byte for byte after extraction from the stopped images."
+    },
+    {
+      "name": "menu_open_attempts",
+      "value": 5,
+      "unit": "attempts",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "Two online bottom-bar Commands clicks (probes 2 and 3), one post-relay bottom-bar click, one Autolog top-bar click, and one top-bar click with the button held. All produced no menu."
+    },
+    {
+      "name": "emulated_guest_time_accounted",
+      "value": 3039706,
+      "unit": "ms",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "Sum of six quit receipts across both stations: after-boot 125517 and 125808, P1 320454 and 318445, P2 probe 1 230323 and 230877, P2 probe 2 260285 and 260310, P2 probe 3 288992 and 282177, P3 301056 and 295462. This is emulator lifetime at stop, not an observation interval."
+    }
+  ],
+  "measurement_note": "Provider allowance, tokens, context size and quota remain unobservable to the agent. Wire byte counts come from the relay journals, payload identity from the hardened FAT reader on the stopped images, byte instants from interpolation between observation receipts, and emulated time from the quit receipts. Per-session observation windows are recorded in docs/evidence/telecom-005-activity.json.",
+  "private_evidence": "Relay receipts, per-byte journals, raw capture sequences, the two guest images, the campaign control and driver scripts, the campaign registry and the extracted files are retained outside Git under private-evidence/telecom-005-20261201.",
+  "verification": {
+    "json_validity": "activity receipt, both usage receipts, page map, fixture manifest and reference-image manifest parse",
+    "portable_tests": "python -m unittest tests.portable.test_repository_audit: 47 tests passed",
+    "repository_audit": "python tools/audit_repository.py passed: 5043 source files, 374 application-generated fixtures, 181 documentary site images",
+    "licensing": "python -m reuse lint passed: 2519/2519 files",
+    "website_unit_tests": "npm test in website passed: 56/56",
+    "website_build": "npm run build in website passed: 104 files written",
+    "reference_pages": "python tools/check_reference_pages.py passed: 93 valid staged pages",
+    "generated_site": "python website/scripts/check_generated_site.py website/_site / passed: 101 HTML pages, 6243 internal references, 0 issues"
+  }
+}

@@ -1,0 +1,236 @@
+{
+  "schema": "deskmate-telecom-activity/1",
+  "campaign": "telecommunications-005",
+  "observed": "2026-12-01 host local time; exact UTC instant not recorded",
+  "branch": "freebuff/telecom-005-native-file-transfer-characterization",
+  "base_commit": "22316785f39c67aa73363ac4ab5206d8e18b14fa",
+  "status": "P1 and P3 measured, P2 blocked at the native menu: the reverse 0x06 persists without 0x1b, the online Commands menu cannot be opened with the pointer, and the 128-byte transfer stops at the first 0x1a",
+  "stations": {
+    "a": {
+      "role": "caller and sender in every session",
+      "guest_os": "MS-DOS 5.00",
+      "deskmate": "3.05 nine-disk installation on a tandy1000rsx guest",
+      "automation_endpoint": "127.0.0.1:8783",
+      "telecom_port": "COM2 (automation character device)",
+      "image_bytes": 54525952,
+      "disk_image_sha256_at_setup": "09e81c9b8aaa28ff86b7fe1707ab9a49ead876c2b9d23ef73c878e178b99d9e9",
+      "source_image": "telecom-004-20261129/station-a/telecom-004-a.img",
+      "pointer_diagnostic": "MDIAG.COM present in the image root; resident and live in every boot"
+    },
+    "b": {
+      "role": "answerer and receiver in every session",
+      "guest_os": "MS-DOS 5.00",
+      "deskmate": "3.05 nine-disk installation on a tandy1000rsx guest",
+      "automation_endpoint": "127.0.0.1:8784",
+      "telecom_port": "COM2 (automation character device)",
+      "image_bytes": 54525952,
+      "disk_image_sha256_at_setup": "db4daefa0e4c54d7e2e95cdf1a3db76e1abffcd9ef0e6fa1f6660f34a58789f0",
+      "source_image": "telecom-004-20261129/station-b/telecom-004-b.img",
+      "pointer_diagnostic": "MDIAG.COM present in the image root; resident and live in every boot"
+    }
+  },
+  "source_files": {
+    "SND005.BIN": {
+      "guest_path": "DESKMATE/SND005.BIN",
+      "present_on": ["a"],
+      "generator": "DOS DEBUG; 004's (i * 11 + 5) mod 256 for i in 0..63 with index 2 changed from 0x1b to 0x41",
+      "bytes": 64,
+      "sha256": "441942ca94433a1e5570cc80d2df7af5ddbf7b6692328070e106de1b59319992",
+      "matches_intended_payload": true
+    },
+    "SND006.BIN": {
+      "guest_path": "DESKMATE/SND006.BIN",
+      "present_on": ["a"],
+      "generator": "DOS DEBUG; (i * 11 + 5) mod 256 for i in 0..127",
+      "bytes": 128,
+      "sha256": "3dc23614860cc5543c5a5152ea37a590846afe6465c61e26fddd083cc7ca7f6f",
+      "first_0x1a_index": 95,
+      "matches_intended_payload": true
+    }
+  },
+  "sessions": [
+    {
+      "id": "P1",
+      "purpose": "reverse-channel probe: 64-byte source whose third byte is 0x41",
+      "rows": {
+        "a": ["Call 5550100", "Transfer \"SND005.BIN\",S,A,20 seconds"],
+        "b": ["Transfer \"RCV010.BIN\",R,A,20 seconds"]
+      },
+      "dial_events": 1,
+      "connection_events": 1,
+      "application_bytes": {"a_to_b": 64, "b_to_a": 1},
+      "b_to_a_bytes": ["06"],
+      "emulated_at_connect_ms": {"a": 187838, "b": 185646},
+      "emulated_elapsed_ms": {"a": 126465, "b": 126363},
+      "first_byte_after_connect": {"a_to_b_s": 2.148},
+      "last_byte_after_connect": {"a_to_b_s": 4.523},
+      "reverse_byte_after_connect": {"b_to_a_s_lower": 2.203, "b_to_a_s_upper": 2.362},
+      "reverse_stream_position": "after the second payload byte (05 10) and before the third (41)",
+      "destination_created": {"b": "RCV010.BIN, 83 bytes"},
+      "existing_exemplar": "telecom-005 S1 rows and terminal captures",
+      "outcome": "0x06 persists without 0x1b at a comparable interval; payload byte-identical at offset 19",
+      "stop_condition": "relay budget of 150 s expired"
+    },
+    {
+      "id": "P2-probe-1",
+      "purpose": "state probe: no row on the answerer",
+      "rows": {
+        "a": ["Call 5550100", "Transfer \"SND005.BIN\",S,A,20 seconds"],
+        "b": []
+      },
+      "dial_events": 1,
+      "connection_events": 1,
+      "application_bytes": {"a_to_b": 64, "b_to_a": 0},
+      "destination_created": {"b": "none"},
+      "outcome": "B accepted the carrier but remained in the Autolog editor; no terminal view and no destination; no reverse byte",
+      "stop_condition": "relay budget of 90 s expired"
+    },
+    {
+      "id": "P2-probe-2",
+      "purpose": "online-menu probe: B brought online by a Wait row, pointer click on the bottom-bar Commands label",
+      "rows": {
+        "a": ["Call 5550100", "Transfer \"SND005.BIN\",S,A,20 seconds"],
+        "b": ["Wait For \"\", 30 seconds"]
+      },
+      "dial_events": 1,
+      "connection_events": 1,
+      "application_bytes": {"a_to_b": 64, "b_to_a": 1},
+      "b_to_a_bytes": ["06"],
+      "destination_created": {"b": "none"},
+      "post_connect_input": "one pointer click at (35, 461), the bottom-left Commands label; no chord",
+      "outcome": "B reached its terminal and read Processing; the pointer click produced no menu; no receive row could be started",
+      "stop_condition": "relay budget of 110 s expired"
+    },
+    {
+      "id": "P2-probe-3",
+      "purpose": "post-row state probe: 35 s after CONNECT",
+      "rows": {
+        "a": ["Call 5550100", "Transfer \"SND005.BIN\",S,A,20 seconds"],
+        "b": ["Wait For \"\", 30 seconds"]
+      },
+      "dial_events": 1,
+      "connection_events": 1,
+      "application_bytes": {"a_to_b": 64, "b_to_a": 1},
+      "b_to_a_bytes": ["06"],
+      "destination_created": {"b": "none"},
+      "post_connect_input": "one pointer click at (35, 461) after the 35 s capture; no chord",
+      "outcome": "B had returned to the Autolog editor, so the online Commands label no longer existed; the click produced no menu",
+      "stop_condition": "relay budget of 110 s expired"
+    },
+    {
+      "id": "P3",
+      "purpose": "128-byte continuity and duration probe",
+      "rows": {
+        "a": ["Call 5550100", "Transfer \"SND006.BIN\",S,A,20 seconds"],
+        "b": ["Transfer \"RCV012.BIN\",R,A,20 seconds"]
+      },
+      "dial_events": 1,
+      "connection_events": 1,
+      "application_bytes": {"a_to_b": 96, "b_to_a": 1},
+      "b_to_a_bytes": ["06"],
+      "emulated_at_connect_ms": {"a": 163726, "b": 157949},
+      "emulated_elapsed_ms": {"a": 115106, "b": 114967},
+      "first_byte_after_connect": {"a_to_b_s": 2.461},
+      "last_wire_byte_after_connect": {"a_to_b_s": 6.408, "byte": "1a", "wire_index": 96},
+      "reverse_byte_after_connect": {"b_to_a_s_lower": 2.520, "b_to_a_s_upper": 2.576},
+      "wire_interval_s": 3.947,
+      "destination_created": {"b": "RCV012.BIN, 114 bytes"},
+      "outcome": "the stream stopped at the source's first 0x1a (index 95); 95 payload bytes were written after the 19-byte prefix; one reverse 0x06 occurred early and did not recur",
+      "stop_condition": "relay budget of 150 s expired; the transfer had already stopped at 0x1a"
+    }
+  ],
+  "wire": {
+    "p1_a_to_b_hex": "05104126313c47525d68737e89949faab5c0cbd6e1ecf7020d18232e39444f5a65707b86919ca7b2bdc8d3dee9f4ff0a15202b36414c57626d78838e99a4afba",
+    "p1_b_to_a_hex": "06",
+    "p3_a_to_b_hex": "05101b26313c47525d68737e89949faab5c0cbd6e1ecf7020d18232e39444f5a65707b86919ca7b2bdc8d3dee9f4ff0a15202b36414c57626d78838e99a4afbac5d0dbe6f1fc07121d28333e49545f6a75808b96a1acb7c2cdd8e3eef9040f1a",
+    "p3_b_to_a_hex": "06",
+    "p3_wire_bytes": 96,
+    "direction_evidence": "each data record names its direction and the receiving station's own modem delivery confirms where the byte landed; the payload is a_to_b into station B, the 0x06 is b_to_a into station A",
+    "instruction_after_execute_chords": "none: only framebuffer reads followed the two Ctrl+E chords, except the explicit pointer menu-clicks recorded for the P2 probes"
+  },
+  "transfer_result": {
+    "p1_destination": {
+      "guest_path": "DESKMATE/RCV010.BIN",
+      "bytes": 83,
+      "sha256": "7aee8bde775d9c2d1bc9ca3bf42daba9356cdace6a27bfc3f7f8ab9507f56cbe",
+      "prefix_bytes": 19,
+      "prefix_text": "RING\\r\\nCONNECT 300\\r\\n",
+      "payload_offset": 19,
+      "payload_bytes": 64,
+      "payload_identical_to_source": true,
+      "whole_file_identical_to_source": false
+    },
+    "p3_destination": {
+      "guest_path": "DESKMATE/RCV012.BIN",
+      "bytes": 114,
+      "sha256": "221c78691aefc3ff00bb4a0cfafb82812b51576a8fa58421bc36b5e0c7b55c5a",
+      "prefix_bytes": 19,
+      "prefix_text": "RING\\r\\nCONNECT 300\\r\\n",
+      "payload_offset": 19,
+      "payload_bytes_written": 95,
+      "payload_identical_to_source_prefix": true,
+      "wire_eof_byte": "1a",
+      "wire_eof_not_written": true,
+      "source_bytes_not_sent": 32,
+      "whole_file_identical_to_source": false
+    },
+    "p2_destination": null,
+    "whole_file_identical_to_source": false
+  },
+  "reverse_channel": {
+    "counts": {"P1": 1, "P2-probe-1": 0, "P2-probe-2": 1, "P2-probe-3": 1, "P3": 1},
+    "value": "0x06 in every occurrence",
+    "p1_position": "after the second payload byte and before the third",
+    "p1_interval_after_first_payload_byte_ms": [55, 214],
+    "p3_interval_after_first_payload_byte_ms": [59, 115],
+    "p3_recurrence": "none in the 96 bytes that crossed",
+    "interpretation": "0x1b is not necessary for the reverse byte; its trigger, meaning and protocol role remain unresolved; one occurrence in 64 or 96 bytes neither establishes nor excludes per-block behavior with a longer block and does not exclude a once-per-transfer control"
+  },
+  "p2_menu_result": {
+    "route": "native Commands menu opened with the qualified pointer while the station is On Line",
+    "pointer_control_evidence": "the same pointer opened the Transfer File dialog's filename field and changed its direction radio in the same campaign",
+    "menu_bar_evidence": "a pointer click at (70, 45) with the button held produced no menu in the Autolog editor; a pointer click at (35, 461) produced no menu on the online Processing terminal; a pointer click at (35, 461) produced no menu after B had returned to Autolog",
+    "online_window": "with no row B remains in the Autolog editor; with a Wait row B is On Line but Processing; after the row completes B returns to Autolog",
+    "chord_substitution": "none",
+    "destination_created": false,
+    "conclusion": "blocked; no receive row was started after CONNECT and whole-file equality without the prefix was not established by this route"
+  },
+  "protocol_properties": {
+    "framing": "none observed in P1: no SOH, STX, block number, checksum, CRC, EOT, or padding was transmitted around the 64-byte payload",
+    "mode_observed": "unframed byte stream",
+    "text_eof_boundary": "P3 stopped sending at the source's first 0x1a (index 95); the receiver wrote 95 bytes and did not write the 0x1a itself",
+    "transfer_duration_p1": "64 bytes in 2.375 s of wire interval, consistent with 300-baud line streaming",
+    "transfer_duration_p3": "96 bytes in 3.947 s of wire interval, 24.3 bytes/s; the procedure's 4.27 s for 128 bytes was not reached because the stream stopped at 0x1a",
+    "acknowledgment": "one early 0x06 from the receiver in sessions with a receive row; not interpreted as an acknowledgment protocol",
+    "termination": "P1 ended after the last file byte; P3 ended at 0x1a; no terminator was transmitted",
+    "row_third_field": {"value": "A", "meaning": "unresolved: every row was built with the dialog default"}
+  },
+  "byte_attribution": {
+    "principle": "control-looking bytes are classified by origin, never by value",
+    "payload_control_codes": "0x05, 0x1b, 0x41, 0x02, 0x0d, 0x0a and 0x1a occur inside the sources; in the receive-row destinations they are written verbatim except 0x1a, which ends the text stream",
+    "application_originated": "the single 0x06 from the receiver; it is not a chord (none was sent after the execute chords), and its role remains unresolved",
+    "terminal_forwarded_chords": "none in P1 or P3: no control chord was sent after the execute chords; the P2 probes sent only pointer clicks"
+  },
+  "fixtures": {
+    "telecom-005/snd005-source.bin": {"bytes": 64, "sha256": "441942ca94433a1e5570cc80d2df7af5ddbf7b6692328070e106de1b59319992", "class": "tool-generated via DOS DEBUG in the guest; confirmed by DIR and FAT extraction"},
+    "telecom-005/snd006-source.bin": {"bytes": 128, "sha256": "3dc23614860cc5543c5a5152ea37a590846afe6465c61e26fddd083cc7ca7f6f", "class": "tool-generated via DOS DEBUG in the guest; confirmed by DIR and FAT extraction"},
+    "telecom-005/rcv010-destination.bin": {"bytes": 83, "sha256": "7aee8bde775d9c2d1bc9ca3bf42daba9356cdace6a27bfc3f7f8ab9507f56cbe", "class": "native Telecom receive-row output from a synthetic source; contains the virtual modem result text prefix"},
+    "telecom-005/rcv012-destination.bin": {"bytes": 114, "sha256": "221c78691aefc3ff00bb4a0cfafb82812b51576a8fa58421bc36b5e0c7b55c5a", "class": "native Telecom receive-row output from a synthetic source; contains the prefix and stops before the 0x1a"}
+  },
+  "documentary_exemplars": {
+    "telecom-005/sender-autolog.png": {"source": "P1 station A Autolog list with Call and send rows"},
+    "telecom-005/receiver-autolog.png": {"source": "P1 station B Autolog list with the single receive row"},
+    "telecom-005/receiver-payload.png": {"source": "P1 station B terminal after the payload was written"},
+    "telecom-005/online-commands-refusal.png": {"source": "P2 probe 2 station B terminal, On Line and Processing, after the pointer click on Commands produced no menu"},
+    "telecom-005/receiver-truncated.png": {"source": "P3 station B terminal after the stream stopped at 0x1a"}
+  },
+  "limitations": [
+    "P2 is a blocked native route, not a positive activation; no destination was created and whole-file equality without the prefix was not established",
+    "the reverse byte's trigger is unresolved: P1 excludes 0x1b as necessary, not as sufficient",
+    "the 0x1a boundary is observed in one 128-byte session and is consistent with, but not proof of, the ASCII mode",
+    "no timeout was signalled, and none is claimed to have fired",
+    "the Wait string still does not persist",
+    "the guests are independently clocked, so all intervals are per station and data bytes are bracketed",
+    "the P2 probes' reverse-channel brackets are wide where the held pointer click blocked the observation loop"
+  ]
+}
