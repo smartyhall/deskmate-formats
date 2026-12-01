@@ -176,12 +176,25 @@ the sockets: write `{"station": "b", "action": "key", "mods": ["ctrl"],
 and the outcome, and writes a result file. An accepted control instruction is not
 proof that the application acted on it — check the guest's screen.
 
-## 5b. Transfer steps — documented, NOT qualified
+## 5b. Transfer steps — qualified in Telecom 004
 
-Telecom 002 mapped this surface but never completed a transfer (no dial, no
-carrier, zero bytes). Treat every step below as untested procedure, not as a
-recipe that works, and do not report a transfer as verified until an image
-extraction confirms the destination bytes.
+Telecom 002 mapped this surface, Telecom 003 measured where it stopped, and
+[Telecom 004](deskmate-telecom-004.md) completed it: the sender's row streamed the
+whole 64-byte source unframed and the receiver wrote it. The steps below are the
+sequence 004 executed. Two placement rules matter more than any dialog step:
+
+- **The send row must be reached.** On the caller, a second row after `Call`
+executes; on the answerer, a row after `Wait` does not, so put the send row on the
+caller or give the answerer a single `Transfer` row with no `Wait`.
+- **The receive row must own the port before the data arrives.** A single receive
+row, first in its list, is already open when the modem's answer text arrives; a
+receive row after `Wait` was not observed to run.
+
+A transfer started this way is real but carries a prefix: the modem's own
+`RING`/`CONNECT 300` result text is delivered after the receive row opens, so the
+destination is that text followed by the payload. Report a payload match at the
+measured offset, not a whole-file match, unless a later campaign removes it.
+Read [the 004 report](deskmate-telecom-004.md) before quoting any byte as protocol.
 
 1. `Transfer file…` is a row in the **Autolog** list, not a terminal command:
    press `F3` then `T`, and the *Transfer File* dialog opens.
@@ -222,6 +235,10 @@ already exist, with 5a demonstrated and 5b only documented.
 | Payload arrives late, or a plus run reaches the peer | A `+++` run held for the guard interval is payload unless the escape is validated; a healthy `close` forwards anything still held, an aborted one withholds it. |
 | A selector has no effect | It was accepted and recorded only (`X`, `M`, `Q`, `S7`, `S10`, ampersand selectors); read the station's `capabilities` block. |
 | Pointer calls refuse | `MDIAG` is not resident, or the pointing device was set to none in Setup. |
+| No sending activity from a send row behind `Wait` | Observed in 004: when the answerer's `Wait` row completes, no transfer row behind it was seen to run, though interpreter termination is not proven. Move the send row to the caller or remove the `Wait`. |
+| A destination is longer than the source and starts with `RING` | The receive row was open when the modem's answer text arrived and wrote that text; the payload starts after it. |
+| A single `0x06` arrives from the receiver | Measured after the sender's `0x1b` in both 004 sessions. It is not a chord (none was sent), but its protocol role is unresolved: one occurrence in a 64-byte transfer neither establishes nor excludes per-block behavior, and a once-per-transfer control is not excluded either. Replacing the `0x1b` tests an escape trigger; absence would support it, persistence would argue against it. |
+| Typed text is truncated while a row is `Processing` | Observed input loss while a row is executing. A limited application input queue is one unmeasured explanation, not an established cause. Type after the row completes, in small chunks. |
 
 ## 7. Shut down
 

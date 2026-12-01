@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff desktop coding agent",
+  "campaign_id": "freebuff-upstream-cpython-venv-process-semantics-001-20261129",
+  "checkpoint": "startup",
+  "observed_at_utc": null,
+  "observed_at_note": "Reconstructed at the completion checkpoint from this session's own record. No clock reading was taken at startup, so the timestamp is null rather than reconstructed or approximated. The completion receipt carries the observed time.",
+  "git_revision": "cddb7ef39c9e6aeb86993797beaef241b095ff94",
+  "git_revision_note": "origin/main at campaign start and the base of branch freebuff/upstream-cpython-venv-process-semantics-001. The branch and the pull request carry the resulting commit.",
+  "execution_mode": "local desktop agent in one dedicated worktree on the shared laboratory VM; writes were confined to that worktree, the system temporary directory and the campaign's private evidence directory",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools and not independently verified. No paid provider was connected, no credits purchased and no additional worker dispatched.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "campaign probe journal schema 1; repository audit; Ruff; REUSE",
+    "detail": "docs/research/upstream-cpython-venv-process-semantics-001/venv_process_probe.py writing JSON journals, plus tools/audit_repository.py, Ruff and REUSE over the tree."
+  },
+  "coverage": "Startup only: base revision fetched and confirmed, scope read from issue #215 and PRs #247/#249, the independent Antigravity Research 004 report and its preserved artifacts inspected read-only, and the dedicated branch created. No file was modified and no process was launched before this checkpoint.",
+  "attribution_limits": "No usage measurement was available to the agent at startup, so the measurement list is empty rather than zero-filled. No emulator, guest or host input was used.",
+  "status": "startup: scope agreed, base revision recorded, no change made",
+  "measurements": [],
+  "measurement_note": "Unknown at this checkpoint: no token, credit, allowance or wall-clock figure was observable to the agent, and none is inferred.",
+  "private_evidence": "None at startup; the completion receipt lists the private evidence that subsequently accumulated."
+}

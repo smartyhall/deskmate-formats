@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff native desktop agent",
+  "campaign_id": "fr03-home-organizer-container",
+  "checkpoint": "review-corrections",
+  "observed_at_utc": "2026-11-29",
+  "observed_at_note": "Host date 2026-11-29; the exact UTC instant is not exposed to agent tools.",
+  "git_revision": null,
+  "git_revision_note": "This receipt ships inside the commit it describes; the branch freebuff/format-fr03-home-organizer-container and pull request #253 carry the exact head.",
+  "execution_mode": "native desktop agent; dedicated worktree; Python-only correction round; no emulator session; no host input injection; no cloud execution",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools. No paid provider was connected, no credit was purchased and no usage reset was redeemed.",
+  "source": {
+    "kind": "manual UI observation",
+    "version": null,
+    "detail": "Two independent review findings reported against the submitted head, a hosted portable-job failure report, and local command-line reproduction of both defects before correction."
+  },
+  "coverage": "Correction round on the submitted inspector and packaging: the JSON byte-token defect, the empty-table next-ID KeyError, a bounds review of the remaining refusal paths, and restoration of the packaged repository-audit copy.",
+  "attribution_limits": "The corrections change reporting and bounds only. No native measurement was repeated or reinterpreted; the blocked H11-H18 rows and the published specimens are unchanged.",
+  "status": "correction round complete: both review findings fixed with command-line regression tests over committed fixtures, one hosted failure repaired through the byte-identical packaged copy, and previously implicit bounds made explicit refusals",
+  "measurements": [
+    {"name": "review_findings_addressed", "value": 2, "unit": "findings",
+     "scope": "campaign", "semantics": "final", "observed_at": "completion", "reset_boundary": null},
+    {"name": "hosted_failures_repaired", "value": 1, "unit": "tests",
+     "scope": "campaign", "semantics": "final", "observed_at": "completion", "reset_boundary": null},
+    {"name": "native_sessions", "value": 0, "unit": "launches",
+     "scope": "campaign", "semantics": "incremental", "observed_at": "completion", "reset_boundary": null},
+    {"name": "focused_portable_tests", "value": 31, "unit": "tests",
+     "scope": "campaign", "semantics": "final", "observed_at": "completion", "reset_boundary": null}
+  ],
+  "measurement_note": "Provider allowance, tokens, context size and quota remain unobservable to the agent. No figure is estimated.",
+  "checks": {
+    "focused_suite": "python -m unittest discover -s tests/portable -p test_home_organizer_container.py - 31 tests, OK",
+    "packaged_audit": "PYTHONPATH=src python -m unittest discover -s tests/portable -p test_supervisor_editing.py -k packaged - 1 test, OK",
+    "packaging": "python -m build --wheel - exit 0; the wheel's deskmate_formats/supervisor/repository_audit.py is byte-identical to tools/audit_repository.py (49,674 bytes each)",
+    "repository_audit": "python tools/audit_repository.py - exit 0",
+    "ruff": "python -m ruff check src tests/portable tools - exit 0",
+    "reuse": "python -m reuse lint - compliant, 2370/2370 files",
+    "readiness": "python tools/verify_format_readiness.py - exit 0; python -m unittest discover -s tests/portable -p test_format_readiness.py - OK",
+    "full_portable_suite": "not run in this correction round; the focused suites cover the changed surface"
+  },
+  "private_evidence": "The eight native trial directories and the extracted installation tree remain under local-results/fr03 and outside Git; this round added no native evidence."
+}

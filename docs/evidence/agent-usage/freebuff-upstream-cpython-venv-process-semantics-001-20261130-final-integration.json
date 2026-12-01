@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff desktop coding agent",
+  "campaign_id": "freebuff-upstream-cpython-venv-process-semantics-001-20261129",
+  "checkpoint": "final integration",
+  "observed_at_utc": "2026-11-30T22:14:13Z",
+  "observed_at_note": "Recorded at the end of the reconciliation, after the merge, the documentation re-read, the probe invocation checks and the repository checks.",
+  "git_revision": null,
+  "git_revision_note": "A receipt that ships with its own commit cannot contain that commit's identity; branch freebuff/upstream-cpython-venv-process-semantics-001 and PR #250 carry it. The round started from 1d5ecca06e049ba225357dda36428c624c493a00 with origin/main at 128a730d8044b8e980a7be4d4e64ee44d16955cd.",
+  "execution_mode": "local desktop agent in one dedicated worktree; one merge of origin/main, one conflict resolution, documentation edits and local checks; no upstream interaction, no global Python installation changed, no package installed, no hosted CI polled",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools and not independently verified. No paid provider was connected and no additional worker dispatched.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "campaign probe journal schema 2; repository audit; Ruff; REUSE; PEP 517 build",
+    "detail": "One probe run with the published reproducer from the copy-mode 3.13.17 environment, the probe's own argument and unsupported-platform paths, and tools/audit_repository.py, Ruff, REUSE, python -m build and JSON parsing over the reconciled tree."
+  },
+  "coverage": "Final integration only. origin/main advanced from cddb7ef to 128a730 (47 commits, PRs #248 through #259) and was merged in; the only conflict was the usage ledger, where both sides append receipt entries at the same point, and both entries are kept. Re-reading the candidate documentation against the measured scope removed one residual categorical claim: the launcher paragraph had explained why a copy-mode environment keeps working after an in-place base upgrade, an upgrade this campaign never performed. It now states the mechanism PC/venvlauncher.c implements, read_home() at launch, and claims nothing about upgrading. No measurement, result table, guard control or proposed change was altered, and the reproducer is byte-identical to the reviewed revision.",
+  "attribution_limits": "One reconciliation round on the same Windows 10 laboratory host. The single probe run is an invocation check, not a re-run of the six-configuration matrix, so it is counted as one run and no new case counts are claimed. Provider token, credit and allowance figures are not exposed to the agent and remain null rather than inferred. The independent review that preceded this round was separate from the agent.",
+  "status": "reconciled with origin/main at 128a730; documentation claim corrected, invocation and unsupported-platform paths verified, all applicable checks passing, handed off for independent integration review",
+  "measurements": [
+    {
+      "metric": "upstream_commits_merged",
+      "value": 47,
+      "unit": "commits",
+      "scope": "final integration",
+      "semantics": "incremental",
+      "observed_at_utc": "2026-11-30T22:14:13Z",
+      "note": "cddb7ef..128a730 on origin/main; one merge commit created, no history rewritten"
+    },
+    {
+      "metric": "conflicting_files",
+      "value": 1,
+      "unit": "files",
+      "scope": "final integration",
+      "semantics": "incremental",
+      "observed_at_utc": "2026-11-30T22:14:13Z",
+      "note": "docs/evidence/agent-usage/README.md, additive on both sides; two ledger entries kept"
+    },
+    {
+      "metric": "documentation_claims_removed",
+      "value": 1,
+      "unit": "claims",
+      "scope": "final integration",
+      "semantics": "incremental",
+      "observed_at_utc": "2026-11-30T22:14:13Z",
+      "note": "the in-place base-upgrade rationale in the candidate venv.rst subsection, replaced by the read_home() mechanism at PC/venvlauncher.c line 479; recorded in the reviewer notes and report section 9"
+    },
+    {
+      "metric": "probe_invocation_checks",
+      "value": 2,
+      "unit": "checks",
+      "scope": "final integration",
+      "semantics": "incremental",
+      "observed_at_utc": "2026-11-30T22:14:13Z",
+      "note": "--help exits 0; the documented requirement that --out be supplied is enforced by argparse with exit 2"
+    },
+    {
+      "metric": "unsupported_platform_checks",
+      "value": 1,
+      "unit": "checks",
+      "scope": "final integration",
+      "semantics": "incremental",
+      "observed_at_utc": "2026-11-30T22:14:13Z",
+      "note": "the platform guard was forced in-process because no POSIX host is available; it returned 3, printed the scope message and wrote no journal. This verifies the guard branch, not POSIX behaviour"
+    },
+    {
+      "metric": "probe_runs",
+      "value": 1,
+      "unit": "runs",
+      "scope": "final integration",
+      "semantics": "incremental",
+      "observed_at_utc": "2026-11-30T22:14:13Z",
+      "note": "one supported invocation from the copy-mode 3.13.17 environment; the six-configuration matrix was not repeated, and this run is not added to the campaign's published case counts"
+    },
+    {
+      "metric": "host_process_cleanup",
+      "value": 0,
+      "unit": "leftover processes",
+      "scope": "final integration",
+      "semantics": "incremental",
+      "observed_at_utc": "2026-11-30T22:14:13Z",
+      "note": "verified after the run by querying Win32_Process for python processes whose command line names the probe; none remained"
+    },
+    {
+      "metric": "repository_checks_passed",
+      "value": 5,
+      "unit": "checks",
+      "scope": "final integration",
+      "semantics": "incremental",
+      "observed_at_utc": "2026-11-30T22:14:13Z",
+      "note": "Ruff over the probe and over the CI scope (src, tests/portable, tools); REUSE lint; tools/audit_repository.py; PEP 517 wheel and sdist build; JSON parsing of the published results and both prior receipts"
+    }
+  ],
+  "measurement_note": "Token, credit, quota and wall-clock figures remain unknown and absent rather than inferred. The zero above is a measured count, not an assumed value. The single probe run reproduced the published semantics for its configuration (natural exit status 7, forced launcher exit 1 with the intermediate at exit:0, both descendants alive and unreachable from the launcher, three refusals and one termination in the identity controls, and the three workaround scenarios) but is counted once and does not restate the matrix.",
+  "reproducer_sha256": "6ba86f230be345da8158cc2ae4e63d1e91d75f759f8e6ecf19e26c03ba08d362",
+  "reproducer_note": "SHA-256 of docs/research/upstream-cpython-venv-process-semantics-001/venv_process_probe.py after the merge, identical to the reviewed revision, so the published results.json and the journals behind it apply unchanged.",
+  "private_evidence": "The single final-integration journal under runs-final-integration/, the earlier review-correction and first-round journals, the upstream sources fetched at the pinned CPython commit, interpreter and launcher digests, and the private sanitizer that produces the published role-based results. None of these is published.",
+  "upstream_boundary": "No CPython issue, comment or pull request was created, and none was refreshed. The proposed issue and candidate documentation remain unpublished drafts awaiting human review and operator authorization."
+}

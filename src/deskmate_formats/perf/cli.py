@@ -5,6 +5,7 @@ Subcommands:
 ``run``        instrumented test execution with a machine-readable report
 ``microbench`` bounded host microbenchmarks
 ``compare``    before/after comparison that states whether conditions matched
+``coverage``   re-judge the host-sampling coverage of recorded reports
 
 Every numeric option is validated here as well as in the library: a negative
 repetition count or a zero sampling interval is a configuration error, not a
@@ -21,7 +22,7 @@ from pathlib import Path
 import sys
 import unittest
 
-from . import microbench, report
+from . import completeness, microbench, report
 from .runner import RunResult, run_suite
 from .sanitize import public_projection
 
@@ -229,6 +230,11 @@ def _merge(results: list[RunResult]) -> RunResult:
     meta = dict(first.meta)
     meta.update({
         "iterations": len(results),
+        # Each iteration owns a separate timeline, and a merge must not reuse
+        # the first one's: its window, offsets and attempts describe only its
+        # own slice of the merged run.
+        "host_sampling": _merge_sampling([result.meta.get("host_sampling") or {}
+                                          for result in results]),
         "instrumentation": instrumentation,
         "diagnostics": diagnostics,
         "iteration_wall_seconds": [round(result.wall_seconds, 3) for result in results],
@@ -255,6 +261,55 @@ def _merge(results: list[RunResult]) -> RunResult:
         successful=all(result.successful for result in results),
         meta=meta,
     )
+
+
+def _merge_sampling(states: list[dict[str, object]]) -> dict[str, object]:
+    """Join per-iteration timelines into a composite coverage record.
+
+    A merge is *not* one timeline.  The harness writes a report between
+    iterations, and the seconds it spends doing so were never sampled, so the
+    offsets must not be concatenated onto a summed window: that would place
+    unobserved time inside the merged window and could turn one iteration's
+    uncovered tail into a short interior gap, letting a repeated run pass host
+    qualification that an iteration failed.  Each iteration is instead kept
+    whole beside the others in ``iterations`` and judged on its own window.
+
+    A missing window in any iteration still makes the merged window unknown,
+    because a sum of one unknown and one known value is not a measurement.
+    """
+    parts: list[dict[str, object]] = []
+    for state in states:
+        nested = state.get("iterations")
+        if isinstance(nested, list) and nested:
+            parts.extend(dict(part) for part in nested if isinstance(part, dict))
+        else:
+            parts.append(dict(state))
+    parts = [dict(part, index=index) for index, part in enumerate(parts)]
+    interval = next((part.get("interval") for part in parts if part.get("interval")), None)
+    windows = [part.get("window_seconds") for part in parts]
+    known = bool(parts) and all(window is not None for window in windows)
+    window = (sum(float(value) for value in windows if value is not None)
+              if known else None)
+    attempts = (sum(int(part.get("attempts") or 0) for part in parts)
+                if all(part.get("attempts") is not None for part in parts) else None)
+    failed = (sum(int(part.get("failed") or 0) for part in parts)
+              if all(part.get("failed") is not None for part in parts) else None)
+    errors = sorted({str(part["error"]) for part in parts if part.get("error")})
+    return {
+        "interval": interval,
+        "attempts": attempts,
+        "failed": failed,
+        "error": ",".join(errors) or None,
+        "stopped_late": any(bool(part.get("stopped_late")) for part in parts),
+        "window_seconds": window,
+        # No single offset axis exists: the iterations were not sampled
+        # continuously, so their offsets are stored per iteration instead.
+        "offsets_seconds": [],
+        "sample_costs_seconds": [],
+        "resolution_seconds": completeness.MONOTONIC_RESOLUTION_SECONDS,
+        "window_source": "unknown" if window is None else "measured-monotonic",
+        "iterations": parts,
+    }
 
 
 def _write(path: Path | None, text: str) -> None:
@@ -369,6 +424,78 @@ def _command_compare(arguments: argparse.Namespace) -> int:
     return 0
 
 
+def _command_coverage(arguments: argparse.Namespace) -> int:
+    """Re-judge recorded reports without repeating or editing them.
+
+    Nothing about the input is written: the verdicts are derived from each
+    report's own record, so a preserved measurement can be reassessed under the
+    current criterion while its original bytes stay exactly as published.
+    """
+    entries = []
+    for path in arguments.reports:
+        payload = json.loads(Path(path).read_text(encoding="utf-8"))
+        meta = payload.get("meta") or {}
+        entries.append({
+            # The path is not reported: it names the account and the checkout.
+            "input": {
+                "label": meta.get("label"),
+                "started_utc": meta.get("started_utc"),
+                "schema_version": payload.get("schema_version"),
+            },
+            **completeness.reassess_report(payload),
+        })
+    result = {
+        "criterion": completeness.CRITERION,
+        "reports": entries,
+        "complete": all(entry["coverage"]["complete"] for entry in entries),
+    }
+    markdown = _coverage_markdown(result)
+    _write(Path(arguments.json_out) if arguments.json_out else None,
+           json.dumps(result, indent=2))
+    _write(Path(arguments.md_out) if arguments.md_out else None, markdown)
+    if arguments.print_markdown:
+        print(markdown, end="")
+    return 0 if result["complete"] else 1
+
+
+def _coverage_markdown(result: dict[str, object]) -> str:
+    reports = result.get("reports") or []
+    lines = [
+        "# Host-sampling coverage reassessment",
+        "",
+        f"- Criterion: `{result.get('criterion')}`",
+        "- The reassessed reports were read, never modified.",
+        "",
+        "| Run | Interval | Samples | Attempted | Window | Cadence | Max gap | Missed | Complete |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    for entry in reports:
+        coverage = entry["coverage"]
+        label = (entry.get("input") or {}).get("label") or "unlabelled"
+        attempted = coverage.get("attempted")
+        lines.append(
+            f"| `{label}` | {coverage.get('interval_seconds')} s"
+            f" | {coverage.get('successful')}"
+            f" | {attempted if attempted is not None else 'not recorded'}"
+            f" | {coverage.get('window_seconds')} s"
+            f" | {coverage.get('effective_cadence_seconds')} s"
+            f" | {coverage.get('max_gap_seconds')} s"
+            f" | {coverage.get('missed_observations')}"
+            f" | {coverage.get('complete')} |"
+        )
+    failures = [entry for entry in reports if not entry["coverage"]["complete"]]
+    if failures:
+        lines += ["", "## Reasons", ""]
+        for entry in failures:
+            label = (entry.get("input") or {}).get("label") or "unlabelled"
+            lines.append(f"- `{label}`: {entry['coverage'].get('explanation')}")
+    limitations = sorted({text for entry in reports for text in entry.get("limitations") or ()})
+    if limitations:
+        lines += ["", "## Limitations of the reassessment", ""]
+        lines += [f"- {text}" for text in limitations]
+    return "\n".join(lines) + "\n"
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="deskmate-test-perf",
@@ -424,6 +551,15 @@ def build_parser() -> argparse.ArgumentParser:
     comparison.add_argument("--md-out")
     comparison.add_argument("--print-markdown", action="store_true")
     comparison.set_defaults(handler=_command_compare)
+
+    coverage = subparsers.add_parser(
+        "coverage", help="re-judge host-sampling coverage of recorded reports")
+    coverage.add_argument("reports", nargs="+",
+                          help="run report JSON files to reassess (they are not modified)")
+    coverage.add_argument("--json-out")
+    coverage.add_argument("--md-out")
+    coverage.add_argument("--print-markdown", action="store_true")
+    coverage.set_defaults(handler=_command_coverage)
     return parser
 
 

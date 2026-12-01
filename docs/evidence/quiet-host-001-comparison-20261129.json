@@ -1,0 +1,428 @@
+{
+  "schema_version": 1,
+  "campaign": "freebuff-quiet-host-performance-qualification-001",
+  "report": "docs/research/quiet-host-performance-qualification-001-20261129.md",
+  "pairs": [
+    {
+      "before": {
+        "revision": "cddb7ef39c9e6aeb86993797beaef241b095ff94",
+        "source_state": "stable",
+        "interpreter": "CPython 3.13.17",
+        "platform": "Windows-10-10.0.19045-SP0",
+        "suite_wall_seconds": 1380.056,
+        "tests": 2080,
+        "distinct_tests": 2080,
+        "iterations": 1,
+        "host_cpu_mean": 22.25,
+        "host_cpu_max": 50.87,
+        "host_memory_mean": 2737500056,
+        "host_samples": 276
+      },
+      "after": {
+        "revision": "cddb7ef39c9e6aeb86993797beaef241b095ff94",
+        "source_state": "stable",
+        "interpreter": "CPython 3.13.17",
+        "platform": "Windows-10-10.0.19045-SP0",
+        "suite_wall_seconds": 1421.484,
+        "tests": 2080,
+        "distinct_tests": 2080,
+        "iterations": 1,
+        "host_cpu_mean": 22.76,
+        "host_cpu_max": 61.92,
+        "host_memory_mean": 2721870069,
+        "host_samples": 284
+      },
+      "workload": {
+        "before": 2080,
+        "after": 2080,
+        "common": 2080
+      },
+      "totals": {
+        "before_seconds": 1380.056,
+        "after_seconds": 1421.484,
+        "delta_seconds": 41.428,
+        "comparable": false
+      },
+      "comparable": false,
+      "qualification": [
+        {
+          "dimension": "schema",
+          "status": "matched",
+          "detail": "both reports use schema version 2"
+        },
+        {
+          "dimension": "workload",
+          "status": "matched",
+          "detail": "the same 2080 test/iteration identities appear in both runs"
+        },
+        {
+          "dimension": "repetitions",
+          "status": "matched",
+          "detail": "each test was repeated 1 time(s) in both runs"
+        },
+        {
+          "dimension": "outcomes",
+          "status": "matched",
+          "detail": "every common identity has the same outcome in both runs"
+        },
+        {
+          "dimension": "interpreter",
+          "status": "matched",
+          "detail": "CPython 3.13.17"
+        },
+        {
+          "dimension": "platform",
+          "status": "matched",
+          "detail": "Windows-10-10.0.19045-SP0"
+        },
+        {
+          "dimension": "source",
+          "status": "matched",
+          "detail": "cddb7ef39c9e and cddb7ef39c9e, identical uncommitted change"
+        },
+        {
+          "dimension": "package",
+          "status": "matched",
+          "detail": "both runs imported deskmate_formats from the checkout they name"
+        },
+        {
+          "dimension": "instrumentation",
+          "status": "matched",
+          "detail": "both runs traced, sampled and diagnosed in the same way"
+        },
+        {
+          "dimension": "host",
+          "status": "unknown",
+          "detail": "mean host CPU 22.25 vs 22.76; host sampling in the earlier run covered less than its interval implies; host sampling in the later run covered less than its interval implies"
+        }
+      ],
+      "outcome_changes": {
+        "all": [],
+        "new_failures": [],
+        "resolved": []
+      },
+      "warnings": [
+        "host: mean host CPU 22.25 vs 22.76; host sampling in the earlier run covered less than its interval implies; host sampling in the later run covered less than its interval implies"
+      ]
+    },
+    {
+      "before": {
+        "revision": "cddb7ef39c9e6aeb86993797beaef241b095ff94",
+        "source_state": "stable",
+        "interpreter": "CPython 3.13.17",
+        "platform": "Windows-10-10.0.19045-SP0",
+        "suite_wall_seconds": 1399.866,
+        "tests": 2080,
+        "distinct_tests": 2080,
+        "iterations": 1,
+        "host_cpu_mean": 23.0,
+        "host_cpu_max": 80.26,
+        "host_memory_mean": 2729678409,
+        "host_samples": 280
+      },
+      "after": {
+        "revision": "cddb7ef39c9e6aeb86993797beaef241b095ff94",
+        "source_state": "stable",
+        "interpreter": "CPython 3.13.17",
+        "platform": "Windows-10-10.0.19045-SP0",
+        "suite_wall_seconds": 1421.484,
+        "tests": 2080,
+        "distinct_tests": 2080,
+        "iterations": 1,
+        "host_cpu_mean": 22.76,
+        "host_cpu_max": 61.92,
+        "host_memory_mean": 2721870069,
+        "host_samples": 284
+      },
+      "workload": {
+        "before": 2080,
+        "after": 2080,
+        "common": 2080
+      },
+      "totals": {
+        "before_seconds": 1399.866,
+        "after_seconds": 1421.484,
+        "delta_seconds": 21.618,
+        "comparable": false
+      },
+      "comparable": false,
+      "qualification": [
+        {
+          "dimension": "schema",
+          "status": "matched",
+          "detail": "both reports use schema version 2"
+        },
+        {
+          "dimension": "workload",
+          "status": "matched",
+          "detail": "the same 2080 test/iteration identities appear in both runs"
+        },
+        {
+          "dimension": "repetitions",
+          "status": "matched",
+          "detail": "each test was repeated 1 time(s) in both runs"
+        },
+        {
+          "dimension": "outcomes",
+          "status": "matched",
+          "detail": "every common identity has the same outcome in both runs"
+        },
+        {
+          "dimension": "interpreter",
+          "status": "matched",
+          "detail": "CPython 3.13.17"
+        },
+        {
+          "dimension": "platform",
+          "status": "matched",
+          "detail": "Windows-10-10.0.19045-SP0"
+        },
+        {
+          "dimension": "source",
+          "status": "matched",
+          "detail": "cddb7ef39c9e and cddb7ef39c9e, identical uncommitted change"
+        },
+        {
+          "dimension": "package",
+          "status": "matched",
+          "detail": "both runs imported deskmate_formats from the checkout they name"
+        },
+        {
+          "dimension": "instrumentation",
+          "status": "matched",
+          "detail": "both runs traced, sampled and diagnosed in the same way"
+        },
+        {
+          "dimension": "host",
+          "status": "unknown",
+          "detail": "mean host CPU 23.0 vs 22.76; host sampling in the later run covered less than its interval implies"
+        }
+      ],
+      "outcome_changes": {
+        "all": [],
+        "new_failures": [],
+        "resolved": []
+      },
+      "warnings": [
+        "host: mean host CPU 23.0 vs 22.76; host sampling in the later run covered less than its interval implies"
+      ]
+    },
+    {
+      "before": {
+        "revision": "cddb7ef39c9e6aeb86993797beaef241b095ff94",
+        "source_state": "stable",
+        "interpreter": "CPython 3.13.17",
+        "platform": "Windows-10-10.0.19045-SP0",
+        "suite_wall_seconds": 1380.056,
+        "tests": 2080,
+        "distinct_tests": 2080,
+        "iterations": 1,
+        "host_cpu_mean": 22.25,
+        "host_cpu_max": 50.87,
+        "host_memory_mean": 2737500056,
+        "host_samples": 276
+      },
+      "after": {
+        "revision": "cddb7ef39c9e6aeb86993797beaef241b095ff94",
+        "source_state": "stable",
+        "interpreter": "CPython 3.13.17",
+        "platform": "Windows-10-10.0.19045-SP0",
+        "suite_wall_seconds": 1399.866,
+        "tests": 2080,
+        "distinct_tests": 2080,
+        "iterations": 1,
+        "host_cpu_mean": 23.0,
+        "host_cpu_max": 80.26,
+        "host_memory_mean": 2729678409,
+        "host_samples": 280
+      },
+      "workload": {
+        "before": 2080,
+        "after": 2080,
+        "common": 2080
+      },
+      "totals": {
+        "before_seconds": 1380.056,
+        "after_seconds": 1399.866,
+        "delta_seconds": 19.81,
+        "comparable": false
+      },
+      "comparable": false,
+      "qualification": [
+        {
+          "dimension": "schema",
+          "status": "matched",
+          "detail": "both reports use schema version 2"
+        },
+        {
+          "dimension": "workload",
+          "status": "matched",
+          "detail": "the same 2080 test/iteration identities appear in both runs"
+        },
+        {
+          "dimension": "repetitions",
+          "status": "matched",
+          "detail": "each test was repeated 1 time(s) in both runs"
+        },
+        {
+          "dimension": "outcomes",
+          "status": "matched",
+          "detail": "every common identity has the same outcome in both runs"
+        },
+        {
+          "dimension": "interpreter",
+          "status": "matched",
+          "detail": "CPython 3.13.17"
+        },
+        {
+          "dimension": "platform",
+          "status": "matched",
+          "detail": "Windows-10-10.0.19045-SP0"
+        },
+        {
+          "dimension": "source",
+          "status": "matched",
+          "detail": "cddb7ef39c9e and cddb7ef39c9e, identical uncommitted change"
+        },
+        {
+          "dimension": "package",
+          "status": "matched",
+          "detail": "both runs imported deskmate_formats from the checkout they name"
+        },
+        {
+          "dimension": "instrumentation",
+          "status": "matched",
+          "detail": "both runs traced, sampled and diagnosed in the same way"
+        },
+        {
+          "dimension": "host",
+          "status": "unknown",
+          "detail": "mean host CPU 22.25 vs 23.0; host sampling in the earlier run covered less than its interval implies"
+        }
+      ],
+      "outcome_changes": {
+        "all": [],
+        "new_failures": [],
+        "resolved": []
+      },
+      "warnings": [
+        "host: mean host CPU 22.25 vs 23.0; host sampling in the earlier run covered less than its interval implies"
+      ]
+    }
+  ],
+  "eligibility": "not eligible: the host dimension is unknown in every pair",
+  "reading": "schema, workload, repetitions, outcomes, interpreter, platform, source, package and instrumentation are matched in every pair; only host is unknown, because at least one run in each pair under-covered its own expected sample count. Every duration delta is an observation, not a speedup or slowdown claim.",
+  "matched_control": {
+    "same_revision": true,
+    "suite_wall_seconds": {
+      "baseline-1": 1380.055822,
+      "baseline-2": 1399.865962,
+      "baseline-3": 1421.484254
+    },
+    "suite_wall_range_seconds": 41.42843199999993,
+    "suite_wall_range_percent": 3.0019388592528924,
+    "per_test_abs_delta_1_2": {
+      "median_ms": 0.185,
+      "p95_ms": 119.594,
+      "max_ms": 10351.524,
+      "count_over_1s": 12
+    },
+    "per_test_abs_delta_2_3": {
+      "median_ms": 0.219,
+      "p95_ms": 147.957,
+      "max_ms": 7675.372,
+      "count_over_1s": 19
+    },
+    "net_delta_1_3": {
+      "sum_positive_seconds": 66.836,
+      "sum_negative_seconds": -25.342,
+      "tests_faster": 873,
+      "tests_slower": 1144,
+      "tests_unchanged": 63
+    },
+    "largest_increases": [
+      {
+        "test": "test_supervisor_editing.EditingTests.test_missing_backend_refused_before_reserving_workspace",
+        "delta_seconds": 6.433
+      },
+      {
+        "test": "test_supervisor_timeouts.EditingTimeoutTests.test_portable_full_timeout_blocks_checkpoint_and_retains_workspace",
+        "delta_seconds": 5.999
+      },
+      {
+        "test": "test_observer_codex_wrapper.CodexWrapperTests.test_safe_contention_retry_and_broken_raw_sink",
+        "delta_seconds": 2.936
+      },
+      {
+        "test": "test_supervisor_s2_live.LiveBridgeTests.test_live_cli_gates_and_installed_source_pin_with_synthetic_image",
+        "delta_seconds": 2.676
+      },
+      {
+        "test": "test_supervisor_editing.EditingTests.test_original_claim_attempt_marker_permanently_refuses_without_launch",
+        "delta_seconds": 2.474
+      },
+      {
+        "test": "test_supervisor_editing.EditingTests.test_live_profile_and_all_grants_using_only_synthetic_image",
+        "delta_seconds": 2.471
+      },
+      {
+        "test": "test_supervisor_s2_live.TextDispatchTests.test_faults_are_durable_and_never_replay",
+        "delta_seconds": 2.173
+      },
+      {
+        "test": "test_optical_faxback.FaxbackTests.test_verified_header_catalog_links_and_repeatable_index",
+        "delta_seconds": 2.019
+      },
+      {
+        "test": "test_supervisor_timeouts.EditingTimeoutTests.test_selected_cli_deadline_is_frozen_and_used_after_sixty_seconds",
+        "delta_seconds": 2.006
+      },
+      {
+        "test": "test_observer_codex_wrapper.CodexWrapperTests.test_preserves_stdout_and_distinct_exit_codes",
+        "delta_seconds": 1.48
+      }
+    ],
+    "largest_decreases": [
+      {
+        "test": "test_supervisor_editing.EditingTests.test_failure_scenarios_retain_and_never_replay",
+        "delta_seconds": -7.652
+      },
+      {
+        "test": "test_supervisor_s2_live.TextDispatchTests.test_unsupported_resource_and_oversized_context_refuse_without_child",
+        "delta_seconds": -3.414
+      },
+      {
+        "test": "test_supervisor_s2_live.TextDispatchTests.test_worktree_changes_are_not_prompt_inputs",
+        "delta_seconds": -0.85
+      },
+      {
+        "test": "test_supervisor_task_queue.QueueTests.test_conflicting_bytes_keys_and_revisions",
+        "delta_seconds": -0.774
+      },
+      {
+        "test": "test_supervisor_editing.EditingTests.test_git_metadata_mutation_and_ignored_new_file",
+        "delta_seconds": -0.533
+      },
+      {
+        "test": "test_supervisor_task_cli.TaskCliTests.test_process_exit_after_commit_recovers_one_receipt",
+        "delta_seconds": -0.527
+      },
+      {
+        "test": "test_verify_archive_mirror.VerifyMirrorTests.test_rejects_unsafe_local_mapping",
+        "delta_seconds": -0.49
+      },
+      {
+        "test": "test_campaign_env.QualifiedPreflightTest.test_drifted_package_content_and_a_moved_head_unqualify_the_measurement",
+        "delta_seconds": -0.461
+      },
+      {
+        "test": "test_supervisor_task_http.TaskHttpTests.test_decisions_replay_through_http_with_no_queue_git_or_native_work",
+        "delta_seconds": -0.414
+      },
+      {
+        "test": "test_supervisor_deterministic.DeterministicTests.test_successful_attempt_records_evidence_artifacts_and_structure",
+        "delta_seconds": -0.409
+      }
+    ]
+  }
+}

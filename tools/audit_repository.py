@@ -64,6 +64,7 @@ SYNTHETIC_NOTE_STORAGE = {
     'corkboard/seeded-writer-002-20261128/DMCORKBD',
     'notebook/rsx-two-loans.db',
     'notebook/rsx-edited-loan.db',
+    'notebook/rsx-open-bookmark-cleared.db',
     'information-center/rsx-native-removed-pilot.db',
     'collections/rsx-two-items.col',
     'collections/rsx-edited-item.col',
@@ -76,9 +77,16 @@ SYNTHETIC_PRINT_COMPANION = {
     'print-companion/W0414359.NTG',
     'print-companion/card-ibm-graphic.prn',
     'print-companion/card-hp-laserjet.prn',
+    'print-companion/p11-card-inside-longer.CRD',
+    'print-companion/p12-card-front-longer.CRD',
+    'print-companion/p16-notice-third-line.NOT',
 }
 SYNTHETIC_DBF = 'fil2dbf/qrecord-data-20261127.dbf'
 SYNTHETIC_FF1 = 'draw/typography-lab-grid.ff1'
+MARKER_FF1 = {
+    'fonts/fr07-marker-base.ff1': ('FR07 Marker', 40, 'base'),
+    'fonts/fr07-marker-extended.ff1': ('FR07 Marker X', 41, 'extended'),
+}
 SYNTHETIC_MID = {
     f'midimapper/{case}-midimapper-6.38.mid'
     for case in ('major-scale', 'minor-scale', 'pitch-spelling', 'timing-100-audible',
@@ -469,6 +477,7 @@ def fixture_manifest():
             raise ValueError('unsafe fixture path: ' + name)
         if (rel.suffix.lower() not in DATA_EXT and not native_text_export(FIXTURE_DIR / rel)
                 and name not in (SYNTHETIC_DB, SYNTHETIC_DBF, SYNTHETIC_FF1)
+                and name not in MARKER_FF1
                 and name not in SYNTHETIC_NOTE_STORAGE and name not in SYNTHETIC_PRINT_COMPANION
                 and name not in SYNTHETIC_MID and name not in SYNTHETIC_HDS):
             raise ValueError('unexpected fixture extension: ' + name)
@@ -816,6 +825,15 @@ def audit():
 
                 if data != serialize_resource(geometric_face('Labgrid', face_id=28)):
                     raise ValueError('FF1 fixture does not reproduce from the independent generator: ' + rel)
+            for marker, (family, face_id, profile) in MARKER_FF1.items():
+                if rel != (FIXTURE_DIR / marker).as_posix():
+                    continue
+                from deskmate_formats.ff1 import serialize_resource
+                from deskmate_formats.ff1_marker import marker_face
+
+                if data != serialize_resource(marker_face(family, face_id=face_id, profile=profile)):
+                    raise ValueError('FF1 marker fixture does not reproduce from the independent '
+                                     'generator: ' + rel)
             # Native binary structure is permitted, not credentials or host paths.
             for text_variant in (data.decode('latin-1'),
                                  data.replace(b'\x00', b'').decode('latin-1')):

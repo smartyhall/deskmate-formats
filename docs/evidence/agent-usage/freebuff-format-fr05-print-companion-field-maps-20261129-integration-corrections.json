@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "campaign": "fr05-print-companion-field-maps",
+  "checkpoint": "integration-corrections",
+  "observed_utc": "2026-11-29T21:40:00Z",
+  "git_revision": null,
+  "execution_mode": "single local producing session",
+  "model": null,
+  "model_source": "not exposed to the agent; the UI-selected model was not independently verified",
+  "telemetry": {
+    "source_kind": "unavailable",
+    "coverage": "no provider usage meter is visible to this agent",
+    "limitations": "token, credit and allowance figures are null rather than inferred"
+  },
+  "reconciliation": {
+    "merged_origin_main": "099f1ae",
+    "conflicts": 0,
+    "note": "the packaging and supervision changes from main were merged before the correction commit"
+  },
+  "corrections": [
+    {
+      "defect": "docs/research/print-companion-field-maps-20261129.md had no REUSE sidecar, so all four portable matrix jobs failed reuse lint",
+      "resolution": "added the documentation sidecar with GPL-3.0-or-later OR CC-BY-SA-4.0, matching the other research reports",
+      "verification": "reuse lint reports 2372/2372 files with copyright and licence information"
+    },
+    {
+      "defect": "the packaged supervisor audit was no longer byte-identical to tools/audit_repository.py after the fixture allowlist change",
+      "resolution": "synchronised src/deskmate_formats/supervisor/repository_audit.py from tools/audit_repository.py",
+      "verification": "cmp reports identical bytes and EditingTests.test_packaged_audit_is_existing_project_audit passes"
+    },
+    {
+      "defect": "a Notice whose graphics length word was smaller than the measured 106-byte form was accepted and the body was silently shifted",
+      "resolution": "nonzero graphics spans below the measured form are refused as unsupported",
+      "verification": "spans 1, 3, 5 and 105 are rejected; the 112-byte illustrated specimen still parses"
+    },
+    {
+      "defect": "0D was accepted inside Card pane strings, Letter strings and the Name Tag face name",
+      "resolution": "only the Notice body may contain 0D; other measured strings refuse it",
+      "verification": "mutation probes reject 0D in the Card front, Letter date and Tag face; the native Notice body still reads three lines"
+    }
+  ],
+  "checks": [
+    "test_print_companion: 16 tests OK",
+    "test_repository_audit: 46 tests OK",
+    "test_supervisor_editing.EditingTests.test_packaged_audit_is_existing_project_audit: OK",
+    "test_format_readiness: 11 tests OK",
+    "python -m ruff check .: passed",
+    "reuse lint: compliant, 2372/2372 files",
+    "tools/audit_repository.py: passed",
+    "python -m build: wheel and sdist built; print_companion.py packaged, no application-generated binaries packaged"
+  ],
+  "not_verified": [
+    "test_supervisor_editing as a whole did not finish within a 100 s bound in this environment; the failure-scenario test was still running when the bound expired, and the packaged-audit regression was run on its own",
+    "hosted CI was not polled by the producing agent; the integration reviewer owns it"
+  ],
+  "measurements": [],
+  "checkpoint_status": "corrections complete; branch pushed for independent review"
+}

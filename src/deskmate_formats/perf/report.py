@@ -284,13 +284,42 @@ def _integrity(report: dict[str, Any], *, duplicates: list[str]) -> list[dict[st
     cpu = (summary.get("cpu_total_percent") or {}).get("mean")
     if cpu is None:
         note("host-cpu-missing", "host CPU was not observed, so load cannot be characterized")
-    if sampling and sampling.get("complete") is False:
-        note("host-sampling-incomplete",
-             "the host timeline covers less than its sampling interval implies"
-             + (f" ({sampling.get('error')})" if sampling.get("error") else ""))
-    elif not sampling:
+    if sampling:
+        coverage = sampling.get("coverage") or {}
+        if sampling.get("criterion") and coverage:
+            # Version 3 states its own verdict and the reasons behind it, so the
+            # note names what was not observed instead of restating a count.
+            if not coverage.get("complete"):
+                from .completeness import explain_failure
+
+                note("host-sampling-incomplete", explain_failure(coverage))
+        elif sampling.get("complete") is False:
+            # Version 2 and earlier judged coverage by sample count against
+            # ``int(wall / interval) + 2``; the wording is kept for those records.
+            note("host-sampling-incomplete",
+                 "the host timeline covers less than its sampling interval implies"
+                 + (f" ({sampling.get('error')})" if sampling.get("error") else ""))
+    else:
         note("host-sampling-unknown", "the report records no host sampling coverage")
     return issues
+
+
+def _sampling_detail(sampling: dict[str, Any]) -> str:
+    """One line describing what the sampling verdict was based on."""
+    coverage = sampling.get("coverage") or {}
+    if not coverage:
+        return "count and interval only; this report predates the coverage criterion"
+    interval = coverage.get("interval_seconds")
+    window = coverage.get("window_seconds")
+    parts = [f"{interval} s interval"]
+    if window is not None:
+        parts.append(f"{float(window):.1f} s window")
+    parts.append(f"{coverage.get('missed_observations')} missed instant(s)")
+    if coverage.get("max_gap_seconds") is not None:
+        parts.append(f"max gap {coverage.get('max_gap_seconds')} s")
+    if coverage.get("sample_cost_seconds") is not None:
+        parts.append(f"{float(coverage['sample_cost_seconds']) * 1000:.1f} ms per sample")
+    return "; ".join(parts)
 
 
 def _format_seconds(value: float | None) -> str:
@@ -386,7 +415,11 @@ def to_markdown(summary: dict[str, Any]) -> str:
         "",
         "| Metric | Value |",
         "| --- | --- |",
-        f"| Samples | {host.get('samples')} (complete: {sampling.get('complete')}) |",
+        f"| Samples | {host.get('samples')}"
+        f" (attempted: {sampling.get('attempts') if sampling.get('attempts') is not None else 'not recorded'};"
+        f" coverage complete: {sampling.get('complete')}) |",
+        f"| Sampling criterion | {sampling.get('criterion') or 'not recorded'}"
+        f" ({_sampling_detail(sampling)}) |",
         f"| CPU total % (mean / median / max) | {cpu.get('mean')} / {cpu.get('median')} / {cpu.get('max')} |",
         f"| Available memory (mean / min) | {_format_bytes(memory.get('mean'))} / {_format_bytes(memory.get('min'))} |",
         f"| Total memory | {_format_bytes(host.get('memory_total_bytes'))} |",
@@ -564,6 +597,9 @@ def _run_identity(report: dict[str, Any]) -> dict[str, Any]:
         "host_samples": host_summary.get("samples"),
         "host_sampling_complete": sampling.get("complete"),
         "host_sampling_error": sampling.get("error"),
+        "host_sampling_criterion": sampling.get("criterion"),
+        "host_sampling_attempts": sampling.get("attempts"),
+        "host_coverage": sampling.get("coverage"),
     }
 
 
@@ -838,8 +874,16 @@ def compare(before: dict[str, Any], after: dict[str, Any]) -> dict[str, Any]:
         if ident["host_samples"] in (None, 0):
             note("host", "unknown", f"the {label} run recorded no host samples")
         elif ident["host_sampling_complete"] is False:
+            # The dimension stays ``unknown``; only the explanation gets more
+            # specific when the run recorded which observations were missing.
+            detail = ""
+            if ident.get("host_coverage"):
+                from .completeness import explain_failure
+
+                detail = ": " + explain_failure(ident["host_coverage"])
             note("host", "unknown",
-                 f"host sampling in the {label} run covered less than its interval implies"
+                 f"host sampling in the {label} run did not cover its own window"
+                 + detail
                  + (f" ({ident['host_sampling_error']})" if ident["host_sampling_error"] else ""))
 
     qualification = [

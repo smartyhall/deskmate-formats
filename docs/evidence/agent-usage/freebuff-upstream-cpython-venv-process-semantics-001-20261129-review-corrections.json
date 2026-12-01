@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff desktop coding agent",
+  "campaign_id": "freebuff-upstream-cpython-venv-process-semantics-001-20261129",
+  "checkpoint": "review-corrections",
+  "observed_at_utc": "2026-11-29T17:01:48Z",
+  "observed_at_note": "Recorded at the end of the correction round, after the probe re-runs, the sanitized results, and the repository checks.",
+  "git_revision": null,
+  "git_revision_note": "A receipt that ships with its own commit cannot contain that commit's identity; branch freebuff/upstream-cpython-venv-process-semantics-001 and PR #250 carry it. The round started from 27fd87f0c65fad6c3593b32b6b60787ed2dabb6f with origin/main still at cddb7ef39c9e6aeb86993797beaef241b095ff94.",
+  "execution_mode": "local desktop agent in one dedicated worktree; writes confined to that worktree, the system temporary directory and the campaign's private evidence directory; no global Python installation modified and no package installed",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools and not independently verified. No paid provider was connected and no additional worker dispatched. The independent review that prompted this round was separate from the agent.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "campaign probe journal schema 2; GitHub read-only API; repository audit; Ruff; REUSE",
+    "detail": "Six probe runs with the corrected reproducer, each journal retained privately; upstream sources fetched read-only at pinned CPython commit 0423fc6ca4e689c82b038133bb8a3717306f140c through the authenticated GitHub API; plus tools/audit_repository.py, Ruff and REUSE over the tree."
+  },
+  "coverage": "Review-correction round only. Eleven independent-review findings were dispositioned and none waived: the reproducer is now Windows-only with a clean unsupported-platform exit; process ownership is handle-based and termination fails closed on missing, unreadable or mismatched identity; the enclosing-job experiment launches the subject suspended so assignment cannot race process creation; liveness, path containment, handle cleanup and bounded failure paths were corrected; the documentation text uses the :gh: role and qualifies its claims as observed behaviour of the shipped launcher; the multiprocessing bypass is distinguished from a PID backchannel; the proposed issue no longer claims human review; Antigravity Research 004 and the Freebuff investigations are credited; and the issue's reproducer section now separates the identity snippet from the termination case and cites the full probe and its measurements. The probe was re-run under CPython 3.13.17 and 3.14.10 in system, copy-mode and enclosing-job configurations, and the published results were regenerated from those journals. No upstream issue, PR or comment was submitted, no host installation was changed and no hosted CI was polled.",
+  "attribution_limits": "Provider token, credit and allowance figures are not exposed to the agent, so they are null rather than inferred. The counts below are this round's own runs and checks, not provider consumption, and no other campaign's measurements are attributed here.",
+  "status": "corrections complete: eleven findings addressed, six probe re-runs and the regenerated results published, documentation text qualified and role-corrected; upstream submission still withheld pending human review and operator authorization",
+  "measurements": [
+    {
+      "metric": "probe_runs",
+      "value": 6,
+      "unit": "runs",
+      "scope": "correction round",
+      "semantics": "incremental",
+      "observed_at_utc": "2026-11-29T17:01:48Z",
+      "note": "system and copy-mode environment for each version, plus an enclosing-Job-Object run for each environment"
+    },
+    {
+      "metric": "case_observations",
+      "value": 12,
+      "unit": "cases",
+      "scope": "correction round",
+      "semantics": "incremental",
+      "observed_at_utc": "2026-11-29T17:01:48Z",
+      "note": "natural exit and forced termination, for each of the six runs"
+    },
+    {
+      "metric": "identity_guard_checks",
+      "value": 24,
+      "unit": "checks",
+      "scope": "correction round",
+      "semantics": "incremental",
+      "observed_at_utc": "2026-11-29T17:01:48Z",
+      "note": "four negative/positive controls per run (no handle, no creation stamp, mismatched stamp, correct stamp), each run reproducing three refusals and one termination"
+    },
+    {
+      "metric": "path_containment_checks",
+      "value": 18,
+      "unit": "checks",
+      "scope": "correction round",
+      "semantics": "incremental",
+      "observed_at_utc": "2026-11-29T17:01:48Z",
+      "note": "three checks per run, including the sibling-prefix case the earlier startswith comparison accepted"
+    },
+    {
+      "metric": "workaround_scenarios",
+      "value": 6,
+      "unit": "scenarios",
+      "scope": "correction round",
+      "semantics": "incremental",
+      "observed_at_utc": "2026-11-29T17:01:48Z",
+      "note": "three scenarios from inside each copy-mode environment"
+    },
+    {
+      "metric": "upstream_sources_verified",
+      "value": 7,
+      "unit": "files",
+      "scope": "correction round",
+      "semantics": "incremental",
+      "observed_at_utc": "2026-11-29T17:01:48Z",
+      "note": "PC/venvlauncher.c, Doc/library/venv.rst, Doc/library/subprocess.rst, Doc/library/sys.rst, Lib/multiprocessing/popen_spawn_win32.py, Doc/tools/extensions/issue_role.py and Doc/conf.py at the pinned commit"
+    },
+    {
+      "metric": "upstream_issues_rechecked",
+      "value": 5,
+      "unit": "issues",
+      "scope": "correction round",
+      "semantics": "incremental",
+      "observed_at_utc": "2026-11-29T17:01:48Z",
+      "note": "gh-83086, gh-86207, gh-79978, gh-82273 and gh-161511, plus PR gh-22715's title and merge date"
+    },
+    {
+      "metric": "host_process_cleanup",
+      "value": 0,
+      "unit": "leftover processes",
+      "scope": "correction round",
+      "semantics": "incremental",
+      "observed_at_utc": "2026-11-29T17:01:48Z",
+      "note": "verified after the final run by querying Win32_Process for python processes whose command line names the probe; none remained"
+    }
+  ],
+  "measurement_note": "Token, credit, quota and wall-clock figures remain unknown and absent rather than inferred. The zero above is a measured count, not an assumed value. Per-case cleanup outcomes are in the published results rather than counted here.",
+  "reproducer_sha256": "6ba86f230be345da8158cc2ae4e63d1e91d75f759f8e6ecf19e26c03ba08d362",
+  "reproducer_note": "SHA-256 of docs/research/upstream-cpython-venv-process-semantics-001/venv_process_probe.py, the exact bytes used for all six runs in this round.",
+  "review_findings": {
+    "raised": 11,
+    "addressed": 11,
+    "waived": 0,
+    "disposition": "POSIX branch removed in favour of a Windows-only scope with status 3; fail-closed handle-based termination with retained handles; stalled race removed by a suspended launch; liveness, containment, cleanup and bounded-failure corrections; documentation qualified as observed behaviour of the shipped launcher and restricted to redirector environments; upstream references, roles and version applicability re-verified at a pinned revision; bypass and backchannel separated; human-review claim removed; Antigravity Research 004 and Freebuff investigations credited; issue reproducer section rewritten to cite the full probe and its measured results.",
+    "detail": "docs/research/upstream-cpython-venv-process-semantics-001.md section 12"
+  },
+  "attribution": {
+    "antigravity_research_004": "Independent investigation campaign antigravity/gemini-pro-process-tree-001, performed on this host, first recorded the Windows venv process topology: the launcher starting the base interpreter as an intermediate inside a job object with KILL_ON_JOB_CLOSE | SILENT_BREAKAWAY_OK, with the intermediate's children unreachable in the parent-chain sense once it ends. Its recorded interpreter and launcher digests match the bytes measured here. Credited in the report and in the proposed issue; no file from that campaign is published.",
+    "freebuff_investigations": "The Windows test-performance and portable-test-optimization campaigns carried the same observation forward; this qualification campaign re-derived it with its own probe under both interpreters, with the enclosing-job case and with ownership controls."
+  },
+  "private_evidence": "Six review-correction journals under runs-review/, the earlier five journals, the upstream sources fetched at the pinned CPython commit, interpreter and launcher digests, the venv creation commands and the recorded --symlinks failure, the unpacked standalone 3.14.10 build, and the private sanitizer that produces the published role-based results. None of these is published."
+}

@@ -32,6 +32,67 @@ The initial supplemental receipt contract (schema version 1) includes:
 
 ## Receipts
 
+- [Upstream CPython venv process semantics startup](freebuff-upstream-cpython-venv-process-semantics-001-20261129-startup.json),
+  [completion](freebuff-upstream-cpython-venv-process-semantics-001-20261129-completion.json)
+  [review corrections](freebuff-upstream-cpython-venv-process-semantics-001-20261129-review-corrections.json)
+  [final integration](freebuff-upstream-cpython-venv-process-semantics-001-20261130-final-integration.json)
+  and [integration reconciliation](freebuff-upstream-cpython-venv-process-semantics-001-20261201-integration-reconciliation.json)
+  — receipts for the
+  [upstream contribution qualification](../../research/upstream-cpython-venv-process-semantics-001.md).
+  Measurements are the campaign's own probe runs, case observations, measured interpreters,
+  identity-guard checks and the verified zero left-over processes; token, credit and allowance
+  figures remain unknown and absent rather than inferred. The startup receipt is explicitly
+  reconstructed with a null timestamp, because no clock reading was taken at startup. The
+  review-corrections receipt covers the round prompted by independent review of PR #250:
+  eleven findings dispositioned, the probe re-run in six configurations, and the published
+  results regenerated, with the Antigravity Research 004 and Freebuff attributions recorded.
+  The final-integration receipt records the merge of `origin/main` at `128a730`, the one
+  additive ledger conflict kept on both sides, the single documentation claim removed after
+  re-reading the candidate text against the measured scope, and the probe's invocation and
+  unsupported-platform checks. It counts one run for that invocation check and does not
+  restate the six-configuration matrix. The 2026-12-01 integration reconciliation records
+  the merge of `origin/main` at `855cd6d` (27 commits across the FR-03 Home Organizer
+  container, FR-07 FF1 and Performance Harness Reliability 002), the one additive ledger
+  conflict kept on both sides, the byte-identical comparison of the reviewed artefacts
+  against `3e62a0b`, and the repository checks; it counts no experiment run and does not
+  re-establish the earlier documentation review.
+- [Format FR-03 Home Organizer container completion](freebuff-format-fr03-home-organizer-container-20261129.json)
+  — receipt for the shared-container campaign. Measurements are the campaign's
+  own eight native sessions, the measured corpus size and the focused suite;
+  token, credit and allowance figures remain unknown and absent rather than
+  inferred. No startup receipt was written separately: the campaign ran inside
+  one agent turn, so this completion receipt is the only checkpoint.
+- [Format FR-03 review corrections](freebuff-format-fr03-home-organizer-container-20261129-review-corrections.json)
+  — receipt for the correction round: the JSON byte-token defect, the
+  empty-table next-ID rule, the bounds review and the restored packaged
+  repository-audit copy. Measurements are this round's focused runs and the
+  wheel-content comparison; token, credit and allowance figures remain unknown
+  and absent rather than inferred. No native session was run.
+- [Format FR-03 integration reconciliation](freebuff-format-fr03-home-organizer-container-20261129-integration-reconciliation.json)
+  — receipt for the final reconciliation: the merge of `main` `128a730`, the two
+  additive conflicts resolved by keeping both campaigns' blocks, and the focused
+  checks on the merged tree. Measurements are this round's own runs; token,
+  credit and allowance figures remain unknown and absent rather than inferred.
+  No native session was run.
+- [Supervisor process-tree correction 001 startup](freebuff-supervisor-process-tree-correction-001-20261129-startup.json),
+  [completion](freebuff-supervisor-process-tree-correction-001-20261129-completion.json),
+  [reconciliation](freebuff-supervisor-process-tree-correction-001-20261129-reconciliation.json),
+  [final integration](freebuff-supervisor-process-tree-correction-001-20261129-final-integration.json)
+  and [base reconciliation](freebuff-supervisor-process-tree-correction-001-20261129-base-reconciliation.json)
+  — receipts for the
+  [correction record](../../research/supervisor-process-tree-correction-001-20261129.md),
+  which reconciles the A1 fixture change of the portable test optimization 002
+  campaign, merged to `main` as `cddb7ef`, and keeps that campaign's own records.
+  The final-integration checkpoint records the merge with that main, the marker
+  correction that counts an existing empty marker as a partial publication with
+  its non-atomic control, the Windows-only interpreter selection, and the cleanup
+  PID-reuse review. The base-reconciliation checkpoint records the merge of the tree
+  #248 merged to `main` as `099f1ae`, which was clean because the two sides add
+  disjoint files, and re-verifies the fixture, its non-atomic controls, the rebuilt
+  wheel and the repository checks against it without changing any fixture logic.
+  Runs are counted from the campaign's own command history, and the three topology
+  probe cases are the campaign's own measurements; model identity, tokens and quota
+  remain unknown and are recorded as null.
 - [Portable test optimization 002 startup](freebuff-portable-test-optimization-002-20261129-startup.json)
   and [completion](freebuff-portable-test-optimization-002-20261129-completion.json)
   — receipts for the
@@ -161,6 +222,103 @@ The initial supplemental receipt contract (schema version 1) includes:
   Emulated guest time, socket sessions and captures are measured from the socket
   journals and the private capture set; model identity and quota remain unknown
   and are recorded as null.
+- [Quiet-host portable performance qualification startup](freebuff-quiet-host-performance-qualification-001-20261129-startup.json)
+  and [completion](freebuff-quiet-host-performance-qualification-001-20261129-completion.json)
+  — receipts for the
+  [quiet-host qualification report](../../research/quiet-host-performance-qualification-001-20261129.md).
+  Measurements are the campaign's own idle-gate samples, six full-suite passes,
+  the recorded suite walls and the deterministic traced Git call count; token,
+  credit and allowance figures remain unknown and absent rather than inferred.
+  The campaign records a **failing qualification dimension** rather than a
+  qualified comparison: `host.sampling.complete` is false for two of the three
+  recorded iterations because the harness's expected sample count assumes a
+  sample costs nothing, so no before/after pair is eligible and no duration in
+  the campaign supports a speedup or slowdown claim. The Supervisor
+  cancellation `LockBusy` failure did not recur in any of the four full-suite
+  passes, which is a bounded negative observation for this host and revision,
+  not a fix; the hosted failure recorded above for job `141316382779` remains
+  open evidence under its own investigation. No production or harness code was
+  changed and no gate was weakened.
+- [Host-sampling completeness startup](freebuff-performance-harness-reliability-002-20261129-startup.json)
+  and [completion](freebuff-performance-harness-reliability-002-20261129-completion.json)
+  — receipts for the
+  [host-sampling completeness qualification](../../research/performance-harness-reliability-002-20261129.md).
+  Measurements are the campaign's own read-only reassessment of the three
+  preserved PR #251 projections, the focused portable test modules it ran and
+  the repository checks over the changed files; token, credit and allowance
+  figures remain unknown and absent rather than inferred. The campaign records a
+  **corrected accounting rule**, not a relaxed gate: the coverage criterion has
+  no tunable tolerance, the CPU and memory bands are unchanged, and no full-suite
+  run, emulator, production Supervisor path or hosted CI check was taken.
+- [Independent-review correction](freebuff-performance-harness-reliability-002-20261129-corrections.json)
+  — receipt for the merged-iteration correction to the same campaign. It records
+  one review finding addressed (an uncovered iteration absorbed by concatenating
+  the next iteration's timestamps), the 12 composition regressions added, the
+  per-iteration reassessment path, and the legacy-metadata refusals; the
+  measurements are the campaign's own focused runs and read-only replay, and no
+  full-suite run, emulator, production Supervisor path or hosted CI poll was
+  taken.
+- [Integration reconciliation](freebuff-performance-harness-reliability-002-20261129-reconciliation.json)
+  — receipt for the final reconciliation of the same campaign with `origin/main`
+  after PR #251 merged. It records the merge of `5ebf9db` with no conflict
+  resolution, the byte-identical comparison of PR #251's measurement records
+  against main, and the focused tests, evidence regeneration, packaging build,
+  repository audit, Ruff and REUSE checks on the merged tree. No new
+  measurement, full-suite run, emulator, production Supervisor path or hosted CI
+  poll was taken.
+- [Hosted CI triage](freebuff-performance-harness-reliability-002-20261129-hosted-ci-triage.json)
+  — receipt for the one hosted matrix leg that failed at head `567af76`. It
+  preserves the exact job, test and tracebacks, records that the failure is an
+  independent pre-existing cancellation lock-contention defect in the Supervisor
+  rather than this campaign, and points at the
+  [triage record](../../research/performance-harness-reliability-002-hosted-ci-triage-20261130.md)
+  carrying the attribution argument and the narrowly scoped follow-up
+  specification. Measurements are the hosted run's own totals, a bounded
+  in-process lock probe and the campaign's focused checks; no assertion was
+  weakened, no retry or timeout added, no production Supervisor behaviour
+  changed, and no full-suite run, emulator or hosted CI poll was taken.
+- [FF1 cross-application completion](freebuff-ff1-cross-application-001-completion.json)
+  and [review corrections](freebuff-ff1-cross-application-001-review-corrections.json)
+  — receipts for the
+  [cross-application font report](../../research/ff1-cross-application-20261129.md).
+  The completion round measures one exclusive emulator session, its emulated
+  time, its captures and the installed faces and First Publisher files it read.
+  The correction round launched no emulator and adds no native evidence; it
+  records the two upheld comparison-tool findings, their fixes, the
+  reconciliation with `origin/main` `3dded51` and the final integration
+  reconciliation with `128a730`, together with the status of both review
+  threads. Model identity, tokens and quota remain unknown and are recorded as
+  null.
+- [CI performance baseline startup](freebuff-ci-performance-baseline-001-20261129-startup.json)
+  and [completion](freebuff-ci-performance-baseline-001-20261129-completion.json)
+  — receipts for the [CI performance baseline campaign](../../research/ci-performance-baseline-001-20261129.md).
+  Hosted durations are GitHub Actions observations and local durations are
+  re-analyses of another campaign's preserved run projections. Provider usage is
+  unobservable, so the startup receipt records no measurement and the completion
+  receipt records campaign workload only, never quota or credits.
+- [Final integration reconciliation](freebuff-performance-harness-reliability-002-20261130-integration-reconciliation.json)
+  — receipt for the second integration-only reconciliation of the same campaign,
+  this time with `origin/main` at `9dd5bdb` after Telecommunications 004, the CI
+  performance baseline and FR-03 Home Organizer. It records the one usage-ledger
+  conflict and the resolution that kept both sides' entries, the byte-identical
+  re-check of PR #251's measurement records, and the focused tests, evidence
+  regeneration, packaging build, repository audit, Ruff and REUSE checks on the
+  merged tree. The hosted matrix passing at `80321b0` is recorded as a bounded
+  negative observation, not a fix: no Supervisor, journal or failing-test file
+  changed. No measurement was repeated, no full-suite run, emulator, production
+  Supervisor path or hosted CI poll was taken.
+- [Third integration reconciliation](freebuff-performance-harness-reliability-002-20261130-integration-reconciliation-002.json)
+  — receipt for the integration-only reconciliation with `origin/main`
+  `8f72ca6` after FR-07 cross-application FF1 (PR #256). It records the one
+  usage-ledger conflict, resolved by keeping both sides' entries, the
+  byte-identical re-check of PR #251's measurement records, the regeneration
+  round trip that reproduced the committed evidence bytes, and the focused
+  tests, packaging build, repository audit, Ruff and REUSE checks on the merged
+  tree. The hosted matrix passing at `80321b0` is recorded as a bounded negative
+  observation, not a fix. No measurement was repeated, no research reopened, no
+  full-suite run, emulator, production Supervisor path or hosted CI poll was
+  taken.
+
 Freebuff's initial read-only evaluation reported that its agent tools did not
 expose model identity, context size or quota. The desktop model selector and
 usage UI are possible manual observation sources, but API/collector support,

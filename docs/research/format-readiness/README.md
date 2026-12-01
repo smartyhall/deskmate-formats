@@ -68,7 +68,7 @@ rather than deferred, because the application writes a 1-2-3 `WK1` stream.
 | Text | Plain and formatted extraction; picture envelope | Headers, footers, fields, picture column; no writer |
 | Sound / Music | Decode and projection to WAV/MIDI/sampled audio | No SND or SNG container writer |
 | FF1 fonts | Reader, writer and native installation | Third-party producer variants |
-| Home Organizer | Read-only inspection of three databases | No typed fields, no writer, container identity unresolved |
+| Home Organizer | A container comparison over seven programs: 19 databases and 44 table descriptors share one page, directory, schema, index and row grammar, with typed field semantics for Information Center, Financial Notebook and Collections | No writer; the native insertion, edit and delete rows are blocked on unqualified controls |
 | Print Companion | Four native document types created and reopened | Only one specimen per type; no parser |
 | Third-party applications | HomeWord II save/reopen; Express Publisher clean `SYNTH02.EPD`; Lotus restore; Q&A Write, Form Finisher and MemoryMate native documents; Print Magic launch only | Almost no structural analysis of any third-party container; no qualified Print Magic document |
 
@@ -205,7 +205,7 @@ outcomes rather than adding another observation:
 | FF1 | Writer accepted in Draw/Text | Acceptance in publishing applications |
 | Worksheet `WKS` | Writer accepted byte-identically for labels and numbers | Formula, input and text-block serialization, plus format and width profiles |
 | Filer `FIL` | Native lifecycle measured, decode only | Allocator and ordering model and, if earned, a bounded writer |
-| Home Organizer DBs | Raw fields only | Typed schemas for three applications |
+| Home Organizer DBs | Typed schemas for three applications and a measured container statement over seven | Native insertion, edit and deletion controls, then a bounded writer |
 
 ## Shared-structure hypotheses with the greatest expected payoff
 
@@ -220,8 +220,13 @@ a discriminating experiment. The highest-payoff ones:
 - **H-DB2 (MemoryMate/filePro).** No evidence supports shared storage. The
   experiment is an offline header and schema comparison, and must be able to
   refute the hypothesis.
-- **H-GFX1 (Text picture payload equals Draw inner form).** Cheap to test by
-  changing only the display column, and directly useful to both exporters.
+- **H-GFX1 (Text picture payload versus the Draw form).** Tested by FR-04
+  (2026-11-29): the payload is the Draw form re-serialized with a
+  selection-bounds group and a uniform translation to `(100, 110)`; byte
+  identity is refuted, the element grammar is shared. The open discriminator is
+  now a Draw round-trip plus variation of the reserved header words and the
+  final payload byte. See
+  [the FR-04 report](../text-structured-controls-20261129.md).
 - **H-TXT1 (Text/HomeWord II/Q&A Write interchange).** A clipboard test would
   establish whether the relationship is shared stream, converter or
   clipboard-only. It is worth doing only after FR-04 completes the Text map.

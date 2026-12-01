@@ -1,0 +1,671 @@
+{
+  "schema": "upstream-cpython-venv-process-semantics-001/results-v2",
+  "generated_by": "docs/research/upstream-cpython-venv-process-semantics-001/venv_process_probe.py",
+  "probe_schema": "venv-process-probe/2",
+  "host_notes": "Windows 10 Pro 19045 AMD64. Paths are abbreviated; <evidence> is the campaign's private evidence directory. Every case row was measured with the published probe bytes; no PID is reproduced.",
+  "guards": {
+    "termination": [
+      {
+        "guard": "no-handle",
+        "outcome": "refused:no-handle",
+        "refused": true,
+        "status_after": "alive"
+      },
+      {
+        "guard": "no-creation-stamp",
+        "outcome": "refused:no-creation-stamp",
+        "refused": true,
+        "status_after": "alive"
+      },
+      {
+        "guard": "mismatched-creation-stamp",
+        "outcome": "refused:identity-mismatch",
+        "refused": true,
+        "status_after": "alive"
+      },
+      {
+        "guard": "verified-creation-stamp",
+        "outcome": "terminated",
+        "refused": false,
+        "status_after": "exit:1"
+      }
+    ],
+    "path_containment": [
+      {
+        "candidate_suffix": "venvprobe-containment2",
+        "under": false,
+        "expected": false
+      },
+      {
+        "candidate_suffix": "child",
+        "under": true,
+        "expected": true
+      },
+      {
+        "candidate_suffix": "venvprobe-containment",
+        "under": true,
+        "expected": true
+      }
+    ]
+  },
+  "cases": [
+    {
+      "run": "a-system313",
+      "python_version": "3.13.17",
+      "virtual_environment": "none",
+      "job_object": false,
+      "case": "natural_exit",
+      "pid_identity": true,
+      "sys_executable": "<python313>\\python.exe",
+      "executing_image": "<python313>\\python.exe",
+      "base_executable": "<python313>\\python.exe",
+      "chain_edges": [
+        [
+          "worker",
+          "child"
+        ]
+      ],
+      "status_by_role": {
+        "launcher": "exit:7",
+        "child": "alive"
+      },
+      "reachable_from_launcher_after": [
+        [
+          "worker",
+          "child"
+        ]
+      ],
+      "job_membership": null,
+      "job_active_processes": null,
+      "job_membership_before_termination": null,
+      "claim_outcomes": {
+        "child": "verified"
+      },
+      "cleanup": {
+        "child": "terminated",
+        "launcher": "already-gone"
+      }
+    },
+    {
+      "run": "a-system313",
+      "python_version": "3.13.17",
+      "virtual_environment": "none",
+      "job_object": false,
+      "case": "forced_launcher",
+      "pid_identity": true,
+      "sys_executable": "<python313>\\python.exe",
+      "executing_image": "<python313>\\python.exe",
+      "base_executable": "<python313>\\python.exe",
+      "chain_edges": [
+        [
+          "worker",
+          "child"
+        ]
+      ],
+      "status_by_role": {
+        "launcher": "exit:1",
+        "child": "alive"
+      },
+      "reachable_from_launcher_after": [
+        [
+          "worker",
+          "child"
+        ]
+      ],
+      "job_membership": null,
+      "job_active_processes": null,
+      "job_membership_before_termination": null,
+      "claim_outcomes": {
+        "child": "verified"
+      },
+      "cleanup": {
+        "child": "terminated",
+        "launcher": "already-gone"
+      }
+    },
+    {
+      "run": "b-venv313",
+      "python_version": "3.13.17",
+      "virtual_environment": "copy-mode",
+      "job_object": false,
+      "case": "natural_exit",
+      "pid_identity": false,
+      "sys_executable": "<venv313>\\Scripts\\python.exe",
+      "executing_image": "<python313>\\python.exe",
+      "base_executable": "<python313>\\python.exe",
+      "chain_edges": [
+        [
+          "launcher",
+          "worker"
+        ],
+        [
+          "worker",
+          "child"
+        ],
+        [
+          "child",
+          "grandchild"
+        ]
+      ],
+      "status_by_role": {
+        "launcher": "exit:7",
+        "worker": "exit:7",
+        "child": "alive",
+        "grandchild": "alive"
+      },
+      "reachable_from_launcher_after": [],
+      "job_membership": null,
+      "job_active_processes": null,
+      "job_membership_before_termination": null,
+      "claim_outcomes": {
+        "worker": "verified",
+        "child": "verified",
+        "grandchild": "verified"
+      },
+      "cleanup": {
+        "grandchild": "terminated",
+        "child": "terminated",
+        "worker": "already-gone",
+        "launcher": "already-gone"
+      }
+    },
+    {
+      "run": "b-venv313",
+      "python_version": "3.13.17",
+      "virtual_environment": "copy-mode",
+      "job_object": false,
+      "case": "forced_launcher",
+      "pid_identity": false,
+      "sys_executable": "<venv313>\\Scripts\\python.exe",
+      "executing_image": "<python313>\\python.exe",
+      "base_executable": "<python313>\\python.exe",
+      "chain_edges": [
+        [
+          "launcher",
+          "worker"
+        ],
+        [
+          "worker",
+          "child"
+        ],
+        [
+          "child",
+          "grandchild"
+        ]
+      ],
+      "status_by_role": {
+        "launcher": "exit:1",
+        "worker": "exit:0",
+        "child": "alive",
+        "grandchild": "alive"
+      },
+      "reachable_from_launcher_after": [],
+      "job_membership": null,
+      "job_active_processes": null,
+      "job_membership_before_termination": null,
+      "claim_outcomes": {
+        "worker": "verified",
+        "child": "verified",
+        "grandchild": "verified"
+      },
+      "cleanup": {
+        "grandchild": "terminated",
+        "child": "terminated",
+        "worker": "already-gone",
+        "launcher": "already-gone"
+      }
+    },
+    {
+      "run": "c-system314",
+      "python_version": "3.14.10",
+      "virtual_environment": "none",
+      "job_object": false,
+      "case": "natural_exit",
+      "pid_identity": true,
+      "sys_executable": "<python314>\\python.exe",
+      "executing_image": "<python314>\\python.exe",
+      "base_executable": "<python314>\\python.exe",
+      "chain_edges": [
+        [
+          "worker",
+          "child"
+        ]
+      ],
+      "status_by_role": {
+        "launcher": "exit:7",
+        "child": "alive"
+      },
+      "reachable_from_launcher_after": [
+        [
+          "worker",
+          "child"
+        ]
+      ],
+      "job_membership": null,
+      "job_active_processes": null,
+      "job_membership_before_termination": null,
+      "claim_outcomes": {
+        "child": "verified"
+      },
+      "cleanup": {
+        "child": "terminated",
+        "launcher": "already-gone"
+      }
+    },
+    {
+      "run": "c-system314",
+      "python_version": "3.14.10",
+      "virtual_environment": "none",
+      "job_object": false,
+      "case": "forced_launcher",
+      "pid_identity": true,
+      "sys_executable": "<python314>\\python.exe",
+      "executing_image": "<python314>\\python.exe",
+      "base_executable": "<python314>\\python.exe",
+      "chain_edges": [
+        [
+          "worker",
+          "child"
+        ]
+      ],
+      "status_by_role": {
+        "launcher": "exit:1",
+        "child": "alive"
+      },
+      "reachable_from_launcher_after": [
+        [
+          "worker",
+          "child"
+        ]
+      ],
+      "job_membership": null,
+      "job_active_processes": null,
+      "job_membership_before_termination": null,
+      "claim_outcomes": {
+        "child": "verified"
+      },
+      "cleanup": {
+        "child": "terminated",
+        "launcher": "already-gone"
+      }
+    },
+    {
+      "run": "d-venv314",
+      "python_version": "3.14.10",
+      "virtual_environment": "copy-mode",
+      "job_object": false,
+      "case": "natural_exit",
+      "pid_identity": false,
+      "sys_executable": "<venv314>\\Scripts\\python.exe",
+      "executing_image": "<python314>\\python.exe",
+      "base_executable": "<python314>\\python.exe",
+      "chain_edges": [
+        [
+          "launcher",
+          "worker"
+        ],
+        [
+          "worker",
+          "child"
+        ],
+        [
+          "child",
+          "grandchild"
+        ]
+      ],
+      "status_by_role": {
+        "launcher": "exit:7",
+        "worker": "exit:7",
+        "child": "alive",
+        "grandchild": "alive"
+      },
+      "reachable_from_launcher_after": [],
+      "job_membership": null,
+      "job_active_processes": null,
+      "job_membership_before_termination": null,
+      "claim_outcomes": {
+        "worker": "verified",
+        "child": "verified",
+        "grandchild": "verified"
+      },
+      "cleanup": {
+        "grandchild": "terminated",
+        "child": "terminated",
+        "worker": "already-gone",
+        "launcher": "already-gone"
+      }
+    },
+    {
+      "run": "d-venv314",
+      "python_version": "3.14.10",
+      "virtual_environment": "copy-mode",
+      "job_object": false,
+      "case": "forced_launcher",
+      "pid_identity": false,
+      "sys_executable": "<venv314>\\Scripts\\python.exe",
+      "executing_image": "<python314>\\python.exe",
+      "base_executable": "<python314>\\python.exe",
+      "chain_edges": [
+        [
+          "launcher",
+          "worker"
+        ],
+        [
+          "worker",
+          "child"
+        ],
+        [
+          "child",
+          "grandchild"
+        ]
+      ],
+      "status_by_role": {
+        "launcher": "exit:1",
+        "worker": "exit:0",
+        "child": "alive",
+        "grandchild": "alive"
+      },
+      "reachable_from_launcher_after": [],
+      "job_membership": null,
+      "job_active_processes": null,
+      "job_membership_before_termination": null,
+      "claim_outcomes": {
+        "worker": "verified",
+        "child": "verified",
+        "grandchild": "verified"
+      },
+      "cleanup": {
+        "grandchild": "terminated",
+        "child": "terminated",
+        "worker": "already-gone",
+        "launcher": "already-gone"
+      }
+    },
+    {
+      "run": "e-venv313-job",
+      "python_version": "3.13.17",
+      "virtual_environment": "copy-mode",
+      "job_object": true,
+      "case": "natural_exit",
+      "pid_identity": false,
+      "sys_executable": "<venv313>\\Scripts\\python.exe",
+      "executing_image": "<python313>\\python.exe",
+      "base_executable": "<python313>\\python.exe",
+      "chain_edges": [
+        [
+          "launcher",
+          "worker"
+        ],
+        [
+          "worker",
+          "child"
+        ],
+        [
+          "child",
+          "grandchild"
+        ]
+      ],
+      "status_by_role": {
+        "launcher": "exit:7",
+        "worker": "exit:7",
+        "child": "alive",
+        "grandchild": "alive"
+      },
+      "reachable_from_launcher_after": [],
+      "job_membership": {
+        "launcher": true,
+        "worker": true,
+        "child": true,
+        "grandchild": true
+      },
+      "job_active_processes": 2,
+      "job_membership_before_termination": {
+        "launcher": true,
+        "worker": true,
+        "child": true,
+        "grandchild": true
+      },
+      "claim_outcomes": {
+        "worker": "verified",
+        "child": "verified",
+        "grandchild": "verified"
+      },
+      "cleanup": {
+        "grandchild": "terminated",
+        "child": "terminated",
+        "worker": "already-gone",
+        "launcher": "already-gone"
+      }
+    },
+    {
+      "run": "e-venv313-job",
+      "python_version": "3.13.17",
+      "virtual_environment": "copy-mode",
+      "job_object": true,
+      "case": "forced_launcher",
+      "pid_identity": false,
+      "sys_executable": "<venv313>\\Scripts\\python.exe",
+      "executing_image": "<python313>\\python.exe",
+      "base_executable": "<python313>\\python.exe",
+      "chain_edges": [
+        [
+          "launcher",
+          "worker"
+        ],
+        [
+          "worker",
+          "child"
+        ],
+        [
+          "child",
+          "grandchild"
+        ]
+      ],
+      "status_by_role": {
+        "launcher": "exit:1",
+        "worker": "exit:0",
+        "child": "alive",
+        "grandchild": "alive"
+      },
+      "reachable_from_launcher_after": [],
+      "job_membership": {
+        "launcher": true,
+        "worker": true,
+        "child": true,
+        "grandchild": true
+      },
+      "job_active_processes": 2,
+      "job_membership_before_termination": {
+        "launcher": true,
+        "worker": true,
+        "child": true,
+        "grandchild": true
+      },
+      "claim_outcomes": {
+        "worker": "verified",
+        "child": "verified",
+        "grandchild": "verified"
+      },
+      "cleanup": {
+        "grandchild": "terminated",
+        "child": "terminated",
+        "worker": "already-gone",
+        "launcher": "already-gone"
+      }
+    },
+    {
+      "run": "f-venv314-job",
+      "python_version": "3.14.10",
+      "virtual_environment": "copy-mode",
+      "job_object": true,
+      "case": "natural_exit",
+      "pid_identity": false,
+      "sys_executable": "<venv314>\\Scripts\\python.exe",
+      "executing_image": "<python314>\\python.exe",
+      "base_executable": "<python314>\\python.exe",
+      "chain_edges": [
+        [
+          "launcher",
+          "worker"
+        ],
+        [
+          "worker",
+          "child"
+        ],
+        [
+          "child",
+          "grandchild"
+        ]
+      ],
+      "status_by_role": {
+        "launcher": "exit:7",
+        "worker": "exit:7",
+        "child": "alive",
+        "grandchild": "alive"
+      },
+      "reachable_from_launcher_after": [],
+      "job_membership": {
+        "launcher": true,
+        "worker": true,
+        "child": true,
+        "grandchild": true
+      },
+      "job_active_processes": 2,
+      "job_membership_before_termination": {
+        "launcher": true,
+        "worker": true,
+        "child": true,
+        "grandchild": true
+      },
+      "claim_outcomes": {
+        "worker": "verified",
+        "child": "verified",
+        "grandchild": "verified"
+      },
+      "cleanup": {
+        "grandchild": "terminated",
+        "child": "terminated",
+        "worker": "already-gone",
+        "launcher": "already-gone"
+      }
+    },
+    {
+      "run": "f-venv314-job",
+      "python_version": "3.14.10",
+      "virtual_environment": "copy-mode",
+      "job_object": true,
+      "case": "forced_launcher",
+      "pid_identity": false,
+      "sys_executable": "<venv314>\\Scripts\\python.exe",
+      "executing_image": "<python314>\\python.exe",
+      "base_executable": "<python314>\\python.exe",
+      "chain_edges": [
+        [
+          "launcher",
+          "worker"
+        ],
+        [
+          "worker",
+          "child"
+        ],
+        [
+          "child",
+          "grandchild"
+        ]
+      ],
+      "status_by_role": {
+        "launcher": "exit:1",
+        "worker": "exit:0",
+        "child": "alive",
+        "grandchild": "alive"
+      },
+      "reachable_from_launcher_after": [],
+      "job_membership": {
+        "launcher": true,
+        "worker": true,
+        "child": true,
+        "grandchild": true
+      },
+      "job_active_processes": 2,
+      "job_membership_before_termination": {
+        "launcher": true,
+        "worker": true,
+        "child": true,
+        "grandchild": true
+      },
+      "claim_outcomes": {
+        "worker": "verified",
+        "child": "verified",
+        "grandchild": "verified"
+      },
+      "cleanup": {
+        "grandchild": "terminated",
+        "child": "terminated",
+        "worker": "already-gone",
+        "launcher": "already-gone"
+      }
+    }
+  ],
+  "workaround_comparison": [
+    {
+      "run": "b-venv313",
+      "python_version": "3.13.17",
+      "scenario": "venv_launcher",
+      "pid_identity": false,
+      "sys_executable": "<venv313>\\Scripts\\python.exe",
+      "prefix_is_base": null,
+      "prefix_is_venv": true,
+      "venv_site_packages_visible": true
+    },
+    {
+      "run": "b-venv313",
+      "python_version": "3.13.17",
+      "scenario": "base_direct",
+      "pid_identity": true,
+      "sys_executable": "<python313>\\python.exe",
+      "prefix_is_base": null,
+      "prefix_is_venv": false,
+      "venv_site_packages_visible": false
+    },
+    {
+      "run": "b-venv313",
+      "python_version": "3.13.17",
+      "scenario": "base_with_launcher_env",
+      "pid_identity": true,
+      "sys_executable": "<venv313>\\Scripts\\python.exe",
+      "prefix_is_base": null,
+      "prefix_is_venv": true,
+      "venv_site_packages_visible": true
+    },
+    {
+      "run": "d-venv314",
+      "python_version": "3.14.10",
+      "scenario": "venv_launcher",
+      "pid_identity": false,
+      "sys_executable": "<venv314>\\Scripts\\python.exe",
+      "prefix_is_base": null,
+      "prefix_is_venv": true,
+      "venv_site_packages_visible": true
+    },
+    {
+      "run": "d-venv314",
+      "python_version": "3.14.10",
+      "scenario": "base_direct",
+      "pid_identity": true,
+      "sys_executable": "<python314>\\python.exe",
+      "prefix_is_base": null,
+      "prefix_is_venv": false,
+      "venv_site_packages_visible": false
+    },
+    {
+      "run": "d-venv314",
+      "python_version": "3.14.10",
+      "scenario": "base_with_launcher_env",
+      "pid_identity": true,
+      "sys_executable": "<venv314>\\Scripts\\python.exe",
+      "prefix_is_base": null,
+      "prefix_is_venv": true,
+      "venv_site_packages_visible": true
+    }
+  ]
+}
