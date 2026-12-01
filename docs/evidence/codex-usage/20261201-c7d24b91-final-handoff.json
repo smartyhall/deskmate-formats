@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "collector_version": 1,
+  "label": "c7d24b91",
+  "source": "codex_rollout",
+  "coverage": {
+    "sessions_matched_files": 1,
+    "token_records": 211,
+    "sessions": 1
+  },
+  "checkpoint": "final-handoff",
+  "collected_at": "2026-12-01T05:36:22.788939+00:00",
+  "commit": "351ed71dd133b836cd20a0b3ac5d7dc74baa6efe",
+  "observation": {
+    "session": "6252c4a2f7fe10f477f58b30",
+    "measured_at": "2026-12-01T05:36:11.938000+00:00",
+    "kind": "token_count",
+    "model": null,
+    "effort": "medium",
+    "cumulative": {
+      "input": 29027886,
+      "cached_input": 28335744,
+      "output": 94009,
+      "reasoning_output": 17277,
+      "total": 29121895
+    },
+    "reported_last": {
+      "input": 113472,
+      "cached_input": 113152,
+      "output": 69,
+      "reasoning_output": 10,
+      "total": 113541
+    },
+    "windows": {
+      "300": {
+        "used_percent": 15.0,
+        "reset_epoch": 1796121139,
+        "status": "observed"
+      },
+      "10080": {
+        "used_percent": 61.0,
+        "reset_epoch": 1796443663,
+        "status": "observed",
+        "boundary": "epoch_regressed"
+      }
+    },
+    "counter_state": "changed"
+  }
+}

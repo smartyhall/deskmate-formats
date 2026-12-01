@@ -1,0 +1,46 @@
+{
+  "previous_head": "8c2326f5be7aac32badddde471f2e240fb70a24c",
+  "main": "cf58cb1ec4f7d64496b08f7e2134d3eaa6b7ffda",
+  "merge": "351ed71dd133b836cd20a0b3ac5d7dc74baa6efe",
+  "conflicts": {
+    "tests/fixtures/application-generated/manifest.json": "368 main entries plus both accounting fixtures",
+    "website/reference-images.json": "174 main entries plus both accounting images"
+  },
+  "preservation": "All paths changed on one side matched that parent by Git object identity and mode. The two auto-merged audit implementations each add exactly the two accounting fixture paths to main.",
+  "artifacts": {
+    "audit_sha256": "488fe53e16a1ca2538b7db39b84749a235941be18bf17e54d0d59f09da1d448b",
+    "wheel_sha256": "6cfc30651e764fde82ea0973f304c5a6d3efae92bc5118ad472571df4c53aaa4",
+    "sdist_sha256": "227f487e0b518ea9b2b7259c40cadec77f3fbac9c039493dcce9ce779cf8152a",
+    "wheel_members": 306,
+    "sdist_members": 3559
+  },
+  "tests_passed": {
+    "accounting": 12,
+    "ordinary_client": 18,
+    "input_delivery": 88,
+    "corkboard": 22,
+    "publication_audit": 46,
+    "installed_wheel_audit_equality": 1
+  },
+  "compiled_c": "passed",
+  "wheel_install_and_cli": "passed",
+  "repository_audit": "passed",
+  "ruff": "passed",
+  "reuse": "passed",
+  "reference": {
+    "pages_validated": 92,
+    "site_build": "passed",
+    "site_tests_passed": 56,
+    "qualification_harness_tests_passed": 23,
+    "desktop_renderings_passed": 3,
+    "route": "/research/corkboard/",
+    "engines": [
+      "chromium",
+      "firefox",
+      "webkit"
+    ]
+  },
+  "native_runs": 0,
+  "disposition": "A. Separate experimental diagnostic.",
+  "predecessor": "Recommend independent reviewer close #193 as superseded after integration of #243."
+}
