@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "title": "OS-independent CI invariant consolidation 001 \u2014 sanitized evidence summary",
+  "campaign_id": "ci-invariant-consolidation-001",
+  "assignment": "CI-OPT-002b (Phase 1a\u2032)",
+  "provider": "Freebuff",
+  "generated_at_utc": "2026-12-01T00:00:00Z",
+  "base_revision": "22316785f39c67aa73363ac4ab5206d8e18b14fa",
+  "base_verification": "git fetch origin main; origin/main and HEAD both 22316785f39c67aa73363ac4ab5206d8e18b14fa before any edit",
+  "report": "docs/research/ci-invariant-consolidation-001-20261201.md",
+  "plan": "docs/research/ci-performance-improvement-plan-20261129.md",
+  "baseline": "docs/research/ci-performance-baseline-001-20261129.md",
+  "previous_phase": "docs/research/ci-scheduling-and-selection-manifests-001-20261201.md",
+  "units": {
+    "duration_seconds": "wall-clock seconds reported by the GitHub Actions REST API",
+    "runner_minutes": "sum of executed job durations divided by 60; billed minutes are unavailable and are never inferred",
+    "distributions": "packages resolved by one pip install into an empty virtual environment"
+  },
+  "measurement_boundaries": {
+    "pre_change_source": "GitHub REST API, read-only, no dispatch and no pull request created for measurement",
+    "pre_change_runs": [
+      46608867780, 46605766834, 46605450580, 46604518376,
+      46596118002, 46595871764, 46584542674, 46581250016
+    ],
+    "pre_change_sample": "eight successful pull_request runs of ci.yml, all selecting the full portable suite",
+    "not_sampled": "the site-only selection path; every sampled run was a full selection",
+    "local_measurements": "cold-cache pip install comparison in two fresh Windows virtual environments on the campaign host",
+    "billed_minutes": null,
+    "billed_minutes_note": "the API exposes no billing figure for this repository and none is inferred"
+  },
+  "pre_change_reference": {
+    "label": "measured",
+    "job_mean_seconds": {
+      "ubuntu-latest / Python 3.13": {"mean": 173.1, "min": 142, "max": 198},
+      "ubuntu-latest / Python 3.14": {"mean": 183.1, "min": 158, "max": 205},
+      "windows-latest / Python 3.13": {"mean": 815.4, "min": 684, "max": 932},
+      "windows-latest / Python 3.14": {"mean": 825.2, "min": 648, "max": 931}
+    },
+    "aggregate_runner_seconds_per_run": 1996.9,
+    "aggregate_runner_minutes_per_run": 33.28,
+    "step_mean_seconds": {
+      "reuse_lint": {"ubuntu-3.13": 2.1, "ubuntu-3.14": 2.8, "windows-3.13": 2.4, "windows-3.14": 2.5},
+      "static_analysis": {"ubuntu-3.13": 0.1, "ubuntu-3.14": 0.0, "windows-3.13": 0.8, "windows-3.14": 0.2},
+      "repository_audit": {"ubuntu-3.13": 4.2, "ubuntu-3.14": 4.6, "windows-3.13": 6.4, "windows-3.14": 5.6},
+      "install_build_and_static_tools": {"ubuntu-3.13": 4.5, "ubuntu-3.14": 5.1, "windows-3.13": 9.5, "windows-3.14": 10.2},
+      "wheel_build": {"ubuntu-3.13": 7.4, "ubuntu-3.14": 7.9, "windows-3.13": 25.1, "windows-3.14": 23.9},
+      "wheel_install": {"ubuntu-3.13": 0.6, "ubuntu-3.14": 0.9, "windows-3.13": 2.1, "windows-3.14": 2.6},
+      "import_and_entry_points": {"ubuntu-3.13": 1.8, "ubuntu-3.14": 2.1, "windows-3.13": 3.1, "windows-3.14": 3.1},
+      "observer_tests_without_image": {"ubuntu-3.13": 4.5, "ubuntu-3.14": 5.0, "windows-3.13": 8.6, "windows-3.14": 8.4},
+      "install_mcp_extra": {"ubuntu-3.13": 3.8, "ubuntu-3.14": 3.8, "windows-3.13": 11.8, "windows-3.14": 11.2},
+      "mcp_stdio_integration": {"ubuntu-3.13": 3.8, "ubuntu-3.14": 4.6, "windows-3.13": 6.8, "windows-3.14": 6.8},
+      "deployment_portability_tests": {"ubuntu-3.13": 0.2, "ubuntu-3.14": 0.4, "windows-3.13": 1.2, "windows-3.14": 1.6},
+      "portable_suite": {"ubuntu-3.13": 129.2, "ubuntu-3.14": 134.5, "windows-3.13": 712.9, "windows-3.14": 722.6}
+    }
+  },
+  "allocation": {
+    "shared_job": {
+      "id": "invariants",
+      "name": "invariant checks (Linux)",
+      "runner": "ubuntu-latest",
+      "checks": ["reuse_lint", "static_analysis", "repository_audit"],
+      "required_context": false
+    },
+    "moved_from_matrix": ["reuse_lint", "static_analysis", "repository_audit"],
+    "retained_in_every_required_context": [
+      "manifest_validation", "wheel_build", "wheel_install", "import_and_entry_points",
+      "portable_suite", "observer_tests_without_image",
+      "deployment_portability_tests", "mcp_stdio_integration"
+    ],
+    "verification_of_retained_checks": {
+      "wheel_build_and_install": "objective item 4 and plan Phase 1a\u2032 row; tools/check_install.py branches on sys.platform; Windows copy-mode venvs; 23.9-25.1 s vs 7.4-7.9 s",
+      "observer_tests_without_image": "skipUnless sys.platform in (win32, linux) in two modules; per-platform signal expectation in a third; loopback sockets and threads",
+      "deployment_portability_tests": "os.name == 'nt' branches including winerror 1314; shutil.which('powershell.exe') early return on Linux",
+      "mcp_stdio_integration": "spawns sys.executable over stdio_client and asserts transport cleanliness; OS-specific pipe and child-process behaviour"
+    }
+  },
+  "measurements": [
+    {"label": "measured", "metric": "pre-change aggregate runner minutes per full-selection run", "value": 33.28, "unit": "runner_minutes"},
+    {"label": "measured", "metric": "pip install build ruff reuse[charset-normalizer], cold cache, Windows host", "value": 26.8, "unit": "duration_seconds"},
+    {"label": "measured", "metric": "pip install build, cold cache, Windows host", "value": 3.8, "unit": "duration_seconds"},
+    {"label": "measured", "metric": "distributions resolved by the current tool install", "value": 17, "unit": "distributions"},
+    {"label": "measured", "metric": "distributions resolved by the retained build-backend install", "value": 5, "unit": "distributions"},
+    {"label": "measured", "metric": "portable test modules at this revision", "value": 159, "unit": "modules"}
+  ],
+  "projection": {
+    "label": "projected",
+    "removed_from_matrix_seconds": 44.3,
+    "removed_from_matrix_seconds_upper": 56.9,
+    "shared_job_cost_seconds": 23.8,
+    "net_runner_minutes_per_pull_request": 0.34,
+    "net_runner_minutes_per_pull_request_upper": 0.55,
+    "elapsed_time_change_seconds": 0,
+    "site_only_net": "approximately zero; not measured",
+    "roadmap_projection_runner_minutes": 2.0,
+    "difference_reason": "the roadmap bundle included wheel build, install, import checks, observer tests, MCP stdio and deployment tests, which dependency verification shows are platform-observable and must stay in the matrix"
+  },
+  "verification": {
+    "unittest_ci_scope": "6 tests, OK",
+    "unittest_ci_selection_manifest": "47 tests, OK",
+    "unittest_ci_workflows": "16 tests, OK",
+    "unittest_ci_invariant_allocation": "32 tests, OK",
+    "unittest_ci_modules_combined": "101 tests, OK",
+    "ruff": "python -m ruff check src tests/portable tools - all checks passed",
+    "workflow_yaml": "parsed with js-yaml read-only from a sibling worktree's node_modules; three jobs; invariants 11 steps on ubuntu-latest; portable 18 steps with needs [changes, invariants] and an unchanged name and matrix",
+    "cli_validation": [
+      "full selection: exit 0, portable=true, mode=full-portable-suite, shared active checks = 3",
+      "site-only selection: exit 0, portable=false, mode=site-only-licensing, shared active checks = reuse_lint",
+      "missing gating output: exit 1",
+      "gated value disagreeing with the manifest: exit 1",
+      "context that drops the shared dependency: exit 1",
+      "manifest with no allocation: exit 1"
+    ]
+  },
+  "not_verified": [
+    "hosted failure propagation from the shared job to four failing required contexts",
+    "artifact download by a fifth consumer under permissions: contents: read",
+    "site-only licensing failure reaching a required context on a hosted run",
+    "absence of a collision between the new job name and the four protected contexts on a hosted run",
+    "the projected aggregate runner-minute saving"
+  ],
+  "limitations": [
+    "no disposable pull request, main push or dispatch was created",
+    "workflow tests read YAML as text with a small structural parser; external parsing was performed once and is not part of the suite",
+    "the archive-content audit now inspects Linux-built archives; member-and-content equivalence is argued, not demonstrated byte-for-byte",
+    "the shared job pins Python 3.13, so a 3.14-only lint regression would surface on the nightly full matrix"
+  ],
+  "scope_notes": [
+    "no documentation-aware routing, Supervisor isolation, sharding, Python-version tiering or caching",
+    "no ruleset, branch-protection, timeout, supported interpreter, platform or publication change",
+    "no emulator launched and no full local performance benchmark run",
+    "no self-merge and no hosted CI polling"
+  ]
+}

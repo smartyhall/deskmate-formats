@@ -111,7 +111,24 @@ class RequiredContextTests(unittest.TestCase):
         self.assertIn("EXPECTED_PORTABLE: ${{ needs.changes.outputs.portable }}", text)
         self.assertIn("if-no-files-found: error", text)
 
-    def test_licence_lint_runs_in_every_required_context(self):
+    def test_licence_lint_runs_unconditionally_in_the_shared_job(self):
+        """CI-OPT-002b moved licensing to the shared job; a merge still gates on it.
+
+        The lint no longer executes inside each required context, so the guarantee
+        has to come from two places instead: it must be unconditional in the shared
+        job, and every required context must fail when that job did not succeed
+        (asserted by the fail-closed prerequisite tests below and by
+        ``test_ci_invariant_allocation``).
+        """
+        block = indented_block(source(CI), "invariants")
+        self.assertTrue(
+            any(line == "run: python -m reuse lint" for line in block),
+            "the shared invariant job must run the licence declarations",
+        )
+        self.assertFalse(
+            any("reuse lint" in line for line in indented_block(source(CI), "portable")),
+            "licensing must not be duplicated back into the required contexts",
+        )
         lines = source(CI).splitlines()
         index = next(
             position for position, line in enumerate(lines)
@@ -146,25 +163,21 @@ class FailClosedPrerequisiteTests(unittest.TestCase):
     fail itself.
     """
 
-    def test_required_job_starts_even_when_its_prerequisite_did_not(self):
+    def test_required_job_starts_even_when_its_prerequisites_did_not(self):
         block = indented_block(source(CI), "portable")
         self.assertIn("if: ${{ always() }}", block)
-        self.assertIn("needs: changes", block)
+        self.assertIn("needs: [changes, invariants]", block)
 
     def test_unhappy_prerequisite_fails_the_required_job(self):
-        block = indented_block(source(CI), "portable")
-        self.assertIn("if: ${{ needs.changes.result != 'success' }}", block)
+        block = " ".join(indented_block(source(CI), "portable"))
+        self.assertIn("if: ${{ needs.changes.result != 'success'", block)
+        self.assertIn("needs.invariants.result != 'success'", block)
         self.assertIn("exit 1", block)
         # A success-only gate would silently skip the failing step and leave the
-        # job green with nothing behind it.
-        self.assertNotIn("if: ${{ needs.changes.result == 'success' }}", block)
-        for result in ("failure", "cancelled", "skipped"):
-            with self.subTest(result=result):
-                gate = "needs.changes.result != 'success'"
-                self.assertNotIn(
-                    f"needs.changes.result == '{result}'", " ".join(block)
-                )
-                self.assertIn(gate, " ".join(block))
+        # job green with nothing behind it. That holds for either prerequisite.
+        for prerequisite in ("changes", "invariants"):
+            with self.subTest(prerequisite=prerequisite):
+                self.assertNotIn(f"needs.{prerequisite}.result == 'success'", block)
 
 
 class ValidatedScopeTests(unittest.TestCase):

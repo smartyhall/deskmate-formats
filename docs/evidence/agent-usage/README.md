@@ -56,6 +56,11 @@ The initial supplemental receipt contract (schema version 1) includes:
   conflict kept on both sides, the byte-identical comparison of the reviewed artefacts
   against `3e62a0b`, and the repository checks; it counts no experiment run and does not
   re-establish the earlier documentation review.
+- [CI invariant consolidation completion](freebuff-ci-invariant-consolidation-001-20261201-completion.json)
+  — receipt for CI-OPT-002b. Measurements are the hosted runs read read-only for the
+  pre-change reference and one bounded local cold-cache `pip` comparison; billed CI
+  minutes and provider metering are absent rather than inferred, and the projected
+  saving is labelled as a projection. No workflow was dispatched.
 - [Format FR-03 Home Organizer container completion](freebuff-format-fr03-home-organizer-container-20261129.json)
   — receipt for the shared-container campaign. Measurements are the campaign's
   own eight native sessions, the measured corpus size and the focused suite;

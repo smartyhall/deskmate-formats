@@ -12,6 +12,15 @@ that does not exist fails the job. The one behavioural correction is licensing:
 the REUSE lint now runs in every required context, including a site-only diff
 that skips the portable matrix.
 
+Phase 1a' (CI-OPT-002b, schema version 2) consolidates the checks whose subject is
+static text — licence declarations, Ruff static analysis and the repository audit
+— into one shared Linux job, and records that allocation here in
+``check_allocation``. No check is dropped: every required context declares the
+shared results it depends on, and the workflow fails a required context when the
+shared job did not succeed. Moving one of those checks back into the matrix, or a
+required context that stops depending on the shared job, is a validation failure
+rather than a silent change in what a green required context means.
+
 Usage::
 
     python tools/ci_scope.py               # classify this event, write the manifest
@@ -42,7 +51,7 @@ import re
 import subprocess
 import sys
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 DEFAULT_MANIFEST_PATH = "ci-selection/selection-manifest.json"
 SITE_DIRS = ("website/", "docs/site/")
 SITE_WORKFLOWS = frozenset({
@@ -60,6 +69,39 @@ REQUIRED_CONTEXTS = (
     "windows-latest / Python 3.13",
     "windows-latest / Python 3.14",
 )
+
+# CI-OPT-002b allocation. `INVARIANT_CHECKS` read static text and have no
+# operating-system code path: licence declarations over file bytes, Ruff over
+# source text, and the repository audit over the tree plus the archives built
+# from it. They run once in the shared Linux job instead of four times.
+#
+# `PLATFORM_CHECKS` qualify runtime behaviour on one platform. Wheel building,
+# installation and import qualification must stay in all four required contexts:
+# a build is a platform-observable act, and Windows installs into a copy-mode
+# environment with different privileges. The observer, deployment and MCP
+# suites are here because they were verified to be platform-conditional rather
+# than assumed invariant (see the campaign report).
+INVARIANT_CHECKS = ("reuse_lint", "static_analysis", "repository_audit")
+PLATFORM_CHECKS = (
+    "manifest_validation",
+    "wheel_build",
+    "wheel_install",
+    "import_and_entry_points",
+    "portable_suite",
+    "observer_tests_without_image",
+    "deployment_portability_tests",
+    "mcp_stdio_integration",
+)
+# Checks a required context may never give up without losing platform
+# qualification (objective item 4).
+GUARDED_PLATFORM_CHECKS = ("wheel_build", "wheel_install", "import_and_entry_points")
+SITE_ONLY_PLATFORM_CHECKS = ("manifest_validation",)
+SHARED_JOB_ID = "invariants"
+SHARED_JOB_NAME = "invariant checks (Linux)"
+SHARED_JOB_RUNNER = "ubuntu-latest"
+REQUIRED_DEPENDENCIES = ("changes", SHARED_JOB_ID)
+UNCONDITIONAL_INVARIANT_CHECKS = ("reuse_lint",)
+SELECTION_GATED_INVARIANT_CHECKS = ("static_analysis", "repository_audit")
 
 KNOWN_EVENTS = frozenset({"pull_request", "push", "schedule", "workflow_dispatch"})
 FULL_SELECTION = "full-portable-suite"
@@ -153,6 +195,52 @@ def _as_bool(value: object) -> bool | None:
         if text == "false":
             return False
     return None
+
+
+def required_context_matrix() -> dict[str, tuple[str, str]]:
+    """Return each required context name mapped to its (runner, Python) pair."""
+    matrix = {}
+    for name in REQUIRED_CONTEXTS:
+        runner, _, version = name.partition(" / Python ")
+        matrix[name] = (runner, version)
+    return matrix
+
+
+def check_allocation(portable: bool) -> dict:
+    """Describe which job owns which check, and what each context depends on."""
+    active_shared = list(INVARIANT_CHECKS) if portable else ["reuse_lint"]
+    active_platform = (
+        list(PLATFORM_CHECKS) if portable else list(SITE_ONLY_PLATFORM_CHECKS)
+    )
+    return {
+        "shared_invariant_job": {
+            "id": SHARED_JOB_ID,
+            "name": SHARED_JOB_NAME,
+            "runner": SHARED_JOB_RUNNER,
+            "depends_on": ["changes"],
+            "allocated_checks": list(INVARIANT_CHECKS),
+            "unconditional_checks": list(UNCONDITIONAL_INVARIANT_CHECKS),
+            "selection_gated_checks": list(SELECTION_GATED_INVARIANT_CHECKS),
+            "active_checks": active_shared,
+        },
+        "required_contexts": {
+            "depends_on": list(REQUIRED_DEPENDENCIES),
+            "inherited_checks": list(INVARIANT_CHECKS),
+            "platform_checks": list(PLATFORM_CHECKS),
+            "active_platform_checks": active_platform,
+            "contexts": {
+                name: {
+                    "runner": runner,
+                    "python": version,
+                    "depends_on": list(REQUIRED_DEPENDENCIES),
+                    "inherits_shared_checks": list(INVARIANT_CHECKS),
+                    "platform_checks": list(PLATFORM_CHECKS),
+                    "active_platform_checks": active_platform,
+                }
+                for name, (runner, version) in required_context_matrix().items()
+            },
+        },
+    }
 
 
 def _preview_scope(event: str, paths: set[str]) -> dict:
@@ -304,6 +392,9 @@ def build_manifest(
             "manual_full_override": manual,
         },
         "required_contexts": list(REQUIRED_CONTEXTS),
+        # Which job owns which check, and the shared results each required
+        # context depends on (CI-OPT-002b).
+        "check_allocation": check_allocation(portable),
         "changed_paths": sorted(paths),
     }
     return manifest
@@ -342,6 +433,184 @@ def _duplicates(items: list[str]) -> list[str]:
     for item in items:
         counts[item] = counts.get(item, 0) + 1
     return sorted(item for item, count in counts.items() if count > 1)
+
+
+def _validate_allocation(
+    allocation: object, *, portable: bool | None,
+) -> list[str]:
+    """Return every reason the recorded check allocation must not be trusted.
+
+    This is the CI-OPT-002b contract. A manifest that moves an invariant check
+    back into the four matrix jobs, drops one of them from the shared job, or
+    lets a required context stop depending on the shared results would describe a
+    reduced qualification while still validating as a consistent selection.
+    """
+    problems: list[str] = []
+
+    def fail(message: str) -> None:
+        problems.append(message)
+
+    if not isinstance(allocation, dict):
+        return ["check_allocation is missing or not an object"]
+
+    shared = allocation.get("shared_invariant_job")
+    if not isinstance(shared, dict):
+        fail("check_allocation.shared_invariant_job is missing or not an object")
+        shared = {}
+    if shared.get("id") != SHARED_JOB_ID:
+        fail(f"the shared invariant job id must be {SHARED_JOB_ID!r}")
+    if shared.get("name") != SHARED_JOB_NAME:
+        fail(f"the shared invariant job name must be {SHARED_JOB_NAME!r} so it "
+             "cannot be mistaken for a required context")
+    if shared.get("runner") != SHARED_JOB_RUNNER:
+        fail(f"the shared invariant job runner must be {SHARED_JOB_RUNNER!r}")
+    if shared.get("depends_on") != ["changes"]:
+        fail("the shared invariant job must depend on the change classification only")
+
+    allocated = _strings(shared.get("allocated_checks"))
+    if allocated is None:
+        fail("shared_invariant_job.allocated_checks is not a list of strings")
+        allocated = []
+    elif sorted(allocated) != sorted(INVARIANT_CHECKS):
+        fail("the shared invariant job must own exactly the OS-independent checks "
+             + ", ".join(INVARIANT_CHECKS))
+
+    unconditional = _strings(shared.get("unconditional_checks"))
+    gated = _strings(shared.get("selection_gated_checks"))
+    if unconditional is None or gated is None:
+        fail("shared_invariant_job.unconditional_checks and "
+             "selection_gated_checks must be lists of strings")
+        unconditional, gated = unconditional or [], gated or []
+    else:
+        overlap = sorted(set(unconditional) & set(gated))
+        if overlap:
+            fail("unconditional_checks and selection_gated_checks may not overlap: "
+                 + ", ".join(overlap[:5]))
+        if unconditional + gated and (
+            sorted(unconditional + gated) != sorted(INVARIANT_CHECKS)
+        ):
+            fail("unconditional_checks and selection_gated_checks must partition "
+                 "allocated_checks")
+    if "reuse_lint" not in unconditional:
+        fail("checks.reuse_lint must be an unconditional shared check: licence "
+             "declarations are enforced for every diff, including site-only")
+
+    active = _strings(shared.get("active_checks"))
+    if active is None:
+        fail("shared_invariant_job.active_checks is not a list of strings")
+        active = []
+    else:
+        outside = sorted(set(active) - set(INVARIANT_CHECKS))
+        if outside:
+            fail("shared_invariant_job.active_checks names checks it does not own: "
+                 + ", ".join(outside[:5]))
+        repeated = _duplicates(active)
+        if repeated:
+            fail("shared_invariant_job.active_checks repeats entries: "
+                 + ", ".join(repeated[:5]))
+        if portable is not None:
+            wanted = list(INVARIANT_CHECKS) if portable else ["reuse_lint"]
+            if sorted(active) != sorted(wanted):
+                fail("shared_invariant_job.active_checks must be "
+                     + ", ".join(wanted) + " for this selection")
+
+    contexts = allocation.get("required_contexts")
+    if not isinstance(contexts, dict):
+        fail("check_allocation.required_contexts is missing or not an object")
+        contexts = {}
+    depends_on = _strings(contexts.get("depends_on"))
+    if depends_on is None:
+        fail("required_contexts.depends_on is not a list of strings")
+        depends_on = []
+    elif sorted(depends_on) != sorted(REQUIRED_DEPENDENCIES):
+        fail("every required context must depend on both the change classification "
+             "and the shared invariant checks")
+    inherited = _strings(contexts.get("inherited_checks"))
+    if inherited is None:
+        fail("required_contexts.inherited_checks is not a list of strings")
+    elif sorted(inherited) != sorted(INVARIANT_CHECKS):
+        fail("required contexts must inherit every shared invariant check: "
+             + ", ".join(INVARIANT_CHECKS))
+
+    platform = _strings(contexts.get("platform_checks"))
+    if platform is None:
+        fail("required_contexts.platform_checks is not a list of strings")
+        platform = []
+    else:
+        missing = [name for name in GUARDED_PLATFORM_CHECKS if name not in platform]
+        if missing:
+            fail("every required context must keep platform-specific "
+                 "qualification, including " + ", ".join(missing))
+        if "manifest_validation" not in platform:
+            fail("every required context must validate the selection manifest")
+        duplicated = sorted(set(platform) & set(allocated))
+        if duplicated:
+            fail("invariant checks must not be duplicated in the required "
+                 "contexts: " + ", ".join(duplicated[:5]))
+
+    active_platform = _strings(contexts.get("active_platform_checks"))
+    if active_platform is None:
+        fail("required_contexts.active_platform_checks is not a list of strings")
+        active_platform = []
+    elif portable is True and sorted(active_platform) != sorted(platform):
+        fail("a full selection must run every platform check in the required contexts")
+    elif portable is False and sorted(active_platform) != sorted(
+        SITE_ONLY_PLATFORM_CHECKS
+    ):
+        fail("a site-only selection must run only manifest validation in the "
+             "required context; licence declarations are shared")
+
+    entries = contexts.get("contexts")
+    if not isinstance(entries, dict):
+        fail("required_contexts.contexts is missing or not an object")
+        entries = {}
+    if sorted(entries) != sorted(REQUIRED_CONTEXTS):
+        fail("the allocation must name exactly the four required check contexts")
+    matrix = required_context_matrix()
+    for name, (runner, version) in matrix.items():
+        entry = entries.get(name)
+        if not isinstance(entry, dict):
+            fail(f"the allocation does not describe required context {name!r}")
+            continue
+        if (entry.get("runner"), entry.get("python")) != (runner, version):
+            fail(f"required context {name!r} does not match its matrix runner and "
+                 "interpreter")
+        entry_depends = _strings(entry.get("depends_on"))
+        if entry_depends is None or sorted(entry_depends) != sorted(
+            REQUIRED_DEPENDENCIES
+        ):
+            fail(f"required context {name!r} must depend on the shared invariant "
+                 "checks")
+        entry_inherits = _strings(entry.get("inherits_shared_checks"))
+        if entry_inherits is None or sorted(entry_inherits) != sorted(INVARIANT_CHECKS):
+            fail(f"required context {name!r} must inherit every shared invariant "
+                 "check")
+        entry_platform = _strings(entry.get("platform_checks"))
+        if entry_platform is None or any(
+            check not in entry_platform for check in GUARDED_PLATFORM_CHECKS
+        ):
+            fail(f"required context {name!r} must keep platform-specific wheel "
+                 "building, installation and import qualification")
+        if entry_platform is not None:
+            duplicated = sorted(set(entry_platform) & set(allocated))
+            if duplicated:
+                fail(f"required context {name!r} must not duplicate the shared "
+                     "invariant checks: " + ", ".join(duplicated[:5]))
+        entry_active = _strings(entry.get("active_platform_checks"))
+        if entry_active is None:
+            fail(f"required context {name!r} is missing active_platform_checks")
+        elif portable is True and entry_platform is not None and sorted(
+            entry_active
+        ) != sorted(entry_platform):
+            fail(f"required context {name!r} must run every platform check for a "
+                 "full selection")
+        elif portable is False and sorted(entry_active) != sorted(
+            SITE_ONLY_PLATFORM_CHECKS
+        ):
+            fail(f"required context {name!r} must run only manifest validation for "
+                 "a site-only selection")
+
+    return problems
 
 
 def validate_manifest(
@@ -636,6 +905,9 @@ def validate_manifest(
         sorted(contexts) != sorted(REQUIRED_CONTEXTS)
     ):
         fail("required_contexts must name exactly the four required check contexts")
+
+    problems.extend(_validate_allocation(manifest.get("check_allocation"),
+                                         portable=portable))
 
     return problems
 

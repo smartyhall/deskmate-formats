@@ -156,6 +156,14 @@ confident classification. Scheduled and manual runs are not fallbacks: they sele
 the whole suite by construction, and the classifier does not attempt a diff for
 them.
 
+> **Superseded shape.** CI-OPT-002b later bumped the schema to version 2 and added a
+> `check_allocation` block recording which job owns which check and which shared
+> results each required context depends on. The shape above is the version-1
+> document this phase shipped; the current shape is in
+> [the invariant-consolidation record](ci-invariant-consolidation-001-20261201.md)
+> §6.4. A version-1 manifest now fails validation rather than being read under the
+> new rules.
+
 ### 4.1 Fail-closed validation rules
 
 `validate_manifest` returns a problem for each of:

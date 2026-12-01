@@ -1,9 +1,15 @@
 # CI performance improvement plan
 
-**Status:** plan and roadmap. Phases 1a′–6 remain unimplemented; **Phase 1a
+**Status:** plan and roadmap. Phases 1b–6 remain unimplemented. **Phase 1a
 (CI-OPT-002) is implemented on a review branch** and is recorded in
 [CI scheduling and auditable selection manifests](ci-scheduling-and-selection-manifests-001-20261201.md),
 which also lists the hosted behaviour that only an integration run can confirm.
+**Phase 1a′ (CI-OPT-002b) is implemented on a review branch** and is recorded in
+[OS-independent CI invariant consolidation](ci-invariant-consolidation-001-20261201.md).
+That record also corrects this plan's Phase 1a′ projection: dependency verification
+shows that only REUSE, Ruff and the repository audit are genuinely invariant, so the
+achievable net is about **0.3–0.6 runner minutes per pull request**, not the 1.5–2
+the row below estimated for a bundle that also moved platform-observable work.
 Companion to [CI performance baseline 001](ci-performance-baseline-001-20261129.md),
 which supplies every measurement quoted here.
 
@@ -71,6 +77,14 @@ which check and its net saving is projected, not measured.
 four legs run in parallel today, so what it buys is aggregate minutes and fewer
 failure surfaces. After paying the retained job's fixed cost the net is projected at
 1.5–2 runner minutes per pull request and must be measured.
+
+*Corrected at implementation (2026-12-01).* Measured hosted step costs and a
+dependency review show that wheel build, install, import qualification, the observer
+suite, the MCP stdio suite and the deployment-script suite are platform-observable
+and must stay in all four contexts, so the movable subset is only REUSE, Ruff and
+the repository audit. The projected net is therefore **0.34–0.55 runner minutes per
+pull request**, with zero elapsed-time change; see
+[the campaign record](ci-invariant-consolidation-001-20261201.md) §4 and §5.
 
 ## Phase 1b — Selective CI and Supervisor isolation (early priority)
 

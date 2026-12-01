@@ -5,6 +5,15 @@
 # (tools/ci_scope.py) as an artifact and each of those four jobs re-validates it
 # before running anything, so a missing, empty, malformed, inconsistent or
 # nonexistent-module selection can never report success.
+#
+# CI-OPT-002b splits the work by what a check actually observes. The `invariants`
+# job runs once on Linux for the checks whose subject is static text (licence
+# declarations, Ruff, the repository audit). The four required contexts keep only
+# the work that observes one platform's runtime: wheel build, install and import
+# qualification, the portable suite, the observer, deployment-script and MCP
+# suites. Each required context depends on the shared job and fails when it did
+# not succeed, so a shared failure, cancellation or skip can never leave four
+# green contexts with nothing behind them.
 name: Portable tests and packaging
 
 on:
@@ -60,13 +69,76 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-  portable:
+  # OS-independent invariant checks (CI-OPT-002b). Licence declarations, Ruff and
+  # the repository audit read static text: file bytes, source text, and the tree
+  # plus the archives built from it. None of them has an operating-system code
+  # path, so four machines produced four identical conclusions. They run once here,
+  # and every required context depends on this job's success.
+  #
+  # This is deliberately not a required context. The four protected names stay the
+  # matrix job's, and this job's name must never be mistakable for one of them.
+  invariants:
     needs: changes
-    # Fail closed on the prerequisite. A job whose `needs` dependency fails, is
+    # Fail closed on its own prerequisite, for the same reason the matrix job does:
+    # without a classified and validated selection there is nothing to qualify.
+    if: ${{ always() }}
+    name: invariant checks (Linux)
+    runs-on: ubuntu-latest
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+    steps:
+      - name: Require a successful change-classification prerequisite
+        if: ${{ needs.changes.result != 'success' }}
+        run: |
+          echo "::error title=Skipped prerequisite::the changes job did not succeed (result: ${{ needs.changes.result }}). No selection was classified, validated or uploaded, so the invariant checks cannot run and every required context that depends on them fails."
+          exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Download the selection manifest
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: ci-selection-manifest
+          path: ci-selection
+      # The shared job validates the same manifest, from the same gating output, so
+      # it cannot qualify a selection the matrix will not run.
+      - name: Validate the selection manifest (fail closed)
+        id: selection
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          EXPECTED_PORTABLE: ${{ needs.changes.outputs.portable }}
+        run: python tools/ci_scope.py validate
+      - name: Record the shared check allocation
+        run: 'echo "Shared invariant checks: licence declarations (REUSE) for every diff; Ruff static analysis and the repository audit when the portable selection is active. The four required contexts inherit these results and fail when this job does not succeed."'
+      - name: Install invariant check tools
+        run: python -m pip install build ruff "reuse[charset-normalizer]"
+      # The repository audit walks dist/ and inside each archive. Without a build it
+      # would check neither, and would report success having examined no packaged
+      # content at all.
+      - name: Build archives for the repository audit
+        if: ${{ steps.selection.outputs.portable == 'true' }}
+        run: python -m build
+      - name: License declarations (REUSE)
+        run: python -m reuse lint
+      - name: Static analysis
+        if: ${{ steps.selection.outputs.portable == 'true' }}
+        run: python -m ruff check src tests/portable tools
+      - name: Audit repository content
+        if: ${{ steps.selection.outputs.portable == 'true' }}
+        run: python tools/audit_repository.py
+
+  portable:
+    needs: [changes, invariants]
+    # Fail closed on both prerequisites. A job whose `needs` dependency fails, is
     # cancelled or is skipped is normally skipped as well, and a skipped required
     # context is not a failure: branch protection would still see four satisfied
     # contexts with nothing behind them. `always()` starts this job anyway, and the
-    # first step fails it explicitly when the classifier did not succeed.
+    # first step fails it explicitly when either prerequisite did not succeed —
+    # including the shared invariant job, whose results this context reports.
     if: ${{ always() }}
     name: ${{ matrix.os }} / Python ${{ matrix.python }}
     runs-on: ${{ matrix.os }}
@@ -79,10 +151,10 @@ jobs:
       PYTHONDONTWRITEBYTECODE: '1'
       PYTHONUTF8: '1'
     steps:
-      - name: Require a successful change-classification prerequisite
-        if: ${{ needs.changes.result != 'success' }}
+      - name: Require successful qualification prerequisites
+        if: ${{ needs.changes.result != 'success' || needs.invariants.result != 'success' }}
         run: |
-          echo "::error title=Skipped prerequisite::the changes job did not succeed (result: ${{ needs.changes.result }}). No selection was classified, uploaded or validated, so this required context fails instead of passing by being skipped."
+          echo "::error title=Unqualified prerequisite::qualification is incomplete (changes: ${{ needs.changes.result }}, invariants: ${{ needs.invariants.result }}). A failed, cancelled or skipped prerequisite is not a pass: the shared invariant checks did not qualify this revision, so this required context fails instead of passing by being skipped."
           exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -107,18 +179,15 @@ jobs:
         run: python tools/ci_scope.py validate
       - name: Record site-only selection
         if: ${{ steps.selection.outputs.mode == 'site-only-licensing' }}
-        run: 'echo "Site-only diff: this required context runs the licence declaration (REUSE) lint and validates the CI selection manifest. The portable suite, packaging, installation, static analysis, repository audit and MCP steps are not run for this diff. The reference site preview workflow runs its source-map, classifier-test, publication-boundary, navigation, build and generated-link checks; it does not run the portable suite or REUSE."'
+        run: 'echo "Site-only diff: this required context validates the CI selection manifest and runs no further check of its own. Licence declarations (REUSE) are enforced by the shared invariant checks job, on which this context depends and which fails this context when it does not succeed. The portable suite, packaging, installation, static analysis, repository audit and MCP steps are not run for this diff. The reference site preview workflow runs its source-map, classifier-test, publication-boundary, navigation, build and generated-link checks; it does not run the portable suite or REUSE."'
       - name: Record full selection
         if: ${{ steps.selection.outputs.mode == 'full-portable-suite' }}
-        run: 'echo "Full portable selection: this required context runs the portable suite, packaging, installation, static analysis, repository audit and MCP integration steps."'
-      - name: Install licence declaration tool (site-only diffs)
-        if: ${{ steps.selection.outputs.portable == 'false' }}
-        run: python -m pip install "reuse[charset-normalizer]"
-      - name: Install build and static analysis tools
+        run: 'echo "Full portable selection: this required context builds and installs the wheel for this platform and interpreter, checks imports and CLI entry points, and runs the portable suite, the observer tests without the image extra, the deployment-script portability tests and the official MCP SDK stdio integration. Licence declarations, Ruff static analysis and the repository audit are shared invariant checks: they run once in the invariant checks (Linux) job, and this context fails when that job does not succeed."'
+      # This leg still builds the wheel itself, so it installs the build backend.
+      # The licence, lint and audit tooling belongs to the shared invariant job.
+      - name: Install the build backend
         if: ${{ steps.selection.outputs.portable == 'true' }}
-        run: python -m pip install build ruff "reuse[charset-normalizer]"
-      - name: License declarations (REUSE)
-        run: python -m reuse lint
+        run: python -m pip install build
       - name: Build wheel and source archive
         if: ${{ steps.selection.outputs.portable == 'true' }}
         run: python -m build
@@ -143,12 +212,6 @@ jobs:
       - name: Deployment script portability tests (synthetic; no VM media)
         if: ${{ steps.selection.outputs.portable == 'true' }}
         run: python -m unittest discover -s deployment/windows10/tests -v
-      - name: Static analysis
-        if: ${{ steps.selection.outputs.portable == 'true' }}
-        run: python -m ruff check src tests/portable tools
-      - name: Audit repository content
-        if: ${{ steps.selection.outputs.portable == 'true' }}
-        run: python tools/audit_repository.py
       - name: Install the built wheel with its MCP extra
         if: ${{ steps.selection.outputs.portable == 'true' }}
         run: python -c "from pathlib import Path; import subprocess, sys; wheel, = Path('dist').glob('*.whl'); subprocess.run([sys.executable, '-m', 'pip', 'install', str(wheel) + '[mcp]'], check=True)"
