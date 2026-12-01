@@ -393,3 +393,30 @@ waiting, ownership and documentation.
 Nothing else changed: no broad retry, no timeout increase, no production Supervisor
 module, no emulator and no hosted CI poll. The writer-side replacement hazard of §9 is
 still a separate investigation and was not addressed here.
+
+## 12. An additional hosted observation, in a different module
+
+The Windows leg of this campaign's first head reported a second failure, and it is not this
+fixture's. It is preserved with its provenance and scoped as a separate candidate rather
+than corrected here: [hosted Supervisor protocol transport
+triage](supervisor-protocol-hosted-transport-triage-20261201.md).
+
+| Field | Value |
+| --- | --- |
+| Workflow run / job | `46598554008` / `142473778167`, `windows-latest / Python 3.13` |
+| Head | `109e8fae073f76a526bd8a7fabc56b43a5354c97` |
+| Test | `test_supervisor_protocol.AppServerTests.test_approval_requires_exact_session_association_and_identity` |
+| Sub-tests | `string-approval` and `file-approval` |
+| Totals | `Ran 2226 tests in 655.525s`, `FAILED (errors=2, skipped=33)` |
+| Exception | `TransportError: app-server stdout closed`, at the peer's stdout EOF |
+
+Both the failing test and the transport it exercises are byte-identical at this campaign's
+base and head, and `git diff --name-only 1642000...HEAD -- src` is empty, so this campaign
+cannot have changed the code that failed; the triage record lists the blob hashes. No
+protocol correction was attempted here, and none of the measured results in §4 depend on
+that failure.
+
+One bounded observation from the same log is worth stating plainly: the marker fixture
+contributed no error to that run. That is consistent with the correction working, and it is
+not proof that a refusal cannot recur — a single pass says nothing about a rare sharing
+event, and the limitation in §5 (which holder refused the original read) is unchanged.

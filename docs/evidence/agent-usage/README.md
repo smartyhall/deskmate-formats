@@ -342,6 +342,16 @@ The initial supplemental receipt contract (schema version 1) includes:
   unresolved, and visibility and identity assertions re-checked). Measurements
   are this round's two focused runs and its zero leftover processes; token,
   credit and allowance figures remain unknown and absent rather than inferred.
+  A [hosted-CI observation](freebuff-supervisor-reliability-004-20261201-hosted-ci-observation.json)
+  receipt preserves a second failure seen on the same Windows leg, in
+  `test_supervisor_protocol` rather than the marker fixture: it records the exact
+  run, job and head, the blob hashes proving the affected test and transport are
+  unchanged by the campaign, the traceback, what the log cannot show because the
+  transport discards the peer's stderr, and a local negative control. It is
+  scoped as a separate reliability investigation candidate in the
+  [triage record](../../research/supervisor-protocol-hosted-transport-triage-20261201.md)
+  and no protocol correction was attempted; token, credit and allowance figures
+  remain unknown and absent rather than inferred.
 
 Freebuff's initial read-only evaluation reported that its agent tools did not
 expose model identity, context size or quota. The desktop model selector and
