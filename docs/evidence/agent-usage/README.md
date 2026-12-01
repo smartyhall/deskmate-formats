@@ -32,6 +32,30 @@ The initial supplemental receipt contract (schema version 1) includes:
 
 ## Receipts
 
+- [Upstream CPython venv process semantics startup](freebuff-upstream-cpython-venv-process-semantics-001-20261129-startup.json),
+  [completion](freebuff-upstream-cpython-venv-process-semantics-001-20261129-completion.json)
+  [review corrections](freebuff-upstream-cpython-venv-process-semantics-001-20261129-review-corrections.json)
+  [final integration](freebuff-upstream-cpython-venv-process-semantics-001-20261130-final-integration.json)
+  and [integration reconciliation](freebuff-upstream-cpython-venv-process-semantics-001-20261201-integration-reconciliation.json)
+  — receipts for the
+  [upstream contribution qualification](../../research/upstream-cpython-venv-process-semantics-001.md).
+  Measurements are the campaign's own probe runs, case observations, measured interpreters,
+  identity-guard checks and the verified zero left-over processes; token, credit and allowance
+  figures remain unknown and absent rather than inferred. The startup receipt is explicitly
+  reconstructed with a null timestamp, because no clock reading was taken at startup. The
+  review-corrections receipt covers the round prompted by independent review of PR #250:
+  eleven findings dispositioned, the probe re-run in six configurations, and the published
+  results regenerated, with the Antigravity Research 004 and Freebuff attributions recorded.
+  The final-integration receipt records the merge of `origin/main` at `128a730`, the one
+  additive ledger conflict kept on both sides, the single documentation claim removed after
+  re-reading the candidate text against the measured scope, and the probe's invocation and
+  unsupported-platform checks. It counts one run for that invocation check and does not
+  restate the six-configuration matrix. The 2026-12-01 integration reconciliation records
+  the merge of `origin/main` at `855cd6d` (27 commits across the FR-03 Home Organizer
+  container, FR-07 FF1 and Performance Harness Reliability 002), the one additive ledger
+  conflict kept on both sides, the byte-identical comparison of the reviewed artefacts
+  against `3e62a0b`, and the repository checks; it counts no experiment run and does not
+  re-establish the earlier documentation review.
 - [Format FR-03 Home Organizer container completion](freebuff-format-fr03-home-organizer-container-20261129.json)
   — receipt for the shared-container campaign. Measurements are the campaign's
   own eight native sessions, the measured corpus size and the focused suite;

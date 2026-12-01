@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff desktop coding agent",
+  "campaign_id": "freebuff-upstream-cpython-venv-process-semantics-001-20261129",
+  "checkpoint": "integration reconciliation",
+  "observed_at_utc": "2026-12-01T05:07:52Z",
+  "observed_at_note": "Recorded at the end of the reconciliation, after the merge, the byte comparison of the reviewed artefacts and the repository checks.",
+  "git_revision": null,
+  "git_revision_note": "A receipt that ships with its own commit cannot contain that commit's identity; branch freebuff/upstream-cpython-venv-process-semantics-001 and PR #250 carry it. The round started from 3e62a0bb13ec3b568627fd3e06a08d4ebccdd4e2 with origin/main at 855cd6dff767cb9fd0752bc84ebe9ffe08248660.",
+  "execution_mode": "local desktop agent in one dedicated worktree; one merge of origin/main, one conflict resolution, documentation and receipt edits and local checks; no experiment run, no Supervisor behaviour changed, no upstream interaction, no package installed, no hosted CI polled",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools and not independently verified. No paid provider was connected and no additional worker dispatched.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "repository audit; Ruff; REUSE; format readiness and campaign inventory validators; PEP 517 build",
+    "detail": "Git object comparison for the reviewed artefacts, tools/audit_repository.py, Ruff, REUSE, tools/verify_format_readiness.py, tools/research_campaigns.py, JSON parsing over every changed file and python -m build on the reconciled tree."
+  },
+  "coverage": "Integration only. origin/main advanced from 128a730 to 855cd6d (27 commits, 81 files, PRs #252, #253 and #256: Performance Harness Reliability 002, FR-03 Home Organizer container, FR-07 FF1 cross-application) and was merged in with one merge commit. The only conflict was again docs/evidence/agent-usage/README.md, where all three campaigns append receipt entries at the same anchor; both blocks are kept, this campaign's entry and the three FR-03 entries, each in the order its side already had, and the resolved ledger links 61 receipts with no duplicate. The reproducer, results.json, the proposed issue text, the proposed documentation changes and every REUSE sidecar are byte-identical to the reviewed head 3e62a0b, so no measurement was repeated and no experimental matrix was re-run.",
+  "attribution_limits": "One integration round on the same Windows 10 laboratory host. The experimental matrix and the probe invocation checks were not repeated, so this round adds no case counts and claims no new behaviour. The review of the proposed documentation text established in the previous round is unchanged rather than re-established. Provider token, credit and allowance figures are not exposed to the agent and remain null rather than inferred. The independent review of the PR is separate from the agent.",
+  "status": "reconciled with origin/main at 855cd6d; both ledger blocks kept, reviewed artefacts byte-identical, all applicable checks passing, handed off for independent integration review",
+  "measurements": [
+    {
+      "metric": "upstream_commits_merged",
+      "value": 27,
+      "unit": "commits",
+      "scope": "integration reconciliation",
+      "semantics": "incremental",
+      "observed_at_utc": "2026-12-01T05:07:52Z",
+      "note": "3e62a0b..855cd6d on origin/main, including the campaigns' own reconciliation merges; one merge commit created, no history rewritten"
+    },
+    {
+      "metric": "upstream_pull_requests_merged",
+      "value": 3,
+      "unit": "pull requests",
+      "scope": "integration reconciliation",
+      "semantics": "incremental",
+      "observed_at_utc": "2026-12-01T05:07:52Z",
+      "note": "#252 Performance Harness Reliability 002, #253 FR-03 Home Organizer container, #256 FR-07 FF1 cross-application interchange"
+    },
+    {
+      "metric": "upstream_files_changed",
+      "value": 81,
+      "unit": "files",
+      "scope": "integration reconciliation",
+      "semantics": "incremental",
+      "observed_at_utc": "2026-12-01T05:07:52Z",
+      "note": "11338 insertions and 165 deletions against the previous head, overwhelmingly additive; no packaging, REUSE or build configuration file was touched"
+    },
+    {
+      "metric": "conflicting_files",
+      "value": 1,
+      "unit": "files",
+      "scope": "integration reconciliation",
+      "semantics": "incremental",
+      "observed_at_utc": "2026-12-01T05:07:52Z",
+      "note": "docs/evidence/agent-usage/README.md, one conflicting hunk, additive on both sides; behaviour, source, tests, manifests and licensing merged cleanly"
+    },
+    {
+      "metric": "usage_ledger_entries",
+      "value": 61,
+      "unit": "receipt links",
+      "scope": "integration reconciliation",
+      "semantics": "cumulative",
+      "observed_at_utc": "2026-12-01T05:07:52Z",
+      "note": "Counted from the resolved ledger after the merge; no link appears twice, so neither block was dropped or duplicated"
+    },
+    {
+      "metric": "reviewed_artefacts_byte_identical",
+      "value": 10,
+      "unit": "files",
+      "scope": "integration reconciliation",
+      "semantics": "incremental",
+      "observed_at_utc": "2026-12-01T05:07:52Z",
+      "note": "The reproducer, results.json, proposed-issue.md, proposed-docs-changes.txt, the report and their five REUSE sidecars compared by SHA-256 against 3e62a0b; all identical"
+    },
+    {
+      "metric": "experiment_runs",
+      "value": 0,
+      "unit": "runs",
+      "scope": "integration reconciliation",
+      "semantics": "incremental",
+      "observed_at_utc": "2026-12-01T05:07:52Z",
+      "note": "Measured, not assumed: this round ran no probe and no configuration. The six-configuration matrix, the invocation checks and their journals from the previous round remain the evidence, and nothing in this merge can change them because the measured bytes are unchanged"
+    },
+    {
+      "metric": "repository_checks_passed",
+      "value": 8,
+      "unit": "checks",
+      "scope": "integration reconciliation",
+      "semantics": "incremental",
+      "observed_at_utc": "2026-12-01T05:07:52Z",
+      "note": "Ruff over the probe and over the CI scope (src, tests/portable, tools); REUSE lint; tools/audit_repository.py; tools/verify_format_readiness.py; tools/research_campaigns.py; JSON parsing of every changed JSON file; PEP 517 wheel and sdist build"
+    }
+  ],
+  "measurement_note": "Token, credit, quota and wall-clock figures remain unknown and absent rather than inferred. The zero above is a measured count of experiment runs in this round, not an assumed value, and it does not revise the campaign's published case counts.",
+  "reproducer_sha256": "6ba86f230be345da8158cc2ae4e63d1e91d75f759f8e6ecf19e26c03ba08d362",
+  "reproducer_note": "SHA-256 of docs/research/upstream-cpython-venv-process-semantics-001/venv_process_probe.py after the merge, identical to the reviewed revision. The published results.json is unchanged as well, SHA-256 d92fe91452737aab9a2993d41530444e9fc029190e575b74668bbae13e284054.",
+  "private_evidence": "The previous rounds' probe journals under runs/, runs-review/ and runs-final-integration/, the upstream sources fetched at the pinned CPython commit, interpreter and launcher digests, and the private sanitizer that produces the published role-based results. None of these is published, and none was regenerated in this round.",
+  "upstream_boundary": "No CPython issue, comment or pull request was created, and none was refreshed. The proposed issue and candidate documentation remain unpublished drafts awaiting human review and operator authorization."
+}
