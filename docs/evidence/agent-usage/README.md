@@ -32,6 +32,16 @@ The initial supplemental receipt contract (schema version 1) includes:
 
 ## Receipts
 
+- [Concurrent emulator laboratory qualification 001 startup](freebuff-concurrent-lab-001-20261201-startup.json)
+  and [completion](freebuff-concurrent-lab-001-20261201-completion.json)
+  — receipts for the [concurrent emulator campaign](../../research/concurrent-emulator-laboratory-001.md).
+  Measurements are the campaign's own portable test counts, the two defective
+  implementations the suite catches, eleven emulator instance launches across three
+  runs, five refused ownership-isolation attempts and the verified zero left-over
+  processes and leases. Capacity figures are one host at one instant and are labelled
+  as observations rather than a benchmark. Two native items are recorded as blocked
+  rather than claimed: the bidirectional serial session and pointer input. Token,
+  credit and allowance figures remain unknown and absent rather than inferred.
 - [Upstream CPython venv process semantics startup](freebuff-upstream-cpython-venv-process-semantics-001-20261129-startup.json),
   [completion](freebuff-upstream-cpython-venv-process-semantics-001-20261129-completion.json)
   [review corrections](freebuff-upstream-cpython-venv-process-semantics-001-20261129-review-corrections.json)

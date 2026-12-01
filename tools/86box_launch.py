@@ -23,6 +23,8 @@ client_module = importlib.import_module('86box_client')
 Client = client_module.Client
 ROOT = Path(__file__).resolve().parents[1]
 MODES = ('visible', 'headless', 'background')
+# Set from --lab-registry; the ownership check reads it through registry_of().
+_REGISTRY = [None]
 
 
 def command(executable, machine, global_config, port, seed):
@@ -137,7 +139,36 @@ def windows_state(pid):
             'foreground_hwnd': int(user.GetForegroundWindow() or 0)}
 
 
-def launch(executable, machine, runtime, mode='visible', port=8765, seed=1, timeout=20):
+def ownership(reservation, instance, machine, port):
+    """Refuse to start into a machine directory another campaign owns.
+
+    Read-only and token-free: the launcher proves the resources are leased to the
+    reservation, and the controller token that authorises a state change never
+    leaves the agent's private file. Without these arguments the launcher behaves
+    exactly as before, which keeps existing campaigns' procedures intact.
+    """
+    sys.path.insert(0, str(ROOT / 'src'))
+    from deskmate_formats.lab import launch as lab
+    check = lab.verify_instance(registry_of(reservation), reservation, instance)
+    if Path(check['machine']).resolve() != Path(machine).resolve():
+        raise ValueError('the requested machine directory is not the reserved one')
+    if check['port'] != port:
+        raise ValueError('the requested automation port is not the reserved one')
+    # ``starting`` is the state the authorising controller sets immediately before
+    # it invokes this launcher, so both are acceptable; anything later means the
+    # instance was already launched, stopped or failed.
+    if check['state'] not in ('reserved', 'starting'):
+        raise ValueError(f'reserved instance is {check["state"]}, not awaiting launch')
+    return {'reservation': reservation, 'instance': instance}
+
+
+def registry_of(reservation):
+    # Populated by --lab-registry; kept in one place so ownership() stays readable.
+    return _REGISTRY[0]
+
+
+def launch(executable, machine, runtime, mode='visible', port=8765, seed=1, timeout=20,
+           lab=None):
     if os.name != 'nt':
         raise OSError('this launcher currently targets Windows')
     if mode not in MODES or timeout <= 0:
@@ -151,6 +182,7 @@ def launch(executable, machine, runtime, mode='visible', port=8765, seed=1, time
         raise ValueError('clone the sealed/read-only baseline into a writable working directory')
     if (machine / 'automation.token').exists():
         raise ValueError('token already exists; inspect process state/stale token before launching')
+    reserved = None if lab is None else ownership(lab[0], lab[1], machine, port)
     initial = windows_state(os.getpid())
     if mode == 'visible' and initial['session_id'] == 0:
         raise ValueError('visible launch requires the interactive user session, not service session 0')
@@ -168,6 +200,8 @@ def launch(executable, machine, runtime, mode='visible', port=8765, seed=1, time
     # Request display without taking keyboard focus; background preserves legacy SW_HIDE.
     startup.wShowWindow = 4 if mode == 'visible' else 0
     receipt = {'mode': mode, 'command': args, 'creationflags': 0,
+               'lab_reservation': None if reserved is None else reserved['reservation'],
+               'lab_instance': None if reserved is None else reserved['instance'],
                'show_window': startup.wShowWindow, 'config_sha256': config_hash,
                'executable_sha256': hashlib.sha256(executable.read_bytes()).hexdigest(),
                'caller_session_id': initial['session_id'],
@@ -220,8 +254,20 @@ def main():
     parser.add_argument('--mode', choices=MODES, default='visible')
     parser.add_argument('--port', type=int, default=8765)
     parser.add_argument('--seed', type=int, default=1)
+    parser.add_argument('--lab-registry', type=Path,
+                        help='private lab registry the reservation lives in')
+    parser.add_argument('--lab-reservation')
+    parser.add_argument('--lab-instance')
     args = parser.parse_args()
-    path, receipt = launch(args.exe, args.machine, args.runtime, args.mode, args.port, args.seed)
+    lab = None
+    if args.lab_reservation or args.lab_instance or args.lab_registry:
+        if not (args.lab_registry and args.lab_reservation and args.lab_instance):
+            raise ValueError('--lab-registry, --lab-reservation and --lab-instance '
+                             'must be given together')
+        _REGISTRY[0] = args.lab_registry
+        lab = (args.lab_reservation, args.lab_instance)
+    path, receipt = launch(args.exe, args.machine, args.runtime, args.mode, args.port,
+                           args.seed, lab=lab)
     print(json.dumps({'pid': receipt['pid'], 'mode': receipt['mode'],
                       'state': receipt['state'], 'private_receipt': str(path)}, indent=2))
 

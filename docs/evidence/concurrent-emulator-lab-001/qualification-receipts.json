@@ -1,0 +1,161 @@
+{
+  "schema": "concurrent-emulator-lab-qualification-1",
+  "campaign_id": "concurrent-lab-001",
+  "observed_at_utc": "2026-12-01",
+  "base_commit": "22316785f39c67aa73363ac4ab5206d8e18b14fa",
+  "branch": "freebuff/concurrent-86box-resource-ownership-model",
+  "sanitization": "No machine paths, evidence directories, token values, process identities or private registry contents are included. Resource names are redacted to kind plus an identity prefix, and only derived image and PNG digests are published.",
+  "host": {
+    "platform": "Windows 10 laboratory guest on VMware ESXi",
+    "logical_cpus": 6,
+    "physical_memory_gib": 8.0,
+    "free_physical_memory_mib_before_run": 1946,
+    "free_disk_gib_approx": 105.5,
+    "free_disk_note": "observed before the native run, approximate"
+  },
+  "portable_qualification": {
+    "command": "python -m unittest tests.portable.test_lab_resources tests.portable.test_lab_concurrency tests.portable.test_lab_cli tests.portable.test_lab_capacity",
+    "command_note": "The four modules named explicitly. A discovery pattern of test_lab*.py also matches the pre-existing test_lab_storage.py, which is not part of this campaign and is not counted here.",
+    "modules": 4,
+    "tests_passing": 61,
+    "tests_by_module": {"test_lab_resources.py": 33, "test_lab_concurrency.py": 10,
+                        "test_lab_cli.py": 11, "test_lab_capacity.py": 7},
+    "tests_failing": 0,
+    "tests_skipped": 0,
+    "emulator_required": false,
+    "guest_media_required": false,
+    "defective_implementations_caught": [
+      {
+        "defect": "non-atomic check-then-create",
+        "test": "test_non_atomic_check_then_create_lets_several_controllers_win",
+        "controller_processes": 6,
+        "observed_winners": "more than one",
+        "real_implementation_winners": 1
+      },
+      {
+        "defect": "per-resource commit instead of one atomic reservation",
+        "test": "test_per_resource_commit_leaves_a_partial_hold",
+        "observed": "first resource left held after the second failed",
+        "real_implementation": "registry bytes unchanged after the same failure"
+      }
+    ]
+  },
+  "native_qualification": {
+    "status": "complete",
+    "controller_processes": 2,
+    "controller_processes_note": "one Freebuff campaign and one Codex campaign, each its own operating-system process using the documented CLI",
+    "baseline": "sealed rsx-dos5-as-installed-20261104 clone, 52 MiB image, never launched in place",
+    "instances": [
+      {"name": "a1", "campaign": "concurrent-lab-001-a", "port": 8771},
+      {"name": "a2", "campaign": "concurrent-lab-001-a", "port": 8772},
+      {"name": "b1", "campaign": "concurrent-lab-001-b", "port": 8773}
+    ],
+    "reserved_relay_endpoint": "relay:8800",
+    "all_three_booted_seconds": 28.1,
+    "both_controllers_live_simultaneously": true,
+    "emulated_time_advance": [
+      {"instance": "a1", "requested_ms": 4000, "actual_delta_ms": 4000, "ms_before": 31559, "ms_after": 35559},
+      {"instance": "a2", "requested_ms": 6000, "actual_delta_ms": 6000, "ms_before": 34777, "ms_after": 40777},
+      {"instance": "b1", "requested_ms": 9000, "actual_delta_ms": 9000, "ms_before": 34537, "ms_after": 43537}
+    ],
+    "framebuffer_capture": {
+      "width": 720,
+      "height": 400,
+      "distinct_png_sha256": 3,
+      "sha256": [
+        "8c47aeb36edddbd516017b4b7561834e815a2e8a5152e0224d9df54434f80787",
+        "076ae5f8b777e01e82cbaa0136d6756dc2afbe17ca024d09a5dd51134c2e5395",
+        "ad94ca4d87775ebb241d7de53fd6076dac01b705780018aa6df2b3f61f4bcafd"
+      ]
+    },
+    "guest_files": [
+      {"instance": "a1", "name": "PROBE-A1.TXT", "bytes": 27, "in_guest_listing": "1 file(s)",
+       "present_in_stopped_image": true,
+       "image_sha256": "109b05eb9f02c2c978372262f2a57ba3f285ec9a3688fd1865f77fe3fe4b4cfa"},
+      {"instance": "a2", "name": "PROBE-A2.TXT", "bytes": 27, "in_guest_listing": "1 file(s)",
+       "present_in_stopped_image": true,
+       "image_sha256": "3538ab54308e1d9fbbe3d07c4024b5e6dcea549b0782a6645a6bd9c6a99d2cdf"},
+      {"instance": "b1", "name": "PROBE-B1.TXT", "bytes": 27, "in_guest_listing": "1 file(s)",
+       "present_in_stopped_image": true,
+       "image_sha256": "b228c7a062ca6df220842c1be38c4a7eb15f6b3a6494538b6a3fe107c8f3bd53"}
+    ],
+    "verified_shutdown": "each instance quit over its own authenticated socket, then positive process absence",
+    "released": {
+      "concurrent-lab-001-a": {"resources": 12, "instances": 2},
+      "concurrent-lab-001-b": {"resources": 6, "instances": 1},
+      "final_leases": 0,
+      "final_reservations": 0,
+      "leftover_emulator_processes": 0
+    },
+    "release_while_other_operational": {
+      "observed": true,
+      "detail": "campaign A released every resource while campaign B's instance was still recorded running on port 8773"
+    },
+    "not_performed": [
+      "bidirectional serial session between the two stations of controller A",
+      "pointer input"
+    ]
+  },
+  "isolation_probes_against_live_reservation": {
+    "owner": "concurrent-lab-001-a",
+    "attempts": [
+      {"attempt": "release another campaign's reservation", "refused_with": "OwnershipError: only the recorded controller may release this reservation"},
+      {"attempt": "present another campaign's token", "refused_with": "OwnershipError: controller token does not match the registry"},
+      {"attempt": "recover a live port", "refused_with": "ResourceError: lease has not expired; wait or coordinate with the owner"},
+      {"attempt": "launch into another campaign's instance", "refused_with": "LaunchError: only the recorded controller may launch this instance"},
+      {"attempt": "renew another campaign's reservation", "refused_with": "OwnershipError: only the recorded controller may renew this reservation"}
+    ],
+    "owner_unchanged_after_probes": true
+  },
+  "interruption_observed": {
+    "interrupted_runs": 2,
+    "cause": "one harness wait limit and one defect in the private driver script",
+    "registry_after_interruption": "readable, surviving leases still classified",
+    "recovery": "a separate process quit each instance over its own socket and released both reservations; 0 leases, 0 reservations, no emulator process left",
+    "emulators_signalled_blindly": 0
+  },
+  "capacity": {
+    "method": "three samples per configuration, 0.7 s apart, per-process counters read with PROCESS_QUERY_LIMITED_INFORMATION",
+    "zero_instances": {
+      "emulator_processes": 0,
+      "combined_working_set_mib": 0,
+      "free_physical_mib": [1959.2, 1944.5, 1946.3],
+      "memory_load_percent": 76
+    },
+    "three_instances": {
+      "emulator_processes": 3,
+      "combined_working_set_mib": [651.5, 657.2, 662.5],
+      "working_set_mib_per_instance_approx": 217,
+      "free_physical_mib": [1358.2, 1352.9, 1356.2],
+      "memory_load_percent": 83,
+      "process_cpu_seconds": [25.704, 29.516, 33.797],
+      "cpu_seconds_per_wall_second_total_approx": 1.9
+    },
+    "after_release": {
+      "emulator_processes": 0,
+      "free_physical_mib": [1936.8, 1943.2, 1908.6],
+      "memory_load_percent": 76
+    },
+    "not_measured": ["one active instance", "two active instances", "four or more active instances", "serial relay throughput", "storage contention"],
+    "distinctions_recorded": [
+      "a launched instance is held at 0 ms and consumes almost no CPU, so an instance count is not a load measurement",
+      "residency (working set) is reported separately from committed page-file bytes, which were not sampled"
+    ]
+  },
+  "recommended_initial_limit": {
+    "max_concurrent_instances": 3,
+    "configurable": true,
+    "configuration": "registry config; deskmate-lab config set --max-concurrent-instances N (1..8)",
+    "basis": "three guests cost about 0.6 GiB and left about 1.35 GiB free on an 8 GiB host",
+    "not_a_maximum": "four or more were not attempted; a host with less free memory should choose less",
+    "quiet_host": "requires a separate exclusive host reservation regardless of the count"
+  },
+  "limitations": [
+    "bidirectional serial between controller A's two stations was not demonstrated natively; the sealed baseline has no automation serial backend and its guest is not configured for COM2/Telecom",
+    "pointer input was not exercised: the clones boot to DOS without MDIAG, which the pointer facility requires",
+    "only 0 and 3 active instances were sampled, so per-instance figures are an average rather than a scaling curve",
+    "the Windows parent-chain scope cannot prove descendant absence, so recovery needs an explicit confirmation",
+    "the sealed baseline's 86box.cfg carries a doubly encoded BOM and is not readable by the launcher's configparser step; each clone was normalised instead of re-sealing the baseline",
+    "no hosted CI was polled and nothing was merged"
+  ]
+}

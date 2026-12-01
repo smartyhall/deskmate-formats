@@ -11,8 +11,17 @@ explains how each rule was measured, including the review corrections of
 
 ## 1. Preflight
 
-1. Start the machine clone with a visible window: `tools/86box_launch.py
-   --machine <clone>`. The window is for humans; control is the socket.
+0. Reserve the machine, configuration, port, token and evidence directory first:
+   `deskmate-lab reserve --campaign <c> --controller <ctl> --token-file <t>
+   --purpose "<purpose>" --evidence <private-dir> --instance
+   this=<clone>@<port>`, then `deskmate-lab launch ... --instance this`. Several
+   campaigns may be running their own instances at the same time, so the lease —
+   not the presence of an `86Box.exe` process — is what says these resources are
+   yours. See the
+   [resource ownership specification](emulator-resource-ownership.md).
+1. Start the machine clone with a visible window: `deskmate-lab launch ...` (or
+   `tools/86box_launch.py --machine <clone>` for a machine you already own). The
+   window is for humans; control is the socket.
 2. At the DOS prompt, load the driver **before** the application:
 
    ```

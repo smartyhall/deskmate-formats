@@ -46,6 +46,7 @@ for command in (
     "deskmate-observer-campaigns",
     "deskmate-observer-snapshot",
     "deskmate-test-perf",
+    "deskmate-lab",
 ):
     matches = [entry for entry in dist.entry_points if entry.name == command]
     assert len(matches) == 1 and callable(matches[0].load())

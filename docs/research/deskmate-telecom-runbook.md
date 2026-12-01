@@ -31,13 +31,24 @@ DeskMate's Communications page reports as free, and confirm it with
 `client.info()['serial']` — the entry must read `"device": "automation"` for the
 port you intend to use.
 
-Start each emulator visibly, with its own endpoint, and remove any stale
-`automation.token` first so a new one is issued:
+Reserve both stations in **one** reservation, so the campaign cannot obtain one
+station and fail to obtain the other, and include the relay endpoint it will bind:
 
 ```
-python tools/86box_launch.py --machine <station-a> --port 8761 --seed 21
-python tools/86box_launch.py --machine <station-b> --port 8762 --seed 22
+deskmate-lab reserve --campaign <c> --controller <ctl> --token-file <t> \
+  --purpose "Paired Telecom session" --evidence <private-dir> \
+  --resource relay:8800 \
+  --instance a=<station-a>@8761 --instance b=<station-b>@8762
+deskmate-lab launch ... --instance a --seed 21
+deskmate-lab launch ... --instance b --seed 22
 ```
+
+Both stations are now exclusively yours; another campaign may be running its own
+instances beside them. See the
+[resource ownership specification](emulator-resource-ownership.md). Start each
+emulator visibly with its own endpoint, and remove any stale `automation.token`
+first so a new one is issued. `tools/86box_launch.py` still works directly for a
+machine you already own.
 
 The emulator starts held at 0 ms. Release it before expecting frames.
 
