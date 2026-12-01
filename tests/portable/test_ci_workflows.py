@@ -1,9 +1,11 @@
 """Contract tests for the committed CI scheduling and selection wiring.
 
 These read the workflow sources as text. They deliberately assert literal
-strings: the four required check contexts are matched by job name, and the
-concurrency groups are the scheduling contract, so a rewrite that changes either
-must fail here rather than silently alter what a required check means.
+strings: the four required check contexts are matched by job name, the
+concurrency groups are the scheduling contract, and the fail-closed prerequisite
+gate is what stops a skipped job from satisfying branch protection, so a rewrite
+that changes any of them must fail here rather than silently alter what a
+required check means.
 """
 # SPDX-FileCopyrightText: Copyright (c) 2026 Michael A. Hall
 # SPDX-License-Identifier: GPL-3.0-or-later
@@ -27,6 +29,21 @@ PR_GROUP = (
     "github.workflow, github.run_id) }}"
 )
 PR_CANCEL = "cancel-in-progress: ${{ github.event_name == 'pull_request' }}"
+
+# Reviewed immutable commits for the two artifact actions this workflow uses.
+# A tag can be moved; a commit cannot. Keep the version comment for updates.
+PINNED_ARTIFACT_ACTIONS = (
+    (
+        "actions/upload-artifact",
+        "ea165f8d65b6e75b540449e92b4886f43607fa02",
+        "v4.6.2",
+    ),
+    (
+        "actions/download-artifact",
+        "d3f86a106a0bac45b974a628896c90dbdf5c8093",
+        "v4.3.0",
+    ),
+)
 
 
 def source(path):
@@ -120,6 +137,76 @@ class RequiredContextTests(unittest.TestCase):
         self.assertNotIn("reuse lint", source(PREVIEW))
 
 
+class FailClosedPrerequisiteTests(unittest.TestCase):
+    """A skipped required context is not a passing one.
+
+    GitHub skips a job whose `needs` dependency failed or was cancelled, and a
+    skipped job leaves the required context unsatisfied on the pull request but
+    reports nothing that fails. The matrix job therefore has to start anyway and
+    fail itself.
+    """
+
+    def test_required_job_starts_even_when_its_prerequisite_did_not(self):
+        block = indented_block(source(CI), "portable")
+        self.assertIn("if: ${{ always() }}", block)
+        self.assertIn("needs: changes", block)
+
+    def test_unhappy_prerequisite_fails_the_required_job(self):
+        block = indented_block(source(CI), "portable")
+        self.assertIn("if: ${{ needs.changes.result != 'success' }}", block)
+        self.assertIn("exit 1", block)
+        # A success-only gate would silently skip the failing step and leave the
+        # job green with nothing behind it.
+        self.assertNotIn("if: ${{ needs.changes.result == 'success' }}", block)
+        for result in ("failure", "cancelled", "skipped"):
+            with self.subTest(result=result):
+                gate = "needs.changes.result != 'success'"
+                self.assertNotIn(
+                    f"needs.changes.result == '{result}'", " ".join(block)
+                )
+                self.assertIn(gate, " ".join(block))
+
+
+class ValidatedScopeTests(unittest.TestCase):
+    """The job must run the scope the validator approved, not the raw job output."""
+
+    def test_validate_step_publishes_what_it_validated(self):
+        block = indented_block(source(CI), "portable")
+        self.assertIn("id: selection", block)
+        self.assertIn("run: python tools/ci_scope.py validate", block)
+
+    def test_every_substantive_step_gates_on_the_validated_selection(self):
+        block = indented_block(source(CI), "portable")
+        validated = [
+            line for line in block
+            if line.startswith("if: ${{ steps.selection.outputs.")
+        ]
+        self.assertGreaterEqual(len(validated), 12)
+        self.assertFalse(
+            [
+                line for line in block
+                if "needs.changes.outputs.portable ==" in line
+                and line.startswith("if:")
+            ],
+            "steps must not gate on the classifier's unvalidated output",
+        )
+
+
+class ActionPinningTests(unittest.TestCase):
+    def test_artifact_actions_are_pinned_to_reviewed_commits(self):
+        text = source(CI)
+        for action, sha, version in PINNED_ARTIFACT_ACTIONS:
+            with self.subTest(action=action):
+                self.assertIn(f"uses: {action}@{sha} # {version}", text)
+                self.assertNotIn(f"uses: {action}@v4", text)
+
+    def test_pinned_commits_are_full_revisions(self):
+        for action, sha, version in PINNED_ARTIFACT_ACTIONS:
+            with self.subTest(action=action):
+                self.assertRegex(sha, r"^[0-9a-f]{40}$")
+                self.assertRegex(version, r"^v\d+\.\d+\.\d+$")
+
+
 class QualificationCoverageTests(unittest.TestCase):
     def test_nightly_full_matrix_is_scheduled(self):
         schedule = indented_block(source(CI), "schedule")
@@ -136,6 +223,13 @@ class QualificationCoverageTests(unittest.TestCase):
         self.assertIn(
             "python -m unittest discover -s tests/portable -v", source(CI)
         )
+
+    def test_routine_routing_is_unchanged(self):
+        # The site allowlist and the conservative default are Phase 1a's routing
+        # contract; a later phase may change them deliberately, not by accident.
+        self.assertEqual(ci_scope.SITE_DIRS, ("website/", "docs/site/"))
+        self.assertTrue(ci_scope.needs_portable({"LICENSING.md"}))
+        self.assertFalse(ci_scope.needs_portable({"website/src/base.njk"}))
 
 
 if __name__ == "__main__":

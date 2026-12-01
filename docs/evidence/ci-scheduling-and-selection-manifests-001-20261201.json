@@ -44,6 +44,18 @@
     "pending_run_note": "GitHub queues at most one pending run per group and lets the newest pending run replace the older one, so protection of a queued run depends on a per-run group key and not on cancel-in-progress alone",
     "classification": "inferred from the committed workflow text; hosted queueing behaviour is unverified"
   },
+  "artifact_actions": {
+    "upload-artifact": {
+      "commit": "ea165f8d65b6e75b540449e92b4886f43607fa02",
+      "version": "v4.6.2"
+    },
+    "download-artifact": {
+      "commit": "d3f86a106a0bac45b974a628896c90dbdf5c8093",
+      "version": "v4.3.0"
+    },
+    "note": "resolved from the v4 tag of each action repository and confirmed to be the same commit as the named release tag; pinned by full commit with the version retained as a comment",
+    "classification": "observed"
+  },
   "selection_manifest": {
     "path": "ci-selection/selection-manifest.json",
     "artifact": "ci-selection-manifest",
@@ -59,7 +71,8 @@
       "unsupported-event",
       "empty-selection"
     ],
-    "validation": "each of the four required contexts downloads the manifest and runs `python tools/ci_scope.py validate` before any test; a missing, empty, unparsable, inconsistent or nonexistent-module selection fails the job"
+    "validation": "each of the four required contexts downloads the manifest and runs `python tools/ci_scope.py validate` before any test; a missing, empty, unparsable, inconsistent or nonexistent-module selection fails the job. The subcommand requires EVENT_NAME, EXPECTED_PORTABLE and GITHUB_SHA, so an absent or empty gating output is a failure rather than an unspecified expectation, and it republishes `portable` and `mode` so every substantive step gates on the scope that was validated",
+    "prerequisite_fail_closed": "the matrix job declares `if: ${{ always() }}` and fails its first step unless `needs.changes.result == 'success'`, so a failed, cancelled or skipped changes job cannot leave four required contexts skipped-and-satisfied; this structure is asserted offline, the hosted context states are not"
   },
   "portable_module_inventory": {
     "value": 157,
@@ -76,17 +89,27 @@
     },
     {
       "check": "tests.portable.test_ci_selection_manifest",
-      "result": "28 tests, OK",
+      "result": "47 tests, OK",
       "exit_code": 0
     },
     {
       "check": "tests.portable.test_ci_workflows",
-      "result": "9 tests, OK",
+      "result": "16 tests, OK",
       "exit_code": 0
     },
     {
-      "check": "ruff check tools tests/portable",
+      "check": "ruff check src tests/portable tools",
       "result": "all checks passed",
+      "exit_code": 0
+    },
+    {
+      "check": "audit_repository.py",
+      "result": "repository content audit passed",
+      "exit_code": 0
+    },
+    {
+      "check": "reuse lint",
+      "result": "compliant with REUSE 3.3; 2489 of 2489 files carry copyright and licence information",
       "exit_code": 0
     },
     {
@@ -144,6 +167,32 @@
       "check": "REUSE before and after restoring the sidecar",
       "result": "compliant with REUSE 3.3",
       "exit_code": 0
+    },
+    {
+      "check": "CLI hosted gating input absent and empty",
+      "result": "refused: EXPECTED_PORTABLE is missing or empty",
+      "exit_code": 1
+    },
+    {
+      "check": "CLI hosted gating input whitespace-only or non-boolean",
+      "result": "refused: unusable expected portable selection",
+      "exit_code": 1
+    },
+    {
+      "check": "CLI absent EVENT_NAME and absent GITHUB_SHA",
+      "result": "refused: EXPECTED_EVENT / EXPECTED_REVISION is missing",
+      "exit_code": 1
+    },
+    {
+      "check": "CLI validation of a site-only manifest with agreeing inputs",
+      "result": "exit 0; portable=false and mode=site-only-licensing republished to GITHUB_OUTPUT",
+      "exit_code": 0
+    },
+    {
+      "check": "parsed ci.yml structure after the corrections",
+      "result": "jobs changes and portable; portable if always() with needs changes; prerequisite gate on needs.changes.result != 'success'; 14 steps gated on steps.selection.outputs.portable and 0 on needs.changes.outputs.portable; both artifact actions pinned; REUSE step unconditional; matrix and job name unchanged",
+      "tool": "js-yaml read-only from a sibling worktree's node_modules, not a project dependency",
+      "exit_code": 0
     }
   ],
   "not_verified": [
@@ -152,8 +201,30 @@
     "the cross-job artifact download under permissions: contents: read",
     "the nightly cron firing",
     "a hosted required context failing on an absent or inconsistent manifest",
-    "a hosted site-only diff failing a required context on a removed licence sidecar"
+    "a hosted site-only diff failing a required context on a removed licence sidecar",
+    "a hosted failed, cancelled or skipped changes job producing four failing required contexts",
+    "a hosted empty gating output failing manifest validation"
   ],
+  "independent_review_corrections": {
+    "reviewed_head": "14d24f5007d4ae74f1b866f54cc5b44fed97397b",
+    "adjudicated_threads": 6,
+    "findings": [
+      "artifact actions pinned to reviewed immutable commits",
+      "completion receipt CLI-demonstration count corrected to eight",
+      "REUSE sidecars added for both new test modules",
+      "reference qualification example corrected: two manual dispatches, not a main push",
+      "classified paths validated against the site allowlist",
+      "unknown classifications and every fallback require the full matrix",
+      "fail-closed prerequisite gate on the four required contexts",
+      "mandatory and usable gating inputs in the validator",
+      "event, category, fallback, mode and full-matrix relationships enforced",
+      "duplicate, overlapping and inconsistent inventory rejected",
+      "required steps gate on the validated selection",
+      "coordinated multi-field regression cases added"
+    ],
+    "closing_tests": 69,
+    "focused_test_cases": "6 in test_ci_scope, 47 in test_ci_selection_manifest and 16 in test_ci_workflows"
+  },
   "scope_notes": {
     "unchanged_selection": "routine selection is unchanged apart from the licensing correction; no documentation tiers, Supervisor isolation, sharding, Python tiering, invariant consolidation or caching",
     "unchanged_publication": "reference-preview.yml and reference-publish.yml are untouched",

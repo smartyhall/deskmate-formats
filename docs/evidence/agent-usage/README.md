@@ -307,6 +307,15 @@ The initial supplemental receipt contract (schema version 1) includes:
   unverified by construction and are recorded as such; no hosted workflow was
   dispatched, no disposable pull request was created and no main-branch push was
   manufactured.
+- [CI scheduling and selection manifests correction](freebuff-ci-scheduling-and-selection-manifests-001-20261201-correction.json)
+  — receipt for the independent-review corrections to
+  [CI-OPT-002](../../research/ci-scheduling-and-selection-manifests-001-20261201.md)
+  at reviewed head `14d24f5`. Records 69 focused tests (6, 47 and 16 per module),
+  eight gating-input CLI cases, two pinned artifact actions, one repository audit
+  and one REUSE lint pass; token, credit and allowance figures remain unknown and
+  absent rather than inferred. Hosted event-level behaviour, including the
+  fail-closed prerequisite and the mandatory gating inputs, is still unverified
+  and stays with the integration reviewer; no hosted workflow was dispatched.
 - [Final integration reconciliation](freebuff-performance-harness-reliability-002-20261130-integration-reconciliation.json)
   — receipt for the second integration-only reconciliation of the same campaign,
   this time with `origin/main` at `9dd5bdb` after Telecommunications 004, the CI

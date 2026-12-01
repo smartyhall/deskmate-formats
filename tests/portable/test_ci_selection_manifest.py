@@ -2,11 +2,15 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 Michael A. Hall
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+import contextlib
+import io
 import json
+import os
 from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 import ci_scope  # noqa: E402
@@ -300,6 +304,193 @@ class ManifestValidationTests(unittest.TestCase):
         manifest = build({CODE_PATH}, event="workflow_dispatch")
         manifest["qualification_scope"]["manual_full_override"] = False
         self.assertInvalid(manifest, "manual_full_override must be True")
+
+    # The rest of this class mutates several fields at once. A manifest that is
+    # only checked field-by-field can still be internally consistent and wrong.
+
+    def test_non_site_path_moved_into_both_site_lists_is_refused(self):
+        # The reviewer's case: changed_paths and site_paths both name the source
+        # file, every list agrees with every other list, and only the site
+        # allowlist can see that the classification is false.
+        manifest = build(SITE_PATHS)
+        manifest["changed_paths"] = [CODE_PATH]
+        manifest["classification"]["site_paths"] = [CODE_PATH]
+        manifest["classification"]["other_paths"] = []
+        manifest["classification"]["changed_path_count"] = 1
+        self.assertInvalid(manifest, "outside the site allowlist")
+
+    def test_site_path_moved_into_the_other_paths_is_refused(self):
+        manifest = build(SITE_PATHS | {CODE_PATH})
+        site_one, site_two = sorted(SITE_PATHS)
+        manifest["classification"]["site_paths"] = [site_two]
+        manifest["classification"]["other_paths"] = [CODE_PATH, site_one]
+        self.assertInvalid(manifest, "other_paths names site paths")
+
+    def test_unresolved_classification_cannot_request_reduced_coverage(self):
+        # Rewrite the empty-selection fallback into a fully self-consistent
+        # site-only selection: every flag and every inventory agrees, and only the
+        # unresolved classification contradicts the reduced scope.
+        manifest = build(set())
+        selection = manifest["selection"]
+        selection["portable_matrix"] = False
+        selection["full"] = False
+        selection["mode"] = ci_scope.SITE_ONLY_SELECTION
+        selection["discovery"] = None
+        selection["command"] = None
+        selection["modules"] = []
+        selection["omitted"] = ci_scope.portable_modules(ROOT)
+        for name in (
+            "portable_matrix", "packaging_and_install", "static_analysis",
+            "repository_audit",
+        ):
+            manifest["checks"][name] = False
+        manifest["qualification_scope"]["portable_matrix"] = False
+        self.assertInvalid(manifest, "must not skip the full matrix")
+
+    def test_nightly_category_cannot_be_borrowed_by_a_pull_request(self):
+        manifest = build(set(), event="schedule")
+        manifest["event"] = "pull_request"
+        manifest["concurrency_basis"] = "pull-request-number"
+        manifest["qualification_scope"]["scheduled_full_matrix"] = False
+        self.assertInvalid(manifest, "cannot be classified 'scheduled'")
+
+    def test_site_only_category_cannot_be_attached_to_a_scheduled_run(self):
+        manifest = build(SITE_PATHS)
+        manifest["event"] = "schedule"
+        manifest["concurrency_basis"] = "unique-per-run"
+        manifest["qualification_scope"]["scheduled_full_matrix"] = True
+        self.assertInvalid(manifest, "cannot be classified 'site-only'")
+
+    def test_unresolved_category_must_record_its_fallback(self):
+        manifest = build(set())
+        manifest["fallback"] = None
+        self.assertInvalid(manifest, "must record the fallback reason")
+
+    def test_duplicated_inventory_entry_is_refused(self):
+        manifest = build({CODE_PATH})
+        manifest["selection"]["modules"].append(
+            manifest["selection"]["modules"][0]
+        )
+        # Set equality alone would have accepted this list.
+        self.assertInvalid(manifest, "selection.modules repeats entries")
+
+    def test_overlapping_selected_and_omitted_inventory_is_refused(self):
+        manifest = build(SITE_PATHS)
+        manifest["selection"]["modules"] = [ci_scope.portable_modules(ROOT)[0]]
+        self.assertInvalid(manifest, "selection.modules and selection.omitted overlap")
+
+    def test_changed_path_count_must_match_the_path_lists(self):
+        manifest = build(SITE_PATHS)
+        manifest["classification"]["changed_path_count"] = 1
+        self.assertInvalid(manifest, "changed_path_count does not match")
+
+    def test_selection_must_record_the_command_the_job_runs(self):
+        manifest = build({CODE_PATH})
+        manifest["selection"]["command"] = (
+            "python -m unittest discover -s tests/portable -p 'test_ci*.py' -v"
+        )
+        self.assertInvalid(manifest, "must record the command")
+
+    def test_selection_mode_must_match_the_portable_flag(self):
+        manifest = build(SITE_PATHS)
+        manifest["selection"]["portable_matrix"] = True
+        manifest["selection"]["full"] = True
+        manifest["selection"]["mode"] = ci_scope.SITE_ONLY_SELECTION
+        self.assertInvalid(
+            manifest, "selection.mode disagrees with selection.portable_matrix"
+        )
+
+    def test_checks_portable_flag_must_match_the_selection(self):
+        manifest = build({CODE_PATH})
+        manifest["checks"]["portable_matrix"] = False
+        self.assertInvalid(manifest, "checks.portable_matrix disagrees")
+
+
+class GatingExpectationTests(unittest.TestCase):
+    """The validator is what a required context runs, so its inputs are mandatory.
+
+    An absent or empty ``EXPECTED_PORTABLE`` used to read as "unspecified". In
+    hosted CI it means the classifier's output never reached the step, and reading
+    that as unspecified is exactly how a reduced selection could qualify a run.
+    """
+
+    def validate_via_cli(self, manifest, **overrides):
+        with tempfile.TemporaryDirectory() as directory:
+            directory = Path(directory)
+            path = directory / "selection-manifest.json"
+            path.write_text(json.dumps(manifest), encoding="utf-8")
+            output = directory / "github-output"
+            environment = {
+                "MANIFEST_PATH": str(path),
+                "EVENT_NAME": manifest["event"],
+                "EXPECTED_PORTABLE": (
+                    "true" if manifest["selection"]["portable_matrix"] else "false"
+                ),
+                "GITHUB_SHA": manifest["source_revision"],
+                "GITHUB_OUTPUT": str(output),
+            }
+            for key, value in overrides.items():
+                if value is None:
+                    environment.pop(key, None)
+                else:
+                    environment[key] = value
+            with mock.patch.dict(os.environ, environment, clear=True):
+                stderr = io.StringIO()
+                with contextlib.redirect_stderr(stderr), \
+                        contextlib.redirect_stdout(io.StringIO()):
+                    status = ci_scope.validate_command()
+            written = output.read_text(encoding="utf-8") if output.exists() else ""
+        return status, stderr.getvalue(), written
+
+    def test_agreeing_gating_inputs_validate_and_republish_the_scope(self):
+        status, stderr, written = self.validate_via_cli(build(SITE_PATHS))
+        self.assertEqual(status, 0, stderr)
+        self.assertIn("portable=false", written)
+        self.assertIn("mode=site-only-licensing", written)
+
+    def test_full_selection_republishes_a_true_portable_scope(self):
+        status, stderr, written = self.validate_via_cli(build({CODE_PATH}))
+        self.assertEqual(status, 0, stderr)
+        self.assertIn("portable=true", written)
+        self.assertIn("mode=full-portable-suite", written)
+
+    def test_absent_gating_output_fails_qualification(self):
+        status, stderr, written = self.validate_via_cli(
+            build(SITE_PATHS), EXPECTED_PORTABLE=None,
+        )
+        self.assertEqual(status, 1)
+        self.assertIn("EXPECTED_PORTABLE is missing or empty", stderr)
+        self.assertEqual(written, "")
+
+    def test_empty_gating_output_fails_qualification(self):
+        status, stderr, _ = self.validate_via_cli(
+            build(SITE_PATHS), EXPECTED_PORTABLE="",
+        )
+        self.assertEqual(status, 1)
+        self.assertIn("EXPECTED_PORTABLE is missing or empty", stderr)
+
+    def test_unusable_gating_output_fails_qualification(self):
+        status, stderr, _ = self.validate_via_cli(
+            build(SITE_PATHS), EXPECTED_PORTABLE="maybe",
+        )
+        self.assertEqual(status, 1)
+        self.assertIn("unusable expected portable selection", stderr)
+
+    def test_empty_full_gating_output_also_fails(self):
+        status, stderr, _ = self.validate_via_cli(
+            build({CODE_PATH}), EXPECTED_PORTABLE="  ",
+        )
+        self.assertEqual(status, 1)
+        self.assertIn("unusable expected portable selection", stderr)
+
+    def test_absent_event_or_revision_fails_qualification(self):
+        status, stderr, _ = self.validate_via_cli(build(SITE_PATHS), EVENT_NAME=None)
+        self.assertEqual(status, 1)
+        self.assertIn("EXPECTED_EVENT is missing", stderr)
+
+        status, stderr, _ = self.validate_via_cli(build(SITE_PATHS), GITHUB_SHA=None)
+        self.assertEqual(status, 1)
+        self.assertIn("EXPECTED_REVISION is missing", stderr)
 
 
 if __name__ == "__main__":

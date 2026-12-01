@@ -31,7 +31,7 @@ Phase 1a only, exactly as the assignment defines it:
 | Non-PR events get a unique per-run group and are never displaced | same block, `github.run_id` group with `cancel-in-progress: false` |
 | The same distinction in the reference browser qualification workflow | `reference-qualification.yml` group narrowed from `github.ref` |
 | A versioned machine-readable selection manifest | `tools/ci_scope.py` writes `ci-selection/selection-manifest.json`, schema version 1 |
-| Manifest validation is fail-closed | every required context runs `python tools/ci_scope.py validate` before any test |
+| Manifest validation is fail-closed | every required context runs `python tools/ci_scope.py validate` before any test, and the matrix job fails rather than being skipped when its prerequisite did not succeed |
 | Four required context names preserved literally | matrix job name unchanged; `REQUIRED_CONTEXTS` repeated in the manifest and asserted by tests |
 | Site-only REUSE failures propagate through a required context | REUSE lint is now unconditional in the matrix jobs; the skip message describes what `reference-preview` actually runs |
 | Nightly full matrix and manual full-test override | `schedule` (`cron: 17 6 * * *`) and `workflow_dispatch` input `full` |
@@ -49,8 +49,9 @@ runs the entire suite on all four legs.
 | `.github/workflows/ci.yml` | concurrency block; `schedule` and `workflow_dispatch` triggers; manifest emission, upload, download and fail-closed validation; unconditional REUSE lint; corrected site-only message |
 | `.github/workflows/reference-qualification.yml` | concurrency group narrowed from `github.ref` to the event-aware group |
 | `tools/ci_scope.py` | manifest emission (`build_manifest`), file loader and validator (`validate_manifest`), `validate` subcommand, portable-module inventory |
-| `tests/portable/test_ci_selection_manifest.py` | 28 tests: emission per event, and rejection of missing, empty, malformed, unsupported-schema, inconsistent, empty-selection, nonexistent-module and reduced-schedule selections |
-| `tests/portable/test_ci_workflows.py` | 9 offline contract tests over the committed workflow text |
+| `tests/portable/test_ci_selection_manifest.py` | 47 tests: emission per event; rejection of missing, empty, malformed, unsupported-schema, inconsistent, empty-selection, nonexistent-module and reduced-schedule selections; mandatory gating inputs; and coordinated multi-field mutations |
+| `tests/portable/test_ci_workflows.py` | 16 offline contract tests over the committed workflow text, including the fail-closed prerequisite gate, the validated-scope gating and the pinned artifact actions |
+| `tests/portable/test_ci_selection_manifest.py.license`, `tests/portable/test_ci_workflows.py.license` | REUSE sidecars for the two new test modules |
 | `.gitignore` | ignore the locally written `ci-selection/` directory |
 | `docs/evidence/…` | sanitized evidence summary and provider-neutral usage receipts |
 | `docs/research/ci-performance-improvement-plan-20261129.md` | implementation-status note only |
@@ -85,11 +86,14 @@ Consequences:
   replaced by a later event.
 - **Manual dispatch.** A unique group per run, so a dispatched qualification run is
   never displaced, including by another dispatch.
-- **Reference browser qualification.** Previously
-  `reference-qualification-${{ github.ref }}` with `cancel-in-progress: true` for
-  every event, which let a newer `main` push cancel a running qualification and
-  replace a queued one. It now uses the same event-aware group; routine
-  pull-request qualification still cancels superseded runs of that PR.
+- **Reference browser qualification.** Previously every run used
+  `reference-qualification-${{ github.ref }}` with `cancel-in-progress: true`.
+  That workflow has no `push` trigger, so no `main` push ever started or cancelled
+  a qualification. The case that mattered was two manual dispatches on the same
+  ref: they shared one group, so a newer dispatch could cancel a running
+  qualification and replace a queued one. It now uses the same event-aware group;
+  routine pull-request qualification still cancels superseded runs of that PR, and
+  each dispatch is keyed by its own run.
 
 Offline verification of these semantics is textual and structural (the committed
 group and flag are asserted line-for-line by
@@ -103,6 +107,12 @@ be reproduced locally. Section 10 lists what only a hosted run can confirm.
 `ci-selection-manifest` artifact and downloaded by each required context, which
 then validates it before running anything; the manifest is also written to the job
 summary.
+
+The validating step republishes `portable` and `mode` from the manifest it just
+accepted, and every substantive step in the job gates on that step rather than on
+the classifier's raw output. The required context therefore runs exactly the scope
+that was validated, and a disagreement between the two is a validation failure
+rather than a silently different test run.
 
 Shape at this revision (paths and module lists shortened):
 
@@ -156,20 +166,35 @@ them.
 - `source_revision` is not a 40-character revision, or is not this run's revision
   (a stale manifest from another run);
 - `concurrency_basis` does not match the event;
-- `classification.category` is unknown; `reason` is empty; the site and other path
-  lists do not partition `changed_paths`; a site-only classification names a
-  non-site path, or a mixed/non-site classification names no non-site path;
+- `classification.category` is unknown; `reason` is empty; `changed_path_count`
+  disagrees with `changed_paths`; a path list repeats an entry;
+- the site allowlist is applied to every classified path: `site_paths` may not name
+  a non-site path and `other_paths` may not name a site path, so a manifest that
+  moves a source file into both lists is refused;
+- the site and other path lists do not partition `changed_paths`; a site-only
+  classification names a non-site path, or a mixed/non-site classification names no
+  non-site path;
+- `event` and `classification.category` are not a legal pair — only `scheduled` for
+  a schedule, only `manual` for a dispatch, and only a diff-derived category for a
+  pull request or push;
 - `fallback` is not a recognised reason, or is attached to a confident category;
+- an unresolved classification (`unknown`, `unclassified`) does not record the
+  fallback that produced it, or a fallback is attached to a resolved
+  classification;
 - `selection.mode` is unknown; `portable_matrix` is not a boolean; `full` disagrees
   with the mode;
 - a full selection names no modules, omits modules, or does not match the modules
   discovered at this revision; a site-only selection names modules, or does not
   record the modules it omits;
+- the inventory repeats an entry, or `modules` and `omitted` overlap;
+- `selection.mode` disagrees with `selection.portable_matrix`, or the recorded
+  `discovery`/`command` is not the one a full selection runs (or is present for a
+  site-only selection);
 - a named module does not exist at this revision;
 - `portable_matrix` disagrees with the value the workflow gated on (an
   inconsistent selection);
-- a classification that requires the full matrix skips it, or a site-only
-  classification runs it;
+- a classification that requires the full matrix skips it — including `unknown`
+  and every fallback — or a site-only classification runs it;
 - a `schedule` or `workflow_dispatch` run does not select the full matrix;
 - `checks.reuse_lint` is not true, or the other check flags disagree with the scope;
 - `qualification_scope` is absent, its flags disagree with the selection, or its
@@ -180,6 +205,16 @@ A missing or unreadable manifest fails the job, so a required context cannot pas
 without an auditable selection. An artifact download that finds nothing fails the
 job (`if-no-files-found: error` on the upload side, a hard failure on the download
 side).
+
+The `validate` subcommand additionally *requires* its gating inputs. `EVENT_NAME`,
+`EXPECTED_PORTABLE` and `GITHUB_SHA` must all be present and usable; an absent or
+empty `EXPECTED_PORTABLE` is refused instead of being read as "no expectation",
+because in hosted CI that means the classifier's output never reached the step.
+
+The matrix job no longer inherits a skipped prerequisite. It declares
+`if: ${{ always() }}` and fails its first step unless
+`needs.changes.result == 'success'`, so a failed, cancelled or skipped `changes`
+job yields four failing required contexts instead of four jobs that never ran.
 
 ## 5. Site-only licensing correction
 
@@ -247,15 +282,22 @@ push to `main` was manufactured, and no hosted workflow was dispatched.
 | Check | Result |
 | --- | --- |
 | `python -m unittest tests.portable.test_ci_scope` | 6 tests, OK |
-| `python -m unittest tests.portable.test_ci_selection_manifest` | 28 tests, OK |
-| `python -m unittest tests.portable.test_ci_workflows` | 9 tests, OK |
-| `python -m ruff check tools tests/portable` | all checks passed |
+| `python -m unittest tests.portable.test_ci_selection_manifest` | 47 tests, OK |
+| `python -m unittest tests.portable.test_ci_workflows` | 16 tests, OK |
+| `python -m ruff check src tests/portable tools` | all checks passed |
+| `python tools/audit_repository.py` | passed |
+| `python -m reuse lint` | compliant, 2489 / 2489 files |
 | Workflow YAML structure (js-yaml, read-only, from a sibling worktree's `node_modules`; not a project dependency) | `ci.yml`, `reference-qualification.yml` and `reference-preview.yml` parse; the parsed `concurrency`, matrix, trigger, output and REUSE-step objects are the intended ones |
 | CLI site-only classification in a scratch repository | `portable matrix required: False`, `selection: site-only-licensing`, 2 modules omitted |
 | CLI site-only validation | exit 0 with the gated value `false`; exit 1 with the gated value `true` |
 | CLI missing manifest | exit 1, `selection manifest is missing` |
 | CLI empty manifest | exit 1, `selection manifest is empty` |
 | CLI malformed manifest | exit 1, `selection manifest is not valid JSON` |
+| CLI hosted gating input absent | exit 1, `EXPECTED_PORTABLE is missing or empty` |
+| CLI hosted gating input empty | exit 1, `EXPECTED_PORTABLE is missing or empty` |
+| CLI hosted gating input whitespace-only or non-boolean | exit 1, `unusable expected portable selection` |
+| CLI `EVENT_NAME` or `GITHUB_SHA` absent | exit 1, `EXPECTED_EVENT`/`EXPECTED_REVISION` missing |
+| CLI validation of a site-only manifest with agreeing inputs | exit 0; `portable=false` and `mode=site-only-licensing` written to `GITHUB_OUTPUT` |
 | CLI scheduled run | `full-portable-suite`, `full: true`, category `scheduled`, validates |
 | CLI manual dispatch with `full=false` | `full-portable-suite`, `full: true`, reason records that the override cannot reduce coverage |
 | REUSE with a site-image sidecar removed | `reuse lint` exit 1, `MISSING COPYRIGHT AND LICENSING INFORMATION` naming `website\src\assets\reference\collection-01\ui.desktop.launcher.png`; restored, exit 0 |
@@ -309,6 +351,13 @@ deliberately **not** exercised by creating disposable pull requests or extra
    absent or inconsistent on a hosted run, and a site-only diff with a removed
    licence sidecar really fails a required context there.
 
+8. **Fail-closed prerequisite.** A `changes` job that fails, is cancelled or is
+   skipped produces four *failing* required contexts rather than four jobs that
+   never ran. The workflow structure that should cause this is asserted offline;
+   the reported context states are not.
+9. **Mandatory gating inputs.** A hosted run whose `needs.changes.outputs.portable`
+   is empty fails validation rather than being read as an unspecified expectation.
+
 None of these can be established in this environment, and none should be reported
 as observed until a hosted run shows it. Section 8 covers everything that could be
 checked offline.
@@ -331,3 +380,40 @@ checked offline.
 - Timings: no before/after timing is claimed for this phase. Its measured effect in
   the baseline is cancelled superseded PR runs and a closed licensing gap, neither
   of which is a duration this campaign can observe offline.
+
+## 12. Independent-review corrections
+
+Requested at head `14d24f5007d4ae74f1b866f54cc5b44fed97397b`. The six outstanding
+advisory review threads were adjudicated, together with the further correctness
+gaps reported alongside them.
+
+| Finding | Disposition |
+| --- | --- |
+| Artifact actions used mutable `@v4` tags | Fixed: `upload-artifact` pinned to `ea165f8d65b6e75b540449e92b4886f43607fa02` (`v4.6.2`) and `download-artifact` to `d3f86a106a0bac45b974a628896c90dbdf5c8093` (`v4.3.0`), version comments retained; asserted by `test_ci_workflows` |
+| Completion receipt counted seven CLI demonstrations against eight recorded | Fixed: the count is eight and the ledger entry matches. A counting correction to the same command set, not a new measurement |
+| The two new test modules had no REUSE sidecar | Fixed: `test_ci_selection_manifest.py.license` and `test_ci_workflows.py.license`, declarations matching the inline SPDX headers |
+| §3 described a `main` push cancelling a reference qualification run, but that workflow has no `push` trigger | Fixed: the example is two manual dispatches sharing the old `github.ref` group |
+| Classified paths were checked only against each other, not against the site allowlist | Fixed in the validator, with the coordinated mutation the reviewer named as a regression test |
+| An `unknown` classification, or any fallback, could select reduced coverage | Fixed: unresolved classifications and every fallback require the full matrix |
+| The required jobs could be skipped, and a skipped context is not a failing one | Fixed: `if: ${{ always() }}` plus an explicit failing step unless `needs.changes.result == 'success'` |
+| An absent or empty `EXPECTED_PORTABLE` read as "unspecified" | Fixed: `validate` requires all three gating inputs and refuses empty or unusable values |
+| Event, category, fallback, mode and full-matrix status were unrelated to each other | Fixed: a legal-pairs table, unresolved⇔fallback equivalence, mode⇔`portable_matrix`, and recorded command⇔executed command |
+| Duplicate or overlapping inventory entries were hidden by set comparison | Fixed: duplicates and `modules`/`omitted` overlap are rejected, and `changed_path_count` must match |
+| The job gated on the classifier's raw output rather than on what was validated | Fixed: the validate step republishes `portable` and `mode`, and all fourteen substantive steps gate on it |
+| Regression tests mutated only isolated fields | Fixed: twelve coordinated multi-field cases, including a fully self-consistent site-only manifest that only the allowlist can reject |
+
+Preserved: the four literal required check names, routine routing, site-only
+licensing enforcement, the nightly full matrix and the manual override. No later
+optimisation phase was implemented.
+
+### 12.1 Locally verified here, versus hosted qualification
+
+Verified locally: the validator rules and their messages, the CLI's mandatory
+gating inputs and republished outputs, the parsed workflow structure (`if`,
+prerequisite gate, fourteen validated gates, pinned commits, unconditional REUSE,
+unchanged matrix and context names), the 69 focused tests, Ruff, the repository
+audit and REUSE.
+
+Not verified, and not claimed: that a hosted run with a failed or skipped `changes`
+prerequisite reports four failing contexts, that a hosted empty gating output fails
+validation, and the remainder of §10. Those stay with the integration reviewer.

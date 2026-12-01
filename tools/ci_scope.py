@@ -24,6 +24,11 @@ Environment for classification: ``EVENT_NAME``, ``PR_BASE_SHA``, ``BEFORE_SHA``,
 
 Environment for validation: ``MANIFEST_PATH``, ``EVENT_NAME``,
 ``EXPECTED_PORTABLE`` (the value the workflow gated on) and ``GITHUB_SHA``.
+All three expectations are required: the validator is what a required check runs,
+so a missing or empty gating output must fail it rather than mean "unspecified".
+On success it republishes ``portable`` and ``mode`` to ``GITHUB_OUTPUT``, and the
+required job gates its later steps on that validated selection rather than on the
+raw job output.
 """
 # SPDX-FileCopyrightText: Copyright (c) 2026 Michael A. Hall
 # SPDX-License-Identifier: GPL-3.0-or-later
@@ -69,6 +74,23 @@ FALLBACK_REASONS = frozenset({
 DIFF_CATEGORIES = frozenset({"site-only", "mixed", "non-site", "unknown"})
 EVENT_CATEGORIES = frozenset({"scheduled", "manual"})
 CATEGORIES = DIFF_CATEGORIES | EVENT_CATEGORIES | {"unclassified"}
+UNRESOLVED_CATEGORIES = frozenset({"unknown", "unclassified"})
+
+# The classification each event is allowed to produce. A category that cannot
+# belong to the event is an inconsistency rather than a detail: `scheduled` or
+# `manual` on a diff event would otherwise be a way to borrow the full selection
+# of the nightly run, and `site-only` on a scheduled run a way to claim reduced
+# coverage.
+EVENT_CATEGORY_ALLOWED = {
+    "pull_request": frozenset(
+        {"site-only", "mixed", "non-site", "unknown", "unclassified"}
+    ),
+    "push": frozenset(
+        {"site-only", "mixed", "non-site", "unknown", "unclassified"}
+    ),
+    "schedule": frozenset({"scheduled"}),
+    "workflow_dispatch": frozenset({"manual"}),
+}
 
 # Path filters of the two reference workflows, evaluated against a changed-path
 # set. This predicts a trigger; it does not replace GitHub's own filtering.
@@ -314,6 +336,14 @@ def _strings(value: object) -> list[str] | None:
     return list(value)
 
 
+def _duplicates(items: list[str]) -> list[str]:
+    """Return the values that appear more than once, sorted."""
+    counts: dict[str, int] = {}
+    for item in items:
+        counts[item] = counts.get(item, 0) + 1
+    return sorted(item for item, count in counts.items() if count > 1)
+
+
 def validate_manifest(
     manifest: object,
     *,
@@ -321,8 +351,17 @@ def validate_manifest(
     expected_portable: str | bool | None = None,
     expected_revision: str | None = None,
     root: Path | str = Path("."),
+    require_gating: bool = False,
 ) -> list[str]:
-    """Return every reason this manifest must not be read as a successful check."""
+    """Return every reason this manifest must not be read as a successful check.
+
+    ``require_gating`` is the hosted-CI mode. The required jobs gate their
+    substantive steps on the classifier's outputs, so an absent, empty or unusable
+    expectation is itself a failure: an unspecified expectation is
+    indistinguishable from a lost job output, and reading the second as the first
+    is how a reduced selection would qualify a run that should have run everything.
+    Callers that only inspect a manifest leave it off and pass what they have.
+    """
     problems: list[str] = []
 
     def fail(message: str) -> None:
@@ -330,6 +369,17 @@ def validate_manifest(
 
     if not isinstance(manifest, dict):
         return ["manifest root is not a JSON object"]
+
+    if require_gating:
+        if not expected_event:
+            fail("EXPECTED_EVENT is missing; this manifest cannot be tied to the "
+                 "run that produced it")
+        if expected_portable is None or expected_portable == "":
+            fail("EXPECTED_PORTABLE is missing or empty; the workflow gated on an "
+                 "output that was never produced")
+        if not expected_revision:
+            fail("EXPECTED_REVISION is missing; this manifest cannot be tied to "
+                 "the revision being tested")
 
     if manifest.get("schema_version") != SCHEMA_VERSION:
         fail(f"unsupported schema_version {manifest.get('schema_version')!r}; "
@@ -370,10 +420,42 @@ def validate_manifest(
     if not isinstance(classification.get("reason"), str) or not classification["reason"]:
         fail("classification.reason is missing or empty")
 
+    # Apply the site allowlist to every classified path. Checking only that the two
+    # lists partition `changed_paths` would accept a manifest that moved a source
+    # file into `site_paths` and also into `changed_paths`.
+    if site_paths is not None:
+        outside = sorted(path for path in site_paths if not is_site_path(path))
+        if outside:
+            fail("classification.site_paths names paths outside the site "
+                 "allowlist: " + ", ".join(outside[:5]))
+        repeated = _duplicates(site_paths)
+        if repeated:
+            fail("classification.site_paths repeats paths: "
+                 + ", ".join(repeated[:5]))
+    if other_paths is not None:
+        inside = sorted(path for path in other_paths if is_site_path(path))
+        if inside:
+            fail("classification.other_paths names site paths: "
+                 + ", ".join(inside[:5]))
+        repeated = _duplicates(other_paths)
+        if repeated:
+            fail("classification.other_paths repeats paths: "
+                 + ", ".join(repeated[:5]))
+
     changed = _strings(manifest.get("changed_paths"))
     if changed is None:
         fail("changed_paths is not a list of strings")
-    elif site_paths is not None and other_paths is not None:
+    else:
+        repeated = _duplicates(changed)
+        if repeated:
+            fail("changed_paths repeats paths: " + ", ".join(repeated[:5]))
+    count = classification.get("changed_path_count")
+    if not isinstance(count, int) or isinstance(count, bool):
+        fail("classification.changed_path_count is not an integer")
+    elif changed is not None and count != len(changed):
+        fail("classification.changed_path_count does not match changed_paths")
+
+    if changed is not None and site_paths is not None and other_paths is not None:
         if sorted(changed) != sorted(site_paths + other_paths):
             fail("changed_paths does not match the classified site and other paths")
         if category == "site-only":
@@ -390,15 +472,25 @@ def validate_manifest(
                 fail("a non-site classification names site paths")
         elif category in EVENT_CATEGORIES and (site_paths or other_paths):
             fail(f"a {category} selection must not be derived from a diff")
-        elif category == "site-only" and not site_paths:
-            fail("a site-only classification names no site path")
+
+    # Event and category must be a legal pair.
+    if event in KNOWN_EVENTS and category in CATEGORIES:
+        allowed = EVENT_CATEGORY_ALLOWED[event]
+        if category not in allowed:
+            fail(f"a {event} run cannot be classified {category!r}; allowed "
+                 f"categories are {', '.join(sorted(allowed))}")
 
     fallback = manifest.get("fallback")
-    if fallback is not None:
-        if fallback not in FALLBACK_REASONS:
-            fail(f"fallback {fallback!r} is not a recognised fail-closed reason")
-        if category in DIFF_CATEGORIES - {"unknown"}:
-            fail(f"fallback {fallback!r} is set but the classification is {category!r}")
+    if fallback is not None and fallback not in FALLBACK_REASONS:
+        fail(f"fallback {fallback!r} is not a recognised fail-closed reason")
+    # An unresolved classification and a fallback are the same state, in both
+    # directions: neither may appear without the other.
+    if category in UNRESOLVED_CATEGORIES and fallback is None:
+        fail(f"a {category} classification must record the fallback reason that "
+             "produced it")
+    if fallback is not None and category not in UNRESOLVED_CATEGORIES:
+        fail(f"fallback {fallback!r} is set but the classification is {category!r}; "
+             "a fallback must be unresolved")
 
     selection = manifest.get("selection")
     if not isinstance(selection, dict):
@@ -417,6 +509,23 @@ def validate_manifest(
     elif mode in SELECTION_MODES and full != (mode == FULL_SELECTION):
         fail("selection.full disagrees with selection.mode; Phase 1a has no "
              "partial selection")
+    if mode in SELECTION_MODES and portable is not None:
+        if (mode == FULL_SELECTION) != portable:
+            fail("selection.mode disagrees with selection.portable_matrix")
+    # The required job runs the recorded command, so what it records must be what
+    # this manifest was validated as selecting.
+    discovery = selection.get("discovery")
+    command = selection.get("command")
+    if portable is True:
+        if discovery != PORTABLE_DIRECTORY:
+            fail(f"a full selection must discover {PORTABLE_DIRECTORY!r}")
+        if command != PORTABLE_DISCOVERY:
+            fail("a full selection must record the command "
+                 f"{PORTABLE_DISCOVERY!r} that the required job runs")
+    elif portable is False:
+        if discovery is not None or command is not None:
+            fail("a site-only selection must not record a discovery directory or "
+                 "command")
 
     modules = _strings(selection.get("modules"))
     omitted = _strings(selection.get("omitted"))
@@ -434,6 +543,17 @@ def validate_manifest(
     if nonexistent:
         fail("selection names modules that do not exist at this revision: "
              + ", ".join(nonexistent[:5]))
+    # Duplicates have to be rejected explicitly: comparing `set(modules)` with the
+    # discovered set would hide a list that repeats an entry.
+    for name, values in (("modules", modules), ("omitted", omitted)):
+        repeated = _duplicates(values)
+        if repeated:
+            fail(f"selection.{name} repeats entries: " + ", ".join(repeated[:5]))
+    overlap = sorted(set(modules) & set(omitted))
+    if overlap:
+        fail("selection.modules and selection.omitted overlap: "
+             + ", ".join(overlap[:5]))
+
     if mode == FULL_SELECTION:
         if portable is False:
             fail("a full selection must run the portable matrix")
@@ -454,8 +574,13 @@ def validate_manifest(
         elif set(omitted) != discovered:
             fail("omitted modules do not match the modules present at this revision")
 
-    if category in ("mixed", "non-site", "unclassified") and portable is False:
+    # Nothing unresolved and nothing that fell back may reduce coverage.
+    if category in ("mixed", "non-site") and portable is False:
         fail(f"a {category} classification must not skip the full matrix")
+    if category in UNRESOLVED_CATEGORIES and portable is False:
+        fail(f"a {category} classification must not skip the full matrix")
+    if fallback is not None and portable is False:
+        fail(f"fallback {fallback!r} must not skip the full matrix")
     if category == "site-only" and portable is True:
         fail("a site-only classification must not run the portable matrix")
 
@@ -479,7 +604,10 @@ def validate_manifest(
     if checks.get("reuse_lint") is not True:
         fail("checks.reuse_lint must be true: licence declarations are the one "
              "check that also runs for a site-only diff")
-    for name in ("packaging_and_install", "static_analysis", "repository_audit"):
+    for name in (
+        "portable_matrix", "packaging_and_install", "static_analysis",
+        "repository_audit",
+    ):
         if portable is not None and checks.get(name) is not portable:
             fail(f"checks.{name} disagrees with the selected scope")
 
@@ -609,9 +737,10 @@ def validate_command() -> int:
         return 1
     problems = validate_manifest(
         manifest,
-        expected_event=os.getenv("EVENT_NAME") or None,
-        expected_portable=os.getenv("EXPECTED_PORTABLE") or None,
-        expected_revision=os.getenv("GITHUB_SHA") or None,
+        expected_event=os.getenv("EVENT_NAME"),
+        expected_portable=os.getenv("EXPECTED_PORTABLE"),
+        expected_revision=os.getenv("GITHUB_SHA"),
+        require_gating=True,
     )
     if problems:
         for problem in problems:
@@ -621,6 +750,17 @@ def validate_command() -> int:
     print(f"Selection manifest valid: {selection['mode']}; "
           f"{len(selection['modules'])} selected module(s), "
           f"{len(selection['omitted'])} omitted module(s).")
+    # Republish the scope that was validated. The required job gates every later
+    # step on these outputs, so the tests it runs are the ones this validation
+    # approved rather than whatever the classifier's job output happened to say.
+    output = os.getenv("GITHUB_OUTPUT")
+    if output:
+        with Path(output).open("a", encoding="utf-8") as stream:
+            stream.write(
+                "portable="
+                f"{'true' if selection['portable_matrix'] else 'false'}\n"
+                f"mode={selection['mode']}\n"
+            )
     _append_summary(_summary(manifest))
     return 0
 

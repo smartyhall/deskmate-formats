@@ -50,10 +50,10 @@
     },
     {
       "name": "classifier_cli_demonstrations",
-      "value": 7,
+      "value": 8,
       "unit": "CLI runs",
       "scope": "campaign",
-      "semantics": "site-only classification and validation, mismatched gated value, missing, empty and malformed manifests, scheduled and manual-dispatch selection",
+      "semantics": "site-only classification; site-only validation accepting the gated value; validation refusing the mismatched gated value; missing, empty and malformed manifests; scheduled selection; manual-dispatch selection. Corrected from seven at independent review, where the same eight recorded runs are listed as eight entries in the companion evidence summary",
       "observed_at": "2026-12-01T00:00:00Z",
       "reset_boundary": null
     },
