@@ -5789,6 +5789,34 @@
       "synthetic_data": true,
       "native_saved": false,
       "native_open_accepted": false
+    },
+    {
+      "path": "corkboard/accounting-paced/DMCORKBD",
+      "size": 2864,
+      "sha256": "97747bf724e91c00632d8b5c2b7778eaebc5a0cefdc9b6bf8e3f65f2e0ce0c41",
+      "application": "DeskMate Corkboard",
+      "version": "03.04.04, RSX",
+      "experiment": "Keyboard input accounting comparison, c7d24b91",
+      "origin": "Native save with Escape on a disposable guest. Extracted from the stopped disk. The production paced control produced identical bytes.",
+      "expected_content": "Four-byte header 1f000000, 'FF INPUT 01\\rALPHA BRAVO CHARLIE', followed by zero padding.",
+      "evidence_class": "Application-generated synthetic native specimen",
+      "evidence_report": "docs/research/86box-input-accounting-reconciliation.md",
+      "synthetic_data": true,
+      "native_saved": true
+    },
+    {
+      "path": "corkboard/accounting-pressure/DMCORKBD",
+      "size": 2864,
+      "sha256": "c763746223df5424616ce45665e82fa1f0b3852c11d42b26a117d386a7d4d607",
+      "application": "DeskMate Corkboard",
+      "version": "03.04.04, RSX",
+      "experiment": "Keyboard input accounting comparison, c7d24b91",
+      "origin": "Native save with Escape on a disposable guest. Extracted from the stopped disk. Character requests had no added settle step.",
+      "expected_content": "Four-byte header 1e000000, 'FF INPUT 01\\rALPHA BRAVO CHARLI', followed by zero padding.",
+      "evidence_class": "Application-generated synthetic native specimen",
+      "evidence_report": "docs/research/86box-input-accounting-reconciliation.md",
+      "synthetic_data": true,
+      "native_saved": true
     }
   ]
 }

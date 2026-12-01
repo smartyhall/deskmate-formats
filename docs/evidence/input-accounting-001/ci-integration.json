@@ -1,0 +1,84 @@
+{
+  "campaign": "c7d24b91",
+  "reviewed_pr": 243,
+  "failed_head": "babc80bea9f523eed9585c725e5ec7e8f0175703",
+  "reconciled_main": "099f1ae639ea7746b140f5750ea9529d71eda37c",
+  "verified_source": "cf6107e308e0a82c6f2f5506f7486b392c9d0431",
+  "failed_run": 46285639367,
+  "failed_step": "Portable tests only (no lab fixtures)",
+  "sole_reported_failure": "test_supervisor_editing.EditingTests.test_packaged_audit_is_existing_project_audit",
+  "jobs": [
+    {
+      "os": "ubuntu",
+      "python": "3.13",
+      "job_id": 141417547141,
+      "ran": 2092,
+      "failures": 1,
+      "skipped": 16
+    },
+    {
+      "os": "ubuntu",
+      "python": "3.14",
+      "job_id": 141417547183,
+      "ran": 2092,
+      "failures": 1,
+      "skipped": 16
+    },
+    {
+      "os": "windows",
+      "python": "3.13",
+      "job_id": 141417547075,
+      "ran": 2092,
+      "failures": 1,
+      "skipped": 33
+    },
+    {
+      "os": "windows",
+      "python": "3.14",
+      "job_id": 141417547126,
+      "ran": 2092,
+      "failures": 1,
+      "skipped": 33
+    }
+  ],
+  "correction": "Copied tools/audit_repository.py byte-for-byte to src/deskmate_formats/supervisor/repository_audit.py. Only the two allowlisted accounting Corkboard fixture paths differed.",
+  "audit_git_blob": "bd4a8a128d10c0e7a842dcc13fe3064f373941c5",
+  "artifacts": {
+    "audit_sha256": "6d46d12573dcaa1c9cb769b8e21955c6cfc26e842832f396c33c1f6995e9a12c",
+    "wheel_sha256": "63ba7a3c7ccd7f8583208495343d28ddc107d7fb0ee82a5682d4a62c6f2c7e1e",
+    "sdist_sha256": "1ffa86e175cd46b9a7bfb5e657cf82900408933a0aa060eabd1b0257399b52cc",
+    "wheel_members": 298,
+    "sdist_members": 3399
+  },
+  "packaging": "Built sdist then wheel from that sdist. Checked the canonical and packaged audit in the sdist, the wheel module, and a fresh wheel installation against the canonical bytes. Neither archive contained a DMCORKBD specimen, PNG, EXE, ROM, or HDS file. Isolated wheel import and project CLI smoke checks passed.",
+  "local_regression": "Failed before synchronization, passed in checkout and against the installed wheel after synchronization.",
+  "local_tests_passed": {
+    "test_supervisor_editing": 1,
+    "test_repository_audit": 46,
+    "test_accounted_input": 12,
+    "test_86box_client": 18,
+    "test_input_delivery": 88,
+    "test_corkboard": 22
+  },
+  "supervisor_editing_filter": "test_packaged_audit_is_existing_project_audit",
+  "local_python": "3.13.17",
+  "ruff": "passed",
+  "reuse": "passed",
+  "repository_audit": "passed",
+  "installed_isolated_audit": {
+    "source_files_checked": 4771,
+    "status": "passed",
+    "application_generated_fixtures_checked": 358,
+    "example_derived_specimens_checked": 11,
+    "listening_wavs_checked": 31,
+    "draw_comparison_artifacts_checked": 558,
+    "documentary_site_images_checked": 164,
+    "third_party_faxback_assets_checked": 10,
+    "synthetic_jsonl_fixtures_checked": 4,
+    "excluded": "Commercial software, private data and unlisted binary files."
+  },
+  "staged_reference_pages": 91,
+  "main_paths_reconciled": 19,
+  "full_local_portable_suite_run": false,
+  "diagnostic": "Retained patched-source C harness passed with GCC 16.2.0. No new native run. Disposition A and prior evidence limits retained."
+}

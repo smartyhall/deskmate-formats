@@ -1,0 +1,82 @@
+{
+  "campaign": "c7d24b91",
+  "reviewed_head": "ffccbdd022bf5fe58d8a2ef111a4ec5890fd1d37",
+  "review_report_sha256": "b30896ec98b6d87abd49267e322a7e164979c7c75d061341b248ab640b800d52",
+  "review_method": "Antigravity source and retained evidence inspection; no test or emulator execution by reviewer.",
+  "reconciled_main": "cddb7ef39c9e6aeb86993797beaef241b095ff94",
+  "compiler": "16.2.0",
+  "compiler_flags": [
+    "-std=c11",
+    "-Wall",
+    "-Werror"
+  ],
+  "harness_sha256": "88b034bf5c6aac45f3dc4a61da2ec7a804d86dd3f4be2ca631f4bcc621eebc65",
+  "source_blob": "e12680af13640d71590ffc8724fdd966b1a8fadf",
+  "emulator_inputs_rehashed": {
+    "production_exe_sha256": "e7e1244588ea721aa239564a43fa2636611ae965ea8431672fdc06d8c12c280d",
+    "experimental_exe_sha256": "3e56b6e9b89ac95a555b88ba875614359d63cf432d17a3dd33d2ab5520035fe1",
+    "revised_exe_sha256": "4360c333cd2696761694d70e21debcee657880d3568ef1e406b14952ea59d74b",
+    "revised_patch_sha256": "5624c5feecc5baebf16266c6fab95325b56120dfe223b34fb230caaba53dc147"
+  },
+  "compiled_checks": {
+    "reviewed_source": {
+      "result": "passed",
+      "assertion": null
+    },
+    "wrong_drop_total": {
+      "result": "mutation detected",
+      "assertion": "key_dropped == 6"
+    },
+    "pending_survives_cancel": {
+      "result": "mutation detected",
+      "assertion": "key_head == key_count"
+    },
+    "accept_zero_padded_generation": {
+      "result": "mutation detected",
+      "assertion": "!key_target_matches(bad_gen[i], \"10\")"
+    }
+  },
+  "nonempty_cancel": {
+    "initial_accepted": 27,
+    "forwarded_before_cancel": 21,
+    "dropped_before_cancel": 3,
+    "pending_before_cancel": 3,
+    "cancelled": 3,
+    "forwarded_after_cancel": 21,
+    "dropped_after_cancel": 6,
+    "pending_after_cancel": 0,
+    "accepted_after_cancel": 27,
+    "second_cancelled": 0,
+    "generation": 2,
+    "sequence": 10,
+    "fixture_keyboard_calls": 1
+  },
+  "qualification_scope": {
+    "compiled": "Extracted target matcher, cancel branch, pump, reset, and keyboard/wait quantum paths.",
+    "synthetic": "Seeded history, token arrays, held state, keyboard callbacks, debugger/clock and response sinks.",
+    "python": "Scripted client wire transcripts and checks of the retained native fixtures.",
+    "native_this_correction": 0,
+    "prior_native_trials_per_comparison_arm": 1,
+    "unqualified": [
+      "full parser and serializer in the harness",
+      "concurrent clients",
+      "nonempty cancellation in a running guest",
+      "native debugger stop",
+      "loss frequency"
+    ]
+  },
+  "portable_tests_passed": {
+    "test_accounted_input": 12,
+    "test_86box_client": 18,
+    "test_input_delivery": 88,
+    "test_corkboard": 22
+  },
+  "audits": {
+    "ruff": "passed",
+    "reuse": "passed",
+    "repository": "passed",
+    "fixtures_checked": 358,
+    "documentary_images_checked": 160,
+    "valid_staged_pages": 90
+  }
+}

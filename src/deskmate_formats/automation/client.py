@@ -379,6 +379,9 @@ class Client:
         the request a monotonic sequence number and reports the queue empty at
         completion: anything else is a partial delivery, not a finished one.
         """
+        if 'stopped' in reply:
+            self.close()
+            raise ProtocolError('key request interrupted before completion')
         if 'seq' not in reply:
             return
         seq, queue, reported = reply.get('seq'), reply.get('queue'), reply.get('events')
