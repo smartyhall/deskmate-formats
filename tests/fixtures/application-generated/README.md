@@ -91,3 +91,19 @@ placeholder year, marker `0x69`, default times and description `FR08 ANNIV`;
 the count rises to `00062` and the index repartitions to `[20,21,21,0]`. SHA-256
 is `b6b8434ea8d05384152e1131fd1526e381ab6c0488126da411da7c7d583d840d`. Both
 files contain only the existing synthetic test contents.
+
+## Telecommunications 005
+
+The `telecom-005/` files preserve one controlled native transfer experiment.
+`snd005-source.bin` and `snd006-source.bin` are **tool-generated** with DOS
+DEBUG in the campaign guest, not application output. `rcv010-destination.bin`
+and `rcv012-destination.bin` are native Telecom receive-row outputs from those
+synthetic sources. Both destinations begin with the virtual modem's 19-byte
+`RING\r\nCONNECT 300\r\n` result text; only the payload after it is file data.
+`rcv010-destination.bin` is 83 bytes and its 64-byte payload is identical at
+offset 19. `rcv012-destination.bin` is 114 bytes: the 128-byte source's first
+`0x1a` (index 95) coincided with the end of the text stream in this session, so
+only 95 payload bytes were written. The stop is consistent with a text-mode EOF
+boundary, but one occurrence does not establish causation or exclude another
+coincident boundary. Neither destination is whole-file identical to its source. See
+[the Telecommunications 005 report](../../../docs/research/deskmate-telecom-005.md).
