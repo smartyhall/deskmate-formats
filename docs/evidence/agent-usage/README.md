@@ -296,6 +296,17 @@ The initial supplemental receipt contract (schema version 1) includes:
   re-analyses of another campaign's preserved run projections. Provider usage is
   unobservable, so the startup receipt records no measurement and the completion
   receipt records campaign workload only, never quota or credits.
+- [CI scheduling and selection manifests startup](freebuff-ci-scheduling-and-selection-manifests-001-20261201-startup.json)
+  and [completion](freebuff-ci-scheduling-and-selection-manifests-001-20261201-completion.json)
+  — receipts for
+  [CI-OPT-002](../../research/ci-scheduling-and-selection-manifests-001-20261201.md).
+  Measurements are the campaign's own 43 focused tests, the 157 discovered module
+  inventory, three REUSE lint passes and seven classifier CLI runs; token, credit
+  and allowance figures remain unknown and absent rather than inferred. Hosted
+  concurrency, artifact plumbing, cron firing and hosted failure propagation are
+  unverified by construction and are recorded as such; no hosted workflow was
+  dispatched, no disposable pull request was created and no main-branch push was
+  manufactured.
 - [Final integration reconciliation](freebuff-performance-harness-reliability-002-20261130-integration-reconciliation.json)
   — receipt for the second integration-only reconciliation of the same campaign,
   this time with `origin/main` at `9dd5bdb` after Telecommunications 004, the CI

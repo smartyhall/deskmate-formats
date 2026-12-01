@@ -1,27 +1,65 @@
+# Portable tests and packaging.
+#
+# The four job names this matrix produces are the repository's required check
+# contexts and must not change. Every run writes a versioned selection manifest
+# (tools/ci_scope.py) as an artifact and each of those four jobs re-validates it
+# before running anything, so a missing, empty, malformed, inconsistent or
+# nonexistent-module selection can never report success.
 name: Portable tests and packaging
+
 on:
   push:
     branches: [main]
   pull_request:
+  # Nightly full qualification. Scheduled runs supplement pull-request testing;
+  # they never replace it for a merge decision.
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+    inputs:
+      full:
+        description: "Run the full test matrix (a dispatch run always does)"
+        type: boolean
+        default: true
+
 permissions:
   contents: read
+
+# Superseded runs of one pull request are cancelled. Every non-pull-request run
+# (push, schedule, workflow_dispatch) gets a group that is unique per run, so a
+# running or queued qualification run can be neither cancelled nor replaced.
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('{0}-pr-{1}', github.workflow, github.event.pull_request.number) || format('{0}-run-{1}', github.workflow, github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   changes:
     runs-on: ubuntu-latest
     outputs:
-      portable: ${{ steps.scope.outputs.portable }}
+      portable: ${{ steps.selection.outputs.portable }}
+      full: ${{ steps.selection.outputs.full }}
+      mode: ${{ steps.selection.outputs.mode }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Classify changes conservatively
-        id: scope
+      - name: Classify changes and write the selection manifest
+        id: selection
         env:
           EVENT_NAME: ${{ github.event_name }}
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           BEFORE_SHA: ${{ github.event.before }}
+          MANUAL_FULL: ${{ inputs.full }}
         run: python tools/ci_scope.py
+      - name: Upload the selection manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-selection-manifest
+          path: ci-selection/selection-manifest.json
+          if-no-files-found: error
+          retention-days: 14
+
   portable:
     needs: changes
     name: ${{ matrix.os }} / Python ${{ matrix.python }}
@@ -35,22 +73,35 @@ jobs:
       PYTHONDONTWRITEBYTECODE: '1'
       PYTHONUTF8: '1'
     steps:
-      - name: Record intentional site-only portable skip
-        if: ${{ needs.changes.outputs.portable == 'false' }}
-        run: echo "Site-only changes; required portable matrix status completed; full tests covered by reference preview."
+      - name: Record site-only selection
+        if: ${{ needs.changes.outputs.mode == 'site-only-licensing' }}
+        run: 'echo "Site-only diff: this required context runs the licence declaration (REUSE) lint and validates the CI selection manifest. The portable suite, packaging, installation, static analysis, repository audit and MCP steps are not run for this diff. The reference site preview workflow runs its source-map, classifier-test, publication-boundary, navigation, build and generated-link checks; it does not run the portable suite or REUSE."'
+      - name: Record full selection
+        if: ${{ needs.changes.outputs.mode == 'full-portable-suite' }}
+        run: 'echo "Full portable selection: this required context runs the portable suite, packaging, installation, static analysis, repository audit and MCP integration steps."'
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: ${{ needs.changes.outputs.portable == 'true' }}
         with:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        if: ${{ needs.changes.outputs.portable == 'true' }}
         with:
           python-version: ${{ matrix.python }}
+      - name: Download the selection manifest
+        uses: actions/download-artifact@v4
+        with:
+          name: ci-selection-manifest
+          path: ci-selection
+      - name: Validate the selection manifest (fail closed)
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          EXPECTED_PORTABLE: ${{ needs.changes.outputs.portable }}
+        run: python tools/ci_scope.py validate
+      - name: Install licence declaration tool (site-only diffs)
+        if: ${{ needs.changes.outputs.portable == 'false' }}
+        run: python -m pip install "reuse[charset-normalizer]"
       - name: Install build and static analysis tools
         if: ${{ needs.changes.outputs.portable == 'true' }}
         run: python -m pip install build ruff "reuse[charset-normalizer]"
       - name: License declarations (REUSE)
-        if: ${{ needs.changes.outputs.portable == 'true' }}
         run: python -m reuse lint
       - name: Build wheel and source archive
         if: ${{ needs.changes.outputs.portable == 'true' }}

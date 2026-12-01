@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "title": "CI scheduling and selection manifests 001 \u2014 sanitized evidence summary",
+  "campaign_id": "ci-scheduling-and-selection-manifests-001",
+  "assignment": "CI-OPT-002 (Phase 1a)",
+  "provider": "Freebuff",
+  "generated_at_utc": "2026-12-01T00:00:00Z",
+  "base_revision": "164200047c5a09fde0385866e9ac695093f603c7",
+  "report": "docs/research/ci-scheduling-and-selection-manifests-001-20261201.md",
+  "plan": "docs/research/ci-performance-improvement-plan-20261129.md",
+  "baseline": "docs/research/ci-performance-baseline-001-20261129.md",
+  "units": {
+    "counts": "integer counts of files, modules, tests or checks as recorded",
+    "exit_codes": "process exit status; 0 is success and 1 is a refused selection"
+  },
+  "measurement_boundaries": {
+    "local": "this campaign's own command runs in one dedicated worktree on 2026-12-01: unittest modules, Ruff, three REUSE lint passes and the classifier CLI demonstrations.",
+    "external_read_only": "the repository ruleset and branch-protection endpoints, read through the GitHub CLI on 2026-12-01. No write, no dispatch and no pull request.",
+    "hosted": "none. No hosted workflow was dispatched, no disposable pull request was created and no main-branch push was manufactured.",
+    "excluded": "no timing measurement was taken; this phase makes no duration claim."
+  },
+  "required_status_checks": {
+    "ruleset_id": 26284411,
+    "ruleset_name": "Protect main \u2014 tested pull requests",
+    "enforcement": "active",
+    "contexts": [
+      "ubuntu-latest / Python 3.13",
+      "windows-latest / Python 3.13",
+      "ubuntu-latest / Python 3.14",
+      "windows-latest / Python 3.14"
+    ],
+    "classic_branch_protection": "absent (404 Branch not protected)",
+    "re_read_at": "2026-12-01",
+    "classification": "observed",
+    "relation_to_change": "unchanged by this campaign; the matrix job name and matrix dimensions that produce these four contexts are preserved literally and asserted by tests/portable/test_ci_workflows.py"
+  },
+  "concurrency": {
+    "expression": "group: ${{ github.event_name == 'pull_request' && format('{0}-pr-{1}', github.workflow, github.event.pull_request.number) || format('{0}-run-{1}', github.workflow, github.run_id) }}; cancel-in-progress: ${{ github.event_name == 'pull_request' }}",
+    "workflows": [
+      ".github/workflows/ci.yml",
+      ".github/workflows/reference-qualification.yml"
+    ],
+    "replaced": "reference-qualification-${{ github.ref }} with cancel-in-progress: true for every event",
+    "pending_run_note": "GitHub queues at most one pending run per group and lets the newest pending run replace the older one, so protection of a queued run depends on a per-run group key and not on cancel-in-progress alone",
+    "classification": "inferred from the committed workflow text; hosted queueing behaviour is unverified"
+  },
+  "selection_manifest": {
+    "path": "ci-selection/selection-manifest.json",
+    "artifact": "ci-selection-manifest",
+    "schema_version": 1,
+    "generator": "tools/ci_scope.py",
+    "modes": [
+      "full-portable-suite",
+      "site-only-licensing"
+    ],
+    "fallback_reasons": [
+      "invalid-revision",
+      "classifier-error",
+      "unsupported-event",
+      "empty-selection"
+    ],
+    "validation": "each of the four required contexts downloads the manifest and runs `python tools/ci_scope.py validate` before any test; a missing, empty, unparsable, inconsistent or nonexistent-module selection fails the job"
+  },
+  "portable_module_inventory": {
+    "value": 157,
+    "unit": "test modules",
+    "scope": "tests/portable at this revision",
+    "note": "155 before this campaign's two new test modules",
+    "classification": "observed"
+  },
+  "verification": [
+    {
+      "check": "tests.portable.test_ci_scope",
+      "result": "6 tests, OK",
+      "exit_code": 0
+    },
+    {
+      "check": "tests.portable.test_ci_selection_manifest",
+      "result": "28 tests, OK",
+      "exit_code": 0
+    },
+    {
+      "check": "tests.portable.test_ci_workflows",
+      "result": "9 tests, OK",
+      "exit_code": 0
+    },
+    {
+      "check": "ruff check tools tests/portable",
+      "result": "all checks passed",
+      "exit_code": 0
+    },
+    {
+      "check": "workflow YAML structure",
+      "result": "ci.yml, reference-qualification.yml and reference-preview.yml parse; concurrency, matrix, triggers, outputs and the unconditional REUSE step match the intended objects",
+      "tool": "js-yaml read-only from a sibling worktree's node_modules, not a project dependency",
+      "exit_code": 0
+    },
+    {
+      "check": "CLI site-only classification (scratch repository, real git diff)",
+      "result": "portable_matrix false, mode site-only-licensing, 2 modules omitted",
+      "exit_code": 0
+    },
+    {
+      "check": "CLI site-only validation, gated value false",
+      "result": "manifest valid",
+      "exit_code": 0
+    },
+    {
+      "check": "CLI site-only validation, gated value true",
+      "result": "refused: portable_matrix disagrees with the value the workflow gated on",
+      "exit_code": 1
+    },
+    {
+      "check": "CLI validation, missing manifest",
+      "result": "refused: selection manifest is missing",
+      "exit_code": 1
+    },
+    {
+      "check": "CLI validation, empty manifest",
+      "result": "refused: selection manifest is empty",
+      "exit_code": 1
+    },
+    {
+      "check": "CLI validation, malformed manifest",
+      "result": "refused: selection manifest is not valid JSON",
+      "exit_code": 1
+    },
+    {
+      "check": "CLI scheduled run",
+      "result": "full-portable-suite, full true, category scheduled, validates",
+      "exit_code": 0
+    },
+    {
+      "check": "CLI manual dispatch with full=false",
+      "result": "full-portable-suite, full true; reason records that a dispatch has no diff base",
+      "exit_code": 0
+    },
+    {
+      "check": "REUSE with a site-image sidecar removed",
+      "result": "reuse lint failed naming website/src/assets/reference/collection-01/ui.desktop.launcher.png",
+      "exit_code": 1
+    },
+    {
+      "check": "REUSE before and after restoring the sidecar",
+      "result": "compliant with REUSE 3.3",
+      "exit_code": 0
+    }
+  ],
+  "not_verified": [
+    "superseded pull-request runs being cancelled on a hosted run",
+    "non-pull-request runs being neither cancelled nor replaced in the hosted queue",
+    "the cross-job artifact download under permissions: contents: read",
+    "the nightly cron firing",
+    "a hosted required context failing on an absent or inconsistent manifest",
+    "a hosted site-only diff failing a required context on a removed licence sidecar"
+  ],
+  "scope_notes": {
+    "unchanged_selection": "routine selection is unchanged apart from the licensing correction; no documentation tiers, Supervisor isolation, sharding, Python tiering, invariant consolidation or caching",
+    "unchanged_publication": "reference-preview.yml and reference-publish.yml are untouched",
+    "unchanged_governance": "no ruleset, branch-protection or merge-authority change",
+    "no_self_merge": "the producing agent does not approve or merge this change"
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff desktop coding agent",
+  "campaign_id": "ci-scheduling-and-selection-manifests-001",
+  "checkpoint": "completion",
+  "observed_at_utc": "2026-12-01T00:00:00Z",
+  "observed_at_note": "Approximate UTC reading at the end of the implementation and its local checks. Exact shell timestamps per command are not recorded; the check order and results are.",
+  "git_revision": "164200047c5a09fde0385866e9ac695093f603c7",
+  "git_revision_note": "The campaign base. A receipt cannot contain the hash of the commit that contains it; the delivered head is recorded on the branch freebuff/ci-scheduling-and-selection-manifests and in the pull request.",
+  "execution_mode": "local desktop agent in one dedicated worktree; local Python 3.13 interpreter for the committed checks; one scratch git repository under the system temporary directory for the site-only classifier demonstration; one temporary removal of a committed REUSE sidecar with immediate restoration under a shell trap. No hosted workflow dispatched, no disposable pull request created, no main-branch push manufactured, no emulator operated and no shared Python installation modified.",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools and not independently verified. No paid provider was connected, no credits purchased and no additional worker dispatched.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "Python 3.13.17 unittest and Ruff; REUSE 6.3.0 (REUSE Specification 3.3); GitHub CLI 2.x REST endpoints",
+    "detail": "The campaign's own unit-test modules, Ruff run, three REUSE lint passes, classifier CLI runs and the repository ruleset endpoint."
+  },
+  "coverage": "Completion of Phase 1a of the CI performance improvement plan: event-aware concurrency groups in the portable matrix and the reference browser qualification workflow; a versioned selection manifest emitted for every run and validated fail-closed in each of the four required contexts; an unconditional licence declaration lint so a site-only diff cannot merge without it; a corrected site-only message; a nightly scheduled full matrix and a manual dispatch full override; 37 new offline tests, documentation, sanitized evidence and these receipts. No routine selection, assertion, timeout, supported platform, interpreter, publication workflow, ruleset or branch protection was changed.",
+  "attribution_limits": "Hosted queueing, artifact plumbing, cron firing and hosted failure propagation are unverified by construction and are listed as such in the report and evidence. Provider allowance, token, credit and quota figures are not observable and are recorded as absent rather than inferred. The workflow YAML structure check used an external parser borrowed read-only from a sibling worktree; that tool is not a project dependency and the check is not part of the test suite.",
+  "status": "completion: implementation, offline tests, documentation, evidence and receipts written; 43 focused tests and Ruff pass; REUSE compliant; no hosted workflow run, no self-merge and no hosted CI polling",
+  "measurements": [
+    {
+      "name": "focused_tests_executed",
+      "value": 43,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "6 in test_ci_scope, 28 in test_ci_selection_manifest and 9 in test_ci_workflows, all passing; the full portable suite was not run for this assignment",
+      "observed_at": "2026-12-01T00:00:00Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "portable_test_modules_at_revision",
+      "value": 157,
+      "unit": "test modules",
+      "scope": "campaign",
+      "semantics": "discovered under tests/portable; 155 before this campaign's two new modules",
+      "observed_at": "2026-12-01T00:00:00Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "reuse_lint_passes",
+      "value": 3,
+      "unit": "lint runs",
+      "scope": "campaign",
+      "semantics": "baseline, sidecar-removed and restored; the removed-sidecar pass failed naming the image and the other two reported compliance with REUSE 3.3",
+      "observed_at": "2026-12-01T00:00:00Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "classifier_cli_demonstrations",
+      "value": 7,
+      "unit": "CLI runs",
+      "scope": "campaign",
+      "semantics": "site-only classification and validation, mismatched gated value, missing, empty and malformed manifests, scheduled and manual-dispatch selection",
+      "observed_at": "2026-12-01T00:00:00Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "hosted_workflows_dispatched",
+      "value": 0,
+      "unit": "workflow dispatches",
+      "scope": "campaign",
+      "semantics": "no hosted run, disposable pull request or main-branch push was created for verification",
+      "observed_at": "2026-12-01T00:00:00Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "ruleset_reads",
+      "value": 1,
+      "unit": "API reads",
+      "scope": "campaign",
+      "semantics": "one read-only request to ruleset 26284411 and one to the classic branch-protection endpoint",
+      "observed_at": "2026-12-01T00:00:00Z",
+      "reset_boundary": null
+    }
+  ],
+  "verification": {
+    "unittest": "43 tests, OK",
+    "ruff": "all checks passed (tools, tests/portable)",
+    "reuse_lint": "compliant with REUSE 3.3 after restoring the sidecar",
+    "workflow_yaml_structure": "parsed successfully with js-yaml from a sibling worktree; concurrency, matrix, triggers, outputs and REUSE step verified",
+    "not_run": "the full portable suite, hosted CI, any emulator, any network dispatch"
+  }
+}
