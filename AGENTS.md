@@ -308,6 +308,26 @@ Challenge scope drift: evidence, consequence, rollback, minimum control.
   the emulator over RDP without the user's explicit approval. Previous use
   disrupted the Windows remote session. Prefer subprocess/Win32 inspection;
   keep background/headless execution an explicit option.
+- **Mouse-ready baseline and preflight — operator decision 2026-12-01.**
+  Configure every newly constructed or revised research base installation for a
+  working guest mouse by default, using compatible emulated hardware and a
+  release-appropriate driver loaded automatically at boot (or the platform's
+  native/integrated mouse support). Verify driver residency and actual guest
+  pointer response after a cold boot, before sealing or relying on the base.
+  Record the driver identity, startup configuration, and qualification result.
+  Omit or disable mouse support only for a specific documented historical,
+  compatibility, or experimental requirement; record the reason and scope.
+  For existing installations, preflight mouse readiness before application
+  experiments. If the driver is missing, not resident, or not working, stop at
+  the earliest safe checkpoint, correct a campaign-owned clone using appropriate
+  private media, reboot and verify it, then resume from a known clean state.
+  Do not spend the campaign forcing keyboard-only workarounds for a missing
+  driver. Do not alter sealed baselines, original media, or another campaign's
+  installation in place; preserve and identify any repaired derivative. A
+  qualified driver does not guarantee that every application control supports
+  pointer input; documented keyboard operation and deliberate keyboard tests
+  remain valid. Follow the [graphical automation runbook](docs/research/graphical-automation-runbook.md)
+  for socket-only preflight and pointer qualification.
 - Keep reusable automation separate from experiment scripts. Portable tests may
   use committed application-generated synthetic-data fixtures but must not need
   ROMs, DeskMate executables, or a live emulator. Preserve experiment outputs
