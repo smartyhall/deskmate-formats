@@ -230,7 +230,15 @@ installation. This page records the observation for campaign
   module. Print Magic is still uncompared. See the
   [FF1 cross-application report](../research/ff1-cross-application-20261129.md).
 - Complete a measured Font Install registration so a project-built face can be
-  selected, rendered and saved in Express Publisher.
+  selected, rendered and saved in Express Publisher. The documented procedure
+  is now established from the manual (copy the face into the font directory,
+  run the Installation Program, tick **Install Atech FastFonts**, highlight and
+  double-click, then press **Install**, twelve faces at a time), the media
+  inventory and the database structure are measured, and the native trial is
+  queued as an executable matrix in the
+  [FR-07B record](../research/express-publisher-font-registration-20261201.md).
+  `DINGBAT2.FF1` is already present in this baseline's font directory but
+  absent from `SLVEFONT.DAT`, so it is the natural unregistered control face.
 - Analyse the existing qualified `SYNTH02.EPD` container against the `.EPB`
   package format, and compare it with additional controlled specimens written
   through the same save path, varying frame count, fonts, and page size rather
