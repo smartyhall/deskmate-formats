@@ -123,6 +123,9 @@
     "website_build": "npm run build in website passed: 104 files written",
     "reference_pages": "python tools/check_reference_pages.py passed: 93 valid staged pages",
     "generated_site": "python website/scripts/check_generated_site.py website/_site / passed: 101 HTML pages, 6243 internal references, 0 issues",
-    "review_corrections": "2026-12-01 targeted review corrections: reconciled P2 probe 1's 64 A-to-B bytes, qualified the 0x1a stop as consistent with text-mode EOF without causation, narrowed the Commands result to tested pointer routes, and separated the connection event from delivery of the CONNECT text"
+    "packaged_audit": "EditingTests.test_packaged_audit_is_existing_project_audit passed; tools/audit_repository.py and src/deskmate_formats/supervisor/repository_audit.py are byte-identical (51059 bytes, SHA-256 415d27b20784d3d57ec8d5c883554622d4fbbe7b3264b30e9d5e523924ae2a46)",
+    "packaged_audit_negative_controls": "tests.portable.test_repository_audit: 47/47 passed against the packaged Supervisor module, including the four Telecom fixture exceptions and the unreviewed-.bin and digest-mismatch negative controls",
+    "installed_wheel": "python -m build --wheel passed; the wheel member and the module imported from a fresh isolated installation are byte-identical to the canonical audit; the installed audit passed with 374 fixtures and the 47-test repository-audit suite passed against it",
+    "review_corrections": "2026-12-01 targeted review corrections: reconciled P2 probe 1's 64 A-to-B bytes, qualified the 0x1a stop as consistent with text-mode EOF without causation, narrowed the Commands result to tested pointer routes, separated the connection event from delivery of the CONNECT text, and synchronized the packaged Supervisor audit with the four Telecom fixture exceptions"
   }
 }
