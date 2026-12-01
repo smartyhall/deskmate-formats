@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff coding agent (desktop client, local filesystem and shell tools)",
+  "campaign_id": "supervisor-reliability-004-marker-availability",
+  "checkpoint": "startup",
+  "observed_at_utc": "2026-12-01",
+  "observed_at_note": "Host date 2026-12-01; exact UTC instant unknown to agent tools.",
+  "git_revision": "164200047c5a09fde0385866e9ac695093f603c7",
+  "git_revision_note": "Starting reference given by the operator, verified to be origin/main after git fetch origin --prune; no newer commit existed.",
+  "execution_mode": "repository and test work in a dedicated provider-managed campaign worktree on one Windows 10 laboratory host; read-only inspection of prior campaigns' research records and of one hosted CI job log through the GitHub CLI; one disposable copy-mode virtual environment created for this campaign; bounded synthetic file and process probes; no emulator, guest or host-input work",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools; recorded as unknown rather than inferred.",
+  "source": {
+    "kind": "manual UI observation",
+    "version": null,
+    "detail": "Agent tool output, interpreter hashes and probe transcripts; the hosted failure is the runner's own published log."
+  },
+  "coverage": "Base verification, a fresh branch off origin/main, the hosted failure log, and the interpreters the fixture can be started under.",
+  "attribution_limits": "One Windows 10 host with CPython 3.13.17 (AMD64). No Python 3.14 interpreter is installed, so the reported interpreter was not reproduced; no POSIX interpreter is available either.",
+  "status": "investigation started; no source file changed at this checkpoint",
+  "measurements": [
+    {
+      "name": "base_commit_verified",
+      "value": 1,
+      "unit": "commits",
+      "scope": "checkpoint",
+      "semantics": "incremental",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "interpreters_resolved",
+      "value": 2,
+      "unit": "interpreters",
+      "scope": "checkpoint",
+      "semantics": "incremental",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    }
+  ],
+  "measurement_note": "Provider allowance, tokens, context size, quota and paid spend remain unobservable and are recorded as unknown rather than zero. This receipt was written after the investigation had begun and no clock reading was taken at startup; the date is the host date.",
+  "private_evidence": "Probe scripts, their transcripts, the disposable virtual environment and the fetched job log stay outside Git."
+}

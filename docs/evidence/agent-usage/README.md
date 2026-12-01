@@ -314,10 +314,24 @@ The initial supplemental receipt contract (schema version 1) includes:
   byte-identical re-check of PR #251's measurement records, the regeneration
   round trip that reproduced the committed evidence bytes, and the focused
   tests, packaging build, repository audit, Ruff and REUSE checks on the merged
-  tree. The hosted matrix passing at `80321b0` is recorded as a bounded negative
-  observation, not a fix. No measurement was repeated, no research reopened, no
+  tree. The hosted matrix passing at `80321b0` is recorded as a bounded   negative observation, not a fix. No measurement was repeated, no research reopened, no
   full-suite run, emulator, production Supervisor path or hosted CI poll was
   taken.
+- [Supervisor reliability 004 startup](freebuff-supervisor-reliability-004-20261201-startup.json)
+  and [completion](freebuff-supervisor-reliability-004-20261201-completion.json)
+  — receipts for the
+  [Windows marker availability record](../../research/supervisor-reliability-004-windows-marker-availability-20261201.md),
+  which attributes the `PermissionError` that PR #252's Windows leg reported on
+  the process-tree fixture's synthetic marker. Measurements are the campaign's
+  own five bounded probes, its old-versus-new control and the focused fixture
+  module under the system and copy-mode interpreters; token, credit and
+  allowance figures remain unknown and absent rather than inferred. The
+  campaign reproduces the hosted exception from the fixture's own read and
+  replacement, records that a sharing refusal and a permanent denial are the
+  same exception by every field Python exposes, and therefore corrects the
+  fixture with a fourth marker state and a bounded wait that raises the
+  retained refusal instead of converting it. No production Supervisor module,
+  assertion, timeout or retry was changed, and no hosted CI was polled.
 
 Freebuff's initial read-only evaluation reported that its agent tools did not
 expose model identity, context size or quota. The desktop model selector and
