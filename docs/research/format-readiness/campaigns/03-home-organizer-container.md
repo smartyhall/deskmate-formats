@@ -1,6 +1,10 @@
 # FR-03: Home Organizer shared container qualification
 
-Status: **proposed, not authorized**. Planning document only.
+Status: **executed 2026-11-29** by `format-FR03-home-organizer-container`
+(Freebuff). Results, the cross-application container tables and the blocked
+native rows are in [the container report](../../home-organizer-container-20261129.md)
+with its [sanitized evidence](../../../evidence/fr03-home-organizer-container-20261129.json).
+This document remains the specification, not the result.
 
 Matrix campaign: `fr03-home-organizer-container`. Readiness rows:
 `information-center.infocntr-db.361`,
@@ -170,6 +174,51 @@ installed trees remain private. No new documentary images are required.
 One exclusive RSX guest. The comparison analysis is offline and may run in
 parallel in a separate worktree because it only reads committed or private
 copies. Do not let the offline arm write into the guest's tree.
+
+## Execution record (2026-11-29)
+
+| Row | Outcome |
+| --- | --- |
+| H10 | Measured. Opening Home Organizer and leaving changed no database; only `DESKTOP.CFG`'s selection block moved. |
+| NB0 (added control) | Measured 3/3. Opening Financial Notebook and viewing a card rewrote one byte: its `Bookmark` `A`→`N`. |
+| H11–H18 | Blocked. Neither the Collections category control nor the Financial Notebook add-record control could be reached; both need their own qualification step. No insertion, edit, deletion or cancel was performed. |
+| Container statement | Completed. 19 databases, 44 table descriptors, seven Home Organizer programs, one shared grammar with per-application schemas. |
+| MemoryMate comparison | Completed offline and refuted for the two measured files. filePro deferred, not installed. |
+
+The corpus was wider than this specification assumed: the installation ships 19
+Home Organizer databases, not the three laboratory files. Reading them answered
+the container question without new native sessions, and the native arm was used
+only for controls.
+
+### Review corrections (2026-11-29)
+
+The first submission failed two review findings against the inspector, both
+reproduced through its command line: JSON mode raised `TypeError` on the raw byte
+tokens in `raw_tokens` and `sort_ordinals`, and text mode raised `KeyError`
+for a table with no rows because `next_id_rule` was only computed when live rows
+existed. JSON mode now writes each byte string as `{"hex": "..."}`, text mode
+names the no-row case `empty` and prints tokens as hexadecimal, and
+command-line tests over committed fixtures pin both. The inspector's bounds were
+re-reviewed in the same round: the input size, header-page page-map slot and
+numeric token fields are now refused explicitly rather than raising. The hosted
+portable job's `test_packaged_audit_is_existing_project_audit` failure came from
+the fixture allowlist entry reaching only `tools/audit_repository.py`; the
+packaged copy was restored byte-identically. No new native sessions were run and
+the H11–H18 blocked rows are unchanged.
+
+### Integration reconciliation (2026-11-30)
+
+`main` `128a730` was merged at `3ff64bb`. Two files conflicted and both were
+additive: the usage ledger's receipt list and the application-generated fixture
+manifest. Each keeps both campaigns' blocks verbatim, so the manifest carries 366
+fixtures with no duplicate path. The format-readiness matrix, the campaign list,
+`docs/compatibility.md`, `docs/inventory.md`, the site page map and the audit
+allowlist merged cleanly; the merged matrix holds eight campaigns, 22 families
+and 41 profiles, and `tools/audit_repository.py` and its packaged copy stay
+byte-identical (49,822 bytes) with both sides' entries. Nothing in this
+campaign's inspector changed: one supported profile, the same bounds, the same
+lossless JSON byte form and the empty-table rule, and its 31 table and
+command-line tests. No native session was run and no profile was added.
 
 ## Deliverables
 

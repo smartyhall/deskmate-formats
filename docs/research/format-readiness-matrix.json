@@ -1047,7 +1047,8 @@
       "fixtures_private": 4,
       "differential_experiments": [
         "synthetic message save and reopen",
-        "Corkboard-shared note read/write from the dashboard"
+        "Corkboard-shared note read/write from the dashboard",
+        "no-edit open and exit with a whole-tree control (2026-11-29 FR-03)"
       ],
       "known_tools": {
         "readers": [
@@ -1065,15 +1066,17 @@
       "independent_reader": "yes: application-specific profile with directory-tail handling",
       "independent_writer": "no",
       "known_regions": [
-        "directory page",
+        "directory page with the 02 03 tail",
         "DBCOLS and INFO schema",
         "six named fields",
-        "M and P rows"
+        "M and P row types",
+        "Date as ASCII YYYYDDD",
+        "Time as ASCII h:mm am/pm"
       ],
       "unresolved": [
         "write path and row lifecycle",
         "dashboard-to-DB relationship",
-        "non-message record types"
+        "reminder and voice record types"
       ],
       "cross_version": "RSX only",
       "native_acceptance": "not applicable: no writer",
@@ -1081,7 +1084,7 @@
         "no writer",
         "not in the Workbench"
       ],
-      "next_experiment": "one synthetic message insertion with a tool-generated row, then native reopen",
+      "next_experiment": "qualify the dashboard message-entry control, then insert one message with a non-message type",
       "resources": [
         "RSX guest"
       ],
@@ -1090,7 +1093,9 @@
       ],
       "evidence": [
         "docs/research/deskmate-corkboard-20261123.md",
-        "docs/research/deskmate-rsx-oem-recovery-20261122.md"
+        "docs/research/deskmate-rsx-oem-recovery-20261122.md",
+        "docs/research/home-organizer-container-20261129.md",
+        "docs/evidence/fr03-home-organizer-container-20261129.json"
       ],
       "uncertainty": "moderate",
       "readiness": {
@@ -1134,7 +1139,8 @@
       ],
       "fixtures_private": 4,
       "differential_experiments": [
-        "loan entry and no-password control"
+        "loan entry and no-password control",
+        "no-edit open and exit: Bookmark A to N rewrite, three identical runs (2026-11-29 FR-03)"
       ],
       "known_tools": {
         "readers": [
@@ -1154,20 +1160,23 @@
       "known_regions": [
         "directory",
         "named schema",
-        "type codes A and P"
+        "type codes A and P",
+        "Amount1 as ASCII cents without a decimal point",
+        "Bookmark as an A/N current-record marker"
       ],
       "unresolved": [
-        "field semantics beyond names",
-        "amount encodings",
+        "Amount2/3/4 defaults for other card types",
+        "date fields on cards",
         "edit and delete lifecycle"
       ],
       "cross_version": "Retail Home Organizer not tested",
       "native_acceptance": "not applicable: no writer",
       "blockers": [
-        "no typed field decoding",
-        "no writer"
+        "no typed decoding for non-loan cards",
+        "no writer",
+        "add-record control not qualified"
       ],
-      "next_experiment": "one controlled amount/date change and a second record insert",
+      "next_experiment": "qualify the add-record control, then insert one loan and change one amount in separate sessions",
       "resources": [
         "RSX guest"
       ],
@@ -1175,7 +1184,9 @@
         "dmdb.shared-framing"
       ],
       "evidence": [
-        "docs/research/deskmate-corkboard-20261123.md"
+        "docs/research/deskmate-corkboard-20261123.md",
+        "docs/research/home-organizer-container-20261129.md",
+        "docs/evidence/fr03-home-organizer-container-20261129.json"
       ],
       "uncertainty": "high for field semantics",
       "readiness": {
@@ -1219,7 +1230,8 @@
       ],
       "fixtures_private": 4,
       "differential_experiments": [
-        "two-item collection and one edited item"
+        "two-item collection and one edited item",
+        "stock template corpus across eleven collections (2026-11-29 FR-03)"
       ],
       "known_tools": {
         "readers": [
@@ -1239,12 +1251,15 @@
       "known_regions": [
         "directory",
         "named schema",
-        "type codes D, B, P, C"
+        "type codes D, B, P, C",
+        "category table encoded name 08 value 08 with Field5 as its count",
+        "card amount as ASCII cents",
+        "D row field labels"
       ],
       "unresolved": [
         "CategoryID relationships",
-        "Field1-6 semantics",
-        "delete and reorder"
+        "whether a card insert ever retires rather than compacts",
+        "delete and reorder controls"
       ],
       "cross_version": "Retail Home Organizer not tested",
       "native_acceptance": "not applicable: no writer",
@@ -1252,7 +1267,7 @@
         "no typed decoding",
         "no writer"
       ],
-      "next_experiment": "category add and item delete with matched controls",
+      "next_experiment": "qualify the Add Categories and card controls, then add one category and one card",
       "resources": [
         "RSX guest"
       ],
@@ -1260,7 +1275,9 @@
         "dmdb.shared-framing"
       ],
       "evidence": [
-        "docs/research/deskmate-corkboard-20261123.md"
+        "docs/research/deskmate-corkboard-20261123.md",
+        "docs/research/home-organizer-container-20261129.md",
+        "docs/evidence/fr03-home-organizer-container-20261129.json"
       ],
       "uncertainty": "high for semantics",
       "readiness": {
@@ -1327,7 +1344,7 @@
         "no qualified installation",
         "no specimen"
       ],
-      "next_experiment": "defer until the shared Home Organizer container campaign can mount the media",
+      "next_experiment": "the shared container is now measured for seven Home Organizer programs; create one CookBook database to add the eighth",
       "resources": [
         "disposable guest",
         "Home Organizer media"
@@ -1337,7 +1354,8 @@
       ],
       "evidence": [
         "docs/research/historical-utility-registry.json",
-        "docs/ecosystem/catalog.json"
+        "docs/ecosystem/catalog.json",
+        "docs/research/home-organizer-container-20261129.md"
       ],
       "uncertainty": "high",
       "readiness": {
@@ -1740,7 +1758,8 @@
       "fixtures_committed": [
         "tests/fixtures/application-generated/calendar/",
         "tests/fixtures/application-generated/addressbook/",
-        "tests/fixtures/application-generated/filer/"
+        "tests/fixtures/application-generated/filer/",
+        "tests/fixtures/application-generated/notebook/"
       ],
       "fixtures_private": 204,
       "differential_experiments": [
@@ -1748,7 +1767,9 @@
         "Filer deletion and chain growth",
         "Home Organizer schema comparison",
         "Calendar index repartition",
-        "Filer positional identifiers and fit-in-page allocation (2026-11-29)"
+        "Filer positional identifiers and fit-in-page allocation (2026-11-29)",
+        "19-file Home Organizer container comparison over seven programs (2026-11-29)",
+        "record-ID width above 255 and next-ID = max(ID)+1 (2026-11-29)"
       ],
       "known_tools": {
         "readers": [
@@ -1776,15 +1797,18 @@
         "index headers and entries",
         "row framing",
         "packed-12 chains",
-        "retired-row framing"
+        "retired-row framing",
+        "two-byte big-endian record ID with type bits",
+        "retired-row deleted token",
+        "per-application directory tails and creation signatures"
       ],
       "unresolved": [
         "actual INT E0 vector and DS:2A62 callee (#25)",
         "record-operation consumer dispatch",
         "general allocator",
         "deletion, compaction and reuse policy across applications",
-        "collation and next-ID policy",
-        "header map"
+        "header map",
+        "which application path retires a row instead of compacting it"
       ],
       "cross_version": "3.03 and 3.05 resource hashes differ; structure shared but not proven identical",
       "native_acceptance": "not applicable",
@@ -1804,7 +1828,9 @@
         "docs/research/database-components.md",
         "docs/research/database-call-review.md",
         "docs/research/dmdb-page-allocator.md",
-        "docs/research/ghidra-dos-binary-analysis.md"
+        "docs/research/ghidra-dos-binary-analysis.md",
+        "docs/research/home-organizer-container-20261129.md",
+        "docs/evidence/fr03-home-organizer-container-20261129.json"
       ],
       "uncertainty": "low for inspected structure; high for implementation identity and allocation policy",
       "readiness": {
@@ -1839,7 +1865,8 @@
       "platform": "DOS/DeskMate 3.x",
       "documentation": [
         "docs/research/typography-lab-20261119.md",
-        "docs/research/draw-fonts-20261119.md"
+        "docs/research/draw-fonts-20261119.md",
+        "docs/research/ff1-cross-application-20261129.md"
       ],
       "private_media": "retained",
       "native_environment": "installed",
@@ -1847,13 +1874,19 @@
       "input_navigation": "qualified via Draw and Text font selection",
       "native_creation": "qualified: native installation of a generated resource",
       "cold_reopen": "qualified",
-      "fixtures_committed": [],
+      "fixtures_committed": [
+        "tests/fixtures/application-generated/fonts/fr07-marker-base.ff1",
+        "tests/fixtures/application-generated/fonts/fr07-marker-extended.ff1"
+      ],
       "fixtures_private": 672,
       "differential_experiments": [
         "672-glyph outline walk",
         "oblique grids",
         "native install and byte map",
-        "SVG and raster comparison milestones"
+        "SVG and raster comparison milestones",
+        "2026-11-29 cross-application structural comparison of installed publisher faces",
+        "Express Publisher font-directory presence versus registered font list",
+        "marker face with per-slot binary identity and varied advances"
       ],
       "known_tools": {
         "readers": [
@@ -1868,12 +1901,14 @@
         "converters": [
           "SVG",
           "geometric face",
-          "interchange"
+          "interchange",
+          "font_profile.compare"
         ],
         "repair": []
       },
       "executable_analysis": [
-        "Draw font references; no dedicated consumer trace"
+        "Draw font references; no dedicated consumer trace",
+        "Express Publisher FONTINST.PDM and INSTALL.PDM font-install path strings"
       ],
       "independent_reader": "yes",
       "independent_writer": "yes: resource construction and editing",
@@ -1882,19 +1917,22 @@
         "descriptors",
         "bank descriptor",
         "glyph outlines",
-        "trailing data"
+        "trailing data",
+        "Express Publisher slvefont.dat and mstrfont.dat font database"
       ],
       "unresolved": [
         "exported (non-outline) font variants",
-        "First Publisher/Express face coverage",
+        "Express Publisher registration record and per-face metrics table",
+        "first-party acceptance of the extended bd7a010101 profile",
         "padding rules across tools"
       ],
-      "cross_version": "measured 3.05 and Draw II faces; not all FF1 producers",
-      "native_acceptance": "qualified: generated resource installed and rendered natively",
+      "cross_version": "measured 3.05 Draw/Text and Draw II faces; Express Publisher 1.00 ships and consumes both measured profiles; First Publisher 2.01 ships no FF1 and no DeskMate font module",
+      "native_acceptance": "qualified for Draw and Text 03.05; Express Publisher registration unmeasured",
       "blockers": [
+        "Express Publisher needs registration in slvefont.dat through Font Install",
         "not every third-party face is mapped"
       ],
-      "next_experiment": "install one generated face in Express Publisher and First Publisher and compare acceptance",
+      "next_experiment": "complete the Express Publisher Font Install registration with its media, then render, save and cold-reopen the marker face",
       "resources": [
         "one guest with publishing applications"
       ],
@@ -1902,7 +1940,8 @@
       "evidence": [
         "docs/research/typography-lab-20261119.md",
         "docs/research/draw-ii-20261119.md",
-        "docs/research/draw-font-style-word-20261120.md"
+        "docs/research/draw-font-style-word-20261120.md",
+        "docs/research/ff1-cross-application-20261129.md"
       ],
       "uncertainty": "low for outline resources; moderate for producer variants",
       "readiness": {
@@ -1913,7 +1952,7 @@
         "independent_decoding": "repeatable",
         "independent_encoding": "repeatable",
         "native_interoperability": "repeatable",
-        "cross_version_interoperability": "preliminary",
+        "cross_version_interoperability": "bounded",
         "workbench_integration": "bounded"
       }
     },
@@ -2361,7 +2400,8 @@
       ],
       "platform": "bundled DeskMate 03.05.00 runtime",
       "documentation": [
-        "docs/ecosystem/application-library-express-publisher.md"
+        "docs/ecosystem/application-library-express-publisher.md",
+        "docs/research/ff1-cross-application-20261129.md"
       ],
       "private_media": "retained",
       "native_environment": "installed",
@@ -2373,7 +2413,8 @@
       "fixtures_private": 2,
       "differential_experiments": [
         "clean application-written page and cold reopen (SYNTH02)",
-        "earlier duplicated-fragment save (SYNTH01)"
+        "earlier duplicated-fragment save (SYNTH01)",
+        "installed FF1 faces and registered font list (2026-11-29)"
       ],
       "known_tools": {
         "readers": [],
@@ -2388,12 +2429,15 @@
       ],
       "independent_reader": "no",
       "independent_writer": "no",
-      "known_regions": [],
+      "known_regions": [
+        "FF1 font directory, slvefont.dat and mstrfont.dat"
+      ],
       "unresolved": [
         "container layout",
         "page object model",
         "relationship to Draw and Text",
-        "EPT role"
+        "EPT role",
+        "FONTINST registration record layout and metrics units"
       ],
       "cross_version": "one release",
       "native_acceptance": "not applicable: no writer",
@@ -2410,7 +2454,8 @@
       ],
       "evidence": [
         "docs/ecosystem/application-library-express-publisher.md",
-        "docs/research/graphical-input-qualification-001.md"
+        "docs/research/graphical-input-qualification-001.md",
+        "docs/research/ff1-cross-application-20261129.md"
       ],
       "uncertainty": "high",
       "readiness": {
@@ -2531,9 +2576,11 @@
       ],
       "independent_reader": "no",
       "independent_writer": "no",
-      "known_regions": [],
+      "known_regions": [
+        "MEMODATA.KEY fixed-length binary key records",
+        "MEMODATA.XXT fixed-width index table"
+      ],
       "unresolved": [
-        "whether the store is DMDB-based",
         "record layout",
         "index and search structure"
       ],
@@ -2541,10 +2588,9 @@
       "native_acceptance": "not applicable",
       "blockers": [
         "one synthetic card only",
-        "total record count not enumerated",
-        "no structural inspection"
+        "total record count not enumerated"
       ],
-      "next_experiment": "offline header comparison against the measured DMDB profile; do not assume a shared implementation",
+      "next_experiment": "map the KEY record and XXT index entries; the DMDB comparison is settled for these files",
       "resources": [
         "offline only"
       ],
@@ -2553,14 +2599,16 @@
       ],
       "evidence": [
         "docs/ecosystem/application-library-memorymate.md",
-        "docs/evidence/application-library-002/README.md"
+        "docs/evidence/application-library-002/README.md",
+        "docs/research/home-organizer-container-20261129.md",
+        "docs/evidence/fr03-home-organizer-container-20261129.json"
       ],
-      "uncertainty": "high; the shared-implementation hypothesis is untested",
+      "uncertainty": "high for layout; the DMDB container hypothesis is refuted for the two measured files",
       "readiness": {
         "historical_identification": "bounded",
         "native_environment": "bounded",
         "native_specimen_generation": "bounded",
-        "structural_understanding": "not-investigated",
+        "structural_understanding": "preliminary",
         "independent_decoding": "not-investigated",
         "independent_encoding": "not-investigated",
         "native_interoperability": "not-investigated",
@@ -2741,7 +2789,9 @@
       "cold_reopen": "not established",
       "fixtures_committed": [],
       "fixtures_private": null,
-      "differential_experiments": [],
+      "differential_experiments": [
+        "five FNT libraries parsed and whole distribution searched for FF1 (2026-11-29)"
+      ],
       "known_tools": {
         "readers": [],
         "writers": [],
@@ -2761,14 +2811,14 @@
       "unresolved": [
         "PUB container",
         "WID role",
-        "FNT variant versus FF1"
+        "FNT glyph payload grammar"
       ],
       "cross_version": "one release",
       "native_acceptance": "not applicable",
       "blockers": [
         "no native document"
       ],
-      "next_experiment": "create one native publication, then compare its font resources with FF1",
+      "next_experiment": "create one native publication, then inventory the FNT and WID selection it stores",
       "resources": [
         "disposable RSX guest"
       ],
@@ -2777,15 +2827,16 @@
       ],
       "evidence": [
         "docs/ecosystem/catalog.json",
-        "docs/ecosystem/acquisitions.md"
+        "docs/ecosystem/acquisitions.md",
+        "docs/research/ff1-cross-application-20261129.md"
       ],
       "uncertainty": "high",
       "readiness": {
         "historical_identification": "bounded",
         "native_environment": "bounded",
         "native_specimen_generation": "not-investigated",
-        "structural_understanding": "not-investigated",
-        "independent_decoding": "not-investigated",
+        "structural_understanding": "bounded",
+        "independent_decoding": "preliminary",
         "independent_encoding": "not-investigated",
         "native_interoperability": "not-investigated",
         "cross_version_interoperability": "not-investigated",
@@ -2838,7 +2889,7 @@
       "blockers": [
         "not installed"
       ],
-      "next_experiment": "defer until a database-family campaign needs comparative evidence",
+      "next_experiment": "defer: media retained but not installed, and FR-03 confirmed installation is out of scope",
       "resources": [
         "disposable guest"
       ],
@@ -3771,14 +3822,16 @@
         "named DMDB binding sequences in all three principal applications",
         "separate per-application schemas",
         "different deletion outcomes between Filer and Calendar",
-        "Filer create, insert, sort, delete and ID-reuse series with DBrepair outputs as a check"
+        "Filer create, insert, sort, delete and ID-reuse series with DBrepair outputs as a check",
+        "44 table descriptors across 19 Home Organizer databases share one page, directory, schema, index and row grammar while seven schemas differ (FR-03)",
+        "two creation signatures, three directory-tail variants and two deletion outcomes inside the same container (FR-03)"
       ],
       "competing": [
         "H1 common engine",
         "H2 shared low-level structure with application-specific storage (currently best supported)",
         "H3 copied conventions without shared implementation"
       ],
-      "discriminating_experiment": "Perform the same create, insert, delete and exit sequence in two applications and compare index behaviour, next-ID policy and free-space accounting; combine with one instruction-synchronised stop at the DMDB binding.",
+      "discriminating_experiment": "Compare the same create, insert, delete and exit sequence in a Home Organizer application and Filer, then take one instruction-synchronised stop at the DMDB binding; the container comparison is done and cannot separate the remaining explanations.",
       "campaign": "fr03-home-organizer-container"
     },
     {
@@ -3787,11 +3840,13 @@
       "evidence": [
         "both are native DeskMate applications with retained media",
         "MemoryMate has one extracted record file and no structural inspection; filePro has no specimen",
-        "catalog notes name no storage mechanism"
+        "catalog notes name no storage mechanism",
+        "MEMODATA.KEY (3,118 bytes) and MEMODATA.XXT (25,292 bytes) are not whole 1,024-byte pages and contain no DBCOLS or framed-row terminator (FR-03)",
+        "the DMDB-compatible explanation is refuted for these two files"
       ],
       "competing": [
-        "independent storage",
-        "DMDB-compatible container",
+        "independent storage (measured)",
+        "DMDB-compatible container (refuted for the measured files)",
         "bundled third-party engine"
       ],
       "discriminating_experiment": "Compare the first 1,024 bytes and the schema table of a MemoryMate store with the measured DMDB profile, then attempt one generic read only if the container matches.",

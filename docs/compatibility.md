@@ -17,6 +17,43 @@ and hash and preserves the original document. The RSX raster and
 offline FIG editor have their own measured profiles. See
 [Draw II evidence](research/draw-ii-20261119.md).
 
+## Font resources across applications
+
+`deskmate-font compare CANDIDATE --target TARGET` reports whether a resource
+satisfies the measured reader conditions of a named consumer. Targets are
+DeskMate Draw and Text 03.05, Express Publisher 1.00 and PFS: First Publisher
+2.01. The candidate may be FF1 or another container, and need not parse as FF1:
+a First Publisher `FNT` library, a damaged FF1 file and an unrelated file each
+produce a report rather than an error.
+
+Each report keeps the gates apart. `checks` are the reader's structural
+preconditions, including a `glyph_outlines` check that decodes every glyph
+payload, and `structural` summarises them as `pass`,
+`pass-with-unmeasured-preconditions` or `fail`. `stages` then records
+`registration`, `native_loading`, `glyph_rendering` and
+`measured_interoperability` separately and leaves them `unmeasured` unless that
+evidence exists. No report claims that the consumer renders anything.
+
+Measured limits, from the
+[FF1 cross-application report](research/ff1-cross-application-20261129.md):
+
+- Draw and Text 03.05 scan the DeskMate directory for `*.FF1`; a
+  single-variant resource built by this project installed, rendered, saved and
+  reopened there.
+- Express Publisher 1.00 ships DeskMate's own Cobb, Dixon and Marin files
+  byte-for-byte, plus two faces in the second observed outline profile. It
+  registers faces in its own `SLVEFONT.DAT` database through Font Install, so a
+  valid FF1 lying in its font directory is **not** listed. Registration is
+  unmeasured, so no Express Publisher rendering, save or reopen is claimed.
+- First Publisher 2.01 does not consume FF1 at all: its `FNT` libraries are
+  big-endian resource maps of bitmap `FONT` strikes and its distribution has no
+  FF1 resource and no DeskMate font module.
+
+Round trips through modern outlines preserve outlines and nominal advances.
+They do not preserve the other nine descriptors of a ten-descriptor face, and
+they do not produce the per-face metrics that Express Publisher keeps outside
+the FF1 file.
+
 ## Worksheet construction
 
 `deskmate_formats.worksheet_writer` is an experimental, opt-in builder, not a
@@ -42,6 +79,21 @@ invariants on request; default reading is unchanged. See the
 The reader `corkboard.parse_bytes()` inspects the measured **2,864-byte** ASCII/CR/NUL file and preserves both header words and residual bytes. The separate construction API (`create_note`, `update_note`, `clear_note`) reproduces published application-created notes byte for byte; every construction policy, including residual-byte preservation and the explicit above-capacity override, is a documented choice. Neither path infers an unknown header word. The matched two-line file was byte-identical for Personal DeskMate 2 **01.00.00** (`DMNOTEPD`), RSX OEM DeskMate **03.04.04** (`DMCORKBD`), and the tested SL/2 ROM Desktop with **03.03.01** program disks. Generic **03.05.00** produced a separate longer specimen with the same fixed layout. This is bounded edition evidence, not general cross-version support. [Format reference](reference/deskmate-corkboard-format.md)
 
 The RSX Information Center **3.61** dashboard and Corkboard share `DMCORKBD`, but its pinned messages live in a distinct `INFOCNTR.DB` DMDB-style database. The measured Information Center, Financial Notebook `NOTEBOOK.DB`, Collections `.COL`, and Filer files have common low-level indexed framing and distinct schemas. The Information Center parser uses an application-specific profile; the generic reader does not automatically accept its nonzero directory tail. Static DMDB call sites do **not** prove runtime dispatch or identical deletion, sorting, or allocation semantics. [Native experiments](research/deskmate-corkboard-20261123.md)
+
+All seven Home Organizer programs keep their records in that same container
+grammar: 1 KiB pages, a directory page of table descriptors, a DBCOLS
+self-schema, indexed data pages and two-byte record IDs whose high bits carry the
+row type. Nineteen databases and 44 table descriptors were measured; seven
+schemas differ, three files carry a two-byte `02 03` directory tail, four carry
+a `03FIL` creation signature, and two deletion outcomes appear inside the same
+container. A table may hold more than 255 live rows (`TRAVEL.DB` reaches ID 314),
+and the next-ID token is `max(ID) + 1`, not `16 + live rows`, once a row has been
+removed. Information Center message dates are ASCII `YYYYDDD`, times are ASCII
+`h:mm am/pm`, Financial Notebook loan amounts are ASCII cents, and Collections
+category rows store `name 08 value 08` pairs. Opening Financial Notebook rewrites
+the displayed card's `Bookmark` byte from `A` to `N` even when nothing is edited,
+so a no-edit session is not byte-identical. No writer exists for any of these
+files. [Shared container qualification](research/home-organizer-container-20261129.md)
 
 Filer 3.05 keeps edits in memory until a clean close, numbers records by row position rather than identity, compacts after a delete without reusing freed space, and refuses nothing at the framing level that the shared reader now has evidence for. Its optional writer, `deskmate_formats.filer_writer`, is pinned to the measured QRECORD `K`-column profile; it reproduces the native one-record file byte-for-byte, its output was accepted by native Filer with no byte changed, and it refuses every other schema, page count, retired-row state, index state, field type and collation. Appending to a nonempty table remains structural extrapolation. Eleven published CARMAINT specimens document the native lifecycle states, and the shared parser's default acceptance is unchanged. [Lifecycle and allocator report](research/filer-lifecycle-20261129.md)
 

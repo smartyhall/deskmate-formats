@@ -1,0 +1,3292 @@
+{
+ "schema_version": 1,
+ "campaign": "fr03-home-organizer-container",
+ "owner": "Freebuff (format-FR03-home-organizer-container)",
+ "as_of": "2026-11-29",
+ "base_commit": "cddb7ef39c9e6aeb86993797beaef241b095ff94",
+ "sources": {
+  "emulator_sha256": "e7e1244588ea721aa239564a43fa2636611ae965ea8431672fdc06d8c12c280d",
+  "machine": "rsx-corkboard-20261123",
+  "machine_magic": "rsx-dos5-working.img",
+  "machine_image_sha256": "6e1977e5ac801bb97386ba8d1a85d030c84af26f9dee010e67a0a2625f7cbd6c",
+  "extracted_files": 414,
+  "extraction_tool": "7-Zip 26.05",
+  "automation_seed": 3,
+  "transport": "authenticated loopback socket, visible launch, port 8773"
+ },
+ "scope": {
+  "offsets": "zero-based inclusive start, exclusive end",
+  "absent": "sha256 values identify private commercial-media files; their bytes are not published",
+  "counters": "read from application-closed files only"
+ },
+ "corpus": [
+  {
+   "name": "ACCOUNTS.DB",
+   "bytes": 10240,
+   "sha256": "be7c88f5750b63448b1261cacb5bf6282dee1bdfd90423c2435730cbc76495d6",
+   "pages": 10,
+   "magic": "0346494c",
+   "directory_marker": 1171,
+   "directory_tail": "",
+   "tables": [
+    {
+     "name": "DBCOLS",
+     "data_page": 2,
+     "index_page": 3,
+     "columns": 6,
+     "count": 30,
+     "deleted": 0,
+     "next_id": 46,
+     "live": 30,
+     "retired": 0,
+     "retired_ids": [],
+     "contiguous_from_16": true,
+     "id_min": 16,
+     "id_max": 45,
+     "schema": [
+      [
+       "cname",
+       80,
+       "C"
+      ],
+      [
+       "owner",
+       80,
+       "C"
+      ],
+      [
+       "pos",
+       4,
+       "N"
+      ],
+      [
+       "len",
+       4,
+       "N"
+      ],
+      [
+       "type",
+       1,
+       "C"
+      ],
+      [
+       "uniq",
+       1,
+       "N"
+      ]
+     ],
+     "sort_ordinals": [
+      "2",
+      "3"
+     ]
+    },
+    {
+     "name": "ACCOUNTS",
+     "data_page": 4,
+     "index_page": 5,
+     "columns": 14,
+     "count": 0,
+     "deleted": 0,
+     "next_id": 16,
+     "live": 0,
+     "retired": 0,
+     "retired_ids": [],
+     "contiguous_from_16": true,
+     "id_min": null,
+     "id_max": null,
+     "schema": [
+      [
+       "Type",
+       1,
+       "K"
+      ],
+      [
+       "Name",
+       20,
+       "K"
+      ],
+      [
+       "Number",
+       25,
+       "K"
+      ],
+      [
+       "Institution",
+       20,
+       "K"
+      ],
+      [
+       "Address",
+       43,
+       "K"
+      ],
+      [
+       "City",
+       20,
+       "K"
+      ],
+      [
+       "State",
+       8,
+       "K"
+      ],
+      [
+       "Zip",
+       10,
+       "K"
+      ],
+      [
+       "Phone",
+       20,
+       "K"
+      ],
+      [
+       "Balance",
+       8,
+       "N"
+      ],
+      [
+       "AccountID",
+       5,
+       "N"
+      ],
+      [
+       "AccountName",
+       25,
+       "K"
+      ],
+      [
+       "Bookmark",
+       1,
+       "K"
+      ],
+      [
+       "BankBalance",
+       8,
+       "N"
+      ]
+     ],
+     "sort_ordinals": [
+      "1",
+      "2"
+     ]
+    },
+    {
+     "name": "CHECKS",
+     "data_page": 6,
+     "index_page": 7,
+     "columns": 9,
+     "count": 0,
+     "deleted": 0,
+     "next_id": 16,
+     "live": 0,
+     "retired": 0,
+     "retired_ids": [],
+     "contiguous_from_16": true,
+     "id_min": null,
+     "id_max": null,
+     "schema": [
+      [
+       "AccountID",
+       5,
+       "K"
+      ],
+      [
+       "Number",
+       6,
+       "N"
+      ],
+      [
+       "Date",
+       7,
+       "D"
+      ],
+      [
+       "Payee",
+       46,
+       "K"
+      ],
+      [
+       "Amount",
+       8,
+       "N"
+      ],
+      [
+       "Deposit",
+       1,
+       "K"
+      ],
+      [
+       "Cleared",
+       1,
+       "K"
+      ],
+      [
+       "BudgetID",
+       3,
+       "K"
+      ],
+      [
+       "Bookmark",
+       1,
+       "K"
+      ]
+     ],
+     "sort_ordinals": [
+      "3",
+      "2",
+      "1"
+     ]
+    },
+    {
+     "name": "CAT",
+     "data_page": 8,
+     "index_page": 9,
+     "columns": 1,
+     "count": 24,
+     "deleted": 0,
+     "next_id": 40,
+     "live": 24,
+     "retired": 0,
+     "retired_ids": [],
+     "contiguous_from_16": true,
+     "id_min": 16,
+     "id_max": 39,
+     "schema": [
+      [
+       "Name",
+       256,
+       "K"
+      ]
+     ],
+     "sort_ordinals": [
+      "1"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "HOME.DB",
+   "bytes": 6144,
+   "sha256": "896e74b681b6d6af56ceb0a816310483e0771a1ab958115270fc96dfb6ebd898",
+   "pages": 6,
+   "magic": "03000000",
+   "directory_marker": 1103,
+   "directory_tail": "0203",
+   "tables": [
+    {
+     "name": "DBCOLS",
+     "data_page": 2,
+     "index_page": 3,
+     "columns": 6,
+     "count": 15,
+     "deleted": 0,
+     "next_id": 31,
+     "live": 15,
+     "retired": 0,
+     "retired_ids": [],
+     "contiguous_from_16": true,
+     "id_min": 16,
+     "id_max": 30,
+     "schema": [
+      [
+       "cname",
+       80,
+       "C"
+      ],
+      [
+       "owner",
+       80,
+       "C"
+      ],
+      [
+       "pos",
+       4,
+       "N"
+      ],
+      [
+       "len",
+       4,
+       "N"
+      ],
+      [
+       "type",
+       1,
+       "C"
+      ],
+      [
+       "uniq",
+       1,
+       "N"
+      ]
+     ],
+     "sort_ordinals": [
+      "2",
+      "3"
+     ]
+    },
+    {
+     "name": "INVENTORY",
+     "data_page": 4,
+     "index_page": 5,
+     "columns": 9,
+     "count": 1,
+     "deleted": 0,
+     "next_id": 17,
+     "live": 1,
+     "retired": 0,
+     "retired_ids": [],
+     "contiguous_from_16": true,
+     "id_min": 16,
+     "id_max": 16,
+     "schema": [
+      [
+       "Type",
+       1,
+       "C"
+      ],
+      [
+       "Name",
+       31,
+       "K"
+      ],
+      [
+       "Location",
+       27,
+       "K"
+      ],
+      [
+       "Date",
+       8,
+       "D"
+      ],
+      [
+       "Amount",
+       7,
+       "N"
+      ],
+      [
+       "Serial Number",
+       15,
+       "K"
+      ],
+      [
+       "Description",
+       300,
+       "K"
+      ],
+      [
+       "Bookmark",
+       1,
+       "K"
+      ],
+      [
+       "ListID",
+       3,
+       "N"
+      ]
+     ],
+     "sort_ordinals": [
+      "2",
+      "9",
+      "4"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "HOMEAUTO.DB",
+   "bytes": 8192,
+   "sha256": "4096af981c7f977f49d00d2a09001002d6a04add2b61898fc84277bf36f0c523",
+   "pages": 8,
+   "magic": "03000000",
+   "directory_marker": 1138,
+   "directory_tail": "",
+   "tables": [
+    {
+     "name": "DBCOLS",
+     "data_page": 2,
+     "index_page": 3,
+     "columns": 6,
+     "count": 32,
+     "deleted": 0,
+     "next_id": 48,
+     "live": 32,
+     "retired": 0,
+     "retired_ids": [],
+     "contiguous_from_16": true,
+     "id_min": 16,
+     "id_max": 47,
+     "schema": [
+      [
+       "cname",
+       80,
+       "C"
+      ],
+      [
+       "owner",
+       80,
+       "C"
+      ],
+      [
+       "pos",
+       4,
+       "N"
+      ],
+      [
+       "len",
+       4,
+       "N"
+      ],
+      [
+       "type",
+       1,
+       "C"
+      ],
+      [
+       "uniq",
+       1,
+       "N"
+      ]
+     ],
+     "sort_ordinals": [
+      "2",
+      "3"
+     ]
+    },
+    {
+     "name": "FILES",
+     "data_page": 4,
+     "index_page": 5,
+     "columns": 6,
+     "count": 0,
+     "deleted": 0,
+     "next_id": 16,
+     "live": 0,
+     "retired": 0,
+     "retired_ids": [],
+     "contiguous_from_16": true,
+     "id_min": null,
+     "id_max": null,
+     "schema": [
+      [
+       "Name",
+       15,
+       "K"
+      ],
+      [
+       "Schedule_key",
+       5,
+       "N"
+      ],
+      [
+       "Active",
+       1,
+       "K"
+      ],
+      [
+       "Sunrise",
+       10,
+       "K"
+      ],
+      [
+       "Sunset",
+       10,
+       "K"
+      ],
+      [
+       "Bookmark",
+       1,
+       "K"
+      ]
+     ],
+     "sort_ordinals": [
+      "1"
+     ]
+    },
+    {
+     "name": "AUTOMATION",
+     "data_page": 6,
+     "index_page": 7,
+     "columns": 20,
+     "count": 14,
+     "deleted": 1,
+     "next_id": 31,
+     "live": 14,
+     "retired": 1,
+     "retired_ids": [
+      29
+     ],
+     "contiguous_from_16": false,
+     "id_min": 16,
+     "id_max": 30,
+     "schema": [
+      [
+       "Type",
+       1,
+       "K"
+      ],
+      [
+       "Name",
+       20,
+       "K"
+      ],
+      [
+       "Room_name",
+       15,
+       "K"
+      ],
+      [
+       "Floor_key",
+       5,
+       "K"
+      ],
+      [
+       "Room_key",
+       5,
+       "K"
+      ],
+      [
+       "Device_key",
+       5,
+       "K"
+      ],
+      [
+       "Num_rows",
+       5,
+       "N"
+      ],
+      [
+       "Num_cols",
+       5,
+       "N"
+      ],
+      [
+       "Start_row",
+       5,
+       "N"
+      ],
+      [
+       "Start_col",
+       5,
+       "N"
+      ],
+      [
+       "Rows_in_ft",
+       3,
+       "N"
+      ],
+      [
+       "Cols_in_ft",
+       3,
+       "N"
+      ],
+      [
+       "House_code",
+       1,
+       "K"
+      ],
+      [
+       "Unit",
+       2,
+       "N"
+      ],
+      [
+       "Level",
+       2,
+       "N"
+      ],
+      [
+       "Device_type",
+       2,
+       "K"
+      ],
+      [
+       "X10_module",
+       1,
+       "K"
+      ],
+      [
+       "Command",
+       7,
+       "K"
+      ],
+      [
+       "Description",
+       150,
+       "K"
+      ],
+      [
+       "Bookmark",
+       1,
+       "K"
+      ]
+     ],
+     "sort_ordinals": [
+      "1",
+      "3",
+      "2"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "INFOCNTR.DB",
+   "bytes": 6144,
+   "sha256": "5630520cd4ac67e13d1ac689bd009d5b32c26225ee83634a7d57d73c3228dab7",
+   "pages": 6,
+   "magic": "03000000",
+   "directory_marker": 1098,
+   "directory_tail": "0203",
+   "tables": [
+    {
+     "name": "DBCOLS",
+     "data_page": 2,
+     "index_page": 3,
+     "columns": 6,
+     "count": 12,
+     "deleted": 0,
+     "next_id": 28,
+     "live": 12,
+     "retired": 0,
+     "retired_ids": [],
+     "contiguous_from_16": true,
+     "id_min": 16,
+     "id_max": 27,
+     "schema": [
+      [
+       "cname",
+       80,
+       "C"
+      ],
+      [
+       "owner",
+       80,
+       "C"
+      ],
+      [
+       "pos",
+       4,
+       "N"
+      ],
+      [
+       "len",
+       4,
+       "N"
+      ],
+      [
+       "type",
+       1,
+       "C"
+      ],
+      [
+       "uniq",
+       1,
+       "N"
+      ]
+     ],
+     "sort_ordinals": [
+      "2",
+      "3"
+     ]
+    },
+    {
+     "name": "INFO",
+     "data_page": 4,
+     "index_page": 5,
+     "columns": 6,
+     "count": 1,
+     "deleted": 0,
+     "next_id": 17,
+     "live": 1,
+     "retired": 0,
+     "retired_ids": [],
+     "contiguous_from_16": true,
+     "id_min": 16,
+     "id_max": 16,
+     "schema": [
+      [
+       "Type",
+       1,
+       "K"
+      ],
+      [
+       "Date",
+       7,
+       "D"
+      ],
+      [
+       "Text",
+       952,
+       "K"
+      ],
+      [
+       "Phone",
+       20,
+       "K"
+      ],
+      [
+       "Name",
+       20,
+       "K"
+      ],
+      [
+       "Time",
+       8,
+       "K"
+      ]
+     ],
+     "sort_ordinals": [
+      "1",
+      "2",
+      "6"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "LISTMEAL.DB",
+   "bytes": 21504,
+   "sha256": "0be6f976e2fb71aafffe97163cec4ee793a5027c02cb6b41550705d8f40f8cc3",
+   "pages": 21,
+   "magic": "0346494c",
+   "directory_marker": 1143,
+   "directory_tail": "",
+   "tables": [
+    {
+     "name": "DBCOLS",
+     "data_page": 2,
+     "index_page": 3,
+     "columns": 6,
+     "count": 19,
+     "deleted": 1,
+     "next_id": 37,
+     "live": 20,
+     "retired": 1,
+     "retired_ids": [
+      34
+     ],
+     "contiguous_from_16": false,
+     "id_min": 16,
+     "id_max": 36,
+     "schema": [
+      [
+       "cname",
+       80,
+       "C"
+      ],
+      [
+       "owner",
+       80,
+       "C"
+      ],
+      [
+       "pos",
+       4,
+       "N"
+      ],
+      [
+       "len",
+       4,
+       "N"
+      ],
+      [
+       "type",
+       1,
+       "C"
+      ],
+      [
+       "uniq",
+       1,
+       "N"
+      ]
+     ],
+     "sort_ordinals": [
+      "2",
+      "3"
+     ]
+    },
+    {
+     "name": "MEALS",
+     "data_page": 6,
+     "index_page": 7,
+     "columns": 7,
+     "count": 65,
+     "deleted": 0,
+     "next_id": 81,
+     "live": 65,
+     "retired": 0,
+     "retired_ids": [],
+     "contiguous_from_16": true,
+     "id_min": 16,
+     "id_max": 80,
+     "schema": [
+      [
+       "Type",
+       1,
+       "K"
+      ],
+      [
+       "MenuName",
+       30,
+       "K"
+      ],
+      [
+       "MenuID",
+       2,
+       "K"
+      ],
+      [
+       "RowOrder",
+       3,
+       "N"
+      ],
+      [
+       "FoodName",
+       40,
+       "K"
+      ],
+      [
+       "RecipeID",
+       5,
+       "N"
+      ],
+      [
+       "CookBook",
+       12,
+       "K"
+      ]
+     ],
+     "sort_ordinals": [
+      "1",
+      "2",
+      "3",
+      "4"
+     ]
+    },
+    {
+     "name": "GROCERIES",
+     "data_page": 8,
+     "index_page": 9,
+     "columns": 7,
+     "count": 196,
+     "deleted": 0,
+     "next_id": 212,
+     "live": 196,
+     "retired": 0,
+     "retired_ids": [],
+     "contiguous_from_16": true,
+     "id_min": 16,
+     "id_max": 211,
+     "schema": [
+      [
+       "Type",
+       1,
+       "K"
+      ],
+      [
+       "Name",
+       40,
+       "K"
+      ],
+      [
+       "Quantity",
+       7,
+       "K"
+      ],
+      [
+       "Teaser",
+       5,
+       "K"
+      ],
+      [
+       "Checked",
+       1,
+       "N"
+      ],
+      [
+       "ID",
+       5,
+       "N"
+      ],
+      [
+       "RecipeName",
+       40,
+       "K"
+      ]
+     ],
+     "sort_ordinals": [
+      "1",
+      "6",
+      "2"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "MATHCARD.DB",
+   "bytes": 31744,
+   "sha256": "dec6d21605d4675f1730c3447c5e754e051c610948a35e1842e5c6cf5f3896ac",
+   "pages": 31,
+   "magic": "0346494c",
+   "directory_marker": 1136,
+   "directory_tail": "",
+   "tables": [
+    {
+     "name": "DBCOLS",
+     "data_page": 2,
+     "index_page": 3,
+     "columns": 6,
+     "count": 27,
+     "deleted": 2,
+     "next_id": 45,
+     "live": 28,
+     "retired": 2,
+     "retired_ids": [
+      35,
+      40
+     ],
+     "contiguous_from_16": false,
+     "id_min": 16,
+     "id_max": 44,
+     "schema": [
+      [
+       "cname",
+       80,
+       "C"
+      ],
+      [
+       "owner",
+       80,
+       "C"
+      ],
+      [
+       "pos",
+       4,
+       "N"
+      ],
+      [
+       "len",
+       4,
+       "N"
+      ],
+      [
+       "type",
+       1,
+       "C"
+      ],
+      [
+       "uniq",
+       1,
+       "N"
+      ]
+     ],
+     "sort_ordinals": [
+      "2",
+      "3"
+     ]
+    },
+    {
+     "name": "LAYOUTS",
+     "data_page": 4,
+     "index_page": 5,
+     "columns": 13,
+     "count": 16,
+     "deleted": 0,
+     "next_id": 32,
+     "live": 16,
+     "retired": 0,
+     "retired_ids": [],
+     "contiguous_from_16": true,
+     "id_min": 16,
+     "id_max": 31,
+     "schema": [
+      [
+       "ITEM#",
+       3,
+       "N"
+      ],
+      [
+       "FIELDID",
+       3,
+       "N"
+      ],
+      [
+       "TYPE",
+       3,
+       "N"
+      ],
+      [
+       "FORMAT1",
+       3,
+       "N"
+      ],
+      [
+       "FORMAT2",
+       3,
+       "N"
+      ],
+      [
+       "FMT_CHARS",
+       133,
+       "K"
+      ],
+      [
+       "DESCRIP",
+       21,
+       "K"
+      ],
+      [
+       "START_COL",
+       3,
+       "N"
+      ],
+      [
+       "START_ROW",
+       2,
+       "N"
+      ],
+      [
+       "NUM_COLS",
+       3,
+       "N"
+      ],
+      [
+       "NUM_ROWS",
+       2,
+       "N"
+      ],
+      [
+       "COL_OFFSET",
+       2,
+       "N"
+      ],
+      [
+       "ROW_OFFSET",
+       2,
+       "N"
+      ]
+     ],
+     "sort_ordinals": [
+      "9",
+      "8"
+     ]
+    },
+    {
+     "name": "DATA",
+     "data_page": 6,
+     "index_page": 7,
+     "columns": 9,
+     "count": 51,
+     "deleted": 0,
+     "next_id": 67,
+     "live": 51,
+     "retired": 0,
+     "retired_ids": [],
+     "contiguous_from_16": true,
+     "id_min": 16,
+     "id_max": 66,
+     "schema": [
+      [
+       "Category",
+       17,
+       "K"
+      ],
+      [
+       "Name",
+       17,
+       "K"
+      ],
+      [
+       "Formula",
+       116,
+       "K"
+      ],
+      [
+       "Variables",
+       111,
+       "K"
+      ],
+      [
+       "Labels",
+       396,
+       "K"
+      ],
+      [
+       "nVariables",
+       4,
+       "K"
+      ],
+      [
+       "Description",
+       478,
+       "K"
+      ],
+      [
+       "nVariables",
+       4,
+       "K"
+      ],
+      [
+       "Bookmark",
+       3,
+       "K"
+      ]
+     ],
+     "sort_ordinals": [
+      "9",
+      "1",
+      "2"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "NOTEBOOK.DB",
+   "bytes": 6144,
+   "sha256": "102da568503f29ee6552c8d514146a3a2a8701f209393e814ff03a0397bf1d2c",
+   "pages": 6,
+   "magic": "03000000",
+   "directory_marker": 1098,
+   "directory_tail": "",
+   "tables": [
+    {
+     "name": "DBCOLS",
+     "data_page": 2,
+     "index_page": 3,
+     "columns": 6,
+     "count": 20,
+     "deleted": 0,
+     "next_id": 36,
+     "live": 20,
+     "retired": 0,
+     "retired_ids": [],
+     "contiguous_from_16": true,
+     "id_min": 16,
+     "id_max": 35,
+     "schema": [
+      [
+       "cname",
+       80,
+       "C"
+      ],
+      [
+       "owner",
+       80,
+       "C"
+      ],
+      [
+       "pos",
+       4,
+       "N"
+      ],
+      [
+       "len",
+       4,
+       "N"
+      ],
+      [
+       "type",
+       1,
+       "C"
+      ],
+      [
+       "uniq",
+       1,
+       "N"
+      ]
+     ],
+     "sort_ordinals": [
+      "2",
+      "3"
+     ]
+    },
+    {
+     "name": "DATA",
+     "data_page": 4,
+     "index_page": 5,
+     "columns": 14,
+     "count": 2,
+     "deleted": 0,
+     "next_id": 18,
+     "live": 2,
+     "retired": 0,
+     "retired_ids": [],
+     "contiguous_from_16": true,
+     "id_min": 16,
+     "id_max": 17,
+     "schema": [
+      [
+       "Bookmark",
+       3,
+       "K"
+      ],
+      [
+       "Type",
+       3,
+       "K"
+      ],
+      [
+       "Title",
+       20,
+       "K"
+      ],
+      [
+       "Name",
+       30,
+       "K"
+      ],
+      [
+       "Amount1",
+       12,
+       "K"
+      ],
+      [
+       "Amount2",
+       12,
+       "K"
+      ],
+      [
+       "Amount3",
+       12,
+       "K"
+      ],
+      [
+       "Amount4",
+       12,
+       "K"
+      ],
+      [
+       "Amount5",
+       12,
+       "K"
+      ],
+      [
+       "Date1",
+       7,
+       "D"
+      ],
+      [
+       "Date2",
+       7,
+       "D"
+      ],
+      [
+       "Choice",
+       3,
+       "K"
+      ],
+      [
+       "Note",
+       613,
+       "K"
+      ],
+      [
+       "SmallNote",
+       10,
+       "K"
+      ]
+     ],
+     "sort_ordinals": [
+      "1",
+      "2",
+      "3"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "TRAVEL.DB",
+   "bytes": 36864,
+   "sha256": "7e4a51590bc148095713d6e9ead97e9c6c0c3c970bc9c2246a7c924a7ed3f198",
+   "pages": 36,
+   "magic": "0346494c",
+   "directory_marker": 1134,
+   "directory_tail": "0203",
+   "tables": [
+    {
+     "name": "DBCOLS",
+     "data_page": 2,
+     "index_page": 3,
+     "columns": 6,
+     "count": 16,
+     "deleted": 0,
+     "next_id": 32,
+     "live": 16,
+     "retired": 0,
+     "retired_ids": [],
+     "contiguous_from_16": true,
+     "id_min": 16,
+     "id_max": 31,
+     "schema": [
+      [
+       "cname",
+       80,
+       "C"
+      ],
+      [
+       "owner",
+       80,
+       "C"
+      ],
+      [
+       "pos",
+       4,
+       "N"
+      ],
+      [
+       "len",
+       4,
+       "N"
+      ],
+      [
+       "type",
+       1,
+       "C"
+      ],
+      [
+       "uniq",
+       1,
+       "N"
+      ]
+     ],
+     "sort_ordinals": [
+      "2",
+      "3"
+     ]
+    },
+    {
+     "name": "DATA",
+     "data_page": 4,
+     "index_page": 5,
+     "columns": 8,
+     "count": 283,
+     "deleted": 1,
+     "next_id": 315,
+     "live": 283,
+     "retired": 1,
+     "retired_ids": [
+      53
+     ],
+     "contiguous_from_16": false,
+     "id_min": 16,
+     "id_max": 314,
+     "schema": [
+      [
+       "Type",
+       2,
+       "K"
+      ],
+      [
+       "ID",
+       3,
+       "K"
+      ],
+      [
+       "Day",
+       3,
+       "N"
+      ],
+      [
+       "Description",
+       1000,
+       "K"
+      ],
+      [
+       "Date",
+       7,
+       "D"
+      ],
+      [
+       "Checked",
+       2,
+       "K"
+      ],
+      [
+       "Bookmark",
+       2,
+       "K"
+      ],
+      [
+       "RowOrder",
+       3,
+       "N"
+      ]
+     ],
+     "sort_ordinals": [
+      "2",
+      "3",
+      "1",
+      "8"
+     ]
+    },
+    {
+     "name": "NUMBERS",
+     "data_page": 6,
+     "index_page": 7,
+     "columns": 2,
+     "count": 238,
+     "deleted": 0,
+     "next_id": 254,
+     "live": 238,
+     "retired": 0,
+     "retired_ids": [],
+     "contiguous_from_16": true,
+     "id_min": 16,
+     "id_max": 253,
+     "schema": [
+      [
+       "Type",
+       1,
+       "K"
+      ],
+      [
+       "Number",
+       20,
+       "K"
+      ]
+     ],
+     "sort_ordinals": []
+    }
+   ]
+  },
+  {
+   "name": "ANTIQUES.COL",
+   "bytes": 6144,
+   "sha256": "d5fd3988c3c8fb55be5e09d57cb8387025bde019d41b0bbf86e7a50f1a5891ec",
+   "pages": 6,
+   "magic": "03000000",
+   "directory_marker": 1106,
+   "directory_tail": "",
+   "tables": [
+    {
+     "name": "DBCOLS",
+     "data_page": 2,
+     "index_page": 3,
+     "columns": 6,
+     "count": 15,
+     "deleted": 0,
+     "next_id": 31,
+     "live": 15,
+     "retired": 0,
+     "retired_ids": [],
+     "contiguous_from_16": true,
+     "id_min": 16,
+     "id_max": 30,
+     "schema": [
+      [
+       "cname",
+       80,
+       "C"
+      ],
+      [
+       "owner",
+       80,
+       "C"
+      ],
+      [
+       "pos",
+       4,
+       "N"
+      ],
+      [
+       "len",
+       4,
+       "N"
+      ],
+      [
+       "type",
+       1,
+       "C"
+      ],
+      [
+       "uniq",
+       1,
+       "N"
+      ]
+     ],
+     "sort_ordinals": [
+      "2",
+      "3"
+     ]
+    },
+    {
+     "name": "COLLECTION",
+     "data_page": 4,
+     "index_page": 5,
+     "columns": 9,
+     "count": 3,
+     "deleted": 0,
+     "next_id": 19,
+     "live": 3,
+     "retired": 0,
+     "retired_ids": [],
+     "contiguous_from_16": true,
+     "id_min": 16,
+     "id_max": 18,
+     "schema": [
+      [
+       "Bookmark",
+       1,
+       "K"
+      ],
+      [
+       "Type",
+       1,
+       "K"
+      ],
+      [
+       "CategoryID",
+       2,
+       "N"
+      ],
+      [
+       "Field1",
+       20,
+       "K"
+      ],
+      [
+       "Field2",
+       20,
+       "K"
+      ],
+      [
+       "Field3",
+       20,
+       "K"
+      ],
+      [
+       "Field4",
+       20,
+       "K"
+      ],
+      [
+       "Field5",
+       8,
+       "N"
+      ],
+      [
+       "Field6",
+       300,
+       "K"
+      ]
+     ],
+     "sort_ordinals": [
+      "1",
+      "2",
+      "3",
+      "4"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "BOOK.COL",
+   "bytes": 6144,
+   "sha256": "53b6e823f64de4c0f10290bb74a3cc953df05ab433965517bb76c0c37d5c54dc",
+   "pages": 6,
+   "magic": "03000000",
+   "directory_marker": 1106,
+   "directory_tail": "",
+   "tables": [
+    {
+     "name": "DBCOLS",
+     "data_page": 2,
+     "index_page": 3,
+     "columns": 6,
+     "count": 15,
+     "deleted": 0,
+     "next_id": 31,
+     "live": 15,
+     "retired": 0,
+     "retired_ids": [],
+     "contiguous_from_16": true,
+     "id_min": 16,
+     "id_max": 30,
+     "schema": [
+      [
+       "cname",
+       80,
+       "C"
+      ],
+      [
+       "owner",
+       80,
+       "C"
+      ],
+      [
+       "pos",
+       4,
+       "N"
+      ],
+      [
+       "len",
+       4,
+       "N"
+      ],
+      [
+       "type",
+       1,
+       "C"
+      ],
+      [
+       "uniq",
+       1,
+       "N"
+      ]
+     ],
+     "sort_ordinals": [
+      "2",
+      "3"
+     ]
+    },
+    {
+     "name": "COLLECTION",
+     "data_page": 4,
+     "index_page": 5,
+     "columns": 9,
+     "count": 3,
+     "deleted": 0,
+     "next_id": 19,
+     "live": 3,
+     "retired": 0,
+     "retired_ids": [],
+     "contiguous_from_16": true,
+     "id_min": 16,
+     "id_max": 18,
+     "schema": [
+      [
+       "Bookmark",
+       1,
+       "K"
+      ],
+      [
+       "Type",
+       1,
+       "K"
+      ],
+      [
+       "CategoryID",
+       2,
+       "N"
+      ],
+      [
+       "Field1",
+       20,
+       "K"
+      ],
+      [
+       "Field2",
+       20,
+       "K"
+      ],
+      [
+       "Field3",
+       20,
+       "K"
+      ],
+      [
+       "Field4",
+       20,
+       "K"
+      ],
+      [
+       "Field5",
+       8,
+       "N"
+      ],
+      [
+       "Field6",
+       300,
+       "K"
+      ]
+     ],
+     "sort_ordinals": [
+      "1",
+      "2",
+      "3",
+      "4"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "COIN.COL",
+   "bytes": 6144,
+   "sha256": "988dddb20dc6fae90ed0193c4f4174725a0bae4c2d6eef30967ee50c5c35fbd8",
+   "pages": 6,
+   "magic": "03000000",
+   "directory_marker": 1106,
+   "directory_tail": "",
+   "tables": [
+    {
+     "name": "DBCOLS",
+     "data_page": 2,
+     "index_page": 3,
+     "columns": 6,
+     "count": 15,
+     "deleted": 0,
+     "next_id": 31,
+     "live": 15,
+     "retired": 0,
+     "retired_ids": [],
+     "contiguous_from_16": true,
+     "id_min": 16,
+     "id_max": 30,
+     "schema": [
+      [
+       "cname",
+       80,
+       "C"
+      ],
+      [
+       "owner",
+       80,
+       "C"
+      ],
+      [
+       "pos",
+       4,
+       "N"
+      ],
+      [
+       "len",
+       4,
+       "N"
+      ],
+      [
+       "type",
+       1,
+       "C"
+      ],
+      [
+       "uniq",
+       1,
+       "N"
+      ]
+     ],
+     "sort_ordinals": [
+      "2",
+      "3"
+     ]
+    },
+    {
+     "name": "COLLECTION",
+     "data_page": 4,
+     "index_page": 5,
+     "columns": 9,
+     "count": 3,
+     "deleted": 0,
+     "next_id": 19,
+     "live": 3,
+     "retired": 0,
+     "retired_ids": [],
+     "contiguous_from_16": true,
+     "id_min": 16,
+     "id_max": 18,
+     "schema": [
+      [
+       "Bookmark",
+       1,
+       "K"
+      ],
+      [
+       "Type",
+       1,
+       "K"
+      ],
+      [
+       "CategoryID",
+       2,
+       "N"
+      ],
+      [
+       "Field1",
+       20,
+       "K"
+      ],
+      [
+       "Field2",
+       20,
+       "K"
+      ],
+      [
+       "Field3",
+       20,
+       "K"
+      ],
+      [
+       "Field4",
+       20,
+       "K"
+      ],
+      [
+       "Field5",
+       8,
+       "N"
+      ],
+      [
+       "Field6",
+       300,
+       "K"
+      ]
+     ],
+     "sort_ordinals": [
+      "1",
+      "2",
+      "3",
+      "4"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "L-LEAGUE.COL",
+   "bytes": 6144,
+   "sha256": "ad583140065ed1a3c502db11184295c2a4bb19359cd60f8fbc14452dd4ccf0a4",
+   "pages": 6,
+   "magic": "03000000",
+   "directory_marker": 1106,
+   "directory_tail": "",
+   "tables": [
+    {
+     "name": "DBCOLS",
+     "data_page": 2,
+     "index_page": 3,
+     "columns": 6,
+     "count": 15,
+     "deleted": 0,
+     "next_id": 31,
+     "live": 15,
+     "retired": 0,
+     "retired_ids": [],
+     "contiguous_from_16": true,
+     "id_min": 16,
+     "id_max": 30,
+     "schema": [
+      [
+       "cname",
+       80,
+       "C"
+      ],
+      [
+       "owner",
+       80,
+       "C"
+      ],
+      [
+       "pos",
+       4,
+       "N"
+      ],
+      [
+       "len",
+       4,
+       "N"
+      ],
+      [
+       "type",
+       1,
+       "C"
+      ],
+      [
+       "uniq",
+       1,
+       "N"
+      ]
+     ],
+     "sort_ordinals": [
+      "2",
+      "3"
+     ]
+    },
+    {
+     "name": "COLLECTION",
+     "data_page": 4,
+     "index_page": 5,
+     "columns": 9,
+     "count": 3,
+     "deleted": 0,
+     "next_id": 19,
+     "live": 3,
+     "retired": 0,
+     "retired_ids": [],
+     "contiguous_from_16": true,
+     "id_min": 16,
+     "id_max": 18,
+     "schema": [
+      [
+       "Bookmark",
+       1,
+       "K"
+      ],
+      [
+       "Type",
+       1,
+       "K"
+      ],
+      [
+       "CategoryID",
+       2,
+       "N"
+      ],
+      [
+       "Field1",
+       20,
+       "K"
+      ],
+      [
+       "Field2",
+       20,
+       "K"
+      ],
+      [
+       "Field3",
+       20,
+       "K"
+      ],
+      [
+       "Field4",
+       20,
+       "K"
+      ],
+      [
+       "Field5",
+       8,
+       "N"
+      ],
+      [
+       "Field6",
+       300,
+       "K"
+      ]
+     ],
+     "sort_ordinals": [
+      "1",
+      "2",
+      "3",
+      "4"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "LABCOLL.COL",
+   "bytes": 6144,
+   "sha256": "6fcf8fe1f5b927454c0b32f3dfcb09121a61da241890fd69892786653e0ae0b4",
+   "pages": 6,
+   "magic": "03000000",
+   "directory_marker": 1106,
+   "directory_tail": "",
+   "tables": [
+    {
+     "name": "DBCOLS",
+     "data_page": 2,
+     "index_page": 3,
+     "columns": 6,
+     "count": 15,
+     "deleted": 0,
+     "next_id": 31,
+     "live": 15,
+     "retired": 0,
+     "retired_ids": [],
+     "contiguous_from_16": true,
+     "id_min": 16,
+     "id_max": 30,
+     "schema": [
+      [
+       "cname",
+       80,
+       "C"
+      ],
+      [
+       "owner",
+       80,
+       "C"
+      ],
+      [
+       "pos",
+       4,
+       "N"
+      ],
+      [
+       "len",
+       4,
+       "N"
+      ],
+      [
+       "type",
+       1,
+       "C"
+      ],
+      [
+       "uniq",
+       1,
+       "N"
+      ]
+     ],
+     "sort_ordinals": [
+      "2",
+      "3"
+     ]
+    },
+    {
+     "name": "COLLECTION",
+     "data_page": 4,
+     "index_page": 5,
+     "columns": 9,
+     "count": 4,
+     "deleted": 0,
+     "next_id": 20,
+     "live": 4,
+     "retired": 0,
+     "retired_ids": [],
+     "contiguous_from_16": true,
+     "id_min": 16,
+     "id_max": 19,
+     "schema": [
+      [
+       "Bookmark",
+       1,
+       "K"
+      ],
+      [
+       "Type",
+       1,
+       "K"
+      ],
+      [
+       "CategoryID",
+       2,
+       "N"
+      ],
+      [
+       "Field1",
+       20,
+       "K"
+      ],
+      [
+       "Field2",
+       20,
+       "K"
+      ],
+      [
+       "Field3",
+       20,
+       "K"
+      ],
+      [
+       "Field4",
+       20,
+       "K"
+      ],
+      [
+       "Field5",
+       8,
+       "N"
+      ],
+      [
+       "Field6",
+       300,
+       "K"
+      ]
+     ],
+     "sort_ordinals": [
+      "1",
+      "2",
+      "3",
+      "4"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "MOVIES.COL",
+   "bytes": 6144,
+   "sha256": "afd3a6c26f724a6e89dda6a8991ec7f7cf2af5ad9b71a2af36a561e0b5346885",
+   "pages": 6,
+   "magic": "03000000",
+   "directory_marker": 1106,
+   "directory_tail": "",
+   "tables": [
+    {
+     "name": "DBCOLS",
+     "data_page": 2,
+     "index_page": 3,
+     "columns": 6,
+     "count": 15,
+     "deleted": 0,
+     "next_id": 31,
+     "live": 15,
+     "retired": 0,
+     "retired_ids": [],
+     "contiguous_from_16": true,
+     "id_min": 16,
+     "id_max": 30,
+     "schema": [
+      [
+       "cname",
+       80,
+       "C"
+      ],
+      [
+       "owner",
+       80,
+       "C"
+      ],
+      [
+       "pos",
+       4,
+       "N"
+      ],
+      [
+       "len",
+       4,
+       "N"
+      ],
+      [
+       "type",
+       1,
+       "C"
+      ],
+      [
+       "uniq",
+       1,
+       "N"
+      ]
+     ],
+     "sort_ordinals": [
+      "2",
+      "3"
+     ]
+    },
+    {
+     "name": "COLLECTION",
+     "data_page": 4,
+     "index_page": 5,
+     "columns": 9,
+     "count": 3,
+     "deleted": 0,
+     "next_id": 19,
+     "live": 3,
+     "retired": 0,
+     "retired_ids": [],
+     "contiguous_from_16": true,
+     "id_min": 16,
+     "id_max": 18,
+     "schema": [
+      [
+       "Bookmark",
+       1,
+       "K"
+      ],
+      [
+       "Type",
+       1,
+       "K"
+      ],
+      [
+       "CategoryID",
+       2,
+       "N"
+      ],
+      [
+       "Field1",
+       20,
+       "K"
+      ],
+      [
+       "Field2",
+       20,
+       "K"
+      ],
+      [
+       "Field3",
+       20,
+       "K"
+      ],
+      [
+       "Field4",
+       20,
+       "K"
+      ],
+      [
+       "Field5",
+       8,
+       "N"
+      ],
+      [
+       "Field6",
+       300,
+       "K"
+      ]
+     ],
+     "sort_ordinals": [
+      "1",
+      "2",
+      "3",
+      "4"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "QUOTE.COL",
+   "bytes": 6144,
+   "sha256": "0fbb5718ededd137b7de202c52bfa5301ce5caf928ac41985c00bf1e01454a56",
+   "pages": 6,
+   "magic": "03000000",
+   "directory_marker": 1106,
+   "directory_tail": "",
+   "tables": [
+    {
+     "name": "DBCOLS",
+     "data_page": 2,
+     "index_page": 3,
+     "columns": 6,
+     "count": 15,
+     "deleted": 0,
+     "next_id": 31,
+     "live": 15,
+     "retired": 0,
+     "retired_ids": [],
+     "contiguous_from_16": true,
+     "id_min": 16,
+     "id_max": 30,
+     "schema": [
+      [
+       "cname",
+       80,
+       "C"
+      ],
+      [
+       "owner",
+       80,
+       "C"
+      ],
+      [
+       "pos",
+       4,
+       "N"
+      ],
+      [
+       "len",
+       4,
+       "N"
+      ],
+      [
+       "type",
+       1,
+       "C"
+      ],
+      [
+       "uniq",
+       1,
+       "N"
+      ]
+     ],
+     "sort_ordinals": [
+      "2",
+      "3"
+     ]
+    },
+    {
+     "name": "COLLECTION",
+     "data_page": 4,
+     "index_page": 5,
+     "columns": 9,
+     "count": 3,
+     "deleted": 0,
+     "next_id": 19,
+     "live": 3,
+     "retired": 0,
+     "retired_ids": [],
+     "contiguous_from_16": true,
+     "id_min": 16,
+     "id_max": 18,
+     "schema": [
+      [
+       "Bookmark",
+       1,
+       "K"
+      ],
+      [
+       "Type",
+       1,
+       "K"
+      ],
+      [
+       "CategoryID",
+       2,
+       "N"
+      ],
+      [
+       "Field1",
+       20,
+       "K"
+      ],
+      [
+       "Field2",
+       20,
+       "K"
+      ],
+      [
+       "Field3",
+       20,
+       "K"
+      ],
+      [
+       "Field4",
+       20,
+       "K"
+      ],
+      [
+       "Field5",
+       8,
+       "N"
+      ],
+      [
+       "Field6",
+       300,
+       "K"
+      ]
+     ],
+     "sort_ordinals": [
+      "1",
+      "2",
+      "3",
+      "4"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "RECORD.COL",
+   "bytes": 6144,
+   "sha256": "3a7011f1594f9b7e934c64a3dbf885da191a2445dae27a6de0b3ca50979a6bd7",
+   "pages": 6,
+   "magic": "03000000",
+   "directory_marker": 1106,
+   "directory_tail": "",
+   "tables": [
+    {
+     "name": "DBCOLS",
+     "data_page": 2,
+     "index_page": 3,
+     "columns": 6,
+     "count": 15,
+     "deleted": 0,
+     "next_id": 31,
+     "live": 15,
+     "retired": 0,
+     "retired_ids": [],
+     "contiguous_from_16": true,
+     "id_min": 16,
+     "id_max": 30,
+     "schema": [
+      [
+       "cname",
+       80,
+       "C"
+      ],
+      [
+       "owner",
+       80,
+       "C"
+      ],
+      [
+       "pos",
+       4,
+       "N"
+      ],
+      [
+       "len",
+       4,
+       "N"
+      ],
+      [
+       "type",
+       1,
+       "C"
+      ],
+      [
+       "uniq",
+       1,
+       "N"
+      ]
+     ],
+     "sort_ordinals": [
+      "2",
+      "3"
+     ]
+    },
+    {
+     "name": "COLLECTION",
+     "data_page": 4,
+     "index_page": 5,
+     "columns": 9,
+     "count": 3,
+     "deleted": 0,
+     "next_id": 19,
+     "live": 3,
+     "retired": 0,
+     "retired_ids": [],
+     "contiguous_from_16": true,
+     "id_min": 16,
+     "id_max": 18,
+     "schema": [
+      [
+       "Bookmark",
+       1,
+       "K"
+      ],
+      [
+       "Type",
+       1,
+       "K"
+      ],
+      [
+       "CategoryID",
+       2,
+       "N"
+      ],
+      [
+       "Field1",
+       20,
+       "K"
+      ],
+      [
+       "Field2",
+       20,
+       "K"
+      ],
+      [
+       "Field3",
+       20,
+       "K"
+      ],
+      [
+       "Field4",
+       20,
+       "K"
+      ],
+      [
+       "Field5",
+       8,
+       "N"
+      ],
+      [
+       "Field6",
+       300,
+       "K"
+      ]
+     ],
+     "sort_ordinals": [
+      "1",
+      "2",
+      "3",
+      "4"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SOFTWARE.COL",
+   "bytes": 6144,
+   "sha256": "941a34304168870fb23e4487adccf027efd896ad6779e0119f377240873227dd",
+   "pages": 6,
+   "magic": "03000000",
+   "directory_marker": 1106,
+   "directory_tail": "",
+   "tables": [
+    {
+     "name": "DBCOLS",
+     "data_page": 2,
+     "index_page": 3,
+     "columns": 6,
+     "count": 15,
+     "deleted": 0,
+     "next_id": 31,
+     "live": 15,
+     "retired": 0,
+     "retired_ids": [],
+     "contiguous_from_16": true,
+     "id_min": 16,
+     "id_max": 30,
+     "schema": [
+      [
+       "cname",
+       80,
+       "C"
+      ],
+      [
+       "owner",
+       80,
+       "C"
+      ],
+      [
+       "pos",
+       4,
+       "N"
+      ],
+      [
+       "len",
+       4,
+       "N"
+      ],
+      [
+       "type",
+       1,
+       "C"
+      ],
+      [
+       "uniq",
+       1,
+       "N"
+      ]
+     ],
+     "sort_ordinals": [
+      "2",
+      "3"
+     ]
+    },
+    {
+     "name": "COLLECTION",
+     "data_page": 4,
+     "index_page": 5,
+     "columns": 9,
+     "count": 3,
+     "deleted": 0,
+     "next_id": 19,
+     "live": 3,
+     "retired": 0,
+     "retired_ids": [],
+     "contiguous_from_16": true,
+     "id_min": 16,
+     "id_max": 18,
+     "schema": [
+      [
+       "Bookmark",
+       1,
+       "K"
+      ],
+      [
+       "Type",
+       1,
+       "K"
+      ],
+      [
+       "CategoryID",
+       2,
+       "N"
+      ],
+      [
+       "Field1",
+       20,
+       "K"
+      ],
+      [
+       "Field2",
+       20,
+       "K"
+      ],
+      [
+       "Field3",
+       20,
+       "K"
+      ],
+      [
+       "Field4",
+       20,
+       "K"
+      ],
+      [
+       "Field5",
+       8,
+       "N"
+      ],
+      [
+       "Field6",
+       300,
+       "K"
+      ]
+     ],
+     "sort_ordinals": [
+      "1",
+      "2",
+      "3",
+      "4"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "VIDGAMES.COL",
+   "bytes": 6144,
+   "sha256": "b782491fac5d4a6eb9dd5a9f2de8839d170a90701ef272baaa0c8057d9dd9832",
+   "pages": 6,
+   "magic": "03000000",
+   "directory_marker": 1106,
+   "directory_tail": "",
+   "tables": [
+    {
+     "name": "DBCOLS",
+     "data_page": 2,
+     "index_page": 3,
+     "columns": 6,
+     "count": 15,
+     "deleted": 0,
+     "next_id": 31,
+     "live": 15,
+     "retired": 0,
+     "retired_ids": [],
+     "contiguous_from_16": true,
+     "id_min": 16,
+     "id_max": 30,
+     "schema": [
+      [
+       "cname",
+       80,
+       "C"
+      ],
+      [
+       "owner",
+       80,
+       "C"
+      ],
+      [
+       "pos",
+       4,
+       "N"
+      ],
+      [
+       "len",
+       4,
+       "N"
+      ],
+      [
+       "type",
+       1,
+       "C"
+      ],
+      [
+       "uniq",
+       1,
+       "N"
+      ]
+     ],
+     "sort_ordinals": [
+      "2",
+      "3"
+     ]
+    },
+    {
+     "name": "COLLECTION",
+     "data_page": 4,
+     "index_page": 5,
+     "columns": 9,
+     "count": 3,
+     "deleted": 0,
+     "next_id": 19,
+     "live": 3,
+     "retired": 0,
+     "retired_ids": [],
+     "contiguous_from_16": true,
+     "id_min": 16,
+     "id_max": 18,
+     "schema": [
+      [
+       "Bookmark",
+       1,
+       "K"
+      ],
+      [
+       "Type",
+       1,
+       "K"
+      ],
+      [
+       "CategoryID",
+       2,
+       "N"
+      ],
+      [
+       "Field1",
+       20,
+       "K"
+      ],
+      [
+       "Field2",
+       20,
+       "K"
+      ],
+      [
+       "Field3",
+       20,
+       "K"
+      ],
+      [
+       "Field4",
+       20,
+       "K"
+      ],
+      [
+       "Field5",
+       8,
+       "N"
+      ],
+      [
+       "Field6",
+       300,
+       "K"
+      ]
+     ],
+     "sort_ordinals": [
+      "1",
+      "2",
+      "3",
+      "4"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "WINE.COL",
+   "bytes": 6144,
+   "sha256": "baafabb8114c8d3391aec524c610dfc3c72deb57a3654459b1a79e7d403a1109",
+   "pages": 6,
+   "magic": "03000000",
+   "directory_marker": 1106,
+   "directory_tail": "",
+   "tables": [
+    {
+     "name": "DBCOLS",
+     "data_page": 2,
+     "index_page": 3,
+     "columns": 6,
+     "count": 15,
+     "deleted": 0,
+     "next_id": 31,
+     "live": 15,
+     "retired": 0,
+     "retired_ids": [],
+     "contiguous_from_16": true,
+     "id_min": 16,
+     "id_max": 30,
+     "schema": [
+      [
+       "cname",
+       80,
+       "C"
+      ],
+      [
+       "owner",
+       80,
+       "C"
+      ],
+      [
+       "pos",
+       4,
+       "N"
+      ],
+      [
+       "len",
+       4,
+       "N"
+      ],
+      [
+       "type",
+       1,
+       "C"
+      ],
+      [
+       "uniq",
+       1,
+       "N"
+      ]
+     ],
+     "sort_ordinals": [
+      "2",
+      "3"
+     ]
+    },
+    {
+     "name": "COLLECTION",
+     "data_page": 4,
+     "index_page": 5,
+     "columns": 9,
+     "count": 4,
+     "deleted": 0,
+     "next_id": 20,
+     "live": 4,
+     "retired": 0,
+     "retired_ids": [],
+     "contiguous_from_16": true,
+     "id_min": 16,
+     "id_max": 19,
+     "schema": [
+      [
+       "Bookmark",
+       1,
+       "K"
+      ],
+      [
+       "Type",
+       1,
+       "K"
+      ],
+      [
+       "CategoryID",
+       2,
+       "N"
+      ],
+      [
+       "Field1",
+       20,
+       "K"
+      ],
+      [
+       "Field2",
+       20,
+       "K"
+      ],
+      [
+       "Field3",
+       20,
+       "K"
+      ],
+      [
+       "Field4",
+       20,
+       "K"
+      ],
+      [
+       "Field5",
+       8,
+       "N"
+      ],
+      [
+       "Field6",
+       300,
+       "K"
+      ]
+     ],
+     "sort_ordinals": [
+      "1",
+      "2",
+      "3",
+      "4"
+     ]
+    }
+   ]
+  }
+ ],
+ "invariants": {
+  "files": 19,
+  "table_descriptors": 44,
+  "live_rows": 1264,
+  "retired_rows": 5,
+  "count_equals_live": 42,
+  "next_id_equals_max_plus_one": 44,
+  "deleted_equals_retired": 44,
+  "contiguous_tables": 40,
+  "tables_with_retired_rows": 4,
+  "max_live_id": 314,
+  "files_with_02_03_tail": [
+   "HOME.DB",
+   "INFOCNTR.DB",
+   "TRAVEL.DB"
+  ],
+  "files_with_FIL_magic": [
+   "ACCOUNTS.DB",
+   "LISTMEAL.DB",
+   "MATHCARD.DB",
+   "TRAVEL.DB"
+  ]
+ },
+ "typed_semantics": {
+  "information-center": {
+   "Date": "ASCII YYYYDDD, 7 characters (2026308 = 2026 day 308)",
+   "Time": "ASCII h:mm am/pm with leading space, 8 characters",
+   "row_types": {
+    "M": "message",
+    "P": "control row, Name = Police, Fire"
+   }
+  },
+  "financial-notebook": {
+   "Amount1": "ASCII cents, no decimal point (12500 = 125.00)",
+   "Bookmark": "A or N; opening the application rewrites the displayed record to N",
+   "row_types": {
+    "A": "asset/loan card",
+    "P": "no-password control"
+   }
+  },
+  "collections": {
+   "Field5": "amount in cents for a card; category count for a B row",
+   "Field6": "note for a card; repeated name 08 value 08 for a B row; amount label for a D row",
+   "category_separator": "0x08",
+   "row_types": {
+    "P": "no-password control",
+    "D": "field labels",
+    "B": "category table",
+    "C": "user card"
+   }
+  }
+ },
+ "native_trials": [
+  {
+   "id": "h10-noedit",
+   "parent_image_sha256": "6e1977e5ac801bb97386ba8d1a85d030c84af26f9dee010e67a0a2625f7cbd6c",
+   "mode": "visible",
+   "guest_ms": 34574,
+   "image_sha256": "db670cc43462dfb17d9901d8bb0dc9939f253da6cfd8f0d3967f35b801e996ca",
+   "changed": [
+    "DESKMATE/DESKTOP.CFG"
+   ],
+   "added": [],
+   "details": {
+    "DESKMATE/DESKTOP.CFG": {
+     "after_sha256": "73fad2073803721ca772c2bf55a1561f12f8aebe838c10d0f0568fc193c11193",
+     "before_size": 1672,
+     "after_size": 1672,
+     "changed_ranges": [
+      [
+       77,
+       88
+      ],
+      [
+       89,
+       120
+      ],
+      [
+       123,
+       124
+      ],
+      [
+       1283,
+       1284
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "h13-add",
+   "parent_image_sha256": "6e1977e5ac801bb97386ba8d1a85d030c84af26f9dee010e67a0a2625f7cbd6c",
+   "mode": "visible",
+   "guest_ms": 45772,
+   "image_sha256": "33cf4319d64969fd24a11d0eb36f01ba104941746350d797c782210fc3ed4a6d",
+   "changed": [
+    "DESKMATE/DESKTOP.CFG",
+    "DESKMATE/NOTEBOOK.DB"
+   ],
+   "added": [],
+   "details": {
+    "DESKMATE/DESKTOP.CFG": {
+     "after_sha256": "73fad2073803721ca772c2bf55a1561f12f8aebe838c10d0f0568fc193c11193",
+     "before_size": 1672,
+     "after_size": 1672,
+     "changed_ranges": [
+      [
+       77,
+       88
+      ],
+      [
+       89,
+       120
+      ],
+      [
+       123,
+       124
+      ],
+      [
+       1283,
+       1284
+      ]
+     ]
+    },
+    "DESKMATE/NOTEBOOK.DB": {
+     "after_sha256": "7bd4496db57ce749e52263bae117590904a32e4bb0f680b5112af374670b9f1e",
+     "before_size": 6144,
+     "after_size": 6144,
+     "changed_ranges": [
+      [
+       4117,
+       4118
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "h15-category",
+   "parent_image_sha256": "6e1977e5ac801bb97386ba8d1a85d030c84af26f9dee010e67a0a2625f7cbd6c",
+   "mode": "visible",
+   "guest_ms": 49977,
+   "image_sha256": "db670cc43462dfb17d9901d8bb0dc9939f253da6cfd8f0d3967f35b801e996ca",
+   "changed": [
+    "DESKMATE/DESKTOP.CFG"
+   ],
+   "added": [],
+   "details": {
+    "DESKMATE/DESKTOP.CFG": {
+     "after_sha256": "73fad2073803721ca772c2bf55a1561f12f8aebe838c10d0f0568fc193c11193",
+     "before_size": 1672,
+     "after_size": 1672,
+     "changed_ranges": [
+      [
+       77,
+       88
+      ],
+      [
+       89,
+       120
+      ],
+      [
+       123,
+       124
+      ],
+      [
+       1283,
+       1284
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "probe-apps",
+   "parent_image_sha256": "6e1977e5ac801bb97386ba8d1a85d030c84af26f9dee010e67a0a2625f7cbd6c",
+   "mode": "visible",
+   "guest_ms": 51076,
+   "image_sha256": "d6056496565f8032ec61e18ac0aaf6525a67ad33bb2a5b316f3d08138d39ae67",
+   "changed": [
+    "DESKMATE/DESKTOP.CFG",
+    "DESKMATE/NOTEBOOK.DB"
+   ],
+   "added": [],
+   "details": {
+    "DESKMATE/DESKTOP.CFG": {
+     "after_sha256": "73fad2073803721ca772c2bf55a1561f12f8aebe838c10d0f0568fc193c11193",
+     "before_size": 1672,
+     "after_size": 1672,
+     "changed_ranges": [
+      [
+       77,
+       88
+      ],
+      [
+       89,
+       120
+      ],
+      [
+       123,
+       124
+      ],
+      [
+       1283,
+       1284
+      ]
+     ]
+    },
+    "DESKMATE/NOTEBOOK.DB": {
+     "after_sha256": "7bd4496db57ce749e52263bae117590904a32e4bb0f680b5112af374670b9f1e",
+     "before_size": 6144,
+     "after_size": 6144,
+     "changed_ranges": [
+      [
+       4117,
+       4118
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "probe-col-new",
+   "parent_image_sha256": "6e1977e5ac801bb97386ba8d1a85d030c84af26f9dee010e67a0a2625f7cbd6c",
+   "mode": "visible",
+   "guest_ms": 40936,
+   "image_sha256": "db670cc43462dfb17d9901d8bb0dc9939f253da6cfd8f0d3967f35b801e996ca",
+   "changed": [
+    "DESKMATE/DESKTOP.CFG"
+   ],
+   "added": [],
+   "details": {
+    "DESKMATE/DESKTOP.CFG": {
+     "after_sha256": "73fad2073803721ca772c2bf55a1561f12f8aebe838c10d0f0568fc193c11193",
+     "before_size": 1672,
+     "after_size": 1672,
+     "changed_ranges": [
+      [
+       77,
+       88
+      ],
+      [
+       89,
+       120
+      ],
+      [
+       123,
+       124
+      ],
+      [
+       1283,
+       1284
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "probe-ho2",
+   "parent_image_sha256": "6e1977e5ac801bb97386ba8d1a85d030c84af26f9dee010e67a0a2625f7cbd6c",
+   "mode": "visible",
+   "guest_ms": 35486,
+   "image_sha256": "db670cc43462dfb17d9901d8bb0dc9939f253da6cfd8f0d3967f35b801e996ca",
+   "changed": [
+    "DESKMATE/DESKTOP.CFG"
+   ],
+   "added": [],
+   "details": {
+    "DESKMATE/DESKTOP.CFG": {
+     "after_sha256": "73fad2073803721ca772c2bf55a1561f12f8aebe838c10d0f0568fc193c11193",
+     "before_size": 1672,
+     "after_size": 1672,
+     "changed_ranges": [
+      [
+       77,
+       88
+      ],
+      [
+       89,
+       120
+      ],
+      [
+       123,
+       124
+      ],
+      [
+       1283,
+       1284
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "probe-home",
+   "parent_image_sha256": "6e1977e5ac801bb97386ba8d1a85d030c84af26f9dee010e67a0a2625f7cbd6c",
+   "mode": "visible",
+   "guest_ms": 28870,
+   "image_sha256": "db670cc43462dfb17d9901d8bb0dc9939f253da6cfd8f0d3967f35b801e996ca",
+   "changed": [
+    "DESKMATE/DESKTOP.CFG"
+   ],
+   "added": [],
+   "details": {
+    "DESKMATE/DESKTOP.CFG": {
+     "after_sha256": "73fad2073803721ca772c2bf55a1561f12f8aebe838c10d0f0568fc193c11193",
+     "before_size": 1672,
+     "after_size": 1672,
+     "changed_ranges": [
+      [
+       77,
+       88
+      ],
+      [
+       89,
+       120
+      ],
+      [
+       123,
+       124
+      ],
+      [
+       1283,
+       1284
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "probe-notebook",
+   "parent_image_sha256": "6e1977e5ac801bb97386ba8d1a85d030c84af26f9dee010e67a0a2625f7cbd6c",
+   "mode": "visible",
+   "guest_ms": 45268,
+   "image_sha256": "33cf4319d64969fd24a11d0eb36f01ba104941746350d797c782210fc3ed4a6d",
+   "changed": [
+    "DESKMATE/DESKTOP.CFG",
+    "DESKMATE/NOTEBOOK.DB"
+   ],
+   "added": [],
+   "details": {
+    "DESKMATE/DESKTOP.CFG": {
+     "after_sha256": "73fad2073803721ca772c2bf55a1561f12f8aebe838c10d0f0568fc193c11193",
+     "before_size": 1672,
+     "after_size": 1672,
+     "changed_ranges": [
+      [
+       77,
+       88
+      ],
+      [
+       89,
+       120
+      ],
+      [
+       123,
+       124
+      ],
+      [
+       1283,
+       1284
+      ]
+     ]
+    },
+    "DESKMATE/NOTEBOOK.DB": {
+     "after_sha256": "7bd4496db57ce749e52263bae117590904a32e4bb0f680b5112af374670b9f1e",
+     "before_size": 6144,
+     "after_size": 6144,
+     "changed_ranges": [
+      [
+       4117,
+       4118
+      ]
+     ]
+    }
+   }
+  }
+ ],
+ "third_party": {
+  "memorymate": {
+   "MEMODATA.KEY": {
+    "bytes": 3118,
+    "sha256": "7d04e56492c2fe70342f0329861d06c79f5b20eaedb6a370da8e87e744d6cfd7",
+    "multiple_of_1024": false,
+    "contains_dbcols": false,
+    "contains_row_terminator": false,
+    "header_magic": "f18f0000"
+   },
+   "MEMODATA.XXT": {
+    "bytes": 25292,
+    "sha256": "024ed0dea37a5029538f5b7bb103ea605c0540de7cd2e5af49b3e74ca9cf208a",
+    "multiple_of_1024": false,
+    "contains_dbcols": false,
+    "contains_row_terminator": false,
+    "header_magic": "2c012e0c"
+   }
+  },
+  "memorymate_conclusion": "neither measured file is a whole number of 1,024-byte pages or contains DBCOLS or a row terminator: refutes a DMDB-compatible container for these files",
+  "filepro": "deferred: media retained, not installed, installation out of scope"
+ },
+ "limitations": [
+  "one RSX OEM installation; no retail Home Organizer or RL 3.04 comparison",
+  "native insertion, edit, deletion and cancel trials blocked; H11-H18 are not measurements",
+  "no runtime dispatch trace; static thunk evidence unchanged",
+  "pre-close state and page-allocation thresholds not measured in these applications",
+  "stock template bytes are private commercial media and are not published"
+ ],
+ "visual_exemplars": "not applicable: the campaign specification required none, and the captures are menu and form chrome rather than new document-format evidence"
+}

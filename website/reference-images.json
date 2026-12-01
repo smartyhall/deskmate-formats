@@ -2874,6 +2874,22 @@
       "rights_note": "Historical UI documentation under the operator's 2026-11-21 documentary-image authorization. Original interface: Tandy Corporation. Original vendor rights are retained. Guest framebuffer capture, unaltered; synthetic ALPHA/BETA text only.",
       "page_id": "research.text",
       "section_heading": "Structured controls"
+    },
+    {
+     "id": "ui.express-publisher.ff1-unregistered-face",
+     "path": "format-fr07/ui.express-publisher.ff1-unregistered-face.png",
+     "sha256": "8d0e6be6b2a255a5ce58562e6b2aeb8418c4c6aca24cd536bf5e9d20c61671d1",
+     "source_sha256": "8d0e6be6b2a255a5ce58562e6b2aeb8418c4c6aca24cd536bf5e9d20c61671d1",
+     "size": 8387,
+     "width": 640,
+     "height": 480,
+     "origin": "documentary-software-ui-capture",
+     "source_id": "fr07-express-font-list",
+     "caption": "Express Publisher 1.00 Choose Font after two structurally valid FF1 faces were copied into C:\\EXPRESS\\FONT: the Typeface list still offers only the four faces recorded in its own SLVEFONT.DAT database.",
+     "alt": "Express Publisher Choose Font dialog on a blank document, listing Typeface Cobb, Dixon, Marin and Springer, sizes 6 to 14 points and Plain, Bold, Italic and Underline attributes.",
+     "rights_note": "Native capture of Express Publisher 1.00 under the operator's 2026-11-21 documentary-image authorization. Interface: Power Up! Software Corporation; bundled DeskMate runtime and FF1 resources: Tandy Corporation. Original vendor rights are retained and not relicensed; the document is the application's empty untitled page.",
+     "page_id": "research.express-publisher-fonts",
+     "section_heading": "Registered faces only"
     }
   ]
 }

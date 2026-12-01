@@ -5613,6 +5613,21 @@
    "source_path": "filer/qrecord-empty.fil",
    "source_sha256": "c8da80395059f2b9d981bd7a1bae2a161a85670c781f479404c1a7a1ad4a37f6"
   },
+  {
+   "path": "notebook/rsx-open-bookmark-cleared.db",
+   "size": 6144,
+   "sha256": "7bd4496db57ce749e52263bae117590904a32e4bb0f680b5112af374670b9f1e",
+   "application": "Tandy DeskMate Financial Notebook",
+   "version": "DeskMate 03.04.04, Tandy 1000 RSX OEM",
+   "experiment": "FR-03 Home Organizer container trials, 2026-11-29",
+   "origin": "Opened Home Organizer, started Financial Notebook, displayed the ZETA loan and exited to DOS without editing a field. Three independent disposable clones produced the same bytes; whole-tree comparison against the parent found one changed byte at 0x1015 and no other content change.",
+   "expected_content": "The single ZETA LOAN record with Bookmark N rather than A, the no-password control row, and an otherwise byte-identical copy of rsx-edited-loan.db.",
+   "evidence_class": "Application-generated synthetic native specimen",
+   "evidence_report": "docs/research/home-organizer-container-20261129.md",
+   "synthetic_data": true,
+   "native_saved": true,
+   "source_sha256": "102da568503f29ee6552c8d514146a3a2a8701f209393e814ff03a0397bf1d2c"
+  },
     {
       "path": "print-companion/p11-card-inside-longer.CRD",
       "size": 247,
@@ -5744,6 +5759,36 @@
       "synthetic_data": true,
       "native_saved": true,
       "native_opened": false
+    },
+    {
+      "path": "fonts/fr07-marker-base.ff1",
+      "size": 61722,
+      "sha256": "5887201122b2e9f0cb117ee3361bc27de51bcf20059e67cf446f696bf3627148",
+      "application": "Cross-application FF1 trial (DeskMate Draw, Express Publisher)",
+      "version": "profile base bd7a000101 / 1ef30101",
+      "experiment": "2026-11-29 FR-07 FF1 cross-application acceptance",
+      "origin": "Tool-generated synthetic marker face; not application output.",
+      "expected_content": "Single variant 'FR07 Marker', native ID 40, 224 slots from 32, 1000 em. Each glyph carries eight bars spelling its own character code in binary, a cap-height gauge and a baseline gauge that stops 20 units short of the advance. Advances alternate 620/700/780/860; 14 glyphs add deliberate ink past the advance and 56 add a descender.",
+      "generation_method": "deskmate-font marker --family \"FR07 Marker\" --face-id 40 --output fr07-marker-base.ff1",
+      "evidence_class": "Independent, tool-generated; staged by DOS COPY into the Express Publisher font directory and verified byte-identical there, but not listed by Choose Font because Express Publisher requires registration in its own database. Rendering unmeasured. See docs/research/ff1-cross-application-20261129.md",
+      "synthetic_data": true,
+      "native_saved": false,
+      "native_open_accepted": false
+    },
+    {
+      "path": "fonts/fr07-marker-extended.ff1",
+      "size": 61722,
+      "sha256": "e17cfff64012ef98aa8135be19c9eebf741e5e7e7ae5654e072c430b413519df",
+      "application": "Cross-application FF1 trial (second observed outline profile)",
+      "version": "profile extended bd7a010101 / 1ef30001",
+      "experiment": "2026-11-29 FR-07 FF1 cross-application acceptance",
+      "origin": "Tool-generated synthetic marker face in the extended signature profile; not application output.",
+      "expected_content": "The base marker face with only the two measured signature bytes changed, so a consumer's acceptance of the second profile can be tested without commercial bytes. Family 'FR07 Marker X', native ID 41.",
+      "generation_method": "deskmate-font marker --family \"FR07 Marker X\" --face-id 41 --profile extended --output fr07-marker-extended.ff1",
+      "evidence_class": "Independent, tool-generated; staged by DOS COPY into the Express Publisher font directory and verified byte-identical there, but not listed by Choose Font because Express Publisher requires registration in its own database. Rendering unmeasured. See docs/research/ff1-cross-application-20261129.md",
+      "synthetic_data": true,
+      "native_saved": false,
+      "native_open_accepted": false
     }
   ]
 }

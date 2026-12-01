@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff desktop coding agent",
+  "campaign_id": "freebuff/performance-harness-reliability-002",
+  "checkpoint": "startup-and-preserved-record-reassessment",
+  "observed_at_utc": "2026-11-29T17:10:49Z",
+  "observed_at_note": "The session's start was not accompanied by a clock reading, so this is the first UTC reading the campaign took: the checkpoint at which the implementation, the evidence generator and the regressions were complete, before the report and the commit were written. The work described as startup precedes it by an unmeasured interval, which is stated rather than reconstructed.",
+  "git_revision": "d21e17ff15d13bb51d9cf1333c3560c73af2de1a",
+  "git_revision_note": "The PR #251 head, which is this campaign's base and the revision of the three preserved measurement projections it reassesses. A receipt that ships with its own commit cannot contain that commit's identity; the branch freebuff/performance-harness-reliability-002 and the pull request carry it.",
+  "execution_mode": "local desktop agent in one dedicated worktree (.worktrees/performance-harness-reliability-002) created from d21e17f; only that worktree was written. No other worktree, branch, interpreter, emulator or process was modified, and no production Supervisor path was touched.",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools and not independently verified. No paid provider was connected, no credits purchased and no worker dispatched.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "deskmate_formats.perf coverage-v1; ruff",
+    "detail": "The campaign's own coverage subcommand and evidence generator over the preserved public projections, plus the focused portable test modules and ruff over the changed files."
+  },
+  "coverage": "Startup and reassessment only: PR #251 read at its head, its three preserved run projections and comparison record read, the integrated harness read, a dedicated worktree and branch created, the coverage criterion implemented and integrated, 33 regressions written, and the three preserved records re-judged read-only. No full-suite run, no emulator, no production Supervisor path and no hosted CI check.",
+  "attribution_limits": "The preserved measurements describe a shared laboratory VM and are PR #251's, not this campaign's. Sample counts, spans and gaps are harness observations; host CPU and memory are not provider consumption. No per-campaign or account-level provider allowance is observable to the agent.",
+  "status": "startup: base established at d21e17f, preserved records reassessed as coverage-complete under coverage-v1, implementation and regressions passing locally, nothing committed yet",
+  "measurements": [
+    {
+      "name": "preserved_runs_reassessed",
+      "value": 3,
+      "unit": "run reports",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "2026-11-29T17:10:49Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "preserved_runs_reassessed_complete",
+      "value": 3,
+      "unit": "run reports",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "2026-11-29T17:10:49Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "new_portable_regressions",
+      "value": 33,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "2026-11-29T17:10:49Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "full_suite_runs",
+      "value": 0,
+      "unit": "runs",
+      "scope": "checkpoint",
+      "semantics": "delta",
+      "observed_at": "startup",
+      "reset_boundary": null
+    }
+  ],
+  "measurement_note": "The zero-valued measurement records that no full-suite run was taken, as the campaign's authorization requires. Token, credit and allowance figures were not observable to the agent and are absent rather than inferred.",
+  "private_evidence": "No private evidence was produced; the campaign reads only committed projections and writes only the committed evidence JSON, whose input hashes are recorded inside it."
+}
