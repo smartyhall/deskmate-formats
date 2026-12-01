@@ -334,10 +334,56 @@ The initial supplemental receipt contract (schema version 1) includes:
   byte-identical re-check of PR #251's measurement records, the regeneration
   round trip that reproduced the committed evidence bytes, and the focused
   tests, packaging build, repository audit, Ruff and REUSE checks on the merged
-  tree. The hosted matrix passing at `80321b0` is recorded as a bounded negative
-  observation, not a fix. No measurement was repeated, no research reopened, no
+  tree. The hosted matrix passing at `80321b0` is recorded as a bounded   negative observation, not a fix. No measurement was repeated, no research reopened, no
   full-suite run, emulator, production Supervisor path or hosted CI poll was
   taken.
+- [Supervisor reliability 004 startup](freebuff-supervisor-reliability-004-20261201-startup.json)
+  and [completion](freebuff-supervisor-reliability-004-20261201-completion.json)
+  — receipts for the
+  [Windows marker availability record](../../research/supervisor-reliability-004-windows-marker-availability-20261201.md),
+  which attributes the `PermissionError` that PR #252's Windows leg reported on
+  the process-tree fixture's synthetic marker. Measurements are the campaign's
+  own five bounded probes, its old-versus-new control and the focused fixture
+  module under the system and copy-mode interpreters; token, credit and
+  allowance figures remain unknown and absent rather than inferred. The
+  campaign reproduces the hosted exception from the fixture's own read and
+  replacement, records that a sharing refusal and a permanent denial are the
+  same exception by every field Python exposes, and therefore corrects the
+  fixture with a fourth marker state and a bounded wait that raises the
+  retained refusal instead of converting it. No production Supervisor module,
+  assertion, timeout or retry was changed, and no hosted CI was polled. Its
+  [review corrections](freebuff-supervisor-reliability-004-20261201-review-corrections.json)
+  receipt covers the round prompted by independent review of PR #263: eight
+  findings dispositioned (one shared deadline instead of two sequential waits,
+  cleanup registered as each verified PID arrives, a single-owner handle that
+  cannot be double-closed, a coordinated rather than timed release, a corrected
+  `read_once` note on directories, exception-field equality demoted from
+  assertion to recorded observation, the original holder kept explicitly
+  unresolved, and visibility and identity assertions re-checked). Measurements
+  are this round's two focused runs and its zero leftover processes; token,
+  credit and allowance figures remain unknown and absent rather than inferred.
+  A [hosted-CI observation](freebuff-supervisor-reliability-004-20261201-hosted-ci-observation.json)
+  receipt preserves a second failure seen on the same Windows leg, in
+  `test_supervisor_protocol` rather than the marker fixture: it records the exact
+  run, job and head, the blob hashes proving the affected test and transport are
+  unchanged by the campaign, the traceback, what the log cannot show because the
+  transport discards the peer's stderr, and a local negative control. It is
+  scoped as a separate reliability investigation candidate in the
+  [triage record](../../research/supervisor-protocol-hosted-transport-triage-20261201.md)
+  and no protocol correction was attempted; token, credit and allowance figures
+  remain unknown and absent rather than inferred.
+- [Per-path refusal correction](freebuff-supervisor-reliability-004-20261201-per-path-refusal-correction.json)
+  — the receipt for the ninth review finding on PR #263. The grandchild
+  fixture's shared wait kept one `refused` value for every pending path, so a
+  sibling's absence could clear a persistent denial in the same polling cycle and
+  whether a denial was reported depended on argument order. Refusals are now
+  tracked per path and cleared only by that path's own next non-refusal read,
+  with the shared deadline, cleanup registration, single-owner handle and
+  coordinated release unchanged, and a portable regression exercises both
+  argument orders. Measurements are this round's focused module run and its
+  negative control against the single-slot helper, where exactly one order
+  fails; token, credit and allowance figures remain unknown and absent rather
+  than inferred.
 
 - [Archival research 005 completion](freebuff-archival-research-005-20261201-completion.json)
   — completion receipt for the

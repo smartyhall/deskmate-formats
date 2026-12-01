@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff coding agent (desktop client, local filesystem and shell tools)",
+  "campaign_id": "supervisor-reliability-004-marker-availability",
+  "checkpoint": "hosted-ci-observation",
+  "observed_at_utc": "2026-12-01",
+  "observed_at_note": "Host date 2026-12-01; exact UTC instant unknown to agent tools.",
+  "git_revision": "f8ef156dad3bf79b14c3e4de7e6949bc9a23f6a9",
+  "git_revision_note": "The head this checkpoint's record and triage document are committed on. The failure they describe occurred at 109e8fae073f76a526bd8a7fabc56b43a5354c97.",
+  "execution_mode": "read-only inspection of one hosted job log plus a bounded local negative control in the campaign worktree on one Windows 10 laboratory host; no production module, test, timeout or retry changed; no emulator; no hosted CI polled",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools; recorded as unknown rather than inferred.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "unittest; git plumbing",
+    "detail": "The fetched hosted job log for run 46598554008 job 142473778167, git blob hashes at the campaign base and head, and the focused local runs of the affected class."
+  },
+  "coverage": "Provenance for a second hosted failure observed on this campaign's Windows leg, in test_supervisor_protocol rather than the marker fixture: the exact run, job, step, head, test, sub-tests, totals and traceback; proof that the affected test and transport are byte-identical at the campaign base and head and that no src file appears in the campaign diff; a statement of what the log can and cannot show (the peer's stderr and exit status are discarded); a local negative control; and a bounded candidate-investigation scope. No correction was attempted, per the instruction not to pursue speculative protocol work inside this campaign.",
+  "attribution_limits": "One Windows 10 host with CPython 3.13.17. The runner's software and load cannot be inspected from this host, the peer's stderr is discarded by the transport, and the failure was not reproduced locally. Only the symptom is established; the cause is not.",
+  "status": "observation recorded and scoped as a separate reliability investigation candidate; campaign conclusion unchanged; not merged",
+  "measurements": [
+    {
+      "name": "hosted_jobs_inspected",
+      "value": 1,
+      "unit": "jobs",
+      "scope": "checkpoint",
+      "semantics": "delta",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "hosted_errors_attributed_to_other_module",
+      "value": 2,
+      "unit": "errors",
+      "scope": "checkpoint",
+      "semantics": "delta",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "files_changed_by_campaign_in_src",
+      "value": 0,
+      "unit": "files",
+      "scope": "checkpoint",
+      "semantics": "delta",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "local_control_runs",
+      "value": 4,
+      "unit": "runs",
+      "scope": "checkpoint",
+      "semantics": "delta",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "local_control_failures",
+      "value": 0,
+      "unit": "runs",
+      "scope": "checkpoint",
+      "semantics": "delta",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "production_modules_changed",
+      "value": 0,
+      "unit": "files",
+      "scope": "checkpoint",
+      "semantics": "delta",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "emulator_sessions",
+      "value": 0,
+      "unit": "sessions",
+      "scope": "checkpoint",
+      "semantics": "delta",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    }
+  ],
+  "measurement_note": "The four local control runs are one run of the eight-test AppServerTests class and three consecutive runs of the single failing test; all passed. The two hosted errors are the string-approval and file-approval sub-tests recorded in the triage document, whose peer stdout reached EOF before its first response. Zero src files changed is a git diff check, not an inference. The zero emulator count records that no emulator was launched. Token, credit and allowance figures were not observable to the agent and are absent rather than inferred.",
+  "private_evidence": "The fetched hosted log and the local run logs stay outside Git. The repository keeps only the sanitized triage record, whose one traceback has the runner checkout root replaced."
+}
