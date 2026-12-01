@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff desktop coding agent",
+  "campaign_id": "ci-scheduling-and-selection-manifests-001",
+  "checkpoint": "correction",
+  "observed_at_utc": "2026-12-01T00:00:00Z",
+  "observed_at_note": "Approximate UTC reading for the independent-review correction pass. Exact shell timestamps per command are not recorded; the check order and results are.",
+  "git_revision": "14d24f5007d4ae74f1b866f54cc5b44fed97397b",
+  "git_revision_note": "The reviewed head whose corrections this checkpoint records. A receipt cannot contain the hash of the commit that contains it; the corrected head is recorded on the branch freebuff/ci-scheduling-and-selection-manifests and in pull request 261.",
+  "execution_mode": "local desktop agent in one dedicated worktree; local Python 3.13 interpreter for the committed checks; one scratch directory under the system temporary directory for the gating-input CLI demonstration; one read-only structural parse of the workflows using a sibling worktree's js-yaml; one read-only repository audit; one REUSE lint pass. No hosted workflow dispatched, no disposable pull request created, no main-branch push manufactured, no emulator operated and no shared Python installation modified.",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools and not independently verified. No paid provider was connected, no credits purchased and no additional worker dispatched.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "Python 3.13.17 unittest and Ruff; REUSE 6.3.0 (REUSE Specification 3.3); js-yaml read-only from a sibling worktree; GitHub CLI for the review threads and the action tag refs",
+    "detail": "The campaign's three unit-test modules, Ruff, the repository audit, one REUSE lint pass, the gating-input CLI demonstration and a structural parse of the committed workflows."
+  },
+  "coverage": "Independent-review corrections to CI-OPT-002 at head 14d24f5: six adjudicated advisory review threads (pinned artifact actions, receipt arithmetic, licensing sidecars, the reference-qualification example, classified-path validation and event/category consistency) and the further correctness gaps reported with them — a fail-closed prerequisite gate on the four required contexts, mandatory gating inputs in the validator, allowlist validation of classified paths, enforced relationships among event, category, fallback, mode and full-matrix status, rejection of duplicate or overlapping inventory, gating on the validated scope, and coordinated multi-field regression cases. The four literal required check names, routine routing, site-only licensing enforcement, the nightly full matrix and the manual override are unchanged, and no later optimisation phase was implemented.",
+  "attribution_limits": "Hosted event-level behaviour remains unverified by construction: a failed, cancelled or skipped prerequisite producing four failing contexts, an empty gating output failing a hosted validation, artifact plumbing, cron firing and the concurrency semantics are properties of GitHub Actions and are listed as such in the report and evidence. Provider allowance, token, credit and quota figures are not observable and are recorded as absent rather than inferred. The workflow YAML structure check used an external parser borrowed read-only from a sibling worktree; that tool is not a project dependency and the check is not part of the test suite.",
+  "status": "correction: implementation, 69 focused tests, Ruff, the repository audit and REUSE pass; documentation, evidence and receipts updated; no hosted workflow run, no self-merge and no hosted CI polling",
+  "measurements": [
+    {
+      "name": "focused_tests_executed",
+      "value": 69,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "6 in test_ci_scope, 47 in test_ci_selection_manifest and 16 in test_ci_workflows, all passing; the full portable suite was not run for this assignment",
+      "observed_at": "2026-12-01T00:00:00Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "gating_input_cli_cases",
+      "value": 8,
+      "unit": "CLI runs",
+      "scope": "campaign",
+      "semantics": "agreeing gating input; absent, empty, whitespace-only and non-boolean EXPECTED_PORTABLE; absent EVENT_NAME; absent GITHUB_SHA; and a wrong-side gating value. The first validated and republished portable/mode, the other seven exited 1",
+      "observed_at": "2026-12-01T00:00:00Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "artifact_actions_pinned",
+      "value": 2,
+      "unit": "action references",
+      "scope": "campaign",
+      "semantics": "upload-artifact at ea165f8d65b6e75b540449e92b4886f43607fa02 (v4.6.2) and download-artifact at d3f86a106a0bac45b974a628896c90dbdf5c8093 (v4.3.0), each the commit the v4 tag resolved to",
+      "observed_at": "2026-12-01T00:00:00Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "repository_audits",
+      "value": 1,
+      "unit": "audit runs",
+      "scope": "campaign",
+      "semantics": "tools/audit_repository.py exited 0",
+      "observed_at": "2026-12-01T00:00:00Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "reuse_lint_passes",
+      "value": 1,
+      "unit": "lint runs",
+      "scope": "campaign",
+      "semantics": "compliant with REUSE 3.3; 2489 of 2489 files carry copyright and licence information",
+      "observed_at": "2026-12-01T00:00:00Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "hosted_workflows_dispatched",
+      "value": 0,
+      "unit": "workflow dispatches",
+      "scope": "campaign",
+      "semantics": "no hosted run, disposable pull request or main-branch push was created for this correction pass",
+      "observed_at": "2026-12-01T00:00:00Z",
+      "reset_boundary": null
+    }
+  ],
+  "verification": {
+    "unittest": "69 tests, OK (6 / 47 / 16)",
+    "ruff": "all checks passed (src, tests/portable, tools)",
+    "audit": "repository content audit passed",
+    "reuse_lint": "compliant with REUSE 3.3, 2489 / 2489",
+    "workflow_yaml_structure": "parsed with js-yaml from a sibling worktree; portable if always(), prerequisite gate, 14 steps gated on the validated selection and 0 on the raw job output, pinned artifact actions, unconditional REUSE step, unchanged matrix and job name",
+    "not_run": "the full portable suite, hosted CI, any emulator, any network dispatch"
+  }
+}

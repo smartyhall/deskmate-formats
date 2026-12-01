@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff desktop coding agent",
+  "campaign_id": "ci-scheduling-and-selection-manifests-001",
+  "checkpoint": "startup",
+  "observed_at_utc": null,
+  "observed_at_note": "No clock reading was taken at startup; this receipt is reconstructed at the completion checkpoint from the campaign's own command history. The order of the observations is fixed and recorded in the report.",
+  "git_revision": "164200047c5a09fde0385866e9ac695093f603c7",
+  "git_revision_note": "origin/main fetched and pinned before any edit; the campaign branch freebuff/ci-scheduling-and-selection-manifests and its worktree were created from it.",
+  "execution_mode": "local desktop agent in one dedicated worktree; read-only GitHub API access through the GitHub CLI for the ruleset and branch-protection endpoints. No hosted workflow dispatched, no disposable pull request created, no main-branch push manufactured, no emulator operated and no shared Python installation modified.",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools and not independently verified. No paid provider was connected, no credits purchased and no additional worker dispatched.",
+  "source": {
+    "kind": "documented read-only API",
+    "version": "GitHub CLI 2.x REST endpoints; committed repository documents",
+    "detail": "origin/main and the ruleset endpoint; docs/research/ci-performance-baseline-001-20261129.md and docs/research/ci-performance-improvement-plan-20261129.md; .github/workflows/ci.yml and reference-qualification.yml; tools/ci_scope.py and tests/portable/test_ci_scope.py"
+  },
+  "coverage": "Startup only: the assignment, the standing instructions, the baseline and plan, the current workflows, the classifier and its tests, and the active required-check configuration were read. No implementation existed yet and nothing had been written to the repository.",
+  "attribution_limits": "Provider allowance, token, credit and quota figures are not observable to the agent and are recorded as absent rather than inferred. Required-check identities are GitHub API observations, not a merge-authority claim.",
+  "status": "startup recorded before the first edit; no write had occurred",
+  "measurements": []
+}

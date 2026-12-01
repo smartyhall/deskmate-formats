@@ -1,6 +1,9 @@
 # CI performance improvement plan
 
-**Status:** plan and roadmap only. **Nothing in this document is implemented.**
+**Status:** plan and roadmap. Phases 1a′–6 remain unimplemented; **Phase 1a
+(CI-OPT-002) is implemented on a review branch** and is recorded in
+[CI scheduling and auditable selection manifests](ci-scheduling-and-selection-manifests-001-20261201.md),
+which also lists the hosted behaviour that only an integration run can confirm.
 Companion to [CI performance baseline 001](ci-performance-baseline-001-20261129.md),
 which supplies every measurement quoted here.
 
