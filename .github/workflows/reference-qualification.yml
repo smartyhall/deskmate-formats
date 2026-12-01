@@ -45,9 +45,13 @@ on:
 permissions:
   contents: read
 
+# Superseded runs of one pull request are cancelled. A manual dispatch gets a
+# group unique per run, so a running or queued qualification run can be neither
+# cancelled nor replaced; a `github.ref` group would let a newer run replace a
+# pending one.
 concurrency:
-  group: reference-qualification-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.event_name == 'pull_request' && format('{0}-pr-{1}', github.workflow, github.event.pull_request.number) || format('{0}-run-{1}', github.workflow, github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   routine:

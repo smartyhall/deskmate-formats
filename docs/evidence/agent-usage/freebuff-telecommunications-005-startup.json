@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff native desktop agent",
+  "campaign_id": "telecommunications-005",
+  "checkpoint": "startup",
+  "observed_at_utc": "2026-12-01",
+  "observed_at_note": "Host date 2026-12-01; exact UTC instant unknown to agent tools. This receipt is written at the first checkpoint rather than reconstructed after experimentation.",
+  "git_revision": "22316785f39c67aa73363ac4ab5206d8e18b14fa",
+  "git_revision_note": "Base commit of branch freebuff/telecom-005-native-file-transfer-characterization; the branch and pull request carry the exact head.",
+  "execution_mode": "native desktop agent; two visible 86Box sessions; guest control only over the authenticated loopback automation socket; pointer clicks through the guest INT 33h diagnostic while the emulated machine is held; no host input injection; no MCP server",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools. No paid provider was connected, no credits were purchased and no reset was redeemed.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "deskmate_formats.automation.client protocol 1; campaign setup, boot, row and relay scripts",
+    "detail": "Campaign registry entry, setup hashes, FAT listings of the copied donor images, and the launch receipts for the two visible emulators."
+  },
+  "coverage": "Start of the Telecommunications 005 campaign: two campaign-owned disposable copies of the stopped 004 stations, no other emulator process running, ports 8783 and 8784 reserved, and the 004 tree recorded as read-only input.",
+  "attribution_limits": "The campaign executes the approved 005 procedure. No result is claimed here; no transfer or connection had yet been run at this checkpoint. The 004 tree and every historical campaign remain unchanged.",
+  "status": "started; station setup and exclusive emulator custody established",
+  "measurements": [],
+  "measurement_note": "No emulated session, transfer or connection had been measured at this checkpoint. Provider allowance, tokens, context size and quota remain unobservable to the agent and are absent rather than inferred.",
+  "private_evidence": "The campaign registry, setup receipt, donor FAT listings, launch receipts and logs are retained outside Git under private-evidence/telecom-005-20261201.",
+  "verification": {
+    "setup": "both images copied byte for byte; source hashes equal the 004 inputs; only UUID, image path and automation port changed",
+    "processes": "no 86Box process running at campaign start; ports 8783 and 8784 free",
+    "not_run": "no native session, portable test or repository check at this checkpoint"
+  }
+}

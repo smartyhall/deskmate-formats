@@ -54,6 +54,9 @@ task-queue.sqlite3-shm
 !/examples/music-listening/v1/*/*-native.wav
 !/examples/music-listening/v1/*/*-renderer.wav
 
+# Local CI selection manifests written by tools/ci_scope.py
+ci-selection/
+
 # Local Eleventy installation and generated site
 website/node_modules/
 qualification/node_modules/

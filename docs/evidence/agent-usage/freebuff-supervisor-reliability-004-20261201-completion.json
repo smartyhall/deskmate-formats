@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff coding agent (desktop client, local filesystem and shell tools)",
+  "campaign_id": "supervisor-reliability-004-marker-availability",
+  "checkpoint": "completion",
+  "observed_at_utc": "2026-12-01",
+  "observed_at_note": "Host date 2026-12-01; exact UTC instant unknown to agent tools.",
+  "git_revision": null,
+  "git_revision_note": "The submitted head is recorded in the pull request rather than guessed here; the base was 164200047c5a09fde0385866e9ac695093f603c7.",
+  "execution_mode": "repository and test work in a dedicated provider-managed campaign worktree on one Windows 10 laboratory host; one disposable copy-mode virtual environment; five bounded synthetic file probes and one old-versus-new control, all with privately owned files; the focused fixture module under two interpreters; no emulator, guest, host-input or production Supervisor work",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools; recorded as unknown rather than inferred.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": null,
+    "detail": "Probe scripts and their captured stdout, kept outside Git with this campaign's other private evidence."
+  },
+  "coverage": "Attribution of the hosted Windows PermissionError, the four-state marker contract, three new regressions, and the focused fixture module under the system and copy-mode interpreters.",
+  "attribution_limits": "One Windows 10 host with CPython 3.13.17. The reported interpreter (3.14.10) was not available and the specific holder of the file on the hosted runner could not be identified; the mechanism class was measured instead.",
+  "status": "fixture correction and research record complete; no production module changed; hosted checks handed to the independent reviewer rather than polled",
+  "measurements": [
+    {
+      "name": "probe_and_control_runs",
+      "value": 6,
+      "unit": "runs",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "focused_fixture_runs",
+      "value": 2,
+      "unit": "runs",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "fixture_tests",
+      "value": 17,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "fixture_skips",
+      "value": 2,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "sharing_refusals_observed_in_fixture_shaped_pair",
+      "value": 7118,
+      "unit": "refusals",
+      "scope": "campaign",
+      "semantics": "incremental",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    }
+  ],
+  "measurement_note": "Provider allowance, tokens, context size, quota and paid spend remain unobservable and are recorded as unknown rather than zero. Six runs are counted: the identity probe, the replacement-versus-shared-reader probe, the fixture-shaped pair probe, the attribution probe, the open-destination probe and the old-versus-new control. One further invocation of the control failed to import the fixture and executed no case, so it is not counted. The accumulated rehearsal runners' repository checks are the campaign's own commands, not a hosted CI observation: no hosted run was inspected or polled for this checkpoint.",
+  "private_evidence": "Probe scripts, transcripts, the disposable virtual environment and the fetched hosted job log stay outside Git."
+}

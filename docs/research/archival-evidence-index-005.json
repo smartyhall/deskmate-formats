@@ -1,0 +1,881 @@
+{
+ "schema": "deskmate-document-evidence-index/2",
+ "generated_utc": "2026-12-01T08:12:44Z",
+ "locators_only": true,
+ "corpus": {
+  "documents": 10,
+  "pages": 2785,
+  "pages_with_text": 2763,
+  "pages_without_text": 22
+ },
+ "evidence_order": [
+  "reviewed-correction",
+  "source-text",
+  "embedded-text",
+  "ocr"
+ ],
+ "caution": "A hit records where a topic term appears and how that text was obtained. It is not a technical claim. Embedded PDF text and OCR are machine-derived and must be read on the original page before any identifier, procedure or value is repeated.",
+ "provenance": {
+  "tool": {
+   "name": "document_mining.py",
+   "version": "1.1.0",
+   "manifest_schema": "deskmate-document-mining-manifest/1",
+   "store_schema": "deskmate-document-text/1"
+  },
+  "manifest": {
+   "schema": "deskmate-document-mining-manifest/1",
+   "digest": "62fa22fed514d8e258990d95b9f900a27f6d991dbdd029c057a4c043828aed70",
+   "documents": 10,
+   "campaign": "freebuff/archival-research-005",
+   "archive_root": "http://ftp.oldskool.org/pub/tvdog/"
+  },
+  "store": {
+   "schema": "deskmate-document-text/1",
+   "digest": "682deda87ed7b743bb97a9900f60fe1187a240a82611018860b1639d4983d443",
+   "records": 10,
+   "manifest_binding": "content-identities"
+  },
+  "documents": [
+   {
+    "document_id": "sdk-technical-reference",
+    "container_path": "tandy1000/wares/DeskMate-Development-System-3.03/DeskMate-Technical-Reference.zip",
+    "container_bytes": 24102757,
+    "container_sha256": "28c1fe248800e1a22f44511e849628076dd16e2e202890ff38a928704383ca34",
+    "page_count": 945,
+    "member": "DeskMate-Technical-Reference.pdf"
+   },
+   {
+    "document_id": "sdk-development-guide",
+    "container_path": "tandy1000/wares/DeskMate-Development-System-3.03/DeskMate-Development-Guide.zip",
+    "container_bytes": 15858190,
+    "container_sha256": "2f573eb49e79ffb4ba01e40e10815981ebb0385cb7d192884c9717d6eed2fff5",
+    "page_count": 493,
+    "member": "DeskMate-Development-Guide.pdf"
+   },
+   {
+    "document_id": "sdk-api-headers",
+    "container_path": "tandy1000/wares/DeskMate-Development-System-3.03/Development-Disk-1.zip",
+    "container_bytes": 63553,
+    "container_sha256": "924a25c479b69a2c27e9ee51adbe14356fba8534d73bd4afd41b9d2832759747",
+    "page_count": 15,
+    "members": [
+     "AUTOLOAD.H",
+     "CSRBASE.H",
+     "CSRCFG.H",
+     "CSRCMPS.H",
+     "CSRFORM.H",
+     "CSRKEYS.H",
+     "CSRPRT.H",
+     "CSRVID.H",
+     "DMDB.H",
+     "DMDECL.H",
+     "DMEXEC.H",
+     "DMGUF.H",
+     "DMTHES.H",
+     "SPELL.H",
+     "VENDOR.H"
+    ]
+   },
+   {
+    "document_id": "sdk-pssj-sound-api",
+    "container_path": "tandy1000/wares/DeskMate-Development-System-3.03/PSSJ-Toolkit.zip",
+    "container_bytes": 576582,
+    "container_sha256": "3085a225a5138f310f15a25b959f62db35bc689c9e40f5902d6936630fdef59a",
+    "page_count": 10,
+    "members": [
+     "README",
+     "README.1ST",
+     "LIBSRC/SOUND.H",
+     "LIBSRC/SOUND.INC",
+     "LIBSRC/MAGIC.INC",
+     "LIBSRC/EXTERNAL.INC",
+     "LIBSRC/DECOMP.H",
+     "LIBDOC/README",
+     "LIBDOC/MAN/INTRO.N",
+     "LIBDOC/CAT/INTRO.CAT"
+    ]
+   },
+   {
+    "document_id": "sdk-tandy-sound-toolkit",
+    "container_path": "tandy1000/wares/DeskMate-Development-System-3.03/Tandy-Sound-Toolkit.zip",
+    "container_bytes": 100888,
+    "container_sha256": "892bfc3c0922f7091c81dbb7816a05668462d28ce1165497885446fed1fc6e60",
+    "page_count": 19,
+    "members": [
+     "SOUND.H",
+     "BUILD.BAT",
+     "DEMO",
+     "DEMO1.C",
+     "DEMO2.C",
+     "DEMO3.C",
+     "DGETBUF.C",
+     "DLOAD.C",
+     "DPLAY.C",
+     "DRECORD.C",
+     "DSAVE.C",
+     "DSETUP.C",
+     "DESKMATE/DMDEMO.C",
+     "DESKMATE/DMMENU.H",
+     "DESKMATE/DMSEGS.INC",
+     "DESKMATE/DMJOY.ASM",
+     "DESKMATE/DEMODLG.H",
+     "DESKMATE/DEMOINFO.H",
+     "DESKMATE/SOUND.H"
+    ]
+   },
+   {
+    "document_id": "sdk-runtime-notes",
+    "container_path": "tandy1000/wares/DeskMate-Development-System-3.03/Runtime-Disk-3.zip",
+    "container_bytes": 55362,
+    "container_sha256": "96efe3c722658b8ae0d24d3a019d5251ccaa106dee99d424205bf0a9fda4d335",
+    "page_count": 2,
+    "members": [
+     "DMVID.DOC",
+     "INSTALL.TEM"
+    ]
+   },
+   {
+    "document_id": "tandy1000-programmers-reference",
+    "container_path": "tandy1000/documents/1kprog.zip",
+    "container_bytes": 6328051,
+    "container_sha256": "ad522caff5256888a206e1e0d4083382e067c5bdffdde09eb2c61b9daf717535",
+    "page_count": 251,
+    "member": "1kprog.pdf"
+   },
+   {
+    "document_id": "tandy1000-technical-reference",
+    "container_path": "tandy1000/documents/1ktech.zip",
+    "container_bytes": 8452242,
+    "container_sha256": "518dcdbe38322b367d92022fdb05dc37493327f13d17edd0a2258cdc06c7c029",
+    "page_count": 497,
+    "member": "1ktech.pdf"
+   },
+   {
+    "document_id": "guide-to-tandy1000",
+    "container_path": "tandy1000/documents/1kguide.zip",
+    "container_bytes": 6612856,
+    "container_sha256": "bc7dfc77312152dae0724ddcd1618f618c477390106e0169d4e4255ce64b6fa1",
+    "page_count": 337,
+    "member": "1kguide.pdf"
+   },
+   {
+    "document_id": "express-publisher-manual",
+    "container_path": "tandy1000/wares/Express-Publisher-for-DeskMate/EPMan.zip",
+    "container_bytes": 6824572,
+    "container_sha256": "b612fae43988e5be0223689beab240396510281bb0f477c13e24cea8a4831f4e",
+    "page_count": 216,
+    "member": "epman.pdf"
+   }
+  ]
+ },
+ "topics": [
+  {
+   "id": "sdk-internals",
+   "title": "DeskMate runtime, CSR and resource interfaces",
+   "query": "(core services resource|\\bCSR\\b|accessory|executive|resource file|autoload|vector)",
+   "require": "core services|\\bcsr\\b|accessory|executive|autoload|vector",
+   "documents_with_hits": 7,
+   "hits_returned": 5,
+   "hits_total": 409,
+   "hits": [
+    {
+     "document_id": "sdk-technical-reference",
+     "title": "DeskMate Development System Technical Reference 03.05 replacement pages",
+     "page": 1,
+     "locator": "page 1",
+     "line": 18,
+     "evidence": "embedded-text",
+     "verification_required": true,
+     "flags": [
+      "identifier:version",
+      "fragmented-lines"
+     ]
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "title": "DeskMate Development System Technical Reference 03.05 replacement pages",
+     "page": 4,
+     "locator": "page 4",
+     "line": 29,
+     "evidence": "embedded-text",
+     "verification_required": true,
+     "flags": [
+      "identifier:version"
+     ]
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "title": "DeskMate Development System Technical Reference 03.05 replacement pages",
+     "page": 5,
+     "locator": "page 5",
+     "line": 6,
+     "evidence": "ocr",
+     "verification_required": true,
+     "flags": [
+      "identifier:version",
+      "identifier:filename"
+     ],
+     "ocr_profile": {
+      "engine": "Windows.Media.Ocr",
+      "engine_version": null,
+      "windows_build": "10.0.19045",
+      "language": "en-US",
+      "renderer": "pymupdf",
+      "pixels": 2000,
+      "grayscale": true,
+      "worker_sha256": "9021c7963917d07cb4c68629263a80c6da406e5638d40d7fee89b777a3e32a17",
+      "confidence": null
+     }
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "title": "DeskMate Development System Technical Reference 03.05 replacement pages",
+     "page": 6,
+     "locator": "page 6",
+     "line": 5,
+     "evidence": "embedded-text",
+     "verification_required": true,
+     "flags": [
+      "identifier:version",
+      "identifier:filename"
+     ]
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "title": "DeskMate Development System Technical Reference 03.05 replacement pages",
+     "page": 8,
+     "locator": "page 8",
+     "line": 19,
+     "evidence": "embedded-text",
+     "verification_required": true,
+     "flags": [
+      "identifier:version",
+      "identifier:filename"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "file-layouts",
+   "title": "Record layouts, extensions and named files",
+   "query": "(record layout|file layout|field|extension|\\.RES\\b|\\.PDM\\b|\\.DAT\\b|header)",
+   "require": "record layout|file layout|field|\\.(?:res|pdm|dat|acc|r89)\\b|header",
+   "documents_with_hits": 10,
+   "hits_returned": 5,
+   "hits_total": 441,
+   "hits": [
+    {
+     "document_id": "sdk-technical-reference",
+     "title": "DeskMate Development System Technical Reference 03.05 replacement pages",
+     "page": 13,
+     "locator": "page 13",
+     "line": 29,
+     "evidence": "embedded-text",
+     "verification_required": true,
+     "flags": []
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "title": "DeskMate Development System Technical Reference 03.05 replacement pages",
+     "page": 14,
+     "locator": "page 14",
+     "line": 3,
+     "evidence": "embedded-text",
+     "verification_required": true,
+     "flags": [
+      "dense-numeric-lines"
+     ]
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "title": "DeskMate Development System Technical Reference 03.05 replacement pages",
+     "page": 29,
+     "locator": "page 29",
+     "line": 44,
+     "evidence": "embedded-text",
+     "verification_required": true,
+     "flags": [
+      "identifier:version"
+     ]
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "title": "DeskMate Development System Technical Reference 03.05 replacement pages",
+     "page": 34,
+     "locator": "page 34",
+     "line": 38,
+     "evidence": "embedded-text",
+     "verification_required": true,
+     "flags": [
+      "identifier:version"
+     ]
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "title": "DeskMate Development System Technical Reference 03.05 replacement pages",
+     "page": 74,
+     "locator": "page 74",
+     "line": 30,
+     "evidence": "embedded-text",
+     "verification_required": true,
+     "flags": []
+    }
+   ]
+  },
+  {
+   "id": "express-publisher-fonts",
+   "title": "Express Publisher font installation and typefaces",
+   "query": "(font|typeface|install)",
+   "require": "font|typeface",
+   "documents_with_hits": 6,
+   "hits_returned": 5,
+   "hits_total": 121,
+   "hits": [
+    {
+     "document_id": "sdk-technical-reference",
+     "title": "DeskMate Development System Technical Reference 03.05 replacement pages",
+     "page": 3,
+     "locator": "page 3",
+     "line": 9,
+     "evidence": "embedded-text",
+     "verification_required": true,
+     "flags": [
+      "identifier:version"
+     ]
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "title": "DeskMate Development System Technical Reference 03.05 replacement pages",
+     "page": 32,
+     "locator": "page 32",
+     "line": 55,
+     "evidence": "embedded-text",
+     "verification_required": true,
+     "flags": [
+      "dense-numeric-lines"
+     ]
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "title": "DeskMate Development System Technical Reference 03.05 replacement pages",
+     "page": 36,
+     "locator": "page 36",
+     "line": 8,
+     "evidence": "embedded-text",
+     "verification_required": true,
+     "flags": [
+      "identifier:version",
+      "identifier:filename"
+     ]
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "title": "DeskMate Development System Technical Reference 03.05 replacement pages",
+     "page": 280,
+     "locator": "page 280",
+     "line": 3,
+     "evidence": "embedded-text",
+     "verification_required": true,
+     "flags": [
+      "identifier:version",
+      "identifier:filename"
+     ]
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "title": "DeskMate Development System Technical Reference 03.05 replacement pages",
+     "page": 407,
+     "locator": "page 407",
+     "line": 5,
+     "evidence": "embedded-text",
+     "verification_required": true,
+     "flags": []
+    }
+   ]
+  },
+  {
+   "id": "conversion-repair",
+   "title": "Conversion, recovery and repair procedures",
+   "query": "(convert|conversion|repair|recover|rebuild|salvage|import|export)",
+   "require": "convert|conversion|repair|recover|rebuild|salvage",
+   "documents_with_hits": 7,
+   "hits_returned": 5,
+   "hits_total": 112,
+   "hits": [
+    {
+     "document_id": "sdk-technical-reference",
+     "title": "DeskMate Development System Technical Reference 03.05 replacement pages",
+     "page": 24,
+     "locator": "page 24",
+     "line": 32,
+     "evidence": "embedded-text",
+     "verification_required": true,
+     "flags": []
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "title": "DeskMate Development System Technical Reference 03.05 replacement pages",
+     "page": 26,
+     "locator": "page 26",
+     "line": 36,
+     "evidence": "embedded-text",
+     "verification_required": true,
+     "flags": [
+      "identifier:version",
+      "dense-numeric-lines"
+     ]
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "title": "DeskMate Development System Technical Reference 03.05 replacement pages",
+     "page": 30,
+     "locator": "page 30",
+     "line": 42,
+     "evidence": "embedded-text",
+     "verification_required": true,
+     "flags": [
+      "dense-numeric-lines"
+     ]
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "title": "DeskMate Development System Technical Reference 03.05 replacement pages",
+     "page": 33,
+     "locator": "page 33",
+     "line": 1,
+     "evidence": "embedded-text",
+     "verification_required": true,
+     "flags": []
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "title": "DeskMate Development System Technical Reference 03.05 replacement pages",
+     "page": 36,
+     "locator": "page 36",
+     "line": 22,
+     "evidence": "embedded-text",
+     "verification_required": true,
+     "flags": [
+      "identifier:version",
+      "identifier:filename"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "telecommunications",
+   "title": "Telecommunications, modems and online services",
+   "query": "(modem|telecommunications|PC-?Link|communications|baud|COM1|COM2|phone)",
+   "require": "modem|telecommunication|pc.?link|communications|baud",
+   "documents_with_hits": 8,
+   "hits_returned": 5,
+   "hits_total": 126,
+   "hits": [
+    {
+     "document_id": "sdk-technical-reference",
+     "title": "DeskMate Development System Technical Reference 03.05 replacement pages",
+     "page": 11,
+     "locator": "page 11",
+     "line": 28,
+     "evidence": "embedded-text",
+     "verification_required": true,
+     "flags": [
+      "identifier:version"
+     ]
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "title": "DeskMate Development System Technical Reference 03.05 replacement pages",
+     "page": 12,
+     "locator": "page 12",
+     "line": 67,
+     "evidence": "embedded-text",
+     "verification_required": true,
+     "flags": [
+      "dense-numeric-lines"
+     ]
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "title": "DeskMate Development System Technical Reference 03.05 replacement pages",
+     "page": 14,
+     "locator": "page 14",
+     "line": 27,
+     "evidence": "embedded-text",
+     "verification_required": true,
+     "flags": [
+      "dense-numeric-lines"
+     ]
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "title": "DeskMate Development System Technical Reference 03.05 replacement pages",
+     "page": 56,
+     "locator": "page 56",
+     "line": 2,
+     "evidence": "embedded-text",
+     "verification_required": true,
+     "flags": [
+      "short-text"
+     ]
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "title": "DeskMate Development System Technical Reference 03.05 replacement pages",
+     "page": 57,
+     "locator": "page 57",
+     "line": 17,
+     "evidence": "embedded-text",
+     "verification_required": true,
+     "flags": [
+      "dense-numeric-lines"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "version-compatibility",
+   "title": "Version boundaries and compatibility statements",
+   "query": "(version|incompatible|compatible|upgrade|release|03\\.0|3\\.0)",
+   "require": "version|incompatible|compatible|upgrade",
+   "documents_with_hits": 9,
+   "hits_returned": 5,
+   "hits_total": 218,
+   "hits": [
+    {
+     "document_id": "sdk-technical-reference",
+     "title": "DeskMate Development System Technical Reference 03.05 replacement pages",
+     "page": 8,
+     "locator": "page 8",
+     "line": 2,
+     "evidence": "embedded-text",
+     "verification_required": true,
+     "flags": [
+      "identifier:version",
+      "identifier:filename"
+     ]
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "title": "DeskMate Development System Technical Reference 03.05 replacement pages",
+     "page": 10,
+     "locator": "page 10",
+     "line": 3,
+     "evidence": "embedded-text",
+     "verification_required": true,
+     "flags": [
+      "identifier:version"
+     ]
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "title": "DeskMate Development System Technical Reference 03.05 replacement pages",
+     "page": 17,
+     "locator": "page 17",
+     "line": 10,
+     "evidence": "embedded-text",
+     "verification_required": true,
+     "flags": [
+      "identifier:version"
+     ]
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "title": "DeskMate Development System Technical Reference 03.05 replacement pages",
+     "page": 24,
+     "locator": "page 24",
+     "line": 30,
+     "evidence": "embedded-text",
+     "verification_required": true,
+     "flags": []
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "title": "DeskMate Development System Technical Reference 03.05 replacement pages",
+     "page": 26,
+     "locator": "page 26",
+     "line": 34,
+     "evidence": "embedded-text",
+     "verification_required": true,
+     "flags": [
+      "identifier:version",
+      "dense-numeric-lines"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "technical-support",
+   "title": "Tandy technical support and bulletin material",
+   "query": "(technical support|bulletin|fax|service note|hotline|Tandy|Radio Shack)",
+   "require": "technical support|bulletin|service note|hotline",
+   "documents_with_hits": 2,
+   "hits_returned": 5,
+   "hits_total": 7,
+   "hits": [
+    {
+     "document_id": "sdk-development-guide",
+     "title": "DeskMate Development System Development Guide (Cat. No. 25-1351)",
+     "page": 33,
+     "locator": "page 33",
+     "line": 6,
+     "evidence": "embedded-text",
+     "verification_required": true,
+     "flags": [
+      "identifier:catalog-number"
+     ]
+    },
+    {
+     "document_id": "sdk-development-guide",
+     "title": "DeskMate Development System Development Guide (Cat. No. 25-1351)",
+     "page": 34,
+     "locator": "page 34",
+     "line": 3,
+     "evidence": "embedded-text",
+     "verification_required": true,
+     "flags": [
+      "identifier:catalog-number"
+     ]
+    },
+    {
+     "document_id": "sdk-development-guide",
+     "title": "DeskMate Development System Development Guide (Cat. No. 25-1351)",
+     "page": 42,
+     "locator": "page 42",
+     "line": 17,
+     "evidence": "embedded-text",
+     "verification_required": true,
+     "flags": [
+      "identifier:version"
+     ]
+    },
+    {
+     "document_id": "sdk-development-guide",
+     "title": "DeskMate Development System Development Guide (Cat. No. 25-1351)",
+     "page": 48,
+     "locator": "page 48",
+     "line": 6,
+     "evidence": "embedded-text",
+     "verification_required": true,
+     "flags": [
+      "identifier:version"
+     ]
+    },
+    {
+     "document_id": "sdk-development-guide",
+     "title": "DeskMate Development System Development Guide (Cat. No. 25-1351)",
+     "page": 57,
+     "locator": "page 57",
+     "line": 3,
+     "evidence": "embedded-text",
+     "verification_required": true,
+     "flags": [
+      "identifier:catalog-number"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sound-compression",
+   "title": "DeskMate sound format and compression",
+   "query": "(compress|sound|sample|rate|record)",
+   "require": "compress|sound|sample",
+   "documents_with_hits": 9,
+   "hits_returned": 5,
+   "hits_total": 290,
+   "hits": [
+    {
+     "document_id": "sdk-technical-reference",
+     "title": "DeskMate Development System Technical Reference 03.05 replacement pages",
+     "page": 21,
+     "locator": "page 21",
+     "line": 18,
+     "evidence": "embedded-text",
+     "verification_required": true,
+     "flags": []
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "title": "DeskMate Development System Technical Reference 03.05 replacement pages",
+     "page": 22,
+     "locator": "page 22",
+     "line": 34,
+     "evidence": "embedded-text",
+     "verification_required": true,
+     "flags": []
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "title": "DeskMate Development System Technical Reference 03.05 replacement pages",
+     "page": 28,
+     "locator": "page 28",
+     "line": 56,
+     "evidence": "embedded-text",
+     "verification_required": true,
+     "flags": [
+      "identifier:version"
+     ]
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "title": "DeskMate Development System Technical Reference 03.05 replacement pages",
+     "page": 29,
+     "locator": "page 29",
+     "line": 5,
+     "evidence": "embedded-text",
+     "verification_required": true,
+     "flags": [
+      "identifier:version"
+     ]
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "title": "DeskMate Development System Technical Reference 03.05 replacement pages",
+     "page": 37,
+     "locator": "page 37",
+     "line": 1,
+     "evidence": "embedded-text",
+     "verification_required": true,
+     "flags": []
+    }
+   ]
+  },
+  {
+   "id": "video-drivers",
+   "title": "Display drivers and video modes",
+   "query": "(video|display|driver|resolution|640x|320x|EGA|VGA|CGA)",
+   "require": "video|display|driver|640x|320x|ega|vga|cga",
+   "documents_with_hits": 10,
+   "hits_returned": 5,
+   "hits_total": 974,
+   "hits": [
+    {
+     "document_id": "sdk-technical-reference",
+     "title": "DeskMate Development System Technical Reference 03.05 replacement pages",
+     "page": 2,
+     "locator": "page 2",
+     "line": 33,
+     "evidence": "embedded-text",
+     "verification_required": true,
+     "flags": [
+      "identifier:version"
+     ]
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "title": "DeskMate Development System Technical Reference 03.05 replacement pages",
+     "page": 8,
+     "locator": "page 8",
+     "line": 16,
+     "evidence": "embedded-text",
+     "verification_required": true,
+     "flags": [
+      "identifier:version",
+      "identifier:filename"
+     ]
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "title": "DeskMate Development System Technical Reference 03.05 replacement pages",
+     "page": 9,
+     "locator": "page 9",
+     "line": 1,
+     "evidence": "embedded-text",
+     "verification_required": true,
+     "flags": [
+      "short-text"
+     ]
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "title": "DeskMate Development System Technical Reference 03.05 replacement pages",
+     "page": 11,
+     "locator": "page 11",
+     "line": 23,
+     "evidence": "embedded-text",
+     "verification_required": true,
+     "flags": [
+      "identifier:version"
+     ]
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "title": "DeskMate Development System Technical Reference 03.05 replacement pages",
+     "page": 14,
+     "locator": "page 14",
+     "line": 47,
+     "evidence": "embedded-text",
+     "verification_required": true,
+     "flags": [
+      "dense-numeric-lines"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "distribution-media",
+   "title": "Distribution media, catalog numbers and installation",
+   "query": "(disk|diskette|catalog|Cat\\. No|install|distribution)",
+   "require": "disk|diskette|catalog|cat\\. no|install",
+   "documents_with_hits": 10,
+   "hits_returned": 5,
+   "hits_total": 504,
+   "hits": [
+    {
+     "document_id": "sdk-technical-reference",
+     "title": "DeskMate Development System Technical Reference 03.05 replacement pages",
+     "page": 18,
+     "locator": "page 18",
+     "line": 60,
+     "evidence": "embedded-text",
+     "verification_required": true,
+     "flags": []
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "title": "DeskMate Development System Technical Reference 03.05 replacement pages",
+     "page": 19,
+     "locator": "page 19",
+     "line": 33,
+     "evidence": "embedded-text",
+     "verification_required": true,
+     "flags": []
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "title": "DeskMate Development System Technical Reference 03.05 replacement pages",
+     "page": 20,
+     "locator": "page 20",
+     "line": 66,
+     "evidence": "embedded-text",
+     "verification_required": true,
+     "flags": [
+      "dense-numeric-lines"
+     ]
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "title": "DeskMate Development System Technical Reference 03.05 replacement pages",
+     "page": 29,
+     "locator": "page 29",
+     "line": 53,
+     "evidence": "embedded-text",
+     "verification_required": true,
+     "flags": [
+      "identifier:version"
+     ]
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "title": "DeskMate Development System Technical Reference 03.05 replacement pages",
+     "page": 35,
+     "locator": "page 35",
+     "line": 28,
+     "evidence": "embedded-text",
+     "verification_required": true,
+     "flags": []
+    }
+   ]
+  }
+ ]
+}
