@@ -102,6 +102,8 @@ synthetic sources. Both destinations begin with the virtual modem's 19-byte
 `RING\r\nCONNECT 300\r\n` result text; only the payload after it is file data.
 `rcv010-destination.bin` is 83 bytes and its 64-byte payload is identical at
 offset 19. `rcv012-destination.bin` is 114 bytes: the 128-byte source's first
-`0x1a` (index 95) ended the text stream, so only 95 payload bytes were written.
-Neither destination is whole-file identical to its source. See
+`0x1a` (index 95) coincided with the end of the text stream in this session, so
+only 95 payload bytes were written. The stop is consistent with a text-mode EOF
+boundary, but one occurrence does not establish causation or exclude another
+coincident boundary. Neither destination is whole-file identical to its source. See
 [the Telecommunications 005 report](../../../docs/research/deskmate-telecom-005.md).

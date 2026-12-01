@@ -1204,7 +1204,7 @@
       "section": "research",
       "subsection": "Application and system studies",
       "order": 100,
-      "summary": "Telecom 005 replaces the source's 0x1b and the reverse 0x06 persists, records the native Commands menu as a blocked route for post-CONNECT receive activation, and measures a 128-byte transfer stopping at the first 0x1a.",
+      "summary": "Telecom 005 replaces the source's 0x1b and the reverse 0x06 persists, records the tested pointer route to the native Commands menu as blocked, and measures a 128-byte stream ending at the first 0x1a, consistent with text-mode EOF.",
       "date": "2026-12-01",
       "is_hub": false,
       "role": "dated-research",

@@ -1,4 +1,4 @@
-# DeskMate Telecom 005: the reverse byte without `0x1b`, and a text-mode transfer limit
+# DeskMate Telecom 005: the reverse byte without `0x1b`, and a `0x1a` boundary
 
 Campaign `telecommunications-005`, branch
 `freebuff/telecom-005-native-file-transfer-characterization`, base commit
@@ -8,14 +8,14 @@ start). It executes the
 same two-station laboratory that produced
 [Telecommunications 004](deskmate-telecom-004.md).
 
-The campaign answers P1 and P3 and records P2 as a blocked native route rather
+The campaign answers P1 and P3 and records P2 as a blocked tested route rather
 than a completed activation:
 
 | Qualification | Result |
 | --- | --- |
-| P1 — does the reverse `0x06` persist when the source's third byte is `0x41`? | **Passed as an observation**: `0x06` still occurs, at a comparable interval after the first payload byte, one stream byte earlier. `0x1b` is not necessary for it |
-| P2 — activate the receive row after `CONNECT` through the native `Commands` menu | **Blocked / refused**: the pointer does not open the menu bar, and no online `Commands` menu is reachable; no chord was substituted and no destination was created |
-| P3 — 128-byte continuity and duration | **Measured, transfer truncated**: 96 bytes cross, ending at the source's first `0x1a`; one `0x06` occurs early and does not recur |
+| P1 — does the reverse `0x06` persist when the source's third byte is `0x41`? | **Passed as an observation**: `0x06` still occurs, at a comparable interval after the first payload byte, one stream byte earlier. `0x1b` is not necessary for it, but the actual trigger remains unidentified |
+| P2 — activate the receive row after the connection event through the native `Commands` menu | **Blocked / refused**: the tested pointer-based clicks did not open the menu bar, and no online `Commands` menu was reachable by those routes; no chord was substituted and no destination was created |
+| P3 — 128-byte continuity and duration | **Measured, stream ended**: 96 bytes cross, ending at the source's first `0x1a`; the stop is consistent with text-mode EOF, but one occurrence does not establish causation; one `0x06` occurs early and does not recur |
 | Whole-file equality with the source | **Not achieved** in any session; P1's destination is byte-identical only at offset 19, P3's only for the 95 bytes before its `0x1a` |
 | Direction confirmation | **Passed** in every session with traffic: the journal direction agrees with the receiving station's modem delivery |
 
@@ -63,10 +63,10 @@ difference; the probes map the P2 route and are not counted as P2 success.
 | Session | Station A list | Station B list | Connect | A→B / B→A | Outcome |
 | --- | --- | --- | --- | --- | --- |
 | P1 | `Call 5550100`, `Transfer "SND005.BIN",S,A,20 seconds` | `Transfer "RCV010.BIN",R,A,20 seconds` | 1 | 64 / 1 | destination 83 bytes, payload identical at offset 19; one `0x06` |
-| P2 probe 1 | `Call 5550100`, `Transfer "SND005.BIN",S,A,20 seconds` | none | 1 | 64 / 0 | B remained in its Autolog editor; no terminal view, no destination |
-| P2 probe 2 | same as P1 | `Wait For "", 30 seconds` | 1 | 64 / 1 | B entered its terminal but stayed `Processing`; one pointer click on `Commands` opened no menu |
-| P2 probe 3 | same as P1 | `Wait For "", 30 seconds` | 1 | 64 / 1 | at 35 s B had returned to Autolog; pointer clicks opened no menu |
-| P3 | `Call 5550100`, `Transfer "SND006.BIN",S,A,20 seconds` | `Transfer "RCV012.BIN",R,A,20 seconds` | 1 | 96 / 1 | destination 114 bytes: 19-byte prefix plus 95 payload bytes; transfer stopped at `0x1a` |
+| P2 probe 1 | `Call 5550100`, `Transfer "SND005.BIN",S,A,20 seconds` | none | 1 | 64 / 0 | 64 A→B bytes were accepted into B's UART queue, but B remained in its Autolog editor; no terminal view and no destination |
+| P2 probe 2 | same as P1 | `Wait For "", 30 seconds` | 1 | 64 / 1 | B entered its terminal but stayed `Processing`; one tested pointer click on `Commands` produced no menu |
+| P2 probe 3 | same as P1 | `Wait For "", 30 seconds` | 1 | 64 / 1 | at 35 s B had returned to Autolog; tested pointer clicks produced no menu |
+| P3 | `Call 5550100`, `Transfer "SND006.BIN",S,A,20 seconds` | `Transfer "RCV012.BIN",R,A,20 seconds` | 1 | 96 / 1 | destination 114 bytes: 19-byte prefix plus 95 payload bytes; stream ended at `0x1a` (consistent with text-mode EOF) |
 
 The dial and carrier are measured, not inferred: every journal carries the Hayes
 prologue, `AT X1 S10=20 DT5550100`, `RING`, `CONNECT 300` to both guests, and one
@@ -94,12 +94,13 @@ third payload byte (`05`, `10`, `1b`, … `06`, `26`). Its interval after the
 first payload byte is comparable: 55–214 ms here, against about 56 ms in 004.
 
 This is the procedure's second P1 case. `0x06` persists without the `0x1b`,
-which argues against an escape-specific trigger and therefore against the first
-P1 case's explanation. It does not identify the actual trigger: a response to
-the first payload bytes, a once-per-transfer control, and a receive-path
-artifact all remain consistent with one occurrence in one 64-byte session. The
-single occurrence cannot exclude per-block behavior with a block longer than
-this payload, and it is not interpreted here as an acknowledgment protocol.
+which weakens the first P1 case's escape-specific explanation. It excludes
+`0x1b` as a necessary trigger, not as a sufficient one, and it does not identify
+the actual trigger: a response to the first payload bytes, a once-per-transfer
+control, and a receive-path artifact all remain consistent with one occurrence
+in one 64-byte session. The single occurrence cannot exclude per-block behavior
+with a block longer than this payload, and it is not interpreted here as an
+acknowledgment protocol.
 
 The destination is `RCV010.BIN`, 83 bytes,
 `7aee8bde775d9c2d1bc9ca3bf42daba9356cdace6a27bfc3f7f8ab9507f56cbe`. Its
@@ -108,41 +109,48 @@ offset 19, byte-identical to `SND005.BIN`. The file as a whole is **not** equal
 to the source; the result is a payload match at a measured offset, not a
 whole-file match.
 
-## P2 - the receive row after `CONNECT`
+## P2 - the receive row after the connection event
 
 The prescribed route was attempted and did not reach a receive row. Four
 distinct observations bound the refusal:
 
-1. **The pointer does not open the menu bar.** A qualified pointer click at the
-   `Commands` label of the Autolog menu bar moved the guest pointer to the
-   requested pixel and delivered a press and release, but produced no menu
-   (framebuffer unchanged). Repeating with the button held down also produced no
-   menu. The same pointer facility had just opened the `Transfer File` dialog's
-   filename field and changed its direction radio, so this is a menu-bar
-   limitation of the application, not a failed pointer transport.
+1. **The tested pointer click did not open the menu bar.** A qualified pointer
+   click at the `Commands` label of the Autolog menu bar moved the guest pointer
+   to the requested pixel and delivered a press and release, but produced no
+   menu (framebuffer unchanged). Repeating with the button held down also
+   produced no menu. The same pointer facility had just opened the `Transfer
+   File` dialog's filename field and changed its direction radio, so the pointer
+   transport worked; the menu bar did not respond to these tested clicks. The
+   result is limited to the tested pointer routes and application states.
 2. **With no row, B never leaves the Autolog editor.** In probe 1 B accepted the
    carrier but stayed in the grid, so there was no online terminal and no
-   bottom-bar `Commands` label to click. The 64 payload bytes were delivered to
-   the station, but no view owned them and no destination appeared.
+   bottom-bar `Commands` label to click. The relay receipt records 64 A→B
+   payload bytes accepted into station B's UART input queue, but no view owned
+   them and no destination appeared.
 3. **With a `Wait` row, B is online but `Processing`.** In probe 2 B reached the
    terminal with `RING` and `CONNECT 300`; its status line read `Processing ...`.
-   A pointer click on the bottom-left `Commands` label produced no menu.
-4. **After the row completes, the terminal is gone.** In probe 3, 35 s after
-   `CONNECT`, B had returned to the Autolog editor; the bottom-bar `Commands`
-   label no longer existed, and a pointer click there did nothing.
+   A tested pointer click on the bottom-left `Commands` label produced no menu.
+4. **After the row completes, the terminal is gone.** In probe 3, 35 s after the
+   journal's connection event, B had returned to the Autolog editor; the
+   bottom-bar `Commands` label no longer existed, and a tested pointer click
+   there produced no menu.
 
 No chord was substituted at any point. Every instruction after the two execute
-chords in the probes was either a framebuffer read or the single pointer click
-described above.
+chords in the probes was either a framebuffer read or the single tested pointer
+click described above.
 
-P2 therefore records a blocked native route, not a completed activation:
-the receive row could not be started after `CONNECT` through the application's
-`Commands` menu, and no destination was created. Whether a destination opened
-strictly after the modem text and before the first payload byte would equal the
-source as a whole file remains untested. What is established is the prefix's
-origin: the 19 bytes are the virtual modem's `RING`/`CONNECT 300` result text,
-delivered before `CONNECT`, and any row already open at that delivery writes it.
-A negative P2 is a valid result under the procedure.
+P2 therefore records a blocked tested route, not a completed activation: the
+receive row could not be started after the connection event through the tested
+pointer routes to the application's `Commands` menu, and no destination was
+created. Whether a destination opened strictly after the modem text and before
+the first payload byte would equal the source as a whole file remains untested.
+What the journals do show is the prefix's origin: the 19 bytes are the virtual
+modem's `RING`/`CONNECT 300` call-establishment text, queued to station B before
+the first payload byte. The `CONNECT 300` line is emitted at carrier
+establishment; the intervals in this report are measured from the journal's
+connection event, not from the guest's receipt or display of that line. Any row
+already open when the text is queued writes it. A negative P2 is a valid result
+under the procedure.
 
 ## P3 - 128 bytes, continuity and the `0x1a` boundary
 
@@ -159,35 +167,43 @@ on the wire but was not written into the destination file. The written payload
 matches the source byte for byte up to that boundary; the file as a whole is not
 equal to the 128-byte source.
 
-The observed behavior is a text-mode end-of-file boundary at `0x1a`. It is
-consistent with the dialog's `ASCII` default, but the unresolved row field `A`
-is still not shown to select the mode, so the mode label is not used as the
-explanation. This is not a length limit: the stream stopped at a byte value, not
-at 64, 96, or 128 bytes.
+The observed behavior is consistent with a text-mode end-of-file boundary at
+`0x1a`. It is consistent with the dialog's `ASCII` default, but the unresolved
+row field `A` is still not shown to select the mode, so the mode label is not
+used as the explanation. A single occurrence does not establish causation, and
+another coincident boundary — for example a buffer or row-state limit at that
+point — is not excluded. The stop coincided with a byte value rather than with
+64, 96, or 128 bytes, which argues against a simple fixed-length limit but does
+not exclude a length-related boundary that happens to coincide.
 
-The transfer began 2.461 s after `CONNECT` and its last wire byte arrived at
-6.408 s, a wire interval of 3.947 s for 96 bytes. That is 24.3 bytes/s against
-the 30 bytes/s of 8N1 at 300 baud; the procedure's expected 4.27 s for 128 bytes
-was not reached because the stream stopped at the `0x1a`.
+The first payload byte was observed 2.461 s after the journal's connection
+event and the last wire byte arrived at 6.408 s, a wire interval of 3.947 s for
+96 bytes. That is 24.3 bytes/s against the 30 bytes/s of 8N1 at 300 baud; the
+procedure's expected 4.27 s for 128 bytes was not reached because the stream
+ended at the `0x1a`.
 
-One `0x06` crossed B→A, bracketed at 2.520–2.576 s after `CONNECT`, 59–115 ms
-after the first payload byte. It did not recur anywhere in the 96 bytes. A
-single early occurrence in 96 bytes neither establishes a block pattern nor
-excludes one with a longer block.
+One `0x06` crossed B→A, bracketed at 2.520–2.576 s after the connection event,
+59–115 ms after the first payload byte. It did not recur anywhere in the 96
+bytes. A single early occurrence in 96 bytes neither establishes a block
+pattern nor excludes one with a longer block.
 
 ## Timing receipts
 
-| Session | Emulated at `CONNECT` A / B (ms) | Observation elapsed A / B (ms) | First A→B byte | Last A→B byte | `0x06` bracket |
+| Session | Emulated at connection event A / B (ms) | Observation elapsed A / B (ms) | First A→B byte after event | Last A→B byte after event | `0x06` bracket after event |
 | --- | --- | --- | --- | --- | --- |
 | P1 | 187,838 / 185,646 | 126,465 / 126,363 | 2.148 s (`0x05`) | 4.523 s (`0xba`) | 2.203–2.362 s |
 | P3 | 163,726 / 157,949 | 115,106 / 114,967 | 2.461 s (`0x05`) | 6.408 s (`0x1a`, wire byte 96) | 2.520–2.576 s |
 
+The journal's `connection` event records carrier establishment. `RING` and
+`CONNECT 300` are modem text queued to the guests at call establishment; a row
+already open then writes that text. The table's intervals are measured from the
+connection event, not from the guest's receipt or display of the `CONNECT` line.
 The two guests are independently clocked, so every interval is per station and
 the counters are not compared across stations. Data records carry no host clock;
 each byte is bracketed by the observation receipts either side of it, and the
 bracket is reported rather than replaced with host elapsed time. The stop
 condition for every session was the relay's own `--seconds` budget expiring with
-the application still running; P3's transfer had already stopped at `0x1a` long
+the application still running; P3's stream had already ended at `0x1a` long
 before that budget. No timeout message or dialog was observed.
 
 ## Direction confirmation
@@ -200,17 +216,20 @@ is never inferred from which station holds the sending row.
 
 ## What this changes in the 004 picture
 
-- The single `0x06` is not a response to `0x1b`. Its trigger remains unknown;
-  the reverse channel is reproducible and occurs early in the stream.
-- The 19-byte prefix is now fully attributed: it is the modem's result text,
-  delivered before `CONNECT`, and it is written only because the receive row is
-  already open when that text arrives.
-- The unframed stream has a byte-value boundary, not merely a length: `0x1a`
-  ends the transfer in this mode. Any later length or block experiment must
-  account for it.
-- The native `Commands` menu is not a usable post-`CONNECT` activation surface
-  in this edition: the pointer does not open the menu bar, and the only online
-  terminal state observed is `Processing`, which also refuses the click.
+- The single `0x06` does not require `0x1b`. Its trigger remains unknown; the
+  reverse channel is reproducible and occurs early in the stream.
+- The 19-byte prefix is attributed to the modem's call-establishment text,
+  queued before the first payload byte; it is written only because the receive
+  row is already open when that text arrives. The `CONNECT 300` line itself is
+  emitted at carrier establishment.
+- The unframed stream ended at a byte value in this session: the stop coincided
+  with `0x1a`, consistent with text-mode EOF. A single occurrence does not prove
+  causation or exclude a coincident boundary, but any later length or block
+  experiment must account for it.
+- The tested pointer-based routes to the native `Commands` menu did not provide
+  a post-connection activation surface in this edition: the tested clicks did
+  not open the menu bar, and the only online terminal state observed was
+  `Processing`, which also did not respond to the click.
 
 ## Deviations from the procedure, recorded
 
@@ -235,15 +254,16 @@ is never inferred from which station holds the sending row.
 ## Limitations
 
 1. **P2 is negative, not positive.** The destination cannot be shown to equal
-   the source without the prefix by this route. The campaign records why the
-   route was unavailable and does not claim the application cannot receive
-   without a prefix by some other native sequence.
+   the source without the prefix by the tested pointer route. The campaign
+   records why that route was unavailable and does not claim the application
+   cannot receive without a prefix by some other native sequence.
 2. **The reverse byte's trigger is unresolved.** P1 excludes `0x1b` as a
    necessary trigger, not as a sufficient one; it does not identify what does
    trigger `0x06`.
 3. **The `0x1a` boundary is observed in one 128-byte session.** It is consistent
-   with a text-mode EOF and with the dialog's `ASCII` default, but the mode label
-   is not proven by this campaign.
+   with a text-mode EOF and with the dialog's `ASCII` default, but a single
+   occurrence cannot establish causation or exclude another coincident boundary,
+   and the mode label is not proven by this campaign.
 4. **No timeout was signalled, and none is claimed to have fired.** The
    configured `20 seconds` was not observed to bound anything.
 5. **The `Wait` string still does not persist.** Every Wait row created by the

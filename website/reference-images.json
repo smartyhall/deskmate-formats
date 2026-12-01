@@ -2988,7 +2988,7 @@
       "alt": "Blue Telecom terminal with RING and CONNECT 300 at the top, an empty screen, and a yellow status bar reading Commands Alt+C and Processing.",
       "rights_note": "Native DeskMate 3.05 Telecom framebuffer, unaltered; the file names and payload are synthetic test data. Historical UI documentation under the operator's 2026-11-21 authorization. Original interface: Tandy Corporation. Original vendor rights are retained.",
       "page_id": "research.telecom-005",
-      "section_heading": "P2 - the receive row after `CONNECT`",
+      "section_heading": "P2 - the receive row after the connection event",
       "loading": "eager"
     },
     {

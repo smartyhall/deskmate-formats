@@ -2,9 +2,10 @@
   "schema": "deskmate-telecom-activity/1",
   "campaign": "telecommunications-005",
   "observed": "2026-12-01 host local time; exact UTC instant not recorded",
+  "timing_semantics": "The relay's connection event records carrier establishment. RING and CONNECT 300 are modem text queued to each guest at call establishment; intervals labelled after the connection event are measured from that event, not from the guest's receipt or display of the CONNECT line.",
   "branch": "freebuff/telecom-005-native-file-transfer-characterization",
   "base_commit": "22316785f39c67aa73363ac4ab5206d8e18b14fa",
-  "status": "P1 and P3 measured, P2 blocked at the native menu: the reverse 0x06 persists without 0x1b, the online Commands menu cannot be opened with the pointer, and the 128-byte transfer stops at the first 0x1a",
+  "status": "P1 and P3 measured, P2 blocked at the tested pointer route: the reverse 0x06 persists without 0x1b, the tested pointer clicks did not open the online Commands menu, and the 128-byte stream ended at the first 0x1a, consistent with text-mode EOF but not establishing causation",
   "stations": {
     "a": {
       "role": "caller and sender in every session",
@@ -82,7 +83,8 @@
       "connection_events": 1,
       "application_bytes": {"a_to_b": 64, "b_to_a": 0},
       "destination_created": {"b": "none"},
-      "outcome": "B accepted the carrier but remained in the Autolog editor; no terminal view and no destination; no reverse byte",
+      "outcome": "B accepted the carrier but remained in the Autolog editor; the relay accepted 64 A-to-B payload bytes into B's UART input queue, but no terminal view owned them and no destination was created; no reverse byte",
+      "payload_delivery": "64 A-to-B bytes accepted into station B's UART input queue; no receive row consumed them",
       "stop_condition": "relay budget of 90 s expired"
     },
     {
@@ -98,12 +100,12 @@
       "b_to_a_bytes": ["06"],
       "destination_created": {"b": "none"},
       "post_connect_input": "one pointer click at (35, 461), the bottom-left Commands label; no chord",
-      "outcome": "B reached its terminal and read Processing; the pointer click produced no menu; no receive row could be started",
+      "outcome": "B reached its terminal and read Processing; the tested pointer click produced no menu; no receive row could be started",
       "stop_condition": "relay budget of 110 s expired"
     },
     {
       "id": "P2-probe-3",
-      "purpose": "post-row state probe: 35 s after CONNECT",
+      "purpose": "post-row state probe: 35 s after the connection event",
       "rows": {
         "a": ["Call 5550100", "Transfer \"SND005.BIN\",S,A,20 seconds"],
         "b": ["Wait For \"\", 30 seconds"]
@@ -114,7 +116,7 @@
       "b_to_a_bytes": ["06"],
       "destination_created": {"b": "none"},
       "post_connect_input": "one pointer click at (35, 461) after the 35 s capture; no chord",
-      "outcome": "B had returned to the Autolog editor, so the online Commands label no longer existed; the click produced no menu",
+      "outcome": "B had returned to the Autolog editor, so the online Commands label no longer existed; the tested pointer click produced no menu",
       "stop_condition": "relay budget of 110 s expired"
     },
     {
@@ -135,8 +137,8 @@
       "reverse_byte_after_connect": {"b_to_a_s_lower": 2.520, "b_to_a_s_upper": 2.576},
       "wire_interval_s": 3.947,
       "destination_created": {"b": "RCV012.BIN, 114 bytes"},
-      "outcome": "the stream stopped at the source's first 0x1a (index 95); 95 payload bytes were written after the 19-byte prefix; one reverse 0x06 occurred early and did not recur",
-      "stop_condition": "relay budget of 150 s expired; the transfer had already stopped at 0x1a"
+      "outcome": "the stream ended at the source's first 0x1a (index 95); 95 payload bytes were written after the 19-byte prefix; one reverse 0x06 occurred early and did not recur",
+      "stop_condition": "relay budget of 150 s expired; the stream had already ended at 0x1a"
     }
   ],
   "wire": {
@@ -187,27 +189,27 @@
     "interpretation": "0x1b is not necessary for the reverse byte; its trigger, meaning and protocol role remain unresolved; one occurrence in 64 or 96 bytes neither establishes nor excludes per-block behavior with a longer block and does not exclude a once-per-transfer control"
   },
   "p2_menu_result": {
-    "route": "native Commands menu opened with the qualified pointer while the station is On Line",
+    "route": "attempted route: open the native Commands menu with the qualified pointer while the station is On Line",
     "pointer_control_evidence": "the same pointer opened the Transfer File dialog's filename field and changed its direction radio in the same campaign",
-    "menu_bar_evidence": "a pointer click at (70, 45) with the button held produced no menu in the Autolog editor; a pointer click at (35, 461) produced no menu on the online Processing terminal; a pointer click at (35, 461) produced no menu after B had returned to Autolog",
+    "menu_bar_evidence": "a tested pointer click at (70, 45) with the button held produced no menu in the Autolog editor; a tested pointer click at (35, 461) produced no menu on the online Processing terminal; a tested pointer click at (35, 461) produced no menu after B had returned to Autolog",
     "online_window": "with no row B remains in the Autolog editor; with a Wait row B is On Line but Processing; after the row completes B returns to Autolog",
     "chord_substitution": "none",
     "destination_created": false,
-    "conclusion": "blocked; no receive row was started after CONNECT and whole-file equality without the prefix was not established by this route"
+    "conclusion": "blocked; the tested pointer routes did not open the Commands menu and no receive row was started after the connection event; whole-file equality without the prefix was not established by those routes"
   },
   "protocol_properties": {
     "framing": "none observed in P1: no SOH, STX, block number, checksum, CRC, EOT, or padding was transmitted around the 64-byte payload",
     "mode_observed": "unframed byte stream",
-    "text_eof_boundary": "P3 stopped sending at the source's first 0x1a (index 95); the receiver wrote 95 bytes and did not write the 0x1a itself",
+    "text_eof_boundary": "P3's stream ended at the source's first 0x1a (index 95); the receiver wrote 95 bytes and did not write the 0x1a itself. The stop is consistent with a text-mode EOF boundary, but one occurrence does not establish causation or exclude another coincident boundary.",
     "transfer_duration_p1": "64 bytes in 2.375 s of wire interval, consistent with 300-baud line streaming",
-    "transfer_duration_p3": "96 bytes in 3.947 s of wire interval, 24.3 bytes/s; the procedure's 4.27 s for 128 bytes was not reached because the stream stopped at 0x1a",
+    "transfer_duration_p3": "96 bytes in 3.947 s of wire interval, 24.3 bytes/s; the procedure's 4.27 s for 128 bytes was not reached because the stream ended at 0x1a",
     "acknowledgment": "one early 0x06 from the receiver in sessions with a receive row; not interpreted as an acknowledgment protocol",
     "termination": "P1 ended after the last file byte; P3 ended at 0x1a; no terminator was transmitted",
     "row_third_field": {"value": "A", "meaning": "unresolved: every row was built with the dialog default"}
   },
   "byte_attribution": {
     "principle": "control-looking bytes are classified by origin, never by value",
-    "payload_control_codes": "0x05, 0x1b, 0x41, 0x02, 0x0d, 0x0a and 0x1a occur inside the sources; in the receive-row destinations they are written verbatim except 0x1a, which ends the text stream",
+    "payload_control_codes": "0x05, 0x1b, 0x41, 0x02, 0x0d, 0x0a and 0x1a occur inside the sources; in the receive-row destinations they are written verbatim except 0x1a, which coincided with the end of the text stream in P3",
     "application_originated": "the single 0x06 from the receiver; it is not a chord (none was sent after the execute chords), and its role remains unresolved",
     "terminal_forwarded_chords": "none in P1 or P3: no control chord was sent after the execute chords; the P2 probes sent only pointer clicks"
   },
@@ -222,12 +224,12 @@
     "telecom-005/receiver-autolog.png": {"source": "P1 station B Autolog list with the single receive row"},
     "telecom-005/receiver-payload.png": {"source": "P1 station B terminal after the payload was written"},
     "telecom-005/online-commands-refusal.png": {"source": "P2 probe 2 station B terminal, On Line and Processing, after the pointer click on Commands produced no menu"},
-    "telecom-005/receiver-truncated.png": {"source": "P3 station B terminal after the stream stopped at 0x1a"}
+    "telecom-005/receiver-truncated.png": {"source": "P3 station B terminal after the stream ended at 0x1a"}
   },
   "limitations": [
-    "P2 is a blocked native route, not a positive activation; no destination was created and whole-file equality without the prefix was not established",
+    "P2 is a blocked tested pointer route, not a positive activation; no destination was created and whole-file equality without the prefix was not established by those routes",
     "the reverse byte's trigger is unresolved: P1 excludes 0x1b as necessary, not as sufficient",
-    "the 0x1a boundary is observed in one 128-byte session and is consistent with, but not proof of, the ASCII mode",
+    "the 0x1a boundary is observed in one 128-byte session and is consistent with, but not proof of, the ASCII mode; a single occurrence cannot establish causation or exclude another coincident boundary",
     "no timeout was signalled, and none is claimed to have fired",
     "the Wait string still does not persist",
     "the guests are independently clocked, so all intervals are per station and data bytes are bracketed",
