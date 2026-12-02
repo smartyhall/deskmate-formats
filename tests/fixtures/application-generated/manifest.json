@@ -5880,6 +5880,54 @@
       "native_saved": true,
       "source_path": "telecom-005/snd006-source.bin",
       "source_sha256": "3dc23614860cc5543c5a5152ea37a590846afe6465c61e26fddd083cc7ca7f6f"
+    },
+    {
+      "size": 113,
+      "sha256": "18513c2b058fcd69c89986a2f743d842eea0e12cc667d5c4615421590ebd24aa",
+      "application": "Tandy DeskMate Telecom",
+      "version": "DeskMate 3.05.00 on MS-DOS 5.00",
+      "synthetic_data": true,
+      "source_path": "DESKMATE/ASC006.TXT",
+      "source_sha256": "18513c2b058fcd69c89986a2f743d842eea0e12cc667d5c4615421590ebd24aa",
+      "path": "telecom-007/asc006-source.bin",
+      "experiment": "Telecommunications 007 B1/B2 synchronized ASCII transfer source",
+      "origin": "Synthetic ASCII text supplied by the campaign and written into the disposable guest image as DESKMATE/ASC006.TXT before boot; the guest directory listing reported 113 bytes.",
+      "expected_content": "Synthetic ASCII record with CR LF line endings and no 0x1a byte.",
+      "generation_method": "Synthetic text written into the disposable guest image before the session.",
+      "evidence_class": "Synthetic source, not application output",
+      "native_saved": false
+    },
+    {
+      "size": 113,
+      "sha256": "18513c2b058fcd69c89986a2f743d842eea0e12cc667d5c4615421590ebd24aa",
+      "application": "Tandy DeskMate Telecom",
+      "version": "DeskMate 3.05.00 on MS-DOS 5.00",
+      "synthetic_data": true,
+      "source_path": "DESKMATE/ASC006.TXT",
+      "source_sha256": "18513c2b058fcd69c89986a2f743d842eea0e12cc667d5c4615421590ebd24aa",
+      "path": "telecom-007/rcv040-destination.bin",
+      "experiment": "Telecommunications 007 B1 positive manual ASCII receive",
+      "origin": "Native Telecom manual Transfer File receive: Receive, ASCII, Straight ASCII transfer, Timeout 60, armed before the sender was activated; extracted from the stopped image after shutdown.",
+      "expected_content": "Whole 113-byte source, byte for byte.",
+      "generation_method": "Native application receive in a disposable guest; FAT extraction from the stopped image.",
+      "evidence_class": "Native application output, whole-file identical to the synthetic source",
+      "native_saved": true
+    },
+    {
+      "size": 113,
+      "sha256": "18513c2b058fcd69c89986a2f743d842eea0e12cc667d5c4615421590ebd24aa",
+      "application": "Tandy DeskMate Telecom",
+      "version": "DeskMate 3.05.00 on MS-DOS 5.00",
+      "synthetic_data": true,
+      "source_path": "DESKMATE/ASC006.TXT",
+      "source_sha256": "18513c2b058fcd69c89986a2f743d842eea0e12cc667d5c4615421590ebd24aa",
+      "path": "telecom-007/rcv041-destination.bin",
+      "experiment": "Telecommunications 007 B2 repeated manual ASCII receive",
+      "origin": "Second manual ASCII receive with a fresh destination and an Enter activation of the sender; extracted from the stopped image after shutdown.",
+      "expected_content": "Whole 113-byte source, byte for byte.",
+      "generation_method": "Native application receive in a disposable guest; FAT extraction from the stopped image.",
+      "evidence_class": "Native application output, whole-file identical to the synthetic source",
+      "native_saved": true
     }
   ]
 }

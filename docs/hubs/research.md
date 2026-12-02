@@ -75,6 +75,7 @@ reading order, so the chronology and the section navigation do not disagree.
 - **December 1, 2026** — [DeskMate Telecom: the reverse byte without 0x1b](../research/deskmate-telecom-005.md)
 - **December 1, 2026** — [DeskMate Telecom: documented manual transfer, and a receive armed past its timeout](../research/deskmate-telecom-006.md)
 - **December 1, 2026** — [DeskMate Telecom 006 documentary crosswalk](../research/deskmate-telecom-006-crosswalk.md)
+- **December 2, 2026** — [DeskMate Telecom 007: synchronized manual transfer, and XMODEM left unqualified](../research/deskmate-telecom-007.md)
 
 Three entries in this section carry no run date. The
 [TVDog descriptive directory index review](../ecosystem/tvdog-directory-index-review.md)
