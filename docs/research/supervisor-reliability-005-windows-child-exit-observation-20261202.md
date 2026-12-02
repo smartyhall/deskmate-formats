@@ -51,7 +51,10 @@ The correction is narrow (§6): the child's owner already holds the exit status 
 exact instance it created, and a published exit status outranks a `WAIT_TIMEOUT` sample of
 that same instance. No deadline was raised, no retry was added, no assertion was changed,
 and every fail-closed branch (`identity-mismatch`, `unknown`, no exit status) is unchanged
-and covered by a negative control. The contention phase remains deferred (§8).
+and covered by a negative control. The contention phase remains deferred (§8); the
+harness that would run it was corrected after the pull request's independent review so
+that a load phase requires a lease proved in the laboratory registry and so that a
+partially started worker set is always reaped (§12).
 
 ## 2. The hosted failure, exactly
 
@@ -271,6 +274,40 @@ The two "fails against the pre-correction rule" results are the old-versus-new c
 rule was reverted in the working tree, the three focused tests were run (2 failures, the
 negative control still passing), and the files were restored.
 
+### 6.1 What `stopped` means here, and what it does not
+
+The rule changes a **termination** verdict, not a **containment** one. Its subject is the
+one child instance this owner created:
+
+* **What it asserts.** `Popen.returncode` is the exit status the kernel published for that
+exact instance, and a published status proves that instance terminated. That is the fact
+`verify_process` cannot see inside the sub-millisecond interval of §4.4, because the probe
+reads the process object's signal state instead.
+* **What it does not assert.** That the process object has been signalled (a later kernel
+state of the same terminated instance), that any descendant of the child stopped, or that
+a lock, port, directory or other resource was released. A terminated child can still have
+a live descendant, and this verdict says nothing about one.
+* **Why that is sufficient for the driver's contract.** `driver.run` uses `child_status`
+for exactly one decision: whether the app-server child it created and closed has exited,
+so a run may be reported as observed instead of `child-exit-not-verified`. It releases no
+laboratory resource and walks no process tree. No consumer of `child_status` performs
+either: the field is written to `outcome.json` and read by the offline demos and tests.
+* **Who keeps the stronger obligation.** Descendants and resources stay with
+`process_tree.tree_state` and `lab.resources.release`/`recover`, which require a positive
+`verify_process` verdict in `OWNER_GONE` *and* an observed descendant state before a lease
+changes hands. Those paths never consult `exit_verdict`, and `reconcile_synthetic`'s
+ledger check keeps the object-signal semantics unchanged.
+* **Why it cannot generalise.** The override is reachable only through
+`AppServer.child_exit_status`, which returns the `returncode` of the specific `Popen` its
+owner created. `verify_process` itself is unchanged, so an arbitrary external process
+observed by `(pid, identity)` still answers `alive` on a `WAIT_TIMEOUT`; and
+`identity-mismatch` outranks the exit status, so a recycled number never inherits a reaped
+child's status.
+* **What stays as evidence.** When the rule changes the verdict, `outcome.json` carries
+`child_observation` with the raw sample (`alive`), the exit status and the rule name, so
+"process object unsignalled" and "instance terminated" remain separately inspectable
+rather than collapsed into one word.
+
 ## 7. Alternatives considered and rejected
 
 | Alternative | Why not |
@@ -296,19 +333,38 @@ controlled load. Both conditions were checked read-only:
   conflicts with running instances by construction, so CPU saturation was **not** run. Their
   owner was not investigated, signalled or touched.
 
-The harness therefore carries the phase as a separate, explicitly gated mode:
+The harness therefore carries the phase as a separate, explicitly gated mode, and the gate
+proves the lease rather than trusting the name it is given
+([`tools/experimental/child_exit_load_gate.py`](../../tools/experimental/child_exit_load_gate.py)):
 
 ```sh
 python tools/experimental/windows_child_exit_observation.py load \
-    --workers 4 --repeats 5 --reservation host:<lease>
+    --workers 4 --repeats 5 --reservation res-0123456789ab \
+    --campaign <campaign> --controller ctl-0123456789ab \
+    --token-file <controller-token-file>
 ```
 
-It refuses without `--reservation`, starts the burners itself, runs the same production
-`delayed-ack` path as §4.6 with every sample recorded, stops only the burners it started,
-and reports the runs whose `child_status` is `alive`. Acceptance for a future holder is
-laboratory 003 §6's: repeated loaded runs with no unexplained `alive` verdict, using the
-same assertion and the same bounds. **Status: prepared, not executed.** No `alive` rate
-under contention is claimed here; §4.5's unloaded 2 of 45 is the only frequency measured.
+Before the first spawn it opens the integrated registry read-only (the writer lock is not
+held while workers run), authenticates the campaign and controller with their token, and
+requires all of: the exact reservation id, not a released one; ownership by that campaign
+and controller; a reservation recorded on **this** host; the `exclusive-host` layout; an
+exclusive `host:` lease for this machine held by that same controller; and an unexpired,
+live lease. A nonexistent, released, expired, foreign or revoked-owner reservation, an
+ordinary instance reservation, a shared-resource reservation, and a reservation recorded
+for another host are refused before any worker exists. The decision is taken from the
+registry's lease records directly (`Registry.holds`), never from its observed lease views,
+so admission samples no process -- including another campaign's -- and a refusal changes
+nothing on the host.
+
+The phase then starts its workers one at a time: each successful spawn is recorded before
+the next attempt, and any later spawn failure signals and reaps every worker already
+started, so a failed start cannot leave unowned CPU burners behind (§9's controls). It runs
+the same production `delayed-ack` path as §4.6 with every sample recorded, copies the
+verified lease into the JSON, and reports the runs whose `child_status` is `alive`.
+Acceptance for a future holder is laboratory 003 §6's: repeated loaded runs with no
+unexplained `alive` verdict, using the same assertion and the same bounds. **Status:
+prepared, not executed.** No `alive` rate under contention is claimed here; §4.5's unloaded
+2 of 45 is the only frequency measured.
 
 ## 9. Checks
 
@@ -316,6 +372,9 @@ under contention is claimed here; §4.5's unloaded 2 of 45 is the only frequency
 | --- | --- |
 | `test_supervisor_driver`, `test_supervisor_protocol`, `test_observer_agents` | `Ran 52 tests in 176.331s`, **OK**; the same three modules also passed in 212.856 s before the final review of the diff, which restored two `close()` lines an intermediate edit had dropped |
 | Old-versus-new control (rule reverted) | 3 focused tests: 2 failures, negative control passing |
+| `test_child_exit_load_gate` | `Ran 21 tests`, **OK**: 4 acceptance controls (its own live lease, three local host spellings, a renewed lease, and a no-process-observation check), 11 admission refusals (unknown, released, expired, foreign owner, wrong token, revoked controller, instance layout, shared-resource layout, another host, a `host:` name without the layout, and an empty name) and 6 worker-startup controls |
+| Harness admission wiring against a throwaway registry (outside the tree) | an instance reservation, the old `host:example` spelling and an absent registry each exit 1 with a refusal; the phase starts no worker in any of the three |
+| Four focused modules at this head (`test_supervisor_driver`, `test_supervisor_protocol`, `test_observer_agents`, `test_child_exit_load_gate`) | `Ran 73 tests in 408.017s`, **OK**. Two earlier runs of the same four modules were made while another campaign's editing suite held the host; four cases there surfaced as 5-second synthetic-peer handshake/transport timeouts with no assertion or source difference, and the first also imported the stale installed distribution through a mis-written private-environment path entry. Both were discarded; the run above is the qualification. |
 | `ruff check src tests/portable tools` | all checks passed |
 | Repository audit, REUSE | see the pull request checks at the submitted head |
 | Synthetic children spawned by the probes | 1009 (live 2, exited 2, stamps 120, reuse 800, boundary 12, termination interval 25, natural exit 45, driver 3); no residual probe process after any invocation |
@@ -343,6 +402,11 @@ into the shared interpreter.
 * **Not attributed to this cause**: issues #147, #215 and #221. No blob of evidence here
   shows they share it, and this campaign did not inspect the runs those issues record
   beyond what their own text states.
+* **The lease is proved at admission, not for the run's whole duration** (§8). The gate is
+  not re-read after the workers start, so a lease that expires mid-run would not stop the
+  phase; its TTL is the operator's bound. Host identity is the registry's cooperative label
+  (`canonical_host`), not an independently verified network identity, exactly as the
+  ownership model already records.
 * **Telemetry's heartbeat** in the same interval is unchanged (§7) and would still need its
   own decision.
 
@@ -360,3 +424,19 @@ are a valid producing-campaign handoff, and the independent reviewer owns the ru
 
 Visual exemplars: not applicable. The evidence is API return values, stamp distributions and
 test output; there is no visual state to publish.
+
+## 12. Independent review correction
+
+The independent review of this pull request raised two harness findings and asked for one
+semantic confirmation. None of them changes §4's measurements, §6's production correction or
+the driver's assertion.
+
+| Finding | Disposition |
+| --- | --- |
+| The load harness accepted any nonempty `--reservation` argument without proving it named an exclusive-host reservation | **Corrected.** `tools/experimental/child_exit_load_gate.py` resolves the exact reservation in the integrated registry, authenticates the campaign and controller, and requires this host, the `exclusive-host` layout, an exclusive `host:` lease and an unexpired live lease before the first spawn. §8 lists the refusal set; §9 records the synthetic controls and an end-to-end wiring control where three refused admissions started no worker. The gate is portable, so its controls run on every CI leg. |
+| Workers were created as one list comprehension, so a spawn failure part-way abandoned the earlier workers | **Corrected.** `start_workers` records each worker before the next spawn, and `stop_workers` signals then reaps every worker already started for any exception, including an interrupt during startup. One worker's failed stop cannot skip the rest because the two passes are separate. Six synthetic startup controls cover success, mid-way failure, first-worker failure, interrupt, a failed stop and an invalid count. |
+| Whether a published exit status may stand for `stopped` without falsely claiming completion of process-tree or resource-release obligations | **Confirmed and recorded in §6.1.** The verdict is about one owned child instance; no consumer of `child_status` releases a resource or proves a descendant tree stopped, and the laboratory's own release and recovery paths keep their stronger positive observations. The raw sample and exit status remain in `outcome.json`, and identity checks are unchanged. |
+
+No worker, burner or emulator was started for this round: the contention phase stays
+**prepared, not executed** (§8), and the three refusal cases exist precisely because they
+end before a worker is created.

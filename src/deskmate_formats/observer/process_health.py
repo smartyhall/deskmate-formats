@@ -150,6 +150,12 @@ def exit_verdict(status, exit_status):
     instance. Nothing else is overridden: ``identity-mismatch``, ``unknown``,
     ``stopped`` and ``not-found`` still decide on their own, and ``None``
     leaves the sample as the only evidence.
+
+    ``stopped`` from this rule means this exact child instance has terminated. It
+    does not report the process object's signal state, prove that any descendant
+    stopped, or release any lock, port or directory. It is available only through
+    the owner's ``Popen`` handle (``AppServer.child_exit_status``), never as a
+    verdict about an arbitrary process observed by ``(pid, identity)``.
     """
     if status == "alive" and exit_status is not None:
         return "stopped"

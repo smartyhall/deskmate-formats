@@ -12,9 +12,12 @@ The production path this exercises is exactly:
 Every experiment here starts only synthetic children built from
 ``sys.executable``, opens read-only handles, and touches no project state, no
 emulator and no other campaign's files. Nothing raises a deadline or changes an
-assertion. The ``load`` phase (CPU contention) is refused unless the caller
-names an exclusive-host reservation, because it must not be run while another
-campaign holds laboratory resources.
+assertion. The ``load`` phase (CPU contention) is refused unless the integrated
+laboratory registry proves a live exclusive-host lease on this machine, held by
+the authenticated campaign and controller that name it; a nonempty
+``--reservation`` string proves nothing. It also starts its workers one at a time
+and reaps every worker already started if a later spawn fails, because it must
+not be run while another campaign holds laboratory resources.
 
 Usage, from a checkout with ``PYTHONPATH=src``::
 
@@ -25,7 +28,8 @@ Usage, from a checkout with ``PYTHONPATH=src``::
     python tools/experimental/windows_child_exit_observation.py kill-window --repeats 30
     python tools/experimental/windows_child_exit_observation.py driver --repeats 3
     python tools/experimental/windows_child_exit_observation.py load --workers 4 \
-        --reservation host:example --repeats 5
+        --repeats 5 --reservation res-0123456789ab --campaign <campaign> \
+        --controller ctl-0123456789ab --token-file <controller-token-file>
 
 Every mode prints one JSON object on stdout. The ``load`` mode is deliberately
 separate so a source-only qualification cannot be mistaken for a loaded one.
@@ -49,7 +53,11 @@ if sys.platform != "win32":  # pragma: no cover - the harness is Windows-specifi
 import ctypes as ct
 from ctypes import wintypes as wt
 
-from deskmate_formats.observer import process_health
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from child_exit_load_gate import (start_workers, stop_workers,  # noqa: E402
+                                  verify_exclusive_host_lease)
+from deskmate_formats.lab import resources as lab_resources  # noqa: E402
+from deskmate_formats.observer import process_health  # noqa: E402
 
 _SYNCHRONIZE = 0x00100000
 _QUERY_LIMITED_INFORMATION = 0x1000
@@ -407,24 +415,58 @@ def case_driver(repeats, mode):
             "alive_rows": sum(1 for row in rows if row["child_status"] == "alive")}
 
 
-def case_load(workers, repeats, reservation):
-    """The deferred contention phase. Requires an exclusive-host reservation."""
-    if not reservation:
-        raise SystemExit("load mode requires --reservation naming an exclusive host lease")
-    burners = [subprocess.Popen(
+def _burner():
+    """One CPU-burning child, created only after the lease has been proved."""
+    return subprocess.Popen(
         [sys.executable, "-I", "-c", "while True: pass"],
         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)) for _ in range(workers)]
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+
+
+def _controller_token(path):
+    """The token from the controller's private file; never printed or returned raw."""
+    if path is None:
+        raise SystemExit("load mode requires --token-file naming the controller token file")
+    try:
+        token = Path(path).read_text(encoding="utf-8").strip()
+    except OSError:
+        raise SystemExit("load mode: the controller token file is unreadable") from None
+    if len(token) < 32:
+        raise SystemExit("load mode: the controller token file does not contain a token")
+    return token
+
+
+def case_load(workers, repeats, reservation, *, registry=None, campaign=None,
+              controller=None, token_file=None):
+    """The deferred contention phase, gated on a proved exclusive-host lease.
+
+    The registry is opened read-only for the admission decision only, so the
+    writer lock is not held while workers run. Admission precedes the first
+    spawn: a refusal leaves the host exactly as it was found.
+    """
+    if not reservation:
+        raise SystemExit("load mode requires --reservation naming the registry's "
+                         "exclusive-host reservation")
+    if not (campaign and controller):
+        raise SystemExit("load mode requires --campaign and --controller")
+    token = _controller_token(token_file)
+    try:
+        with lab_resources.open_registry(registry) as opened:
+            lease = verify_exclusive_host_lease(
+                opened, reservation, campaign=campaign, controller=controller, token=token)
+    except FileNotFoundError:
+        # Never echo the registry's private locator in a refusal.
+        raise SystemExit("load mode refused: the laboratory registry is not present") from None
+    except (lab_resources.ResourceError, OSError) as error:
+        raise SystemExit(f"load mode refused: {error}") from None
+    burners = start_workers(workers, _burner)
     try:
         observed = case_driver(repeats, "delayed-ack")
         observed["workers"] = workers
-        observed["reservation"] = reservation
+        observed["lease"] = lease
         return observed
     finally:
-        for burner in burners:
-            burner.kill()
-        for burner in burners:
-            burner.wait(timeout=5)
+        stop_workers(burners)
 
 
 def main(argv=None):
@@ -435,6 +477,11 @@ def main(argv=None):
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--reservation", default=None)
+    parser.add_argument("--registry", type=Path, default=None,
+                        help="private registry directory (default: $DESKMATE_LAB_REGISTRY)")
+    parser.add_argument("--campaign", default=None)
+    parser.add_argument("--controller", default=None)
+    parser.add_argument("--token-file", type=Path, default=None)
     parser.add_argument("--output", default=None)
     args = parser.parse_args(argv)
     if args.mode == "live":
@@ -454,7 +501,9 @@ def main(argv=None):
     elif args.mode == "driver":
         result = case_driver(max(1, args.repeats), "delayed-ack")
     else:
-        result = case_load(max(1, args.workers), max(1, args.repeats), args.reservation)
+        result = case_load(max(1, args.workers), max(1, args.repeats), args.reservation,
+                           registry=args.registry, campaign=args.campaign,
+                           controller=args.controller, token_file=args.token_file)
     text = json.dumps({"python": sys.version, "mode": args.mode, "result": result},
                       indent=2, sort_keys=True, default=str)
     if args.output:

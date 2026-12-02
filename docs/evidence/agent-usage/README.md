@@ -460,7 +460,16 @@ The initial supplemental receipt contract (schema version 1) includes:
   the owner's own exit status outrank a `WAIT_TIMEOUT` sample of the same instance, adds
   three regressions with negative controls, and **defers** the contention phase because no
   exclusive-host reservation was available while two emulator instances were running; the
-  loaded frequency is therefore not claimed.
+  loaded frequency is therefore not claimed. Its
+  [review corrections](freebuff-supervisor-reliability-005-20261202-review-corrections.json)
+  receipt covers the round prompted by independent review of PR #274: the deferred harness's
+  load phase now admits only a lease proved in the integrated registry by the authenticated
+  campaign and controller (this host, exclusive-host layout, unexpired live exclusive
+  `host:` lease), and starts its workers incrementally so a later spawn failure reaps the
+  ones already started. Measurements are the 21 new portable controls, three end-to-end
+  refusals that started no worker, and zero workers or emulators started; the contention
+  phase remains deferred and no loaded `alive` rate is claimed. Token, credit and allowance
+  figures remain unknown and absent rather than inferred.
 
 Freebuff's initial read-only evaluation reported that its agent tools did not
 expose model identity, context size or quota. The desktop model selector and
