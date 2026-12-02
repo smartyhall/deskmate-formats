@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "collector_version": 1,
+  "label": "supervisor-reliability-003",
+  "source": "codex_rollout",
+  "coverage": {
+    "sessions_matched_files": 1,
+    "token_records": 16,
+    "sessions": 1
+  },
+  "checkpoint": "startup",
+  "collected_at": "2026-12-01T06:30:47.754434+00:00",
+  "commit": "164200047c5a09fde0385866e9ac695093f603c7",
+  "observation": {
+    "session": "e9434a546585e5a51ac0b4cd",
+    "measured_at": "2026-12-01T06:30:30.913000+00:00",
+    "kind": "token_count",
+    "model": null,
+    "effort": "high",
+    "cumulative": {
+      "input": 834156,
+      "cached_input": 756096,
+      "output": 5316,
+      "reasoning_output": 1330,
+      "total": 839472
+    },
+    "reported_last": {
+      "input": 89469,
+      "cached_input": 87424,
+      "output": 423,
+      "reasoning_output": 77,
+      "total": 89892
+    },
+    "windows": {
+      "300": {
+        "used_percent": 55.0,
+        "reset_epoch": 1796121139,
+        "status": "observed"
+      },
+      "10080": {
+        "used_percent": 67.0,
+        "reset_epoch": 1796443664,
+        "status": "observed"
+      }
+    },
+    "counter_state": "changed"
+  }
+}
