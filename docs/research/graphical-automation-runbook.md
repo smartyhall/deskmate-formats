@@ -24,7 +24,11 @@ explains how each rule was measured, including the review corrections of
    procedure](emulator-resource-ownership.md#101-transitioning-an-existing-installation)
    first, and a configuration that declares a mouse device is not thereby
    mouse-ready: load the guest driver and confirm it with `MDIAG` before relying on
-   the pointer.
+   the pointer. After a refused launch, read `deskmate-lab status` before releasing:
+   only a recorded pre-spawn refusal settles `failed` and is releasable as recorded,
+   while registry contention inside ticket redemption leaves the instance `uncertain`
+   and its release blocked. Never answer contention with an attestation; attest only
+   an instance whose process you have checked yourself and could not establish.
 
 The [mouse-ready baseline policy](../../AGENTS.md) applies to all research
 installations unless an explicit, recorded historical or experimental exception

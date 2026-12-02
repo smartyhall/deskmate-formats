@@ -124,7 +124,8 @@
       "status": "documented, not changed",
       "symptom": "one of three simultaneous cold launches refused with 'lab registry is busy'",
       "consequence": "safe pre-spawn refusal recorded as failed and releasable without attestation",
-      "mitigation": "stagger cold launches; retry the refused instance"
+      "qualification": "this observation is the post-redemption path: the refusal receipt exists because the attempt had spent its ticket. Contention expiring inside redeem() (verify_instance or consume_launch_ticket) publishes no receipt, settles uncertain and blocks release; corrected in the spec and report after independent review",
+      "mitigation": "stagger cold launches; retry the refused instance only after reading lab status, and never answer contention with an attestation"
     }
   ],
   "phase_c": {

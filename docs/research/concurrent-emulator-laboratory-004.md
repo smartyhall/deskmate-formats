@@ -26,7 +26,7 @@ commit `cdca13d` (the merge of PR #269). Worktree
 | Phase C guest file creation, verified from stopped images | complete |
 | Phase C actual pointer input on a mouse-ready installation | raw motion and button verified by the guest driver's oracle; the higher-level `Pointer` wrapper was not exercised (caller defect, §6.5) |
 | Phase C bidirectional serial between two stations | **deferred**, no qualified station pair outside another campaign's stations (§7.1) |
-| Demonstrated operational defects corrected | two (§5) |
+| Demonstrated operational defects corrected | two code defects (§5); one documentation over-generalization corrected under independent review (§11) |
 | Baseline resealing | proposal only, not performed (§7.3) |
 | Phase D desktop arrangement utility | requirements note only, not implemented |
 | Hosted CI polled or anything merged | none |
@@ -179,15 +179,21 @@ disturbing an active campaign. This is the procedure this campaign followed.
 6. **Reserve the whole session at once** — every station plus any relay endpoint —
    so a campaign cannot obtain one station and fail to obtain the other.
 7. **Launch, observe, shut down, verify, release.** Release only after the recorded
-   process is positively gone; use `--attest-stopped` only for an instance whose
-   process identity was never collected, and say so in the reason.
+   process is positively gone, and read the recorded state first: `failed` is
+   releasable as recorded, `uncertain` is not. `--attest-stopped` is the explicit
+   last resort for an instance whose process cannot be established either way, after
+   checking the machine directory and port; say what you checked in the reason.
 8. **Leave the legacy path as a legacy path.** `tools/86box_launch.py` without
    `--lab-*` is documented as outside the enforcement boundary; an installation
    moved to the registry should stop using it for campaign work.
 
 Two practical notes for a shared host: staggering two cold launches by a second or
 two avoids a transient `lab registry is busy` refusal (§5.2), and a launch refusal
-recorded as `failed` is releasable as recorded, while `uncertain` is not.
+recorded as `failed` is releasable as recorded, while `uncertain` is not. That
+distinction matters more than the refusal's name: registry contention that expires
+inside ticket redemption publishes no receipt and leaves the instance `uncertain`,
+so the same `lab registry is busy` message can settle either way. §5.2 and §11 give
+the two paths.
 
 ## 4. Phase B: operational verification
 
@@ -277,10 +283,15 @@ and asserts the launch reaches `ready`.
 
 The same experiment exposed a third, unfixed condition: with three launches started
 in the same instant, one was refused with `lab registry is busy` because the
-launcher's registry acquisition wait (5 s) expired. That refusal is safe and
-positive — the launcher recorded a pre-spawn refusal and the instance settled
-`failed`, which is releasable without an attestation — so it is documented as an
-operational characteristic (stagger cold launches) rather than changed here.
+launcher's registry acquisition wait (5 s) expired. In that observation the wait
+expired **after** the attempt had redeemed its ticket, so the launcher published a
+positive pre-spawn refusal and the instance settled `failed`, releasable as recorded.
+That is one of two paths, not the general rule: contention that expires **inside**
+`redeem()` leaves no receipt at all, because the launcher cannot know whether
+another invocation spent the ticket, and the instance then settles `uncertain` with
+its release blocked. The refusal is safe in both forms; it is documented as an
+operational characteristic (stagger cold launches) rather than changed here, and
+§11 records the review correction to the earlier over-generalized wording.
 
 ## 6. Phase C: native requalification
 
@@ -301,7 +312,7 @@ Campaign A's two stations and a `relay:8820` endpoint were reserved as one unit 
 | --- | --- |
 | Simultaneous cold launches | 3 processes; 2 readiness timeouts before §5.2's correction, 1 `lab registry is busy` refusal; **after** the correction the same pattern did not recur for the two live stations, which launched and held normally |
 | Recovery of `uncertain` stations | authenticated `shutdown` over each station's own socket, verdict `not-found`, then ordinary release; no kill, no attestation |
-| Recovery of the `failed` station | released as recorded, without attestation |
+| Recovery of the `failed` station | released as recorded, without attestation; this contention expired after ticket redemption, which is why a refusal receipt existed (§11) |
 | Independent clocks | requested 3 000 / 6 000 / 9 000 ms applied exactly; totals 54 052 / 57 052 / 60 052 ms |
 | Independent framebuffers | first-frame digests coincide (all three at the same DOS boot screen); post-command digests differ across all three |
 | Guest files | `PROBE-C-A1`, `PROBE-C-A2`, `PROBE-C-B1` created in-guest |
@@ -369,8 +380,9 @@ campaign makes no claim about it beyond the requirements it lists.
 ## 9. Checks
 
 Focused portable tests for the laboratory modules (111 before this campaign's two
-regressions, 113 with them), Ruff on the changed files, REUSE compliance, and the
-repository audit, all passing except one pre-existing flake.
+regressions, 115 with them and the two review controls of §11), Ruff on the changed
+files, REUSE compliance, and the repository audit, all passing except one
+pre-existing flake.
 
 That flake is `test_non_atomic_check_then_create_lets_several_controllers_win`, the
 mutation control that asserts a deliberately racy check-then-create produces more
@@ -388,7 +400,43 @@ No hosted CI was polled and nothing was merged.
 | --- | --- |
 | `src/deskmate_formats/lab/launch.py` | default-registry resolution (§5.1) |
 | `src/deskmate_formats/lab/launcher.py` | readiness retry list (§5.2) |
-| `tests/portable/test_lab_cli.py` | two regressions |
+| `tests/portable/test_lab_cli.py` | two regressions and two review controls (§11) |
 | [emulator-resource-ownership.md](emulator-resource-ownership.md) | transition procedure and correction record |
 | [desktop-arrangement-utility-requirements.md](desktop-arrangement-utility-requirements.md) | Phase D note |
 | [evidence/…/operational-receipts.json](../evidence/concurrent-emulator-lab-004/operational-receipts.json) | sanitized receipts |
+
+## 11. Review correction (2026-12-02)
+
+An independent review of this report's pull request found one substantive
+documentation defect: §5.2 and the resource ownership specification generalized the
+campaign's single `lab registry is busy` observation into "a refused registry
+acquisition is a positive pre-spawn refusal, recorded as `failed`, releasable without
+an attestation". That holds only for the path this campaign happened to take.
+
+The launcher redeems its one-shot ticket before it validates the machine
+configuration, and every registry access it performs waits for the registry's writer
+lock. Contention can therefore expire on either side of redemption:
+
+| Contention point | Evidence published | Instance | Release |
+| --- | --- | --- | --- |
+| inside `redeem()` — `verify_instance` or `consume_launch_ticket` | none: `redeemed` is still false, so the launcher's refusal region is never entered, and it must not publish a refusal it cannot attribute | `uncertain` | blocked; `shutdown` refuses because no process identity was recorded, so only an explicit attestation after checking the machine directory and port releases it |
+| after redemption — `declared_media` and the remaining pre-spawn checks | `refused-before-spawn` carrying the attempt's ticket digest | `failed` | ordinary release as recorded, no attestation |
+
+The campaign's observation is the second row: its receipt for station `b1` carries
+`"error": "RegistryBusy: lab registry is busy"`, and only a redeemed attempt may
+write that record. The first row is unreceipted by design, not by omission —
+publishing a refusal for a launch whose ticket another invocation may have spent
+would assert that no emulator exists while one might.
+
+No production behaviour was changed: the guidance was wrong, not the safeguard. Two
+synthetic controls drive both paths through the real controller and launcher code
+with only `subprocess.run` replaced, and assert the receipt, the settlement and the
+release outcome of each:
+
+- `test_registry_contention_before_redemption_leaves_no_refusal_receipt`;
+- `test_registry_contention_after_redemption_publishes_a_refusal`.
+
+Neither control launches an emulator, and neither weakens an ownership, release or
+recovery check: the first asserts that release is refused without attestation, that
+`shutdown` refuses for want of a recorded process, and that the attestation is
+recorded as an attestation rather than as verification.

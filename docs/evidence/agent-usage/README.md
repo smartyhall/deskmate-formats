@@ -32,6 +32,17 @@ The initial supplemental receipt contract (schema version 1) includes:
 
 ## Receipts
 
+- [Concurrent emulator laboratory 004 review corrections](freebuff-concurrent-lab-004-20261202-review-corrections.json)
+  — receipt for the [independent-review correction](../../research/concurrent-emulator-laboratory-004.md#11-review-correction-2026-12-02)
+  of that campaign. One substantive documentation finding: registry contention was
+  described as always a receipted pre-spawn refusal, when only contention after
+  ticket redemption is receipted, settles `failed` and is releasable as recorded;
+  contention inside redemption is unreceipted, settles `uncertain` and keeps release
+  blocked. Two synthetic controls drive both paths and a reconciliation with
+  `origin/main` at `bd0198b` preserves both sides' ledger entries. Measurements are
+  the two controls and the 115 portable laboratory tests; no emulator was launched,
+  no attestation was used in the campaign and no safeguard was weakened. Token,
+  credit and allowance figures remain unknown and absent rather than inferred.
 - [Concurrent emulator laboratory 004 completion](freebuff-concurrent-lab-004-20261202-completion.json)
   — receipt for the
   [operational adoption and native requalification](../../research/concurrent-emulator-laboratory-004.md).

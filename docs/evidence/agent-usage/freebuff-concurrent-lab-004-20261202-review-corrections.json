@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff coding agent (desktop client, local filesystem and shell tools)",
+  "campaign_id": "concurrent-lab-004",
+  "checkpoint": "review-corrections",
+  "observed_at_utc": "2026-12-02",
+  "observed_at_note": "Host date 2026-12-02; exact UTC instant unknown to agent tools.",
+  "git_revision": "d6164e235221466b96b83246acbe2353a53147b7",
+  "git_revision_note": "The head the independent review examined; the correction is committed on top of it. A receipt cannot contain the commit it is committed in.",
+  "execution_mode": "dedicated provider worktree on one Windows 10 laboratory host; local shell tools; reconciliation with origin/main at bd0198b; no emulator launched, no registry mutated, no other campaign disturbed, no hosted CI polled, nothing merged",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools; recorded as unknown rather than inferred.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "python 3.13.17; unittest; ruff; REUSE; repository audit",
+    "detail": "The focused laboratory test module, the corrected documents, the campaign's preserved private refusal receipt and the sanitized operational receipts."
+  },
+  "coverage": "One substantive documentation finding corrected: registry contention was described as always a receipted pre-spawn refusal, when only contention after a successful ticket redemption is receipted and settles failed. Contention inside redeem() publishes nothing, settles uncertain and keeps release blocked. The specification sections 10.1 and 13, the report, the runbook preflight, the sanitized receipts and the PR description were reconciled, and two synthetic controls drive both paths through the real controller and launcher code with only subprocess.run replaced.",
+  "attribution_limits": "One Windows 10 host; the controls are synthetic and start no emulator. The campaign's single native observation remains the post-redemption path. Token, credit and allowance figures were not observable and are absent rather than inferred.",
+  "status": "complete for the review correction; ready for reviewer CI verification and integration, not merged",
+  "measurements": [
+    {"name": "review_findings_corrected", "value": 1, "unit": "findings", "scope": "campaign", "semantics": "delta", "observed_at": "review-corrections", "reset_boundary": null},
+    {"name": "synthetic_controls_added", "value": 2, "unit": "tests", "scope": "campaign", "semantics": "delta", "observed_at": "review-corrections", "reset_boundary": null},
+    {"name": "portable_tests_passing", "value": 115, "unit": "tests", "scope": "campaign", "semantics": "cumulative", "observed_at": "review-corrections", "reset_boundary": null},
+    {"name": "emulator_launches", "value": 0, "unit": "launches", "scope": "campaign", "semantics": "delta", "observed_at": "review-corrections", "reset_boundary": null},
+    {"name": "operator_attestations_used", "value": 0, "unit": "releases", "scope": "campaign", "semantics": "delta", "observed_at": "review-corrections", "reset_boundary": null},
+    {"name": "safeguards_weakened", "value": 0, "unit": "checks", "scope": "campaign", "semantics": "delta", "observed_at": "review-corrections", "reset_boundary": null},
+    {"name": "other_campaigns_displaced", "value": 0, "unit": "campaigns", "scope": "host", "semantics": "cumulative", "observed_at": "review-corrections", "reset_boundary": null},
+    {"name": "main_commits_reconciled", "value": 9, "unit": "commits", "scope": "repository", "semantics": "delta", "observed_at": "review-corrections", "reset_boundary": null}
+  ],
+  "measurement_note": "The two controls assert the receipt, settlement and release outcome of each contention path; the pre-redemption control also asserts that shutdown refuses for want of a recorded process and that the attestation is recorded as an attestation, so the escape hatch is tested but not exercised as a campaign practice. The nine commits are the origin/main commits merged before finalizing, including one additive usage-ledger conflict resolved by keeping both sides.",
+  "private_evidence": "No new private evidence: the correction reads the campaign's existing refusal receipt and drives the code synthetically. Sanitized results stay in docs/evidence/concurrent-emulator-lab-004/."
+}

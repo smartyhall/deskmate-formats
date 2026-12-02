@@ -263,16 +263,25 @@ not mid-run, and without touching anyone else's resources:
 5. create one controller per conversation and keep its token file outside Git;
 6. reserve every station of the session, plus any relay endpoint, in one
    reservation;
-7. launch, observe, shut down, verify and release — attest only an instance whose
-   process identity was never collected, and say so in the reason;
+7. launch, observe, shut down, verify and release — read the instance's recorded
+   state first, because the refusal that stopped it decides what may be released:
+   `failed` is releasable as recorded, `uncertain` is not. `--attest-stopped` is the
+   explicit last resort for an instance whose process cannot be established either
+   way, after checking the machine directory and port yourself; record what you
+   checked and what remains unproven in the reason;
 8. stop using the token-free launcher path for campaign work: it remains supported
    and outside the enforcement boundary.
 
-Two behaviours worth expecting on a shared host: simultaneous cold launches can be
-refused transiently with `lab registry is busy` (a safe pre-spawn refusal recorded
-as `failed`, releasable as recorded), so stagger them; and a clone that declares a
-mouse device is not thereby mouse-ready — load the guest driver and confirm it with
-`MDIAG` before relying on the pointer.
+Two behaviours worth expecting on a shared host. Simultaneous cold launches can be
+refused transiently with `lab registry is busy`; stagger them. That refusal is safe
+in both of its forms, but what it records depends on where the registry acquisition
+wait expired, so read `lab status` rather than assume: contention **inside
+redemption** leaves no refusal receipt and the instance settles `uncertain` (release
+blocked), while contention **after** a successful redemption is published as
+`refused-before-spawn` and settles `failed` (releasable as recorded). §13 gives the
+distinction in full. Separately, a clone that declares a mouse device is not thereby
+mouse-ready — load the guest driver and confirm it with `MDIAG` before relying on the
+pointer.
 
 ## 11. What this is not
 
@@ -378,9 +387,22 @@ not retried, so the launch was recorded `startup_failed` and its instance
 retried until the readiness deadline; the deadline, the process-exit check and
 every other failure still end the wait.
 
-**A refused registry acquisition is safe, and is documented rather than changed.**
-Three launches started in the same instant can exhaust the registry's bounded
-acquisition wait (`lab registry is busy`). The refusal happens before any process
-exists, it is published as a positive refusal for the attempt that ordered it, and
-the instance settles `failed`, which is releasable without an attestation. Stagger
-cold launches; do not treat the refusal as a lost resource.
+**A refused registry acquisition is safe, but only one of its two paths is
+receipted.** Three launches started in the same instant can exhaust the registry's
+bounded acquisition wait (`lab registry is busy`). Both paths precede any process,
+and neither loses a resource; they differ in what the controller can record:
+
+| Registry contention | Refusal receipt | Instance | Release |
+| --- | --- | --- | --- |
+| inside `redeem()` — `verify_instance` or `consume_launch_ticket` — before the ticket is spent | none. The launcher cannot tell whether another invocation spent the ticket and is launching, so it publishes nothing | `uncertain` | blocked: no process identity exists, so `shutdown` refuses too; only an explicit operator attestation after checking the machine directory and port releases it |
+| after redemption — the media check and the rest of the pre-spawn region | `refused-before-spawn` carrying the attempt's ticket digest | `failed` | ordinary release as recorded, no attestation |
+
+The earlier wording of this section generalized the second case to every busy
+registry, which is wrong for the first. An independent review of PR #276 found the
+over-generalization; it is corrected here and in the [report](concurrent-emulator-laboratory-004.md#11-review-correction-2026-12-02),
+and both paths are now covered without an emulator by
+`test_registry_contention_before_redemption_leaves_no_refusal_receipt` and
+`test_registry_contention_after_redemption_publishes_a_refusal`. Operational guidance
+depends on the recorded instance state and on positive process evidence, never on
+the fact that contention occurred: attestation is not the response to a busy
+registry, it is the response to an instance whose process cannot be verified.
