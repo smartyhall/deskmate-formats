@@ -19,6 +19,7 @@ import unittest
 from unittest import mock
 
 from deskmate_formats.lab import launch, resources
+from deskmate_formats.observer._private_storage import private_file
 
 ALPHA = "alpha"
 BETA = "beta"
@@ -367,11 +368,22 @@ class AtomicPersistenceTests(Base):
         self.assertIn(b'"reservations"', before)
         with open(path, "r+b") as stream:
             stream.truncate()
-        with self.assertRaises(resources.ResourceError):
+        with self.assertRaisesRegex(resources.ResourceError, "unreadable"):
             resources._load(path)
+        # The fixture is written through the same private-storage primitive the
+        # registry uses, so it reaches content validation instead of being refused
+        # for its permissions. The strict permission guard stays intact: on POSIX
+        # the identical bytes in an ordinary file are still refused first.
+        half = before[:len(before) // 2]
         bulk = path.with_name("partial.json")
-        bulk.write_bytes(before[:len(before) // 2])
-        with self.assertRaises(resources.ResourceError):
+        with private_file(bulk, write=True) as stream:
+            stream.write(half)
+        if os.name != "nt":
+            loose = path.with_name("partial-loose.json")
+            loose.write_bytes(half)
+            with self.assertRaises(PermissionError):
+                resources._load(loose)
+        with self.assertRaisesRegex(resources.ResourceError, "unreadable"):
             resources._load(bulk)
 
 

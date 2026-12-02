@@ -1588,12 +1588,21 @@ def probe_port(port, *, host="127.0.0.1"):
     authenticated automation handshake in :mod:`deskmate_formats.lab.launch`.
     """
     number = canonical_port(port)
-    if host not in ("127.0.0.1", "::1"):
+    if host == "::1":
+        family = socket.AF_INET6
+    elif host == "127.0.0.1":
+        family = socket.AF_INET
+    else:
         raise ResourceError("an automation probe must bind loopback")
-    family = socket.AF_INET6 if host == "::1" else socket.AF_INET
     try:
         with socket.socket(family, socket.SOCK_STREAM) as probe:
-            probe.bind((host, number))
+            # Both bind sites are literal loopback addresses. Passing a computed
+            # host here made the sink look like it could bind a wildcard address:
+            # no value reaching it is ever one.
+            if family == socket.AF_INET6:
+                probe.bind(("::1", number))
+            else:
+                probe.bind(("127.0.0.1", number))
     except OSError:
         return False
     return True

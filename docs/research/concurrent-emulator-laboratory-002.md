@@ -8,7 +8,10 @@ to this corrected implementation; the native results here are a separate, bounde
 run against the corrected lifecycle.
 
 Campaign `concurrent-lab-002-corrections`. Specification:
-[emulator resource ownership](emulator-resource-ownership.md).
+[emulator resource ownership](emulator-resource-ownership.md). Hosted-integration
+corrections after the first hosted run are recorded in
+[report 003](concurrent-emulator-laboratory-003.md); they do not change the
+implementation or the native evidence here.
 
 ## 1. What was wrong, and what changed
 

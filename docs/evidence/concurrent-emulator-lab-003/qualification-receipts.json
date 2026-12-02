@@ -1,0 +1,108 @@
+{
+  "schema": "concurrent-emulator-lab-integration-1",
+  "campaign_id": "concurrent-lab-003-hosted-integration",
+  "observed_at_utc": "2026-12-02",
+  "corrected_head_under_review": "d7a9a4ad1528c63356e60db8b05e5e11850f2d4c",
+  "reviewed_base": "7b260be",
+  "preserved_from_002": "The corrected ownership implementation and the single-instance native lifecycle qualification are unchanged. Report 001 and its receipts remain the record of the original three-instance run at 0b0eb7e and are not retroactively attributed to the corrected implementation.",
+  "sanitization": "No machine paths, tokens, process identities, evidence directories or registry contents. Only public job identifiers, states, counts, verdicts and derived digests are published.",
+  "hosted_workflow": {
+    "id": "46798533286",
+    "legs": [
+      {"name": "changes", "job": "143178663999", "result": "pass"},
+      {"name": "ubuntu-latest / Python 3.13", "job": "143178756717", "result": "fail"},
+      {"name": "ubuntu-latest / Python 3.14", "job": "143178756724", "result": "fail"},
+      {"name": "windows-latest / Python 3.13", "job": "143178756743", "result": "fail"},
+      {"name": "windows-latest / Python 3.14", "job": "143178756726", "result": "pass"}
+    ]
+  },
+  "failures": [
+    {
+      "id": "fixture-permissions",
+      "legs": ["143178756717", "143178756724"],
+      "test": "test_lab_review_corrections.AtomicPersistenceTests.test_mutation_control_a_truncating_implementation_loses_the_registry",
+      "observed": "PermissionError: expected current-user-only storage permissions at _private_storage._check_permissions, raised before content validation",
+      "cause": "the truncated copy was created with Path.write_bytes, so it carried default permissions and the private-storage guard refused it first",
+      "disposition": "corrected",
+      "correction": "the fixture is written through private_file(..., write=True); the guard is unchanged and still asserted against an ordinary file with identical bytes on POSIX; both truncated fixtures now reach ResourceError('lab registry is unreadable')",
+      "attributable_to_this_branch": true
+    },
+    {
+      "id": "delayed-ack-child-status",
+      "legs": ["143178756743"],
+      "test": "test_supervisor_driver.ExperimentalLabTests.test_lost_acknowledgment_never_launches_or_sends_again",
+      "mode": "delayed-ack",
+      "observed": "AssertionError: 'alive' not found in ('stopped', 'not-found') at the child_status assertion",
+      "disposition": "independent-defect-documented",
+      "attributable_to_this_branch": false,
+      "evidence": {
+        "source_equivalence_to_reviewed_base": [
+          "src/deskmate_formats/supervisor/driver.py",
+          "src/deskmate_formats/supervisor/protocol.py",
+          "src/deskmate_formats/supervisor/synthetic_peer.py",
+          "src/deskmate_formats/observer/process_health.py",
+          "tests/portable/test_supervisor_driver.py"
+        ],
+        "local_unloaded_runs": {"runs": 6, "failures": 0},
+        "local_loaded_reproduction": {
+          "contention": "four synthetic CPU-burning processes",
+          "runs": 5,
+          "matching_failures": 1,
+          "trace": {
+            "close_returned_normally": true,
+            "close_elapsed_seconds": 0.51,
+            "popen_returncode": 0,
+            "verify_process_immediately_after": "alive",
+            "driver_reason": "child-exit-not-verified"
+          }
+        },
+        "same_test_other_leg": "windows-latest / Python 3.14 passed in the same hosted run"
+      },
+      "not_done_here": ["timeout increases", "assertions relaxed", "speculative retries", "laboratory code changed to mask it"]
+    }
+  ],
+  "codeql": {
+    "alert": 3,
+    "rule": "py/bind-socket-all-network-interfaces",
+    "anchor_before": "src/deskmate_formats/lab/resources.py:1596",
+    "flagged_values_located_in": [
+      {"path": "tests/portable/test_lab_resources.py", "value": "", "kind": "negative fixture"},
+      {"path": "tests/portable/test_lab_review_corrections.py", "value": "0.0.0.0", "kind": "negative fixture"},
+      {"path": "tests/portable/test_lab_review_corrections.py", "value": "", "kind": "negative fixture"},
+      {"path": "tests/portable/test_lab_review_corrections.py", "value": "::", "kind": "negative fixture"}
+    ],
+    "reachable_wildcard_bind_in_production": false,
+    "disposition": "stale after sink correction",
+    "correction": "the probe binds literal ('127.0.0.1', port) and literal ('::1', port) in separate branches; non-loopback hosts still raise ResourceError",
+    "suppression_or_dismissal_added": false
+  },
+  "review_threads": [
+    {"topic": "uncertain launch ownership", "path": "src/deskmate_formats/lab/launch.py", "disposition": "corrected",
+     "mechanism": "spawn receipt before readiness wait with --receipt; _settle records uncertain with the receipt PID and identity; uncertain holds leases, counts capacity and blocks release, per-resource release, recovery and exclusive-host acquisition; failed reserved for refusals that spawned nothing"},
+    {"topic": "same-controller reservations", "path": "src/deskmate_formats/lab/resources.py", "disposition": "corrected",
+     "mechanism": "holders pruned and keyed by reservation_id; exclusive identities conflict across reservations of one campaign; release --resource refuses ambiguous ownership"},
+    {"topic": "wildcard socket binding", "path": "src/deskmate_formats/lab/resources.py", "disposition": "stale after sink correction"}
+  ],
+  "portable_qualification": {
+    "lab_tests_passing": 91,
+    "tests_by_module": {
+      "test_lab_resources.py": 33,
+      "test_lab_concurrency.py": 10,
+      "test_lab_cli.py": 11,
+      "test_lab_capacity.py": 7,
+      "test_lab_review_corrections.py": 30
+    },
+    "tests_failing": 0,
+    "existing_regressions": {
+      "test_86box_launch.py": {"tests": 5, "result": "pass"},
+      "test_lab_storage.py": {"tests": 10, "result": "pass"}
+    }
+  },
+  "preserved_unqualified": [
+    "pointer input",
+    "bidirectional serial between two stations",
+    "concurrent operation of the corrected build, which is qualified with one instance at a time",
+    "capacity for the corrected build, not re-measured",
+    "security isolation between processes sharing one Windows account, never claimed"
+  ]
+}

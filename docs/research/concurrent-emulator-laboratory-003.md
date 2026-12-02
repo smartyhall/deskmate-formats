@@ -1,0 +1,154 @@
+# Concurrent emulator laboratory 003: hosted-integration corrections
+
+The first hosted run of the corrected head `d7a9a4a` (workflow `46798533286`) failed
+three of its five legs. Two were defects in the correction's own test infrastructure
+and are fixed here. The third is an intermittent Supervisor child-exit observation
+failure whose sources are byte-identical to the reviewed base; it is documented and
+scoped out rather than patched. The three unresolved review threads are dispositioned
+in section 5.
+
+The corrected ownership implementation and the native lifecycle qualification recorded
+in [report 002](concurrent-emulator-laboratory-002.md) are unchanged. Report 001 and
+its receipts remain the record of the original three-instance run at `0b0eb7e`; that
+run is not retroactively attributed to this implementation, and the corrected build is
+still qualified with one instance at a time.
+
+## 1. Hosted evidence
+
+| Leg | Job | Result |
+| --- | --- | --- |
+| `changes` | `143178663999` | pass |
+| `ubuntu-latest / Python 3.13` | `143178756717` | **fail** — `test_mutation_control_a_truncating_implementation_loses_the_registry` |
+| `ubuntu-latest / Python 3.14` | `143178756724` | **fail** — same test |
+| `windows-latest / Python 3.13` | `143178756743` | **fail** — `test_lost_acknowledgment_never_launches_or_sends_again`, mode `delayed-ack` |
+| `windows-latest / Python 3.14` | `143178756726` | pass |
+
+## 2. The mutation control never reached its content check
+
+The test truncates the registry in place, then copies half the bytes to a sibling file
+and asserts the loader refuses it. The copy was made with `Path.write_bytes`, which
+creates an ordinary file. On POSIX the private-storage guard checks the owner and the
+`0o077` bits before any content is read, so the fixture was refused with
+`PermissionError: expected current-user-only storage permissions` at
+`_private_storage._check_permissions` — before `_load` ever parsed a byte.
+
+The fixture is now written through `private_file(..., write=True)`, the same primitive
+the registry itself uses: current-user-only mode, one link, no redirect. The strict
+guard is unchanged. The test now asserts both boundaries explicitly:
+
+- a `PermissionError` for the same truncated bytes in an ordinary file on POSIX, which
+  is what proves the guard is still in front of the content path;
+- `ResourceError("lab registry is unreadable")` for both the in-place truncated
+  registry and the private truncated fixture, which is the malformed-content rejection
+  the mutation control exists to demonstrate.
+
+`test_lab_review_corrections.py` (30) and `test_lab_resources.py` (33) pass.
+
+## 3. Windows `delayed-ack` reported a live child after teardown
+
+The `delayed-ack` fixture saves durable state, sleeps six seconds, and acknowledges
+after the driver's five-second RPC bound. The driver then tears the child down and
+records `verify_process(pid, identity)` as `child_status`; the test requires `stopped`
+or `not-found`. The hosted run recorded `alive`.
+
+This is not attributable to the changes under review:
+
+- `driver.py`, `protocol.py`, `synthetic_peer.py`, `observer/process_health.py` and
+  `tests/portable/test_supervisor_driver.py` are byte-identical to the reviewed base
+  `7b260be` (blob hashes compared, not just changed paths);
+- the lab package adds no process, thread or signal to the Supervisor path;
+- six local runs of the test with the branch checked out passed without contention;
+- the same test passed on the Windows 3.14 leg of the same hosted run.
+
+It is reproducible with synthetic load, and the trace is inconsistent in a way that
+locates the defect in the child-exit observation rather than in ownership:
+
+| Observation | Value |
+| --- | --- |
+| Condition | four synthetic CPU-burning processes, no other change |
+| Runs reproducing the hosted assertion | 1 of 5 |
+| `AppServer.close()` | returned normally after 0.51 s |
+| `Popen.returncode` at that point | `0` — the child was reaped |
+| `verify_process(pid, identity)` immediately after | `alive` |
+| Driver outcome | `blocked`, `child-exit-not-verified` |
+
+A child reaped with return code `0` must be signalled, so a fresh `OpenProcess` sample
+reporting `WAIT_TIMEOUT` is either a sampling race between reaping and observation or
+an identity ambiguity in `(pid, creation stamp)`. The latter is plausible on Windows
+because the creation timestamp has clock-tick granularity, and the module's own
+`start_stamp` documentation already notes the same tick-granularity caveat for Linux.
+This report does not claim to have established which of the two it is.
+
+No timeout was raised, no retry was added, and no assertion was relaxed. Section 6
+proposes the separately scoped investigation.
+
+## 4. The CodeQL wildcard alert
+
+Alert 3 (`py/bind-socket-all-network-interfaces`) is anchored at
+`resources.py:1596`, the probe bind. Its message names the wildcard values it found:
+`""` in `test_lab_resources.py`, and `"0.0.0.0"`, `""` and `"::"` in
+`test_lab_review_corrections.py`. Those are the negative fixtures that call
+`probe_port(host=...)` to prove the guard refuses a wildcard; every one of them raised
+`ResourceError` before a socket existed, so no production path bound a wildcard.
+
+The alert was still active, however, because the sink received a computed `host`; the
+query could not see that only two loopback values reach it. The probe now binds literal
+`("127.0.0.1", number)` and literal `("::1", number)` in separate branches, and keeps
+the `ResourceError` guard for everything else. No suppression, dismissal, filter or
+`noqa` was added. At `d7a9a4a` the alert is stale with respect to the sink; at this
+head it should close on the next analysis, and if it does not, the remaining dataflow
+is test literals into a rejection path, not a reachable bind.
+
+## 5. Review thread dispositions
+
+| Thread | Disposition |
+| --- | --- |
+| *Retain ownership when launcher failure leaves process state unknown* (`launch.py`) | **Corrected.** The launcher writes its spawn receipt — PID, process identity, port, executable digest — before the readiness wait and accepts `--receipt`, so identity survives a readiness failure, timeout or malformed output. `_settle` records `uncertain` with that PID and identity whenever a process may exist, and `uncertain` holds leases, counts capacity and blocks release, per-resource release, recovery and exclusive-host acquisition. `failed` is now only a launcher refusal that provably spawned nothing. |
+| *Preserve shared resource holds across a controller's reservations* (`resources.py`) | **Corrected.** Holds are keyed and pruned by `reservation_id`, never by `(campaign, controller)`. Two reservations of one campaign hold a shared identity independently; an exclusive identity conflicts with every other reservation including the same campaign's; `release --resource` refuses an identity held by more than one of the caller's reservations instead of choosing one. |
+| *Binding a socket to all network interfaces* (`resources.py`) | **Corrected at the sink**, see section 4: literal loopback binds, guard retained, no suppression. |
+
+The earlier thread on this same alert, anchored at the pre-correction bind, was
+already resolved as outdated.
+
+## 6. Proposed reliability investigation (separately scoped)
+
+Scope: the Supervisor's child-exit observation on Windows, not the laboratory
+ownership model.
+
+- Build a deterministic synthetic reproduction of the trace in section 3, with
+  instrumentation around `AppServer.close`, `Popen.wait`, `OpenProcess` and
+  `WaitForSingleObject`, under controllable CPU contention.
+- Establish whether a reaped child can be observed as `WAIT_TIMEOUT` through a fresh
+  handle, and whether the parent's `Popen` handle is still open at the observation
+  point.
+- Test the identity model for `(pid, FILETIME creation stamp)` collisions within one
+  clock tick, including whether a recycled PID could carry the same stamp.
+- Decide the correction on that evidence: either fix the observation, or record an
+  explicit platform limitation. Any change to the assertion must be justified by the
+  investigation, not made to pass this leg.
+- Acceptance: a documented reproduction, a corrected observation or a named
+  limitation, and repeated loaded runs with no unexplained `alive` verdict.
+
+Until then, this leg is an independent, load-sensitive Supervisor reliability defect.
+It is not evidence about concurrent emulator ownership, and it is not repaired by
+changing laboratory code.
+
+## 7. Still unqualified
+
+- **Pointer input** — not performed; the disposable clones boot to DOS without
+  `MDIAG`.
+- **Bidirectional serial between two stations** — not performed; the sealed baseline
+  has no automation serial backend and its guest is not configured for COM2/Telecom.
+- **Concurrent operation of the corrected build** — the corrected lifecycle is
+  qualified with one instance at a time. The three-instance evidence remains report
+  001 at `0b0eb7e`.
+- **Capacity** — not re-measured for the corrected build.
+- **Security isolation** — not claimed between processes sharing one Windows account.
+
+## 8. Checks
+
+Focused portable tests for the laboratory modules and the two existing regressions,
+Ruff, REUSE, the repository audit, and a wheel and sdist build from this head with
+installation and installed-entry-point resolution checked. No hosted CI was polled,
+nothing was merged, and the Windows `delayed-ack` leg is reported here as failing
+rather than as passing.
