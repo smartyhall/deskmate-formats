@@ -1,0 +1,211 @@
+{
+  "schema_version": 1,
+  "title": "OS-independent CI invariant consolidation 001 \u2014 sanitized evidence summary (negative result, documentation only)",
+  "campaign_id": "ci-invariant-consolidation-001",
+  "assignment": "CI-OPT-002b (Phase 1a\u2032)",
+  "provider": "Freebuff",
+  "generated_at_utc": "2026-12-01T00:00:00Z",
+  "base_revision": "22316785f39c67aa73363ac4ab5206d8e18b14fa",
+  "base_verification": "git fetch origin main; origin/main and HEAD both 22316785f39c67aa73363ac4ab5206d8e18b14fa before any edit",
+  "report": "docs/research/ci-invariant-consolidation-001-20261201.md",
+  "plan": "docs/research/ci-performance-improvement-plan-20261129.md",
+  "baseline": "docs/research/ci-performance-baseline-001-20261129.md",
+  "previous_phase": "docs/research/ci-scheduling-and-selection-manifests-001-20261201.md",
+  "record": {
+    "status": "documentation only",
+    "implemented_on_main": false,
+    "outcome": "investigated, measured as a negative result, and rejected; the independent reviewer of PR #264 concurred and the change was not merged",
+    "preserved": [
+      "per-step platform-dependency analysis of the four-leg matrix",
+      "hosted pre-change and post-change measurements",
+      "the REUSE test-dependency and audit-build findings",
+      "the corrected cost arithmetic and its measured/derived labelling",
+      "the campaign usage receipt"
+    ],
+    "not_carried_forward": [
+      "the .github/workflows/ci.yml invariants job and gate changes",
+      "the selection-manifest schema-2 check_allocation contract",
+      "the allocation validation rules in tools/ci_scope.py",
+      "tests/portable/test_ci_invariant_allocation.py and its 38 tests"
+    ]
+  },
+  "experimental_implementation": {
+    "pull_request": "https://github.com/smartyhall/deskmate-formats/pull/264",
+    "branch": "freebuff/consolidating-os-independent-ci-invariants",
+    "reviewed_head": "9eb8a05ed552fff581d16a7ef5b1263dfd6979d8",
+    "corrected_head": "41e2705505ff267842ce7cf79d18ee89cb70b966",
+    "state": "not merged; the only copy of the workflow job, the schema-2 allocation manifest, its validator rules and its regression tests",
+    "reason_for_rejection": "negligible aggregate runner saving, additional critical-path latency, a required REUSE test dependency that removes the install saving, and reduced platform-specific archive qualification"
+  },
+  "on_main_at_this_record": {
+    "verified_at_revisions": ["22316785f39c67aa73363ac4ab5206d8e18b14fa", "7fd74de96b4378dc02c9f8fe179fe34158ca8ffe"],
+    "matrix_job": "one portable job, needs: changes, the four literal required contexts, every platform step, and REUSE, Ruff and the repository audit on every leg",
+    "shared_job": "none; there is no invariants job and no fifth required-context prerequisite",
+    "selection_manifest_schema": 1,
+    "ci_test_modules": ["test_ci_scope", "test_ci_selection_manifest", "test_ci_workflows"],
+    "ci_test_count": 69,
+    "ci_opt_002": "unchanged: event-aware concurrency, fail-closed selection validation, nightly schedule, manual full dispatch, site-only licensing through a required context",
+    "changed_by_this_record": "documentation only: this report, this evidence summary and the usage receipt"
+  },
+  "units": {
+    "duration_seconds": "wall-clock seconds reported by the GitHub Actions REST API",
+    "runner_minutes": "sum of executed job durations divided by 60; billed minutes are unavailable and are never inferred",
+    "distributions": "packages resolved by one pip install into an empty virtual environment"
+  },
+  "measurement_boundaries": {
+    "pre_change_source": "GitHub REST API, read-only, no dispatch and no pull request created for measurement",
+    "pre_change_runs": [
+      46608867780, 46605766834, 46605450580, 46604518376,
+      46596118002, 46595871764, 46584542674, 46581250016
+    ],
+    "pre_change_sample": "eight successful pull_request runs of ci.yml, all selecting the full portable suite",
+    "not_sampled": "the site-only selection path; every sampled run was a full selection",
+    "local_measurements": "cold-cache pip install comparison in two fresh Windows virtual environments on the campaign host",
+    "billed_minutes": null,
+    "billed_minutes_note": "the API exposes no billing figure for this repository and none is inferred"
+  },
+  "pre_change_reference": {
+    "label": "measured",
+    "job_mean_seconds": {
+      "ubuntu-latest / Python 3.13": {"mean": 173.1, "min": 142, "max": 198},
+      "ubuntu-latest / Python 3.14": {"mean": 183.1, "min": 158, "max": 205},
+      "windows-latest / Python 3.13": {"mean": 815.4, "min": 684, "max": 932},
+      "windows-latest / Python 3.14": {"mean": 825.2, "min": 648, "max": 931}
+    },
+    "aggregate_runner_seconds_per_run": 1996.9,
+    "aggregate_runner_minutes_per_run": 33.28,
+    "step_mean_seconds": {
+      "reuse_lint": {"ubuntu-3.13": 2.1, "ubuntu-3.14": 2.8, "windows-3.13": 2.4, "windows-3.14": 2.5},
+      "static_analysis": {"ubuntu-3.13": 0.1, "ubuntu-3.14": 0.0, "windows-3.13": 0.8, "windows-3.14": 0.2},
+      "repository_audit": {"ubuntu-3.13": 4.2, "ubuntu-3.14": 4.6, "windows-3.13": 6.4, "windows-3.14": 5.6},
+      "install_build_and_static_tools": {"ubuntu-3.13": 4.5, "ubuntu-3.14": 5.1, "windows-3.13": 9.5, "windows-3.14": 10.2},
+      "wheel_build": {"ubuntu-3.13": 7.4, "ubuntu-3.14": 7.9, "windows-3.13": 25.1, "windows-3.14": 23.9},
+      "wheel_install": {"ubuntu-3.13": 0.6, "ubuntu-3.14": 0.9, "windows-3.13": 2.1, "windows-3.14": 2.6},
+      "import_and_entry_points": {"ubuntu-3.13": 1.8, "ubuntu-3.14": 2.1, "windows-3.13": 3.1, "windows-3.14": 3.1},
+      "observer_tests_without_image": {"ubuntu-3.13": 4.5, "ubuntu-3.14": 5.0, "windows-3.13": 8.6, "windows-3.14": 8.4},
+      "install_mcp_extra": {"ubuntu-3.13": 3.8, "ubuntu-3.14": 3.8, "windows-3.13": 11.8, "windows-3.14": 11.2},
+      "mcp_stdio_integration": {"ubuntu-3.13": 3.8, "ubuntu-3.14": 4.6, "windows-3.13": 6.8, "windows-3.14": 6.8},
+      "deployment_portability_tests": {"ubuntu-3.13": 0.2, "ubuntu-3.14": 0.4, "windows-3.13": 1.2, "windows-3.14": 1.6},
+      "portable_suite": {"ubuntu-3.13": 129.2, "ubuntu-3.14": 134.5, "windows-3.13": 712.9, "windows-3.14": 722.6}
+    }
+  },
+  "allocation": {
+    "note": "the allocation the withdrawn change proposed; it is not the repository's current allocation, which is described in on_main_at_this_record",
+    "shared_job": {
+      "id": "invariants",
+      "name": "invariant checks (Linux)",
+      "runner": "ubuntu-latest",
+      "checks": ["reuse_lint", "static_analysis", "repository_audit"],
+      "required_context": false
+    },
+    "moved_from_matrix": ["reuse_lint", "static_analysis", "repository_audit"],
+    "retained_in_every_required_context": [
+      "manifest_validation", "wheel_build", "wheel_install", "import_and_entry_points",
+      "portable_suite", "observer_tests_without_image",
+      "deployment_portability_tests", "mcp_stdio_integration"
+    ],
+    "verification_of_retained_checks": {
+      "wheel_build_and_install": "assignment item 2 and plan Phase 1a\u2032 retained row; tools/check_install.py branches on sys.platform; Windows copy-mode venvs; 23.9-25.1 s vs 7.4-7.9 s",
+      "observer_tests_without_image": "skipUnless sys.platform in (win32, linux) in two modules; per-platform signal expectation in a third; loopback sockets and threads",
+      "deployment_portability_tests": "os.name == 'nt' branches including winerror 1314; shutil.which('powershell.exe') early return on Linux",
+      "mcp_stdio_integration": "spawns sys.executable over stdio_client and asserts transport cleanliness; OS-specific pipe and child-process behaviour"
+    }
+  },
+  "measurements": [
+    {"label": "measured", "metric": "pre-change aggregate runner minutes per full-selection run", "value": 33.28, "unit": "runner_minutes"},
+    {"label": "measured", "metric": "pip install build ruff reuse[charset-normalizer], cold cache, Windows host", "value": 26.8, "unit": "duration_seconds"},
+    {"label": "measured", "metric": "pip install build, cold cache, Windows host", "value": 3.8, "unit": "duration_seconds"},
+    {"label": "measured", "metric": "distributions resolved by the base tool install (build, ruff, reuse)", "value": 17, "unit": "distributions"},
+    {"label": "measured", "metric": "distributions resolved by the retained install (build, reuse)", "value": 15, "unit": "distributions"},
+    {"label": "measured", "metric": "distributions a build-only install would resolve (withdrawn allocation)", "value": 5, "unit": "distributions"},
+    {"label": "measured", "metric": "portable test modules at this revision", "value": 159, "unit": "modules"},
+    {"label": "measured", "metric": "hosted step means removed from the four legs", "value": 31.7, "unit": "duration_seconds"},
+    {"label": "measured", "metric": "hosted cost of the shared invariant job", "value": 31, "unit": "duration_seconds"},
+    {"label": "derived", "metric": "net aggregate runner change per full-selection pull request", "value": 0.01, "unit": "runner_minutes", "basis": "31.7 s removed minus 31 s added, not an end-to-end before/after pair"},
+    {"label": "derived", "metric": "net elapsed change per pull request", "value": 21, "unit": "duration_seconds", "upper": 25, "basis": "31 s added to every leg's start minus the 6.4-9.6 s each leg stops running"},
+    {"label": "projected", "metric": "roadmap Phase 1a\u2032 net runner saving before verification", "value": 2.0, "unit": "runner_minutes", "superseded": true},
+    {"label": "not measured", "metric": "site-only selection outcome", "value": null, "unit": null, "note": "every sampled run selected the full suite; arithmetic bounds it as a small loss on both measures"}
+  ],
+  "outcome": {
+    "label": "negative result, rejected",
+    "removed_from_matrix_seconds": 31.7,
+    "shared_job_cost_seconds": 31,
+    "shared_job_cost_source": "measured, run 46621613576 job 142552602869, 2026-12-01T09:57:00Z to 09:57:31Z",
+    "install_saving": "withdrawn: the independent review restored reuse[charset-normalizer] to every matrix leg because the portable suite invokes python -m reuse lint through the Supervisor checkpoint validation",
+    "net_runner_minutes_per_pull_request": 0.01,
+    "net_runner_minutes_basis": "31.7 s removed minus 31 s added = 0.7 s, inside the 648-932 s spread of one Windows leg in the pre-change sample",
+    "elapsed_time_change_seconds": 21,
+    "elapsed_time_change_seconds_upper": 25,
+    "elapsed_time_basis": "the shared job is a sequential prerequisite: 31 s added to every leg's start minus the 6.4-9.6 s each leg stops running",
+    "site_only_net": "a small loss on both measures; still not measured",
+    "roadmap_projection_runner_minutes": 2.0,
+    "difference_reason": "the roadmap bundle included wheel build, install, import checks, observer tests, MCP stdio and deployment tests, which dependency verification shows are platform-observable and must stay in the matrix",
+    "recommendation": "withdraw",
+    "disposition": "rejected: the independent reviewer concurred with the negative result, PR #264 was not merged, and this record is preserved as documentation only"
+  },
+  "hosted_observations": {
+    "evidence_class": "one hosted run of the experimental branch; it is not an observation of main and not a hosted comparison",
+    "run": 46621613576,
+    "head": "9eb8a05ed552fff581d16a7ef5b1263dfd6979d8",
+    "changes": "success",
+    "invariant_checks_linux": "success, 31 s, the three checks ran once",
+    "matrix_legs": "failure on all four legs: reuse step exit_status 1, validation blocked, four Supervisor tests failed",
+    "cause": "the matrix install step had been narrowed to build alone; the Supervisor checkpoint validation the portable suite drives runs python -m reuse lint on the controller interpreter",
+    "fix": "Install the build backend and the test dependencies: build and reuse[charset-normalizer]",
+    "correction_note": "the corrected head 41e2705 was never observed hosted; the dependency fix is qualified by the four Supervisor tests passing locally"
+  },
+  "dependency_findings_retained": [
+    "the portable suite depends on the REUSE CLI through the Supervisor checkpoint validation, so every matrix leg must install reuse; dropping it fails four Supervisor tests as a validation error, not as a missing tool",
+    "tools/audit_repository.py ends with (ROOT / 'dist').glob('*'), so an audit without a build inspects no packaged content and still passes",
+    "the archive inventory is produced by the builder, so a Linux-only audit stops observing Windows-built wheel and sdist membership; the content rules themselves have no OS branch"
+  ],
+  "verification": {
+    "applies_to": "the experimental branch at 41e2705 only; none of these checks or tests exists on main",
+    "unittest_ci_scope": "6 tests, OK",
+    "unittest_ci_selection_manifest": "47 tests, OK",
+    "unittest_ci_workflows": "16 tests, OK",
+    "unittest_ci_invariant_allocation": "38 tests, OK",
+    "unittest_ci_modules_combined": "107 tests, OK",
+    "supervisor_tests_that_failed_hosted": "the four tests named in run 46621613576 pass locally at that head with REUSE installed",
+    "reuse_cli_mechanism": "python -m reuse lint exits 1 with 'No module named reuse' in a bare virtual environment and reports the tree compliant where REUSE is installed",
+    "ruff": "python -m ruff check src tests/portable tools - all checks passed",
+    "workflow_yaml": "parsed with js-yaml installed into a temporary directory outside the project; three jobs; invariants 11 steps on ubuntu-latest; portable 18 steps with needs [changes, invariants], an unchanged name and matrix, the complete OR gate condition and the build-plus-REUSE install step",
+    "cli_validation": [
+      "full selection: exit 0, portable=true, mode=full-portable-suite, shared active checks = 3",
+      "site-only selection: exit 0, portable=false, mode=site-only-licensing, shared active checks = reuse_lint",
+      "missing gating output: exit 1",
+      "gated value disagreeing with the manifest: exit 1",
+      "context that drops the shared dependency: exit 1",
+      "manifest with no allocation: exit 1"
+    ]
+  },
+  "documentation_record_verification": {
+    "applies_to": "the documentation-only record on main",
+    "unittest_ci_modules_on_main": "test_ci_scope, test_ci_selection_manifest and test_ci_workflows: 69 tests, OK",
+    "reuse_lint": "compliant",
+    "repository_audit": "passes after a build, with the archive checks examining a real dist/",
+    "ruff": "python -m ruff check src tests/portable tools - all checks passed",
+    "links": "every companion document and evidence path named in the record exists on main"
+  },
+  "not_verified": [
+    "any hosted behaviour of the withdrawn design: failure propagation to four required contexts, a fifth artifact consumer, site-only licensing failure through the shared job, and job-name collision were never attempted",
+    "the corrected head 41e2705 hosted, including the four Supervisor tests",
+    "the aggregate runner-minute and elapsed-time figures end to end; they are derived from measured components"
+  ],
+  "limitations": [
+    "documentation only: no workflow, manifest schema, validator rule or test from this campaign is in the repository",
+    "the measurements belong to runs of 2026-11-30 and 2026-12-01 and are not a standing performance figure",
+    "the net runner-minute and elapsed-time figures are derived arithmetic, not a measured before/after pair",
+    "no disposable pull request, main push or dispatch was created for measurement",
+    "workflow tests read YAML as text with a small structural parser; external parsing was performed once and is not part of the suite",
+    "a Linux-built archive audit has content rules with no OS branch, but the Windows-built archive inventory would no longer be observed and equivalence was argued, not demonstrated byte-for-byte",
+    "in the withdrawn design the shared job pinned Python 3.13 and would have been the only runner of Ruff and the audit, and the nightly schedule runs the same workflow, so Python-3.14-only lint or audit coverage would have been removed rather than deferred; main still runs both checks on every leg",
+    "REUSE remains a test dependency of every matrix leg, so the withdrawn shared job would have removed its execution only, not its installation"
+  ],
+  "scope_notes": [
+    "no documentation-aware routing, Supervisor isolation, sharding, Python-version tiering or caching",
+    "no ruleset, branch-protection, timeout, supported interpreter, platform or publication change",
+    "no emulator launched and no full local performance benchmark run",
+    "no self-merge, no hosted CI polling and no CI-OPT-003 work"
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff desktop coding agent",
+  "campaign_id": "freebuff-ci-invariant-consolidation-docs-001-20261201",
+  "checkpoint": "completion",
+  "observed_at_utc": "2026-12-01T00:00:00Z",
+  "observed_at_note": "Written at the completion checkpoint, after the documentation qualification. The timestamp is the campaign date recorded by the assignment; no clock reading was taken at the moment of writing, and none is inferred to the minute.",
+  "git_revision": null,
+  "git_revision_note": "A receipt that ships with its own commit cannot contain that commit's identity; branch freebuff/ci-invariant-consolidation-docs-001 and the pull request carry it. The documentation base is origin/main 22316785f39c67aa73363ac4ab5206d8e18b14fa.",
+  "execution_mode": "local desktop agent in one dedicated worktree; documentation, evidence and receipt files only; no workflow dispatched, no code change, no merge",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools and not independently verified. No paid provider was connected, no additional worker dispatched and no subagent used.",
+  "source": {
+    "kind": "local allowlisted checks plus git objects",
+    "version": "repository unittest suite; Ruff; REUSE; tools/audit_repository.py",
+    "detail": "The research record, evidence summary and completion receipt from the withdrawn CI-OPT-002b branch were carried forward from git and rewritten to describe a rejected, documentation-only result. Qualification was limited to the documentation surface: the three CI test modules on main, REUSE, the repository audit after a build, Ruff, and manual resolution of every link and path the record names."
+  },
+  "coverage": "Completed: preservation of the platform-dependency analysis, hosted measurements, dependency findings and corrected cost arithmetic; the improvement plan's Phase 1a\u2032 marked investigated and rejected with the four reasons; an explicit statement of what remains implemented on main; removal of the experimental workflow, schema-2 manifest, validator rules and 38 implementation tests from the change; the original PR linked as the preserved experimental implementation. Not covered: any hosted run, and any change to CI behaviour, which is the point of the record.",
+  "measurements": [
+    {
+      "metric": "CI contract tests on the documentation base",
+      "value": 69,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "single local run of test_ci_scope, test_ci_selection_manifest and test_ci_workflows",
+      "observed_at_utc": "2026-12-01T00:00:00Z",
+      "reset_boundary": null
+    }
+  ],
+  "measurements_absent": "Token counts, credits and provider allowance windows were not exposed to the agent and are recorded as absent rather than zero. No billed CI minutes exist for this campaign because no workflow was run.",
+  "checkpoint_status": "complete pending independent review; documentation qualification passed locally and no hosted qualification applies",
+  "attribution_limitations": [
+    "Model identity and reasoning effort are unknown and not inferred from the branch name.",
+    "Every hosted figure quoted in the preserved record was measured by the earlier CI-OPT-002b campaign; this campaign measured nothing hosted and restates those values without re-deriving them.",
+    "No second agent contributed to this work, so no evidence is attributed across providers."
+  ],
+  "privacy": "No raw transcripts, private paths, credentials, account identifiers or unrelated provider logs are included. Hosted run identifiers are public repository identifiers.",
+  "report": "docs/research/ci-invariant-consolidation-001-20261201.md",
+  "evidence": "docs/evidence/ci-invariant-consolidation-001-20261201.json",
+  "predecessor_receipt": "docs/evidence/agent-usage/freebuff-ci-invariant-consolidation-001-20261201-completion.json",
+  "experimental_implementation": "https://github.com/smartyhall/deskmate-formats/pull/264"
+}

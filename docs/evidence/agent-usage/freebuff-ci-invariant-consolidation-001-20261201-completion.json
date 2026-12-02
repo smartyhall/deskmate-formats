@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff desktop coding agent",
+  "campaign_id": "freebuff-ci-invariant-consolidation-001-20261201",
+  "checkpoint": "completion",
+  "observed_at_utc": "2026-12-01T00:00:00Z",
+  "observed_at_note": "Written at the completion checkpoint, after every measurement and local check. The timestamp is the campaign date recorded by the assignment; no clock reading was taken at the moment of writing, and none is inferred to the minute.",
+  "git_revision": null,
+  "git_revision_note": "A receipt that ships with its own commit cannot contain that commit's identity; branch freebuff/consolidating-os-independent-ci-invariants and the pull request carry it. The base revision is 22316785f39c67aa73363ac4ab5206d8e18b14fa, verified equal to origin/main before any edit.",
+  "execution_mode": "local desktop agent in one dedicated worktree; read-only GitHub REST API for hosted history; no workflow dispatched, no pull request created for measurement, no package installed into a global interpreter",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools and not independently verified. No paid provider was connected, no additional worker dispatched and no subagent used.",
+  "source": {
+    "kind": "documented read-only API plus local allowlisted collector",
+    "version": "GitHub Actions REST API (workflow runs and jobs endpoints); repository unittest suite; Ruff; REUSE",
+    "detail": "Eight successful pull_request runs of ci.yml were read from the REST API for per-job and per-step durations; no run was dispatched and no pull request was created. Local evidence is the four CI test modules, one structural YAML read with an external parser taken read-only from a sibling worktree's node_modules, one CLI validation harness, and one bounded cold-cache pip comparison in two temporary virtual environments."
+  },
+  "coverage": "Completed: origin/main verification, a full inventory and classification of every matrix step, consolidation of the three verified invariant checks into one shared Linux job, a fail-closed dependency from all four required contexts, selection-manifest schema version 2 with per-context shared-result declarations, 32 new regression tests plus updates to the three existing CI test modules, the campaign report and the sanitized evidence summary. Not covered: any hosted execution of the new wiring, and the site-only selection path, which no sampled hosted run exercised.",
+  "campaign_outcome": "investigated, measured as a negative result and rejected. The independent reviewer of PR #264 concurred, the change was not merged, and only the research record, evidence summary and this receipt are preserved; no workflow, manifest schema, validator rule or test from this campaign is in the repository.",
+  "preserved_on_main": "docs/research/ci-invariant-consolidation-001-20261201.md, docs/evidence/ci-invariant-consolidation-001-20261201.json and this receipt, carried by a separate documentation-only change based on 2231678.",
+  "measurements": [
+    {
+      "metric": "hosted workflow runs inspected",
+      "value": 8,
+      "unit": "runs",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at_utc": "2026-12-01T00:00:00Z",
+      "reset_boundary": null,
+      "note": "Read-only REST API history immediately before the campaign base; no new run was created."
+    },
+    {
+      "metric": "pre-change aggregate runner time per full-selection pull request",
+      "value": 33.28,
+      "unit": "runner_minutes",
+      "scope": "campaign",
+      "semantics": "mean of the eight inspected runs",
+      "observed_at_utc": "2026-12-01T00:00:00Z",
+      "reset_boundary": null
+    },
+    {
+      "metric": "projected net runner saving per pull request",
+      "value": 0.34,
+      "unit": "runner_minutes",
+      "scope": "campaign",
+      "semantics": "projection, lower bound of a 0.34-0.55 band; superseded by the measured outcome and never a measurement",
+      "observed_at_utc": "2026-12-01T00:00:00Z",
+      "reset_boundary": null
+    },
+    {
+      "metric": "derived net aggregate runner change per full-selection pull request",
+      "value": 0.01,
+      "unit": "runner_minutes",
+      "scope": "campaign",
+      "semantics": "derived: 31.7 s of measured hosted step means removed minus a 31 s measured shared job",
+      "observed_at_utc": "2026-12-01T00:00:00Z",
+      "reset_boundary": null
+    },
+    {
+      "metric": "cold-cache pip install of the retained build backend",
+      "value": 3.8,
+      "unit": "duration_seconds",
+      "scope": "campaign",
+      "semantics": "single local observation on the campaign host",
+      "observed_at_utc": "2026-12-01T00:00:00Z",
+      "reset_boundary": null
+    },
+    {
+      "metric": "cold-cache pip install of the pre-change tool set",
+      "value": 26.8,
+      "unit": "duration_seconds",
+      "scope": "campaign",
+      "semantics": "single local observation on the campaign host",
+      "observed_at_utc": "2026-12-01T00:00:00Z",
+      "reset_boundary": null
+    }
+  ],
+  "measurements_absent": "Token counts, credits, provider allowance windows and billed CI minutes were not exposed to the agent and are recorded as absent rather than zero. No provider usage meter was consulted and no paid call was made, so there is no quota observation to report.",
+  "checkpoint_status": "campaign complete; the negative result was accepted by the independent reviewer and the change was withdrawn unmerged, so this receipt is retained as historical usage evidence for a rejected experiment rather than for shipped work",
+  "attribution_limitations": [
+    "Model identity and reasoning effort are unknown and not inferred from the branch name.",
+    "Hosted timing values belong to other campaigns' runs and are cited as project history, not as this campaign's execution.",
+    "The projected saving is derived arithmetic over hosted means plus one local pip observation; the measured outcome supersedes it and neither may be restated as the other.",
+    "No second agent contributed to this work, so no evidence is attributed across providers."
+  ],
+  "privacy": "No raw transcripts, private paths, credentials, account identifiers or unrelated provider logs are included. Hosted run identifiers are public repository identifiers.",
+  "report": "docs/research/ci-invariant-consolidation-001-20261201.md",
+  "evidence": "docs/evidence/ci-invariant-consolidation-001-20261201.json"
+}
