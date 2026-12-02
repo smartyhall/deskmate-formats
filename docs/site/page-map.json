@@ -1243,7 +1243,7 @@
       "section": "research",
       "subsection": "Application and system studies",
       "order": 103,
-      "summary": "Telecom 007 prepares both manual dialogs before arming either side: first payload 1.2-6.9 receiver-emulated seconds after arming, two 113-byte destinations identical, a deliberate over-delay empty, and Xmodem never selectable.",
+      "summary": "Telecom 007 prepares both manual dialogs before arming either side: first payload 1.2-6.9 receiver-emulated seconds after arming, two 113-byte destinations identical, a deliberate over-delay empty, and Xmodem unselected in five attempts.",
       "date": "2026-12-02",
       "is_hub": false,
       "role": "dated-research",

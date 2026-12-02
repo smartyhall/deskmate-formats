@@ -273,12 +273,14 @@ is [the synchronized activation procedure](deskmate-telecom-007-procedure.md).
 
 Two further limits are measured, not assumed:
 
-- The dialog's `Xmodem` radio does not take a selection in this build. Pointer
-  clicks on the label and on the circle, `Space` after focus, and `Down` after
-  focusing `ASCII` all left `ASCII` selected, while `Receive`, `Send`, the
-  filename and timeout fields and `OK` all respond to the same pointer path. Do
-  not record an XMODEM transfer from this dialog until the selection is shown to
-  change in a capture.
+- In five attempts across three prepared dialogs, the dialog's `Xmodem` radio
+  did not take a selection. Pointer clicks on the label and on the circle,
+  `Space` after focus, and `Down` after focusing `ASCII` all left `ASCII`
+  selected, while `Receive`, `Send`, the filename and timeout fields and `OK`
+  all respond to the same pointer path. Do not record an XMODEM transfer from
+  this dialog until the selection is shown to change in a capture, and do not
+  conclude from those attempts that the build's manual dialog or its protocol
+  support is unavailable or defective.
 - A relay `quit` receipt and a removed `automation.token` are not proof that the
   emulator process exited. 007 recorded one pair that reported `quit` and kept
   running with its ports bound; the shutdown step now waits for the launch

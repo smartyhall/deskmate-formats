@@ -4,8 +4,11 @@ This campaign repeats the manual `Transfer File` receive leg of
 [Telecommunications 006](deskmate-telecom-006.md) with both stations prepared
 before either side is committed. The 006 send was byte-identical, but its first
 payload byte reached the receiving station 26–34 receiver-emulated seconds after
-arming against a 20-second inactivity timeout, so the receive window was already
-closed. 006 left the receive mechanism unqualified, not defective.
+arming against a 20-second inactivity timeout, so the exchange began well after
+the window should have expired. 006 recorded its window present at arming and
+gone before that first byte, but never carried a byte into an open window, so it
+left the receive mechanism unqualified, not defective; 007's B3 control is what
+shows the timeout producing an empty destination.
 
 The synchronized procedure in
 [deskmate-telecom-007-procedure.md](deskmate-telecom-007-procedure.md) delivers
@@ -137,10 +140,13 @@ the successful receive is not an artifact of one fortunate pointer gesture.
   both emulators, re-read once more after the process stop to be certain the
   image on disk was final.
 
-B3 therefore reproduces 006's empty destination with a *deliberate* over-delay,
-and B1/B2 show a full file with a timely activation. The 006 explanation — the
-window closed before delivery — is supported directly rather than inferred from
-timing arithmetic.
+B3 therefore reproduces an empty destination with a *deliberate* over-delay in
+007's own stations, and B1/B2 show a full file with a timely activation. That
+makes the timeout explanation a supported control result rather than an
+inference from timing arithmetic. It stays a separate observation: 006 recorded
+its window present at arming and gone before its own first payload byte, with
+the default `Timeout: 20` visible in its captures, but never carried a byte into
+an open window. Nothing here re-describes those 006 captures or adds to them.
 
 ## 5. Text-mode transformations (B4)
 
@@ -149,10 +155,13 @@ the XMODEM selection attempt, and no transformation cell was run. See section 8.
 
 ## 6. Native manual XMODEM (C)
 
-XMODEM could not be *selected* in the manual `Transfer File` dialog, so no
-XMODEM exchange was configured and cells C1–C3 remain unqualified. The attempts
-and their exact outcomes are recorded because the negative result is itself a
-measured behaviour of this build.
+XMODEM could not be *selected* in the manual `Transfer File` dialog in any of
+five attempts across three prepared dialogs, so no XMODEM exchange was
+configured and cells C1–C3 remain unqualified. The attempts and their exact
+outcomes are recorded because the negative result is a measured behaviour of
+this build. Five failures to select one radio button do not establish that the
+dialog, or the protocol implementation behind it, is unavailable or defective;
+only the selection gestures themselves are measured here.
 
 Three prepared dialogs were driven with the same steps used for ASCII:
 `Alt+C`, `F5`, `T`, `Enter`, filename typed, `Receive` or `Send` clicked, then a
@@ -167,10 +176,10 @@ still unselected and `ASCII` remains selected:
 | C1 (c1) | B receive | circle centre (396, 238) | `Space` after focus | ASCII |
 | C1b (c1b) | B receive | circle centre (396, 238) | `Down` after focusing ASCII | ASCII |
 
-The radio accepts focus (the label highlights, and the ASCII option labels change
-shade with focus) but never takes the selection. The click is not generally
-broken: `Receive`, `Send`, the filename field, the timeout field and `OK` all
-respond to the same pointer path in the same dialogs.
+In these five attempts the radio accepts focus (the label highlights, and the
+ASCII option labels change shade with focus) but never takes the selection. The
+pointer path is not generally broken in the same dialogs: `Receive`, `Send`, the
+filename field, the timeout field and `OK` all respond to it.
 
 Consequences observed on the wire and on disk:
 
@@ -193,9 +202,10 @@ and were not attempted. No XMODEM framing, sequence number, complement,
 checksum, ACK, NAK or EOT observation exists for this campaign.
 
 The prerequisite for a future XMODEM cell is a working way to select the
-protocol in this dialog — or evidence that this build's manual dialog cannot
-select it at all. The 003–005 campaigns also found the Autolog row's protocol
-field fixed at `A`, so the row route is not an alternative without new evidence.
+protocol in this dialog, or a positive demonstration that no gesture on this
+dialog selects it. Five failed attempts do not settle which of those holds. The
+003–005 campaigns also found the Autolog row's protocol field fixed at `A`, so
+the row route is not an alternative without new evidence.
 
 ## 7. Readiness synchronization (D)
 
@@ -212,7 +222,7 @@ observation stands unchanged: `GO6` in `Command to start transfer` produced only
 | B4b printable-byte control | unqualified | not run |
 | B4c CR/LF options | unqualified | not run |
 | B4d EOF vs inactivity | unqualified | not run |
-| C1 one block | unqualified | XMODEM could not be selected |
+| C1 one block | unqualified | XMODEM not selected in five attempts |
 | C2 binary transparency | unqualified | depends on C1 |
 | C3 padding / length | unqualified | depends on C1 |
 | C4 controlled corruption | unqualified | depends on C1 |
@@ -234,8 +244,9 @@ an artifact of the ASCII receiver; it cannot be classified from one observation.
 
 ## 9. Evidence inventory
 
-Campaign evidence is private and outside Git, under
-`C:\DeskMateLab\private-evidence\telecom-007-20261202`:
+Campaign evidence is private and outside Git, in the laboratory's private
+evidence tree for this campaign (`telecom-007-20261202`). The absolute host path
+is kept only in the private campaign record, not in this repository:
 
 - `station-a/`, `station-b/`: the two disposable derivatives (image, NVRAM,
   per-station configuration) and their launch receipts with pids.
@@ -258,6 +269,27 @@ The publishable fixtures are the three `.bin` files in
 listed with provenance in the fixture manifest: the 113-byte synthetic source and
 the two byte-identical native destinations (SHA-256
 `18513c2b058fcd69c89986a2f743d842eea0e12cc667d5c4615421590ebd24aa`).
+Stored bytes are the measured bytes: `.gitattributes` marks those `.bin` paths
+`-text`, so a checkout on any host resolves to 113 bytes with that digest instead
+of a line-ending-converted variant.
+
+### Published captures
+
+Three native frames are published through the site's reference-image workflow
+(`website/reference-images.json` and `website/src/assets/reference/telecom-007/`).
+Each published PNG is an unaltered copy of the frame in the private capture set,
+so the manifest's `sha256` and `source_sha256` are equal, and each carries the
+`LicenseRef-DeskMate-Documentary-Capture` sidecar naming the Tandy interface.
+
+| Asset | Frame and timing | PNG SHA-256 |
+| --- | --- | --- |
+| `ui.telecom-007.prepared-transfer-dialog` | B1, station B held before arming: `RCV040.TXT`, `Receive`, `ASCII`, `Timeout 60` | `47cf0228b07eca38dfc72efee7b9f0fcddc27ee3ecff39e25c7b715f08141870` |
+| `ui.telecom-007.receiver-information-window` | B1, `INFORMATION` window 60.45 s after the last payload byte, still holding the file | `e178b90970cb52aae61193cf0247137d72e42029bed1b67449e7d3dbf1243396` |
+| `ui.telecom-007.xmodem-not-selected` | C1b, station B after the fifth selection attempt (centre click on `Xmodem`), `ASCII` still selected | `b9ed0aaf2ea248a052a94e114074add0f1a55d8733d13ea9db0728b06771e5e0` |
+
+The captions in the manifest are bounded to what each frame shows: an unarmed
+dialog, payload held at a measured receipt time (not protocol completion), and
+one failed selection gesture rather than an absent protocol implementation.
 
 ## 10. Reproduction
 

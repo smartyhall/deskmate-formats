@@ -171,8 +171,10 @@
   ],
   "protocol_selection": {
     "attempts": 5,
-    "result": "the manual dialog's Xmodem radio never took the selection; pointer clicks on the label and the circle, Space after focus and Down after focusing ASCII all left ASCII selected",
-    "consequence": "C1-C3 unqualified; no XMODEM framing observed in this campaign"
+    "result": "in five pointer and keyboard attempts across three prepared dialogs, the manual dialog's Xmodem radio did not take the selection; clicks on the label and the circle, Space after focus and Down after focusing ASCII all left ASCII selected",
+    "consequence": "C1-C3 unqualified; no XMODEM framing observed in this campaign",
+    "boundary": "these attempts do not establish that the dialog or its XMODEM implementation is unavailable or defective; only the five selection gestures are measured",
+    "reverse_channel_note": "the single 0x15 seen in the first c1 run is recorded without interpretation"
   },
   "unqualified_cells": [
     "B4a",
