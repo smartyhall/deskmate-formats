@@ -132,7 +132,7 @@
     "campaigns": 2,
     "controllers": 2,
     "reservation_resources": {"a": 12, "b": 6},
-    "launch_observations_after_readiness_correction": {
+    "launch_observations_during_phase_c": {
       "readiness_timeouts": 2,
       "registry_busy_refusals": 1,
       "recovered_uncertain_by_authenticated_shutdown": 2,
