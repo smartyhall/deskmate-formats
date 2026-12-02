@@ -245,6 +245,35 @@ with no machine paths, evidence directories or tokens. `lab list --private` and
 `lab status` show the private locators, and `lab export` writes a sanitized receipt for
 publication.
 
+### 10.1 Transitioning an existing installation
+
+An installation that predates the registry is moved onto it at a launch boundary,
+not mid-run, and without touching anyone else's resources:
+
+1. read the registry you intend to join (`lab list --private` with the explicit
+   `--registry`); a reservation or a lease means coordinate, and an expired lease is
+   not permission;
+2. transition only a stopped machine — the CLI has **no adoption command**, so a
+   running emulator stays its owner's until that owner stops it (the model in §9 is
+   unchanged, only its command surface is limited);
+3. copy the machine directory into campaign-owned private storage, make it
+   writable, remove `baseline-manifest.json` and any stale `automation.token`;
+4. register the campaign with the **full 40-character** base commit, provider,
+   branch, worktree and purpose;
+5. create one controller per conversation and keep its token file outside Git;
+6. reserve every station of the session, plus any relay endpoint, in one
+   reservation;
+7. launch, observe, shut down, verify and release — attest only an instance whose
+   process identity was never collected, and say so in the reason;
+8. stop using the token-free launcher path for campaign work: it remains supported
+   and outside the enforcement boundary.
+
+Two behaviours worth expecting on a shared host: simultaneous cold launches can be
+refused transiently with `lab registry is busy` (a safe pre-spawn refusal recorded
+as `failed`, releasable as recorded), so stagger them; and a clone that declares a
+mouse device is not thereby mouse-ready — load the guest driver and confirm it with
+`MDIAG` before relying on the pointer.
+
 ## 11. What this is not
 
 The lease is a coordination promise between cooperating agents, not a security
@@ -325,3 +354,33 @@ not, and 86Box binds loopback.
 implementation; `tools/86box_launch.py` is a compatibility entry point.
 `deskmate-lab launcher` reports the resolved module file and digest, so an installed
 wheel's ability to invoke the launcher is demonstrated rather than assumed.
+
+## 13. Operational adoption corrections (2026-12-02)
+
+Adoption by a real campaign found two further defects. Both are corrected, and the
+sealed baselines were not modified; the measurements are in
+[report 004](concurrent-emulator-laboratory-004.md).
+
+**The default registry is resolved for every step of a launch.** Authentication
+always used the resolved default, but the launcher command was built from the
+raw argument, so a launch without `--registry` raised `TypeError` **after** the
+instance was marked `starting`. The reservation then held six leases with no
+process to verify and could be released only by an operator attestation. The
+default is now resolved once, at the top of `launch()`, for the command and for
+every later step.
+
+**A transient transport failure does not end a readiness wait.** A readiness probe
+under three concurrent cold launches can time out on its three-second bound while
+the emulator is healthy and has simply not answered yet. That `TimeoutError` was
+not retried, so the launch was recorded `startup_failed` and its instance
+`uncertain` while the emulator was running and held. Transient transport failures
+(`ConnectionError`, `FileNotFoundError`, `ProtocolError`, `TimeoutError`) are now
+retried until the readiness deadline; the deadline, the process-exit check and
+every other failure still end the wait.
+
+**A refused registry acquisition is safe, and is documented rather than changed.**
+Three launches started in the same instant can exhaust the registry's bounded
+acquisition wait (`lab registry is busy`). The refusal happens before any process
+exists, it is published as a positive refusal for the attempt that ordered it, and
+the instance settles `failed`, which is releasable without an attestation. Stagger
+cold launches; do not treat the refusal as a lost resource.

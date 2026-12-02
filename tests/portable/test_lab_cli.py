@@ -11,7 +11,9 @@ from pathlib import Path
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
+from unittest import mock
 
 from deskmate_formats.lab import launch, resources
 
@@ -261,6 +263,40 @@ class LaunchIntegrationCase(unittest.TestCase):
             self.assertEqual(registry.instance_status(reservation.id, "two")["state"],
                              "reserved")
 
+    def test_launch_resolves_the_default_registry_for_the_launcher_command(self):
+        """A launch without ``--registry`` must reach the launcher with a real path.
+
+        The default registry was resolved for authentication but not for the
+        launcher argument, so the instance was marked ``starting`` and the command
+        was then built from ``Path(None)``. That raised above ``Popen``, held six
+        leases with no process to verify and left the reservation releasable only
+        by an operator attestation. The regression asserts the resolved directory
+        reaches the launcher, so the failure cannot return as a stuck instance.
+        """
+        token_file = self.root / "token"
+        token_file.write_text(TOKEN, encoding="utf-8")
+        recorded = {}
+
+        def fake_run(command, **_options):
+            recorded["command"] = command
+            return SimpleNamespace(returncode=1, stdout="", stderr="synthetic")
+
+        environment = {"DESKMATE_LAB_REGISTRY": str(self.directory)}
+        fake_subprocess = SimpleNamespace(run=fake_run)
+        with mock.patch.dict(os.environ, environment), \
+                mock.patch.object(launch, "subprocess", fake_subprocess):
+            with self.assertRaises(launch.LaunchError):
+                launch.launch(None, campaign="alpha", controller=self.controller,
+                              token_file=token_file, reservation=self.reservation.id,
+                              instance="one")
+        command = recorded["command"]
+        resolved = Path(command[command.index("--lab-registry") + 1])
+        self.assertEqual(resolved, self.directory)
+        with resources.open_registry(self.directory) as registry:
+            state = registry.instance_status(self.reservation.id, "one")["state"]
+        self.assertEqual(state, "uncertain",
+                         "a launch that may have spawned keeps its claims")
+
     def test_shutdown_refuses_an_instance_that_was_never_launched(self):
         token_file = self.root / "token"
         token_file.write_text(TOKEN, encoding="utf-8")
@@ -269,6 +305,81 @@ class LaunchIntegrationCase(unittest.TestCase):
                             token_file=token_file, reservation=self.reservation.id,
                             instance="one")
         self.assertIn("never launched", str(caught.exception))
+
+    @unittest.skipUnless(os.name == "nt", "the launcher targets Windows")
+    def test_readiness_retries_a_transient_transport_timeout(self):
+        """A starting emulator's socket timeout must not abort the readiness wait.
+
+        Under three concurrent cold launches the automation server accepted the
+        connection but did not answer inside the client's three-second bound. The
+        timeout escaped the narrow retry list, the launch was recorded
+        ``startup_failed`` and its instance settled ``uncertain`` while the emulator
+        was in fact running and held. Retrying a transient transport failure until
+        the readiness deadline is what makes concurrent launches reliable; a real
+        failure still ends the wait through the deadline or an exited process.
+        """
+        from deskmate_formats.lab import launcher
+
+        machine = self.root / "ready-machine"
+        machine.mkdir()
+        (machine / "86box.cfg").write_text("[General]\nmachine = tandy1000rsx\n",
+                                           encoding="utf-8")
+        executable = self.root / "86Box.exe"
+        executable.write_bytes(b"stub")
+        runtime = self.root / "runtime"
+        runtime.mkdir()
+        receipt_path = self.root / "receipt.json"
+        attempts = {"count": 0}
+
+        class FakeProcess:
+            pid = 4242
+
+            def __init__(self):
+                # The real emulator creates its automation token as it binds; the
+                # readiness loop gates on that file before it connects.
+                (machine / "automation.token").write_text("a" * 64, encoding="ascii")
+
+            def poll(self):
+                return None
+
+        class FakeClient:
+            def __init__(self, *_arguments, **_options):
+                attempts["count"] += 1
+                if attempts["count"] == 1:
+                    raise TimeoutError("timed out")
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_exception):
+                return False
+
+            def status(self):
+                return {"held": True, "paused": False, "ms": 0}
+
+            def info(self):
+                return {"serial": []}
+
+        window = {"session_id": 1, "windows": [{"hwnd": 1, "title": "c1 - 86Box 7.0",
+                                                 "visible": True, "bounds": [0, 0, 720, 400],
+                                                 "capture_hwnd": 0}],
+                  "cursor_clip": None, "foreground_hwnd": 0}
+        fake_launcher = SimpleNamespace(subprocess=SimpleNamespace(
+            Popen=lambda *_a, **_k: FakeProcess(),
+            STARTUPINFO=lambda: SimpleNamespace(dwFlags=0, wShowWindow=0),
+            STARTF_USESHOWWINDOW=1, DEVNULL=subprocess.DEVNULL,
+            STDOUT=subprocess.STDOUT),
+            Client=FakeClient, windows_state=lambda _pid: window,
+            ROOT=None, MODES=launcher.MODES)
+        with mock.patch.object(launcher, "subprocess", fake_launcher.subprocess), \
+                mock.patch.object(launcher, "Client", FakeClient), \
+                mock.patch.object(launcher, "windows_state", fake_launcher.windows_state), \
+                mock.patch.object(launcher, "ROOT", None):
+            _path, receipt = launcher.launch(
+                executable, machine, runtime, mode="visible", port=8796, seed=1,
+                timeout=5, receipt_target=receipt_path)
+        self.assertEqual(receipt["state"], "ready")
+        self.assertEqual(attempts["count"], 2, "the transient timeout was retried once")
 
     def test_launcher_requires_all_three_ownership_arguments(self):
         completed = subprocess.run(

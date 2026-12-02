@@ -1,0 +1,200 @@
+{
+  "schema_version": 1,
+  "campaign": "concurrent-lab-004",
+  "provider": "freebuff",
+  "branch": "freebuff/concurrent-emulator-004",
+  "base_commit": "cdca13d",
+  "sanitized": "No private paths, tokens, process identities or registry contents are included. Resource identities are named by kind only, or by the hash the public projection already emits.",
+  "host": {
+    "logical_cpus": 6,
+    "physical_memory_bytes": 8588865536,
+    "free_disk_bytes": 104000000000,
+    "free_physical_bytes_at_inventory": 2609892,
+    "registry_max_concurrent_instances": 3
+  },
+  "phase_a_inventory": {
+    "registries": [
+      {
+        "role": "default",
+        "schema_version": 2,
+        "campaigns": 1,
+        "reservations": 0,
+        "leases": 0,
+        "release_records": 11,
+        "takeovers": 0
+      },
+      {
+        "role": "legacy, explicit --registry only",
+        "schema_version": 1,
+        "campaigns": 2,
+        "reservations": 0,
+        "leases": 0,
+        "release_records": 3
+      }
+    ],
+    "installations": {
+      "qualified_executable": "86box-automation build",
+      "second_build": "86box-automation-idq",
+      "installed_wheel_version": "0.1.0.dev0",
+      "installed_launcher_sha256_prefix": "cc8699da72bcdfd9",
+      "installed_matches_campaign_head": true,
+      "entry_point_resolves": true
+    },
+    "machines": {
+      "machine_directories_with_config": 189,
+      "baseline_entries": 9,
+      "sealed_dos5_baselines": 2,
+      "launcher_readable_baselines": 1,
+      "refused_baseline_config": "doubly encoded BOM; MissingSectionHeaderError"
+    },
+    "mouse_readiness": {
+      "configs_declaring_a_mouse_device": "all sampled",
+      "sealed_dos5_guest_driver_at_boot": "not loaded",
+      "documented_mouse_ready_clone_at_boot": "MOUSE.COM present, driver not loaded",
+      "mdiag_refusal": "MDIAG: no mouse driver installed (INT 33h absent)",
+      "repair": "load C:\\DOS\\MOUSE in-guest, then MDIAG; oracle live at 0x82be"
+    },
+    "serial_capability": {
+      "machine_directories_with_automation_serial": 3,
+      "deskmate_telecom_configured_pair_available_outside_another_campaign": false
+    },
+    "active_campaigns": {
+      "emulator_processes_at_inventory": 0,
+      "live_leases_at_inventory": 0,
+      "other_campaigns_with_recent_evidence": ["telecom-007", "express-publisher-catalogue"],
+      "displaced": false
+    }
+  },
+  "phase_b_static": {
+    "registry_initialized": true,
+    "campaigns_registered": ["concurrent-lab-004", "concurrent-lab-004-indep"],
+    "controllers_created": 2,
+    "reservation_resources": 12,
+    "refusals": [
+      {"operation": "release by another campaign", "error": "OwnershipError"},
+      {"operation": "renew by another campaign", "error": "OwnershipError"},
+      {"operation": "reserve the same machine", "error": "LeaseConflict"},
+      {"operation": "recover a live port", "error": "ResourceError: lease has not expired"}
+    ],
+    "owner_still_held_after_refusals": true,
+    "verified_release_resources": 12,
+    "final_reservations": 0,
+    "final_leases": 0
+  },
+  "phase_b_native": {
+    "registry_path": "default (DESKMATE_LAB_REGISTRY), no --registry argument",
+    "launch_state": "ready",
+    "held_at_zero": true,
+    "paused": false,
+    "quantum_ms": 1,
+    "ms_after_boot": 45000,
+    "clock_delta_requested_ms": 4000,
+    "clock_delta_observed_ms": 4000,
+    "frame_before_sha256": "08a716cb65c9868ab76220294f228df998a31a9bacf3a1d8ee84bbcf8a0bb54e",
+    "frame_after_sha256": "81f0378eacf11234e5017414cdc45c17938b878e5c3c7df379ee382c34b2b739",
+    "frames_distinct": true,
+    "guest_marker": "PROBE-004-B",
+    "marker_in_stopped_image": true,
+    "image_sha256_before": "6c146364c24000dbf46898eec1abd4940c3f8a3a666670bdda3aa30a01e681ec",
+    "image_sha256_after": "b67be02dc4bb7a7539f3e5b4606c32a21fbd548943ac0754a0093b7b733c9527",
+    "shutdown_process_verdict": "not-found",
+    "release_resources": 6,
+    "final_reservations": 0,
+    "final_leases": 0,
+    "emulator_processes_after": 0
+  },
+  "defects": [
+    {
+      "id": "default-registry-not-resolved",
+      "observed_by": "an Express Publisher campaign before this campaign, and reproduced here",
+      "symptom": "TypeError building the launcher command after the instance was marked starting",
+      "consequence": "six leases held with no process to verify; release refused; operator attestation required",
+      "correction": "resolve the default registry at the top of launch()",
+      "regression": "test_launch_resolves_the_default_registry_for_the_launcher_command"
+    },
+    {
+      "id": "readiness-aborted-on-transient-timeout",
+      "symptom": "two of three concurrent launches recorded startup_failed with error 'timed out' while both emulators were running, held and reachable",
+      "consequence": "instances settled uncertain; resources retained although nothing was wrong",
+      "correction": "retry ConnectionError, FileNotFoundError, ProtocolError and TimeoutError until the readiness deadline",
+      "regression": "test_readiness_retries_a_transient_transport_timeout"
+    },
+    {
+      "id": "registry-acquisition-wait-expired",
+      "status": "documented, not changed",
+      "symptom": "one of three simultaneous cold launches refused with 'lab registry is busy'",
+      "consequence": "safe pre-spawn refusal recorded as failed and releasable without attestation",
+      "mitigation": "stagger cold launches; retry the refused instance"
+    }
+  ],
+  "phase_c": {
+    "stations": 3,
+    "campaigns": 2,
+    "controllers": 2,
+    "reservation_resources": {"a": 12, "b": 6},
+    "launch_observations_after_readiness_correction": {
+      "readiness_timeouts": 2,
+      "registry_busy_refusals": 1,
+      "recovered_uncertain_by_authenticated_shutdown": 2,
+      "recovered_failed_without_attestation": 1
+    },
+    "clocks": {
+      "a1": {"requested_ms": 3000, "observed_ms": 3000, "total_ms": 54052},
+      "a2": {"requested_ms": 6000, "observed_ms": 6000, "total_ms": 57052},
+      "b1": {"requested_ms": 9000, "observed_ms": 9000, "total_ms": 60052}
+    },
+    "first_frames_distinct": false,
+    "first_frame_note": "three clones of one baseline at the same emulated time show one boot screen; reported as measured",
+    "post_command_frames_distinct": true,
+    "guest_markers": ["PROBE-C-A1", "PROBE-C-A2", "PROBE-C-B1"],
+    "markers_in_stopped_images": 3,
+    "distinct_stopped_images": true,
+    "stopped_image_sha256": {
+      "a1": "1d2111e1f03be5500a83d6e43c108a822a537a5f754f86cf2ca9e510d795f15b",
+      "a2": "6d370a91f0045af3836e88695f138a3039e5058acd29fd0fbebc93b13187de3a",
+      "b1": "97ac85f8463bee2fe0a252800cf045af84e6e51a71585a29d410aff80d24afa2"
+    },
+    "cross_release_while_live": "OwnershipError; both stations still running",
+    "a_release_while_b_running": {"resources": 12, "verdicts": ["not-found", "not-found"]},
+    "b_still_running_after_a_released": true,
+    "b_release": {"resources": 6, "verdicts": ["not-found"]},
+    "final_reservations": 0,
+    "final_active_instances": 0,
+    "emulator_processes_after": 0
+  },
+  "pointer": {
+    "source_machine": "graphical-input-001, copied read-only into a disposable directory",
+    "boot_deficiency": "MOUSE.COM present but not loaded; MDIAG refused INT 33h absent",
+    "repair": "loaded C:\\DOS\\MOUSE in-guest, then MDIAG",
+    "oracle_address": 33470,
+    "samples": [
+      {"input": "start", "x": 320, "y": 96, "buttons": 0, "presses": 0, "releases": 0, "ticks": 41},
+      {"input": "mouse(48,0)", "x": 408, "y": 96, "buttons": 0, "presses": 0, "releases": 0, "ticks": 48},
+      {"input": "mouse(0,32)", "x": 408, "y": 128, "buttons": 0, "presses": 0, "releases": 0, "ticks": 56},
+      {"input": "mouse(0,0,1)", "x": 408, "y": 128, "buttons": 1, "presses": 1, "releases": 0, "ticks": 64},
+      {"input": "mouse(0,0,0)", "x": 408, "y": 128, "buttons": 0, "presses": 1, "releases": 1, "ticks": 71}
+    ],
+    "pointer_wrapper_exercised": false,
+    "pointer_wrapper_note": "caller read home()'s dictionary return as a receipt; AttributeError ended the attempt before any gesture",
+    "shutdown_process_verdict": "not-found",
+    "release_resources": 6,
+    "final_reservations": 0,
+    "emulator_processes_after": 0
+  },
+  "deferred": [
+    "bidirectional serial between two stations: no qualified Telecom pair outside another campaign's stations",
+    "Pointer wrapper menu/click recipes",
+    "baseline resealing of rsx-dos5-as-installed-20261104 (proposal only)",
+    "capacity re-measurement",
+    "adoption of a running emulator (no CLI command)"
+  ],
+  "checks": {
+    "portable_lab_tests": 113,
+    "portable_lab_tests_note": "one pre-existing load-sensitive mutation control (non-atomic check-then-create) flaked once in a full run and passed 3/3 in isolation; no assertion was relaxed",
+    "ruff": "pass",
+    "reuse": "pass",
+    "repository_audit": "pass",
+    "hosted_ci_polled": false,
+    "merged": false
+  }
+}
