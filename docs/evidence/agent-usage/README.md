@@ -32,6 +32,17 @@ The initial supplemental receipt contract (schema version 1) includes:
 
 ## Receipts
 
+- [Concurrent emulator laboratory 004 completion](freebuff-concurrent-lab-004-20261202-completion.json)
+  — receipt for the
+  [operational adoption and native requalification](../../research/concurrent-emulator-laboratory-004.md).
+  Measurements are the campaign's own inventory counts, two registered campaigns,
+  four cross-campaign refusals, six emulator launches and one pre-spawn refusal,
+  three concurrent instances, the instances' recorded emulated milliseconds, 113
+  portable tests with two new regressions, and two corrected defects. Token, credit
+  and allowance figures remain unknown and absent rather than inferred; no release
+  used an operator attestation and no other campaign was displaced. Bidirectional
+  serial, the `Pointer` wrapper recipes and capacity re-measurement stay unqualified
+  and are recorded as deferred rather than as results.
 - [Concurrent emulator laboratory 002 review corrections](freebuff-concurrent-lab-002-20261202-completion.json)
   — receipt for the [corrections to qualification 001](../../research/concurrent-emulator-laboratory-002.md).
   Measurements are eight corrected review findings, ninety-one portable tests with
