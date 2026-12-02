@@ -73,6 +73,8 @@ reading order, so the chronology and the section navigation do not disagree.
 - **November 29, 2026** — [DeskMate Telecom: native file-transfer qualification](../research/deskmate-telecom-003.md)
 - **November 29, 2026** — [DeskMate Telecom: the sending row executes](../research/deskmate-telecom-004.md)
 - **December 1, 2026** — [DeskMate Telecom: the reverse byte without 0x1b](../research/deskmate-telecom-005.md)
+- **December 1, 2026** — [DeskMate Telecom: documented manual transfer, and a receive armed past its timeout](../research/deskmate-telecom-006.md)
+- **December 1, 2026** — [DeskMate Telecom 006 documentary crosswalk](../research/deskmate-telecom-006-crosswalk.md)
 
 Three entries in this section carry no run date. The
 [TVDog descriptive directory index review](../ecosystem/tvdog-directory-index-review.md)
