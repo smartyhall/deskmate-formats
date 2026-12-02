@@ -1235,6 +1235,19 @@
       "is_hub": false,
       "role": "dated-research",
       "source": "docs/research/deskmate-telecom-006-crosswalk.md"
+    },
+    {
+      "id": "research.telecom-007",
+      "slug": "research/telecom-007",
+      "title": "DeskMate Telecom 007: synchronized manual transfer, and XMODEM left unqualified",
+      "section": "research",
+      "subsection": "Application and system studies",
+      "order": 103,
+      "summary": "Telecom 007 prepares both manual dialogs before arming either side: first payload 1.2-6.9 receiver-emulated seconds after arming, two 113-byte destinations identical, a deliberate over-delay empty, and Xmodem unselected in five attempts.",
+      "date": "2026-12-02",
+      "is_hub": false,
+      "role": "dated-research",
+      "source": "docs/research/deskmate-telecom-007.md"
     }
   ]
 }

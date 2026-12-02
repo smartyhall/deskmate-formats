@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff coding agent (desktop client, local filesystem and shell tools)",
+  "campaign_id": "supervisor-reliability-005-windows-child-exit",
+  "checkpoint": "startup",
+  "observed_at_utc": "2026-12-02",
+  "observed_at_note": "Host date 2026-12-02; exact UTC instant unknown to agent tools.",
+  "git_revision": "cdca13d77252447656504b00d0be9e48435eecae",
+  "git_revision_note": "Campaign base, the tip of the campaign worktree's checked-out branch. The failure under investigation is at d7a9a4ad1528c63356e60db8b05e5e11850f2d4c.",
+  "execution_mode": "source and test work in a provider-managed campaign worktree on one Windows 10 laboratory host; one read of a hosted CI job log through the GitHub CLI; read-only inspection of three open issues and the integrated laboratory 003 and reliability 004 records; bounded synthetic process probes; no emulator, guest or host-input work; no CPU saturation",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools; recorded as unknown rather than inferred.",
+  "source": {
+    "kind": "manual UI observation",
+    "version": null,
+    "detail": "Agent tool output and probe transcripts; the hosted failure is the runner's own published log."
+  },
+  "coverage": "The failing job log, the driver/protocol/process-health/process-tree sources, the host's CPython subprocess implementation, and issues #147, #215 and #221.",
+  "attribution_limits": "One Windows 10 host with CPython 3.13.17 (the build the hosted job set up); the runner's Windows version and its internal timing are not observable from the log.",
+  "status": "investigation started; no source file changed at this checkpoint",
+  "measurements": [
+    {
+      "name": "hosted_job_logs_retrieved",
+      "value": 1,
+      "unit": "logs",
+      "scope": "checkpoint",
+      "semantics": "incremental",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "source_modules_reviewed",
+      "value": 6,
+      "unit": "modules",
+      "scope": "checkpoint",
+      "semantics": "incremental",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "open_issues_read",
+      "value": 3,
+      "unit": "issues",
+      "scope": "checkpoint",
+      "semantics": "incremental",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "emulators_started",
+      "value": 0,
+      "unit": "instances",
+      "scope": "checkpoint",
+      "semantics": "incremental",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    }
+  ],
+  "measurement_note": "Provider allowance, tokens, context size, quota and paid spend remain unobservable and are recorded as unknown rather than zero. The receipt was written after the source review began, so the observed date is the host date and no startup clock reading exists. Two unrelated 86Box instances were observed running; they were not touched, so the emulator count is this campaign's own launches, which are zero.",
+  "private_evidence": "The fetched job log and probe transcripts stay outside Git with this campaign's other private evidence."
+}

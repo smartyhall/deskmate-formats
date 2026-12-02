@@ -131,3 +131,32 @@ def verify_process(pid, expected_identity):
     if identity is not None and identity != expected_identity:
         return "identity-mismatch"
     return status
+
+
+def exit_verdict(status, exit_status):
+    """The exit verdict for a child whose own exit status this owner holds.
+
+    :func:`verify_process` reports the state of the process *object at the
+    sampling instant*: ``alive`` is ``WaitForSingleObject`` timing out, which is
+    not the same fact as the process still running. Windows publishes a
+    process's exit status when it terminates and signals the process object
+    slightly later, so a fresh handle can time out for an instance that has
+    already terminated. The child's owner holds the earlier and stronger fact:
+    ``exit_status`` is ``Popen.returncode``, ``None`` until the child has
+    terminated and then the status the kernel published for that exact
+    instance.
+
+    A published exit status therefore outranks an ``alive`` sample of the same
+    instance. Nothing else is overridden: ``identity-mismatch``, ``unknown``,
+    ``stopped`` and ``not-found`` still decide on their own, and ``None``
+    leaves the sample as the only evidence.
+
+    ``stopped`` from this rule means this exact child instance has terminated. It
+    does not report the process object's signal state, prove that any descendant
+    stopped, or release any lock, port or directory. It is available only through
+    the owner's ``Popen`` handle (``AppServer.child_exit_status``), never as a
+    verdict about an arbitrary process observed by ``(pid, identity)``.
+    """
+    if status == "alive" and exit_status is not None:
+        return "stopped"
+    return status

@@ -43,6 +43,23 @@ The initial supplemental receipt contract (schema version 1) includes:
   used an operator attestation and no other campaign was displaced. Bidirectional
   serial, the `Pointer` wrapper recipes and capacity re-measurement stay unqualified
   and are recorded as deferred rather than as results.
+
+- [Archival research 006 startup](freebuff-archival-research-006-20261202-startup.json)
+  and [completion](freebuff-archival-research-006-20261202-completion.json)
+  — receipts for the [runtime services crosswalk campaign](../../research/archival-research-006-20261202.md).
+  Measurements are eleven corpus documents and 2,798 pages (thirteen pages added),
+  nineteen findings, sixteen crosswalk entries, six inspected page images, twenty-three
+  topics, three recorded contradictions and eighty-five passing portable tests, with
+  zero OCR pages and zero emulator sessions as the reuse claim. Token, credit and
+  allowance figures remain unknown and absent rather than inferred; no native
+  observation is claimed.
+- [Archival research 006 review corrections](freebuff-archival-research-006-20261202-review-corrections.json)
+  — receipt for the [independent-review correction](../../research/archival-research-006-20261202.md)
+  of that campaign. All fifteen advisory findings were dispositioned. Twelve findings
+  are reclassified provisional, the Calendar branch direction is corrected to
+  `020C` on a positive signed result, and four crosswalk questions remain unresolved
+  with one lead open. Corpus identity, page counts and topic hit totals are unchanged;
+  no page was rendered again.
 - [Concurrent emulator laboratory 002 review corrections](freebuff-concurrent-lab-002-20261202-completion.json)
   — receipt for the [corrections to qualification 001](../../research/concurrent-emulator-laboratory-002.md).
   Measurements are eight corrected review findings, ninety-one portable tests with
@@ -457,6 +474,30 @@ The initial supplemental receipt contract (schema version 1) includes:
   dispositioned across the record, the application-library summary, the
   completion receipt and the three published captions, with no emulator
   launched and no hash, record comparison or capture changed.
+
+- [Supervisor reliability 005 startup](freebuff-supervisor-reliability-005-20261202-startup.json)
+  and [completion](freebuff-supervisor-reliability-005-20261202-completion.json)
+  — receipts for the
+  [Windows child-exit observation record](../../research/supervisor-reliability-005-windows-child-exit-observation-20261202.md),
+  which establishes why the hosted `delayed-ack` leg reported `alive` for a child whose
+  `Popen.returncode` was already `0`. Measurements are the campaign's own nine probe
+  invocations, 1009 synthetic children, 25 termination-interval iterations, 45
+  natural-exit iterations, 182 observed PID reuses, the 52 focused tests and the
+  three-test old-rule control; token, credit and allowance figures remain unknown and
+  absent rather than inferred. The record corrects the observation with a rule that lets
+  the owner's own exit status outrank a `WAIT_TIMEOUT` sample of the same instance, adds
+  three regressions with negative controls, and **defers** the contention phase because no
+  exclusive-host reservation was available while two emulator instances were running; the
+  loaded frequency is therefore not claimed. Its
+  [review corrections](freebuff-supervisor-reliability-005-20261202-review-corrections.json)
+  receipt covers the round prompted by independent review of PR #274: the deferred harness's
+  load phase now admits only a lease proved in the integrated registry by the authenticated
+  campaign and controller (this host, exclusive-host layout, unexpired live exclusive
+  `host:` lease), and starts its workers incrementally so a later spawn failure reaps the
+  ones already started. Measurements are the 21 new portable controls, three end-to-end
+  refusals that started no worker, and zero workers or emulators started; the contention
+  phase remains deferred and no loaded `alive` rate is claimed. Token, credit and allowance
+  figures remain unknown and absent rather than inferred.
 
 Freebuff's initial read-only evaluation reported that its agent tools did not
 expose model identity, context size or quota. The desktop model selector and

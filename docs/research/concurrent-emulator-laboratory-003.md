@@ -147,6 +147,17 @@ Until then, this leg is an independent, load-sensitive Supervisor reliability de
 It is not evidence about concurrent emulator ownership, and it is not repaired by
 changing laboratory code.
 
+**Follow-up.** [Supervisor reliability 005](supervisor-reliability-005-windows-child-exit-observation-20261202.md)
+established the mechanism behind this trace and corrected the observation: Windows
+publishes a process's exit status before it signals the process object, so a
+`WaitForSingleObject` timeout is not a survivor when `Popen.returncode` already holds that
+instance's status. Nothing else in this section changes, and the contention phase is
+deferred there for want of an exclusive-host reservation. After the pull request's
+independent review, that harness's load phase also refuses to start unless the integrated
+registry proves an unexpired exclusive-host lease on this host, held by the authenticated
+campaign and controller, and it reaps every worker it has already started if a later spawn
+fails; the contention phase itself is still deferred.
+
 ## 7. Still unqualified
 
 - **Pointer input** — not performed; the disposable clones boot to DOS without
