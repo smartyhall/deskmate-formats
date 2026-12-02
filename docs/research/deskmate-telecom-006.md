@@ -191,6 +191,22 @@ statement is an unwritten destination within the observed interval, with timeout
 expiry as the consistent explanation for a window that closed before delivery.
 The manual receive path has not been qualified at all.
 
+Neither end terminated the transfer, because no transfer was running. The relay
+stopped on its own budget — 150 host seconds in S5, 170 in S6, 180 in S7 and S8 —
+with Telecom idle on the command screen. Each station was then quit through its
+authenticated automation socket: both quit receipts report `ok`, `held: false`
+and the token removed, and the emulated clocks at quit were S5 208,080 / 208,273 ms,
+S6 226,166 / 224,267 ms, S7 218,407 / 215,936 ms and S8 246,293 / 243,555 ms
+(A / B). The destination was read only after both processes had stopped, which is
+why it records what the application left on disk rather than an in-flight cache.
+
+| Session | Relay end (host s) | Quit A / B (emulated ms) | Quit result | Destination read |
+| --- | --- | --- | --- | --- |
+| S5 | 150.0 | 208,080 / 208,273 | `ok`, `held: false`, token removed | 0 bytes (2026-12-02 re-read) |
+| S6 | 170.1 | 226,166 / 224,267 | `ok`, `held: false`, token removed | 0 bytes (2026-12-02 re-read) |
+| S7 | 180.1 | 218,407 / 215,936 | `ok`, `held: false`, token removed | 0 bytes (2026-12-02 re-read) |
+| S8 | 180.0 | 246,293 / 243,555 | `ok`, `held: false`, token removed | 0 bytes (2026-12-01) |
+
 The reverse channel is smaller than it first looked. S5 carried nothing, and S6–S8
 carried one byte each: `0x0d`, `0x20` and `0x47`. None was a response to the
 payload. They crossed 1–14 B-guest-seconds after the arming bracket and

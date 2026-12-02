@@ -259,6 +259,12 @@
     "the 1988 second edition was unavailable",
     "guest clocks are independent; bytes are bracketed between observation receipts, not individually stamped"
   ],
+  "shutdown": {
+    "transfer_termination": "neither application ended the transfer; the relay stopped on its own budget (150 host seconds in S5, 170 in S6, 180 in S7 and S8) while Telecom was idle on the command screen",
+    "process_stop": "both stations quit through their authenticated automation socket after the relay ended; each quit receipt reports ok, held false and token removal",
+    "destinations_read_after_stop": "the destination was read from the station-B image only after both emulators had quit, so it records what the application left on disk; S8 was read on 2026-12-01 and all four on 2026-12-02",
+    "relay_end_host_s": {"S5": 150.0, "S6": 170.1, "S7": 180.1, "S8": 180.0}
+  },
   "review_correction": {
     "date": "2026-12-02",
     "scope": "documentation-first correction to PR #271 at head 6088f15b55375ce2c18cf8b3290f66c81392dea0; no new native experiment",
