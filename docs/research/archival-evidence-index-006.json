@@ -1,6 +1,6 @@
 {
  "schema": "deskmate-document-evidence-index/2",
- "generated_utc": "2026-12-02T10:08:36Z",
+ "generated_utc": "2026-12-02T12:38:22Z",
  "locators_only": true,
  "corpus": {
   "documents": 11,
@@ -2966,7 +2966,7 @@
    "id": "exec-interface-identifiers",
    "title": "Executive interrupt and major service classes (assembler include only)",
    "query": "(DM_EXEC_INT|\\bRLOAD\\b|\\bALOAD\\b|\\bFIXUP\\b|\\bRUNACC\\b)",
-   "require": "dm_exec_int|rload|aload|runacc",
+   "require": "dm_exec_int|rload|aload|runacc|fixup",
    "documents_with_hits": 1,
    "hits_returned": 1,
    "hits_total": 1,

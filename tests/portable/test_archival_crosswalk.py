@@ -37,7 +37,8 @@ ALLOWED_VERIFICATION = {
     'ocr': {'machine-text-only', 'page-image-inspected'},
 }
 
-FINDING_CLASSES = {'newly-established', 'corroborating', 'contradiction'}
+FINDING_CLASSES = {'newly-established', 'corroborating', 'contradiction',
+                   'provisional'}
 
 # Keys that would mean document text had been copied into a published file. The
 # campaign publishes locators and paraphrase, never manual wording.
@@ -314,6 +315,139 @@ class ReportAccountsForTheCampaign(unittest.TestCase):
         text = REPORT_PATH.read_text(encoding='utf-8').lower()
         self.assertIn('no emulator', text)
         self.assertIn('machine-text-only', text)
+
+
+CHECKED_VERIFICATIONS = {'page-image-inspected', 'exact-source-text'}
+CORRECTION_RECEIPT_PATH = (
+    REPO_ROOT / 'docs' / 'evidence' / 'agent-usage'
+    / 'freebuff-archival-research-006-20261202-review-corrections.json')
+COMPLETION_RECEIPT_PATH = (
+    REPO_ROOT / 'docs' / 'evidence' / 'agent-usage'
+    / 'freebuff-archival-research-006-20261202-completion.json')
+TOPICS_PATH = RESEARCH / 'archival-research-006-topics.json'
+
+
+def finding(name):
+    for item in load(FINDINGS_PATH)['findings']:
+        if item['id'] == name:
+            return item
+    raise AssertionError(f'no finding {name}')
+
+
+def crosswalk_entry(name):
+    for item in load(CROSSWALK_PATH)['entries']:
+        if item['id'] == name:
+            return item
+    raise AssertionError(f'no crosswalk entry {name}')
+
+
+class FindingClassesFollowTheEvidence(unittest.TestCase):
+    """A claim resting on machine text is never published as established."""
+
+    def test_newly_established_findings_cite_only_checked_locators(self):
+        for item in load(FINDINGS_PATH)['findings']:
+            if item['class'] != 'newly-established':
+                continue
+            used = {locator['verification'] for locator in item['documents']}
+            self.assertEqual(used - CHECKED_VERIFICATIONS, set(), item['id'])
+            self.assertEqual(item['support']['provisional'], [], item['id'])
+
+    def test_machine_text_makes_a_finding_provisional(self):
+        for item in load(FINDINGS_PATH)['findings']:
+            if item['class'] not in ('newly-established', 'provisional'):
+                continue
+            used = {locator['verification'] for locator in item['documents']}
+            self.assertEqual(item['class'] == 'provisional',
+                             'machine-text-only' in used, item['id'])
+
+    def test_support_split_matches_the_locators(self):
+        for item in load(FINDINGS_PATH)['findings']:
+            used = {locator['verification'] for locator in item['documents']}
+            if used & CHECKED_VERIFICATIONS:
+                self.assertTrue(item['support']['established'], item['id'])
+            else:
+                self.assertEqual(item['support']['established'], [], item['id'])
+            if item['class'] == 'provisional':
+                self.assertTrue(item['support']['provisional'], item['id'])
+
+
+class CalendarBranchIsRecordedInTheDocumentedDirection(unittest.TestCase):
+    def test_positive_result_selects_nload(self):
+        entry = crosswalk_entry('X13')
+        self.assertEqual(
+            entry['recorded_control_flow'],
+            'Positive signed helper result selects 020C DM_EXEC_NLOAD_RES; '
+            'otherwise 0206 DM_EXEC_LOAD_RES.')
+        self.assertIn('020C', entry['interpretation'])
+        self.assertIn('signed-positive', entry['interpretation'])
+        self.assertNotIn('LOAD_RES when', entry['interpretation'])
+
+
+class OpenQuestionsAreReconciled(unittest.TestCase):
+    def setUp(self):
+        self.crosswalk = load(CROSSWALK_PATH)
+        self.receipt = load(CORRECTION_RECEIPT_PATH)
+        self.report = REPORT_PATH.read_text(encoding='utf-8')
+        self.completion = load(COMPLETION_RECEIPT_PATH)
+
+    def test_receipt_names_exactly_the_unresolved_entries(self):
+        unresolved = sorted(entry['id'] for entry in self.crosswalk['entries']
+                            if entry['relation'] == 'unresolved')
+        self.assertEqual(sorted(self.receipt['open_questions']), unresolved)
+        self.assertEqual(self.receipt['open_leads'], ['L06'])
+
+    def test_declared_relation_counts_match_the_entries(self):
+        counted = {}
+        for entry in self.crosswalk['entries']:
+            counted[entry['relation']] = counted.get(entry['relation'], 0) + 1
+        declared = self.crosswalk['revision']['relation_counts']
+        for relation in self.crosswalk['relations']:
+            self.assertEqual(declared[relation], counted.get(relation, 0),
+                             relation)
+
+    def test_report_and_completion_receipt_state_the_same_open_set(self):
+        limits = self.completion['attribution_limits']
+        self.assertIn('four', limits.lower())
+        for entry_id in self.receipt['open_questions']:
+            self.assertIn(entry_id, self.report, entry_id)
+            self.assertIn(entry_id, limits, entry_id)
+        self.assertIn('L06', self.report)
+        self.assertIn('L06', limits)
+
+
+class DisputedClaimsKeepTheirProvisionalClass(unittest.TestCase):
+    def test_eighth_date_character_has_no_assigned_value(self):
+        item = finding('F18')
+        self.assertNotIn('YYYYDDD0', item['claim'])
+        self.assertIn('does not identify', item['claim'])
+        self.assertIn('NUL termination', item['notes'])
+
+    def test_com_close_locator_is_named(self):
+        locators = [locator['locator']
+                    for locator in finding('F23')['documents']]
+        self.assertTrue(any('com_close' in text for text in locators), locators)
+
+    def test_telecom_and_host_locators_are_named(self):
+        locators = {(locator['document_id'], locator['locator'])
+                    for locator in finding('F27')['documents']}
+        for page in ('page 210', 'page 212', 'page 215'):
+            self.assertTrue(
+                any(document == 'guide-to-tandy1000'
+                    and text.startswith(page)
+                    for document, text in locators),
+                f'{page} missing from F27')
+
+
+class TopicsAcceptTheirOwnIdentifiers(unittest.TestCase):
+    def test_fixup_is_accepted_by_the_executive_topic(self):
+        topics = load(TOPICS_PATH)
+        topic = next(item for item in topics
+                     if item['id'] == 'exec-interface-identifiers')
+        self.assertIn('FIXUP', topic['query'])
+        self.assertRegex(topic['require'], r'(?i)(^|\|)fixup($|\|)')
+        published = next(item for item in load(INDEX_PATH)['topics']
+                         if item['id'] == 'exec-interface-identifiers')
+        self.assertEqual(published['require'], topic['require'])
 
 
 if __name__ == '__main__':

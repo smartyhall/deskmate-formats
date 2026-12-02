@@ -117,7 +117,7 @@
   "id": "exec-interface-identifiers",
   "title": "Executive interrupt and major service classes (assembler include only)",
   "query": "(DM_EXEC_INT|\\bRLOAD\\b|\\bALOAD\\b|\\bFIXUP\\b|\\bRUNACC\\b)",
-  "require": "dm_exec_int|rload|aload|runacc"
+  "require": "dm_exec_int|rload|aload|runacc|fixup"
  },
  {
   "id": "include-db-constants",

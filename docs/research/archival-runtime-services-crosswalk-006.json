@@ -22,19 +22,31 @@
    "area": "database",
    "question": "Is a DeskMate record number a durable record identifier or a navigation position?",
    "project_reference": [
-    {"path": "docs/research/cross-application-db.md", "what": "shared six-byte index target arithmetic and per-application ID behaviour"},
-    {"path": "docs/research/dmdb-page-allocator.md", "what": "measured page-chain allocation and reuse, not record numbering"},
-    {"path": "docs/research/database-call-review.md", "what": "record lookup and selector semantics left unresolved"}
+    {
+     "path": "docs/research/cross-application-db.md",
+     "what": "shared six-byte index target arithmetic and per-application ID behaviour"
+    },
+    {
+     "path": "docs/research/dmdb-page-allocator.md",
+     "what": "measured page-chain allocation and reuse, not record numbering"
+    },
+    {
+     "path": "docs/research/database-call-review.md",
+     "what": "record lookup and selector semantics left unresolved"
+    }
    ],
-   "documented_findings": ["F16", "F17"],
+   "documented_findings": [
+    "F16",
+    "F17"
+   ],
    "relation": "refines",
    "documented_position": "Record numbers are unsigned integers used as the application's current position; deleted rows are skipped; PACK_TABLE physically removes them; DB_TABLE_FULL requires delete plus pack before more rows can be added.",
-   "interpretation": "A record number behaves as a position in the permanent sort order, not as a durable identifier: deletion leaves a hole that scans skip, and packing rewrites the file and therefore renumbers the surviving rows. If that reading is right, the Calendar IDs the project measured are application fields, and any writer that assumes a record number survives a pack is unsafe. The documents do not say a pack renumbers rows, so this remains an inference.",
+   "interpretation": "A record number behaves as a position in the permanent sort order, not as a durable identifier: deletion leaves a hole that scans skip, and a pack physically rewrites the file. The documents do not say whether a pack renumbers the surviving rows, and selector detection cannot show it, so that step stays an open inference. If it holds, the Calendar IDs the project measured are application fields and any writer that assumes a record number survives a pack is unsafe.",
    "discriminating_experiment": {
-    "design": "Statically resolve which database function selectors CALENDAR.PDM and FILER.PDM actually issue. DELETE_ROW is 18 and PACK_TABLE is 23 in both DMDB.H and DMDB.INC, so a selector check at the existing call sites distinguishes 'delete only' from 'delete and pack' without running anything.",
+    "design": "Statically resolve which database function selectors CALENDAR.PDM and FILER.PDM issue. DELETE_ROW is 18 and PACK_TABLE is 23 in both DMDB.H and DMDB.INC, so a selector check distinguishes 'delete only' from 'delete and pack'. It establishes whether the application packs, not what packing does to surviving record numbers.",
     "requires": "static analysis of already-preserved application images",
-    "if_supported": "The application never issues 23, so its record numbers persist with holes and the observed ID field is the durable identity; a reader must not treat a gap as corruption.",
-    "if_refuted": "The application can compact, so a reader must treat stored record numbers as positions that a native save may rewrite.",
+    "if_supported": "The application issues 23, so it can compact and its stored record numbers may be rewritten at that point; whether it renumbers still needs the pack implementation or a before-and-after comparison.",
+    "if_refuted": "The application never issues 23, so its record numbers persist with holes and the observed ID field is the durable identity; a reader must not treat a gap as corruption.",
     "authority": "no new authorization: existing private images and static tooling"
    }
   },
@@ -43,9 +55,14 @@
    "area": "database",
    "question": "Was the 39-character numeric field limit real or only a handwritten note?",
    "project_reference": [
-    {"path": "docs/research/archival-findings-005.json", "what": "F03 and L02 recorded the annotation as a lead, not a constraint"}
+    {
+     "path": "docs/research/archival-findings-005.json",
+     "what": "F03 and L02 recorded the annotation as a lead, not a constraint"
+    }
    ],
-   "documented_findings": ["F13"],
+   "documented_findings": [
+    "F13"
+   ],
    "relation": "resolves",
    "documented_position": "Printed page 6-21 states that numeric columns are limited to a maximum size of 39.",
    "interpretation": "The 005 lead is closed as a documentary matter: the limit is publisher text, not an owner's annotation. It applies to Database Resource columns of type N, not to character columns and not to application fields that are not database columns.",
@@ -62,10 +79,19 @@
    "area": "database",
    "question": "Does the documented database file ceiling correspond to the measured 1 KiB page model?",
    "project_reference": [
-    {"path": "docs/research/dmdb-page-allocator.md", "what": "1,024-byte page allocation with packed 12-bit chain entries"},
-    {"path": "docs/research/cross-application-db.md", "what": "page chains extended from page 8 to page 14 in a native container"}
+    {
+     "path": "docs/research/dmdb-page-allocator.md",
+     "what": "1,024-byte page allocation with packed 12-bit chain entries"
+    },
+    {
+     "path": "docs/research/cross-application-db.md",
+     "what": "page chains extended from page 8 to page 14 in a native container"
+    }
    ],
-   "documented_findings": ["F14", "F17"],
+   "documented_findings": [
+    "F14",
+    "F17"
+   ],
    "relation": "supports",
    "documented_position": "A 03.02 database file is limited to 348,160 bytes; the workgroup server allows 675,840. MAX_REC_SIZE is defined as page size minus token and record overhead.",
    "interpretation": "348,160 is exactly 340 times 1,024, which fits a 1 KiB page model with a 340-page file ceiling. The page does not name the page size, so the arithmetic is suggestive rather than establishing 1,024. A 12-bit chain sentinel near 0xFF8 is larger than 340 and therefore is not itself the ceiling.",
@@ -82,10 +108,18 @@
    "area": "database",
    "question": "Is the documented single on-disk index the structure the project measured in Calendar?",
    "project_reference": [
-    {"path": "docs/research/calendar-index-trigger-20261117.md", "what": "index-group occupancy changed on clean close"},
-    {"path": "docs/research/calendar-writer-maintenance-20261117.md", "what": "bounded index normalization rebuilt page groups"}
+    {
+     "path": "docs/research/calendar-index-trigger-20261117.md",
+     "what": "index-group occupancy changed on clean close"
+    },
+    {
+     "path": "docs/research/calendar-writer-maintenance-20261117.md",
+     "what": "bounded index normalization rebuilt page groups"
+    }
    ],
-   "documented_findings": ["F15"],
+   "documented_findings": [
+    "F15"
+   ],
    "relation": "refines",
    "documented_position": "One index per table, defined as a sort-order string of column names, rebuilt by reading and sorting every record, and replaced wholesale when redefined; a temporary sort is a snapshot.",
    "interpretation": "The documented rebuild semantics match a whole-index rewrite rather than an incremental insert, which is what the native Calendar evidence also shows at close. This does not identify Calendar's index pages as the DMDB index: the application could maintain its own structure over the same records.",
@@ -102,9 +136,14 @@
    "area": "database",
    "question": "Does the documented soft delete explain the retained-row behaviour measured in Filer?",
    "project_reference": [
-    {"path": "docs/research/cross-application-db.md", "what": "E16-E19: deletion retains the block, changes a prefix and increments an opaque token; space is not reused under pressure"}
+    {
+     "path": "docs/research/cross-application-db.md",
+     "what": "E16-E19: deletion retains the block, changes a prefix and increments an opaque token; space is not reused under pressure"
+    }
    ],
-   "documented_findings": ["F16"],
+   "documented_findings": [
+    "F16"
+   ],
    "relation": "supports",
    "documented_position": "DELETE_ROW marks a row deleted, scans skip it, and PACK_TABLE is what physically removes it; packing is advised only when deleted rows are at least about a tenth of the table.",
    "interpretation": "A retained deleted row with changed accounting bytes and no compaction is exactly what a soft delete plus a high pack threshold predicts. The 10% advisory also explains why a small deletion never compacts. The Filer opaque token is still unexplained; this only supports its retirement role.",
@@ -121,15 +160,23 @@
    "area": "database",
    "question": "Do our stored date fields follow the documented Julian representation?",
    "project_reference": [
-    {"path": "docs/formats/calendar/CALENDAR_FORMAT.md", "what": "measured date and weekday bytes, with many values left undecoded"},
-    {"path": "docs/reference/tandy-calendar-format.md", "what": "guide-derived date fields and open validation targets"}
+    {
+     "path": "docs/formats/calendar/CALENDAR_FORMAT.md",
+     "what": "measured date and weekday bytes, with many values left undecoded"
+    },
+    {
+     "path": "docs/reference/tandy-calendar-format.md",
+     "what": "guide-derived date fields and open validation targets"
+    }
    ],
-   "documented_findings": ["F18"],
+   "documented_findings": [
+    "F18"
+   ],
    "relation": "supports",
-   "documented_position": "Date columns are type D, stored Julian, produced by a converter that writes eight characters YYYYDDD0 and treats a two-digit year as 19xx.",
-   "interpretation": "The converter's output is a field value, not necessarily the bytes a given application stores; Calendar's measured date encodings may be its own. The documented 19xx rule is still a useful bound: a native field that decodes as a 20xx year is not this converter's output.",
+   "documented_position": "Date columns are type D, stored Julian, produced by a converter that fills an eight-character buffer whose printed form is YYYYDDD plus an eighth character the page does not identify, and that treats a two-digit year as 19xx.",
+   "interpretation": "The converter's output is a field value, not necessarily the bytes a given application stores; Calendar's measured date encodings may be its own. The 19xx rule applies to two-digit input only, so a field that decodes as 20xx does not by itself rule the converter out: whether cnvrt_to_julian accepts a four-digit year is undocumented and remains a separate question. No value is assigned to the eighth character.",
    "discriminating_experiment": {
-    "design": "Take a Calendar entry with a known date and check whether any eight-byte field equals YYYYDDD0 for that date; if none does, Calendar stores dates in its own form.",
+    "design": "Take a Calendar entry with a known date and check whether any eight-byte field matches the printed YYYYDDD-prefixed form for that date; if none does, Calendar stores dates in its own form.",
     "requires": "existing native fixtures only",
     "if_supported": "Calendar's date field is the documented Julian string and the converter round-trip applies.",
     "if_refuted": "Calendar encodes dates independently and the Julian documentation is irrelevant to its format.",
@@ -141,13 +188,22 @@
    "area": "fonts",
    "question": "Is there a numeric SDK face identifier behind the Express Publisher typeface IDs?",
    "project_reference": [
-    {"path": "docs/research/express-publisher-font-registration-20261201.md", "what": "catalogue IDs 1-2819, 1,081-byte records, byte-identical slave copies"},
-    {"path": "docs/research/ff1-cross-application-20261129.md", "what": "FF1 faces across applications"}
+    {
+     "path": "docs/research/express-publisher-font-registration-20261201.md",
+     "what": "catalogue IDs 1-2819, 1,081-byte records, byte-identical slave copies"
+    },
+    {
+     "path": "docs/research/ff1-cross-application-20261129.md",
+     "what": "FF1 faces across applications"
+    }
    ],
-   "documented_findings": ["F19", "F22"],
+   "documented_findings": [
+    "F19",
+    "F22"
+   ],
    "relation": "refines",
-   "documented_position": "The SDK identifies a face by a 28-byte name plus an enumerated index; the font resource reads faces already present and has no registration call.",
-   "interpretation": "The Express Publisher ID is not an SDK face field, so the catalogue numbering must stay application-level. That is consistent with the measured verbatim copy of a catalogue record and with registration being an application procedure rather than a runtime service. It does not explain how the application maps a file to a catalogue entry.",
+   "documented_position": "The documented structures identify a face by a 28-byte name plus an enumerated index, and no registration call is documented in the interfaces examined.",
+   "interpretation": "The Express Publisher ID is not a face field in the cited structures, so the catalogue numbering should stay application-level until an interface that carries it is found. That is consistent with the measured verbatim copy of a catalogue record, but it does not show how the application maps a file to a catalogue entry, and it is not a claim that no numeric identifier exists elsewhere.",
    "discriminating_experiment": {
     "design": "Compare the face name in each FF1 header with the catalogue name and filename columns; a face whose FF1 name differs from its catalogue name would show that matching is not by embedded name alone.",
     "requires": "existing private face files",
@@ -161,10 +217,18 @@
    "area": "fonts",
    "question": "Which bit marks a resident face, given the chapter contradicts itself?",
    "project_reference": [
-    {"path": "docs/research/ff1-cross-application-20261129.md", "what": "installed faces and their measured files"},
-    {"path": "docs/research/express-publisher-font-registration-20261201.md", "what": "installer classification of resident versus unsupported faces"}
+    {
+     "path": "docs/research/ff1-cross-application-20261129.md",
+     "what": "installed faces and their measured files"
+    },
+    {
+     "path": "docs/research/express-publisher-font-registration-20261201.md",
+     "what": "installer classification of resident versus unsupported faces"
+    }
    ],
-   "documented_findings": ["F20"],
+   "documented_findings": [
+    "F20"
+   ],
    "relation": "unresolved",
    "documented_position": "Page 27-2 says rasterize 0x01 and resident 0x02; page 27-11 says resident 0x01 and rasterize 0x02.",
    "interpretation": "No documentary reading is safe. A decoder must not assign a meaning to the face-type byte from this chapter alone; either an implementation observation or a third source is required.",
@@ -181,17 +245,23 @@
    "area": "fonts",
    "question": "Do font advance widths come from the face file or from a per-face metrics record?",
    "project_reference": [
-    {"path": "docs/research/express-publisher-font-registration-20261201.md", "what": "the +42 region is identical in 176 of 238 records, so it is not per-face advance data; per-face structure unestablished"}
+    {
+     "path": "docs/research/express-publisher-font-registration-20261201.md",
+     "what": "the +42 region is identical in 176 of 238 records, so it is not per-face advance data; per-face structure unestablished"
+    }
    ],
-   "documented_findings": ["F21", "F22"],
+   "documented_findings": [
+    "F21",
+    "F22"
+   ],
    "relation": "unresolved",
    "documented_position": "The resource computes cell metrics and string width from a face description and caches generated bitmaps and width tables; no on-disk metrics record is defined.",
-   "interpretation": "The SDK has no 1,081-byte face record, so the catalogue record is not an SDK structure. That makes it unlikely that the catalogue is the resource's width source, but it does not identify what the per-face 761-byte region is. A cached width table is a runtime artifact, not a file.",
+   "interpretation": "The documented SDK has no 1,081-byte face record, so the catalogue record is not an SDK structure. That makes it unlikely that the catalogue is the resource's width source, but it does not identify what the per-face 761-byte region is. The chapter defines no on-disk metrics record and does not say how the resource derives widths; a cached width table is a runtime artifact, not a file.",
    "discriminating_experiment": {
-    "design": "Measure the same string in two catalogue faces with identical +42 regions but different per-face regions; if widths differ, the per-face region or the FF1 supplies them, and a byte-level comparison can say which.",
+    "design": "Trace which resource read touches the per-face region and which touches the FF1 width table for the same face; or substitute one region's bytes while holding the other fixed and observe the rendered advance. A width difference between two faces alone is inconclusive, because either region could carry it.",
     "requires": "native rendering, or a static comparison of FF1 width tables against catalogue bytes",
-    "if_supported": "The per-face region participates in metrics and its structure is worth decoding.",
-    "if_refuted": "Metrics come from the FF1 and the catalogue region is descriptive metadata.",
+    "if_supported": "The traced read path or the substitution attributes the advance to exactly one candidate, which can then be decoded.",
+    "if_refuted": "The advance changes only with both regions, or with a third table, so neither candidate alone explains it and attribution stays open.",
     "authority": "native work needs separate authorization"
    }
   },
@@ -200,10 +270,19 @@
    "area": "communications",
    "question": "Is the receive path only the 4K interrupt buffer?",
    "project_reference": [
-    {"path": "docs/research/deskmate-telecom-001.md", "what": "measured Telecom serial session, dial timeout and transfer surface"},
-    {"path": "docs/research/deskmate-telecom-002.md", "what": "paired station relay and zero-byte transfer attempt"}
+    {
+     "path": "docs/research/deskmate-telecom-001.md",
+     "what": "measured Telecom serial session, dial timeout and transfer surface"
+    },
+    {
+     "path": "docs/research/deskmate-telecom-002.md",
+     "what": "paired station relay and zero-byte transfer attempt"
+    }
    ],
-   "documented_findings": ["F23", "F25"],
+   "documented_findings": [
+    "F23",
+    "F25"
+   ],
    "relation": "supports",
    "documented_position": "com_open allocates 4K or as much as is available, publishes a COM_BUFFER_INFO with input and output pointers, and the published call surface has no receive call.",
    "interpretation": "A polled interrupt buffer is the only documented way to get received bytes, so any application-level protocol must read that buffer. The 4K figure is a documented allocation, not a measured one for a particular build; overflow behaviour is not described.",
@@ -220,9 +299,15 @@
    "area": "communications",
    "question": "Where does the file-transfer protocol live, if the Communications Manager has none?",
    "project_reference": [
-    {"path": "docs/research/deskmate-telecom-001.md", "what": "Telecom's transfer menu offers XMODEM and straight ASCII"}
+    {
+     "path": "docs/research/deskmate-telecom-001.md",
+     "what": "Telecom's transfer menu offers XMODEM and straight ASCII"
+    }
    ],
-   "documented_findings": ["F25", "F26"],
+   "documented_findings": [
+    "F25",
+    "F26"
+   ],
    "relation": "supports",
    "documented_position": "Twelve communications calls, none of them a transfer protocol; the only timeout is the dial/connection delay of one to 127 seconds.",
    "interpretation": "XMODEM must be implemented inside Telecom rather than provided by the resource, which matches the measured menu. The documented dial timeout is not a transfer inactivity timer, so the native transfer timing must be explained by the application.",
@@ -239,10 +324,18 @@
    "area": "communications",
    "question": "Is DeskLink the PC-Link access path?",
    "project_reference": [
-    {"path": "docs/research/archival-findings-005.json", "what": "L03 proposed locating Phone and DeskLink accessories and testing whether DeskLink reaches PC-Link"},
-    {"path": "docs/research/deskmate-telecom-001.md", "what": "PC_LINK.PDM identified as the PC-Link client, with DB05.PCL and DB09.PCL resources"}
+    {
+     "path": "docs/research/archival-findings-005.json",
+     "what": "L03 proposed locating Phone and DeskLink accessories and testing whether DeskLink reaches PC-Link"
+    },
+    {
+     "path": "docs/research/deskmate-telecom-001.md",
+     "what": "PC_LINK.PDM identified as the PC-Link client, with DB05.PCL and DB09.PCL resources"
+    }
    ],
-   "documented_findings": ["F27"],
+   "documented_findings": [
+    "F27"
+   ],
    "relation": "contradicts",
    "documented_position": "DeskLink is a product bit reported when Workgroup is installed and an accessory code distinct from Phone; PC-Link is a separate telecommunication application attributed to Quantum Computer Services.",
    "interpretation": "The proposed identity is not supported: the two are documented as different things, and the measured PC-Link client is its own module. This refutes the specific L03 hypothesis, not the possibility that a DeskLink accessory launches something else.",
@@ -259,13 +352,22 @@
    "area": "communications",
    "question": "How many serial ports does the documented runtime support, and which edition governs that answer?",
    "project_reference": [
-    {"path": "docs/research/deskmate-telecom-001.md", "what": "single-station Telecom session on one port"},
-    {"path": "docs/research/deskmate-telecom-002.md", "what": "paired stations, one serial line each"}
+    {
+     "path": "docs/research/deskmate-telecom-001.md",
+     "what": "single-station Telecom session on one port"
+    },
+    {
+     "path": "docs/research/deskmate-telecom-002.md",
+     "what": "paired stations, one serial line each"
+    }
    ],
-   "documented_findings": ["F24", "F25"],
+   "documented_findings": [
+    "F24",
+    "F25"
+   ],
    "relation": "unresolved",
    "documented_position": "The 3.03 header declares COM1 and COM2 with two line-type and modem-index pairs; the 03.05 replacement page 3-3 declares COM1 to COM4 with four; the chapter separately caps the number of ports reported active at two.",
-   "interpretation": "Two different limits are in play - how many ports the runtime knows about, and how many may be open at once - and the editions answer the first differently. The project's two-station work fits inside both, so nothing measured so far distinguishes them. A reader must not infer four ports from a 3.03 header nor two from a 03.05 installation.",
+   "interpretation": "The editions differ in how many port positions they declare. The same 03.05 page set also masks port state with four bits and caps simultaneous active lines at two, which fits either declaration. No cited source establishes what an installed runtime accepts, so the number of usable ports and the edition that governs it both stay open. The project's two-station work fits inside either reading.",
    "discriminating_experiment": {
     "design": "Compare the port table in the installed 03.05 configuration resource and header with the 3.03 one, and check whether com_get_line_states can ever report a third open line.",
     "requires": "existing installed headers plus static inspection of the configuration resource; the second half needs a guest",
@@ -279,33 +381,51 @@
    "area": "loading",
    "question": "What are the executive selectors the Calendar binding uses, and does the documentation establish the interrupt?",
    "project_reference": [
-    {"path": "docs/research/calendar-binding-25.md", "what": "INT E0 at file D800 with AX 0206 or 020C; DESK AH=02 dispatch candidate; runtime vector unresolved"},
-    {"path": "docs/research/database-call-review.md", "what": "name-bearing binding sequences in Calendar, Address Book and Filer"}
+    {
+     "path": "docs/research/calendar-binding-25.md",
+     "what": "INT E0 at file D800 with AX 0206 or 020C; DESK AH=02 dispatch candidate; runtime vector unresolved"
+    },
+    {
+     "path": "docs/research/database-call-review.md",
+     "what": "name-bearing binding sequences in Calendar, Address Book and Filer"
+    }
    ],
-   "documented_findings": ["F28", "F29"],
+   "documented_findings": [
+    "F28",
+    "F29"
+   ],
    "relation": "resolves",
    "documented_position": "DM_EXEC_INT is 0E0h; AH selects the major class, ALOAD is 0200h, and DM_EXEC_LOAD_RES is 0206h while DM_EXEC_NLOAD_RES is 020Ch. DM_EXEC_BIND_RES is 0208h and DM_EXEC_RES_START is 01FFh.",
-   "interpretation": "The identity of the Calendar binding is now documented: it calls the executive's resource loader with the name in DX, selecting LOAD_RES when a signed comparison is positive and NLOAD_RES otherwise. That matches the project's provisional DESK AH=02 dispatch candidate, because 02 is the ALOAD class. What remains is the runtime value of the vector and the intended difference between LOAD_RES and NLOAD_RES, not the meaning of the request.",
+   "interpretation": "The identity of the Calendar binding is now documented: it calls the executive's resource loader with the name in DX, choosing 020C (DM_EXEC_NLOAD_RES) when the preceding helper result is signed-positive and 0206 (DM_EXEC_LOAD_RES) otherwise. That matches the project's provisional DESK AH=02 dispatch candidate, because 02 is the ALOAD class. The helper's own semantics are unresolved, and two further questions stay open: the runtime value of the vector, and what distinguishes LOAD_RES from NLOAD_RES, whose include comments are identical. The variant distinction is tracked as lead L06 rather than as a relation of this entry.",
    "discriminating_experiment": {
     "design": "Establish the LOAD_RES/NLOAD_RES distinction from the DESK ALOAD dispatcher statically, and confirm that the nine-byte signature the DESK installation path checks is the executive's own, so a retained old vector is a real exec vector.",
     "requires": "static analysis of DESK.EXE with the existing private images",
     "if_supported": "The Calendar binding is fully explained as an exec resource load of DMDB, and the loader investigation can close without a native trace.",
     "if_refuted": "A third handler is involved and the runtime vector capture remains necessary.",
     "authority": "no new authorization; no guest"
-   }
+   },
+   "recorded_control_flow": "Positive signed helper result selects 020C DM_EXEC_NLOAD_RES; otherwise 0206 DM_EXEC_LOAD_RES."
   },
   {
    "id": "X14",
    "area": "loading",
    "question": "Which release introduced the R89 extension?",
    "project_reference": [
-    {"path": "docs/ecosystem/deskmate-installation-media-by-release.md", "what": "measured resource filenames by release"},
-    {"path": "docs/research/deskmate-303-305-comparison.md", "what": "3.03 and 3.05 runtime comparisons"}
+    {
+     "path": "docs/ecosystem/deskmate-installation-media-by-release.md",
+     "what": "measured resource filenames by release"
+    },
+    {
+     "path": "docs/research/deskmate-303-305-comparison.md",
+     "what": "3.03 and 3.05 runtime comparisons"
+    }
    ],
-   "documented_findings": ["F30"],
+   "documented_findings": [
+    "F30"
+   ],
    "relation": "unresolved",
    "documented_position": "The same guide says 3.3 on one page and 3.05 on another, in otherwise identical text.",
-   "interpretation": "Neither sentence can date R89. The guide's own 03.05 addendum and the observed runtime make 3.05 plausible, but that is a reading of the edition, not a documented fact.",
+   "interpretation": "Neither sentence can date R89, and observing both RES and R89 in one installed runtime does not choose between them. Both readings stay provisional and the introduction date stays unresolved; only preserved release media can settle it.",
    "discriminating_experiment": {
     "design": "List resource filenames in each preserved release's media and take the first release whose media ship an R89 file.",
     "requires": "existing media inventories",
@@ -319,13 +439,21 @@
    "area": "loading",
    "question": "Do the installed database resource identities match the documented ones?",
    "project_reference": [
-    {"path": "docs/research/database-call-review.md", "what": "DMDB.R89, DMDBRD binding names and relocated callback candidates"},
-    {"path": "docs/research/cross-application-evidence.json", "what": "measured application and resource identities"}
+    {
+     "path": "docs/research/database-call-review.md",
+     "what": "DMDB.R89, DMDBRD binding names and relocated callback candidates"
+    },
+    {
+     "path": "docs/research/cross-application-evidence.json",
+     "what": "measured application and resource identities"
+    }
    ],
-   "documented_findings": ["F31"],
+   "documented_findings": [
+    "F31"
+   ],
    "relation": "supports",
    "documented_position": "The runtime file list names DMDB.R89, DMDBBLD.RES, DMDBRD.RES and DMDBUPD.RES as build, read and update resources.",
-   "interpretation": "The documented identities match the names the static review already found in the installed tree, so the review's resource model is documentation-consistent. The page's column alignment is unreliable, so which description belongs to which filename comes from the installed names, not from the page layout.",
+   "interpretation": "The documented identities match the names the static review already found in the installed tree, so the review's resource model is documentation-consistent. The page's column alignment is unreliable, so the filename-to-role pairing is provisional and comes from the installed names, not from the page layout.",
    "discriminating_experiment": {
     "design": "Search DMDB.R89 and DMDBRD.RES for the DMDBUPD and DMDBBLD binding strings the review expects, and compare their positions with the reader binding already located.",
     "requires": "existing private resource images",
@@ -334,5 +462,31 @@
     "authority": "no new authorization"
    }
   }
- ]
+ ],
+ "revision": {
+  "revised_utc": "2026-12-02T00:00:00Z",
+  "basis": "independent review correction",
+  "relation_counts": {
+   "resolves": 2,
+   "supports": 6,
+   "refines": 3,
+   "contradicts": 1,
+   "unresolved": 4
+  },
+  "unresolved": [
+   "X08",
+   "X09",
+   "X14",
+   "X16"
+  ],
+  "changes": [
+   "X13 states the recorded Calendar branch direction: a positive signed helper result selects 020C NLOAD_RES, otherwise 0206 LOAD_RES, and names the variant distinction as lead L06.",
+   "X01 limits pack detection to whether the application packs; record renumbering is left as an open inference.",
+   "X06 limits the 19xx rule to two-digit input and removes the literal value from the date-buffer form.",
+   "X07 and X09 restrict face-identifier and metrics-source conclusions to the documented interfaces.",
+   "X14 leaves the R89 introduction date unresolved.",
+   "X15 marks the filename-to-role pairing provisional.",
+   "X16 states the port declarations as a difference between sources."
+  ]
+ }
 }

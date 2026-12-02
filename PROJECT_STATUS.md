@@ -11,18 +11,23 @@ with the same 22 pages still lacking text.
 
 [Nineteen findings](docs/research/archival-findings-006.json), `F13`–`F31`, cover
 the database manager, FastFont and graphics, communications, and module loading.
-The headline is documentary: the shipped `DMEXEC.INC` defines the executive
-interrupt as `0E0h`, so the Calendar binding's `AX` values `0206` and `020C` are
-identified as `DM_EXEC_LOAD_RES` and `DM_EXEC_NLOAD_RES` — executive resource
-loads of a named resource, not database-specific selectors. Printed page 6-21 also
-confirms the 39-character numeric column limit that 005 recorded only as a
-handwritten lead.
+Three are newly established, one corroborates earlier work, three record
+contradictions and twelve are provisional because part of each claim rests on
+machine-derived text that was not page-checked. The headline is documentary: the
+shipped `DMEXEC.INC` defines the executive interrupt as `0E0h`, so the Calendar
+binding's `AX` values `0206` and `020C` are identified as `DM_EXEC_LOAD_RES` and
+`DM_EXEC_NLOAD_RES` — executive resource loads of a named resource, not
+database-specific selectors. A positive signed helper result selects `020C` and
+otherwise `0206`. Printed page 6-21 also confirms the 39-character numeric column
+limit that 005 recorded only as a handwritten lead.
 
 [Sixteen crosswalk entries](docs/research/archival-runtime-services-crosswalk-006.json)
 place each finding beside the project claim it bears on, with a discriminating
 test and both outcomes. Two close carried leads, one refutes a carried hypothesis
-(DeskLink as the PC-Link path), and three stay open. Three documented
-contradictions are recorded rather than smoothed over, including two incompatible
+(DeskLink as the PC-Link path), and four stay unresolved (`X08`, `X09`, `X14`,
+`X16`), with one further implementation question tracked as lead `L06`. Three
+documented contradictions are recorded rather than smoothed over, including two
+incompatible
 assignments of the font resident/rasterize flags on different printed pages of the
 same chapter. No emulator, guest or OCR service was used; no native observation is
 claimed.
