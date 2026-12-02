@@ -1595,17 +1595,26 @@ def probe_port(port, *, host="127.0.0.1"):
     else:
         raise ResourceError("an automation probe must bind loopback")
     try:
-        with socket.socket(family, socket.SOCK_STREAM) as probe:
-            # Both bind sites are literal loopback addresses. Passing a computed
-            # host here made the sink look like it could bind a wildcard address:
-            # no value reaching it is ever one.
-            if family == socket.AF_INET6:
-                probe.bind(("::1", number))
-            else:
-                probe.bind(("127.0.0.1", number))
+        _bind_loopback(number, family)
     except OSError:
         return False
     return True
+
+
+def _bind_loopback(number, family):
+    """Bind one probe socket to a literal loopback address.
+
+    The bind sites take no caller-supplied host at all: the refusal guard runs
+    before this helper is reached, and the helper's arguments are a port number and
+    a socket family. Keeping the computed host out of the bind site's scope is what
+    makes the static path unambiguous -- the address is always a literal, never a
+    value that could have come from a caller.
+    """
+    with socket.socket(family, socket.SOCK_STREAM) as probe:
+        if family == socket.AF_INET6:
+            probe.bind(("::1", number))
+        else:
+            probe.bind(("127.0.0.1", number))
 
 
 def _path_value(name):
