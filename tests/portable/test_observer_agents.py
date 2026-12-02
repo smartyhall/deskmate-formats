@@ -6,7 +6,7 @@ import sys
 import unittest
 
 from deskmate_formats.observer.agents import AgentProjection
-from deskmate_formats.observer.process_health import process_claim, verify_process
+from deskmate_formats.observer.process_health import exit_verdict, process_claim, verify_process
 from observatory_fixture import event
 from test_observer_events import record
 
@@ -108,3 +108,16 @@ class AgentTests(unittest.TestCase):
                 child.terminate()
                 child.wait(timeout=5)
             self.assertIn(verify_process(child.pid, claim["identity"]), ("stopped", "not-found"))
+
+    def test_an_exit_status_outranks_a_timeout_sample_of_the_same_instance(self):
+        """Regression: a timeout is not a survivor once the child's exit exists.
+
+        Windows publishes a child's exit status when it terminates and signals
+        the process object slightly later, so ``verify_process`` can answer
+        ``alive`` for an instance whose exit the owner already holds.
+        """
+        self.assertEqual(exit_verdict("alive", 0), "stopped")
+        self.assertEqual(exit_verdict("alive", None), "alive")
+        for status in ("stopped", "not-found", "identity-mismatch", "unknown"):
+            self.assertEqual(exit_verdict(status, 0), status, status)
+            self.assertEqual(exit_verdict(status, None), status, status)

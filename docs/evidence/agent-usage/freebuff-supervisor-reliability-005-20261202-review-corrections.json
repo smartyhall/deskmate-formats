@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff coding agent (desktop client, local filesystem and shell tools)",
+  "campaign_id": "supervisor-reliability-005-windows-child-exit",
+  "checkpoint": "review-corrections",
+  "observed_at_utc": "2026-12-02",
+  "observed_at_note": "Host date 2026-12-02; exact UTC instant unknown to agent tools.",
+  "git_revision": null,
+  "git_revision_note": "This round starts from the reviewed head 2f51dc16fe1c01990cc43d00608bb4c324aff658; the corrected head is recorded in the pull request rather than guessed here.",
+  "execution_mode": "source and documentation work in the campaign worktree on one Windows 10 laboratory host; synthetic registry controls in temporary directories outside the tree; no worker, burner, emulator, guest or host-input work; no CPU saturation; no hosted CI poll",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools; recorded as unknown rather than inferred.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": null,
+    "detail": "unittest output and the harness's own JSON refusals, both produced by this campaign's commands."
+  },
+  "coverage": "The load harness's lease admission, its incremental worker startup and cleanup, the semantic scope of the owner-bound exit status, and the repository checks over the changed files.",
+  "attribution_limits": "One Windows 10 host with CPython 3.13.17. The admission gate is exercised against synthetic registries only: no real exclusive-host reservation exists on this host, so the load phase was not executed and no loaded 'alive' rate is claimed.",
+  "status": "review findings corrected; contention phase still deferred; hosted checks left to the independent reviewer rather than polled",
+  "measurements": [
+    {
+      "name": "review_findings_addressed",
+      "value": 2,
+      "unit": "findings",
+      "scope": "campaign",
+      "semantics": "incremental",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "new_portable_tests",
+      "value": 21,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "incremental",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+        {
+      "name": "focused_tests_run",
+      "value": 73,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "incremental",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+    "name": "admission_acceptance_controls",
+    "value": 4,
+    "unit": "tests",
+    "scope": "campaign",
+    "semantics": "incremental",
+    "observed_at": "checkpoint",
+    "reset_boundary": null
+  },
+  {
+    "name": "admission_refusal_controls",
+      "value": 11,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "incremental",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "worker_startup_controls",
+      "value": 6,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "incremental",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "harness_wiring_refusals",
+      "value": 3,
+      "unit": "refusals",
+      "scope": "campaign",
+      "semantics": "incremental",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "load_workers_started",
+      "value": 0,
+      "unit": "workers",
+      "scope": "campaign",
+      "semantics": "incremental",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "emulators_started",
+      "value": 0,
+      "unit": "instances",
+      "scope": "campaign",
+      "semantics": "incremental",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    }
+  ],
+  "measurement_note": "Provider allowance, tokens, context size, quota and paid spend remain unobservable and are recorded as unknown rather than zero. The three wiring refusals are one harness invocation each (an instance reservation, the former host:example spelling, and an absent registry); each exited 1 before any worker. The 21 tests are the new portable module, which is platform-independent so the same controls run on the hosted Ubuntu and Windows legs; the 73-test figure is the four focused modules run together at this head, with two contended runs discarded after 5-second handshake/transport timeouts and an environment path-entry mistake. This round re-ran no probe measurement and re-established no loaded frequency; the earlier 25 termination-interval, 45 natural-exit and 2 hosted-signature figures are unchanged and belong to the completion receipt.",
+  "private_evidence": "The throwaway registries, token file and harness JSON refusals stayed in the system temporary directory and were deleted after the checks."
+}

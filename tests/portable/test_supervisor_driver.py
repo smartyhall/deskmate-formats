@@ -10,7 +10,7 @@ import sys
 from tempfile import TemporaryDirectory
 from time import monotonic, sleep
 import unittest
-from unittest.mock import patch
+from unittest.mock import PropertyMock, patch
 
 from deskmate_formats.observer._private_storage import LockBusy
 from deskmate_formats.supervisor.driver import (
@@ -270,6 +270,37 @@ class DriverTests(unittest.TestCase):
             result = run(self.directory, authorization=token)
         self.assertEqual(result["state"], "blocked")
         self.assertEqual(result["reason"], "child-exit-not-verified")
+
+    def test_a_reaped_child_outranks_a_timeout_sample_of_the_same_instance(self):
+        """Regression: verify_process can time out while the child's exit exists.
+
+        Windows publishes a child's exit status before it signals the process
+        object, so the fresh-handle sample can answer ``alive`` for the instance
+        this run created and reaped. The owner's own exit status is the earlier
+        and stronger fact, and the raw sample stays in the record.
+        """
+        token = self.prepare()
+        with patch("deskmate_formats.supervisor.driver.verify_process", return_value="alive"):
+            result = run(self.directory, authorization=token)
+        self.assertEqual(result["state"], "completed", result)
+        self.assertEqual(result["child_status"], "stopped")
+        observation = result["child_observation"]
+        self.assertEqual((observation["sample"], observation["rule"]),
+                         ("alive", "parent-exit-status-precedes-object-signal"))
+        self.assertIsInstance(observation["exit_status"], int)
+        self.assertEqual(read_record(self.directory / "outcome.json"), result)
+
+    def test_a_timeout_without_an_exit_status_still_blocks(self):
+        """Negative control: the sample alone still fails closed."""
+        from deskmate_formats.supervisor.protocol import AppServer
+        token = self.prepare()
+        with patch.object(AppServer, "child_exit_status", new_callable=PropertyMock, return_value=None), \
+             patch("deskmate_formats.supervisor.driver.verify_process", return_value="alive"):
+            result = run(self.directory, authorization=token)
+        self.assertEqual(result["state"], "blocked", result)
+        self.assertEqual((result["reason"], result["child_status"]),
+                         ("child-exit-not-verified", "alive"))
+        self.assertNotIn("child_observation", result)
 
     def test_effective_policy_drift_blocks_before_model_input(self):
         token = self.prepare("unsafe-policy")

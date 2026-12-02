@@ -17,7 +17,7 @@ from uuid import uuid4
 
 from deskmate_formats.observer._private_storage import journal_lock, private_file, storage_directory
 from deskmate_formats.observer.events import decode_json, encode_json
-from deskmate_formats.observer.process_health import verify_process
+from deskmate_formats.observer.process_health import exit_verdict, verify_process
 
 from . import execution_source
 from .ledger import LedgerError, open_ledger
@@ -623,7 +623,16 @@ def _own(root, plan, ledger):
                     client.close()
                 except (OSError, subprocess.TimeoutExpired):
                     outcome.update(state="blocked", reason="child-teardown-failed")
-                outcome["child_status"] = verify_process(client.pid, client.process_identity)
+                # The sample describes the process object now; the exit status the
+                # owner holds describes the same instance earlier. A timeout is not
+                # a survivor when that status exists, and the raw sample stays in
+                # the record so the difference is never silent.
+                observed_child = verify_process(client.pid, client.process_identity)
+                outcome["child_status"] = exit_verdict(observed_child, client.child_exit_status)
+                if observed_child != outcome["child_status"]:
+                    outcome["child_observation"] = {
+                        "sample": observed_child, "exit_status": client.child_exit_status,
+                        "rule": "parent-exit-status-precedes-object-signal"}
                 if outcome["child_status"] not in ("stopped", "not-found"):
                     outcome.update(state="blocked", reason="child-exit-not-verified")
                 if telemetry is not None:
