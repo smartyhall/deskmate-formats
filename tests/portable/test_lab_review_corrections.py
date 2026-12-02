@@ -38,6 +38,12 @@ def probe(statuses=None, default="alive"):
     return lambda pid, identity: statuses.get(pid, default)
 
 
+def free_port():
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
+        listener.bind(("127.0.0.1", 0))
+        return listener.getsockname()[1]
+
+
 class Base(unittest.TestCase):
     def setUp(self):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
@@ -85,6 +91,15 @@ class Base(unittest.TestCase):
         with self.registry() as registry:
             return registry.instance_status(reservation.id, name)
 
+    def start_sleeping_process(self):
+        process = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+        self.addCleanup(process.kill)
+        for _ in range(100):
+            if process.poll() is None:
+                return process
+            time.sleep(0.01)
+        self.skipTest("could not start a synthetic process")
+
 
 class AbandonedProcessTests(Base):
     """Finding 1: a failed launch must not abandon a live emulator."""
@@ -125,15 +140,6 @@ class AbandonedProcessTests(Base):
                 target.write_text(json.dumps({**record, **(overrides or {})}), encoding="utf-8")
             return subprocess.CompletedProcess(command, returncode, "", "86Box launch: boom")
         return run
-
-    def start_sleeping_process(self):
-        process = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
-        self.addCleanup(process.kill)
-        for _ in range(100):
-            if process.poll() is None:
-                return process
-            time.sleep(0.01)
-        self.skipTest("could not start a synthetic process")
 
     def test_readiness_failure_keeps_a_live_process_and_its_resources(self):
         reservation = self.reserve_instances()
@@ -324,6 +330,36 @@ class AbandonedProcessTests(Base):
             with self.assertRaises(resources.ResourceError):
                 registry.release(reservation.id, campaign=ALPHA, controller=self.alpha,
                                  token=ALPHA_TOKEN, reason="foreign refusal record")
+
+    def test_a_refusal_record_with_an_invalid_pid_is_not_an_absence(self):
+        """A refused attempt never mentions a process; a broken PID is not silence."""
+        cases = {"a string": "not-a-pid", "null": None, "zero": 0, "negative": -1,
+                 "boolean": True, "out of range": 2 ** 31}
+        with self.registry() as registry:
+            registry.set_config(max_concurrent_instances=len(cases))
+        for index, (label, pid) in enumerate(cases.items(), start=1):
+            with self.subTest(label=label):
+                machine = self.root / f"pid{index}"
+                machine.mkdir()
+                (machine / "86box.cfg").write_text("[Machine]\nmem_size = 4096\n")
+                reservation = self.reserve_instances(machines=[machine],
+                                                     ports=[8830 + index])
+                with mock.patch.object(launch.subprocess, "run",
+                                       self.stub_launcher(returncode=2, publish="refusal",
+                                                          overrides={"pid": pid})):
+                    with self.assertRaisesRegex(launch.LaunchError,
+                                                "verified process record"):
+                        launch.launch(self.directory, campaign=ALPHA,
+                                      controller=self.alpha, token_file=self.token_file,
+                                      reservation=reservation.id, instance="i0")
+                # The record claims something about a process it cannot identify, so
+                # the instance keeps its fences instead of becoming releasable.
+                self.assertEqual(self.state(reservation)["state"], "uncertain")
+                with self.registry() as registry:
+                    with self.assertRaises(resources.ResourceError):
+                        registry.release(reservation.id, campaign=ALPHA,
+                                         controller=self.alpha, token=ALPHA_TOKEN,
+                                         reason="the record names an unverifiable PID")
 
     def test_a_refusal_record_with_a_successful_exit_is_uncertain(self):
         """Contradictory evidence is not promoted to a releasable failure."""
@@ -691,28 +727,117 @@ class IdentityCompletenessTests(Base):
                                  purpose="hardlink alias")
 
 
-class LauncherRefusalEvidenceTests(unittest.TestCase):
-    """The real launcher publishes its own refusal, so the controller need not guess."""
+class LauncherRefusalEvidenceTests(Base):
+    """Only the invocation that spent the attempt's ticket may record its refusal."""
 
-    def test_a_pre_spawn_refusal_is_recorded_for_the_attempt_that_ordered_it(self):
+    def redeemable(self):
+        """A reservation whose instance is mid-launch and holds this ticket."""
+        port = free_port()
+        reservation = self.reserve_instances(ports=[port])
+        ticket = resources.secrets.token_urlsafe(24)
+        with self.registry() as registry:
+            registry.mark_instance(reservation.id, "i0", "starting", campaign=ALPHA,
+                                   controller=self.alpha, token=ALPHA_TOKEN,
+                                   launch_ticket=hashlib.sha256(
+                                       ticket.encode("utf-8")).hexdigest())
+        return reservation, ticket, port
+
+    def test_a_pre_spawn_refusal_is_recorded_for_the_attempt_that_spent_the_ticket(self):
         from deskmate_formats.lab import launcher as module
-        with tempfile.TemporaryDirectory() as root:
-            root = Path(root)
-            target = root / "launch-receipt.json"
-            ticket = "t" * 32
-            # The launcher refuses this invalid invocation before it can reach Popen.
-            with self.assertRaises(OSError):
-                module.launch(root / "missing.exe", root, root, port=8761,
-                              lab=("registry", "res-1", "i0", ticket),
-                              receipt_target=target)
-            record = json.loads(target.read_text(encoding="utf-8"))
+        reservation, ticket, port = self.redeemable()
+        target = self.root / "launch-receipt.json"
+        # The launcher redeems, then refuses this invalid invocation before Popen.
+        with self.assertRaises(OSError):
+            module.launch(self.root / "missing.exe", self.machine, self.root, port=port,
+                          lab=(str(self.directory), reservation.id, "i0", ticket),
+                          receipt_target=target)
+        record = json.loads(target.read_text(encoding="utf-8"))
         self.assertEqual(record["state"], "refused-before-spawn")
         self.assertNotIn("pid", record)
-        self.assertEqual((record["lab_reservation"], record["lab_instance"]), ("res-1", "i0"))
-        self.assertEqual(record["port"], 8761)
+        self.assertEqual((record["lab_reservation"], record["lab_instance"]),
+                         (reservation.id, "i0"))
+        self.assertEqual(record["port"], port)
         self.assertEqual(record["lab_ticket_sha256"],
                          hashlib.sha256(ticket.encode("utf-8")).hexdigest())
         self.assertIn(record["error"].split(":", 1)[0], ("OSError", "FileNotFoundError"))
+        # The authority to refuse was the redemption, and it is now spent: the same
+        # ticket cannot authorise another launch of this instance.
+        with self.assertRaisesRegex(launch.LaunchError, "already spent"):
+            launch.verify_instance(self.directory, reservation.id, "i0", ticket=ticket)
+
+    def test_a_rejected_replay_creates_no_refusal_record(self):
+        from deskmate_formats.lab import launcher as module
+        reservation, ticket, port = self.redeemable()
+        # The legitimate invocation has already spent the ticket, so this command can
+        # only be a replay; it may not publish the claim that no emulator exists.
+        launch.consume_launch_ticket(self.directory, reservation.id, "i0", ticket)
+        target = self.root / "not-created.json"
+        with mock.patch.object(module.subprocess, "Popen",
+                               side_effect=AssertionError("a replay must not spawn")):
+            with self.assertRaisesRegex(launch.LaunchError, "already spent"):
+                module.launch(sys.executable, self.machine, self.root, port=port,
+                              lab=(str(self.directory), reservation.id, "i0", ticket),
+                              receipt_target=target)
+        self.assertFalse(target.exists())
+
+    def test_a_refusal_never_replaces_an_existing_receipt(self):
+        from deskmate_formats.lab import launcher as module
+        reservation, ticket, port = self.redeemable()
+        target = self.root / "launch-receipt.json"
+        existing = {"pid": 4321, "state": "ready"}
+        target.write_text(json.dumps(existing), encoding="utf-8")
+        before = target.read_bytes()
+        with self.assertRaises(OSError):
+            module.launch(self.root / "missing.exe", self.machine, self.root, port=port,
+                          lab=(str(self.directory), reservation.id, "i0", ticket),
+                          receipt_target=target)
+        self.assertEqual(target.read_bytes(), before)
+        self.assertEqual(json.loads(target.read_text(encoding="utf-8")), existing)
+
+    @unittest.skipUnless(os.name == "nt", "the qualified launcher targets Windows")
+    def test_a_replayed_invocation_cannot_overwrite_the_attempts_receipt(self):
+        """The record of a launch that happened survives a rejected replay."""
+        from deskmate_formats.lab import launcher as module
+        reservation, ticket, port = self.redeemable()
+        digest = hashlib.sha256(ticket.encode("utf-8")).hexdigest()
+        target = self.root / "launch-receipt.json"
+        child = self.start_sleeping_process()
+        window = {"session_id": 1, "windows": [], "cursor_clip": None,
+                  "foreground_hwnd": 0}
+        with mock.patch.object(module, "windows_state", return_value=window), \
+                mock.patch.object(module.subprocess, "Popen", return_value=child):
+            # The legitimate invocation spawns, then times out waiting for readiness;
+            # its receipt is the record of a process that may still be running.
+            with self.assertRaises(OSError):
+                module.launch(sys.executable, self.machine, self.root, port=port,
+                              timeout=0.2,
+                              lab=(str(self.directory), reservation.id, "i0", ticket),
+                              receipt_target=target)
+        spawned = json.loads(target.read_text(encoding="utf-8"))
+        self.assertEqual((spawned["state"], spawned["pid"]),
+                         ("startup_failed", child.pid))
+        before = target.read_bytes()
+        with mock.patch.object(module.subprocess, "Popen",
+                               side_effect=AssertionError("a replay must not spawn")):
+            with self.assertRaisesRegex(launch.LaunchError, "already spent"):
+                module.launch(sys.executable, self.machine, self.root, port=port,
+                              timeout=0.2,
+                              lab=(str(self.directory), reservation.id, "i0", ticket),
+                              receipt_target=target)
+        self.assertEqual(target.read_bytes(), before)
+        self.assertEqual(self.state(reservation)["state"], "starting")
+        # Settling that surviving record with a nonzero launcher exit must not say
+        # that no emulator exists.
+        settled = launch._settle(self.directory, reservation.id, "i0", ALPHA,
+                                 self.alpha, ALPHA_TOKEN, target,
+                                 subprocess.CompletedProcess([], 2, "",
+                                                             "86Box launch: boom"),
+                                 None, attempt=digest, port=port)
+        self.assertEqual((settled.state, settled.pid), ("uncertain", child.pid))
+        with self.registry() as registry:
+            with self.assertRaises(resources.ResourceError):
+                registry.release(reservation.id, campaign=ALPHA, controller=self.alpha,
+                                 token=ALPHA_TOKEN, reason="a record of a live process")
 
 
 class LoopbackTests(unittest.TestCase):

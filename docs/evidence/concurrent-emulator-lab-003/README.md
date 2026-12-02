@@ -20,7 +20,10 @@ What these receipts show:
   now binds literal loopback addresses only;
 - a nonzero launcher exit without a readable spawn receipt is no longer a releasable
   `failed`: the launcher publishes its own pre-spawn refusal for the attempt, and only
-  that positive, attempt-matched record can release a reservation.
+  that positive, attempt-matched record can release a reservation;
+- that refusal is published only by the invocation that spent the attempt's one-shot
+  ticket and only when the record names no process at all, so a replayed command cannot
+  replace the record of a launch that happened and an invalid PID is not an absence.
 
 What they do **not** establish: host concurrency of the corrected build, capacity,
 pointer input, bidirectional serial, or any security boundary between processes sharing

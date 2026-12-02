@@ -213,3 +213,55 @@ All of this is additive. The observed ownership semantics, the native lifecycle
 evidence, the Ubuntu fixture correction, the Windows `delayed-ack` disposition and the
 CodeQL analysis in sections 1-6 are unchanged, and no additional live emulator
 experiment was performed for this correction.
+
+## 10. Residual correction: only the ticket holder may record a refusal
+
+Section 9 made refusal evidence positive, but not yet attributable to a unique
+invocation. The launcher published a refusal from its pre-`Popen` handler without
+first spending the launch ticket, so a rejected invocation -- one whose ticket was
+already spent, or that carried another attempt's ticket -- entered that handler and
+wrote the same attempt identity to the same `--receipt` destination as the legitimate
+invocation. It could replace the record of a launch that had already happened with a
+claim that no process existed, and `failed` is releasable. The controller would then
+hand the machine directory and port to another campaign while the emulator was still
+writing its image.
+
+The correction puts the ticket in front of the evidence:
+
+- **Redemption precedes every ticketed step.** `launcher.redeem` performs the
+  read-only proof and then the registry's atomic `consume_launch_ticket` before
+  anything else a ticketed launch does. Only the invocation for which that call
+  returned may publish `refused-before-spawn`; the publisher now checks that flag. A
+  replayed command fails in the proof (spent ticket, foreign reservation, wrong port)
+  or in the redemption itself, where nothing is written. Two simultaneous invocations
+  of one command can both pass the proof, and the redemption is what leaves exactly
+  one of them holding the attempt.
+- **A refusal never replaces a record.** The refusal write is exclusive, so even an
+  invocation that legitimately holds the attempt cannot replace an existing receipt
+  for it. The claimed-media refusal now comes after redemption, so it is attributable
+  to the attempt rather than to a replay.
+- **A legacy launch publishes no settlement evidence.** Without `--lab-*` arguments
+  there is no ticket and no attempt the controller can verify, so nothing is claimed
+  about a process; that path remains outside the enforcement boundary.
+- **An invalid PID is not an absent one.** `_settle` requires the refusal record to
+  contain no `pid` key at all. A record carrying a null, string, boolean, zero,
+  negative or out-of-range PID names a process the controller cannot verify, which is
+  contradiction rather than absence, and the instance stays `uncertain`.
+
+The controls are synthetic and use the real launcher against a real temporary
+registry. One proves that a pre-spawn refusal is recorded for the attempt that spent
+the ticket, and that the ticket is then spent. One proves that a rejected replay
+creates no record where none existed. One proves that a refusal cannot replace an
+existing receipt. The end-to-end control lets the legitimate invocation spawn a
+surviving synthetic child, time out waiting for readiness and leave a receipt naming
+that child's PID; the replay is refused, the receipt is byte-identical afterwards,
+and settling that surviving record with a nonzero exit records `uncertain` with the
+PID and refuses release. A further control covers six invalid-PID shapes.
+
+Running these against the reviewed rule is what makes them regressions: publishing a
+refusal without redemption fails the no-record replay control, allowing the write to
+replace a file fails the surviving-receipt control, both together fail both replay
+controls, and restoring `pid is None` as the absence test fails all six invalid-PID
+subtests. No new emulator experiment, architectural change or unrelated cleanup is
+included; the native lifecycle evidence, the Ubuntu fixture correction, the Windows
+`delayed-ack` disposition and the CodeQL analysis are unchanged.

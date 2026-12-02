@@ -183,23 +183,38 @@ def config_media(machine):
     return found
 
 
-def ownership(registry_dir, reservation, instance, ticket, machine, port):
-    """Prove this exact reservation holds this instance, then spend its ticket.
+def redeem(registry_dir, reservation, instance, ticket, machine, port):
+    """Spend this attempt's one-shot ticket, after proving it is this instance's.
 
-    Read-only apart from the ticket redemption, and token-free: the launcher never
-    receives the controller token that authorises ownership, only a one-shot ticket
-    whose digest the registry stored. A replayed launcher command finds the ticket
-    spent, and an instance that is not ``starting`` cannot be launched at all.
+    Two invocations of one command can both pass the read-only proof; the registry's
+    atomic redemption is what leaves exactly one of them holding the attempt. Only
+    that invocation may publish settlement evidence afterwards, so a replay is
+    refused here -- where nothing is written -- rather than in the region that
+    records a refusal.
 
-    The configuration is then checked against the reservation: a path it references
-    outside the machine directory must have been declared, so a machine cannot be
-    pointed at another campaign's writable image without that being refused here.
+    Token-free: the launcher never receives the controller token that authorises
+    ownership, only a one-shot ticket whose digest the registry stored. A replayed
+    command finds the ticket spent, and an instance that is not ``starting`` cannot
+    be launched at all.
+    """
+    from deskmate_formats.lab import launch as lab
+    lab.verify_instance(registry_dir, reservation, instance, ticket=ticket,
+                        machine=machine, port=port)
+    lab.consume_launch_ticket(registry_dir, reservation, instance, ticket)
+    return {'reservation': reservation, 'instance': instance}
+
+
+def declared_media(registry_dir, reservation, machine):
+    """Refuse a configuration reaching writable media this reservation never declared.
+
+    A path the configuration names outside the machine directory but that the
+    reservation did not declare could be another campaign's writable image, so it is
+    refused here. This runs after redemption, which is what makes the refusal
+    attributable to the attempt that spent the ticket rather than to a replay.
     """
     import os as _os
     from deskmate_formats.lab import launch as lab
     from deskmate_formats.lab import resources
-    check = lab.verify_instance(registry_dir, reservation, instance, ticket=ticket,
-                                machine=machine, port=port)
     declared = lab.declared_media(registry_dir, reservation)
     root = resources.canonical_path(str(machine))
     separator = _os.sep
@@ -211,8 +226,6 @@ def ownership(registry_dir, reservation, instance, ticket, machine, port):
             continue
         raise ValueError('the machine configuration references a writable path this '
                          'reservation did not declare')
-    lab.consume_launch_ticket(registry_dir, reservation, instance, ticket)
-    return {'reservation': reservation, 'instance': instance}
 
 
 def attempt(lab, port, mode, seed):
@@ -232,19 +245,26 @@ def attempt(lab, port, mode, seed):
 
 
 def refuse(receipt_target, attempt, error):
-    """Publish a refusal that certainly happened before any process existed.
+    """Publish a refusal that certainly happened, for the attempt that ordered it.
 
-    Called only from the region above ``Popen``, so the record is positive evidence
-    the controller can act on. The spawn receipt is written *after* ``Popen``; when
-    that write is lost nothing is published here, and the controller keeps the
-    instance uncertain instead of inferring a refusal from silence.
+    Called only from the region above ``Popen`` **and** only after this invocation
+    spent the attempt's ticket, so the record is positive evidence the controller can
+    act on. A replayed command is refused during redemption and never reaches here,
+    so it can neither replace the record of a launch that already happened nor claim
+    that no emulator exists. The write is exclusive for the same reason: an existing
+    record for the attempt is never overwritten.
+
+    The spawn receipt is written *after* ``Popen``; when that write is lost nothing is
+    published here, and the controller keeps the instance uncertain instead of
+    inferring a refusal from silence.
     """
     if receipt_target is None:
         return
     record = dict(attempt, state='refused-before-spawn',
                   error=f'{type(error).__name__}: {error}'[:500])
     try:
-        Path(receipt_target).write_text(json.dumps(record, indent=2), encoding='utf-8')
+        with Path(receipt_target).open('x', encoding='utf-8') as out:
+            out.write(json.dumps(record, indent=2))
     except OSError:
         return
 
@@ -253,7 +273,17 @@ def launch(executable, machine, runtime, mode='visible', port=8765, seed=1, time
            lab=None, receipt_target=None):
     receipt_file = Path(receipt_target) if receipt_target is not None else None
     attempt_record = attempt(lab, port, mode, seed)
+    # Only the invocation that spent this attempt's ticket may publish a refusal for
+    # it. Redemption is therefore the first thing a ticketed launch does, and a
+    # replayed command -- one whose ticket is already spent -- is refused there with
+    # nothing written. A legacy launch has no ticket, so it has no attempt the
+    # controller can verify and publishes no settlement evidence either.
+    redeemed = False
     try:
+        if lab is not None:
+            redeem(lab[0], lab[1], lab[2], lab[3], machine, port)
+            redeemed = True
+            declared_media(lab[0], lab[1], machine)
         if os.name != 'nt':
             raise OSError('this launcher currently targets Windows')
         if mode not in MODES or timeout <= 0:
@@ -270,8 +300,6 @@ def launch(executable, machine, runtime, mode='visible', port=8765, seed=1, time
             raise ValueError('clone the sealed/read-only baseline into a writable working directory')
         if (machine / 'automation.token').exists():
             raise ValueError('token already exists; inspect process state/stale token before launching')
-        if lab is not None:
-            ownership(lab[0], lab[1], lab[2], lab[3], machine, port)
         initial = windows_state(os.getpid())
         if mode == 'visible' and initial['session_id'] == 0:
             raise ValueError('visible launch requires the interactive user session, not service session 0')
@@ -301,7 +329,11 @@ def launch(executable, machine, runtime, mode='visible', port=8765, seed=1, time
             receipt_file.parent.mkdir(parents=True)
     except (OSError, ValueError, RuntimeError) as refusal:
         # Every statement above precedes Popen, so no emulator can be running yet.
-        refuse(receipt_file, attempt_record, refusal)
+        # Publishing it is still reserved to the invocation that redeemed the ticket:
+        # a registry refusal (spent ticket, wrong reservation, wrong port) says this
+        # command is not the attempt, and must leave the attempt's record alone.
+        if redeemed:
+            refuse(receipt_file, attempt_record, refusal)
         raise
     with (run / 'startup.log').open('xb') as log:
         process = subprocess.Popen(args, cwd=machine, env=child_environment(runtime, mode),

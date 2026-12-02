@@ -271,6 +271,18 @@ def _pid(record):
     return pid
 
 
+def _absent_pid(record):
+    """Whether a record never mentions a process at all.
+
+    A refusal is believable only when the launcher never got as far as a process, so
+    the record carries no ``pid`` key. An explicit ``pid`` -- null, a string, a
+    boolean, a fraction, zero or out of range -- is a claim about a process that
+    cannot be verified, not the absence of one. What cannot be verified keeps the
+    instance ``uncertain``; it never releases resources.
+    """
+    return "pid" not in record
+
+
 def _describes(record, *, reservation, instance, attempt, port):
     """Whether a receipt belongs to exactly the launch attempt that was ordered.
 
@@ -304,8 +316,8 @@ def _settle(registry_dir, reservation, instance, campaign, controller, token, re
     process may exist but its disposition or identity is not established: a timeout,
     a missing, truncated, foreign or unreadable receipt, or an identity that could
     not be collected. ``failed`` requires positive evidence: the receipt of this
-    attempt states that the launcher refused before spawning, and the launcher then
-    exited nonzero.
+    attempt states that the launcher refused before spawning, names no process at all
+    (an invalid PID value is not an absent one) and the launcher then exited nonzero.
 
     The launcher writes the spawn receipt *after* ``Popen``, so a missing receipt
     proves nothing -- an interrupted write leaves a live emulator behind. Treating
@@ -332,7 +344,7 @@ def _settle(registry_dir, reservation, instance, campaign, controller, token, re
                      pid=pid, process_identity=identity,
                      session=None if claim is None else claim.get("session"),
                      receipt=str(receipt_path))
-    refused = (trusted and record.get("state") == REFUSAL_STATE and _pid(record) is None
+    refused = (trusted and record.get("state") == REFUSAL_STATE and _absent_pid(record)
                and completed is not None and completed.returncode != 0 and failure is None)
     return _mark(registry_dir, reservation, instance, "failed" if refused else "uncertain",
                  campaign, controller, token)

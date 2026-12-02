@@ -117,17 +117,47 @@
     ],
     "live_emulator_experiment": "none; the correction is exercised with synthetic children and the real launcher's refusal path"
   },
+  "refusal_authority_correction": {
+    "reviewed_head": "63a91ef1b3001712a60083706f8f6e3682c5490f",
+    "defect": "the launcher published a pre-Popen refusal without having redeemed the launch ticket, so a rejected or replayed invocation could write the same attempt identity to the legitimate invocation's receipt destination and establish that no emulator existed; an invalid pid value was also accepted as pid absence",
+    "correction": [
+      "lab/launcher.py redeems the one-shot ticket before any other ticketed step and publishes a refusal only when this invocation performed that redemption; a legacy launch, which has no ticket, publishes no settlement evidence",
+      "the refusal write is exclusive, so an existing record for the attempt is never replaced, and the claims-against-declared-media refusal now follows redemption",
+      "lab/launch.py::_settle requires the refusal record to contain no pid key at all; a null, string, boolean, zero, negative or out-of-range pid is an unverifiable claim and settles uncertain"
+    ],
+    "regressions": [
+      {"test": "test_a_rejected_replay_creates_no_refusal_record", "evidence": "with the ticket already spent, the real launcher is refused during redemption and creates no record; Popen is never reached"},
+      {"test": "test_a_replayed_invocation_cannot_overwrite_the_attempts_receipt", "evidence": "the legitimate invocation spawns a surviving synthetic child and leaves a receipt naming its pid; the replay is refused, the receipt stays byte-identical, and settling that record with a nonzero exit is uncertain with the pid and refuses release"},
+      {"test": "test_a_refusal_never_replaces_an_existing_receipt", "evidence": "a redeemed invocation that refuses pre-spawn leaves an existing receipt untouched"},
+      {"test": "test_a_pre_spawn_refusal_is_recorded_for_the_attempt_that_spent_the_ticket", "evidence": "rewritten control: the real launcher publishes the refusal only after redemption, the record carries the attempt identity and no pid, and the ticket is then unspendable"},
+      {"test": "test_a_refusal_record_with_an_invalid_pid_is_not_an_absence", "evidence": "six shapes (string, null, zero, negative, boolean, out of range) settle uncertain and cannot release"}
+    ],
+    "mutation_controls": {
+      "publish_without_redemption": "fails the no-record replay control",
+      "overwriting_refusal_write": "fails the surviving-receipt control",
+      "both_restored": "fails both replay controls",
+      "invalid_pid_as_absence": "fails all six invalid-pid subtests"
+    },
+    "preserved": [
+      "missing, truncated, foreign and unreadable receipt corrections from the prior round",
+      "native lifecycle evidence (reports 001 and 002)",
+      "Ubuntu fixture permission correction",
+      "Windows delayed-ack independent-defect documentation",
+      "CodeQL false-positive disposition for open alerts 6 and 7"
+    ],
+    "live_emulator_experiment": "none; a real temporary registry and the real launcher are exercised with a synthetic child"
+  },
   "portable_qualification": {
-    "lab_tests_passing": 97,
+    "lab_tests_passing": 101,
     "tests_by_module": {
       "test_lab_resources.py": 33,
       "test_lab_concurrency.py": 10,
       "test_lab_cli.py": 11,
       "test_lab_capacity.py": 7,
-      "test_lab_review_corrections.py": 36
+      "test_lab_review_corrections.py": 40
     },
     "tests_failing": 0,
-    "qualification_command": "tests/portable/test_lab*.py over 107 tests with 10 existing test_lab_storage tests included",
+    "qualification_command": "tests/portable/test_lab*.py over 111 tests with 10 existing test_lab_storage tests included",
     "existing_regressions": {
       "test_86box_launch.py": {"tests": 5, "result": "pass"},
       "test_lab_storage.py": {"tests": 10, "result": "pass"}

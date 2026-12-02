@@ -267,7 +267,14 @@ malformed, unreadable or foreign spawn receipt is never a refusal: the launcher 
 its receipt *after* `Popen`, so silence can hide a live emulator. The launcher
 publishes `refused-before-spawn` from the region above `Popen`, and the controller
 believes a receipt only when its reservation, instance, port and one-shot ticket
-digest match the attempt it ordered; otherwise the instance is `uncertain`.
+digest match the attempt it ordered; otherwise the instance is `uncertain`. That
+record is authoritative only from the invocation that spent the attempt's ticket: the
+launcher redeems before it does anything else ticketed, so a replayed command is
+refused during redemption and writes nothing, and the record itself is written
+exclusively so an existing receipt for the attempt is never replaced. `failed` also
+requires the record to contain no `pid` key at all: a null, string, boolean, zero,
+negative or out-of-range PID is an unverifiable claim about a process, not an absence
+of one, and settles as `uncertain`.
 `uncertain` retains every lease, consumes a capacity slot, and blocks release,
 per-resource release, recovery and exclusive-host acquisition. Identity is recovered
 from the launcher's spawn receipt, which is written immediately after `Popen` and
