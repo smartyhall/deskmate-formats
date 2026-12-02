@@ -1213,11 +1213,11 @@
     {
       "id": "research.telecom-006",
       "slug": "research/telecom-006",
-      "title": "DeskMate Telecom: documented manual transfer, and a receiver that will not write",
+      "title": "DeskMate Telecom: documented manual transfer, and a receive armed past its timeout",
       "section": "research",
       "subsection": "Application and system studies",
       "order": 101,
-      "summary": "Telecom 006 works from the manuals: ten documented operations mapped to native controls, a manual ASCII stream byte-identical to its source in five sessions, and a receiver that creates a 0-byte destination and writes nothing.",
+      "summary": "Telecom 006 works from the manuals: ten documented operations mapped to native controls, a manual ASCII stream byte-identical to its source in five sessions, and a receive its own 20-second timeout ended before the payload arrived.",
       "date": "2026-12-01",
       "is_hub": false,
       "role": "dated-research",

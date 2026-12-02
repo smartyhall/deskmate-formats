@@ -193,7 +193,7 @@ Expected observation: block framing, sequence numbers, checksum or CRC, ACKs and
 the end exchange come from the wire, "never from the menu label" — the campaign
 brief's rule, and the reason no protocol variant is named anywhere in this
 report. Observed: no XMODEM session was started, because the receive leg it
-depends on never wrote a file (see Phase D of the report).
+depends on was never active when a payload arrived (see Phase D of the report).
 
 ### 10. Stopping autolog execution without disconnecting
 

@@ -5,7 +5,7 @@
   "timing_semantics": "The relay's connection event records carrier establishment. RING and CONNECT 300 are modem text queued to each guest at call establishment; anything labelled after the connection event is measured from that event, not from the guest's receipt or display of the CONNECT line. The two guests boot independently and are not compared to each other.",
   "branch": "freebuff/deskmate-telecom-documentation-crosswalk",
   "base_commit": "7fd74de96b4378dc02c9f8fe179fe34158ca8ffe",
-  "status": "documentation crosswalk complete; manual ASCII receive qualified as a documented-but-unwritten leg: the sender's stream is byte-identical to its source in five sessions, the receiver creates a 0-byte destination and writes nothing, and XMODEM, C4 and full autolog synchronization were not reached",
+  "status": "documentation crosswalk complete; manual ASCII send qualified byte for byte in five sessions; manual ASCII receive not qualified: the selected 20-second timeout expired while the sender was still being armed (first payload byte 26.0-34.0 receiver-emulated seconds after arming), the information window had closed before delivery, and every destination is 0 bytes; XMODEM, C4 and full autolog synchronization were not reached. A 2026-12-02 review correction re-read the retained journals, captures and stopped image and replaced the earlier stalled-write reading",
   "documentation": {
     "dmman": {
       "identity": "DeskMate User's Reference, Tandy Corporation, Copyright 1984, 1991, Telecom printed pages 113-125",
@@ -162,7 +162,15 @@
       "application_bytes": {"a_to_b": 113, "b_to_a": 0},
       "sender_stream": "byte-identical to ASC006.TXT",
       "destination_created": {"b": "RCV022.TXT, 0 bytes"},
-      "outcome": "the destination was created and left empty; the receiving UART accepted every byte; the information window displayed nothing and the receiver transmitted nothing",
+      "receive_timeout_seconds": 20,
+      "receive_armed_b_guest_ms": [149873, 154153],
+      "first_delivery_b_guest_ms": [180116, 180178],
+      "arming_to_first_byte_b_guest_s": 26.0,
+      "last_delivery_b_guest_ms": [184257, 184432],
+      "observed_after_last_byte_b_guest_s": 22.8,
+      "final_observation_b_guest_ms": 207230,
+      "quit_emulated_ms": {"a": 208080, "b": 208273},
+      "outcome": "the destination was created and left empty; the receiving UART accepted every byte, but the receive had ended: the information window was already gone before the first payload byte, so no application consumed the bytes; the receiver transmitted nothing",
       "stop_condition": "relay budget expired"
     },
     {
@@ -173,7 +181,15 @@
       "b_to_a_bytes": ["0d"],
       "sender_stream": "byte-identical to ASC006.TXT",
       "destination_created": {"b": "RCV023.TXT, 0 bytes"},
-      "outcome": "same stall; one reverse byte only",
+      "receive_timeout_seconds": 20,
+      "receive_armed_b_guest_ms": [141005, 145296],
+      "first_delivery_b_guest_ms": [173872, 173929],
+      "arming_to_first_byte_b_guest_s": 28.6,
+      "last_delivery_b_guest_ms": [178072, 178127],
+      "observed_after_last_byte_b_guest_s": 45.1,
+      "final_observation_b_guest_ms": 223207,
+      "quit_emulated_ms": {"a": 226166, "b": 224267},
+      "outcome": "same closed receive; one reverse byte only, the `Enter` keystroke the session sent at the information window (the window did not dismiss)",
       "stop_condition": "relay budget expired"
     },
     {
@@ -184,7 +200,15 @@
       "b_to_a_bytes": ["20"],
       "sender_stream": "byte-identical to ASC006.TXT",
       "destination_created": {"b": "RCV024.TXT, 0 bytes"},
-      "outcome": "same stall; one reverse byte only",
+      "receive_timeout_seconds": 20,
+      "receive_armed_b_guest_ms": [134444, 138663],
+      "first_delivery_b_guest_ms": [172592, 172648],
+      "arming_to_first_byte_b_guest_s": 34.0,
+      "last_delivery_b_guest_ms": [176672, 176727],
+      "observed_after_last_byte_b_guest_s": 38.6,
+      "final_observation_b_guest_ms": 215281,
+      "quit_emulated_ms": {"a": 218407, "b": 215936},
+      "outcome": "same closed receive; one reverse byte only, the `Space` keystroke the session sent at the information window (neither that nor a left-button click dismissed it)",
       "stop_condition": "relay budget expired"
     },
     {
@@ -195,8 +219,16 @@
       "b_to_a_bytes": ["47"],
       "sender_stream": "byte-identical to ASC006.TXT",
       "destination_created": {"b": "RCV025.TXT, 0 bytes"},
-      "field_state": "Receive + ASCII set, GO6 visibly entered in Command to start transfer; Add carriage return clicked but the checkbox stayed clear, so the documented optional CR was not part of this session",
-      "outcome": "only the first character of the three-character command crossed; the sender had no readiness signal to wait for and the destination stayed empty",
+      "field_state": "Receive + ASCII set, GO6 visibly entered in Command to start transfer, Timeout 20 shown in the same capture; Add carriage return clicked but the checkbox stayed clear, so the documented optional CR was not part of this session",
+      "receive_timeout_seconds": 20,
+      "receive_armed_b_guest_ms": [157166, 161390],
+      "first_delivery_b_guest_ms": [188272, 188328],
+      "arming_to_first_byte_b_guest_s": 26.9,
+      "last_delivery_b_guest_ms": [192346, 192402],
+      "observed_after_last_byte_b_guest_s": 50.3,
+      "final_observation_b_guest_ms": 242677,
+      "quit_emulated_ms": {"a": 246293, "b": 243555},
+      "outcome": "only the first character of the three-character command crossed, 25.8 receiver-emulated seconds before the first payload byte and with less than 20 seconds of receive time left, so the sender had no readiness signal to wait for; the destination stayed empty",
       "stop_condition": "relay budget expired"
     }
   ],
@@ -205,20 +237,46 @@
     "wire_bytes_a_to_b_note": "82 in S1, 11 in S3, 113 in each of S4-S8",
     "sender_streams_equal_to_source": 5,
     "sender_stream_note": "S4-S8 journals concatenate to ASC006.TXT byte for byte",
-    "destinations_created": 5,
+    "destinations_created": 4,
+    "destinations_created_note": "RCV022-RCV025, one per armed session, each present and 0 bytes in the stopped image re-read on 2026-12-02; RCV020 was pre-existing from a killed S4 run and is not counted",
     "destinations_with_payload": 0,
+    "receive_timeout_seconds": 20,
+    "arming_to_first_byte_b_guest_s": {"S5": 26.0, "S6": 28.6, "S7": 34.0, "S8": 26.9},
+    "observed_after_last_byte_b_guest_s": {"S5": 22.8, "S6": 45.1, "S7": 38.6, "S8": 50.3},
     "reverse_bytes": {"S6": "0d", "S7": "20", "S8": "47"},
     "transfer_sessions": 5,
     "emulated_sessions": 8
   },
   "limitations": [
-    "the manual receive leg created a destination and wrote nothing in four armed sessions; the cause is unresolved",
+    "the manual receive leg is unqualified, not shown to be broken: in four armed sessions the destination was created and left at 0 bytes, but the first payload byte arrived 26.0-34.0 receiver-emulated seconds after arming, past the selected 20-second timeout, and the information window had closed before delivery; the exact close instant is bracketed, not measured",
+    "UART delivery and application consumption are separate: taken counts bytes removed from the destination UART input queue, not bytes read or written by the application",
+    "the S5-S7 extraction receipts used a backslash guest path and recorded a false absence; a 2026-12-02 read-only re-read of the stopped station-B image found RCV022-RCV025 present and 0 bytes",
     "C4, Phase D XMODEM and full Phase E synchronization were not executed because they depend on a written destination",
-    "the single reverse bytes are reported as wire events, not as acknowledgments or protocol behavior",
+    "the single reverse bytes are reported as wire events, not as acknowledgments: each matches a keystroke the session sent at the information window and crossed 24-26 seconds before any payload",
+    "no capture shows the information window containing a byte; the window was already closed when bytes arrived",
     "Wait for string persisted as an empty string in every row this campaign created",
     "Add carriage return was not enabled in S8",
     "the 1988 second edition was unavailable",
     "guest clocks are independent; bytes are bracketed between observation receipts, not individually stamped"
   ],
-  "private_evidence": "Relay receipts and per-byte journals for eight sessions, per-session control-step records, framebuffer capture sequences, extraction receipts from stopped images, the station setup receipt, the resource scan and the campaign scripts are retained outside Git under private-evidence/telecom-006-20261201."
+  "review_correction": {
+    "date": "2026-12-02",
+    "scope": "documentation-first correction to PR #271 at head 6088f15b55375ce2c18cf8b3290f66c81392dea0; no new native experiment",
+    "method": "re-read of the retained paired S5-S8 receipts and journals (guest_ms/host_ms per observation batch, data-event ordering, control-outcome ordering), the retained framebuffer captures, and the retained stopped station-B image",
+    "findings": [
+      "the Transfer File dialog carried Receive + ASCII with Timeout 20, the application default the session scripts never edited; the 1991 reference p. 120 defines the field as the no-character interval before Telecom closes the file and ends the transfer",
+      "B was armed 26.0-34.0 of its own emulated seconds before the first a->b payload byte in every armed session, so the 20-second receive contract had already expired",
+      "the information window was present and empty right after arming and absent in a later capture; in S5, S7 and S8 that first window-absent capture precedes the first payload byte in the relay's own event order",
+      "Enter (S6), a left-button click (S7) and Space (S7) each failed to dismiss the window",
+      "the reverse bytes crossed 1-14 receiver-emulated seconds after the arming bracket and 24.4-25.8 seconds before the first payload byte, so none answered the sender",
+      "the receiving application was observed 22.8-50.3 of its own emulated seconds after the final payload byte, longer than the configured 20-second timeout, without writing a byte",
+      "the S5-S7 extraction receipts are invalid: they were written by an extractor revision that passed the guest path with backslashes, so FatVolume.read raised and each recorded absent; only S8 used the corrected forward-slash path"
+    ],
+    "reread_receipt": "receipts/reread-b-destinations.json",
+    "reread_image_sha256": "e99b3576e1322af9daa5ce0785b1fbf49c764c9080a1ae30a4a7aac63f6c7969",
+    "reread_result": "RCV022.TXT, RCV023.TXT, RCV024.TXT and RCV025.TXT all present and 0 bytes; the pre-existing RCV020.TXT remains 0 bytes",
+    "supersedes": "the earlier characterization of the receiver as a stalled or failed write; the destinations were unwritten within the observed interval and the manual receive path is unqualified",
+    "unchanged": "every native observation of the manual sending path, the wire bytes, the captures, the reverse bytes, the mouse preflight, Phase F and the missing 1988 archive"
+  },
+  "private_evidence": "Relay receipts and per-byte journals for eight sessions, per-session control-step records, framebuffer capture sequences, extraction receipts from stopped images, the 2026-12-02 destination re-read receipt, the station setup receipt, the resource scan and the campaign scripts are retained outside Git under private-evidence/telecom-006-20261201."
 }

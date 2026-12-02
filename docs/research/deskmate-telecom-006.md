@@ -1,4 +1,4 @@
-# DeskMate Telecom 006: documented manual transfer, and a receiver that will not write
+# DeskMate Telecom 006: documented manual transfer, and a receive armed past its timeout
 
 Campaign `telecommunications-006`, branch
 `freebuff/deskmate-telecom-documentation-crosswalk`, base commit
@@ -13,6 +13,11 @@ The
 deliverable and is written from the manuals alone. This report is the native
 result.
 
+A review correction on 2026-12-02 re-read the retained S5–S8 journals, captures
+and stopped image. It corrects this report's earlier reading of the receive as a
+stalled write: the receive was already over when the payload arrived. The manual
+sending path and every native observation are unchanged.
+
 ## Result
 
 | Objective | Result |
@@ -22,12 +27,12 @@ result.
 | Phase B — mouse-ready preflight on both clones | **Passed after repair**: neither campaign clone loaded a mouse driver at boot; both were repaired in place, cold-booted, and verified resident with the pointer responding |
 | C1 — clean online session with a marker each way | **Passed** in S3: B displayed A's marker and A displayed B's, with `On Line` in the status bar |
 | C2 — `Alt+C`, terminal return, connection survives | **Passed** for the documented `Alt+C` → command screen → `Terminal` route with the session intact; `Alt+C` does nothing while a row is `Processing` |
-| C3 — ordinary ASCII text, receiver opened first | **Sender leg passed, receiver leg failed**: the sender's stream is byte-identical to the source in all five transfer sessions; the receiver created its destination, showed the documented receive information window, took the bytes at its UART, and wrote **0 bytes** |
-| C4 — `0x1a`, CR/LF options, timeout versus EOF | **Not executed**: it is conditional on C3, which did not produce a written destination |
-| Phase D — manual XMODEM | **Not started**: the XMODEM radio is in the same dialog and shares the receive leg that failed; no framing, sequence, checksum, ACK or end-exchange evidence exists, and no protocol variant is named |
+| C3 — ordinary ASCII text, receiver opened first | **Sender leg passed; receiver leg not qualified**: the sender's stream is byte-identical to the source in all five transfer sessions. In S5–S8 the receiver created its destination, showed the documented receive information window, and took all 113 bytes at its UART, but the receive had already ended: the dialog's 20-second `Timeout` elapsed while the sender was still being armed, and the information window was gone before the first payload byte. Every destination remained **0 bytes** |
+| C4 — `0x1a`, CR/LF options, timeout versus EOF | **Not executed**: it is conditional on C3, and no payload has yet arrived at an active receive |
+| Phase D — manual XMODEM | **Not started**: the XMODEM radio is in the same dialog and shares the receive leg that was never active for a payload byte; no framing, sequence, checksum, ACK or end-exchange evidence exists, and no protocol variant is named |
 | Phase E — Autolog synchronization, `Wait for string` | **Partly qualified**: the receiver's `Command to start transfer` field accepts typed text and is visible in the dialog, but only its first character crossed the wire and no carriage return was enabled; every `Wait` row still displays `Wait For "", 30 seconds` |
 | Phase F — `TELECOM.HLP`, `PROTOCOL.RES` | **Passed** offline: one `PROTOCOL.RES` serves both Telecom and PC-Link in each release, version-specific bytes, and `TELECOM.HLP` differs between 3.03 and 3.05 |
-| Whole-file equality source to destination | **Not achieved** in any manual session; the five destinations are 0 bytes each |
+| Whole-file equality source to destination | **Not achieved** in any manual session; the four destinations this campaign created (S5–S8) are 0 bytes each, and S4's `RCV020.TXT` was already 0 bytes from an earlier interrupted run |
 
 Negative results are the substance of this report. Nothing here is inferred from
 a menu selection: every positive claim below is backed by a relay journal, a
@@ -117,7 +122,8 @@ from a run that the host's 295-second command cap killed mid-session, so the
 application raised `OVERWRITE`.
 
 S5 to S8 therefore armed B first, with a fresh destination name each time, and
-only then started A's send. The result is the same in all four:
+only then started A's send. The wire result is the same in all four, and the
+destination is empty in all four:
 
 | Session | Destination created | Wire A→B | Wire B→A | Destination after stop |
 | --- | --- | --- | --- | --- |
@@ -134,43 +140,94 @@ terminating `0x1a`. The 004 and 005 prefix is absent because these sessions
 opened the receive after the connection event, which is what the manual route
 makes possible.
 
-The receiver side is where the campaign stops. On `OK` the application creates
-the destination file (proved by the file's presence and 0-byte size in the
-stopped image) and opens the receive information window that the 1991 reference
-describes: "The ASCII file transfer (in receiving mode) includes an information
-window that displays the incoming file. This window lets you visually verify
-error messages" (p. 120). The window appears empty and stays empty while the
-sender's 113 bytes arrive, and B's UART accepts all of them, but the file is
-never written and the window never displays a byte. In S5–S8 the receiving
-application also transmitted exactly one byte and stopped: `0x0d`, `0x20`,
-`0x47`. In S5 it transmitted nothing at all.
+The receiver side is where the campaign stops, and the retained journals explain
+it. On `OK` the application creates the destination file (proved by the file's
+presence and 0-byte size in the stopped image) and opens the receive information
+window that the 1991 reference describes: "The ASCII file transfer (in receiving
+mode) includes an information window that displays the incoming file. This
+window lets you visually verify error messages" (p. 120). The window is present
+and empty in the capture taken immediately after arming. It is gone in a later
+capture, and in S5, S7 and S8 that first window-absent capture precedes the first
+a→b payload byte in the relay's own event order, so the window had closed before
+B saw any payload. No input the sessions tried dismissed it: `Enter` (S6), a
+left-button click (S7) and `Space` (S7) all left it open in the following
+capture.
+
+The reason is in the dialog, not in the receive routine. The session never edited
+`Timeout:`, so every receiver ran with the application default of `20 seconds`,
+visible in the S5 and S8 dialog captures. The 1991 reference defines that field at
+p. 120 as "the number of seconds that you want Telecom to wait without sending or
+receiving any characters before it closes the file and ends a transfer", and its
+glossary repeats the meaning: the inactivity interval after which "the computer
+closes the file automatically". B was armed 26.0–34.0 B-guest-seconds before the
+sender's first byte reached it, in every session. A receive that has waited more
+than 20 seconds without a character has already ended by its own contract, so the
+payload arrived at a port with no receive open. B's UART took all 113 bytes
+(`taken` 132 at the last observation, `pending` 0), but no application consumed
+them: delivery and consumption are separate results, and only delivery is
+established here.
+
+| Session | B armed at `OK` (B emulated ms) | First a→b delivery (B emulated ms) | Arming to first byte (B emulated s) | Last a→b delivery (B emulated ms) | Observed after the last byte (B emulated s) |
+| --- | --- | --- | --- | --- | --- |
+| S5 | 149,873–154,153 | 180,116–180,178 | 26.0 | 184,257–184,432 | 22.8 |
+| S6 | 141,005–145,296 | 173,872–173,929 | 28.6 | 178,072–178,127 | 45.1 |
+| S7 | 134,444–138,663 | 172,592–172,648 | 34.0 | 176,672–176,727 | 38.6 |
+| S8 | 157,166–161,390 | 188,272–188,328 | 26.9 | 192,346–192,402 | 50.3 |
+
+Brackets are B's own emulated clock, sampled about every 55 ms by the relay's
+observation reads; the two guests are independently clocked and no timestamp
+from one is compared with a timestamp from the other. "Observed after the last
+byte" runs to B's final observation before the relay ended (S5 207,230 ms; S6
+223,207 ms; S7 215,281 ms; S8 242,677 ms). The observation continued to each
+station's quit: S5 208,273 ms, S6 224,267 ms, S7 215,936 ms, S8 243,555 ms.
+
+The post-delivery interval answers one question only: whether the receiver was
+watched past its own timeout. It was, by a wide margin — 22.8 to 50.3 of B's own
+emulated seconds after the final payload byte, against a 20-second timeout — and
+the application still had not written a byte; by then it had long since returned
+to the command screen. What that interval does **not** establish is a persistent
+receive stall. The receive was over before the payload arrived, so the correct
+statement is an unwritten destination within the observed interval, with timeout
+expiry as the consistent explanation for a window that closed before delivery.
+The manual receive path has not been qualified at all.
+
+The reverse channel is smaller than it first looked. S5 carried nothing, and S6–S8
+carried one byte each: `0x0d`, `0x20` and `0x47`. None was a response to the
+payload. They crossed 1–14 B-guest-seconds after the arming bracket and
+24.4–25.8 seconds before the first payload byte, and each matches what the
+session itself sent while the information window was up: S6 pressed `Enter` to
+test whether the window would dismiss (the following capture shows it did not),
+S7 pressed `Space`, and S8 typed `GO6` into `Command to start transfer`. The
+receiving station never answered the sender.
 
 S8 tested the documented readiness signal directly. The `Command to start
 transfer` field is inactive until `Receive` and `ASCII` are chosen, and it
 accepts keyboard text: the capture shows `GO6` in the field with `Receive` and
-`ASCII` set. `Add carriage return` was clicked but the checkbox stayed clear, so
-the documented optional CR was **not** part of S8 — a defect in the session, not
-in the application. Of `GO6` only `G` crossed, so the readiness command was
-neither fully transmitted nor terminated, and the sender had no signal to wait
-for.
+`ASCII` set, next to the default `Timeout: 20` that ended the receive. `Add
+carriage return` was clicked but the checkbox stayed clear, so the documented
+optional CR was **not** part of S8 — a defect in the session, not in the
+application. Of `GO6` only `G` crossed, so the readiness command was neither
+fully transmitted nor terminated. It crossed 25.8 seconds before the first
+payload byte, with less than 20 seconds of receive time left, so it was not a
+signal the sender could have waited on.
 
 ### C4 — not executed
 
-C4 is conditional on C3 in the brief's own words ("Once C3 succeeds"), and C3 did
-not produce a written destination. The prepared pair sources exist and are
+C4 is conditional on C3 in the brief's own words ("Once C3 succeeds"), and C3
+never had a payload arrive at an active receive. The prepared pair sources exist and are
 described here for a later campaign: `EOF6A.TXT` and `EOF6B.TXT`, both 113
 bytes, differ only at offset 65 where one holds `0x1a` and the other a printable
 byte, and `CR006.TXT` is 109 bytes for the CR/LF options. No option was varied
 against a receiver that never wrote, because such a run cannot distinguish text
-normalization from a stalled receive.
+normalization from a receive that had already ended.
 
 ## Phase D — XMODEM
 
 Not started. The `Xmodem` radio sits in the same dialog, uses the same receive
 path, and the manual step order requires the receiver to open first. With the
 receive leg producing a 0-byte file and a single transmitted byte, an XMODEM run
-would have measured the same stall and produced no block boundaries, sequence
-numbers, checksums or end exchange to report. No `XMODEM` session was launched,
+would have measured the same closed receive and produced no block boundaries,
+sequence numbers, checksums or end exchange to report. No `XMODEM` session was launched,
 no variant is named, and the 256-byte all-values source (`X256B.BIN`, 256 bytes,
 `40aff2e9…`) and the 300-byte non-aligned source (`X300C.BIN`, `04773f87…`)
 remain unexercised. The campaign does not claim binary transparency, whole-file
@@ -185,9 +242,9 @@ the manual sessions bear on it directly.
 The `Command to start transfer` field does accept keyboard text — S8's capture
 shows `GO6` in the field — so the earlier campaigns' suspicion that dialog text
 fields refuse input is not general. What fails is the transmission: one byte
-crossed, with no continuation and no CR. Whether that is a queue limit, a stall
-in the same state machine that never writes the file, or a serialization defect
-in the command handling is unresolved.
+crossed, with no continuation and no CR. Whether that is a queue limit, an
+interaction with a receive that had already ended, or a serialization defect in
+the command handling is unresolved.
 
 `Wait for string` is still unqualified on its string parameter. Every row this
 campaign created, by scripted dialog visit and by direct editing, displays
@@ -195,8 +252,8 @@ campaign created, by scripted dialog visit and by direct editing, displays
 renders, and no non-empty value was observed to persist. The row remains useful
 only as a port owner, which is exactly the role 002–005 used it for.
 
-Because the manual route is documented, lawful to operate and still blocked at
-the receive leg, the campaign stopped here rather than turning into an Autolog
+Because the manual route is documented, lawful to operate and still unqualified
+at the receive leg, the campaign stopped here rather than turning into an Autolog
 debugging session — which is what the brief asked for.
 
 ## Phase F — shared communications resources
@@ -231,11 +288,23 @@ Every claim above has a private artifact under
 `private-evidence/telecom-006-20261201`: `receipts/paired-s1.json` …
 `paired-s8.json` with per-byte journals, `receipts/session-s1-steps.json` …
 `session-s8-steps.json` with each control instruction and its outcome,
-`captures/s1` … `captures/s8` framebuffer sequences, `receipts/extract-s*.json`
-for every extraction from a stopped image, `setup.json` for the station copies and
-hashes, and `receipts/resource-scan.json` for Phase F. The activity receipt is
+`captures/s1` … `captures/s8` framebuffer sequences, the extraction receipts from
+the stopped images, `setup.json` for the station copies and hashes, and
+`receipts/resource-scan.json` for Phase F. The activity receipt is
 `docs/evidence/telecom-006-activity.json`; usage receipts are in
 `docs/evidence/agent-usage/`.
+
+The S5–S7 extraction receipts are not valid as they stand. They were written by an
+extractor revision that passed the guest path with backslashes, so `FatVolume.read`
+raised and each receipt recorded `absent`; only S8's receipt used the corrected
+forward-slash path. The 2026-12-02 correction re-read the retained stopped
+station-B image with the corrected path, read-only, and wrote a new receipt rather
+than overwriting the originals: `receipts/reread-b-destinations.json` (image
+SHA-256 `e99b3576e1322af9daa5ce0785b1fbf49c764c9080a1ae30a4a7aac63f6c7969`).
+`RCV022.TXT`, `RCV023.TXT`, `RCV024.TXT` and `RCV025.TXT` are all present and all
+0 bytes, so the destinations were created as the report says; only the extraction
+receipts were wrong. The re-read also lists the three earlier `RCV0*.BIN` files
+and the pre-existing `RCV020.TXT`.
 
 The synthetic sources stay out of Git: the transfer sources are reproducible
 from this report's hashes and the campaigns' own scripts, the destinations are
@@ -245,17 +314,25 @@ no fixture.
 
 ## Limitations and open questions
 
-- The receive leg is unresolved. The application creates the destination,
-  displays the documented information window, accepts the bytes at its UART and
-  writes none of them. Whether the window must be dismissed, whether the manual
-  route differs from the autolog receive row that *did* write in 004, or whether
-  the emulated UART's status registers stall the receive routine, is not
-  established. The 004 receive row wrote a prefixed payload, so the application
-  is capable of writing; the manual route is not.
+- The receive leg is unqualified, not shown to be broken. The destination is
+  created, the information window opens, and the UART takes every byte, but the
+  receive had already ended before delivery: the selected 20-second `Timeout`
+  elapses during the 26–34 B-guest-seconds the sender takes to arm. The exact
+  instant the window closes is not bracketed — it is present at arming and gone
+  at the next capture — so "the timeout closed it" is the consistent explanation,
+  not a measured one. Whether the manual route writes when the payload arrives
+  inside the timeout is the next experiment, not a conclusion of this one.
+- Delivery and consumption are separate. `taken` (132 at the last observation)
+  counts bytes the destination UART removed from its input queue; it does not
+  show that the application read or wrote them. No capture shows the information
+  window containing a byte, because the window was already closed when bytes
+  arrived.
 - The single reverse byte in S6–S8 (`0x0d`, `0x20`, `0x47`) is reported only as
-  what crossed. It is not an acknowledgment, not evidence of a protocol, and the
-  fact that S8's is the first character of a three-character command is a
-  coincidence of position, not an explanation.
+  what crossed. It is not an acknowledgment and not evidence of a protocol: each
+  byte matches a key the session itself pressed at the information window, and
+  crossed 24–26 seconds before any payload. Why a dialog keystroke reaches the
+  serial port at all is unresolved, and S8's `G` is the first character of a
+  three-character command only because that is where typing starts.
 - `Add carriage return` was left clear in S8 because the click did not toggle it;
   the documented optional CR is untested.
 - `Wait for string` persisted empty in every row; whether the string can be
@@ -270,11 +347,17 @@ no fixture.
 
 ## Next experiment
 
-One session should test the receive window's own contract: arm the manual
-receive, wait for the information window, dismiss it with its documented
-left-hand control before the sender starts, and send the 113-byte source. If the
-destination is still 0 bytes, the next variable is the port: repeat with the
-receive armed from the terminal screen rather than from the autolog list, and
-compare the guest's `taken` counter with the journal. Only after a written
-destination should C4's paired option experiments and Phase D's XMODEM run
-follow.
+One controlled session should put the payload inside the receive's own contract:
+arm the manual receive on B, then start A's send immediately, without touching a
+key on B, so the first byte arrives well inside the 20-second `Timeout`. Record
+B's `taken` counter and the first and last delivery brackets as above, and take
+one capture between the first byte and the timeout so the information window's
+state is observed while a payload is outstanding rather than after it.
+
+If the destination is still 0 bytes, vary one thing at a time: first the `Timeout`
+value in the same documented field, so the window cannot close mid-delivery; then
+the arming point, repeating with the receive started from the terminal screen
+rather than the autolog list. Only after a written destination should C4's paired
+option experiments and Phase D's XMODEM run follow. No hypothesis about the
+emulated UART's status registers is needed until a receive has actually been
+active when bytes arrived.

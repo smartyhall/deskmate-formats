@@ -247,7 +247,11 @@ wording and pages behind each step. The route itself is real and reachable:
    command-field options, and `OK`.
 5. On the receiving side, `OK` creates the destination file immediately and then
    opens an `INFORMATION` window — the window the 1991 reference describes at
-   p. 120 as the receive display where error messages can be verified.
+   p. 120 as the receive display where error messages can be verified. The same
+   dialog carries `Timeout:`, default `20` seconds, which the reference defines
+   as the interval Telecom waits without sending or receiving a character before
+   it closes the file and ends the transfer. Set it longer than the time the
+   sender still needs, or arm the receiver last.
 
 The sender's half is qualified. With `Send` + `ASCII` + `Straight ASCII`, the
 application shows `ASCII FILE TRANSFER`, the file name, `SENDING RECORDS: <n>`
@@ -256,11 +260,16 @@ modem-result prefix and no terminating `0x1a` — measured byte for byte in five
 sessions. A 113-byte file is one record, so a record count is not a byte count.
 
 The receiver's half is not qualified. In four armed sessions the destination was
-created and left at 0 bytes while the receiving UART accepted every byte, and the
-application transmitted exactly one byte in three of them (`0x0d`, `0x20`, and
-`0x47` for a three-character `Command to start transfer` of `GO6`). Do not call
-this a transfer: report the wire delivery and the empty destination separately.
-A fresh destination name is still required, because a pre-existing file raises
+created and left at 0 bytes while the receiving UART accepted every byte, but the
+retained journals show why: B's `OK` armed the receive 26–34 of its own emulated
+seconds before the sender's first byte arrived, against the dialog's default
+`Timeout: 20`, and the `INFORMATION` window was already gone before that byte.
+The receive had ended on the timeout the manual describes, so the payload arrived
+at a port with no receive open. `Enter`, a left-button click and `Space` were each
+tried and none dismissed the window. Do not call this a transfer, and do not call
+it a persistent stall: report the wire delivery and the empty destination
+separately, as an unwritten destination within the observed interval. A fresh
+destination name is still required, because a pre-existing file raises
 `OVERWRITE` before anything is armed.
 
 The manual `Options` → `Transfer file` dialog and the autolog `Commands` →
@@ -294,8 +303,9 @@ wrote payload, and it wrote the modem's result text in front of it.
 | A transfer stops partway through the source | Telecom 005: the stream ended at the source's first `0x1a` (index 95 of a 128-byte file); 96 bytes crossed and the receiver wrote 95. The stop is consistent with a text-mode end-of-file boundary, but one occurrence does not establish causation or exclude a coincident boundary; it is not a simple fixed-length limit. |
 | Tested pointer clicks on `Commands` do nothing | Telecom 005: the pointer opened the Transfer File dialog's fields and radios, but the tested clicks did not open the menu bar, at the Autolog top bar or on the online bottom bar. Do not substitute a chord for a failed menu activation in a P2-style experiment. |
 | Typed text is truncated while a row is `Processing` | Observed input loss while a row is executing. A limited application input queue is one unmeasured explanation, not an established cause. Type after the row completes, in small chunks. |
-| A manual receive creates its destination and leaves it at 0 bytes | Telecom 006, four sessions: the `INFORMATION` window opens, the receiving UART takes every arriving byte, and nothing is written. Reading the wire counters as a completed transfer is the likely mistake; check the destination in the stopped image before claiming anything. |
-| Exactly one byte leaves the receiving station | Telecom 006: `0x0d`, `0x20`, and `0x47` (the first character of a typed `GO6`) were the whole reverse channel in three armed sessions. The field is not at fault — the text is visibly accepted — and the reason only one byte crosses is unresolved. |
+| A manual receive creates its destination and leaves it at 0 bytes | Telecom 006, four sessions: the `INFORMATION` window opens, the receiving UART takes every arriving byte, and nothing is written. The journals put the first payload byte 26–34 receiver-emulated seconds after arming, past the dialog's default `Timeout: 20`; the window had closed before delivery, so the receive was over when the bytes arrived. Look at the `Timeout:` value and the arming order before blaming the receive routine; check the destination in the stopped image before claiming anything. |
+| The `INFORMATION` window disappears before any payload arrives | Telecom 006: the selected `Timeout` (dialog default 20 seconds) elapsed while the operator was still naming the sender's file. The manual defines the field as the no-character interval after which Telecom closes the file and ends the transfer. Arm the receiver last, or raise the field, then confirm the window is still open when the first byte crosses. |
+| Exactly one byte leaves the receiving station | Telecom 006: `0x0d`, `0x20`, and `0x47` (the first character of a typed `GO6`) were the whole reverse channel in three armed sessions. Each matches a key the session itself pressed at the `INFORMATION` window and crossed 24–26 seconds before any payload, so none answers the sender. The field is not at fault — the text is visibly accepted — and why a dialog keystroke reaches the serial port is unresolved. |
 | `Alt+C` does nothing on an online terminal | Telecom 006: it works from an idle online terminal and has no effect while a row is `Processing`, which is the state the earlier campaigns' receive probes ended in. |
 
 ## 7. Shut down
