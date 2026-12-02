@@ -439,6 +439,18 @@ class AppServer:
         del self._approvals[approval.request_id]
         return frame
 
+    @property
+    def child_exit_status(self):
+        """The exit status this owner holds for its child, or ``None`` if unresolved.
+
+        ``Popen.returncode`` is the kernel's status for the exact instance this
+        owner created, not for whatever a number names later. It is set by a
+        signalled wait, or by a refused ``TerminateProcess`` once the child has
+        published its own status -- which happens before the process object is
+        signalled, so a fresh-handle liveness sample can still time out here.
+        """
+        return self._child.returncode
+
     def close(self):
         self._owned()
         if self._closed:
