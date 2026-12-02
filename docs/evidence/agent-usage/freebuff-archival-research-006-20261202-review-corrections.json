@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff coding agent (desktop client, local filesystem and shell tools)",
+  "campaign_id": "freebuff/archival-research-006",
+  "checkpoint": "review-correction",
+  "observed_at_utc": "2026-12-02",
+  "observed_at_note": "Host date 2026-12-02; the exact UTC instant is not exposed to agent tools.",
+  "git_revision": null,
+  "git_revision_note": "The receipt ships with the correction commit it describes; the branch freebuff/deskmate-runtime-services-crosswalk-research and pull request 272 carry the exact base and head.",
+  "execution_mode": "documentary research in the existing provider worktree on one Windows 10 laboratory host; local shell tools; private evidence outside Git; no emulator, no guest, no OCR service, no external index, no paid service, no hosted CI polled, nothing merged",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools; recorded as unknown rather than inferred.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "python 3.13; tools/archive/document_mining.py 1.1.0; unittest; ruff; REUSE; repository audit",
+    "detail": "The campaign's retained private text store, already-recognised page text, the committed corpus manifest, index, findings, crosswalk and report, and the project's private Calendar binding qualification."
+  },
+  "coverage": "Disposition of the fifteen advisory review findings raised against commit a970aa5d: one from the Codex reviewer and fourteen from CodeRabbit. Corrections were made in archival-findings-006.json, archival-runtime-services-crosswalk-006.json, archival-research-006-topics.json, the findings report, the completion receipt and the pull-request description. No page was recognised again, no document was added, and no claim was upgraded to native evidence.",
+  "attribution_limits": "Documentary evidence only. The correction narrowed claims and reclassified them; it did not add an observation. Twelve of the nineteen findings are now provisional because part of each claim rests on machine-derived text. Four crosswalk questions remain unresolved and one finding-level lead is open. The Calendar branch direction is taken from the project's own static qualification, not from a new native run.",
+  "open_questions": ["X08", "X09", "X14", "X16"],
+  "open_leads": ["L06"],
+  "status": "correction complete at a bounded checkpoint: every advisory finding was verified against the sources and dispositioned, the calendar branch direction was corrected, the open-question set was reconciled across the published files, and portable tests were added for the machine-checkable parts. Corpus identity, page counts, extraction results and topic hit totals are unchanged.",
+  "review": {
+    "reviewed_commit": "a970aa5d560da1252575731f6c13eea4dec0b27d",
+    "advisory_findings": 15,
+    "accepted_and_corrected": 15,
+    "rejected": 0,
+    "sources": [
+      "chatgpt-codex-connector: 1 finding, the reversed Calendar resource-load branch",
+      "coderabbitai: 14 findings, covering classification, locator precision, edition wording and open-question bookkeeping"
+    ]
+  },
+  "corrections": [
+    {
+      "area": "calendar branch",
+      "detail": "X13 previously said LOAD_RES was selected on a positive signed comparison. The recorded control flow is the reverse: a positive signed helper result selects 020C DM_EXEC_NLOAD_RES and otherwise 0206 DM_EXEC_LOAD_RES, as docs/research/calendar-binding-25.md and the private instruction-byte test record. The interpretation now states the direction, keeps the helper's semantics unresolved, and names the LOAD_RES/NLOAD_RES distinction as lead L06."
+    },
+    {
+      "area": "open questions",
+      "detail": "The completion receipt said three questions remained open while the crosswalk marked four entries unresolved. The canonical set is the crosswalk's unresolved entries X08, X09, X14 and X16; the LOAD_RES/NLOAD_RES distinction is a finding-level lead (L06) because X13 resolves the selector identity. The report, crosswalk, completion receipt and pull-request description now state that same set."
+    },
+    {
+      "area": "date buffer",
+      "detail": "F18 no longer prints YYYYDDD0 as if the eighth character had a known value. It describes an eight-character buffer whose printed form is YYYYDDD plus an unidentified character, treats NUL termination as a separate property of the string, and limits the 19xx rule to two-digit input, leaving four-digit input an open question."
+    },
+    {
+      "area": "classification",
+      "detail": "Findings whose claims draw on machine-derived text are now provisional rather than newly established: twelve findings, of which F21, F22 and F26 have no checked locator at all. Every finding carries a support split naming its established and provisional clauses, and a test enforces the class-to-locator rule."
+    },
+    {
+      "area": "font scope",
+      "detail": "F19 and F22 restrict the face-identifier and registration conclusions to the documented structures and interfaces examined. The registration layer stays unresolved; the application-level reading is labelled an inference and the Express Publisher INSTALL step is reported as an observation only."
+    },
+    {
+      "area": "metrics",
+      "detail": "X09 no longer treats a width difference between faces as identifying the metrics source. The experiment now traces the resource's reads or substitutes one candidate region while holding the other fixed, and both outcomes leave attribution open unless a read path is established."
+    },
+    {
+      "area": "record numbering",
+      "detail": "X01 limits selector detection to whether an application issues PACK_TABLE 23. Record renumbering is stated as an open inference that needs the pack implementation or a before-and-after record-number comparison."
+    },
+    {
+      "area": "serial ports",
+      "detail": "F24 and X16 now present the two-port and four-port declarations as a difference between sources to test, not as measured runtime capability. Neither installed runtime's support is established, and the 03.05 four-bit port mask with a two-bit cap fits either declaration."
+    },
+    {
+      "area": "resource filenames",
+      "detail": "F31 reports the four observed filenames separately from the build, read, update and control descriptions, marks the filename-to-role pairing provisional because the page's columns are misaligned, and states that the control resource is not named."
+    },
+    {
+      "area": "locators",
+      "detail": "F23 gains the com_close locator on Technical Reference printed 3-5; F27 gains the Telecom file-transfer, autolog and Host answer-sequence locators from Guide to the Tandy 1000 pages 210, 215 and 212. All three remain machine-text-only."
+    },
+    {
+      "area": "R89 release",
+      "detail": "F30 and X14 keep the conflicting DeskMate 3.3 and 3.05 readings as provisional and leave the introduction date unresolved; observing both RES and R89 in one installed runtime is no longer used to choose between them."
+    },
+    {
+      "area": "topic coverage",
+      "detail": "The exec-interface-identifiers topic listed FIXUP in query but not in require, so a page whose only matching term was a FIXUP definition would have been dropped. fixup was added to require and the index was rebuilt from the retained store; hit totals are unchanged."
+    }
+  ],
+  "measurements": [
+    {"name": "advisory_findings_reviewed", "value": 15, "unit": "findings", "scope": "review", "semantics": "final", "observed_at": "correction", "reset_boundary": null},
+    {"name": "advisory_findings_corrected", "value": 15, "unit": "findings", "scope": "review", "semantics": "final", "observed_at": "correction", "reset_boundary": null},
+    {"name": "findings_reclassified_provisional", "value": 12, "unit": "findings", "scope": "campaign", "semantics": "delta", "observed_at": "correction", "reset_boundary": null},
+    {"name": "findings_newly_established", "value": 3, "unit": "findings", "scope": "campaign", "semantics": "final", "observed_at": "correction", "reset_boundary": null},
+    {"name": "crosswalk_unresolved_relations", "value": 4, "unit": "entries", "scope": "campaign", "semantics": "final", "observed_at": "correction", "reset_boundary": null},
+    {"name": "open_leads", "value": 1, "unit": "leads", "scope": "campaign", "semantics": "final", "observed_at": "correction", "reset_boundary": null},
+    {"name": "corpus_documents", "value": 11, "unit": "documents", "scope": "campaign", "semantics": "unchanged", "observed_at": "correction", "reset_boundary": null},
+    {"name": "corpus_pages", "value": 2798, "unit": "pages", "scope": "campaign", "semantics": "unchanged", "observed_at": "correction", "reset_boundary": null},
+    {"name": "ocr_pages_recognised", "value": 0, "unit": "pages", "scope": "correction", "semantics": "final", "observed_at": "correction", "reset_boundary": null},
+    {"name": "page_images_rendered", "value": 0, "unit": "pages", "scope": "correction", "semantics": "final", "observed_at": "correction", "reset_boundary": null},
+    {"name": "emulator_sessions_started", "value": 0, "unit": "sessions", "scope": "correction", "semantics": "final", "observed_at": "correction", "reset_boundary": null}
+  ],
+  "measurement_note": "Token, credit and allowance figures were not observable and are absent rather than inferred. No page was rendered in this correction pass: the disputed locators were resolved from the retained store at their existing verification class, so the machine-text-only classification is preserved rather than upgraded.",
+  "checks": {
+    "corpus_verify": "document_mining.py verify over the eleven-document manifest - 11/11 ok",
+    "index_rebuilt": "index rebuilt from the retained private store with the corrected topic set; 11 documents, 2,798 pages",
+    "index_verified": "verify-index against manifest and store - verified true, 0 problems, manifest_binding content-identities",
+    "topic_hit_totals": "unchanged from the pre-correction index; exec-interface-identifiers remains 1 hit in 1 document",
+    "portable_suite": "python -m unittest tests.portable.test_document_mining tests.portable.test_archival_crosswalk",
+    "ruff": "python -m ruff check on the touched Python files",
+    "reuse": "python -m reuse lint",
+    "repository_audit": "python tools/audit_repository.py"
+  },
+  "private_evidence": "The text store, per-page extraction receipts, rendered pages, manifest generator and the private Calendar binding qualification remain outside Git and were read only. No source text is published in this receipt."
+}

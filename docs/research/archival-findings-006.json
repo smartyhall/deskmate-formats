@@ -1,0 +1,824 @@
+{
+ "schema": "deskmate-archival-findings/2",
+ "campaign": "freebuff/archival-research-006",
+ "generated_utc": "2026-12-02T00:00:00Z",
+ "scope": "DeskMate Development System 3.03 documentation and its assembler include set, mined from the private TVDog mirror; documentation only, no native execution.",
+ "caution": "Every finding is bound to a document and page locator, and every locator records where its wording came from and what was checked. Machine-derived text is never upgraded to established fact without either an exact plain-text source or inspection of the rendered page. Document text itself is not published.",
+ "evidence_classes": {
+  "source-text": "Plain-text file authored by the publisher; read exactly, still third-party material.",
+  "page-image": "The rendered page image was read directly. Used where the text layer mangles or omits the claim.",
+  "embedded-text": "Text layer inside the archive PDF; itself machine-derived and uneven.",
+  "ocr": "Windows.Media.Ocr recognition run by campaign 005; unreviewed."
+ },
+ "verification_classes": {
+  "page-image-inspected": "The rendered page was viewed and the claim reads directly from the image.",
+  "exact-source-text": "The claim reads directly from a shipped plain-text file such as a header or include.",
+  "machine-text-only": "The claim rests on machine-derived text and has not been checked against a page image."
+ },
+ "findings": [
+  {
+   "id": "F13",
+   "class": "newly-established",
+   "claim": "CREATE_TABLE opens the new table for definition modification, creates a default index that places records in physical order, ignores the per-column unique flag (ALTER_TABLE with SET_UNIQUE_COL is the documented way to make a column unique), and states that numeric (type N) columns are limited to a maximum size of 39.",
+   "documents": [
+    {
+     "document_id": "sdk-technical-reference",
+     "locator": "page 185 (printed page 6-21, CREATE_TABLE)",
+     "evidence": "page-image",
+     "verification": "page-image-inspected",
+     "note": "The rendered page was read directly; the sentence about numeric columns is printed text."
+    },
+    {
+     "document_id": "sdk-api-headers",
+     "locator": "DMDB.H (lines 1-361), unique-column defines and ALTER_TABLE update types",
+     "evidence": "source-text",
+     "verification": "exact-source-text"
+    },
+    {
+     "document_id": "sdk-api-includes",
+     "locator": "DMDB.INC (lines 1-308), same unique-column and ALTER_TABLE defines",
+     "evidence": "source-text",
+     "verification": "exact-source-text"
+    }
+   ],
+   "verification": [
+    "page-image-inspected",
+    "exact-source-text"
+   ],
+   "support": {
+    "established": [
+     "CREATE_TABLE definition behaviour and the 39-character numeric limit (printed 6-21, page image)",
+     "unique-column and ALTER_TABLE constants (DMDB.H and DMDB.INC, exact source text)"
+    ],
+    "provisional": []
+   },
+   "notes": "This resolves the campaign 005 lead (F03) and its handwritten marginal note: the 39-character numeric limit is printed in the 03.05 replacement packet, not merely annotated by a previous owner. The limit is on a Database Resource column of type N; it says nothing about character columns, and MAX_REC_SIZE 1020 still bounds the whole record. The include and the header carry the same constants independently within one distribution."
+  },
+  {
+   "id": "F14",
+   "class": "newly-established",
+   "claim": "A Database Resource file is limited to 348,160 bytes for DeskMate 03.02, while the workgroup companion server database allows 675,840 bytes; a table has Character, Numeric or Date columns, all data is stored on disk in ASCII, and Date fields are stored in Julian form so that they sort correctly.",
+   "documents": [
+    {
+     "document_id": "sdk-technical-reference",
+     "locator": "page 165 (printed page 6-1, Database Resource general description)",
+     "evidence": "page-image",
+     "verification": "page-image-inspected"
+    },
+    {
+     "document_id": "sdk-api-headers",
+     "locator": "DMDB.H (lines 1-361), MAX_REC_SIZE, ER_TKN and column-type defines",
+     "evidence": "source-text",
+     "verification": "exact-source-text"
+    }
+   ],
+   "verification": [
+    "page-image-inspected",
+    "exact-source-text"
+   ],
+   "support": {
+    "established": [
+     "the two file ceilings, ASCII storage and Julian date storage (printed 6-1, page image)",
+     "MAX_REC_SIZE and the column-type defines (DMDB.H, exact source text)"
+    ],
+    "provisional": []
+   },
+   "notes": "The same page lists the calls belonging to each of the three 03.03 resources: Read, Update and Build. 348,160 bytes is 340 units of 1,024 bytes; the page does not say what the unit is, so that arithmetic is an interpretation recorded in the crosswalk, not part of this finding. MAX_REC_SIZE 1020 is defined as page size minus token and record overhead, which is consistent with 1 KiB pages without proving it."
+  },
+  {
+   "id": "F15",
+   "class": "provisional",
+   "claim": "DEFINE_INDEX takes a NUL-terminated sort-order string of column names separated by KS_TKN (0x04), with the last name also terminated by KS_TKN before the NUL; at most five sort fields are allowed, only one index per table is currently supported (an index name is reserved for future multiple indexes), defining an index deletes the previous one and rebuilds by reading and sorting every record in the table, and a unique column must be first in the sort order or DB_UNIQ_NOT_SORT is returned.",
+   "documents": [
+    {
+     "document_id": "sdk-technical-reference",
+     "locator": "page 190 (printed page 6-26, DEFINE_INDEX)",
+     "evidence": "embedded-text",
+     "verification": "machine-text-only"
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "locator": "page 193 (printed page 6-29, DROP_INDEX)",
+     "evidence": "embedded-text",
+     "verification": "machine-text-only"
+    },
+    {
+     "document_id": "sdk-api-headers",
+     "locator": "DMDB.H (lines 1-361), KS_TKN, MSORT_FLDS and function numbers 24/27/29/36",
+     "evidence": "source-text",
+     "verification": "exact-source-text"
+    }
+   ],
+   "verification": [
+    "exact-source-text",
+    "machine-text-only"
+   ],
+   "support": {
+    "established": [
+     "the KS_TKN separator, MSORT_FLDS and the function numbers (DMDB.H, exact source text)"
+    ],
+    "provisional": [
+     "the five-field cap, the single-index rule, the rebuild-by-resorting description and the DB_UNIQ_NOT_SORT ordering rule rest on the text layer of printed 6-26 and 6-29 and were not page-checked"
+    ]
+   },
+   "notes": "DROP_INDEX removes the index so records are presented in physical order and requires the table to be open for definition modification. GET_INDEX_INFO returns the sort columns and the field count; TEMP_SORT defines a temporary order that later additions, deletions or updates are not reflected in, and only one temporary sort may exist per table. The identifiers and the 0x04 separator are exact source text; the procedural prose is not page-checked."
+  },
+  {
+   "id": "F16",
+   "class": "provisional",
+   "claim": "DELETE_ROW marks a specified row deleted and returns the next record number matching the query; record scans skip deleted records; PACK_TABLE physically removes deleted records and requires a table open for definition modification; DB_NO_PACK is a condition code returned when the deleted rows are under roughly ten percent of all rows; and DB_TABLE_FULL means the maximum record number has been reached, after which the application must delete records and pack the table before adding more.",
+   "documents": [
+    {
+     "document_id": "sdk-technical-reference",
+     "locator": "page 192 (printed page 6-28, DELETE_ROW)",
+     "evidence": "embedded-text",
+     "verification": "machine-text-only"
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "locator": "page 216 (printed page 6-52, PACK_TABLE)",
+     "evidence": "embedded-text",
+     "verification": "machine-text-only"
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "locator": "page 226 (printed pages 6-60/6-61, error explanations: DB_NO_PACK, DB_TABLE_FULL)",
+     "evidence": "embedded-text",
+     "verification": "machine-text-only"
+    },
+    {
+     "document_id": "sdk-api-headers",
+     "locator": "DMDB.H (lines 1-361), DELETE_ROW, PACK_TABLE, DB_NO_PACK and DB_TABLE_FULL",
+     "evidence": "source-text",
+     "verification": "exact-source-text"
+    }
+   ],
+   "verification": [
+    "exact-source-text",
+    "machine-text-only"
+   ],
+   "support": {
+    "established": [
+     "the DELETE_ROW, PACK_TABLE, DB_NO_PACK and DB_TABLE_FULL identifiers (DMDB.H, exact source text)"
+    ],
+    "provisional": [
+     "the soft-delete, scan-skipping, physical-pack, ten-percent advisory and table-full consequences rest on the text layer of printed 6-28, 6-52 and 6-60/6-61 and were not page-checked"
+    ]
+   },
+   "notes": "The page 226 text says the deleted-row count should be at least ten percent of the total to justify the packing overhead, which is a recommendation expressed as an error code rather than a hard rule. The error semantics of DB_TABLE_FULL are load-bearing for the record-identity question: a delete alone does not free record numbers, a pack does."
+  },
+  {
+   "id": "F17",
+   "class": "provisional",
+   "claim": "Record numbers are unsigned integers used on input and output by the record-fetch calls, and GET_RECORD_LOCATION fills the matching previous and next record numbers using the permanent sort order only, with an index handle ignored.",
+   "documents": [
+    {
+     "document_id": "sdk-technical-reference",
+     "locator": "page 205 (printed page 6-41, GET_RECORD_LOCATION)",
+     "evidence": "embedded-text",
+     "verification": "machine-text-only"
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "locator": "page 176 (printed page 6-12, db_location structure)",
+     "evidence": "embedded-text",
+     "verification": "machine-text-only"
+    },
+    {
+     "document_id": "sdk-api-headers",
+     "locator": "DMDB.H (lines 1-361), UNSIGNED rec_num and GET_RECORD_LOCATION 38",
+     "evidence": "source-text",
+     "verification": "exact-source-text"
+    }
+   ],
+   "verification": [
+    "exact-source-text",
+    "machine-text-only"
+   ],
+   "support": {
+    "established": [
+     "the unsigned rec_num elements and function number 38 (DMDB.H, exact source text)"
+    ],
+    "provisional": [
+     "the permanent-order previous/next semantics and the zero sentinel rest on the text layer of printed 6-41 and 6-12 and were not page-checked"
+    ]
+   },
+   "notes": "The header types every rec_num element as unsigned int, which is 16 bits in the documented 16-bit build. The pages describe the record number as the application's current position in the table, and zero as the value for no previous or no next record. They do not state a numeric maximum, which is why DB_TABLE_FULL is documented as an error condition rather than a value."
+  },
+  {
+   "id": "F18",
+   "class": "provisional",
+   "claim": "A Date column is type D and is stored in Julian form; cnvrt_to_julian converts a day/month/year string into an eight-character buffer holding a NUL-terminated Julian string whose printed form is YYYYDDD followed by an eighth character the page does not identify, treats a two-digit year as 19xx rather than 20xx (the page does not state four-digit behaviour), and requires the General User Functions resource to be initialised first; cnvrt_to_std converts back for display using the DOS country information block.",
+   "documents": [
+    {
+     "document_id": "sdk-technical-reference",
+     "locator": "page 552 (printed page 22-7, cnvrt_to_julian)",
+     "evidence": "embedded-text",
+     "verification": "machine-text-only"
+    },
+    {
+     "document_id": "sdk-api-headers",
+     "locator": "DMGUF.H (lines 1-198), Date_fmt, Time_fmt, date and time separators",
+     "evidence": "source-text",
+     "verification": "exact-source-text"
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "locator": "page 165 (printed page 6-1, Date fields stored in Julian form)",
+     "evidence": "page-image",
+     "verification": "page-image-inspected"
+    }
+   ],
+   "verification": [
+    "page-image-inspected",
+    "exact-source-text",
+    "machine-text-only"
+   ],
+   "support": {
+    "established": [
+     "Date columns are type D and stored in Julian form for sorting (printed 6-1, page image)",
+     "the DOS country structure, date and time format fields (DMGUF.H, exact source text)"
+    ],
+    "provisional": [
+     "the eight-character buffer form, the unidentified eighth character, the two-digit-year 19xx assumption and the General User Functions initialisation requirement rest on the text layer of printed 22-7 and were not page-checked"
+    ]
+   },
+   "notes": "The page prints the form as YYYYDDD plus a final character that the text layer renders ambiguously, and it does not identify that character, so no value is assigned to it. NUL termination is a separate property of the string, not a value stored in the eighth position, and the page does not reconcile an eight-character buffer with a terminator. The 19xx rule is stated for two-digit input only; what a four-digit year does is a separate open question. DMGUF.H places the DOS date and time format, separators and a 32-byte country block in the international structure, which is the same block cnvrt_to_julian accepts."
+  },
+  {
+   "id": "F19",
+   "class": "provisional",
+   "claim": "A font face is described by a FONT_FACE structure carrying a type byte, a face-name string of 28 bytes, style attributes, point size (1-1024), pitch, rotation, spacing (0 for proportional), characters per inch for resident faces only, a style capability mask and a 2x2 transformation matrix; within the documented structures, face identity is that NUL-terminated name plus an enumerated index in the FACE structure's request element, which is incremented by each font_get_face call, and no numeric face identifier is defined.",
+   "documents": [
+    {
+     "document_id": "sdk-technical-reference",
+     "locator": "page 917 (printed page 27-2, FONT_FACE and FACE definitions)",
+     "evidence": "page-image",
+     "verification": "page-image-inspected"
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "locator": "page 918 (printed page 27-3, FONT_FACE continued)",
+     "evidence": "embedded-text",
+     "verification": "machine-text-only"
+    },
+    {
+     "document_id": "sdk-api-headers",
+     "locator": "DMDECL.H (lines 1-689): no font resource prototype and no FF_ define occurs in the 15-member header set",
+     "evidence": "source-text",
+     "verification": "exact-source-text",
+     "note": "A scanned negative over the shipped header set, not a claim about any other file."
+    }
+   ],
+   "verification": [
+    "page-image-inspected",
+    "exact-source-text",
+    "machine-text-only"
+   ],
+   "support": {
+    "established": [
+     "the FONT_FACE and FACE field layout and the enumerate-by-request model (printed 27-2, page image)",
+     "no font prototype and no FF_ define in the fifteen shipped 3.03 headers (exact source text, scanned negative)"
+    ],
+    "provisional": [
+     "the continuation of the FONT_FACE description on printed 27-3 is text-layer only"
+    ]
+   },
+   "notes": "The absence of font declarations from the 3.03 header set matches the chapter's own statement that the enhanced form manager with font support requires 03.05 or later libraries. It also means the cited structures do not document the Express Publisher catalogue number measured natively as a face ID: that is an application-level observation, kept separate, and not a claim that no numeric face identifier exists anywhere in the SDK."
+  },
+  {
+   "id": "F20",
+   "class": "contradiction",
+   "claim": "The Font Resource chapter gives two incompatible assignments for the resident and rasterize face-type flags: printed page 27-2 defines FF_RASTERIZE as 0x01 and FF_RESIDENT as 0x02, while printed page 27-11 defines FF_RESIDENT as 0x01 and FF_RASTERIZE as 0x02. Both pages agree on FF_SYSTEM 0x04 and on FF_BITMAP 0x00.",
+   "documents": [
+    {
+     "document_id": "sdk-technical-reference",
+     "locator": "page 917 (printed page 27-2, font types required flags)",
+     "evidence": "page-image",
+     "verification": "page-image-inspected"
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "locator": "page 926 (printed page 27-11, font_face_support special notes)",
+     "evidence": "page-image",
+     "verification": "page-image-inspected"
+    }
+   ],
+   "verification": [
+    "page-image-inspected"
+   ],
+   "support": {
+    "established": [
+     "both flag assignments, read from the rendered images of printed 27-2 and 27-11"
+    ],
+    "provisional": []
+   },
+   "notes": "Both pages were rendered and read directly, so this is not a text-layer artefact. Neither the 3.03 headers nor the include set defines the FF_ flags to arbitrate. A reader decoding a face-type byte from this documentation alone cannot tell which bit means resident; the contradiction is recorded rather than resolved."
+  },
+  {
+   "id": "F21",
+   "class": "provisional",
+   "claim": "The font resource exposes cell metrics, string width and bitmap generation separately: font_get_cell returns a FONT_CELL carrying cell height, leading, width, working-cell width and width offset, ascent and working-cell height in DeskMate world units; font_get_width returns the width of a string in the same units and understands embedded style sequences introduced by 0x1B; font_get_bitmap returns a BITMAP with pixel width and height, cell extent and x/y origin offsets, and the bitmap is one bit per pixel in a 640x350 two-colour form.",
+   "documents": [
+    {
+     "document_id": "sdk-technical-reference",
+     "locator": "page 918 (printed page 27-3, FONT_CELL and BITMAP definitions)",
+     "evidence": "embedded-text",
+     "verification": "machine-text-only"
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "locator": "page 928 (printed page 27-13, font_get_bitmap)",
+     "evidence": "embedded-text",
+     "verification": "machine-text-only"
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "locator": "page 933 (printed page 27-18, font_get_width)",
+     "evidence": "embedded-text",
+     "verification": "machine-text-only"
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "locator": "page 934 (printed page 27-19, font_plot_bitmap)",
+     "evidence": "embedded-text",
+     "verification": "machine-text-only"
+    }
+   ],
+   "verification": [
+    "machine-text-only"
+   ],
+   "support": {
+    "established": [],
+    "provisional": [
+     "every element rests on the text layer of printed 27-3, 27-13, 27-18 and 27-19; no page image was inspected"
+    ]
+   },
+   "notes": "The bitmap buffer minimum is given as pixel width divided by eight, multiplied by pixel height. The pages say the requested region can be smaller than the whole character, so the returned dimensions describe a region rather than always a full glyph. No page defines an 'advance width' field on disk; the width is computed by the resource from the face description, which is why the SDK cannot settle what the Express Publisher catalogue's per-face region holds."
+  },
+  {
+   "id": "F22",
+   "class": "provisional",
+   "claim": "The runtime font path is a resource plus separate face files: DMFONT.RES is the font resource, the RFD files are resident font definition files for the video and printer drivers, and COBB.FF1, DIXON.FF1 and MARIN.FF1 are shipped face files; the enhanced form manager loads font support only when eform_bind_init is called with fonts enabled, and that requires 03.05 or later libraries. All fonts must sit in a single directory, a missing font is drawn as large block letters, and under MS-DOS 2.11 the DMFONT environment variable must point at that directory.",
+   "documents": [
+    {
+     "document_id": "sdk-development-guide",
+     "locator": "page 324 (runtime file list: DMFONT.RES, RFD files)",
+     "evidence": "embedded-text",
+     "verification": "machine-text-only"
+    },
+    {
+     "document_id": "sdk-development-guide",
+     "locator": "page 325 (font files COBB.FF1, DIXON.FF1, MARIN.FF1 and the RFD list)",
+     "evidence": "embedded-text",
+     "verification": "machine-text-only"
+    },
+    {
+     "document_id": "sdk-development-guide",
+     "locator": "page 253 (FORMS.PDM sample: eform_bind_init with fonts, font_set_buffer)",
+     "evidence": "embedded-text",
+     "verification": "machine-text-only"
+    },
+    {
+     "document_id": "sdk-development-guide",
+     "locator": "page 1 (03.05 addendum: single font directory, DMFONT variable, block-letter substitution)",
+     "evidence": "embedded-text",
+     "verification": "machine-text-only"
+    }
+   ],
+   "verification": [
+    "machine-text-only"
+   ],
+   "support": {
+    "established": [],
+    "provisional": [
+     "the runtime file list, the face filenames, the eform_bind_init font requirement and the 03.05 single-directory addendum all rest on the text layer; no page image was inspected"
+    ]
+   },
+   "notes": "No registration or installation API is documented in the interfaces examined, and the 3.03 header set declares no font prototype. Which layer performs registration is unresolved: the resource reads faces that are already present and caches bitmaps and width tables, and Express Publisher shows an INSTALL workflow, but that observation does not show which layer implements it. Reading registration as an application-level procedure is this campaign's inference, not a documented fact. The 03.05 addendum's single-directory rule and block-letter substitution are two testable predictions for a native layout."
+  },
+  {
+   "id": "F23",
+   "class": "provisional",
+   "claim": "A CPARMS record carries XON/XOFF enable, ASCII filter, line-feed filter, port status, carrier state, baud rate, word size (7 or 8), parity and stop bits; com_open allocates 4K, or as much as is available, for an RS232 serial interrupt buffer and publishes it as a COM_BUFFER_INFO with buffer start and end pointers, input and output pointers, buffer size, a count and the XON/XOFF flag; com_close drops DTR and RTS.",
+   "documents": [
+    {
+     "document_id": "sdk-api-headers",
+     "locator": "CSRCFG.H (lines 1-96), CPARMS, COM_BUFFER_INFO, COM_STATE",
+     "evidence": "source-text",
+     "verification": "exact-source-text"
+    },
+    {
+     "document_id": "sdk-api-includes",
+     "locator": "CSRCFG.INC (lines 1-83), CPARMS, COM_BUFFER_INFO, COM_STATE",
+     "evidence": "source-text",
+     "verification": "exact-source-text"
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "locator": "page 60 (printed page 3-3, COM_BUFFER_INFO and COM_STATE)",
+     "evidence": "page-image",
+     "verification": "page-image-inspected"
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "locator": "page 67 (printed page 3-10, com_open)",
+     "evidence": "embedded-text",
+     "verification": "machine-text-only"
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "locator": "page 64 (printed page 3-7, com_get_buffer_info)",
+     "evidence": "embedded-text",
+     "verification": "machine-text-only"
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "locator": "page 62 (printed page 3-5, com_close)",
+     "evidence": "embedded-text",
+     "verification": "machine-text-only"
+    }
+   ],
+   "verification": [
+    "page-image-inspected",
+    "exact-source-text",
+    "machine-text-only"
+   ],
+   "support": {
+    "established": [
+     "the CPARMS, COM_BUFFER_INFO and COM_STATE fields (CSRCFG.H and CSRCFG.INC exact source text; printed 3-3 page image)"
+    ],
+    "provisional": [
+     "the 4K allocation (printed 3-10), the serial-interrupt wording (printed 3-7) and the DTR/RTS close behaviour (printed 3-5) rest on the text layer and were not page-checked"
+    ]
+   },
+   "notes": "The page 64 wording calls COM_BUFFER_INFO the serial interrupt structure initialised by com_open, which is the documented receive path: received bytes are in that buffer, not read through a call. The header and the include agree field for field, so the structure itself is not in doubt even where the printed page is uneven."
+  },
+  {
+   "id": "F24",
+   "class": "contradiction",
+   "claim": "The 3.03 configuration header declares two serial ports with two line-type and modem-index pairs, while the 03.05 replacement page 3-3 declares COM1 to COM4 with four line-type and modem-index pairs and lists the supported modem names.",
+   "documents": [
+    {
+     "document_id": "sdk-api-headers",
+     "locator": "CSRCFG.H (lines 1-96), COM_STATE and COM1/COM2 defines",
+     "evidence": "source-text",
+     "verification": "exact-source-text"
+    },
+    {
+     "document_id": "sdk-api-includes",
+     "locator": "CSRCFG.INC (lines 1-83), COM_STATE and port defines",
+     "evidence": "source-text",
+     "verification": "exact-source-text"
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "locator": "page 60 (printed page 3-3, COM_STATE and port addresses)",
+     "evidence": "page-image",
+     "verification": "page-image-inspected"
+    }
+   ],
+   "verification": [
+    "page-image-inspected",
+    "exact-source-text"
+   ],
+   "support": {
+    "established": [
+     "two declared ports in the 3.03 header and include (exact source text)",
+     "COM1 to COM4 on the 03.05 replacement page 3-3 (page image)"
+    ],
+    "provisional": []
+   },
+   "notes": "The two sources disagree about how many ports the runtime knows about: the 3.03 header declares two, the 03.05 replacement page declares four. The cited sources do not establish what either installed runtime accepts, and a documentation error is not excluded; treating this as an edition boundary is an explanation to test, not a confirmed runtime limit. The same 03.05 page set exposes a four-bit port mask in com_get_line_states while stating that no more than two bits are on at once, which fits either declaration - four port positions with a two-open cap, or two positions."
+  },
+  {
+   "id": "F25",
+   "class": "provisional",
+   "claim": "The Communications Manager's published call surface is com_call, com_close, com_disc, com_get_buffer_info, com_get_line_states, com_get_parms, com_open, com_put_char, com_put_string, com_send_break, com_set_parms and com_test_carrier. It contains no receive call and no file-transfer protocol call, and at most two ports can be reported active at one time.",
+   "documents": [
+    {
+     "document_id": "sdk-api-headers",
+     "locator": "DMDECL.H (lines 1-689), Communications Manager prototypes",
+     "evidence": "source-text",
+     "verification": "exact-source-text"
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "locator": "page 57 (printed page 3-1, chapter contents)",
+     "evidence": "embedded-text",
+     "verification": "machine-text-only"
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "locator": "page 65 (printed page 3-8, com_get_line_states)",
+     "evidence": "embedded-text",
+     "verification": "machine-text-only"
+    }
+   ],
+   "verification": [
+    "exact-source-text",
+    "machine-text-only"
+   ],
+   "support": {
+    "established": [
+     "the twelve Communications Manager prototypes (DMDECL.H, exact source text)"
+    ],
+    "provisional": [
+     "the chapter contents list (printed 3-1) and the four-bit port mask with the no-more-than-two rule (printed 3-8) rest on the text layer and were not page-checked"
+    ]
+   },
+   "notes": "The header's prototype list and the chapter contents agree exactly on the twelve calls. This is a scanned negative for the chapter and header set only: the receive path is the interrupt buffer, and a transfer protocol, if any, is application-level. It does not prove that no undocumented entry point exists."
+  },
+  {
+   "id": "F26",
+   "class": "provisional",
+   "claim": "The communications timeout delay is settable from one to 127 seconds, a value of zero is documented as causing immediate termination of a call, and the configuration call is available only in DeskMate 03.05 and later; com_call treats reaching the communications timeout as one of its error conditions and returns a no-carrier result when no carrier is present.",
+   "documents": [
+    {
+     "document_id": "sdk-technical-reference",
+     "locator": "page 152 (printed page 5-24, cfg_set_com_timeout_delay)",
+     "evidence": "embedded-text",
+     "verification": "machine-text-only"
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "locator": "page 61 (printed page 3-4, com_call)",
+     "evidence": "embedded-text",
+     "verification": "machine-text-only"
+    }
+   ],
+   "verification": [
+    "machine-text-only"
+   ],
+   "support": {
+    "established": [],
+    "provisional": [
+     "every element rests on the text layer of printed 5-24 and 3-4; no page image was inspected, and no transfer-inactivity timer is documented anywhere in the corpus"
+    ]
+   },
+   "notes": "This is a dial/connection timeout, not a file-transfer inactivity timer. No page in the corpus documents an inactivity timeout for transfers, which is recorded as a gap rather than inferred from the dial setting."
+  },
+  {
+   "id": "F27",
+   "class": "provisional",
+   "claim": "PC-Link, Telecom, Host mode and DeskLink are four distinct documented things. Telecom sends and receives DeskMate files between computers over a telephone or direct connection and uses an autolog file; Host mode exposes a DeskMate machine to a remote terminal with its own modem answer protocol; PC-Link is a separate telecommunication application that reaches an information service and is a registered service mark of Quantum Computer Services; DeskLink is a runtime product bit reported when Workgroup is installed and has its own accessory code, separate from the Phone accessory.",
+   "documents": [
+    {
+     "document_id": "sdk-api-headers",
+     "locator": "DMEXEC.H (lines 1-44), DM_DESKLINK 0x100",
+     "evidence": "source-text",
+     "verification": "exact-source-text"
+    },
+    {
+     "document_id": "sdk-api-includes",
+     "locator": "DMEXEC.INC (lines 1-153), DM_DESKLINK equ 00100h",
+     "evidence": "source-text",
+     "verification": "exact-source-text"
+    },
+    {
+     "document_id": "sdk-api-headers",
+     "locator": "CSRBASE.H (lines 1-240), ACC_PHONE 0x0C and ACC_DESKLINK 0x0D",
+     "evidence": "source-text",
+     "verification": "exact-source-text"
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "locator": "page 259 (Desk Executive, dm_inquire_product: DM_DESKLINK if Workgroup installed)",
+     "evidence": "embedded-text",
+     "verification": "machine-text-only"
+    },
+    {
+     "document_id": "sdk-development-guide",
+     "locator": "page 370 (Demo Launcher text describing PC-Link)",
+     "evidence": "embedded-text",
+     "verification": "machine-text-only"
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "locator": "page 11 (trademark notices: PC-Link a service mark of Quantum Computer Services)",
+     "evidence": "embedded-text",
+     "verification": "machine-text-only"
+    },
+    {
+     "document_id": "guide-to-tandy1000",
+     "locator": "page 210 (Chapter 7 TELECOM: transmits and receives DeskMate files)",
+     "evidence": "embedded-text",
+     "verification": "machine-text-only"
+    },
+    {
+     "document_id": "guide-to-tandy1000",
+     "locator": "page 215 (automatic logon sequence, retries and carrier handling)",
+     "evidence": "embedded-text",
+     "verification": "machine-text-only"
+    },
+    {
+     "document_id": "guide-to-tandy1000",
+     "locator": "page 212 (Answer Mode Definition for Host mode)",
+     "evidence": "embedded-text",
+     "verification": "machine-text-only"
+    }
+   ],
+   "verification": [
+    "exact-source-text",
+    "machine-text-only"
+   ],
+   "support": {
+    "established": [
+     "DM_DESKLINK, ACC_PHONE and ACC_DESKLINK (DMEXEC.H, DMEXEC.INC and CSRBASE.H, exact source text)"
+    ],
+    "provisional": [
+     "the Telecom file-transfer and autolog descriptions (Guide to the Tandy 1000 pages 210 and 215), the Host answer-sequence description (page 212), the product-bit behaviour (Technical Reference page 259) and the PC-Link attribution (pages 11 and 370) rest on the text layer and were not page-checked"
+    ]
+   },
+   "notes": "Two independent code sources tie DeskLink to a Workgroup-installed runtime and give it an accessory code of its own, while PC-Link is described as an application and attributed to Quantum Computer Services. The documents therefore do not support treating DeskLink as the PC-Link access path; they also do not explain what the DeskLink accessory itself does."
+  },
+  {
+   "id": "F28",
+   "class": "provisional",
+   "claim": "The DeskMate executive is called through interrupt 0E0h, with AH selecting a major service class (MISC 000h, RLOAD 100h, ALOAD 200h, FIXUP 300h, CLIP 400h, TASK 500h, INFO 600h and RUNACC 700h) and AL selecting the function within it. The assembler include defines the load, bind, temporary-load, no-load, clear and free resource services, resource registration, accessory run and information calls by those numeric compositions, and the Development Guide's resource samples issue them through the symbolic DM_EXEC_INT.",
+   "documents": [
+    {
+     "document_id": "sdk-api-includes",
+     "locator": "DMEXEC.INC (lines 1-153), DM_EXEC_INT, class bases and function identifiers",
+     "evidence": "source-text",
+     "verification": "exact-source-text"
+    },
+    {
+     "document_id": "sdk-development-guide",
+     "locator": "page 284 (printed page 2-85, Resource_Load and Resource_End samples)",
+     "evidence": "page-image",
+     "verification": "page-image-inspected",
+     "note": "The rendered page was read directly: the samples show DM_EXEC_LOAD_RES and DM_EXEC_FREE_RES issued with 'int DM_EXEC_INT'."
+    },
+    {
+     "document_id": "sdk-development-guide",
+     "locator": "page 10 (executive and resource overview: service request vector, use count)",
+     "evidence": "embedded-text",
+     "verification": "machine-text-only"
+    },
+    {
+     "document_id": "sdk-development-guide",
+     "locator": "page 282 (printed page 2-83, resource binding doubles AX and calls CS:[BX])",
+     "evidence": "embedded-text",
+     "verification": "machine-text-only"
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "locator": "page 41 (printed page 1-2, AUTOLOAD structure)",
+     "evidence": "embedded-text",
+     "verification": "machine-text-only"
+    }
+   ],
+   "verification": [
+    "page-image-inspected",
+    "exact-source-text",
+    "machine-text-only"
+   ],
+   "support": {
+    "established": [
+     "DM_EXEC_INT and the eight major-class bases (DMEXEC.INC, exact source text)",
+     "the resource samples issuing the symbolic interrupt (printed 2-85, page image)"
+    ],
+    "provisional": [
+     "the executive and resource overview (printed 1-2) and the AX-doubling binding description (printed 2-83) rest on the text layer and were not page-checked"
+    ]
+   },
+   "notes": "The include states the interrupt number in its first definition; the C header DMEXEC.H does not, and the prose only ever names DM_EXEC_INT. That asymmetry explains why a page-text search for the number fails while the distribution plainly defines it. The same include gives the resource binding model: the executive resolves the service request vector and keeps a use count, the application side passes a function id in AX and jumps through that vector, and the resource side doubles AX and near-calls CS:[BX] in its function table."
+  },
+  {
+   "id": "F29",
+   "class": "newly-established",
+   "claim": "The executive resource functions have these exact identifiers and values: DM_EXEC_RES_START 01FFh, DM_EXEC_RES_REGISTER 01F0h, DM_EXEC_LOAD_RES 0206h, DM_EXEC_FREE_RES 0207h, DM_EXEC_BIND_RES 0208h, DM_EXEC_TEMP_RES 0209h, DM_EXEC_DONT_SHED 020Ah, DM_EXEC_CLEAR_RES 020Bh and DM_EXEC_NLOAD_RES 020Ch, with DM_EXEC_ACC_RUN 0700h and DM_EXEC_HELP_RUN 0701h.",
+   "documents": [
+    {
+     "document_id": "sdk-api-includes",
+     "locator": "DMEXEC.INC (lines 1-153), DM_EXEC_* equates",
+     "evidence": "source-text",
+     "verification": "exact-source-text"
+    },
+    {
+     "document_id": "sdk-development-guide",
+     "locator": "page 284 (printed page 2-85, DM_EXEC_LOAD_RES and DM_EXEC_FREE_RES in use)",
+     "evidence": "page-image",
+     "verification": "page-image-inspected"
+    }
+   ],
+   "verification": [
+    "page-image-inspected",
+    "exact-source-text"
+   ],
+   "support": {
+    "established": [
+     "every listed identifier and value (DMEXEC.INC, exact source text)",
+     "LOAD_RES and FREE_RES in use (printed 2-85, page image)"
+    ],
+    "provisional": []
+   },
+   "notes": "The include's comments give LOAD_RES and NLOAD_RES the same description, 'load & fixup a named resource', so the values are established but the intended distinction between them is not. This is the mapping the Calendar binding crosswalk depends on; the crosswalk, not this finding, draws the inference about Calendar."
+  },
+  {
+   "id": "F30",
+   "class": "contradiction",
+   "claim": "Two pages of the same Development Guide give the system that introduced the R89 extension differently: page 10 says the DeskMate 3.3 system uses RES for both product and runtime resources and R89 for system resources, while page 50 says the DeskMate 3.05 system does, in otherwise near-identical text.",
+   "documents": [
+    {
+     "document_id": "sdk-development-guide",
+     "locator": "page 10 (executive and resource overview)",
+     "evidence": "embedded-text",
+     "verification": "machine-text-only"
+    },
+    {
+     "document_id": "sdk-development-guide",
+     "locator": "page 50 (resource overview)",
+     "evidence": "embedded-text",
+     "verification": "machine-text-only"
+    }
+   ],
+   "verification": [
+    "machine-text-only"
+   ],
+   "support": {
+    "established": [],
+    "provisional": [
+     "both readings rest on the text layer; neither page was inspected, and neither sentence dates the extension"
+    ]
+   },
+   "notes": "The two pages are otherwise the same passage, so this is an editing inconsistency rather than two independent claims. Neither sentence says when R89 was introduced, and observing both RES and R89 in one installed runtime does not date the extension or choose between the readings. The introduction date stays unresolved and both readings stay provisional until preserved release media settle it."
+  },
+  {
+   "id": "F31",
+   "class": "corroborating",
+   "claim": "The Development Guide's runtime file list shows the database filenames DMDB.R89, DMDBBLD.RES, DMDBRD.RES and DMDBUPD.RES, and separately describes a database build resource, a read resource, an update resource and a database control resource that the Help system requires; the page's columns are misaligned in the text layer, so which filename carries which role is not established, and the control resource is not named.",
+   "documents": [
+    {
+     "document_id": "sdk-development-guide",
+     "locator": "page 324 (runtime file list)",
+     "evidence": "embedded-text",
+     "verification": "machine-text-only"
+    },
+    {
+     "document_id": "sdk-api-includes",
+     "locator": "DMDB.INC (lines 1-308), database function numbers and binding constants",
+     "evidence": "source-text",
+     "verification": "exact-source-text"
+    }
+   ],
+   "verification": [
+    "exact-source-text",
+    "machine-text-only"
+   ],
+   "support": {
+    "established": [
+     "the DMDB function numbers and binding constants (DMDB.INC, exact source text)"
+    ],
+    "provisional": [
+     "the four filenames and the build, read, update and control descriptions rest on a text layer whose columns are misaligned; the filename-to-role pairing and the identity of the control resource are not established"
+    ]
+   },
+   "notes": "The page's columns are misaligned in the text layer, so the association of each description with each filename is machine-text-only; the plainly readable filenames agree with the separately measured installed tree, and two are printed with a missing separator in the text layer. DMDB.INC duplicates DMDB.H's constants exactly, which gives the 3.03 parameter block two independent files in one distribution."
+  }
+ ],
+ "leads": [
+  {
+   "id": "L06",
+   "text": "Establish the intended difference between DM_EXEC_LOAD_RES 0206h and DM_EXEC_NLOAD_RES 020Ch, which the include describes identically, by static analysis of the DESK ALOAD dispatcher or a documented statement elsewhere.",
+   "basis": "F29, F28"
+  },
+  {
+   "id": "L07",
+   "text": "Determine which of FF_RESIDENT 0x01/0x02 the font engine actually tests when font_face_support is called, since the chapter contradicts itself.",
+   "basis": "F20"
+  },
+  {
+   "id": "L08",
+   "text": "Check whether the 4K RS232 interrupt buffer is the only receive path by inspecting what Telecom and the PC-Link client call, and whether either references a receive routine absent from the published surface.",
+   "basis": "F23, F25"
+  },
+  {
+   "id": "L09",
+   "text": "Test whether a Database Resource file can exceed 340 KiB in the installed 03.05 runtime, and whether DB_TABLE_FULL is reached at 65535 records.",
+   "basis": "F14, F17"
+  }
+ ],
+ "revision": {
+  "revised_utc": "2026-12-02T00:00:00Z",
+  "basis": "independent review correction",
+  "changes": [
+   "Twelve findings reclassified provisional because each claim draws on machine-derived text that was not page-checked; F21, F22 and F26 rest on it entirely.",
+   "A support split added to every finding so checked clauses are named separately from clauses that remain machine-text-only.",
+   "F18 no longer assigns a value to the unidentified eighth date character, distinguishes field contents from NUL termination, and limits the 19xx rule to two-digit input.",
+   "F19 and F22 restrict the face-identifier and registration conclusions to the documented interfaces examined; the registration layer stays unresolved.",
+   "F24 states the port declarations as a difference between sources to test, not as measured runtime behaviour.",
+   "F30 preserves both R89 readings without dating the extension.",
+   "F31 separates the four observed filenames from the documented resource roles and marks the pairing provisional.",
+   "F23 gains the com_close locator; F27 gains Telecom and Host mode locators from the Guide to the Tandy 1000."
+  ]
+ },
+ "locator_policy": "Evidence records where the wording came from; verification records what was actually checked. A plain-text header or include is never described as an inspected page, and a claim that exists only on the rendered page is never attributed to the text layer.",
+ "finding_classes": {
+  "newly-established": "Every locator behind the claim is an inspected page image or an exact plain-text source, and the claim cites no machine-derived text.",
+  "corroborating": "Adds independent support to a claim already established elsewhere in the project.",
+  "contradiction": "Two cited sources conflict; the conflict is recorded, not resolved.",
+  "provisional": "The claim draws on machine-derived text that was not page-checked, so the documented position is a lead rather than an established fact. support names the clauses that are established and those that remain provisional."
+ }
+}

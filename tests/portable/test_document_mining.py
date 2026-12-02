@@ -38,7 +38,10 @@ from tools.archive.document_mining import (
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-FINDINGS_PATH = REPO_ROOT / 'docs' / 'research' / 'archival-findings-005.json'
+FINDINGS_PATHS = (
+    REPO_ROOT / 'docs' / 'research' / 'archival-findings-005.json',
+    REPO_ROOT / 'docs' / 'research' / 'archival-findings-006.json',
+)
 
 # Which verification class may accompany which evidence class. A claim read
 # from a shipped plain-text file is never a page-image observation, and a claim
@@ -601,34 +604,54 @@ class StatusTests(unittest.TestCase):
 
 
 class FindingsFileTests(unittest.TestCase):
-    """The committed findings must keep evidence and verification apart."""
+    """Every committed findings file must keep evidence and verification apart."""
 
     def setUp(self):
-        self.findings = json.loads(FINDINGS_PATH.read_text(encoding='utf-8'))
+        self.bundles = [
+            (path.name, json.loads(path.read_text(encoding='utf-8')))
+            for path in FINDINGS_PATHS
+        ]
 
     def test_every_locator_declares_a_compatible_verification(self):
-        for finding in self.findings['findings']:
-            for locator in finding['documents']:
-                self.assertIn(locator['evidence'], ALLOWED_VERIFICATION)
-                self.assertIn(locator['verification'],
-                              ALLOWED_VERIFICATION[locator['evidence']],
-                              f'{finding["id"]}: {locator["evidence"]} cannot '
-                              f'be verified as {locator["verification"]}')
+        for name, findings in self.bundles:
+            for finding in findings['findings']:
+                for locator in finding['documents']:
+                    with self.subTest(bundle=name, finding=finding['id']):
+                        self.assertIn(locator['evidence'], ALLOWED_VERIFICATION)
+                        self.assertIn(locator['verification'],
+                                      ALLOWED_VERIFICATION[locator['evidence']],
+                                      f'{finding["id"]}: {locator["evidence"]} '
+                                      f'cannot be verified as '
+                                      f'{locator["verification"]}')
 
     def test_finding_ids_are_unique(self):
-        ids = [finding['id'] for finding in self.findings['findings']]
-        self.assertEqual(len(ids), len(set(ids)))
+        for name, findings in self.bundles:
+            ids = [finding['id'] for finding in findings['findings']]
+            with self.subTest(bundle=name):
+                self.assertEqual(len(ids), len(set(ids)))
 
     def test_every_finding_has_a_locator(self):
-        for finding in self.findings['findings']:
-            self.assertTrue(finding['documents'], finding['id'])
-            for locator in finding['documents']:
-                self.assertTrue(locator['locator'], finding['id'])
+        for name, findings in self.bundles:
+            for finding in findings['findings']:
+                with self.subTest(bundle=name, finding=finding['id']):
+                    self.assertTrue(finding['documents'], finding['id'])
+                    for locator in finding['documents']:
+                        self.assertTrue(locator['locator'], finding['id'])
 
     def test_finding_level_classes_match_their_locators(self):
-        for finding in self.findings['findings']:
-            used = {locator['verification'] for locator in finding['documents']}
-            self.assertEqual(set(finding['verification']), used, finding['id'])
+        for name, findings in self.bundles:
+            for finding in findings['findings']:
+                used = {locator['verification']
+                        for locator in finding['documents']}
+                with self.subTest(bundle=name, finding=finding['id']):
+                    self.assertEqual(set(finding['verification']), used,
+                                     finding['id'])
+
+    def test_both_campaigns_are_covered(self):
+        """A regression that dropped a file from the tuple would hide it."""
+        names = {name for name, _ in self.bundles}
+        self.assertEqual(names, {'archival-findings-005.json',
+                                 'archival-findings-006.json'})
 
 
 if __name__ == '__main__':

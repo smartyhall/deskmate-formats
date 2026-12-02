@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff coding agent (desktop client, local filesystem and shell tools)",
+  "campaign_id": "archival-research-006",
+  "checkpoint": "completion",
+  "observed_at_utc": "2026-12-02",
+  "observed_at_note": "Host date 2026-12-02; exact UTC instant unknown to agent tools.",
+  "git_revision": "HEAD of freebuff/deskmate-runtime-services-crosswalk-research at handoff",
+  "git_revision_note": "A receipt cannot contain the commit it is committed in; the PR body names the exact head.",
+  "execution_mode": "documentary research in a dedicated provider worktree on one Windows 10 laboratory host; local shell tools; private evidence outside Git; no emulator, no guest, no OCR service, no external index, no paid service, no hosted CI polled, nothing merged",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools; recorded as unknown rather than inferred.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "python 3.13; tools/archive/document_mining.py 1.1.0; unittest; ruff; REUSE; repository audit",
+    "detail": "Manifest verification, index construction and verification, six rendered page inspections, and the portable suite covering the manifest, index, findings and crosswalk."
+  },
+  "coverage": "Nineteen findings F13-F31 across the database manager, FastFont and graphics, communications and module loading; sixteen crosswalk entries binding them to project claims with a discriminating test each; an extended eleven-document corpus; a verified locator-only index; a findings report; and portable tests that keep the four published files consistent. The executive interrupt and the two Calendar selectors are documented from the shipped assembler include.",
+  "attribution_limits": "One Windows 10 host. Token, credit and allowance figures were not observable and are absent rather than inferred. No native observation was made in this campaign: every runtime statement is documentary, and measurements attributed to the project belong to earlier campaigns and are cited as such. Four crosswalk questions remain unresolved (X08, X09, X14, X16) and one finding-level lead (L06) is open; all five are recorded as open rather than resolved.",
+  "status": "complete for the documentary scope; ready for independent review, not merged, hosted CI not polled",
+  "measurements": [
+    {"name": "corpus_documents", "value": 11, "unit": "documents", "scope": "campaign", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
+    {"name": "corpus_pages", "value": 2798, "unit": "pages", "scope": "campaign", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
+    {"name": "corpus_pages_added", "value": 13, "unit": "pages", "scope": "campaign", "semantics": "delta", "observed_at": "completion", "reset_boundary": null},
+    {"name": "pages_without_text", "value": 22, "unit": "pages", "scope": "campaign", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
+    {"name": "findings_published", "value": 19, "unit": "findings", "scope": "campaign", "semantics": "delta", "observed_at": "completion", "reset_boundary": null},
+    {"name": "crosswalk_entries", "value": 16, "unit": "entries", "scope": "campaign", "semantics": "delta", "observed_at": "completion", "reset_boundary": null},
+    {"name": "page_images_inspected", "value": 6, "unit": "pages", "scope": "campaign", "semantics": "delta", "observed_at": "completion", "reset_boundary": null},
+    {"name": "research_topics", "value": 23, "unit": "topics", "scope": "campaign", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
+    {"name": "portable_tests_passing", "value": 85, "unit": "tests", "scope": "campaign", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
+    {"name": "contradictions_recorded", "value": 3, "unit": "findings", "scope": "campaign", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
+    {"name": "ocr_pages_recognised", "value": 0, "unit": "pages", "scope": "campaign", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
+    {"name": "emulator_sessions_started", "value": 0, "unit": "sessions", "scope": "campaign", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null}
+  ],
+  "measurement_note": "The 85 passing tests are the two portable modules covering this campaign and its predecessor's findings file. The six inspected pages are the rendered images read directly for claims the text layer could not carry; the remaining locators are machine-text-only and are labelled as such. Zero OCR pages is the reuse claim, not an absence of text.",
+  "private_evidence": "Mirror root, merged store, rendered page images and campaign scripts stay outside Git; the published index carries locators and evidence classes only."
+}
