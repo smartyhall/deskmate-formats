@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff native desktop agent",
+  "campaign_id": "telecommunications-006",
+  "checkpoint": "completion",
+  "observed_at_utc": "2026-12-01",
+  "observed_at_note": "Host date 2026-12-01; exact UTC instant unknown to agent tools.",
+  "git_revision": null,
+  "git_revision_note": "The receipt ships with the commit it describes; the branch freebuff/deskmate-telecom-documentation-crosswalk and the pull request carry the exact head.",
+  "execution_mode": "native desktop agent; two simultaneously visible 86Box sessions; guest control only over the authenticated loopback automation socket; pointer clicks through the guest INT 33h diagnostic while the emulated machine is held; no host input injection; no MCP server",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools. No paid provider was connected, no credits were purchased and no reset was redeemed.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "deskmate_formats.automation.client protocol 1; deskmate_formats.telecom relay; campaign setup, boot, row, session and extraction scripts",
+    "detail": "Relay receipts and per-byte journals for eight sessions, per-session control-step records, native framebuffer captures sampled about twice a second, FAT extraction receipts for every source and every destination, the station setup receipt, the documentation hashes and the release-media resource scan."
+  },
+  "coverage": "Two-station campaign working the brief's Phases A-F in order: the 1991 and Personal DeskMate references plus the Banks field guide were crosswalked against the native interface (Phase A), both campaign clones were repaired for a working mouse and qualified (Phase B), the manual Options F5 transfer route was exercised in eight sessions (Phase C1-C3), and C4, XMODEM and full autolog synchronization were not reached because the manual receive never wrote a file.",
+  "attribution_limits": "Documentation: the 1991 reference's printed pages 113-125 and the Personal DeskMate Telecom chapter are quoted in the crosswalk; the 1988 second edition named in the brief is absent and the Personal DeskMate reference stands in for it, so no 1988 page is cited. Native: in all five transfer sessions the sender's stream is byte-identical to ASC006.TXT (113 bytes), with no prefix, CR LF intact and no terminating 0x1a. The receiver created RCV022-RCV025 and RCV020, each 0 bytes, while its UART accepted every arriving byte; the documented receive information window displayed nothing. Exactly one byte left the receiving station in S6, S7 and S8 (0x0d, 0x20, 0x47) and none in S5; the 0x47 is the first character of a typed GO6 and is not interpreted as a protocol event. Add carriage return was clicked but stayed clear in S8, so the documented optional CR is untested. Wait rows still persist an empty string. Phase D was not started, no XMODEM variant is named, and binary transparency is not claimed. The S1 71-byte control-framed run is reported without interpretation.",
+  "status": "campaign complete as a documentation-led negative: manual ASCII receive does not persist, sender leg is wire-exact, XMODEM and C4 remain open",
+  "measurements": [
+    {
+      "name": "relay_sessions_executed",
+      "value": 8,
+      "unit": "sessions",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "S1 and S3 terminal and navigation work, S4-S8 transfer attempts. Each has its own journal, receipt and capture sequence."
+    },
+    {
+      "name": "connection_events_total",
+      "value": 8,
+      "unit": "events",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "One measured dial and one measured carrier per relay session."
+    },
+    {
+      "name": "transfer_sessions",
+      "value": 5,
+      "unit": "sessions",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "S4-S8, each with the manual Options F5 dialog on both stations."
+    },
+    {
+      "name": "wire_bytes_a_to_b",
+      "value": 658,
+      "unit": "bytes",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "82 in S1, 11 in S3, 113 in each of S4-S8."
+    },
+    {
+      "name": "sender_streams_equal_to_source",
+      "value": 5,
+      "unit": "streams",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "The a_to_b journal data events of S4-S8 concatenate to ASC006.TXT byte for byte, SHA-256 18513c2b058fcd69c89986a2f743d842eea0e12cc667d5c4615421590ebd24aa."
+    },
+    {
+      "name": "destinations_created",
+      "value": 5,
+      "unit": "files",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "RCV020.TXT pre-existing from a killed run; RCV022-RCV025 created by this campaign. All are 0 bytes."
+    },
+    {
+      "name": "destinations_with_payload",
+      "value": 0,
+      "unit": "files",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "No destination received a byte despite the wire carrying the whole source in every transfer session."
+    },
+    {
+      "name": "reverse_bytes",
+      "value": 3,
+      "unit": "bytes",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "0x0d in S6, 0x20 in S7, 0x47 in S8. S5 carried none. These are wire events only."
+    },
+    {
+      "name": "mouse_driver_repairs",
+      "value": 2,
+      "unit": "stations",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "preflight",
+      "reset_boundary": null,
+      "note": "AUTOEXEC.BAT rewritten on both campaign clones to load C:\\DOS\\MOUSE; cold boot and MDIAG residency verified on both."
+    }
+  ],
+  "measurement_note": "Provider allowance, tokens, context size and quota remain unobservable to the agent and are absent rather than inferred. Wire byte counts come from the relay journals, payload identity from the hardened FAT reader on the stopped images, and emulated time from the quit receipts. Per-session observation windows are recorded in docs/evidence/telecom-006-activity.json.",
+  "private_evidence": "Relay receipts and per-byte journals, raw capture sequences, the two guest images, the campaign control and session scripts, the campaign registry and the extracted files are retained outside Git under private-evidence/telecom-006-20261201.",
+  "verification": {
+    "json_validity": "activity receipt, both usage receipts, page map and reference-image manifest parse",
+    "repository_audit": "python tools/audit_repository.py passed: 5061 source files, 374 application-generated fixtures, 11 example-derived specimens, 31 listening WAVs, 558 draw-comparison artifacts, 185 documentary site images, 10 faxback assets, 4 synthetic JSONL fixtures",
+    "licensing": "python -m reuse lint passed: 2528/2528 files with copyright and license information",
+    "reference_pages": "python tools/check_reference_pages.py passed: 95 valid staged pages",
+    "website_unit_tests": "npm test in website passed: 56 pass, 0 fail",
+    "website_build": "npm run build in website passed: 106 files written",
+    "generated_site": "python website/scripts/check_generated_site.py website/_site / passed: 103 HTML pages, 6423 internal references, 0 issues",
+    "portable_tests": "python -m unittest discover -s tests/portable ran 2346 tests in 1801 s: 3 failures and 40 skips. The failures are test_perf_harness PackagePathOrderingTests.test_a_cached_nonstandard_finder_withholds_certainty and test_a_custom_meta_path_finder_removes_certainty_without_being_called (an extra meta-path-finder gap) and test_supervisor_driver DriverTests.test_owner_termination_leaves_permanent_fence_and_read_only_restart (an unobserved acknowledgement); they reproduce on an idle host, neither test file references any path this campaign changed, and the change set is documentation, manifests and images only",
+    "packaged_audit": "EditingTests.test_packaged_audit_is_existing_project_audit passed as part of the 47-test tests.portable.test_repository_audit run; tools/audit_repository.py and src/deskmate_formats/supervisor/repository_audit.py are byte-identical (51059 bytes, SHA-256 415d27b20784d3d57ec8d5c883554622d4fbbe7b3264b30e9d5e523924ae2a46) and no audit code changed in this campaign"
+  }
+}
