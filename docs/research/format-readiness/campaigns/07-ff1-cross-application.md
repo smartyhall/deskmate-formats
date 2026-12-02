@@ -155,3 +155,30 @@ in parallel. Releasing the guest requires recording its stopped state.
 2. The generated synthetic face and hashes.
 3. A cross-application acceptance table.
 4. An updated `fonts.ff1` cross-version readiness statement.
+
+## Continuation status
+
+FR-07B measured the installer and stopped there; its continuation named three
+open items. [FR-07C](../../express-publisher-catalogue-registration-20261202.md)
+(2026-12-02) closed the second and made progress on the first:
+
+- **Pointer prerequisite — closed.** The clone's missing mouse driver was
+  repaired from `C:\DOS\MOUSE.SYS`, verified after a cold boot, and qualified
+  against the documented response curve. Express Publisher's own menus became
+  reachable, which is what unblocked the application-level measurements.
+- **Catalogue probe — measured, with a sharper answer than expected.** With
+  vendor `DINGBAT2.FF1` bytes under the `MEMO.FF1` filename, the installer
+  offered the catalogue's name for that filename (**Memo**) rather than the
+  file's embedded identity, and installing it wrote Memo's master record. The
+  filename addresses the record end to end; the FF1's identity does neither.
+  Content validity was not varied, so a project-built face is still untested in
+  this direction.
+- **A genuinely new face — still open.** No project-built face registered, so
+  metrics consumption and a rendered synthetic face remain unmeasured. Phase C
+  and Phase D of FR-07C state the exact resume point.
+
+F30-F33's acceptance and persistence results are therefore unchanged for
+project-built faces; what changed is that application visibility, rendering and
+document persistence are now observed for a shipped face, and that the
+`Unsupported fonts were found and ignored` notice is shown not to be a per-file
+verdict.

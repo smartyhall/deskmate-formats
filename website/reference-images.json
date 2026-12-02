@@ -3123,6 +3123,54 @@
       "page_id": "research.telecom-006",
       "section_heading": "C3 - the transfer that only one end completed",
       "loading": "eager"
+    },
+    {
+      "id": "ui.express-publisher.cold-reopened-page",
+      "path": "express-publisher/cold-reopened-page.png",
+      "sha256": "862016a816e3100a11b187d7484c962c2eac2ab2202a5785c09e012f4af27a8c",
+      "source_sha256": "862016a816e3100a11b187d7484c962c2eac2ab2202a5785c09e012f4af27a8c",
+      "size": 15004,
+      "width": 640,
+      "height": 480,
+      "origin": "documentary-software-ui-capture",
+      "source_id": "fr07c-A16-reopened",
+      "caption": "The saved page after a cold restart: EPDM reopened DOCS\\UNTITLED.EPD and drew the stored line, but in the default face rather than the Dingbat2 applied before saving, so the text persisted and the face assignment did not visibly do so.",
+      "alt": "Express Publisher page with the title bar reading EP - DOCS\\UNTITLED.EPD and one text frame containing the line FR07C DINGBAT in a plain face.",
+      "rights_note": "Native Express Publisher 1.00 framebuffer capture, unaltered, showing this campaign’s own synthetic page text and vendor face names. Historical UI documentation under the operator’s 2026-11-21 authorization. Original interface: Power Up! Software Corporation and Tandy Corporation. Original vendor rights are retained.",
+      "page_id": "research.express-publisher-catalogue-registration-20261202",
+      "section_heading": "Express Publisher catalogue membership and application-level typeface qualification (FR-07C)"
+    },
+    {
+      "id": "ui.express-publisher.choose-font-after-dingbat2",
+      "path": "express-publisher/choose-font-after-dingbat2.png",
+      "sha256": "c2beb4c813b5118429b4cf38c3f4dbb62c34ef90b11c97a9aaaa1d5e475788fd",
+      "source_sha256": "c2beb4c813b5118429b4cf38c3f4dbb62c34ef90b11c97a9aaaa1d5e475788fd",
+      "size": 22131,
+      "width": 640,
+      "height": 480,
+      "origin": "documentary-software-ui-capture",
+      "source_id": "fr07c-A5-choose-font-after",
+      "caption": "Express Publisher Choose Font list after the shipped Dingbat2 was registered natively: Cobb, Dingbat2, Dixon, Marin and Springer, one more entry than the same list held before registration.",
+      "alt": "Express Publisher application window at 640x480 with the Choose Font dialog open and five typeface names in its list: Cobb, Dingbat2, Dixon, Marin and Springer.",
+      "rights_note": "Native Express Publisher 1.00 framebuffer capture, unaltered, showing this campaign’s own synthetic page text and vendor face names. Historical UI documentation under the operator’s 2026-11-21 authorization. Original interface: Power Up! Software Corporation and Tandy Corporation. Original vendor rights are retained.",
+      "page_id": "research.express-publisher-catalogue-registration-20261202",
+      "section_heading": "Express Publisher catalogue membership and application-level typeface qualification (FR-07C)"
+    },
+    {
+      "id": "ui.express-publisher.select-fonts-memo-entry",
+      "path": "express-publisher/select-fonts-memo-entry.png",
+      "sha256": "7a2e9d3aa5a4db787cf51d72a4744b0595d2eb934a8aac672af66f8d1eb516a1",
+      "source_sha256": "7a2e9d3aa5a4db787cf51d72a4744b0595d2eb934a8aac672af66f8d1eb516a1",
+      "size": 14565,
+      "width": 640,
+      "height": 480,
+      "origin": "documentary-software-ui-capture",
+      "source_id": "fr07c-B1d-lists",
+      "caption": "The Font Install Select Fonts dialog with MEMO.FF1 staged as a copy of DINGBAT2.FF1: Available Fonts now holds six entries including Memo, named from the catalogue record for that filename rather than from the Dingbat2 identity inside the file.",
+      "alt": "Express Publisher Font Install Select Fonts dialog with two list boxes: Available Fonts listing Cobb, Dingbat2, Dixon, Marin, Memo and Springer, and Installed Fonts listing Cobb, Dixon, Marin and Springer.",
+      "rights_note": "Native Express Publisher 1.00 framebuffer capture, unaltered, showing this campaign’s own synthetic page text and vendor face names. Historical UI documentation under the operator’s 2026-11-21 authorization. Original interface: Power Up! Software Corporation and Tandy Corporation. Original vendor rights are retained.",
+      "page_id": "research.express-publisher-catalogue-registration-20261202",
+      "section_heading": "Express Publisher catalogue membership and application-level typeface qualification (FR-07C)"
     }
   ]
 }

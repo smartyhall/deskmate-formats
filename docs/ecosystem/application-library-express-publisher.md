@@ -209,6 +209,55 @@ The 002 baseline is a smoke-tested image containing this document, not a clean
 installation. This page records the observation for campaign
 `application-library-002`; the 001 states above stay unchanged.
 
+### Third follow-on: the registered face in the application itself
+
+Campaign `fr07c-express-catalogue` (2026-12-02) added the piece both earlier
+follow-ons lacked: a guest pointer, and therefore the application's own menus.
+The clone it used failed the mouse preflight exactly as FR-07B recorded, and the
+repair used media already on the disk — `C:\DOS` holds `MOUSE.COM` (34,295
+bytes) and `MOUSE.SYS` (34,499 bytes), which contradicts FR-07B's statement
+that no `MOUSE` file exists there. After appending
+`DEVICE=C:\DOS\MOUSE.SYS` to `CONFIG.SYS` and rebooting cold, the Logitech
+6.00 driver reported itself resident and `MDIAG` confirmed live motion and
+working buttons; the pointer then reproduced the documented response curve
+exactly.
+
+With the pointer qualified, the campaign reproduced the shipped `DINGBAT2`
+registration byte for byte (`SLVEFONT.DAT` 4,324 → 5,405 bytes,
+`cc2bd238…`) and then read the surfaces FR-07B could not reach:
+
+| Surface | Before registration | After registration |
+| --- | --- | --- |
+| Installer Available Fonts | Cobb, Dingbat2, Dixon, Marin, Springer | unchanged |
+| Installer Installed Fonts | Cobb, Dixon, Marin, Springer | unchanged |
+| Application Choose Font | Cobb, Dixon, Marin, Springer | Cobb, **Dingbat2**, Dixon, Marin, Springer |
+| Page rendering | — | the typed line redrawn in the face's boxed glyphs |
+
+The application's list grew by exactly the registered face, so a registration
+that the installer records is visible to the application itself and can be
+rendered with. That is three separate observations — registration, listing and
+rendering — and the campaign keeps them separate because they fail
+independently.
+
+A page typed in that face, saved through `Save as...` and cold-reopened,
+separates persistence into two: the **text** survived (`UNTITLED.EPD`, 3,260
+bytes, `f01a9c68…`, stored line at offset 3038) and the **face assignment** did
+not visibly survive, because the reopened page drew the same line in the
+default face. Whether the save stored no face reference, stored one the load
+path could not resolve, or stored one the editor failed to draw was not
+resolved. The exact bytes are published as
+`tests/fixtures/application-generated/express-publisher/fr07c-dingbat2-page.epd`
+so the reopen result can be checked against them.
+
+The same campaign also settled how a name addresses a catalogue record. With
+vendor `DINGBAT2.FF1` bytes copied to `MEMO.FF1` in a clone where Dingbat2 was
+not registered, the installer offered a sixth face named **Memo** — the
+catalogue record for that filename, not the Dingbat2 identity inside the file
+— and installing it wrote **Memo's** master record (record 5, ID 2749) into the
+slave database, not Dingbat2's (record 207, ID 185). It also showed that the
+*Unsupported fonts were found and ignored* notice can appear while an entry is
+offered and installed, so that notice is not a per-file verdict.
+
 ## Native files
 
 - `.EPD` — Express Publisher document, the Save As default type.
@@ -231,10 +280,23 @@ installation. This page records the observation for campaign
   defaults; the art-copy option and the alternate printer drivers were not
   exercised. - The distribution bundles a 03.05.00 runtime, so this baseline
   must not be used to test behavior that depends on the host's own runtime
-  files.
+  files. - The document specimen published from campaign
+  `fr07c-express-catalogue` is a native save of a synthetic line; it is not a
+  layout exemplar, and its face assignment did not survive the reopen.
 
 ## Research opportunities
 
+- **Registration, application visibility and rendering are now observed for a
+  shipped face.** The [FR-07C
+  record](../research/express-publisher-catalogue-registration-20261202.md)
+  carries the native evidence: the repaired clone's pointer reached Express
+  Publisher's own Choose Font list, which grew from four faces to five when the
+  shipped Dingbat2 was registered, and the face rendered on the page. The saved
+  page kept its text across a cold reopen but not visibly its face assignment.
+  A matched probe then showed the catalogue, not the font file, naming an
+  entry: `MEMO.FF1` holding Dingbat2 bytes was offered as **Memo** and
+  installed Memo's master record. No project-built face registered, so metrics
+  consumption and a rendered synthetic face stay unmeasured.
 - **Answered for First Publisher**: its `FNT` files are bitmap resource maps,
   not FF1, and its distribution carries no FF1 resource and no DeskMate font
   module. Print Magic is still uncompared. See the

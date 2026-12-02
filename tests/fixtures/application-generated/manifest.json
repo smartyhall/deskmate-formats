@@ -5880,6 +5880,20 @@
       "native_saved": true,
       "source_path": "telecom-005/snd006-source.bin",
       "source_sha256": "3dc23614860cc5543c5a5152ea37a590846afe6465c61e26fddd083cc7ca7f6f"
+    },
+    {
+      "path": "express-publisher/fr07c-dingbat2-page.epd",
+      "size": 3260,
+      "sha256": "f01a9c684e9d06a0fa9ea19e861df5299b7a6ea2171a8851e77c876ad1719533",
+      "application": "Express Publisher 1.00 for DeskMate",
+      "version": "1.00 with bundled DeskMate runtime 03.05.00",
+      "experiment": "FR-07C 2026-12-02 application-level typeface persistence",
+      "origin": "Native Save as of a page typed in the application, with the shipped Dingbat2 face applied to the line before saving. Extracted from the stopped guest image; the same bytes reopened through EPDM after a cold restart and drew the stored line in the default face.",
+      "expected_content": "One text frame holding the line FR07C DINGBAT at offset 3038 followed by a TEXT FRAME object tag; no font data, artwork or personal information.",
+      "generation_method": "Pointer-driven typing, Text > Choose Font > Dingbat2, File > Save as in Express Publisher, then FAT16 extraction of DOCS\\UNTITLED.EPD.",
+      "evidence_class": "Native Express Publisher Save as of synthetic typed text",
+      "synthetic_data": true,
+      "native_saved": true
     }
   ]
 }
