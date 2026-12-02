@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff coding agent (desktop client, local filesystem and shell tools)",
+  "campaign_id": "concurrent-lab-002-corrections",
+  "checkpoint": "completion",
+  "observed_at_utc": "2026-12-02",
+  "observed_at_note": "Host date 2026-12-02; exact UTC instant unknown to agent tools.",
+  "git_revision": "0b0eb7e0a434cfeee5cb3069bdd9c8cf4f134732",
+  "git_revision_note": "The reviewed head the corrections were applied on top of, merged with origin/main 7b260be. A receipt cannot contain the commit it is committed in.",
+  "execution_mode": "dedicated provider worktree on one Windows 10 laboratory host; local shell tools; one disposable 86Box clone for a bounded native confirmation, one instance at a time; no other campaign displaced; no hosted CI polled, nothing merged, no paid service used",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools; recorded as unknown rather than inferred.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "python 3.13.17; unittest; ruff; REUSE; repository audit; python -m build; python tools/install_wheel.py; python tools/check_install.py",
+    "detail": "Portable suite output including the new review-correction module, static analysis, licence lint, repository audit, wheel build and installation, installed launcher resolution, and the native confirmation receipts."
+  },
+  "coverage": "Eight blocking review findings corrected with a regression and a mutation control per finding: uncertain-launch lifecycle, full-tuple authentication before socket use, reservation-scoped holds, crash-atomic registry commits, ticketed single-use launcher authorisation, conservative recovery and capacity, host-alias/nesting/hardlink/media identity, loopback-only probing and installed-wheel launcher resolution. Native confirmation of the corrected lifecycle was performed with one disposable clone. Pointer input, bidirectional serial and concurrent multi-instance operation of the corrected build remain unqualified.",
+  "attribution_limits": "One Windows 10 host. Token, credit and allowance figures were not observable and are absent rather than inferred. The corrected build's concurrency was not re-proven; the three-instance evidence belongs to report 001 at the reviewed head.",
+  "status": "complete for the eight corrections; ready for independent review, not merged",
+  "measurements": [
+    {"name": "review_findings_corrected", "value": 8, "unit": "findings", "scope": "campaign", "semantics": "delta", "observed_at": "completion", "reset_boundary": null},
+    {"name": "portable_tests_passing", "value": 91, "unit": "tests", "scope": "campaign", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
+    {"name": "regression_tests_added", "value": 30, "unit": "tests", "scope": "campaign", "semantics": "delta", "observed_at": "completion", "reset_boundary": null},
+    {"name": "negative_controls", "value": 3, "unit": "controls", "scope": "campaign", "semantics": "delta", "observed_at": "completion", "reset_boundary": null},
+    {"name": "emulator_instance_launches", "value": 2, "unit": "launches", "scope": "campaign", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
+    {"name": "abandoned_processes_left_running_after_release", "value": 0, "unit": "processes", "scope": "host", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
+    {"name": "releases_attested_rather_than_verified", "value": 0, "unit": "releases", "scope": "campaign", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
+    {"name": "leftover_leases", "value": 0, "unit": "leases", "scope": "registry", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
+    {"name": "other_campaigns_displaced", "value": 0, "unit": "campaigns", "scope": "host", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null}
+  ],
+  "measurement_note": "The two launches are the bounded native confirmation: one that timed out during readiness, leaving a process the corrected lifecycle retained and released only after verification, and one clean ticketed launch that was shut down and released. No release used an operator attestation. The thirty new tests include the mutation controls that make the fixes falsifiable.",
+  "private_evidence": "Registry, clone, tokens, receipts and driver scripts stay outside Git; sanitized results are in docs/evidence/concurrent-emulator-lab-002/."
+}

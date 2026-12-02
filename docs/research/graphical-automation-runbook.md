@@ -11,6 +11,16 @@ explains how each rule was measured, including the review corrections of
 
 ## 1. Preflight
 
+0. Respect the mouse-ready baseline policy below, and reserve the machine,
+   configuration, port, token and evidence directory first:
+   `deskmate-lab reserve --campaign <c> --controller <ctl> --token-file <t>
+   --purpose "<purpose>" --evidence <private-dir> --instance
+   this=<clone>@<port>`, then `deskmate-lab launch ... --instance this`. Several
+   campaigns may be running their own instances at the same time, so the lease —
+   not the presence of an `86Box.exe` process — is what says these resources are
+   yours. See the
+   [resource ownership specification](emulator-resource-ownership.md).
+
 The [mouse-ready baseline policy](../../AGENTS.md) applies to all research
 installations unless an explicit, recorded historical or experimental exception
 requires otherwise. New baselines must load a compatible guest mouse driver at
@@ -34,8 +44,9 @@ silently substituting keyboard-only operation. An application-specific pointer
 limitation after a passing preflight is a different observation, for which a
 documented keyboard route may be appropriate.
 
-1. Start the machine clone with a visible window: `tools/86box_launch.py
-   --machine <clone>`. The window is for humans; control is the socket.
+1. Start the machine clone with a visible window: `deskmate-lab launch ...` (or
+   `tools/86box_launch.py --machine <clone>` for a machine you already own). The
+   window is for humans; control is the socket.
 2. At the DOS prompt, confirm the correct mouse driver is already resident.
    For a campaign-owned clone of an older installation that lacks startup
    loading, apply the repair procedure above before proceeding. The following

@@ -343,6 +343,104 @@ Challenge scope drift: evidence, consequence, rollback, minimum control.
   agents under the operator's expanded 2026-11-26 post-run housekeeping grant. Do not infer approval for unrelated
   repository mutations, unattended dispatch, emulator control or paid calls.
 
+## Concurrent emulator laboratory ownership — operator decision 2026-12-01
+
+The operator authorized concurrent emulator use. The normative specification is
+[emulator resource ownership](docs/research/emulator-resource-ownership.md); read it
+before starting, driving, capturing from or stopping an emulator.
+
+- **Exclusivity applies to resources, not to the facility.** Several campaigns may
+  operate different 86Box instances at the same time. An existing `86Box.exe` process
+  does **not** automatically block an otherwise independent launch, and an open port is
+  **not** proof that the associated machine directory, token and evidence directory are
+  unowned.
+- **Every campaign reserves and verifies its own resources** before use: the writable
+  machine directory, the per-instance configuration, the automation port, the
+  `automation.token`, the evidence directory and any writable media. A campaign that
+  has not reserved them is not entitled to use them.
+- **Multi-instance campaigns reserve their resources together.** A two-station
+  telecommunications experiment takes one reservation holding both instances, so it
+  cannot obtain one station and fail to obtain the other.
+- **Do not disturb existing campaigns.** Never stop, signal, reconfigure, retarget or
+  release another campaign's instance, and never write into its machine or evidence
+  directories. Investigate rather than interfere.
+- **Quiet-host experiments take a separate exclusive host reservation.** Work that
+  needs uncontended host timing must hold `host:<label>` exclusively, which by
+  construction conflicts with other campaigns' running instances.
+- **Uncertain ownership requires investigation, not reclamation.** An expired lease is
+  not permission to take over: the previous owner may be unreachable while its
+  emulator keeps running. `lab diagnose` explains the block; `lab recover` needs a
+  positively stopped owner, a descendant verdict, an explicit operator reason and a
+  durable takeover record. Never reclaim automatically and never guess.
+- **Visible windows remain the default, and guest control remains the authenticated
+  native automation socket.** Reservation does not authorize host-input injection,
+  foreground-window switching or window-focus dependencies.
+- **An uncertain launch keeps its resources.** The launcher deliberately leaves an
+  emulator running after some readiness and window failures. If a launch's process
+  disposition is not established, the instance is `uncertain`, not failed: it holds
+  every lease, counts toward the concurrency limit, and blocks release, per-resource
+  release, recovery and exclusive-host acquisition until its process is positively
+  verified gone. `failed` means the launcher refused before any process existed.
+  Never release on the strength of a controller exiting.
+- **Ownership is per reservation, and a launch is authorised once.** Two reservations
+  of one campaign do not replace each other's holds, and an exclusive resource never
+  changes hands between them. `lab launch` mints a one-shot ticket that the launcher
+  redeems before spawning; a second launch of a starting instance is refused. Running
+  `tools/86box_launch.py` without the `--lab-*` arguments still works for a machine
+  you already own, and is outside the registry's enforcement boundary — it is not
+  protected, and this facility is coordination between cooperating campaigns, not
+  security isolation between processes sharing one Windows account.
+- **Use the packaged launcher.** `deskmate-lab` resolves
+  `deskmate_formats.lab.launcher`; `tools/86box_launch.py` is a compatibility entry
+  point from a checkout. `deskmate-lab launcher` reports the resolved file and digest
+  when you need to prove which implementation a given installation runs.
+
+Use `deskmate-lab` (`deskmate_formats.lab.cli`) from a Freebuff, Codex or Antigravity
+conversation, a PowerShell prompt or a Python script. The private registry is shared
+and lives outside every worktree (`--registry`, or `DESKMATE_LAB_REGISTRY`); never
+commit it, and never pass another campaign's registry, token file, conversation
+history or worktree paths to your own commands.
+
+Concise cycle for any producing agent, with `$C`, `$CTL` and `$TOKEN` being your own
+campaign, controller and private token file:
+
+```console
+lab register <campaign> --owner <you> --provider <provider> --branch <branch> \
+    --worktree <absolute> --purpose "<purpose>"
+lab controller create --campaign <campaign> --label "conversation" --token-out $TOKEN
+lab reserve --campaign $C --controller $CTL --token-file $TOKEN --purpose "<purpose>" \
+    --evidence <private-dir> --instance a=<machine-a>@<port> [--instance b=...]
+lab launch   --campaign $C --controller $CTL --token-file $TOKEN \
+    --reservation <res> --instance a
+#   ... research over the authenticated socket ...
+lab shutdown --campaign $C --controller $CTL --token-file $TOKEN \
+    --reservation <res> --instance a
+lab release  --campaign $C --controller $CTL --token-file $TOKEN \
+    --reservation <res> --reason "<reason>"
+```
+
+The launcher accepts `--lab-registry`, `--lab-reservation` and `--lab-instance` to
+prove, read-only and without a token, that the instance it is about to start is leased
+to that reservation. Without those arguments it behaves exactly as before, so older
+campaign procedures remain valid.
+
+**Manual recovery after an interrupted campaign.** Do not restart the conversation and
+do not delete the registry. Run `lab diagnose` (optionally `--reservation` or
+`--resource`). If a resource shows `stale`, a campaign is still using it: coordinate
+through the operator. If it shows `abandoned`, confirm the listed instances are gone,
+then `lab recover --resource <name> --reason <why>`, adding
+`--confirm-descendants-stopped` only when the diagnostic says descendants cannot be
+proven stopped and the operator accepts that limit. If it shows `uncertain`, stop: the
+observations are insufficient and nothing may be reclaimed.
+
+**Independently launched instances.** An emulator started before this policy existed
+is not adopted silently. Confirm with the operator who owns it, then reserve the
+resources it actually uses and record its PID and creation stamp on your instance
+without restarting it. Until that is done, treat it as another campaign's.
+
+Do not treat this facility as remote-host orchestration, distributed scheduling,
+automated dispatch or dynamic performance tuning; it is none of those.
+
 ## Editorial evidence and style — operator decision 2026-11-21
 
 For historical and technical reference prose, cite sourceable facts close to

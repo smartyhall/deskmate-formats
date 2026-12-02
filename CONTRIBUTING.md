@@ -143,6 +143,22 @@ This is a division of labor, not permission to omit local checks, weaken
 required gates, claim unobserved results, or expand execution, publication,
 provider-use, or merge authority.
 
+### Concurrent emulator resources
+
+The laboratory may run several 86Box instances at once, so exclusivity belongs to
+individual resources rather than to the emulator facility. Before starting, driving or
+stopping an emulator, read the normative
+[resource ownership specification](docs/research/emulator-resource-ownership.md) and
+reserve your own machine directories, configurations, automation ports, tokens and
+evidence directories with `deskmate-lab`. The private registry is shared, lives outside
+every worktree and is never committed; controller tokens stay in the agent's own
+private file and are never printed, logged, exported or published. Another campaign's
+running instance is never a reason to stop launching, and never a resource you may
+stop, retarget or reclaim. Uncertain ownership is investigated with `lab diagnose`, not
+reclaimed automatically. See [AGENTS.md](AGENTS.md) for the policy and
+[the qualification report](docs/research/concurrent-emulator-laboratory-001.md) for
+measured capacity and limitations.
+
 ### Review and publication
 
 A producing agent (including its delegated subagents) must not approve or

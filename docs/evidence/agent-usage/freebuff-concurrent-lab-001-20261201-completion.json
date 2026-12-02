@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff coding agent (desktop client, local filesystem and shell tools)",
+  "campaign_id": "concurrent-lab-001",
+  "checkpoint": "completion",
+  "observed_at_utc": "2026-12-01",
+  "observed_at_note": "Host date 2026-12-01; exact UTC instant unknown to agent tools.",
+  "git_revision": "22316785f39c67aa73363ac4ab5206d8e18b14fa",
+  "git_revision_note": "The base commit the campaign was built on. The work is identified by the branch freebuff/concurrent-86box-resource-ownership-model; a receipt cannot contain the commit it is committed in.",
+  "execution_mode": "dedicated provider worktree on one Windows 10 laboratory host; local shell tools; disposable 86Box clones of one sealed baseline; private registry outside every worktree; no hosted CI polled, nothing merged, no paid service, no provider API and no remote host used",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools; recorded as unknown rather than inferred.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "python 3.13.17; unittest; ruff; REUSE; repository audit; python -m build; python tools/install_wheel.py; python tools/check_install.py",
+    "detail": "Portable suite output, static analysis, licence lint, repository audit, wheel build and installation, and the native laboratory measurements."
+  },
+  "coverage": "Ownership specification, coordination package (resources, launch, capacity, CLI), launcher integration, four portable test modules including two defective-implementation comparisons, a three-instance native run driven by two independent controller processes, five refused ownership-isolation attempts, interruption and recovery observed in practice, capacity samples, updated agent instructions and runbooks. Not done: no bidirectional serial session between the two stations, no native pointer input, no one- and two-instance capacity measurement, no emulator source change, no hosted CI poll and no merge.",
+  "attribution_limits": "One Windows 10 host with 6 logical CPUs and 8 GiB of memory, and one sealed DeskMate baseline. Capacity figures are one instant on that host under other campaigns' background load (76-83% memory load), not a benchmark. Token, credit and allowance figures were not observable and are absent rather than inferred.",
+  "status": "complete for the implemented scope with two explicitly blocked native items (serial session, pointer input); ready for independent review, not merged",
+  "measurements": [
+    {"name": "portable_test_modules_added", "value": 4, "unit": "modules", "scope": "campaign", "semantics": "delta", "observed_at": "completion", "reset_boundary": null},
+    {"name": "portable_tests_passing", "value": 61, "unit": "tests", "scope": "campaign", "semantics": "delta", "observed_at": "completion", "reset_boundary": null},
+    {"name": "defective_implementations_caught", "value": 2, "unit": "defects", "scope": "campaign", "semantics": "delta", "observed_at": "completion", "reset_boundary": null},
+    {"name": "emulator_instance_launches", "value": 11, "unit": "launches", "scope": "campaign", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
+    {"name": "completed_native_qualification_runs", "value": 1, "unit": "runs", "scope": "campaign", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
+    {"name": "interrupted_native_runs", "value": 2, "unit": "runs", "scope": "campaign", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
+    {"name": "concurrent_instances_qualified", "value": 3, "unit": "instances", "scope": "run", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
+    {"name": "ownership_isolation_attempts_refused", "value": 5, "unit": "attempts", "scope": "run", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
+    {"name": "leftover_emulator_processes", "value": 0, "unit": "processes", "scope": "host", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
+    {"name": "leftover_leases", "value": 0, "unit": "leases", "scope": "registry", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
+    {"name": "emulator_source_files_changed", "value": 0, "unit": "files", "scope": "campaign", "semantics": "delta", "observed_at": "completion", "reset_boundary": null},
+    {"name": "supervisor_source_files_changed", "value": 0, "unit": "files", "scope": "campaign", "semantics": "delta", "observed_at": "completion", "reset_boundary": null}
+  ],
+  "measurement_note": "The eleven launches comprise two single-instance integration attempts, three instances in each of two interrupted qualification runs, and three instances in the completed run; every emulator from every run was shut down and released, and the two interrupted runs are the interruption evidence rather than waste. The five refused isolation attempts were made against a live reservation and left the owner unchanged. Supervisor source files were deliberately not modified, so the existing campaign-registry and execution-integrity contracts keep their schema and semantics.",
+  "private_evidence": "The private registry, machine directories, evidence destinations, controller token files, worker logs and raw driver scripts stay outside Git. Capacity and native results are published as the sanitized receipts in docs/evidence/concurrent-emulator-lab-001/."
+}

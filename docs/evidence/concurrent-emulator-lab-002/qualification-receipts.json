@@ -1,0 +1,80 @@
+{
+  "schema": "concurrent-emulator-lab-corrections-1",
+  "campaign_id": "concurrent-lab-002-corrections",
+  "observed_at_utc": "2026-12-02",
+  "base_revision_of_corrected_work": "0b0eb7e0a434cfeee5cb3069bdd9c8cf4f134732 plus the correction commit on the same branch",
+  "supersedes_for_ownership_semantics": "docs/research/concurrent-emulator-laboratory-001.md",
+  "preserved_from_001": "The 001 report and its receipts remain the record of the three-instance native run at 0b0eb7e and are not retroactively attributed to this implementation.",
+  "sanitization": "No machine paths, evidence directories, tokens, process identities or private registry contents. Only states, counts, derived digests and public identities are published.",
+  "portable_qualification": {
+    "command": "python -m unittest over tests/portable/test_lab_*.py",
+    "tests_passing": 91,
+    "tests_by_module": {
+      "test_lab_resources.py": 33,
+      "test_lab_concurrency.py": 10,
+      "test_lab_cli.py": 11,
+      "test_lab_capacity.py": 7,
+      "test_lab_review_corrections.py": 30
+    },
+    "tests_failing": 0,
+    "existing_regressions": {
+      "test_86box_launch.py": {"tests": 5, "result": "pass", "note": "the tools/86box_launch.py compatibility shim keeps the qualified launch construction unchanged"},
+      "test_lab_storage.py": {"tests": 10, "result": "pass"}
+    }
+  },
+  "corrections": [
+    {"finding": 1, "defect": "a failed launch could abandon a live emulator", "status": "corrected",
+     "mechanism": "spawn receipt written before the readiness wait, identity recovered on every exit path, uncertain state retains leases and capacity, failed reserved for pre-spawn refusals"},
+    {"finding": 2, "defect": "shutdown mutated before authenticating the full tuple", "status": "corrected",
+     "mechanism": "one authenticate() checks campaign, controller and token before the client is constructed",
+     "negative_controls": ["wrong campaign", "wrong token", "revoked token"], "socket_opened_in_controls": false},
+    {"finding": 3, "defect": "reservations overwrote each other's holds", "status": "corrected",
+     "mechanism": "holds keyed by reservation; exclusive identities conflict across reservations of one campaign; release --resource refuses ambiguous ownership"},
+    {"finding": 4, "defect": "registry commit truncated before writing", "status": "corrected",
+     "mechanism": "sibling temporary file, flush, fsync, atomic os.replace, bounded retry on Windows sharing contention",
+     "mutation_control": "in-place truncation destroys the registry and the loader refuses it rather than treating it as empty"},
+    {"finding": 5, "defect": "launcher verification was campaign-wide and replayable", "status": "corrected",
+     "mechanism": "exact-reservation resource proof plus a one-shot launch ticket whose digest is stored and spent before spawn",
+     "enforcement_boundary": "the launcher without --lab-* arguments is documented as outside the registry's enforcement boundary; no security isolation between processes on one Windows account is claimed"},
+    {"finding": 6, "defect": "recovery accepted uncertain instances", "status": "corrected",
+     "mechanism": "one lifecycle rule shared by release, per-resource release, recovery, capacity and exclusive-host acquisition"},
+    {"finding": 7, "defect": "resource identity was incomplete", "status": "corrected",
+     "mechanism": "host label and MachineGuid aliasing, nested writable directory detection, hardlink identity by file index, configuration-referenced media checked against declarations",
+     "unverifiable_recorded": ["hardlinks created after reservation", "files a guest writes unnamed by configuration", "cross-host identity claims"]},
+    {"finding": 8, "defect": "wildcard probe bind and installed-wheel launcher resolution", "status": "corrected",
+     "mechanism": "loopback-only probe that refuses wildcard hosts; launcher moved into the package with a compatibility shim and a resolution command that reports file and digest"}
+  ],
+  "native_confirmation": {
+    "scope": "one disposable clone, one instance at a time, bounded",
+    "concurrent_instances": 1,
+    "steps": [
+      {"step": "first launch", "launcher_state": "startup_failed", "launcher_error": "timed out",
+       "process_left_running_by_design": true, "registry_state": "uncertain",
+       "process_identity_recorded": true, "leases_retained": 6,
+       "counted_toward_capacity": true, "release_refused": true},
+      {"step": "wrong-campaign shutdown against the uncertain instance", "exit_code": 2,
+       "error": "OwnershipError", "emulator_still_reachable_afterwards": true},
+      {"step": "verified stop and release", "process_verdict": "not-found", "resources_released": 6,
+       "attested": false},
+      {"step": "clean launch with a longer readiness window", "receipt_state": "ready",
+       "held_at_ms": 0, "advanced_ms": 4000, "framebuffer_captured": true},
+      {"step": "clean shutdown", "process_verdict": "not-found"},
+      {"step": "clean release", "resources_released": 6, "attested": false}
+    ],
+    "final": {"reservations": 0, "leases": 0, "emulator_processes": 0},
+    "interpretation": "Under the 001 implementation the first step would have been recorded failed with no process identity, released on request, and left a live emulator holding the machine directory."
+  },
+  "not_qualified": [
+    "pointer input",
+    "bidirectional serial communication between two stations",
+    "concurrent multi-instance operation of the corrected build",
+    "capacity re-measurement",
+    "any security isolation between processes sharing one Windows account"
+  ],
+  "limitations": [
+    "the corrected lifecycle was confirmed with one instance at a time; three-instance concurrency remains the 001 evidence at 0b0eb7e",
+    "pointer and serial cells remain explicitly unqualified and were not attempted",
+    "the readiness window needed by a cold clone can exceed the 20-second default, which is the condition that used to abandon processes; --timeout is the documented remedy",
+    "no hosted CI was polled and nothing was merged"
+  ]
+}

@@ -1,0 +1,173 @@
+{
+  "schema": "concurrent-emulator-lab-integration-1",
+  "campaign_id": "concurrent-lab-003-hosted-integration",
+  "observed_at_utc": "2026-12-02",
+  "corrected_head_under_review": "d7a9a4ad1528c63356e60db8b05e5e11850f2d4c",
+  "reviewed_base": "7b260be",
+  "preserved_from_002": "The corrected ownership implementation and the single-instance native lifecycle qualification are unchanged. Report 001 and its receipts remain the record of the original three-instance run at 0b0eb7e and are not retroactively attributed to the corrected implementation.",
+  "sanitization": "No machine paths, tokens, process identities, evidence directories or registry contents. Only public job identifiers, states, counts, verdicts and derived digests are published.",
+  "hosted_workflow": {
+    "id": "46798533286",
+    "legs": [
+      {"name": "changes", "job": "143178663999", "result": "pass"},
+      {"name": "ubuntu-latest / Python 3.13", "job": "143178756717", "result": "fail"},
+      {"name": "ubuntu-latest / Python 3.14", "job": "143178756724", "result": "fail"},
+      {"name": "windows-latest / Python 3.13", "job": "143178756743", "result": "fail"},
+      {"name": "windows-latest / Python 3.14", "job": "143178756726", "result": "pass"}
+    ]
+  },
+  "failures": [
+    {
+      "id": "fixture-permissions",
+      "legs": ["143178756717", "143178756724"],
+      "test": "test_lab_review_corrections.AtomicPersistenceTests.test_mutation_control_a_truncating_implementation_loses_the_registry",
+      "observed": "PermissionError: expected current-user-only storage permissions at _private_storage._check_permissions, raised before content validation",
+      "cause": "the truncated copy was created with Path.write_bytes, so it carried default permissions and the private-storage guard refused it first",
+      "disposition": "corrected",
+      "correction": "the fixture is written through private_file(..., write=True); the guard is unchanged and still asserted against an ordinary file with identical bytes on POSIX; both truncated fixtures now reach ResourceError('lab registry is unreadable')",
+      "attributable_to_this_branch": true
+    },
+    {
+      "id": "delayed-ack-child-status",
+      "legs": ["143178756743"],
+      "test": "test_supervisor_driver.ExperimentalLabTests.test_lost_acknowledgment_never_launches_or_sends_again",
+      "mode": "delayed-ack",
+      "observed": "AssertionError: 'alive' not found in ('stopped', 'not-found') at the child_status assertion",
+      "disposition": "independent-defect-documented",
+      "attributable_to_this_branch": false,
+      "evidence": {
+        "source_equivalence_to_reviewed_base": [
+          "src/deskmate_formats/supervisor/driver.py",
+          "src/deskmate_formats/supervisor/protocol.py",
+          "src/deskmate_formats/supervisor/synthetic_peer.py",
+          "src/deskmate_formats/observer/process_health.py",
+          "tests/portable/test_supervisor_driver.py"
+        ],
+        "local_unloaded_runs": {"runs": 6, "failures": 0},
+        "local_loaded_reproduction": {
+          "contention": "four synthetic CPU-burning processes",
+          "runs": 5,
+          "matching_failures": 1,
+          "trace": {
+            "close_returned_normally": true,
+            "close_elapsed_seconds": 0.51,
+            "popen_returncode": 0,
+            "verify_process_immediately_after": "alive",
+            "driver_reason": "child-exit-not-verified"
+          }
+        },
+        "same_test_other_leg": "windows-latest / Python 3.14 passed in the same hosted run"
+      },
+      "not_done_here": ["timeout increases", "assertions relaxed", "speculative retries", "laboratory code changed to mask it"]
+    }
+  ],
+  "codeql": {
+    "rule": "py/bind-socket-all-network-interfaces",
+    "initial_alert": 3,
+    "initial_anchor": "src/deskmate_formats/lab/resources.py:1596",
+    "initial_flagged_values": [
+      {"path": "tests/portable/test_lab_resources.py", "value": "", "kind": "negative fixture"},
+      {"path": "tests/portable/test_lab_review_corrections.py", "value": "0.0.0.0", "kind": "negative fixture"},
+      {"path": "tests/portable/test_lab_review_corrections.py", "value": "", "kind": "negative fixture"},
+      {"path": "tests/portable/test_lab_review_corrections.py", "value": "::", "kind": "negative fixture"}
+    ],
+    "reachable_wildcard_bind_in_production": false,
+    "disposition": "false-positive-documented",
+    "sequence": [
+      {"head": "d7a9a4a", "alerts": [3], "shape": "computed host at the sink"},
+      {"head": "ee8a9dd", "alerts": [4, 5], "shape": "literal loopback tuples", "attributed_source": "tests/portable/test_lab_resources.py probe-test port string"},
+      {"head": "7cf6fe7", "alerts": [6, 7], "shape": "helper with no string parameter", "attributed_source": "same test port string"}
+    ],
+    "conclusion": "the query documents s.bind(('84.68.10.12', 8080)) as the secure form, which is the shape used here; the only addresses reaching either bind site are the literals 127.0.0.1 and ::1, and every other host raises ResourceError before the helper is called",
+    "code_suppression_added": false,
+    "dismissed_by_this_campaign": false,
+    "remaining_open_alerts": [6, 7],
+    "owner_action": "dismiss alerts 6 and 7 as false positives with this analysis attached, or accept the query limitation"
+  },
+  "review_threads": [
+    {"topic": "uncertain launch ownership", "path": "src/deskmate_formats/lab/launch.py", "disposition": "corrected",
+     "mechanism": "spawn receipt before readiness wait with --receipt; _settle records uncertain with the receipt PID and identity; uncertain holds leases, counts capacity and blocks release, per-resource release, recovery and exclusive-host acquisition; failed reserved for refusals that spawned nothing"},
+    {"topic": "same-controller reservations", "path": "src/deskmate_formats/lab/resources.py", "disposition": "corrected",
+     "mechanism": "holders pruned and keyed by reservation_id; exclusive identities conflict across reservations of one campaign; release --resource refuses ambiguous ownership"},
+    {"topic": "wildcard socket binding", "path": "src/deskmate_formats/lab/resources.py", "disposition": "false positive documented; open alerts left for owner dismissal"}
+  ],
+  "settlement_correction": {
+    "reviewed_head": "60b7bda933c72cccebefcd329553fa50ec111b9a",
+    "defect": "_settle classified a nonzero launcher exit with no readable spawn receipt as a releasable 'failed', although lab/launcher.py calls Popen before writing the receipt, so a lost, truncated, malformed, unreadable or foreign record can hide a live emulator",
+    "correction": [
+      "only the pre-Popen region of lab/launcher.py publishes state 'refused-before-spawn' for the attempt, with reservation, instance, port, ticket digest and error",
+      "launch.py::_settle requires lab_reservation, lab_instance, port and lab_ticket_sha256 to match the ordered attempt before any receipt content is authoritative",
+      "'failed' additionally requires a pre-spawn refusal state, no PID, a nonzero launcher exit and no timeout; every other outcome is 'uncertain'"
+    ],
+    "regressions": [
+      {"test": "test_a_nonzero_exit_without_a_refusal_record_is_uncertain", "evidence": "a synthetic child stays alive while the launcher exits nonzero with no record; state uncertain without a PID; release, per-resource release, recovery and exclusive-host acquisition all refused; capacity slot retained"},
+      {"test": "test_a_truncated_receipt_is_not_a_refusal", "evidence": "a truncated write settles uncertain and release is refused"},
+      {"test": "test_a_receipt_for_another_attempt_is_not_authoritative", "evidence": "four cases (ticket digest, instance, reservation, port); no PID is adopted and the state is uncertain"},
+      {"test": "test_a_refusal_record_for_another_attempt_is_not_releasable", "evidence": "a refusal for a different attempt settles uncertain and cannot release"},
+      {"test": "test_a_refusal_record_with_a_successful_exit_is_uncertain", "evidence": "contradictory evidence is never promoted to a releasable failure"},
+      {"test": "test_a_pre_spawn_refusal_is_recorded_for_the_attempt_that_ordered_it", "evidence": "the real launcher writes the refusal record for the attempt that ordered it"},
+      {"test": "test_refused_before_spawn_is_failed_and_releasable", "evidence": "rewritten control: publishes the launcher's own refusal, then proves release, capacity return and exclusive-host acquisition"}
+    ],
+    "mutation_control": {"restored_rule": "refused = any nonzero launcher exit", "receipt_tests_failing_under_it": 3},
+    "preserved": [
+      "native lifecycle evidence (reports 001 and 002)",
+      "Ubuntu fixture permission correction",
+      "Windows delayed-ack independent-defect documentation",
+      "CodeQL false-positive disposition for open alerts 6 and 7"
+    ],
+    "live_emulator_experiment": "none; the correction is exercised with synthetic children and the real launcher's refusal path"
+  },
+  "refusal_authority_correction": {
+    "reviewed_head": "63a91ef1b3001712a60083706f8f6e3682c5490f",
+    "defect": "the launcher published a pre-Popen refusal without having redeemed the launch ticket, so a rejected or replayed invocation could write the same attempt identity to the legitimate invocation's receipt destination and establish that no emulator existed; an invalid pid value was also accepted as pid absence",
+    "correction": [
+      "lab/launcher.py redeems the one-shot ticket before any other ticketed step and publishes a refusal only when this invocation performed that redemption; a legacy launch, which has no ticket, publishes no settlement evidence",
+      "the refusal write is exclusive, so an existing record for the attempt is never replaced, and the claims-against-declared-media refusal now follows redemption",
+      "lab/launch.py::_settle requires the refusal record to contain no pid key at all; a null, string, boolean, zero, negative or out-of-range pid is an unverifiable claim and settles uncertain"
+    ],
+    "regressions": [
+      {"test": "test_a_rejected_replay_creates_no_refusal_record", "evidence": "with the ticket already spent, the real launcher is refused during redemption and creates no record; Popen is never reached"},
+      {"test": "test_a_replayed_invocation_cannot_overwrite_the_attempts_receipt", "evidence": "the legitimate invocation spawns a surviving synthetic child and leaves a receipt naming its pid; the replay is refused, the receipt stays byte-identical, and settling that record with a nonzero exit is uncertain with the pid and refuses release"},
+      {"test": "test_a_refusal_never_replaces_an_existing_receipt", "evidence": "a redeemed invocation that refuses pre-spawn leaves an existing receipt untouched"},
+      {"test": "test_a_pre_spawn_refusal_is_recorded_for_the_attempt_that_spent_the_ticket", "evidence": "rewritten control: the real launcher publishes the refusal only after redemption, the record carries the attempt identity and no pid, and the ticket is then unspendable"},
+      {"test": "test_a_refusal_record_with_an_invalid_pid_is_not_an_absence", "evidence": "six shapes (string, null, zero, negative, boolean, out of range) settle uncertain and cannot release"}
+    ],
+    "mutation_controls": {
+      "publish_without_redemption": "fails the no-record replay control",
+      "overwriting_refusal_write": "fails the surviving-receipt control",
+      "both_restored": "fails both replay controls",
+      "invalid_pid_as_absence": "fails all six invalid-pid subtests"
+    },
+    "preserved": [
+      "missing, truncated, foreign and unreadable receipt corrections from the prior round",
+      "native lifecycle evidence (reports 001 and 002)",
+      "Ubuntu fixture permission correction",
+      "Windows delayed-ack independent-defect documentation",
+      "CodeQL false-positive disposition for open alerts 6 and 7"
+    ],
+    "live_emulator_experiment": "none; a real temporary registry and the real launcher are exercised with a synthetic child"
+  },
+  "portable_qualification": {
+    "lab_tests_passing": 101,
+    "tests_by_module": {
+      "test_lab_resources.py": 33,
+      "test_lab_concurrency.py": 10,
+      "test_lab_cli.py": 11,
+      "test_lab_capacity.py": 7,
+      "test_lab_review_corrections.py": 40
+    },
+    "tests_failing": 0,
+    "qualification_command": "tests/portable/test_lab*.py over 111 tests with 10 existing test_lab_storage tests included",
+    "existing_regressions": {
+      "test_86box_launch.py": {"tests": 5, "result": "pass"},
+      "test_lab_storage.py": {"tests": 10, "result": "pass"}
+    }
+  },
+  "preserved_unqualified": [
+    "pointer input",
+    "bidirectional serial between two stations",
+    "concurrent operation of the corrected build, which is qualified with one instance at a time",
+    "capacity for the corrected build, not re-measured",
+    "security isolation between processes sharing one Windows account, never claimed"
+  ]
+}
