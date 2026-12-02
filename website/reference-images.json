@@ -2886,7 +2886,7 @@
       "origin": "documentary-software-ui-capture",
       "source_id": "fr07-express-font-list",
       "caption": "Express Publisher 1.00 Choose Font after two structurally valid FF1 faces were copied into C:\\EXPRESS\\FONT: the Typeface list still offers only the four faces recorded in its own SLVEFONT.DAT database.",
-      "alt": "Express Publisher Choose Font dialog on a blank document, listing Typeface Cobb, Dixon, Marin and Springer, sizes 6 to 14 points and Plain, Bold, Italic and Underline attributes.",
+      "alt": "Express Publisher Choose Font dialog on a blank document, listing Typeface Cobb, Dixon, Marin, and Springer, sizes 6 to 14 points and Plain, Bold, Italic, and Underline attributes.",
       "rights_note": "Native capture of Express Publisher 1.00 under the operator's 2026-11-21 documentary-image authorization. Interface: Power Up! Software Corporation; bundled DeskMate runtime and FF1 resources: Tandy Corporation. Original vendor rights are retained and not relicensed; the document is the application's empty untitled page.",
       "page_id": "research.express-publisher-fonts",
       "section_heading": "Registered faces only"
@@ -3051,7 +3051,7 @@
       "origin": "documentary-software-ui-capture",
       "source_id": "fr07b-express-font-install",
       "caption": "Select Fonts after the documented procedure installed the shipped Dingbat2 face: Available offers the five catalogue-accounted vendor faces out of the seven FF1 files present, and Installed lists the five SLVEFONT records. Neither project-built face appears, and a byte-identical Dingbat2 copy under a second filename is also unlisted; that duplicate repeats an installed identity, so it does not show which condition the installer tests.",
-      "alt": "Select Fonts dialog with Available Fonts listing Cobb, Dingbat2, Dixon, Marin and Springer and Installed Fonts listing the same five, above INSTALL and CANCEL buttons.",
+      "alt": "Select Fonts dialog with Available Fonts listing Cobb, Dingbat2, Dixon, Marin, and Springer and Installed Fonts listing the same five, above INSTALL and CANCEL buttons.",
       "rights_note": "Native capture of the Express Publisher 1.00 installation and font utility under the operator documentary-image authorization of 2026-11-21. Interface: Power Up! Software Corporation; bundled DeskMate runtime and FF1 resources: Tandy Corporation. Original vendor rights are retained and not relicensed. No font bytes, database record or manual page is reproduced; the font directory holds only commercial faces the application shipped with and the two campaign-owned synthetic FF1 files.",
       "page_id": "research.express-publisher-fonts",
       "section_heading": "What the installer accepts"
@@ -3150,8 +3150,8 @@
       "height": 480,
       "origin": "documentary-software-ui-capture",
       "source_id": "fr07c-A5-choose-font-after",
-      "caption": "Express Publisher Choose Font list after the shipped Dingbat2 was registered natively: Cobb, Dingbat2, Dixon, Marin and Springer, one more entry than the same list held before registration.",
-      "alt": "Express Publisher application window at 640x480 with the Choose Font dialog open and five typeface names in its list: Cobb, Dingbat2, Dixon, Marin and Springer.",
+      "caption": "Express Publisher Choose Font list after the shipped Dingbat2 was registered natively: Cobb, Dingbat2, Dixon, Marin, and Springer, one more entry than the same list held before registration.",
+      "alt": "Express Publisher application window at 640x480 with the Choose Font dialog open and five typeface names in its list: Cobb, Dingbat2, Dixon, Marin, and Springer.",
       "rights_note": "Native Express Publisher 1.00 framebuffer capture, unaltered, showing this campaign’s own synthetic page text and vendor face names. Historical UI documentation under the operator’s 2026-11-21 authorization. Original interface: Power Up! Software Corporation and Tandy Corporation. Original vendor rights are retained.",
       "page_id": "research.express-publisher-catalogue-registration-20261202",
       "section_heading": "Express Publisher catalogue membership and application-level typeface qualification (FR-07C)"
@@ -3167,7 +3167,7 @@
       "origin": "documentary-software-ui-capture",
       "source_id": "fr07c-B1d-lists",
       "caption": "The Font Install Select Fonts dialog with MEMO.FF1 staged as a copy of DINGBAT2.FF1: Available Fonts now holds six entries including Memo, named from the catalogue record for that filename rather than from the Dingbat2 identity inside the file.",
-      "alt": "Express Publisher Font Install Select Fonts dialog with two list boxes: Available Fonts listing Cobb, Dingbat2, Dixon, Marin, Memo and Springer, and Installed Fonts listing Cobb, Dixon, Marin and Springer.",
+      "alt": "Express Publisher Font Install Select Fonts dialog with two list boxes: Available Fonts listing Cobb, Dingbat2, Dixon, Marin, Memo, and Springer, and Installed Fonts listing Cobb, Dixon, Marin, and Springer.",
       "rights_note": "Native Express Publisher 1.00 framebuffer capture, unaltered, showing this campaign’s own synthetic page text and vendor face names. Historical UI documentation under the operator’s 2026-11-21 authorization. Original interface: Power Up! Software Corporation and Tandy Corporation. Original vendor rights are retained.",
       "page_id": "research.express-publisher-catalogue-registration-20261202",
       "section_heading": "Express Publisher catalogue membership and application-level typeface qualification (FR-07C)"

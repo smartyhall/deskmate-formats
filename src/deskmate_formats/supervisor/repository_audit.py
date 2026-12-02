@@ -40,6 +40,13 @@ MAX_LISTENING_FRAMES = 20 * 48_000
 MAX_MILESTONE_BYTES = 26 * 1024 * 1024
 MAX_LISTENING_BYTES = 128 * 1024 * 1024
 DATA_EXT = {'.cal', '.cln', '.adr', '.fil', '.pcl', '.doc', '.fig', '.wks', '.snd', '.sng'}
+#: Express Publisher native pages are .EPD, an extension no other fixture uses.
+#: Path-specific, like the .bin transfer specimens: an unreviewed .epd
+#: elsewhere remains an unexpected fixture extension.
+EXPRESS_PUBLISHER_EPD = {
+    'express-publisher/fr07c-saved-page.epd',
+}
+
 #: Exact native-transfer specimens whose guest names end in .bin. Path-specific:
 #: an unreviewed .bin elsewhere remains an unexpected fixture extension.
 TELECOM_TRANSFER_BIN = {
@@ -488,7 +495,7 @@ def fixture_manifest():
                 and name not in MARKER_FF1
                 and name not in SYNTHETIC_NOTE_STORAGE and name not in SYNTHETIC_PRINT_COMPANION
                 and name not in SYNTHETIC_MID and name not in SYNTHETIC_HDS
-                and name not in TELECOM_TRANSFER_BIN):
+                and name not in TELECOM_TRANSFER_BIN and name not in EXPRESS_PUBLISHER_EPD):
             raise ValueError('unexpected fixture extension: ' + name)
         if (FIXTURE_DIR / name).as_posix() in index or not re.fullmatch(r'[0-9a-f]{64}', str(item.get('sha256', ''))):
             raise ValueError('duplicate or invalid fixture digest: ' + name)

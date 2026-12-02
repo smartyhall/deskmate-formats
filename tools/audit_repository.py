@@ -44,7 +44,7 @@ DATA_EXT = {'.cal', '.cln', '.adr', '.fil', '.pcl', '.doc', '.fig', '.wks', '.sn
 #: Path-specific, like the .bin transfer specimens: an unreviewed .epd
 #: elsewhere remains an unexpected fixture extension.
 EXPRESS_PUBLISHER_EPD = {
-    'express-publisher/fr07c-dingbat2-page.epd',
+    'express-publisher/fr07c-saved-page.epd',
 }
 
 #: Exact native-transfer specimens whose guest names end in .bin. Path-specific:

@@ -7,9 +7,10 @@ it left open in
 [FR-07](format-readiness/campaigns/07-ff1-cross-application.md). It keeps
 FR-07B's six states apart — registration, installer visibility, application
 visibility, rendering, metrics consumption and document persistence — and
-reports each one separately, because the campaign observed the first four for
-the shipped control face and did not reach the last two for any project-built
-face.
+reports each one separately, because the campaign observed registration,
+installer visibility, application visibility and text persistence for the
+shipped control face, did not establish rendering, and reached neither of the
+last two for any project-built face.
 
 The campaign reached three results and stopped at a fourth:
 
@@ -17,10 +18,13 @@ The campaign reached three results and stopped at a fourth:
    FR-07B recorded, and the repair contradicted one FR-07B statement: `C:\DOS`
    *does* hold `MOUSE.COM` and `MOUSE.SYS`. After loading the driver and
    verifying it cold, Express Publisher's pointer-driven menus became usable.
-2. **The shipped face reaches the application.** Reproducing the `DINGBAT2`
-   registration changed `SLVEFONT.DAT` byte-identically to FR-07B, and the
-   application's own Choose Font list then offered the new face, rendered it,
-   and saved a document that reopened cold.
+2. **The shipped face reaches the application's list.** Reproducing the
+   `DINGBAT2` registration changed `SLVEFONT.DAT` byte-identically to FR-07B,
+   and the application's own Choose Font list then offered the new face. A page
+   typed in the editor saved and reopened cold with its text intact. Which
+   face the application applied to that line is **not established**: §2 records
+   why the earlier "boxed glyphs" reading does not survive the retained
+   frames.
 3. **The catalogue, not the font file, decides what an entry is.** With vendor
    `DINGBAT2.FF1` bytes copied to `MEMO.FF1` in a clone where Dingbat2 was not
    registered, the installer offered a sixth face named **Memo** — the
@@ -38,7 +42,7 @@ The campaign reached three results and stopped at a fourth:
 | Was the guest pointer qualified after a cold boot? | **Yes, after repair.** The clone booted with no `INT 33h` handler; appending `DEVICE=C:\DOS\MOUSE.SYS` and rebooting produced the Logitech 6.00 banner, a resident segment, live motion and working button counters. | F49, cold-boot and `MDIAG` captures |
 | Does the repair contradict FR-07B? | **Yes, on one point.** FR-07B recorded that no `MOUSE` file exists in `C:\DOS`; that directory holds `MOUSE.COM` (34,295 bytes) and `MOUSE.SYS` (34,499 bytes). Its other claim — `CONFIG.SYS` loaded no driver — was correct. | Directory listing of the clone, F49 |
 | Does a registered face appear in the application's own Choose Font list? | **Yes.** Before registration the list held Cobb, Dixon, Marin and Springer; after it held those four plus Dingbat2. | F51 and F52, application captures |
-| Does the application render with it? | **Yes.** The typed line, selected and given Dingbat2, re-rendered in the face's boxed glyphs. | F53 |
+| Does the application render with it? | **Not established.** The Choose Font selection bar stayed on Marin in both post-registration dialogs, and the two frames that read as boxed show the line white-on-black inside a selection band. The apply step's own receipt records that the application action was not observed. | F53 |
 | Does the document keep the text? | **Yes.** Saved as `UNTITLED.EPD` (3,260 bytes), extracted, then cold-reopened with the line intact. | F54 and F55 |
 | Does the document keep the face? | **Not observed.** The cold-reopened page drew the same line in the default face. Whether the file stored no face reference or the load fell back is not resolved; the `.EPD` face field is unidentified. | F55 |
 | Does a catalogue filename with absent content behave like the catalogued face? | **Yes, for listing and for the record written.** `MEMO.FF1` (Dingbat2 bytes, identity 185) was offered as **Memo** and installing it wrote Memo's master record. | F57 and F58 |
@@ -50,8 +54,7 @@ The campaign reached three results and stopped at a fourth:
 
 The campaign ran under the concurrent emulator facility's reservation model
 ([emulator resource ownership](emulator-resource-ownership.md)) with its own
-campaign record, controller, reservation, machine directory
-`C:/DeskMateLab/machines/fr07c-express` and port `8786`. The running
+campaign record, controller and reservation, on port `8786`. The running
 Telecommunications campaign on ports `8801` and `8802` was never touched, and
 only one instance of the three-instance allowance was held at a time.
 
@@ -65,7 +68,7 @@ baseline was never launched.
 | --- | --- | --- | --- |
 | 1 | ~500,000 | F49-F50: preflight, `CONFIG.SYS` repair, cold-boot verification, pointer qualification | `base-repaired-1.img` `8841225d…` |
 | 2 | ~390,000 | F51-F52: Choose Font before, installer reproduction, `DINGBAT2` registration, Choose Font after | `stageA-registered.img` `63a49a23…` |
-| 3 | ~380,000 | F53-F54: apply Dingbat2, Save as, exit | `final-express.img` `6c82f2e8…` |
+| 3 | ~380,000 | F53-F54: attempt the face apply, Save as, exit | `final-express.img` `6c82f2e8…` |
 | 4 | ~60,000 | F55: cold reopen of the saved document | unchanged |
 | 5 | ~420,000 | F56-F58: stage `MEMO.FF1`, installer lists, install Memo | `phaseB-memo.img` |
 
@@ -121,7 +124,7 @@ The repaired derivative is kept as `base-repaired-1.img`
 (`8841225d71e60b98bb1dd8dc2cd361fb6c78cbdbf206eda0679f21e369a2e4a6`) with
 its parent recorded above. The sealed baseline was not modified.
 
-## 2. Phase A — the shipped control face, end to end (F50-F55)
+## 2. Phase A — the shipped control face in the application (F50-F55)
 
 ### Installer-level reproduction (F51)
 
@@ -150,13 +153,38 @@ the application's list matched it here, but the two surfaces are read by
 different code paths and this campaign treats them as separate observations
 that happened to agree.
 
-### Rendering (F53)
+### Rendering (F53) — withdrawn
 
-Typing `FR07C DINGBAT` in a text frame, selecting the line, and choosing
-Dingbat2 from the fifth row of the list re-rendered the line in the face's
-boxed and bordered glyph shapes. Success at F52 and success at F53 are
-different facts: a face can be listed and not draw, and this campaign checked
-the second separately.
+This section originally read that choosing Dingbat2 from the fifth row of the
+list re-rendered the line in the face's boxed and bordered glyph shapes.
+Neither half of that survives the retained evidence.
+
+**The row was not the fifth.** The list is name-sorted, so after registration
+it holds Cobb, Dingbat2, Dixon, Marin and Springer: Dingbat2 is the second row
+and Springer the fifth. Both apply steps clicked y≈197, and the framebuffer
+taken straight after that click shows the pointer resting on the Dingbat2 row.
+The procedure therefore named the right entry; "fifth row" was a description
+error and not a different face.
+
+**The applied face is not established.** In that same frame the dialog's
+selection bar is still on Marin, exactly where it sat in the unregistered
+control, so the click reached the row but the list's own selection did not
+visibly move. The step's receipt records the click and then
+`"detail": "endpoint reached; application action is not observed"`: the
+campaign's own instrument never witnessed what the application did with it.
+
+**What followed OK is not a glyph substitution.** Three runs of this step
+produced two different text letterforms, and in the two frames that look boxed
+the line is drawn white on black inside a band spanning the selected text.
+Those two frames' ink bitmaps occupy the same 234×20 extent with the same
+3,226 pixels — that is the text-selection highlight this record originally
+read as "boxed and bordered glyph shapes", not dingbat glyphs. Face identity
+is not inferred from glyph appearance here.
+
+Rendering is therefore **not established**, and no claim is made that the
+application drew Dingbat2 on the page. F52 stands on its own: the application's
+list gained the registered face. A face can be listed and not draw, and this
+campaign did not establish the second.
 
 ### Document persistence (F54-F55)
 
@@ -201,10 +229,15 @@ Both sides of this probe were measured.
 Adding one file added exactly one entry, and the entry is named **Memo** — the
 catalogue record that the *filename* addresses — not **Dingbat2**, which is the
 identity inside the file. The classifier therefore does not take an entry's
-name from the FF1. This also separates F44's confound: FR-07B's duplicate test
-was not listed because that identity was already installed, not because a
-duplicate name is always rejected; here nothing was installed and the copied
-file was listed under the catalogue's name for its filename.
+name from the FF1.
+
+This does **not** settle F44. FR-07B's duplicate test copied `DINGBAT2.FF1` to
+`MYFACE.FF1`, a filename no master record addresses; this campaign copied the
+same bytes to `MEMO.FF1`, a filename record 5 does address. The two probes
+differ in catalogue membership, and the two campaigns also differ in previous
+registration state — Dingbat2 was installed in FR-07B and absent here — so this
+result does not isolate which of those factors kept F44's copy off the list.
+F44's rejection cause stays unresolved.
 
 ### The notice is not a per-file verdict (F57)
 
@@ -270,7 +303,7 @@ resume.
 | Registration | **observed** (F51), byte-identical to FR-07B | **not observed** |
 | Installer visibility | **observed** (F51): Available and Installed | **not observed** |
 | Application visibility | **observed** (F52): Choose Font 4 → 5 | **not observed** |
-| Rendering | **observed** (F53): boxed glyphs on the page | **not observed** |
+| Rendering | **not established** (F53): applied face unresolved | **not observed** |
 | Document persistence | **text yes, face not observed** (F54-F55) | **not observed** |
 | Metrics consumption | **not measured** | **not measured** |
 
@@ -287,7 +320,7 @@ Cells continue FR-07B's F40-F48.
 | F50 | Reproduce the installer on the repaired clone | **done**: Available 5, Installed 4, notice as FR-07B recorded |
 | F51 | Register the shipped `DINGBAT2` | **done**: `SLVEFONT` 4,324 → 5,405, `cc2bd238…`, identical to FR-07B; `MSTRFONT` unchanged |
 | F52 | Read Express Publisher's own Choose Font list | **done**: 4 faces before, 5 after, Dingbat2 added in alphabetical position |
-| F53 | Apply Dingbat2 to a typed line | **done**: line re-rendered in boxed glyphs |
+| F53 | Apply the face at the Dingbat2 row to a typed line | **not established**: the click reached the row, the list selection stayed on Marin, no frame shows a glyph substitution |
 | F54 | Save the page through `Save as...` | **done**: `UNTITLED.EPD`, 3,260 bytes, `f01a9c68…` |
 | F55 | Cold reopen the saved page | **done**: text present, face drawn as default |
 | F56 | Copy `DINGBAT2.FF1` to `MEMO.FF1` in an unregistered clone | **done**: 105,653 bytes staged, `DIR` confirms |
@@ -337,7 +370,10 @@ Operational notes for the next session, all observed here:
   token, config, port and evidence paths until `release` runs.
 - **`launch` needs `--registry`.** Without it the CLI raises
   `TypeError: ... not 'NoneType'` at `Path(registry_dir)` *after* marking the
-  instance `starting`, which strands it until an attested release.
+  instance `starting`, which strands it until an attested release. This is a
+  defect in the laboratory launcher, reported as a separately scoped
+  infrastructure issue; no laboratory infrastructure is changed by this
+  campaign.
 - **Remove a stale `automation.token`** from the machine directory after the
   previous process is proven gone, or the launcher refuses with "token already
   exists".
@@ -352,11 +388,14 @@ Operational notes for the next session, all observed here:
 
 Everything published from this campaign is derived from synthetic page content
 or is an ordinary application screenshot. The saved document
-`fr07c-dingbat2-page.epd` contains the text `FR07C DINGBAT` and Express
-Publisher's own object framing; it carries **no** font data, no licensed
-artwork and no personal information, and it is a native save of a document this
-campaign typed. It is published as a synthetic specimen with its hash so the
-reopen result can be checked against the bytes.
+`fr07c-saved-page.epd` contains the text `FR07C DINGBAT` and Express
+Publisher's own object framing; the committed bytes contain no face name, no
+`FF1`, `MSTRFONT` or `SLVEFONT` reference and no embedded outline, so it
+carries **no** font data, no licensed artwork and no personal information, and
+it is a native save of a document this campaign typed. Because which face the
+application applied to that line is not established, it is published as a
+synthetic specimen of the stored text with its hash, not as a rendering
+specimen.
 
 The three site captures are ordinary framebuffer captures of Express Publisher
 1.00 and its Font Install dialog, showing this campaign's own synthetic page
@@ -379,5 +418,8 @@ exemplars.
   against the manifest hash by the repository audit.
 - The three published captures are unretouched PNGs from the campaign's frame
   store, each with its own SHA-256 in the site manifest.
+- The packaged audit (`src/deskmate_formats/supervisor/repository_audit.py`)
+  and `tools/audit_repository.py` are byte-identical, checked in the checkout
+  and after a fresh wheel install rather than from the source tree.
 - `python tools/audit_repository.py` and `reuse lint` were run before handoff;
   results are recorded in the pull request.

@@ -178,7 +178,8 @@ open items. [FR-07C](../../express-publisher-catalogue-registration-20261202.md)
   and Phase D of FR-07C state the exact resume point.
 
 F30-F33's acceptance and persistence results are therefore unchanged for
-project-built faces; what changed is that application visibility, rendering and
-document persistence are now observed for a shipped face, and that the
+project-built faces; what changed is that application visibility and text
+persistence are now observed for a shipped face, that the face applied to the
+saved line is not established rather than observed, and that the
 `Unsupported fonts were found and ignored` notice is shown not to be a per-file
 verdict.

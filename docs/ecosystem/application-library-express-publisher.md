@@ -116,7 +116,7 @@ Installed list is exactly the `SLVEFONT` record set, and its Available list is
 the faces the master catalogue accounts for — five of the seven FF1 files
 present, because two structurally valid project-built files were refused. After
 the earlier campaign copied those two files into `C:\EXPRESS\FONT` and
-restarted, Choose Font… still offered only Cobb, Dixon, Marin and Springer, and
+restarted, Choose Font… still offered only Cobb, Dixon, Marin, and Springer, and
 both databases were unchanged afterwards.
 
 Registration therefore runs through `FONTINST.PDM`, which `INSTALL.PDM` calls
@@ -231,22 +231,25 @@ registration byte for byte (`SLVEFONT.DAT` 4,324 → 5,405 bytes,
 | Installer Available Fonts | Cobb, Dingbat2, Dixon, Marin, Springer | unchanged |
 | Installer Installed Fonts | Cobb, Dixon, Marin, Springer | unchanged |
 | Application Choose Font | Cobb, Dixon, Marin, Springer | Cobb, **Dingbat2**, Dixon, Marin, Springer |
-| Page rendering | — | the typed line redrawn in the face's boxed glyphs |
+| Page rendering | — | not established; no frame shows a glyph substitution |
 
 The application's list grew by exactly the registered face, so a registration
-that the installer records is visible to the application itself and can be
-rendered with. That is three separate observations — registration, listing and
-rendering — and the campaign keeps them separate because they fail
-independently.
+that the installer records is visible to the application itself. Registration
+and listing are kept as separate observations because they fail
+independently. Rendering is a third and was attempted, not observed: after the
+apply click the Choose Font selection bar still sat on Marin, the step's own
+receipt records that the application action was not observed, and no retained
+frame shows the face's glyphs. The campaign therefore makes no claim that the
+application drew the registered face.
 
-A page typed in that face, saved through `Save as...` and cold-reopened,
+A page typed in the editor, saved through `Save as...` and cold-reopened,
 separates persistence into two: the **text** survived (`UNTITLED.EPD`, 3,260
 bytes, `f01a9c68…`, stored line at offset 3038) and the **face assignment** did
 not visibly survive, because the reopened page drew the same line in the
 default face. Whether the save stored no face reference, stored one the load
 path could not resolve, or stored one the editor failed to draw was not
 resolved. The exact bytes are published as
-`tests/fixtures/application-generated/express-publisher/fr07c-dingbat2-page.epd`
+`tests/fixtures/application-generated/express-publisher/fr07c-saved-page.epd`
 so the reopen result can be checked against them.
 
 The same campaign also settled how a name addresses a catalogue record. With
@@ -286,13 +289,15 @@ offered and installed, so that notice is not a per-file verdict.
 
 ## Research opportunities
 
-- **Registration, application visibility and rendering are now observed for a
-  shipped face.** The [FR-07C
+- **Registration and application visibility are now observed for a shipped
+  face; rendering is not.** The [FR-07C
   record](../research/express-publisher-catalogue-registration-20261202.md)
   carries the native evidence: the repaired clone's pointer reached Express
   Publisher's own Choose Font list, which grew from four faces to five when the
-  shipped Dingbat2 was registered, and the face rendered on the page. The saved
-  page kept its text across a cold reopen but not visibly its face assignment.
+  shipped Dingbat2 was registered. Whether the application then drew that face
+  is unresolved — the list's selection stayed on Marin and no frame shows a
+  glyph substitution. The saved page kept its text across a cold reopen but not
+  visibly its face assignment.
   A matched probe then showed the catalogue, not the font file, naming an
   entry: `MEMO.FF1` holding Dingbat2 bytes was offered as **Memo** and
   installed Memo's master record. No project-built face registered, so metrics
