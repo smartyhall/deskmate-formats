@@ -32,6 +32,13 @@ The initial supplemental receipt contract (schema version 1) includes:
 
 ## Receipts
 
+- [Concurrent emulator laboratory 002 review corrections](freebuff-concurrent-lab-002-20261202-completion.json)
+  — receipt for the [corrections to qualification 001](../../research/concurrent-emulator-laboratory-002.md).
+  Measurements are eight corrected review findings, ninety-one portable tests with
+  thirty new regressions, three negative controls, two native launches of one
+  disposable clone and zero left-over leases, processes or displaced campaigns. The
+  concurrency evidence remains that of report 001 at the reviewed head and is not
+  re-attributed here. Pointer input and bidirectional serial stay unqualified.
 - [Concurrent emulator laboratory qualification 001 startup](freebuff-concurrent-lab-001-20261201-startup.json)
   and [completion](freebuff-concurrent-lab-001-20261201-completion.json)
   — receipts for the [concurrent emulator campaign](../../research/concurrent-emulator-laboratory-001.md).
@@ -66,6 +73,17 @@ The initial supplemental receipt contract (schema version 1) includes:
   conflict kept on both sides, the byte-identical comparison of the reviewed artefacts
   against `3e62a0b`, and the repository checks; it counts no experiment run and does not
   re-establish the earlier documentation review.
+- [CI invariant consolidation completion](freebuff-ci-invariant-consolidation-001-20261201-completion.json)
+  — receipt for CI-OPT-002b, the invariant consolidation that was investigated,
+  measured as a negative result and withdrawn (PR #264, unmerged). Measurements are
+  the hosted runs read read-only for the pre-change reference, one hosted run of the
+  experimental branch and one bounded local cold-cache `pip` comparison; billed CI
+  minutes and provider metering are absent rather than inferred, and every figure is
+  labelled measured, derived or projected. No workflow was dispatched.
+- [CI invariant consolidation documentation preservation](freebuff-ci-invariant-consolidation-docs-001-20261201-completion.json)
+  — receipt for the documentation-only change that preserved the negative result and
+  dropped the experimental implementation from the tree. No hosted run and no code
+  change; only the CI contract tests that already exist on `main` were executed.
 - [Format FR-03 Home Organizer container completion](freebuff-format-fr03-home-organizer-container-20261129.json)
   — receipt for the shared-container campaign. Measurements are the campaign's
   own eight native sessions, the measured corpus size and the focused suite;
@@ -410,6 +428,24 @@ The initial supplemental receipt contract (schema version 1) includes:
   classification fixes. The corpus, extraction results and page counts are
   unchanged and no OCR page was repeated; token, credit and allowance figures
   remain unknown and absent rather than inferred.
+- [Express Publisher font registration completion](freebuff-express-publisher-font-registration-001-20261201-completion.json)
+  — completion receipt for the
+  [FR-07B registration qualification](../../research/express-publisher-font-registration-20261201.md).
+  Two emulated sessions on loopback port 8785, totalling 1,018,186 emulated
+  milliseconds and 68,868 frames, ran the application's documented installation
+  procedure, registered the shipped Dingbat2 control face and recorded both
+  synthetic marker faces as refused. Measurements are the campaign's own file
+  and media hashes, its 243 database records, three manual pages read as
+  images, one Ghidra import, 24 decoder string-reference hits and three
+  published reference images; token, credit and allowance figures remain
+  unknown and absent rather than inferred. The receipt names the cells that
+  could not run and the single-factor catalogue probe that would add one
+  constraint rather than settle the remaining discriminator. Its
+  [review corrections](freebuff-express-publisher-font-registration-001-20261201-review-corrections.json)
+  receipt covers the round prompted by independent review: ten findings
+  dispositioned across the record, the application-library summary, the
+  completion receipt and the three published captions, with no emulator
+  launched and no hash, record comparison or capture changed.
 
 Freebuff's initial read-only evaluation reported that its agent tools did not
 expose model identity, context size or quota. The desktop model selector and

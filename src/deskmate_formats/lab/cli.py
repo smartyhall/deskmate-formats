@@ -144,6 +144,8 @@ def _parser():
     start.add_argument("--runtime", type=Path, default=launch.DEFAULT_RUNTIME)
     start.add_argument("--mode", choices=launch.MODES, default="visible")
     start.add_argument("--seed", type=int, default=1)
+    start.add_argument("--timeout", type=float, default=40,
+                       help="startup/window readiness window in seconds")
 
     stop = actions.add_parser("shutdown", allow_abbrev=False,
                               help="ask one instance to quit and verify it stopped")
@@ -159,9 +161,14 @@ def _parser():
     release.add_argument("--campaign", required=True)
     release.add_argument("--controller", required=True)
     release.add_argument("--token-file", required=True, type=Path)
-    release.add_argument("--reservation", required=True)
+    release.add_argument("--reservation")
+    release.add_argument("--resource",
+                         help="release one resource of that reservation instead of all of it")
     release.add_argument("--reason", required=True)
     release.add_argument("--require-descendants-stopped", action="store_true")
+    release.add_argument("--attest-stopped", action="store_true",
+                         help="record an operator attestation for an instance whose process "
+                              "identity was never collected; refuses to guess otherwise")
 
     diagnose = actions.add_parser("diagnose", allow_abbrev=False,
                                   help="explain interrupted or uncertain ownership")
@@ -186,6 +193,9 @@ def _parser():
     export = actions.add_parser("export", allow_abbrev=False,
                                 help="write a sanitized receipt (no private paths)")
     export.add_argument("--output", required=True, type=Path)
+
+    actions.add_parser("launcher", allow_abbrev=False,
+                       help="report the launcher this installation resolves and its digest")
     return parser
 
 
@@ -197,6 +207,12 @@ def _run(arguments):
         with resources.open_registry(registry_directory, create=True):
             pass
         return {"status": "created", "registry": "private"}
+
+    if action == "launcher":
+        # Proves that an *installed* command can find and run the launcher. Merely
+        # importing the package or printing --help does not: a repository-path
+        # resolution works in a checkout and fails in site-packages.
+        return launch.launcher()
 
     if action == "capacity":
         before = capacity.comparable(capacity.process_usage(arguments.pid))
@@ -322,11 +338,22 @@ def _run(arguments):
                                         arguments.confirm_descendants_stopped))
 
         if action == "release":
+            if arguments.resource is not None:
+                if arguments.reservation is None:
+                    raise resources.ResourceError("--resource needs --reservation")
+                return registry.release_resource(
+                    arguments.resource, campaign=arguments.campaign,
+                    controller=arguments.controller,
+                    token=_token_file(arguments.token_file), reason=arguments.reason,
+                    reservation=arguments.reservation)
+            if arguments.reservation is None:
+                raise resources.ResourceError("release needs --reservation or --resource")
             return registry.release(
                 arguments.reservation, campaign=arguments.campaign,
                 controller=arguments.controller, token=_token_file(arguments.token_file),
                 reason=arguments.reason,
-                require_descendants_stopped=arguments.require_descendants_stopped)
+                require_descendants_stopped=arguments.require_descendants_stopped,
+                attest_stopped=arguments.attest_stopped)
 
         if action == "export":
             payload = resources.public_receipt(registry)
@@ -347,7 +374,7 @@ def _dispatch(arguments):
     that long would block every other controller, so they are dispatched outside.
     """
     action = arguments.action
-    if action in ("init", "capacity"):
+    if action in ("init", "capacity", "launcher"):
         return _run(arguments)
     if action == "launch":
         return launch.launch(arguments.registry, campaign=arguments.campaign,
@@ -356,7 +383,7 @@ def _dispatch(arguments):
                              reservation=arguments.reservation,
                              instance=arguments.instance, executable=arguments.exe,
                              runtime=arguments.runtime, mode=arguments.mode,
-                             seed=arguments.seed)
+                             seed=arguments.seed, timeout=arguments.timeout)
     if action == "shutdown":
         return launch.shutdown(arguments.registry, campaign=arguments.campaign,
                                controller=arguments.controller,

@@ -1,9 +1,19 @@
 # CI performance improvement plan
 
-**Status:** plan and roadmap. Phases 1a′–6 remain unimplemented; **Phase 1a
+**Status:** plan and roadmap. Phases 1b–6 remain unimplemented. **Phase 1a
 (CI-OPT-002) is implemented on a review branch** and is recorded in
 [CI scheduling and auditable selection manifests](ci-scheduling-and-selection-manifests-001-20261201.md),
 which also lists the hosted behaviour that only an integration run can confirm.
+**Phase 1a′ (CI-OPT-002b) was investigated and is rejected:** it was implemented on a
+review branch, measured hosted, and withdrawn without merging, recorded in
+[OS-independent CI invariant consolidation](ci-invariant-consolidation-001-20261201.md).
+**No part of it is on `main`** — no shared job, no manifest schema change, no tool or
+test. Dependency verification leaves only REUSE, Ruff and the repository audit
+genuinely invariant (31.7 s per run across the four legs); the shared job that
+replaced them cost 31 s, so the aggregate change is ≈0.01 runner minutes while every
+required context starts 21–25 s later. It could not remove the REUSE install either,
+because the portable suite invokes the REUSE CLI, and it stopped auditing the
+Windows-built wheel and sdist. The 1.5–2 runner-minute estimate below is superseded.
 Companion to [CI performance baseline 001](ci-performance-baseline-001-20261129.md),
 which supplies every measurement quoted here.
 
@@ -55,22 +65,66 @@ recount the module inventory at the implementation base (2,100 test methods at
 
 **Explicitly out of scope for CI-OPT-002:** invariant-check consolidation (below).
 The two changes touch the same workflow file but have different review gates, and
-only one of them has a measured saving.
+only the first was adopted.
 
-## Phase 1a′ — OS-independent invariant consolidation (CI-OPT-002b)
+## Phase 1a′ — OS-independent invariant consolidation (CI-OPT-002b) — investigated and rejected
 
-Separately identified and separately reviewed, because it changes which job runs
-which check and its net saving is projected, not measured.
+**Status: rejected 2026-12-01.** Implemented on a review branch, measured hosted, and
+withdrawn; the independent reviewer of PR #264 concurred and nothing was merged. The
+full record, with dependency analysis, measurements and limitations, is
+[OS-independent CI invariant consolidation](ci-invariant-consolidation-001-20261201.md);
+its [sanitized evidence summary](../evidence/ci-invariant-consolidation-001-20261201.json)
+and [usage receipt](../evidence/agent-usage/freebuff-ci-invariant-consolidation-001-20261201-completion.json)
+ship with it. The experimental implementation survives only as
+[PR #264](https://github.com/smartyhall/deskmate-formats/pull/264) at head `41e2705`,
+kept as the preserved experimental implementation rather than as a candidate change.
 
-| Change | Evidence | Risk | Verification |
-| --- | --- | --- | --- |
-| Consolidate OS-independent audits into one Linux job: REUSE, wheel build, install, import check, observer tests, MCP stdio tests, repository audit, Ruff, deployment tests | ~58 s Windows + ~26 s Ubuntu per leg, four repeats = 2.8 duplicated runner min/PR | Low | Before/after on one PR: identical step conclusions on the merged job; measured net runner-minute saving |
-| Keep platform-specific installation, packaging and import checks on both operating systems | Windows install/build is 21–29 s and behaves differently (copy-mode venvs, no symlink privilege) | — | Both OS legs still build and install the wheel and run `tools/check_install.py` |
+| Question | Answer | Basis |
+| --- | --- | --- |
+| Which checks are genuinely OS-independent? | REUSE, Ruff and the repository audit — the audit only when a build precedes it | Read of each check and its callers; `tools/audit_repository.py` has no OS branch but iterates `dist/` |
+| What does moving them save? | 31.7 s per run across the four legs (6.4 + 7.4 + 9.6 + 8.3 s) | Measured: mean of eight hosted runs per matrix cell |
+| What does the replacing job cost? | 31 s, sequential, before any leg starts | Measured: run 46621613576, job 142552602869, 09:57:00–09:57:31Z |
+| Net aggregate runner time | −0.7 s ≈ 0.01 runner minutes per full-selection PR (0.02% of the 33.28-runner-minute baseline) | **Derived** from the two measured figures; not an end-to-end before/after pair |
+| Net elapsed time | +21 to +25 s | **Derived**: 31 s added to every leg's start, minus the 6.4–9.6 s each leg stops running |
 
-**Explicit non-goal:** consolidation must not claim an elapsed-time reduction — the
-four legs run in parallel today, so what it buys is aggregate minutes and fewer
-failure surfaces. After paying the retained job's fixed cost the net is projected at
-1.5–2 runner minutes per pull request and must be measured.
+**Why it was rejected.** Four findings, each of which outlives the change:
+
+1. **Negligible aggregate runner savings.** 31.7 s removed against 31 s added. The
+   whole effect is smaller than the 648–932 s spread of a single Windows leg in the
+   reference sample, so it is not even resolvable in the existing noise.
+2. **Additional critical-path latency.** The shared job is a *sequential
+   prerequisite*, so it sits on the critical path by definition. The four legs
+   started at 09:57:33, immediately after `invariant checks (Linux)` finished at
+   09:57:31; the previous workflow started them as soon as `changes` succeeded,
+   roughly 35 s earlier.
+3. **A necessary REUSE dependency.** The portable suite drives the Supervisor
+   checkpoint validation, which runs `python -m reuse lint` on the controller
+   interpreter. Every matrix leg must therefore keep installing REUSE even though it
+   no longer runs the lint, which removes the install saving the projection depended
+   on and, in practice, cost a hosted red run before the review caught it.
+4. **Reduced platform-specific archive qualification.** The repository audit inspects
+   every `dist/` member, and `dist/` is produced by the builder. After consolidation
+   the archive inventory is built on Linux only; a Windows-only inclusion or
+   path-normalisation difference is no longer observed. The content rules themselves
+   have no OS branch, but that equivalence is argued from `MANIFEST.in` and
+   `.gitattributes`, not demonstrated byte-for-byte.
+
+**What the bundle estimate got wrong.** The original row below assumed wheel build,
+install, import check, observer tests, MCP stdio tests and deployment tests could all
+move. Reading the code refutes that: `tools/check_install.py` branches on
+`sys.platform`, two observer modules are `skipUnless(sys.platform in ("win32",
+"linux"))`, the deployment suite exists for Windows scripts and is *more* informative
+there, and the MCP suite spawns a child over stdio with platform-specific pipe and
+process behaviour. Only the 32 s of genuinely invariant work can move, and 32 s
+cannot pay for a 31 s job once the job is a prerequisite.
+
+*Correction history.* An earlier revision of this section projected 0.34–0.55 runner
+minutes with zero elapsed-time change. Both figures were wrong: restoring the REUSE
+test dependency removed the install saving, and the elapsed-time model ignored the
+sequential prerequisite. The measured figures above replace them; the record's §11
+shows the correction. Any future consolidation proposal must beat them with a
+*different* mechanism — for example one that does not add a sequential job ahead of
+the four required contexts.
 
 ## Phase 1b — Selective CI and Supervisor isolation (early priority)
 
@@ -207,7 +261,7 @@ observer/MCP (13.4 s), Calendar (10.5 s), Draw (7.2 s).
 | Order | Assignment | Content | Review gate |
 | --- | --- | --- | --- |
 | 1 | CI-OPT-002 | Concurrency keyed by event; selection manifest + fail-closed aggregator; site-only REUSE in a required context; nightly + manual full | Independent review; no routing change |
-| 2 | CI-OPT-002b | Consolidate OS-independent invariant checks | Measured before/after net runner-minute saving; no elapsed claim |
+| 2 | CI-OPT-002b | Consolidate OS-independent invariant checks | **Rejected 2026-12-01** — investigated, measured (~0.01 runner min, +21–25 s elapsed), withdrawn; no part shipped |
 | 3 | CI-OPT-003 | Documentation-aware tiers A/B with T1/T2 format selection | Selection-correctness replay required |
 | 4 | CI-OPT-004 | Supervisor isolation for isolated format changes | Dependency-boundary re-verification at the implemented revision |
 | 5 | CI-OPT-005 | Windows sharding evaluation | Measured duplicate cost, disjoint-shard run and aggregator-name proof |

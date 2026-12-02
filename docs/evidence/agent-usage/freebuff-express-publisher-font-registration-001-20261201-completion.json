@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff native desktop agent",
+  "campaign_id": "freebuff/express-publisher-font-registration-analysis",
+  "checkpoint": "completion",
+  "observed_at_utc": "2026-12-01",
+  "observed_at_note": "Host date 2026-12-01; exact UTC instant unknown to agent tools.",
+  "git_revision": null,
+  "git_revision_note": "The receipt ships with the commit it describes; the branch freebuff/express-publisher-font-registration-analysis and the pull request carry the exact head.",
+  "execution_mode": "native desktop agent; dedicated worktree; Phase A read-only image and media inspection with an independent FAT12 walker, one Ghidra headless import and one Capstone decoder sweep; Phase B two emulated 86Box sessions driven only through the authenticated loopback socket, no host input injection, no MCP server, no paid provider",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools. No paid provider was connected, no credits purchased and no reset redeemed.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "deskmate_formats.telecom.fatdisk read-only walker; deskmate_formats.automation client over the native 86Box socket; tools/ghidra/ghidra_dos_import.py receipt schema ghidra-dos-import/3; Capstone 5.0.7",
+    "detail": "Whole-file hashes of the sealed baseline image, the extracted application modules and the three installation-disk images; exact record decomposition of both font databases; string inventory and an independent immediate-operand sweep of the Font Install executable; PyMuPDF rendering of three manual pages read as images; framebuffer captures and stopped-image hashes for every native cell."
+  },
+  "coverage": "FR-07B Phases A and B: the documented font installation procedure and its twelve-face limit, the contents of the three installation disks, the installed font directory and both databases, the Font Install and Installation Program modules, the executed registration of the shipped Dingbat2 face, the refusal of both synthetic marker faces, and the duplicate-filename and header-probe discriminators.",
+  "attribution_limits": "One build of Express Publisher 1.00 with its bundled DeskMate 03.05.00 runtime, one manual container and one set of campaign-built installation images, run in one private disposable clone. No synthetic face was registered, so no marker rendering, document save, cold reopen or extended-profile behaviour is claimed. The application's own Typeface list was not reached because the guest has no mouse driver and the menus are pointer-driven; that is a mouse-readiness preflight failure under the operator's baseline policy, to be repaired in a campaign-owned clone and verified after a cold boot before any further application experiment. Commercial bytes, application files and manual pages stay private and are identified only by size and hash.",
+  "status": "complete for the reachable cells: the documented procedure ran end to end, the shipped Dingbat2 control registered a byte-identical copy of its master catalogue record, and both project-built synthetic faces were refused, including after a one-byte header probe. The refusals bound this procedure for these faces; they do not establish catalogue membership as the sole acceptance condition, and no application-level typeface visibility, rendering, document persistence or metrics consumption was observed. The cells that depend on a registered synthetic face are recorded as not performed",
+  "measurements": [
+    {
+      "name": "emulator_sessions_launched",
+      "value": 2,
+      "unit": "sessions",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "Both on loopback port 8785 against the private clone machines/fr07b-express, after custody was verified free. Phase A's single launch attempt was refused at the port because Telecommunications 005 held two live stations and started no process."
+    },
+    {
+      "name": "emulated_guest_time",
+      "value": 1018186,
+      "unit": "ms",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": "per 86Box process; 785,066 ms in session 1 and 233,120 ms in session 2",
+      "note": "Advances in 1,000 ms quanta under hold; the figure is the emulator's own millisecond counter at each session's clean quit."
+    },
+    {
+      "name": "emulated_frames",
+      "value": 68868,
+      "unit": "frames",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": "per 86Box process; 53,865 in session 1 and 15,003 in session 2"
+    },
+    {
+      "name": "registration_trials",
+      "value": 4,
+      "unit": "runs",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "One refusing baseline run, one successful Dingbat2 control, one duplicate-filename run and one post-probe refusal run."
+    },
+    {
+      "name": "images_and_media_hashed",
+      "value": 18,
+      "unit": "files",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "Sealed baseline, three installation-disk images, nine font-directory files before and after the control registration."
+    },
+    {
+      "name": "manual_pages_read_as_images",
+      "value": 3,
+      "unit": "pages",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "database_records_analysed",
+      "value": 243,
+      "unit": "records",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "238 master records, four installed records before the control and five after, each 1,081 bytes."
+    },
+    {
+      "name": "published_reference_images",
+      "value": 3,
+      "unit": "images",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "Installation Program options, the unsupported-fonts notice and Select Fonts; registered in website/reference-images.json with sidecars and hashes."
+    },
+    {
+      "name": "ghidra_import_functions",
+      "value": 130,
+      "unit": "functions",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "Import of the Font Install executable's declared image; 6,000 instructions in 6 blocks. The string table past the declared image stayed uninitialized, so cross-references were taken from the decoder sweep instead."
+    },
+    {
+      "name": "decoder_string_reference_hits",
+      "value": 24,
+      "unit": "instructions",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "Immediate operands equal to the data-segment offsets of 21 named strings in the Font Install executable."
+    },
+    {
+      "name": "hosted_ci_checks_observed",
+      "value": 0,
+      "unit": "runs",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null,
+      "note": "No hosted CI was polled; the producer hands off a checkpoint and the integration reviewer owns hosted inspection."
+    }
+  ],
+  "not_done": [
+    "Registration of any synthetic face, and therefore the Typeface list check, marker rendering, document save and cold reopen",
+    "An independent registration attempt for the extended profile FR07EXT.FF1, which was only classified as unsupported by the directory pass",
+    "The application's own Choose Font list: the guest has no mouse driver and the menus are pointer-driven, and mouse readiness must be repaired and verified before that experiment is retried",
+    "The catalogue-filename versus identity split, which the copy-to-a-record-without-a-file run would constrain further rather than settle",
+    "Metrics consumption, application-level typeface visibility, rendering and document persistence, none of which the one observed registration establishes",
+    "No master catalogue record was created or edited to bypass the refusal"
+  ]
+}

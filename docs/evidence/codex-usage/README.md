@@ -1,4 +1,12 @@
 # Codex research usage ledger
+
+[Supervisor Reliability 003](../../research/supervisor-reliability-003-cancellation-20261201.md)
+records [startup](20261201-supervisor-reliability-003-startup.json),
+[interleavings](20261201-supervisor-reliability-003-interleavings.json),
+[initial handoff preparation](20261201-supervisor-reliability-003-handoff.json),
+[allowance interruption](20261201-supervisor-reliability-003-interruption.json)
+[resumption after reset](20261201-supervisor-reliability-003-recovery.json)
+and [publication](20261201-supervisor-reliability-003-publication.json).
 Historical Utility Qualification 002 recorded
 [startup](20261128-historical-utility-002-startup.json) and
 [native specimens](20261128-historical-utility-002-specimens.json).

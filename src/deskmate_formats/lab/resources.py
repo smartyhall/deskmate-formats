@@ -89,7 +89,7 @@ from deskmate_formats.observer.process_health import verify_process
 from ..supervisor.process_tree import OWNER_GONE, tree_claim, tree_state
 
 FILE = "lab-registry.json"
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 MAX_BYTES = 1024 * 1024
 MAX_CAMPAIGNS = 64
 MAX_CONTROLLERS = 128
@@ -107,12 +107,20 @@ MAX_CONCURRENT_INSTANCES = 8
 
 PROVIDERS = frozenset(("codex", "freebuff", "chatgpt", "antigravity", "gemini",
                        "operator", "deterministic"))
-INSTANCE_STATES = frozenset(("reserved", "starting", "running", "stopped", "failed"))
-ACTIVE_INSTANCE_STATES = frozenset(("reserved", "starting", "running"))
+#: ``failed`` means a launch was refused before any process existed, so the
+#: reservation holds nothing live and may be released. ``uncertain`` means a launch
+#: was attempted and whether a process exists could not be established: that
+#: instance keeps its resources and its capacity slot until it is positively
+#: verified stopped. The distinction is load-bearing -- collapsing it would let a
+#: readiness failure abandon a running emulator.
+INSTANCE_STATES = frozenset(("reserved", "starting", "running", "uncertain", "stopped",
+                             "failed"))
+ACTIVE_INSTANCE_STATES = frozenset(("reserved", "starting", "running", "uncertain"))
 _TRANSITIONS = {
     "reserved": frozenset(("starting", "failed")),
-    "starting": frozenset(("running", "failed")),
-    "running": frozenset(("stopped", "failed")),
+    "starting": frozenset(("running", "failed", "uncertain")),
+    "running": frozenset(("stopped", "uncertain")),
+    "uncertain": frozenset(("stopped",)),
     "failed": frozenset(("stopped",)),
     "stopped": frozenset(),
 }
@@ -273,13 +281,54 @@ def canonical_port(value):
     return number
 
 
+_LOCAL_LABELS = []
+
+
+def local_machine_labels():
+    """Every spelling that names this physical machine, lower-cased.
+
+    An exclusive host reservation exists to take the whole laboratory VM for a
+    quiet-host experiment, so ``localhost``, ``127.0.0.1``, the computer name, its
+    fully qualified name and the Windows machine GUID must all resolve to one
+    identity. Without that, a campaign could bypass another's exclusive reservation
+    simply by naming the same machine differently.
+
+    A label the registry cannot resolve is *not* assumed to be this host: it stays a
+    distinct label, and the specification records that cross-host identity is not
+    independently verifiable.
+    """
+    if _LOCAL_LABELS:
+        return _LOCAL_LABELS[0]
+    labels = set()
+    try:
+        labels.add(socket.gethostname().strip().lower().rstrip("."))
+        labels.add(socket.getfqdn().strip().lower().rstrip("."))
+    except OSError:
+        pass
+    if os.name == "nt":
+        try:
+            import winreg
+            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE,
+                                r"SOFTWARE\Microsoft\Cryptography") as key:
+                guid, _ = winreg.QueryValueEx(key, "MachineGuid")
+            if type(guid) is str and guid.strip():
+                labels.add(guid.strip().lower())
+        except OSError:
+            pass
+    labels.discard("")
+    _LOCAL_LABELS.append(frozenset(labels))
+    return _LOCAL_LABELS[0]
+
+
 def canonical_host(value):
     if value is None:
         return "local"
     if type(value) is not str:
         raise ResourceError("invalid host label")
-    text = value.strip().lower()
-    if text in ("", "local", "this", "localhost"):
+    text = value.strip().lower().rstrip(".")
+    if text in ("", "local", "this", "localhost", "127.0.0.1", "::1", "[::1]"):
+        return "local"
+    if text in local_machine_labels():
         return "local"
     if not _LABEL.fullmatch(text):
         raise ResourceError("invalid host label")
@@ -422,6 +471,10 @@ class Instance:
     launched_at: str | None
     stopped_at: str | None
     receipt: str | None
+    #: SHA-256 of the one-shot ticket the controller minted for its launcher
+    #: invocation. The launcher consumes it, so a replayed launcher command -- or a
+    #: second launch of an instance already ``starting`` -- finds nothing to redeem.
+    launch_ticket: str | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -463,7 +516,7 @@ _HOLDER_KEYS = frozenset(("resource", "identity", "mode", "campaign", "controlle
                           "reservation", "acquired_at", "expires_at", "ttl_seconds"))
 _INSTANCE_KEYS = frozenset(("name", "machine", "port", "token", "evidence", "disk",
                             "state", "pid", "process_identity", "session",
-                            "launched_at", "stopped_at", "receipt"))
+                            "launched_at", "stopped_at", "receipt", "launch_ticket"))
 _RESERVATION_KEYS = frozenset(("id", "campaign", "controller", "kind", "purpose", "host",
                                "created_at", "expires_at", "ttl_seconds", "resources",
                                "instances", "owner_pid", "owner_identity",
@@ -528,6 +581,14 @@ def _load(path):
         value = decode_json(raw, MAX_BYTES)
     except EventError:
         raise ResourceError("lab registry is unreadable") from None
+    if type(value) is dict and value.get("schema_version") == 1:
+        # Schema 2 adds the one-shot launch ticket. An older registry keeps every
+        # ownership record; the added field is empty until the next launch.
+        for reservation in value.get("reservations", {}).values():
+            for instance in reservation.get("instances", {}).values():
+                if type(instance) is dict:
+                    instance.setdefault("launch_ticket", None)
+        value["schema_version"] = SCHEMA_VERSION
     if (type(value) is not dict or set(value) != _TOP_KEYS
             or value["schema_version"] != SCHEMA_VERSION
             or type(value["config"]) is not dict or set(value["config"]) != _CONFIG_KEYS
@@ -550,15 +611,46 @@ def _load(path):
 
 
 def _save(path, value):
+    """Replace the registry atomically, so an interruption cannot empty it.
+
+    The writer lock serialises cooperating controllers, but it does not survive the
+    process being killed: truncating the real file and then writing it would leave
+    every other campaign's ownership records in a half-written file. Instead the
+    complete new state is written and flushed to a sibling temporary file, and an
+    atomic rename replaces the registry. A reader therefore sees either the whole
+    previous state or the whole committed state, never a prefix of one.
+
+    Two Windows properties are relied on deliberately: the temporary file is created
+    in the registry's own directory, because a rename across volumes is not atomic;
+    and a reader holding the destination open without delete sharing can make the
+    rename fail, so a bounded retry covers that transient contention rather than
+    leaving a committed state stranded in the temporary file.
+    """
     raw = encode_json(value)
     if len(raw) > MAX_BYTES:
         raise ResourceError("lab registry exceeds its size limit")
-    with private_file(path, write=True) as stream:
-        stream.seek(0)
-        stream.truncate()
-        stream.write(raw)
-        stream.flush()
-        os.fsync(stream.fileno())
+    temporary = path.with_name(f"{path.name}.{os.getpid()}.{secrets.token_hex(4)}.tmp")
+    try:
+        with private_file(temporary, write=True) as stream:
+            stream.write(raw)
+            stream.flush()
+            os.fsync(stream.fileno())
+        last = None
+        for attempt in range(20):
+            try:
+                os.replace(temporary, path)
+                break
+            except PermissionError as error:  # a reader holds it without delete share
+                last = error
+                time.sleep(0.01 * (attempt + 1))
+        else:
+            raise ResourceError("lab registry could not be replaced atomically") from last
+    finally:
+        if temporary.exists():
+            try:
+                temporary.unlink()
+            except OSError:
+                pass
 
 
 def default_registry():
@@ -718,6 +810,10 @@ class Registry:
         record["revoked"] = True
         self._commit()
 
+    def authenticate(self, campaign, controller, token):
+        """Public spelling of :meth:`_authenticate`, for the launch path."""
+        return self._authenticate(campaign, controller, token)
+
     def _authenticate(self, campaign, controller, token):
         """Prove ``(campaign, controller, token)`` before any mutation."""
         if type(token) is not str or not token:
@@ -739,16 +835,19 @@ class Registry:
     def _holders(self, identity):
         return self._data["leases"].get(identity, [])
 
-    def _conflicts(self, identity, mode, campaign, controller):
+    def _conflicts(self, identity, mode, reservation=None):
         """Return the first conflicting holder, or None.
 
-        An exclusive claim conflicts with any other claim; a shared claim conflicts
-        with an exclusive one. A claim held by this same controller is a re-entrant
-        refresh rather than a second owner. Two campaigns that both declare a
-        resource read-only do not conflict: that is the point of a shared kind.
+        An exclusive claim conflicts with any other claim, including another
+        reservation of the same campaign: a controller that holds two reservations
+        must not silently lose one of them to the other. A shared claim conflicts
+        only with an exclusive one, so several reservations may legitimately share
+        host participation, read-only media and qualified executables. Two
+        reservations that both declare a resource read-only therefore do not
+        conflict: that is the point of a shared kind.
         """
         for holder in self._holders(identity):
-            if (holder["campaign"], holder["controller"]) == (campaign, controller):
+            if reservation is not None and holder["reservation"] == reservation:
                 continue
             if mode == "exclusive" or holder["mode"] == "exclusive":
                 return holder
@@ -771,7 +870,7 @@ class Registry:
             raise ResourceError("instance disk must be an absolute path")
         token = os.path.join(machine, "automation.token")
         instance = Instance(name, machine, port, token, os.path.join(evidence, name), disk,
-                            "reserved", None, None, None, None, None, None)
+                            "reserved", None, None, None, None, None, None, None)
         resources = [f"machine:{machine}",
                      f"config:{os.path.join(machine, '86box.cfg')}",
                      f"token:{token}",
@@ -837,8 +936,19 @@ class Registry:
         names = normalize_resources(derived)
         if len(names) > MAX_RESOURCES:
             raise ResourceError("too many resources in one reservation")
+        # Overlap and aliasing are checked against this reservation *and* every
+        # existing holder: two campaigns reserving a directory and its subdirectory
+        # would otherwise both look exclusive while one can clobber the other.
+        existing = []
+        for holders in self._data["leases"].values():
+            for holder in holders:
+                holder_kind, _, holder_mode, holder_identity = parse_resource(
+                    holder["resource"])
+                existing.append((holder["resource"], holder_kind, holder_mode,
+                                 holder_identity))
+        _refuse_overlapping_paths(list(names), external=existing)
         conflicts = [(name, holder) for name, _, mode, identity in names
-                     for holder in [self._conflicts(identity, mode, campaign, controller)]
+                     for holder in [self._conflicts(identity, mode)]
                      if holder is not None]
         if conflicts:
             raise LeaseConflict("resource is already owned: " + ", ".join(
@@ -849,6 +959,9 @@ class Registry:
         prospective = {identity for _, _, _, identity in names}
         if len(prospective | set(self._data["leases"])) > MAX_LEASES:
             raise ResourceError("lease limit reached")
+        for _, _, _, identity in names:
+            if len(self._holders(identity)) + 1 > MAX_HOLDERS:
+                raise ResourceError("lease holder limit reached")
 
         reservation_id = "res-" + secrets.token_hex(6)
         while reservation_id in self._data["reservations"]:
@@ -857,8 +970,12 @@ class Registry:
         expires = _stamp(now + timedelta(seconds=ttl))
         for name, _, mode, identity in names:
             holders = self._data["leases"].setdefault(identity, [])
+            # Ownership is per reservation, never per controller. Pruning by
+            # campaign/controller would let a campaign's second reservation replace
+            # the first one's hold on a shared identity, and would let an exclusive
+            # hold change hands silently between the same controller's reservations.
             holders[:] = [item for item in holders
-                          if (item["campaign"], item["controller"]) != (campaign, controller)]
+                          if item["reservation"] != reservation_id]
             holders.append({"resource": name, "identity": identity, "mode": mode,
                             "campaign": campaign, "controller": controller,
                             "reservation": reservation_id, "acquired_at": acquired,
@@ -1012,7 +1129,7 @@ class Registry:
     # ---- instance lifecycle -------------------------------------------
     def mark_instance(self, reservation, name, state, *, campaign, controller, token,
                       pid=None, process_identity=None, session=None, receipt=None,
-                      now=None):
+                      launch_ticket=None, now=None):
         record = self._authenticate(campaign, controller, token)
         entry = self._data["reservations"].get(reservation)
         if entry is None:
@@ -1041,6 +1158,8 @@ class Registry:
             item["session"] = session
         if receipt is not None:
             item["receipt"] = _text(receipt, 260, "receipt locator")
+        if launch_ticket is not None:
+            item["launch_ticket"] = _text(launch_ticket, 64, "launch ticket")
         if state == "running":
             item["launched_at"] = _stamp(now)
         if state in ("stopped", "failed"):
@@ -1048,21 +1167,62 @@ class Registry:
         self._commit()
         return Instance(**item)
 
+    def consume_launch_ticket(self, reservation, name, ticket):
+        """Redeem the one-shot ticket that authorises one launcher invocation.
+
+        The launcher must not carry a controller token: that capability stays in the
+        controller's private file. Instead the authenticated controller mints a
+        ticket, the registry stores only its digest, and the launcher spends it
+        before spawning. A replayed launcher command finds it spent, and an instance
+        that is not ``starting`` cannot be launched at all, so two launchers cannot
+        start one instance twice.
+        """
+        if type(ticket) is not str or len(ticket) < 24:
+            raise OwnershipError("a launch ticket is required")
+        entry = self._data["reservations"].get(reservation)
+        if entry is None:
+            raise ResourceError("unknown reservation")
+        item = entry["instances"].get(name)
+        if item is None:
+            raise ResourceError("unknown instance in reservation")
+        if item["state"] != "starting":
+            raise ResourceError(f"instance is {item['state']}, not launching")
+        stored = item["launch_ticket"]
+        if not stored:
+            raise ResourceError("launch ticket was already spent or never minted")
+        if not hmac.compare_digest(sha256(ticket.encode("utf-8")).hexdigest(), stored):
+            raise OwnershipError("launch ticket does not match this instance")
+        item["launch_ticket"] = None
+        self._commit()
+        return {"reservation": reservation, "instance": name}
+
     # ---- release -------------------------------------------------------
     def _holders_of(self, reservation):
         return [holder for holders in self._data["leases"].values()
                 for holder in holders if holder["reservation"] == reservation]
 
-    def _verify_stopped(self, entry, *, probe, tree, require_descendants_stopped):
+    def _verify_stopped(self, entry, *, probe, tree, require_descendants_stopped,
+                        attest_stopped=False):
         verdicts = []
         blocked = []
         for name, item in sorted(entry["instances"].items()):
             if item["pid"] is None or item["process_identity"] is None:
-                # A reserved instance was never started, so there is no process to
-                # verify and nothing to wait for. A starting or running instance
-                # without an identity is an anomaly and blocks the release.
-                if item["state"] in ("starting", "running"):
-                    blocked.append(f"{name}: {item['state']} without a recorded process identity")
+                # A reserved instance was never started, and ``failed`` means the
+                # launch was refused before a process existed, so neither needs a
+                # process verdict. ``starting``, ``running`` and ``uncertain`` may
+                # all have a live process the registry cannot see: they keep their
+                # resources until something positively proves that process gone.
+                if item["state"] in ("starting", "running", "uncertain"):
+                    if attest_stopped:
+                        # An explicit operator attestation, recorded as such. The
+                        # registry is not guessing: it is preserving the decision,
+                        # the reason and the absence of proof in the release record.
+                        verdicts.append({"name": name, "process": "attested-stopped",
+                                         "descendants": "unknown", "scope": None,
+                                         "identity": None, "attested": True})
+                        continue
+                    blocked.append(f"{name}: {item['state']} without a recorded process "
+                                    "identity; verify the process before releasing")
                 continue
             claim = {"pid": item["pid"], "identity": item["process_identity"]}
             if item["session"] is not None:
@@ -1083,8 +1243,8 @@ class Registry:
         return verdicts, blocked
 
     def release(self, reservation, *, campaign, controller, token, reason,
-                require_descendants_stopped=False, probe=verify_process,
-                tree=tree_state, now=None):
+                require_descendants_stopped=False, attest_stopped=False,
+                probe=verify_process, tree=tree_state, now=None):
         """Release a reservation after verifying every instance has stopped.
 
         Ownership mismatch is refused: the caller must present the campaign, the
@@ -1110,7 +1270,8 @@ class Registry:
         now = now or utcnow()
         verdicts, blocked = self._verify_stopped(
             entry, probe=probe, tree=tree,
-            require_descendants_stopped=require_descendants_stopped)
+            require_descendants_stopped=require_descendants_stopped,
+            attest_stopped=attest_stopped)
         if blocked:
             raise ResourceError("refusing to release: " + "; ".join(blocked))
         for holder in self._holders_of(reservation):
@@ -1125,6 +1286,7 @@ class Registry:
             "controller": entry["controller"], "kind": entry["kind"], "reason": reason,
             "released_at": _stamp(now), "resources": list(resources),
             "instances": verdicts,
+            "attested": bool(attest_stopped),
         })
         self._data["releases"] = self._data["releases"][-MAX_HISTORY:]
         self._commit()
@@ -1132,15 +1294,25 @@ class Registry:
                 "resources": list(resources), "instances": verdicts}
 
     def release_resource(self, resource, *, campaign, controller, token, reason,
-                         now=None):
-        """Release one resource that no active instance of its reservation needs."""
+                         reservation=None, now=None):
+        """Release one resource that no active instance of its reservation needs.
+
+        The hold is selected by reservation, not by campaign: a controller with two
+        reservations must name which one it is giving up rather than have the
+        registry guess. An instance that is starting, running or of uncertain
+        disposition blocks it, exactly as it blocks a whole-reservation release.
+        """
         record = self._authenticate(campaign, controller, token)
         _, _, mode, identity = parse_resource(resource)
         holders = self._data["leases"].get(identity, [])
         mine = [item for item in holders if item["mode"] == mode
-                and (item["campaign"], item["controller"]) == (record["campaign"], record["id"])]
+                and (item["campaign"], item["controller"]) == (record["campaign"], record["id"])
+                and (reservation is None or item["reservation"] == reservation)]
         if not mine:
             raise OwnershipError("this controller does not own that resource")
+        if len(mine) > 1:
+            raise ResourceError("this resource is held by more than one of your reservations; "
+                                "name one with --reservation")
         holder = mine[0]
         entry = self._data["reservations"].get(holder["reservation"])
         if entry is not None:
@@ -1263,6 +1435,16 @@ class Registry:
                 raise ResourceError("a descendant of the previous owner is still running")
             if descendants != "stopped" and not confirm_descendants_stopped:
                 raise ResourceError("descendants cannot be proven stopped; confirm explicitly")
+            unresolved = [f"{item['name']}: {item['state']} without a recorded process "
+                          "identity" for item in instances
+                          if item["pid"] is None and item["state"]
+                          in ("starting", "running", "uncertain")]
+            if unresolved:
+                # The controller exiting is not evidence that its emulator stopped.
+                # Recovery must not take a directory a possibly live process is
+                # still writing.
+                raise ResourceError("an instance of the previous reservation may still be "
+                                    "running: " + "; ".join(unresolved))
             running = [f"{item['name']}: {probe(item['pid'], item['process_identity'])}"
                        for item in instances
                        if item["pid"] is not None and item["process_identity"] is not None
@@ -1393,17 +1575,112 @@ class Registry:
 def probe_port(port, *, host="127.0.0.1"):
     """Advisory availability check for an automation port. Never authority.
 
+    The probe binds **loopback explicitly**; it never binds a wildcard address, so
+    probing cannot itself occupy or expose an interface the campaign does not own.
+    A wildcard listener is still detected, because a wildcard bind occupies loopback
+    too. The residual is the opposite case: a listener bound only to another
+    interface would not be seen here, and 86Box binds loopback, so that residual is
+    recorded rather than specialised for.
+
     A successful probe says only that nothing was listening at that instant. The
     emulator binds later, so a non-cooperating process can still win the race; the
     launch path treats this as a hint and proves its own listener with the
     authenticated automation handshake in :mod:`deskmate_formats.lab.launch`.
     """
+    number = canonical_port(port)
+    if host not in ("127.0.0.1", "::1"):
+        raise ResourceError("an automation probe must bind loopback")
+    family = socket.AF_INET6 if host == "::1" else socket.AF_INET
     try:
-        with socket.socket() as probe:
-            probe.bind((host, canonical_port(port)))
+        with socket.socket(family, socket.SOCK_STREAM) as probe:
+            probe.bind((host, number))
     except OSError:
         return False
     return True
+
+
+def _path_value(name):
+    """The canonical path behind a path-kind resource name, or None."""
+    kind, _, value = name.partition(":")
+    if KINDS.get(kind, (None, None))[1] is not _identity_path:
+        return None
+    return canonical_path(value)
+
+
+def _file_key(path):
+    """A stable identity for an existing file, to catch hardlink aliases.
+
+    ``realpath`` folds junctions, 8.3 names and case but not hardlinks, so two
+    spellings of one file can otherwise look like two resources. NTFS reports a
+    file index through ``st_ino``, which is what this compares.
+    """
+    try:
+        information = os.stat(path, follow_symlinks=True)
+    except OSError:
+        return None
+    # A file index of zero means the platform did not report one; comparing those
+    # would make two unrelated paths look like one file.
+    if not information.st_ino:
+        return None
+    return (information.st_dev, information.st_ino)
+
+
+def _refuse_overlapping_paths(entries, external=()):
+    """Refuse exclusive paths that contain one another or alias one file.
+
+    The registry cannot know which files a guest will write, so it fails
+    conservatively: a writable directory nested inside another writable directory is
+    refused, because the outer holder can clobber the inner one's image. Two
+    spellings of one existing file are refused for the same reason. Read-only kinds
+    are exempt -- sharing a ROM set or an executable is the point of a shared kind.
+
+    ``external`` holds resources other reservations already lease. Only strict
+    containment is checked against them: an equal identity is a lease conflict and
+    is reported as one, by the conflict check that runs first.
+    """
+    paths = []
+    seen = {}
+    # Only independent writable units are compared. ``config`` and ``token`` live
+    # inside their machine directory by construction, so including them would refuse
+    # every ordinary instance reservation; they are covered by the machine's lease.
+    units = frozenset(("machine", "disk", "media", "evidence"))
+    for name, kind, mode, identity in entries:
+        if mode != "exclusive" or not identity.startswith("path:") or kind not in units:
+            continue
+        path = _path_value(name)
+        if path is None:
+            continue
+        file_key = _file_key(path)
+        if file_key is not None:
+            if file_key in seen:
+                raise ResourceError(f"{kind} names the same file as another resource "
+                                    "in this reservation")
+            seen[file_key] = name
+        separator = "\\" if os.name == "nt" else "/"
+        for other_name, other_path in paths:
+            if (path == other_path
+                    or path.startswith(other_path.rstrip(separator) + separator)
+                    or other_path.startswith(path.rstrip(separator) + separator)):
+                raise ResourceError(
+                    f"{kind} overlaps another writable resource in this reservation; "
+                    "the registry cannot verify which files each holder writes")
+        paths.append((name, path))
+    separator = "\\" if os.name == "nt" else "/"
+    for name, kind, mode, identity in entries:
+        path = _path_value(name)
+        if path is None or mode != "exclusive" or kind not in units:
+            continue
+        for other_name, other_kind, other_mode, other_identity in external:
+            if other_mode != "exclusive" or other_kind not in units:
+                continue
+            other_path = _path_value(other_name)
+            if other_path is None or other_path == path:
+                continue
+            if (path.startswith(other_path.rstrip(separator) + separator)
+                    or other_path.startswith(path.rstrip(separator) + separator)):
+                raise ResourceError(
+                    f"{kind} overlaps a writable resource another reservation owns; "
+                    "the registry cannot verify which files each holder writes")
 
 
 def public_resource_name(name, identity):

@@ -253,3 +253,61 @@ It does not schedule work, dispatch agents, discover capacity, choose a host, or
 replace the campaign, publication or merge rules in [AGENTS.md](../../AGENTS.md). It
 does not modify 86Box, and it does not weaken any Supervisor ownership or
 execution-integrity contract; those remain separate and unchanged.
+
+## 12. Review corrections (2026-12-02)
+
+An independent review of the first qualification found eight defects. These are now
+normative; the sections above describe the model, this section records what changed.
+
+**Uncertainty is an ownership state, not an error.** An instance is `uncertain` when
+a launch may have produced a process whose disposition or identity is not
+established. `failed` means only that the launcher refused before any process
+existed. `uncertain` retains every lease, consumes a capacity slot, and blocks
+release, per-resource release, recovery and exclusive-host acquisition. Identity is
+recovered from the launcher's spawn receipt, which is written before the readiness
+wait; "the controller exited" is never evidence that an emulator stopped.
+
+**Authenticate before acting.** One `authenticate()` proves
+`(campaign, controller, token)` and that the reservation belongs to them. It runs
+before any emulator socket is opened and before any state change. A wrong campaign, a
+wrong token or a revoked token must be refused without touching the instance.
+
+**Holds belong to reservations.** A shared identity may hold once per reservation; an
+exclusive identity conflicts with every other reservation, including another
+reservation of the same campaign. Releasing one reservation never removes another's
+hold, and `release --resource` refuses when the caller's own reservations are
+ambiguous rather than choosing one.
+
+**Commits are crash-atomic.** The registry is replaced, never truncated in place: the
+complete new state is written to a sibling temporary file, flushed, fsynced, and
+atomically renamed over the registry. A reader sees the whole previous state or the
+whole committed state. The temporary file lives in the registry directory because a
+rename across volumes is not atomic.
+
+**The launcher is bound to one reservation, once.** The authenticated controller mints
+a one-shot ticket, stores only its digest, and passes the ticket rather than the token.
+The launcher proves every required resource is held by that exact reservation, requires
+a matching unspent ticket, and spends it before spawning. A replayed command or a
+second launch of an already-starting instance finds nothing to redeem. The launcher
+without `--lab-*` arguments remains supported and is **outside the enforcement
+boundary**; this coordinates cooperating campaigns and is not security isolation
+between processes sharing one Windows account.
+
+**Identity is as complete as it can be, and no more.** `localhost`, `127.0.0.1`,
+`[::1]`, the computer name, its fully qualified name and the Windows `MachineGuid` are
+one host identity. Writable paths that contain one another are refused, in the same
+reservation and against other campaigns' live holds. Two names for one existing file
+are refused by file index. The launcher refuses a configuration that references a
+writable path outside the reserved machine directory unless the reservation declared
+it. Explicitly **not** verifiable: hardlinks created after reservation, files a guest
+writes that the configuration never names, and any cross-host identity claim. Fail
+conservatively where a false negative would let two campaigns share a writable image.
+
+**Probing binds loopback only.** A non-loopback or wildcard probe host is refused. A
+wildcard listener is still detected; a listener bound only to another interface is
+not, and 86Box binds loopback.
+
+**The launcher ships in the package.** `deskmate_formats.lab.launcher` is the
+implementation; `tools/86box_launch.py` is a compatibility entry point.
+`deskmate-lab launcher` reports the resolved module file and digest, so an installed
+wheel's ability to invoke the launcher is demonstrated rather than assumed.

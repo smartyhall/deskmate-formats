@@ -2,6 +2,7 @@
 import importlib.metadata
 from importlib.resources import files
 from hashlib import sha256
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -59,4 +60,22 @@ for command in (
                   b'"title":"Check install","description":"Synthetic task","category":"verification",'
                   b'"profile":"offline","resources":["source-read"],"dependencies":[]}')
         subprocess.run([str(executable), "validate"], input=sample, check=True, stdout=subprocess.DEVNULL)
-print("Installed package, observer assets, and all CLI entry points passed", sys.version.split()[0])
+# The installed launcher must resolve to a packaged file, not a repository path:
+# importing the package or printing --help does not show that a wheel can start
+# anything, because tools/86box_launch.py does not exist in site-packages.
+from deskmate_formats.lab import launch as lab_launch
+
+described = lab_launch.launcher()
+launcher_file = Path(described["file"])
+assert described["module"] == "deskmate_formats.lab.launcher"
+assert launcher_file.is_file(), launcher_file
+assert sha256(launcher_file.read_bytes()).hexdigest() == described["sha256"]
+assert launcher_file.is_relative_to(Path(dist.locate_file("deskmate_formats"))), launcher_file
+installed_lab = Path(sysconfig.get_path("scripts")) / (
+    "deskmate-lab" + (".exe" if sys.platform == "win32" else ""))
+resolved = json.loads(subprocess.run([str(installed_lab), "launcher"], check=True,
+                                     capture_output=True, text=True).stdout)
+assert Path(resolved["file"]).is_file()
+assert resolved["sha256"] == described["sha256"]
+print("Installed package, observer assets, all CLI entry points and the installed "
+      "launcher resolution passed", sys.version.split()[0])

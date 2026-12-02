@@ -288,11 +288,17 @@ class LabCase(unittest.TestCase):
                                    process_identity="stamp-4343")
             status = registry.instance_status(reservation.id, "one", probe=probe(default="alive"))
             self.assertEqual((status["state"], status["process"]), ("running", "alive"))
-            # A launcher failure after the attempt began is recordable, and a
-            # stopped instance is terminal.
-            registry.mark_instance(reservation.id, "one", "failed", campaign=ALPHA,
+            # A launch whose disposition became unknown is recordable, and a
+            # stopped instance is terminal. ``failed`` is not reachable from
+            # ``running``: it means nothing was started, so claiming it while a
+            # process may exist would be exactly the abandonment this guards.
+            with self.assertRaises(resources.ResourceError):
+                registry.mark_instance(reservation.id, "one", "failed", campaign=ALPHA,
+                                       controller=self.alpha, token=ALPHA_TOKEN)
+            registry.mark_instance(reservation.id, "one", "uncertain", campaign=ALPHA,
                                    controller=self.alpha, token=ALPHA_TOKEN)
-            self.assertEqual(registry.instance_status(reservation.id, "one")["state"], "failed")
+            self.assertEqual(registry.instance_status(reservation.id, "one")["state"],
+                             "uncertain")
             registry.mark_instance(reservation.id, "one", "stopped", campaign=ALPHA,
                                    controller=self.alpha, token=ALPHA_TOKEN)
             with self.assertRaises(resources.ResourceError):

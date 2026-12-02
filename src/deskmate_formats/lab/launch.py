@@ -1,25 +1,35 @@
 """Launching and stopping an emulator instance that already owns its resources.
 
-The qualified launcher in ``tools/86box_launch.py`` remains the one implementation
-of "start 86Box visibly, held at 0 ms, and hand control to the automation socket".
-This module adds the ownership step around it:
+The qualified launcher in :mod:`deskmate_formats.lab.launcher` remains the one
+implementation of "start 86Box visibly, held at 0 ms, and hand control to the
+automation socket". This module adds the ownership step around it:
 
-1. prove the reservation belongs to this controller and that every resource of the
-   instance is still leased to it;
-2. probe the port, treating the answer as advisory;
-3. invoke the launcher, which re-reads the registry itself and refuses to start
-   into a machine directory it does not see leased to that reservation;
-4. record the emulator's PID, creation stamp and session on the instance.
+1. authenticate the full campaign/controller/token tuple *before* anything else;
+2. prove every resource of this instance is still leased to exactly this
+   reservation;
+3. probe the port, treating the answer as advisory;
+4. mint a one-shot launch ticket, transition the instance to ``starting`` and
+   invoke the launcher, which redeems the ticket and refuses a second launch;
+5. record the emulator's PID and process identity from the launcher's spawn
+   receipt, which is written as soon as the process exists.
 
-Stopping is the reverse: the instance's own token and port, its own process
-identity, and a bounded wait for that identity to disappear. Nothing here signals
-a PID it did not record, and nothing here can reach another campaign's instance.
+If any of that goes wrong the instance is not simply marked failed. A launch whose
+process disposition is unknown is recorded ``uncertain``, which keeps its
+resources and its capacity slot until something positively proves the process
+gone. The launcher deliberately leaves an emulator running after some readiness
+failures, so "the wrapper raised" is not evidence that nothing is running.
+
+Stopping is the reverse: the tuple is authenticated first, then the instance's own
+token and port are used, then its own process identity must disappear. Nothing
+here signals a PID it did not record, and nothing here can reach another
+campaign's instance.
 
 Visible windows stay the default. All guest input and observation continues over
 the authenticated native automation socket; no host keyboard or mouse injection,
 foreground-window switching, or window-focus dependency is introduced.
 """
 
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -33,40 +43,80 @@ from ..supervisor.process_tree import OWNER_GONE, tree_claim
 from . import resources
 
 ROOT = Path(__file__).resolve().parents[3]
-LAUNCHER = ROOT / "tools" / "86box_launch.py"
+LAUNCHER_MODULE = "deskmate_formats.lab.launcher"
 DEFAULT_EXECUTABLE = Path("C:/DeskMateLab/builds/86box-automation/src/86Box.exe")
 DEFAULT_RUNTIME = Path("C:/msys64/ucrt64/bin")
 MODES = ("visible", "headless", "background")
 SHUTDOWN_TIMEOUT_SECONDS = 30.0
+RECEIPT_WAIT_SECONDS = 5.0
 
 
 class LaunchError(RuntimeError):
     """The instance could not be started or stopped as requested."""
 
 
-def _owned(registry, reservation, controller):
-    """Every resource of the reservation is still leased to exactly this controller."""
+def launcher():
+    """Describe the launcher this installation will actually run.
+
+    Resolving the module rather than a repository path is what makes an installed
+    wheel able to launch anything: ``tools/86box_launch.py`` does not exist in
+    site-packages, so a path-based resolution fails there while the entry point and
+    ``--help`` still look healthy. A packaging check calls this and requires a real
+    file and digest.
+    """
+    from . import launcher as module
+    path = Path(module.__file__).resolve()
+    return {"module": LAUNCHER_MODULE, "file": str(path),
+            "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+            "executable": str(DEFAULT_EXECUTABLE), "runtime": str(DEFAULT_RUNTIME)}
+
+
+def _environment():
+    environment = dict(os.environ)
+    source = ROOT / "src"
+    if source.is_dir():
+        existing = environment.get("PYTHONPATH")
+        environment["PYTHONPATH"] = (str(source) + os.pathsep + existing
+                                     if existing else str(source))
+    return environment
+
+
+def authenticate(registry, reservation, campaign, controller, token):
+    """Prove the whole tuple and that this reservation is its reservation.
+
+    Checking only the controller identifier is not authentication: a caller with
+    the right identifier and the wrong campaign, or a revoked token, would pass.
+    Every mutating path in this module calls this first, so no socket is opened and
+    no launch is attempted on credentials that would be refused a moment later.
+    """
+    record = registry.authenticate(campaign, controller, token)
     entry = registry.reservation(reservation)
     if entry is None:
         raise LaunchError("unknown reservation")
-    if entry.controller != controller:
-        raise LaunchError("only the recorded controller may launch this instance")
-    held = {view.holder.resource for view in registry.lease_views()
-            if view.holder.reservation == reservation
-            and view.holder.controller == controller}
-    missing = [name for name in entry.resources if name not in held]
-    if missing:
-        raise LaunchError("reservation no longer owns " + ", ".join(sorted(missing)[:4])
-                          + (" and others" if len(missing) > 4 else ""))
+    if (entry.campaign, entry.controller) != (record["campaign"], record["id"]):
+        raise LaunchError("only the recorded controller may operate this reservation")
     return entry
 
 
-def verify_instance(registry_dir, reservation, instance, *, controller=None):
+def _required(entry, item):
+    names = [f"machine:{item.machine}",
+             f"config:{os.path.join(item.machine, '86box.cfg')}",
+             f"token:{item.token}",
+             f"port:{item.port}",
+             f"evidence:{item.evidence}"]
+    if item.disk is not None:
+        names.append(f"disk:{item.disk}")
+    return names
+
+
+def verify_instance(registry_dir, reservation, instance, *, ticket=None, machine=None,
+                    port=None, controller=None):
     """Read-only ownership check used by the launcher before it starts anything.
 
-    Deliberately read-only and token-free: the launcher proves that the resources
-    are leased to the reservation, and the controller token that authorises a
-    state change never has to leave the agent's own private file.
+    Strictly per reservation, never per campaign: an instance's resources must be
+    held by *this* reservation, so a campaign's other reservation cannot authorise
+    a launch into this one's machine directory. Token-free; the launcher presents a
+    one-shot ticket instead of the controller capability.
     """
     with resources.open_registry(registry_dir) as registry:
         entry = registry.reservation(reservation)
@@ -77,19 +127,56 @@ def verify_instance(registry_dir, reservation, instance, *, controller=None):
         if controller is not None and entry.controller != controller:
             raise LaunchError("reservation belongs to another controller")
         item = entry.instances[instance]
-        machine = item.machine
-        held = {view.holder.resource for view in
-                registry.lease_views(campaign=entry.campaign)}
-        missing = [name for name in (f"machine:{machine}",
-                                     f"config:{os.path.join(machine, '86box.cfg')}",
-                                     f"token:{item.token}",
-                                     f"port:{item.port}",
-                                     f"evidence:{item.evidence}") if name not in held]
+        if item.state == "starting":
+            # A starting instance is already mid-launch: only the ticket that the
+            # authenticated controller minted for it may proceed, and only once.
+            if ticket is None:
+                raise LaunchError("a starting instance needs its launch ticket")
+            stored = item.launch_ticket
+            if not stored:
+                raise LaunchError("launch ticket was already spent or never minted")
+            if not resources.hmac.compare_digest(
+                    hashlib.sha256(ticket.encode("utf-8")).hexdigest(), stored):
+                raise LaunchError("launch ticket does not match this instance")
+        elif item.state != "reserved":
+            raise LaunchError(f"reserved instance is {item.state}, not awaiting launch")
+        held = {view.holder.resource for view in registry.lease_views()
+                if view.holder.reservation == reservation}
+        missing = [name for name in _required(entry, item) if name not in held]
         if missing:
             raise LaunchError("the reservation no longer holds this instance's resources")
+        if machine is not None and Path(item.machine).resolve() != Path(machine).resolve():
+            raise LaunchError("the requested machine directory is not the reserved one")
+        if port is not None and item.port != int(port):
+            raise LaunchError("the requested automation port is not the reserved one")
         return {"reservation": reservation, "instance": instance, "port": item.port,
-                "state": item.state, "machine": machine, "token": item.token,
-                "evidence": item.evidence}
+                "state": item.state, "machine": item.machine, "token": item.token,
+                "evidence": item.evidence, "has_ticket": item.launch_ticket is not None}
+
+
+def declared_media(registry_dir, reservation):
+    """Canonical absolute paths this reservation declares as writable media.
+
+    The registry cannot inspect a machine configuration for itself, so the launcher
+    compares what the configuration references against this set. A path the
+    configuration names but the reservation never declared is refused rather than
+    assumed harmless: it could be another campaign's writable image.
+    """
+    with resources.open_registry(registry_dir) as registry:
+        paths = set()
+        for view in registry.lease_views():
+            if view.holder.reservation != reservation:
+                continue
+            kind, _, value = view.holder.resource.partition(":")
+            if kind in ("machine", "disk", "media"):
+                paths.add(resources.canonical_path(value))
+        return paths
+
+
+def consume_launch_ticket(registry_dir, reservation, instance, ticket):
+    """Spend the one-shot ticket, so a replayed launcher command cannot start twice."""
+    with resources.open_registry(registry_dir) as registry:
+        return registry.consume_launch_ticket(reservation, instance, ticket)
 
 
 def launch(registry_dir, *, campaign, controller, token_file, reservation, instance,
@@ -99,8 +186,10 @@ def launch(registry_dir, *, campaign, controller, token_file, reservation, insta
     token = _read_token(token_file)
     if mode not in MODES:
         raise LaunchError("unknown display mode")
+    ticket = resources.secrets.token_urlsafe(24)
+    digest = hashlib.sha256(ticket.encode("utf-8")).hexdigest()
     with resources.open_registry(registry_dir) as registry:
-        entry = _owned(registry, reservation, controller)
+        entry = authenticate(registry, reservation, campaign, controller, token)
         item = entry.instances.get(instance)
         if item is None:
             raise LaunchError("unknown instance in reservation")
@@ -113,60 +202,125 @@ def launch(registry_dir, *, campaign, controller, token_file, reservation, insta
         if not machine.is_dir():
             raise LaunchError("the instance machine directory does not exist; "
                               "clone a sealed baseline into it first")
+        port = item.port
+        receipt_path = machine / f"launch-receipt-{ticket[:8]}.json"
         registry.mark_instance(reservation, instance, "starting", campaign=campaign,
-                              controller=controller, token=token)
-    receipt = {}
+                              controller=controller, token=token, launch_ticket=digest,
+                              receipt=str(receipt_path))
+    command = [python or sys.executable, "-m", LAUNCHER_MODULE,
+               "--machine", str(machine), "--exe", str(executable),
+               "--runtime", str(runtime), "--mode", mode, "--port", str(port),
+               "--seed", str(seed), "--timeout", str(timeout),
+               "--lab-registry", str(Path(registry_dir)),
+               "--lab-reservation", reservation, "--lab-instance", instance,
+               "--lab-ticket", ticket, "--receipt", str(receipt_path)]
+    completed = None
+    failure = None
     try:
-        command = [python or sys.executable, str(LAUNCHER),
-                   "--machine", str(machine), "--exe", str(executable),
-                   "--runtime", str(runtime), "--mode", mode, "--port", str(item.port),
-                   "--seed", str(seed), "--lab-registry", str(Path(registry_dir)),
-                   "--lab-reservation", reservation, "--lab-instance", instance]
         completed = subprocess.run(command, capture_output=True, text=True,
-                                   timeout=timeout + 60, check=False)
-        if completed.returncode != 0:
-            raise LaunchError("launcher refused: "
-                              + (completed.stderr.strip() or "no diagnostic").splitlines()[-1])
-        receipt = json.loads(completed.stdout)
-        pid = receipt["pid"]
-        identity = process_health_identity(pid)
-        claim = tree_claim(pid)
-        if identity is None or claim is None:
-            raise LaunchError("started process identity could not be recorded")
+                                   timeout=timeout + 60, check=False, env=_environment())
+    except subprocess.TimeoutExpired as error:
+        failure = error
+    except OSError as error:
+        failure = error
+    settled = _settle(registry_dir, reservation, instance, campaign, controller, token,
+                      receipt_path, completed, failure)
+    if failure is not None:
+        raise LaunchError(f"{type(failure).__name__}; an emulator may be running. "
+                          "The instance keeps its resources until verified stopped")
+    if completed.returncode != 0:
+        diagnostic = (completed.stderr.strip() or "no diagnostic").splitlines()[-1]
+        raise LaunchError(f"launcher refused: {diagnostic}")
+    if settled is None or settled.state != "running":
+        # Success was claimed but the process record is not trustworthy: identity
+        # uncollected, or the receipt unusable. The instance keeps its resources
+        # until that process is positively verified gone.
+        raise LaunchError("launcher did not yield a verified process record; "
+                          "the instance keeps its resources until verified stopped")
+    return {"reservation": reservation, "instance": instance, "state": settled.state,
+            "port": settled.port, "pid": settled.pid, "token": settled.token,
+            "evidence": settled.evidence, "launched_at": settled.launched_at,
+            "receipt": settled.receipt}
+
+
+def _receipt(path):
+    """The spawn record the launcher wrote, if it is readable and trustworthy."""
+    try:
+        raw = Path(path).read_text(encoding="utf-8")
+    except OSError:
+        return None
+    try:
+        value = json.loads(raw)
+    except ValueError:
+        return None
+    if type(value) is not dict:
+        return None
+    pid = value.get("pid")
+    if type(pid) is not int or isinstance(pid, bool) or not 1 <= pid < 2 ** 31:
+        return None
+    return value
+
+
+def _settle(registry_dir, reservation, instance, campaign, controller, token, receipt_path,
+            completed, failure):
+    """Record what is actually known about the launched process.
+
+    ``running`` only when the launcher succeeded and the process identity is known.
+    ``uncertain`` whenever a process may exist but its disposition or identity is
+    not established: a timeout, a malformed or missing receipt, or an identity that
+    could not be collected. ``failed`` only when the launcher refused before it
+    could spawn anything, which the absence of a receipt establishes.
+
+    ``uncertain`` keeps the reservation's leases and its capacity slot, so a failed
+    launch can never abandon a live emulator that another campaign could then be
+    handed the same directory and port for.
+    """
+    record = _receipt(receipt_path) if receipt_path is not None else None
+    if record is not None:
+        pid = record["pid"]
+        identity = record.get("process_identity") or process_health_identity(pid)
+        claim = tree_claim(pid) if identity is not None else None
+        succeeded = completed is not None and completed.returncode == 0
+        state = "running" if succeeded and identity is not None else "uncertain"
         with resources.open_registry(registry_dir) as registry:
-            record = registry.mark_instance(reservation, instance, "running", campaign=campaign,
-                                            controller=controller, token=token, pid=pid,
-                                            process_identity=identity,
-                                            session=claim.get("session"),
-                                            receipt=receipt.get("private_receipt"))
-        # The token path is returned because this controller must reopen the socket
-        # itself; it is a private locator, never a secret value.
-        return {"reservation": reservation, "instance": instance, "state": record.state,
-                "port": record.port, "pid": record.pid, "token": record.token,
-                "evidence": record.evidence, "launched_at": record.launched_at,
-                "receipt": record.receipt}
-    except Exception:
+            try:
+                return registry.mark_instance(
+                    reservation, instance, state, campaign=campaign, controller=controller,
+                    token=token, pid=pid, process_identity=identity,
+                    session=None if claim is None else claim.get("session"),
+                    receipt=str(receipt_path))
+            except resources.ResourceError:
+                return None
+    if completed is not None and completed.returncode != 0 and failure is None:
+        # The launcher refused before spawning: it writes no receipt until Popen.
         with resources.open_registry(registry_dir) as registry:
             try:
                 registry.mark_instance(reservation, instance, "failed", campaign=campaign,
                                        controller=controller, token=token)
             except resources.ResourceError:
                 pass
-        raise
+        return None
+    with resources.open_registry(registry_dir) as registry:
+        try:
+            registry.mark_instance(reservation, instance, "uncertain", campaign=campaign,
+                                   controller=controller, token=token)
+        except resources.ResourceError:
+            pass
+    return None
 
 
 def shutdown(registry_dir, *, campaign, controller, token_file, reservation, instance,
              timeout=SHUTDOWN_TIMEOUT_SECONDS):
     """Ask one instance to quit over its own authenticated socket, then verify it.
 
-    The client is opened with this instance's own token file and port. A failed or
-    timed-out shutdown leaves the instance ``running`` in the registry, because
-    ownership must not be released on the strength of a request we could not
-    confirm -- ``lab release`` would refuse it anyway.
+    The full campaign/controller/token tuple is authenticated **before** the client
+    is constructed. Checking only the controller identifier and discovering the
+    credential problem at the next registry write would mean a caller with a wrong
+    campaign or a revoked token had already sent ``quit`` to the emulator.
     """
     token = _read_token(token_file)
     with resources.open_registry(registry_dir) as registry:
-        entry = _owned(registry, reservation, controller)
+        entry = authenticate(registry, reservation, campaign, controller, token)
         item = entry.instances.get(instance)
         if item is None:
             raise LaunchError("unknown instance in reservation")

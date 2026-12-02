@@ -239,6 +239,8 @@ class LaunchIntegrationCase(unittest.TestCase):
 
         token_file = self.root / "token"
         token_file.write_text(TOKEN, encoding="utf-8")
+        second = self.root / "machine-two"
+        second.mkdir()
         with socket.socket() as listener:
             listener.bind(("127.0.0.1", 8797))
             listener.listen()
@@ -246,7 +248,7 @@ class LaunchIntegrationCase(unittest.TestCase):
                 reservation = registry.reserve(
                     "alpha", self.controller, TOKEN, kind="instances",
                     purpose="busy port",
-                    instances=[{"name": "two", "machine": str(self.machine), "port": 8797,
+                    instances=[{"name": "two", "machine": str(second), "port": 8797,
                                 "evidence": str(self.evidence)}])
             with self.assertRaises(launch.LaunchError) as caught:
                 launch.launch(self.directory, campaign="alpha", controller=self.controller,

@@ -308,6 +308,26 @@ Challenge scope drift: evidence, consequence, rollback, minimum control.
   the emulator over RDP without the user's explicit approval. Previous use
   disrupted the Windows remote session. Prefer subprocess/Win32 inspection;
   keep background/headless execution an explicit option.
+- **Mouse-ready baseline and preflight — operator decision 2026-12-01.**
+  Configure every newly constructed or revised research base installation for a
+  working guest mouse by default, using compatible emulated hardware and a
+  release-appropriate driver loaded automatically at boot (or the platform's
+  native/integrated mouse support). Verify driver residency and actual guest
+  pointer response after a cold boot, before sealing or relying on the base.
+  Record the driver identity, startup configuration, and qualification result.
+  Omit or disable mouse support only for a specific documented historical,
+  compatibility, or experimental requirement; record the reason and scope.
+  For existing installations, preflight mouse readiness before application
+  experiments. If the driver is missing, not resident, or not working, stop at
+  the earliest safe checkpoint, correct a campaign-owned clone using appropriate
+  private media, reboot and verify it, then resume from a known clean state.
+  Do not spend the campaign forcing keyboard-only workarounds for a missing
+  driver. Do not alter sealed baselines, original media, or another campaign's
+  installation in place; preserve and identify any repaired derivative. A
+  qualified driver does not guarantee that every application control supports
+  pointer input; documented keyboard operation and deliberate keyboard tests
+  remain valid. Follow the [graphical automation runbook](docs/research/graphical-automation-runbook.md)
+  for socket-only preflight and pointer qualification.
 - Keep reusable automation separate from experiment scripts. Portable tests may
   use committed application-generated synthetic-data fixtures but must not need
   ROMs, DeskMate executables, or a live emulator. Preserve experiment outputs
@@ -355,6 +375,25 @@ before starting, driving, capturing from or stopping an emulator.
 - **Visible windows remain the default, and guest control remains the authenticated
   native automation socket.** Reservation does not authorize host-input injection,
   foreground-window switching or window-focus dependencies.
+- **An uncertain launch keeps its resources.** The launcher deliberately leaves an
+  emulator running after some readiness and window failures. If a launch's process
+  disposition is not established, the instance is `uncertain`, not failed: it holds
+  every lease, counts toward the concurrency limit, and blocks release, per-resource
+  release, recovery and exclusive-host acquisition until its process is positively
+  verified gone. `failed` means the launcher refused before any process existed.
+  Never release on the strength of a controller exiting.
+- **Ownership is per reservation, and a launch is authorised once.** Two reservations
+  of one campaign do not replace each other's holds, and an exclusive resource never
+  changes hands between them. `lab launch` mints a one-shot ticket that the launcher
+  redeems before spawning; a second launch of a starting instance is refused. Running
+  `tools/86box_launch.py` without the `--lab-*` arguments still works for a machine
+  you already own, and is outside the registry's enforcement boundary — it is not
+  protected, and this facility is coordination between cooperating campaigns, not
+  security isolation between processes sharing one Windows account.
+- **Use the packaged launcher.** `deskmate-lab` resolves
+  `deskmate_formats.lab.launcher`; `tools/86box_launch.py` is a compatibility entry
+  point from a checkout. `deskmate-lab launcher` reports the resolved file and digest
+  when you need to prove which implementation a given installation runs.
 
 Use `deskmate-lab` (`deskmate_formats.lab.cli`) from a Freebuff, Codex or Antigravity
 conversation, a PowerShell prompt or a Python script. The private registry is shared

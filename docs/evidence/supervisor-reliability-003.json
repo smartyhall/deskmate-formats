@@ -1,0 +1,126 @@
+{
+  "campaign": "5f41a39e",
+  "base": "164200047c5a09fde0385866e9ac695093f603c7",
+  "issue": 260,
+  "hosted_jobs": [
+    {
+      "workflow": "46253350259",
+      "job": "141316382779",
+      "python": "3.13.18",
+      "pr_head": "6c277f399acd147c184504f92e14ddc1b6c01edc",
+      "tested_merge": "33f436fc08e79edd1d6876fd7d5e70c4215fdf63",
+      "test": "test_supervisor_deterministic.DeterministicTests.test_authorized_cancellation_interrupts_a_running_attempt",
+      "log_sha256": "ae44b7f3db44b118f1cab1d24541f533a35e04ad8c8fd402199601c085c38f7b",
+      "antigravity_formatted_log_sha256": "ade3e2e6e3a9b937ba2181b0d18fadb0b7cee4c54ce3d8d1133057711ea8eefa",
+      "raw_log_lines": {
+        "worker_trace": 7273,
+        "missing_stdout": 7287,
+        "test_error": 7911,
+        "lock_busy": 7924
+      }
+    },
+    {
+      "workflow": "46372136963",
+      "job": "141691255662",
+      "python": "3.14.10",
+      "pr_head": "567af76375021bb978eb35b7ef0c4bce158f2e0c",
+      "tested_merge": "306d5c80351531f720b4a00619afe3f25e6f0b1e",
+      "test": "test_supervisor_deterministic_cli.DeterministicCliTests.test_failure_timing_out_and_cancellation_are_distinguishable",
+      "log_sha256": "bc8c385c0e5c2387dcbe4f1b97629ca923410ff76f6e845006dc70684a86058c",
+      "antigravity_formatted_log_sha256": "488b033d5e1b1c6c948afb25b26a45f46eb5b39a9e88fb0ae232a29ad418a485",
+      "raw_log_lines": {
+        "busy_diagnostic": 6931,
+        "cleanup_error_reported": 6933,
+        "late_missing_lock": 6978,
+        "rmdir_enotempty": 8052,
+        "test_failure": 8055,
+        "exit_mismatch": 8063
+      }
+    }
+  ],
+  "predecessor": {
+    "provider": "Antigravity",
+    "status": "interrupted",
+    "observed_planner_counters": {
+      "claude-opus-4-6-thinking": {
+        "planner_responses": 10,
+        "input_tokens": 42318,
+        "cache_read_tokens": 236881,
+        "output_tokens": 2843
+      },
+      "gemini-4-hydrogen-high": {
+        "planner_responses": 4,
+        "input_tokens": 115997,
+        "cache_read_tokens": 115167,
+        "output_tokens": 2891
+      }
+    },
+    "counter_scope": "Sums within each reported field across recovered model-labeled response records. Billing and unobserved activity unknown.",
+    "recovered_triage_sha256": "b7b2aeac585bfb009b7ecd6858332986e65617038f390feeaeca109f494a75cb"
+  },
+  "successor": {
+    "provider": "OpenAI Codex Desktop",
+    "turn_model": "gpt-6.2-astra",
+    "reasoning_effort": "high"
+  },
+  "controlled_runs": {
+    "platform": "Windows 10 10.0.19045",
+    "python": "3.13.17",
+    "harness_git_commit": "620c337f2f93a3297e51943901f25686e72706f6",
+    "baseline": {
+      "tests": 6,
+      "controls_passed": 4,
+      "failures": 1,
+      "errors": 1,
+      "exit": 1,
+      "api": "LockBusy",
+      "cli_cancel": 6,
+      "workers_alive_at_test_exit": 2,
+      "private_transcript_sha256": "b3f76492bdc3899c089d2c37cf392b45cc27b239e1d85a4b1689570eae598fa4"
+    },
+    "candidate": {
+      "tests": 6,
+      "passed": 6,
+      "exit": 0,
+      "api_outcome": "cancelled",
+      "cli_cancel": 0,
+      "cli_run_cancelled": 3,
+      "private_transcript_sha256": "f93dd7a057b5e1664f74d915ad27fe075129066808b71b757a7755fdb6d9ec90"
+    },
+    "injected_assertion": {
+      "passed": 1,
+      "child_reaped": true,
+      "outcome_present_before_fixture_cleanup": true
+    },
+    "linux_controlled_runs": 0
+  },
+  "recovery": {
+    "interruption_reason": "Operator-reported Codex allowance exhaustion; resumed after reported reset.",
+    "pre_interruption_commit": "a1716a69e0e879138aecea4982ab7a0801a73422",
+    "verified_main": "3d5e3671af7eb9ffd1736c9c3ef2e4c22036f5c3",
+    "integrated_source": "1b32159e6828eb65b72a3ffd9b3af312de9f2b58",
+    "preserved_hashes_verified": 7,
+    "original_two_module_run": {
+      "run": 30,
+      "failures": 1,
+      "skipped": 2,
+      "failed_case": "test_prepare_task_binds_the_acceptance_and_run_refuses_without_revalidation",
+      "isolated_case": "passed"
+    },
+    "candidate_harness": {
+      "run": 6,
+      "passed": 5,
+      "errors": 1,
+      "exit": 1,
+      "error_stage": "CLI case setUp, TrustedSource._tip / git show-ref before cancellation",
+      "error_message": "Git inspection failed or timed out"
+    },
+    "isolated_cli_case": "passed",
+    "injected_assertion_case": "passed",
+    "private_transcript_sha256": {
+      "integrated-candidate.txt": "63d48163d63e5276d7a8b16c6914ec3062c7662b150f77f020e45b8b0cfde855",
+      "integrated-cli-isolated.txt": "db7b02d023f323b66b76236d86fc479c76d61aa9e1d4405da9c6cefc4463d7fc",
+      "integrated-fault.txt": "a8d0a5783cb3c37f02e284d0f742f90be909582c0213cfef240597b61002ef95"
+    }
+  }
+}

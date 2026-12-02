@@ -74,6 +74,23 @@ class FixtureAuditTest(unittest.TestCase):
                     self.audit()
                 target.unlink()
 
+    def test_telecom_transfer_bin_exceptions_are_path_and_digest_specific(self):
+        name = 'telecom-005/snd005-source.bin'
+        self.assertIn(name, audit_repository.TELECOM_TRANSFER_BIN)
+        data = b'\x05\x10A synthetic native-transfer specimen'
+        target = self.base / name
+        target.parent.mkdir(parents=True)
+        target.write_bytes(data)
+        self.manifest([self.entry(name, data)])
+        self.assertEqual(self.audit()['application_generated_fixtures_checked'], 1)
+
+        target.write_bytes(data[:-1] + b'x')
+        with self.assertRaisesRegex(ValueError, 'fixture digest or size mismatch'):
+            self.audit()
+        self.manifest([self.entry('unreviewed/other.bin', data)])
+        with self.assertRaisesRegex(ValueError, 'unexpected fixture extension'):
+            self.audit()
+
     def test_only_manifested_fil2dbf_export_is_allowed(self):
         name = audit_repository.SYNTHETIC_DBF
         fixture = Path(__file__).resolve().parents[2] / audit_repository.FIXTURE_DIR / name

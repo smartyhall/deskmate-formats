@@ -11,7 +11,8 @@ explains how each rule was measured, including the review corrections of
 
 ## 1. Preflight
 
-0. Reserve the machine, configuration, port, token and evidence directory first:
+0. Respect the mouse-ready baseline policy below, and reserve the machine,
+   configuration, port, token and evidence directory first:
    `deskmate-lab reserve --campaign <c> --controller <ctl> --token-file <t>
    --purpose "<purpose>" --evidence <private-dir> --instance
    this=<clone>@<port>`, then `deskmate-lab launch ... --instance this`. Several
@@ -19,10 +20,39 @@ explains how each rule was measured, including the review corrections of
    not the presence of an `86Box.exe` process — is what says these resources are
    yours. See the
    [resource ownership specification](emulator-resource-ownership.md).
+
+The [mouse-ready baseline policy](../../AGENTS.md) applies to all research
+installations unless an explicit, recorded historical or experimental exception
+requires otherwise. New baselines must load a compatible guest mouse driver at
+boot (or supply equivalent native support), and must demonstrate actual pointer
+response after a cold boot before sealing. Record the driver/version or hash,
+startup configuration, emulated mouse type, and observed qualification result.
+Presence of `MOUSE.COM` on disk alone is not qualification. Keep the diagnostic
+`MDIAG` distinct from the mouse driver; it is required for the qualified pointer
+facility, not necessarily for a historically faithful normal boot.
+
+For an existing base, verify readiness on a private clone before launching the
+application or spending time on its workflows. If readiness is missing or fails,
+stop, preserve any existing evidence, and repair the campaign-owned clone. Use a
+compatible driver from approved private media; arrange automatic loading via
+`AUTOEXEC.BAT` or the appropriate platform startup mechanism, avoiding duplicate
+resident drivers. Reboot and recheck before resuming. If a repaired derivative
+should serve as a reusable base, record its parent identity, changed startup
+files, driver identity, and cold-boot result; do not overwrite the sealed base.
+If no compatible driver is available, report the precise blocker rather than
+silently substituting keyboard-only operation. An application-specific pointer
+limitation after a passing preflight is a different observation, for which a
+documented keyboard route may be appropriate.
+
 1. Start the machine clone with a visible window: `deskmate-lab launch ...` (or
    `tools/86box_launch.py --machine <clone>` for a machine you already own). The
    window is for humans; control is the socket.
-2. At the DOS prompt, load the driver **before** the application:
+2. At the DOS prompt, confirm the correct mouse driver is already resident.
+   For a campaign-owned clone of an older installation that lacks startup
+   loading, apply the repair procedure above before proceeding. The following
+   commands illustrate a DOS installation using `MOUSE.COM`; run `MOUSE` only
+   if the driver is not already loaded, and use the actual qualified driver
+   path and application launch command for this installation:
 
    ```
    MOUSE
@@ -31,8 +61,10 @@ explains how each rule was measured, including the review corrections of
    DESK
    ```
 
-   Without `MOUSE` the pointer is never drawn and every pointer event is
-   discarded. This is the single most common "clicks do nothing" cause. `MDIAG`
+   In the measured DOS installation, without a resident mouse driver the
+   pointer was not drawn and pointer events were discarded. Check driver
+   residency and actual response, rather than assuming all builds behave
+   identically. `MDIAG`
    is required by the facility: it publishes the driver's own position, button
    and transition state, and there is no supported framebuffer-only position
    mode.

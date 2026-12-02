@@ -11,6 +11,11 @@ what was implemented, what was measured, and what remains open.
 Campaign: `concurrent-lab-001`. Branch
 `freebuff/concurrent-86box-resource-ownership-model`. Base commit `2231678`.
 
+> **Superseded for ownership semantics.** An independent review found eight defects in
+> this implementation. [Report 002](concurrent-emulator-laboratory-002.md) records the
+> corrections. The native results below remain the historical record of commit
+> `0b0eb7e` and are deliberately not attributed to the corrected build.
+
 ## 1. Result
 
 | Area | State |
