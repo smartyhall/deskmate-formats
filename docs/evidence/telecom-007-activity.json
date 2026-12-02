@@ -1,0 +1,197 @@
+{
+  "schema_version": 1,
+  "campaign": "Telecommunications 007 \u2014 synchronized manual transfer and XMODEM qualification",
+  "date": "2026-12-02",
+  "timezone": "America/New_York (host); every interval below is in the named station's own emulated clock",
+  "report": "docs/research/deskmate-telecom-007.md",
+  "procedure": "docs/research/deskmate-telecom-007-procedure.md",
+  "stations": {
+    "a": {
+      "role": "caller and sender",
+      "disk_sha256_at_start": "7d38e71c2d54ef21d8138752637f9d6d6df48361093173e067c96358bf674f3c",
+      "automation_port": 8801,
+      "mouse": "MDIAG 1.00 resident; pointer ticks_delta 2 after cold boot"
+    },
+    "b": {
+      "role": "answerer and receiver",
+      "disk_sha256_at_start": "e99b3576e1322af9daa5ce0785b1fbf49c764c9080a1ae30a4a7aac63f6c7969",
+      "automation_port": 8802,
+      "mouse": "MDIAG 1.00 resident; pointer ticks_delta 2 after cold boot"
+    }
+  },
+  "source": {
+    "guest_path": "DESKMATE/ASC006.TXT",
+    "bytes": 113,
+    "sha256": "18513c2b058fcd69c89986a2f743d842eea0e12cc667d5c4615421590ebd24aa"
+  },
+  "sessions": [
+    {
+      "tag": "b1",
+      "phase": "B1 positive manual ASCII transfer",
+      "protocol_field": "ASCII",
+      "text_option": "Straight ASCII transfer",
+      "receiver_timeout_field": 60,
+      "activation": "pointer OK on the sender",
+      "receiver_armed_after_ms": 243301,
+      "first_byte_receiver_bracket_ms": [
+        250117,
+        250173
+      ],
+      "last_byte_receiver_bracket_ms": [
+        254101,
+        254205
+      ],
+      "arming_to_first_byte_s": [
+        6.816,
+        6.872
+      ],
+      "reverse_bytes": 0,
+      "wire_bytes": 113,
+      "wire_sha256": "18513c2b058fcd69c89986a2f743d842eea0e12cc667d5c4615421590ebd24aa",
+      "wire_equals_source": true,
+      "information_window": {
+        "open_at_after_last_byte_s": 60.451,
+        "closed_by_after_last_byte_s": 64.872,
+        "note": "captures b-0275 and b-0280; the command screen is back when the window is gone"
+      },
+      "final_observation_after_last_byte_s": 196.706,
+      "final_receiver_taken": 132,
+      "destination": {
+        "guest_path": "DESKMATE/RCV040.TXT",
+        "bytes": 113,
+        "sha256": "18513c2b058fcd69c89986a2f743d842eea0e12cc667d5c4615421590ebd24aa",
+        "equals_source": true,
+        "first_difference": null
+      },
+      "shutdown": "quit receipts ok; token removed; emulator processes exited"
+    },
+    {
+      "tag": "b2",
+      "phase": "B2 repetition with a fresh destination",
+      "protocol_field": "ASCII",
+      "text_option": "Straight ASCII transfer",
+      "receiver_timeout_field": 60,
+      "activation": "Enter in the sender dialog (keystroke recorded; no OK click)",
+      "receiver_armed_after_ms": 253686,
+      "first_byte_receiver_bracket_ms": [
+        254859,
+        254918
+      ],
+      "last_byte_receiver_bracket_ms": [
+        258957,
+        259013
+      ],
+      "arming_to_first_byte_s": [
+        1.173,
+        1.232
+      ],
+      "reverse_bytes": 0,
+      "wire_bytes": 113,
+      "wire_equals_source": true,
+      "final_observation_after_last_byte_s": 42.997,
+      "destination": {
+        "guest_path": "DESKMATE/RCV041.TXT",
+        "bytes": 113,
+        "sha256": "18513c2b058fcd69c89986a2f743d842eea0e12cc667d5c4615421590ebd24aa",
+        "equals_source": true
+      },
+      "shutdown": "quit receipts ok; processes exited"
+    },
+    {
+      "tag": "b3",
+      "phase": "B3 timeout control",
+      "protocol_field": "ASCII",
+      "text_option": "Straight ASCII transfer",
+      "receiver_timeout_field": 20,
+      "activation": "pointer OK on the sender, 35 s after the receiver was armed",
+      "receiver_armed_after_ms": 248941,
+      "first_byte_receiver_bracket_ms": [
+        281848,
+        281903
+      ],
+      "last_byte_receiver_bracket_ms": [
+        286076,
+        286153
+      ],
+      "arming_to_first_byte_s": [
+        32.907,
+        32.962
+      ],
+      "reverse_bytes": 0,
+      "wire_bytes": 113,
+      "wire_equals_source": true,
+      "final_observation_after_last_byte_s": 28.035,
+      "final_receiver_taken": 132,
+      "destination": {
+        "guest_path": "DESKMATE/RCV042.TXT",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "note": "re-read after the emulator processes were stopped; image hash unchanged"
+      },
+      "shutdown": "quit receipt ok but the processes stayed alive; both were terminated and the forced stop is recorded"
+    },
+    {
+      "tag": "c1",
+      "phase": "C1 attempt, first run",
+      "protocol_requested": "XMODEM",
+      "protocol_selected_in_capture": "ASCII",
+      "outcome": "aborted pairing: the receiver reply channel carried one 0x15 byte, the sender emitted 27 raw source bytes 00-1a, destination RCV050.BIN 0 bytes",
+      "destination": {
+        "guest_path": "DESKMATE/RCV050.BIN",
+        "bytes": 0
+      }
+    },
+    {
+      "tag": "c1",
+      "phase": "C1 attempt, second run",
+      "protocol_requested": "XMODEM",
+      "protocol_selected_in_capture": "ASCII",
+      "outcome": "no bytes in either direction; destination RCV050.BIN 0 bytes",
+      "destination": {
+        "guest_path": "DESKMATE/RCV050.BIN",
+        "bytes": 0
+      }
+    },
+    {
+      "tag": "c1b",
+      "phase": "C1 attempt, third run with a fully prepared pair",
+      "protocol_requested": "XMODEM",
+      "protocol_selected_in_capture": "ASCII",
+      "outcome": "no bytes in either direction; destination RCV053.BIN 0 bytes",
+      "destination": {
+        "guest_path": "DESKMATE/RCV053.BIN",
+        "bytes": 0
+      }
+    },
+    {
+      "tag": "b2-prepfail",
+      "phase": "preparation gate control (preserved failure)",
+      "outcome": "the receiver was still Processing when the dialog script ran; the keystrokes reached the terminal and were transmitted to the peer; session aborted"
+    }
+  ],
+  "protocol_selection": {
+    "attempts": 5,
+    "result": "in five pointer and keyboard attempts across three prepared dialogs, the manual dialog's Xmodem radio did not take the selection; clicks on the label and the circle, Space after focus and Down after focusing ASCII all left ASCII selected",
+    "consequence": "C1-C3 unqualified; no XMODEM framing observed in this campaign",
+    "boundary": "these attempts do not establish that the dialog or its XMODEM implementation is unavailable or defective; only the five selection gestures are measured",
+    "reverse_channel_note": "the single 0x15 seen in the first c1 run is recorded without interpretation"
+  },
+  "unqualified_cells": [
+    "B4a",
+    "B4b",
+    "B4c",
+    "B4d",
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "D",
+    "E"
+  ],
+  "published_fixtures": [
+    "tests/fixtures/application-generated/telecom-007/asc006-source.bin",
+    "tests/fixtures/application-generated/telecom-007/rcv040-destination.bin",
+    "tests/fixtures/application-generated/telecom-007/rcv041-destination.bin"
+  ],
+  "evidence_boundary": "Raw journals, captures, station images and NVRAM remain private in the campaign evidence directory; only sanitized measurements and the three synthetic fixtures are published."
+}

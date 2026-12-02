@@ -3123,6 +3123,57 @@
       "page_id": "research.telecom-006",
       "section_heading": "C3 - the transfer that only one end completed",
       "loading": "eager"
+    },
+    {
+      "id": "ui.telecom-007.prepared-transfer-dialog",
+      "path": "telecom-007/prepared-transfer-dialog.png",
+      "sha256": "47cf0228b07eca38dfc72efee7b9f0fcddc27ee3ecff39e25c7b715f08141870",
+      "source_sha256": "47cf0228b07eca38dfc72efee7b9f0fcddc27ee3ecff39e25c7b715f08141870",
+      "size": 23034,
+      "width": 640,
+      "height": 480,
+      "origin": "documentary-software-ui-capture",
+      "source_id": "telecom-007-b1-b-prepared",
+      "caption": "Station B's Transfer File dialog prepared and held before either side was armed in session B1: Filename RCV040.TXT, Receive and ASCII selected, Straight ASCII transfer set, Command to start transfer empty, and Timeout 60 visible in the field.",
+      "alt": "A Transfer File dialog with a FILES list, a Filename box reading RCV040.TXT, Send and Receive radio buttons with Receive selected, ASCII and Xmodem radio buttons with ASCII selected, empty line-feed options above a set Straight ASCII transfer, an empty Command to start transfer box, Timeout 60 seconds, and OK and CANCEL buttons.",
+      "rights_note": "Native DeskMate 3.05 Telecom framebuffer, unaltered; file names and payload are the campaign's synthetic ASCII sample. Historical UI documentation under the operator's 2026-11-21 authorization. Original interface: Tandy Corporation. Original vendor rights are retained.",
+      "page_id": "research.telecom-007",
+      "section_heading": "4.1 B1 — positive transfer",
+      "loading": "eager"
+    },
+    {
+      "id": "ui.telecom-007.receiver-information-window",
+      "path": "telecom-007/receiver-information-window.png",
+      "sha256": "e178b90970cb52aae61193cf0247137d72e42029bed1b67449e7d3dbf1243396",
+      "source_sha256": "e178b90970cb52aae61193cf0247137d72e42029bed1b67449e7d3dbf1243396",
+      "size": 13729,
+      "width": 640,
+      "height": 480,
+      "origin": "documentary-software-ui-capture",
+      "source_id": "telecom-007-b1-b-window-plus60",
+      "caption": "Station B's INFORMATION window in session B1, captured 60.45 s after the last payload byte and still holding the whole 113-byte file under Timeout 60; the capture at 64.87 s shows the command screen, bracketing the inactivity timeout on the receiver's own clock.",
+      "alt": "Blue Telecom screen with a window titled INFORMATION showing four lines of ASCII text: a heading line, a full uppercase alphabet, a row of digits and punctuation, and ZONE A 006 END.",
+      "rights_note": "Native DeskMate 3.05 Telecom framebuffer, unaltered; file names and payload are the campaign's synthetic ASCII sample. Historical UI documentation under the operator's 2026-11-21 authorization. Original interface: Tandy Corporation. Original vendor rights are retained.",
+      "page_id": "research.telecom-007",
+      "section_heading": "4.1 B1 — positive transfer",
+      "loading": "eager"
+    },
+    {
+      "id": "ui.telecom-007.xmodem-not-selected",
+      "path": "telecom-007/xmodem-not-selected.png",
+      "sha256": "b9ed0aaf2ea248a052a94e114074add0f1a55d8733d13ea9db0728b06771e5e0",
+      "source_sha256": "b9ed0aaf2ea248a052a94e114074add0f1a55d8733d13ea9db0728b06771e5e0",
+      "size": 23510,
+      "width": 640,
+      "height": 480,
+      "origin": "documentary-software-ui-capture",
+      "source_id": "telecom-007-c1b-b-x396",
+      "caption": "Station B's prepared receive dialog in attempt c1b after a pointer click on the centre of the Xmodem radio (396, 238), the fifth of five selection attempts: ASCII is still the selected option and Xmodem is not, so no XMODEM exchange was configured. The capture records one failed gesture, not an absent protocol implementation.",
+      "alt": "A Transfer File dialog with Filename RCV053.BIN, Send and Receive radio buttons with Receive selected, and ASCII and Xmodem radio buttons with ASCII selected; Timeout 60 seconds.",
+      "rights_note": "Native DeskMate 3.05 Telecom framebuffer, unaltered; file names and payload are the campaign's synthetic ASCII sample. Historical UI documentation under the operator's 2026-11-21 authorization. Original interface: Tandy Corporation. Original vendor rights are retained.",
+      "page_id": "research.telecom-007",
+      "section_heading": "6. Native manual XMODEM (C)",
+      "loading": "eager"
     }
   ]
 }
