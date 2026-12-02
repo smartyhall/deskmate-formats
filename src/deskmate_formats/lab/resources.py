@@ -1055,6 +1055,17 @@ class Registry:
             return claim
         return {"pid": None, "identity": None}
 
+    def holds(self, reservation):
+        """The lease records of one reservation, with no process observation.
+
+        A caller that only needs to know what a reservation currently holds -- an
+        admission gate, for instance -- must not make the registry sample any
+        process tree. :meth:`lease_views` may scan an expired lease's owner to
+        classify it, which is the right thing for diagnosis and the wrong thing for
+        a decision this one can make from the records alone.
+        """
+        return tuple(Holder(**item) for item in self._holders_of(reservation))
+
     def lease_views(self, *, now=None, tree=tree_state, campaign=None):
         """Report every holder with an observed state, never authority.
 

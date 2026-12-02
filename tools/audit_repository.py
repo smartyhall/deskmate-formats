@@ -54,6 +54,11 @@ TELECOM_TRANSFER_BIN = {
     'telecom-005/snd006-source.bin',
     'telecom-005/rcv010-destination.bin',
     'telecom-005/rcv012-destination.bin',
+    # 007's straight-ASCII specimens: the guest keeps the .TXT name, the
+    # repository needs the reviewed .bin suffix for byte-checked fixtures.
+    'telecom-007/asc006-source.bin',
+    'telecom-007/rcv040-destination.bin',
+    'telecom-007/rcv041-destination.bin',
 }
 SYNTHETIC_DB = 'information-center/rsx-native-two-messages.db'
 SYNTHETIC_NOTE_STORAGE = {

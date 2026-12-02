@@ -271,18 +271,33 @@ and `CANCEL`, and the wire carries the source unframed, CR LF intact, with no
 modem-result prefix and no terminating `0x1a` — measured byte for byte in five
 sessions. A 113-byte file is one record, so a record count is not a byte count.
 
-The receiver's half is not qualified. In four armed sessions the destination was
-created and left at 0 bytes while the receiving UART accepted every byte, but the
-retained journals show why: B's `OK` armed the receive 26–34 of its own emulated
-seconds before the sender's first byte arrived, against the dialog's default
-`Timeout: 20`, and the `INFORMATION` window was already gone before that byte.
-The receive had ended on the timeout the manual describes, so the payload arrived
-at a port with no receive open. `Enter`, a left-button click and `Space` were each
-tried and none dismissed the window. Do not call this a transfer, and do not call
-it a persistent stall: report the wire delivery and the empty destination
-separately, as an unwritten destination within the observed interval. A fresh
-destination name is still required, because a pre-existing file raises
-`OVERWRITE` before anything is armed.
+The receiver's half is now qualified, but only with both dialogs prepared first.
+In 006 the destination was created and left at 0 bytes while the receiving UART
+accepted every byte: B's `OK` armed the receive 26–34 of its own emulated seconds
+before the sender's first byte arrived, against the dialog's default
+`Timeout: 20`, and the `INFORMATION` window was gone before that byte. The
+receive had ended on the timeout the manual describes. 007 prepared both dialogs,
+armed the receiver, and committed the sender within about one guest second: three
+sessions delivered the file byte for byte, and a deliberate 35-second delay with
+`Timeout: 20` reproduced the empty destination exactly. The repeatable procedure
+is [the synchronized activation procedure](deskmate-telecom-007-procedure.md).
+
+Two further limits are measured, not assumed:
+
+- In five attempts across three prepared dialogs, the dialog's `Xmodem` radio
+  did not take a selection. Pointer clicks on the label and on the circle,
+  `Space` after focus, and `Down` after focusing `ASCII` all left `ASCII`
+  selected, while `Receive`, `Send`, the filename and timeout fields and `OK`
+  all respond to the same pointer path. Do not record an XMODEM transfer from
+  this dialog until the selection is shown to change in a capture, and do not
+  conclude from those attempts that the build's manual dialog or its protocol
+  support is unavailable or defective.
+- A relay `quit` receipt and a removed `automation.token` are not proof that the
+  emulator process exited. 007 recorded one pair that reported `quit` and kept
+  running with its ports bound; the shutdown step now waits for the launch
+  receipt's pid and records a forced stop if it has to make one, and destinations
+  are read only after that. A fresh destination name is still required, because a
+  pre-existing file raises `OVERWRITE` before anything is armed.
 
 The manual `Options` → `Transfer file` dialog and the autolog `Commands` →
 `Transfer` row are the same dialog, as the 1991 reference's two task entries

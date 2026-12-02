@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff coding agent (desktop client, local filesystem and shell tools)",
+  "campaign_id": "supervisor-reliability-005-windows-child-exit",
+  "checkpoint": "completion",
+  "observed_at_utc": "2026-12-02",
+  "observed_at_note": "Host date 2026-12-02; exact UTC instant unknown to agent tools.",
+  "git_revision": null,
+  "git_revision_note": "The submitted head is recorded in the pull request rather than guessed here; the base was cdca13d77252447656504b00d0be9e48435eecae.",
+  "execution_mode": "one Windows 10 laboratory host; nine bounded synthetic probe invocations, a campaign-private virtual environment used only to run the focused modules against this working tree, three focused modules under unittest, Ruff, REUSE and the repository audit; no emulator, guest, host-input or CPU-saturation work; no hosted CI poll",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools; recorded as unknown rather than inferred.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": null,
+    "detail": "Probe transcripts printed as JSON by the campaign's own harness, kept outside Git with its other private evidence."
+  },
+  "coverage": "The measured mechanism, the reproduction of the hosted trace, the correction's regressions and negative controls, and the focused modules that exercise them.",
+  "attribution_limits": "One Windows 10 host with CPython 3.13.17. The runner's internal timeline and Windows version are unknown, and the loaded frequency is not measured: the contention phase is prepared and deferred because no exclusive-host reservation was available.",
+  "status": "cause established, observation corrected, contention phase deferred; hosted checks handed to the independent reviewer rather than polled",
+  "measurements": [
+    {
+      "name": "probe_invocations",
+      "value": 10,
+      "unit": "runs",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "synthetic_children_spawned",
+      "value": 1009,
+      "unit": "children",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "hosted_signature_reproductions",
+      "value": 2,
+      "unit": "occurrences",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "termination_interval_iterations",
+      "value": 25,
+      "unit": "iterations",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "natural_exit_iterations",
+      "value": 45,
+      "unit": "iterations",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "pid_reuse_observations",
+      "value": 182,
+      "unit": "reuses",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "driver_runs_unloaded",
+      "value": 3,
+      "unit": "runs",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "focused_tests",
+      "value": 52,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "regressions_added",
+      "value": 3,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "old_rule_control_failures",
+      "value": 2,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "production_modules_changed",
+      "value": 3,
+      "unit": "modules",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "emulators_started",
+      "value": 0,
+      "unit": "instances",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "checkpoint",
+      "reset_boundary": null
+    }
+  ],
+  "measurement_note": "Provider allowance, tokens, context size, quota and paid spend remain unobservable and are recorded as unknown rather than zero. Ten invocations are counted: live control, exited child, creation stamps, two PID-reuse probes, termination interval, close-order boundary, two natural-exit reproductions and one three-run driver pass. The 1009 children are the sum of those invocations (2, 2, 120, 400, 400, 12, 25, 45 and 3). The 52 focused tests are one qualified run in a campaign-private environment; a shared-interpreter run of the same modules passed 51 and failed one install-digest test that passes in the private environment, and the old-rule control is three focused tests run against the reverted rule. No hosted run was polled for this checkpoint.",
+  "private_evidence": "Probe transcripts, the fetched job log and the campaign-private virtual environment stay outside Git."
+}

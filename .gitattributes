@@ -38,3 +38,4 @@ tests/fixtures/application-generated/dm-music/*.hds binary
 tests/fixtures/application-generated/midimapper/*.mid binary
 tests/fixtures/application-generated/midimapper/*.hds binary
 tools/experimental/86box-input-accounting.patch text eol=lf whitespace=-blank-at-eol
+tests/fixtures/application-generated/telecom-007/*.bin -text
