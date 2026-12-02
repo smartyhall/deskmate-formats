@@ -1209,6 +1209,32 @@
       "is_hub": false,
       "role": "dated-research",
       "source": "docs/research/deskmate-telecom-005.md"
+    },
+    {
+      "id": "research.telecom-006",
+      "slug": "research/telecom-006",
+      "title": "DeskMate Telecom: documented manual transfer, and a receive armed past its timeout",
+      "section": "research",
+      "subsection": "Application and system studies",
+      "order": 101,
+      "summary": "Telecom 006 works from the manuals: ten documented operations mapped to native controls, a manual ASCII stream byte-identical to its source in five sessions, and a receive its own 20-second timeout ended before the payload arrived.",
+      "date": "2026-12-01",
+      "is_hub": false,
+      "role": "dated-research",
+      "source": "docs/research/deskmate-telecom-006.md"
+    },
+    {
+      "id": "research.telecom-006-crosswalk",
+      "slug": "research/telecom-006-crosswalk",
+      "title": "DeskMate Telecom 006 documentary crosswalk",
+      "section": "research",
+      "subsection": "Application and system studies",
+      "order": 102,
+      "summary": "The Telecom 006 Phase A crosswalk: each documented transfer operation, its printed page and wording, the native control the laboratory reaches, and the observation expected, including where the manual editions differ.",
+      "date": "2026-12-01",
+      "is_hub": false,
+      "role": "dated-research",
+      "source": "docs/research/deskmate-telecom-006-crosswalk.md"
     }
   ]
 }
