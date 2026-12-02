@@ -91,13 +91,24 @@ Alert 3 (`py/bind-socket-all-network-interfaces`) is anchored at
 `probe_port(host=...)` to prove the guard refuses a wildcard; every one of them raised
 `ResourceError` before a socket existed, so no production path bound a wildcard.
 
-The alert was still active, however, because the sink received a computed `host`; the
-query could not see that only two loopback values reach it. The probe now binds literal
-`("127.0.0.1", number)` and literal `("::1", number)` in separate branches, and keeps
-the `ResourceError` guard for everything else. No suppression, dismissal, filter or
-`noqa` was added. At `d7a9a4a` the alert is stale with respect to the sink; at this
-head it should close on the next analysis, and if it does not, the remaining dataflow
-is test literals into a rejection path, not a reachable bind.
+That established the finding was not about a reachable wildcard, but it did not close
+the alert. Changing the sink to literal loopback tuples produced two new alerts (4, 5)
+at those tuples at `ee8a9dd`, each reporting a wildcard `''` whose source the analysis
+located in `test_lab_resources.py:516` — the probe test that passes a port string.
+Splitting the bind into `_bind_loopback(number, family)`, whose arguments are only a
+port number and a socket family and which no caller-supplied string reaches, produced
+alerts 6 and 7 at the helper's literal binds with the same `''` attribution.
+
+The pattern is a false positive in the query's wrapper modeling for this function. The
+query's own help documents `s.bind(('84.68.10.12', 8080))` as the secure form, which is
+exactly the shape used here. The only address values that can reach either bind site
+are the literals `"127.0.0.1"` and `"::1"`: every other host raises `ResourceError`
+before the helper is called, and the helper has no string parameter at all.
+
+Alerts 2–5 are closed as fixed by the analyses that followed. Alerts 6 and 7 remain
+open at this head and are recorded as false positives with this analysis attached. No
+suppression, dismissal, query filter or `noqa` is in the code, and this campaign did
+not dismiss them; the dismissal decision belongs to the repository owner.
 
 ## 5. Review thread dispositions
 
@@ -105,7 +116,7 @@ is test literals into a rejection path, not a reachable bind.
 | --- | --- |
 | *Retain ownership when launcher failure leaves process state unknown* (`launch.py`) | **Corrected.** The launcher writes its spawn receipt — PID, process identity, port, executable digest — before the readiness wait and accepts `--receipt`, so identity survives a readiness failure, timeout or malformed output. `_settle` records `uncertain` with that PID and identity whenever a process may exist, and `uncertain` holds leases, counts capacity and blocks release, per-resource release, recovery and exclusive-host acquisition. `failed` is now only a launcher refusal that provably spawned nothing. |
 | *Preserve shared resource holds across a controller's reservations* (`resources.py`) | **Corrected.** Holds are keyed and pruned by `reservation_id`, never by `(campaign, controller)`. Two reservations of one campaign hold a shared identity independently; an exclusive identity conflicts with every other reservation including the same campaign's; `release --resource` refuses an identity held by more than one of the caller's reservations instead of choosing one. |
-| *Binding a socket to all network interfaces* (`resources.py`) | **Corrected at the sink**, see section 4: literal loopback binds, guard retained, no suppression. |
+| *Binding a socket to all network interfaces* (`resources.py`) | **False positive, documented.** Every bind site takes a literal loopback address and the helper has no string parameter; the query attributes a test's port-string argument to the address. See section 4. The two open alerts are left for the owner to dismiss; nothing is suppressed in code. |
 
 The earlier thread on this same alert, anchored at the pre-correction bind, was
 already resolved as outdated.

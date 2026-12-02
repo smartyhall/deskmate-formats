@@ -62,26 +62,34 @@
     }
   ],
   "codeql": {
-    "alert": 3,
     "rule": "py/bind-socket-all-network-interfaces",
-    "anchor_before": "src/deskmate_formats/lab/resources.py:1596",
-    "flagged_values_located_in": [
+    "initial_alert": 3,
+    "initial_anchor": "src/deskmate_formats/lab/resources.py:1596",
+    "initial_flagged_values": [
       {"path": "tests/portable/test_lab_resources.py", "value": "", "kind": "negative fixture"},
       {"path": "tests/portable/test_lab_review_corrections.py", "value": "0.0.0.0", "kind": "negative fixture"},
       {"path": "tests/portable/test_lab_review_corrections.py", "value": "", "kind": "negative fixture"},
       {"path": "tests/portable/test_lab_review_corrections.py", "value": "::", "kind": "negative fixture"}
     ],
     "reachable_wildcard_bind_in_production": false,
-    "disposition": "stale after sink correction",
-    "correction": "the probe binds literal ('127.0.0.1', port) and literal ('::1', port) in separate branches; non-loopback hosts still raise ResourceError",
-    "suppression_or_dismissal_added": false
+    "disposition": "false-positive-documented",
+    "sequence": [
+      {"head": "d7a9a4a", "alerts": [3], "shape": "computed host at the sink"},
+      {"head": "ee8a9dd", "alerts": [4, 5], "shape": "literal loopback tuples", "attributed_source": "tests/portable/test_lab_resources.py probe-test port string"},
+      {"head": "7cf6fe7", "alerts": [6, 7], "shape": "helper with no string parameter", "attributed_source": "same test port string"}
+    ],
+    "conclusion": "the query documents s.bind(('84.68.10.12', 8080)) as the secure form, which is the shape used here; the only addresses reaching either bind site are the literals 127.0.0.1 and ::1, and every other host raises ResourceError before the helper is called",
+    "code_suppression_added": false,
+    "dismissed_by_this_campaign": false,
+    "remaining_open_alerts": [6, 7],
+    "owner_action": "dismiss alerts 6 and 7 as false positives with this analysis attached, or accept the query limitation"
   },
   "review_threads": [
     {"topic": "uncertain launch ownership", "path": "src/deskmate_formats/lab/launch.py", "disposition": "corrected",
      "mechanism": "spawn receipt before readiness wait with --receipt; _settle records uncertain with the receipt PID and identity; uncertain holds leases, counts capacity and blocks release, per-resource release, recovery and exclusive-host acquisition; failed reserved for refusals that spawned nothing"},
     {"topic": "same-controller reservations", "path": "src/deskmate_formats/lab/resources.py", "disposition": "corrected",
      "mechanism": "holders pruned and keyed by reservation_id; exclusive identities conflict across reservations of one campaign; release --resource refuses ambiguous ownership"},
-    {"topic": "wildcard socket binding", "path": "src/deskmate_formats/lab/resources.py", "disposition": "stale after sink correction"}
+    {"topic": "wildcard socket binding", "path": "src/deskmate_formats/lab/resources.py", "disposition": "false positive documented; open alerts left for owner dismissal"}
   ],
   "portable_qualification": {
     "lab_tests_passing": 91,
