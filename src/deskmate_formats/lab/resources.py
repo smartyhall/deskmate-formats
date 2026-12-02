@@ -107,12 +107,14 @@ MAX_CONCURRENT_INSTANCES = 8
 
 PROVIDERS = frozenset(("codex", "freebuff", "chatgpt", "antigravity", "gemini",
                        "operator", "deterministic"))
-#: ``failed`` means a launch was refused before any process existed, so the
-#: reservation holds nothing live and may be released. ``uncertain`` means a launch
-#: was attempted and whether a process exists could not be established: that
-#: instance keeps its resources and its capacity slot until it is positively
-#: verified stopped. The distinction is load-bearing -- collapsing it would let a
-#: readiness failure abandon a running emulator.
+#: ``failed`` means the launcher published a positive refusal record *before* any
+#: process existed, so the reservation holds nothing live and may be released. A
+#: missing, truncated, foreign or unreadable receipt is not such a refusal: the
+#: launcher writes its spawn record after Popen, so silence may hide a live
+#: emulator. ``uncertain`` then means a launch was attempted and whether a process
+#: exists could not be established: that instance keeps its resources and its
+#: capacity slot until it is positively verified stopped. The distinction is
+#: load-bearing -- collapsing it would let a lost write abandon a running emulator.
 INSTANCE_STATES = frozenset(("reserved", "starting", "running", "uncertain", "stopped",
                              "failed"))
 ACTIVE_INSTANCE_STATES = frozenset(("reserved", "starting", "running", "uncertain"))
@@ -1208,8 +1210,8 @@ class Registry:
         for name, item in sorted(entry["instances"].items()):
             if item["pid"] is None or item["process_identity"] is None:
                 # A reserved instance was never started, and ``failed`` means the
-                # launch was refused before a process existed, so neither needs a
-                # process verdict. ``starting``, ``running`` and ``uncertain`` may
+                # launcher recorded a refusal before a process existed, so neither
+                # needs a process verdict. ``starting``, ``running`` and ``uncertain`` may
                 # all have a live process the registry cannot see: they keep their
                 # resources until something positively proves that process gone.
                 if item["state"] in ("starting", "running", "uncertain"):

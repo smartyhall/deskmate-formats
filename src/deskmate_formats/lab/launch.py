@@ -11,7 +11,9 @@ automation socket". This module adds the ownership step around it:
 4. mint a one-shot launch ticket, transition the instance to ``starting`` and
    invoke the launcher, which redeems the ticket and refuses a second launch;
 5. record the emulator's PID and process identity from the launcher's spawn
-   receipt, which is written as soon as the process exists.
+   receipt, which is written as soon as the process exists, and only for the attempt
+   that receipt describes; an instance becomes ``failed`` only when the launcher
+   publishes a positive pre-spawn refusal, never because a receipt is absent.
 
 If any of that goes wrong the instance is not simply marked failed. A launch whose
 process disposition is unknown is recorded ``uncertain``, which keeps its
@@ -224,17 +226,17 @@ def launch(registry_dir, *, campaign, controller, token_file, reservation, insta
     except OSError as error:
         failure = error
     settled = _settle(registry_dir, reservation, instance, campaign, controller, token,
-                      receipt_path, completed, failure)
+                      receipt_path, completed, failure, attempt=digest, port=port)
     if failure is not None:
         raise LaunchError(f"{type(failure).__name__}; an emulator may be running. "
                           "The instance keeps its resources until verified stopped")
-    if completed.returncode != 0:
+    if settled is not None and settled.state == "failed":
         diagnostic = (completed.stderr.strip() or "no diagnostic").splitlines()[-1]
         raise LaunchError(f"launcher refused: {diagnostic}")
     if settled is None or settled.state != "running":
-        # Success was claimed but the process record is not trustworthy: identity
-        # uncollected, or the receipt unusable. The instance keeps its resources
-        # until that process is positively verified gone.
+        # The process record is not trustworthy: identity uncollected, the receipt
+        # unusable or foreign, or a nonzero exit that is not a recorded refusal. The
+        # instance keeps its resources until that process is positively verified gone.
         raise LaunchError("launcher did not yield a verified process record; "
                           "the instance keeps its resources until verified stopped")
     return {"reservation": reservation, "instance": instance, "state": settled.state,
@@ -243,8 +245,14 @@ def launch(registry_dir, *, campaign, controller, token_file, reservation, insta
             "receipt": settled.receipt}
 
 
-def _receipt(path):
-    """The spawn record the launcher wrote, if it is readable and trustworthy."""
+#: The record the launcher publishes only when it is certain it refused before
+#: ``Popen``. Anything else -- no file, a truncated write, a receipt for another
+#: attempt -- is absence of evidence, not evidence of a pre-spawn refusal.
+REFUSAL_STATE = "refused-before-spawn"
+
+
+def _record(path):
+    """The receipt the launcher wrote, if it is readable as a JSON object."""
     try:
         raw = Path(path).read_text(encoding="utf-8")
     except OSError:
@@ -253,60 +261,81 @@ def _receipt(path):
         value = json.loads(raw)
     except ValueError:
         return None
-    if type(value) is not dict:
-        return None
-    pid = value.get("pid")
+    return value if type(value) is dict else None
+
+
+def _pid(record):
+    pid = record.get("pid")
     if type(pid) is not int or isinstance(pid, bool) or not 1 <= pid < 2 ** 31:
         return None
-    return value
+    return pid
+
+
+def _describes(record, *, reservation, instance, attempt, port):
+    """Whether a receipt belongs to exactly the launch attempt that was ordered.
+
+    The controller minted the ticket, and the registry kept only its digest, so no
+    other attempt can produce a receipt carrying that digest. Reservation, instance
+    and port keep a receipt of a sibling instance or an older attempt of this
+    instance out as well. A record that fails any check is not evidence about this
+    process: its PID is never adopted and its refusal is never believed.
+    """
+    return (record.get("lab_reservation") == reservation
+            and record.get("lab_instance") == instance
+            and record.get("lab_ticket_sha256") == attempt
+            and record.get("port") == port)
+
+
+def _mark(registry_dir, reservation, instance, state, campaign, controller, token, **fields):
+    with resources.open_registry(registry_dir) as registry:
+        try:
+            return registry.mark_instance(reservation, instance, state, campaign=campaign,
+                                          controller=controller, token=token, **fields)
+        except resources.ResourceError:
+            return None
 
 
 def _settle(registry_dir, reservation, instance, campaign, controller, token, receipt_path,
-            completed, failure):
+            completed, failure, *, attempt, port):
     """Record what is actually known about the launched process.
 
-    ``running`` only when the launcher succeeded and the process identity is known.
-    ``uncertain`` whenever a process may exist but its disposition or identity is
-    not established: a timeout, a malformed or missing receipt, or an identity that
-    could not be collected. ``failed`` only when the launcher refused before it
-    could spawn anything, which the absence of a receipt establishes.
+    ``running`` only when the launcher succeeded and the receipt of *this* attempt
+    names a process whose identity could be collected. ``uncertain`` whenever a
+    process may exist but its disposition or identity is not established: a timeout,
+    a missing, truncated, foreign or unreadable receipt, or an identity that could
+    not be collected. ``failed`` requires positive evidence: the receipt of this
+    attempt states that the launcher refused before spawning, and the launcher then
+    exited nonzero.
 
-    ``uncertain`` keeps the reservation's leases and its capacity slot, so a failed
-    launch can never abandon a live emulator that another campaign could then be
-    handed the same directory and port for.
+    The launcher writes the spawn receipt *after* ``Popen``, so a missing receipt
+    proves nothing -- an interrupted write leaves a live emulator behind. Treating
+    that absence as a refusal would release a machine directory and port another
+    campaign could then be handed while the emulator still writes its image.
+    ``uncertain`` keeps the reservation's leases and its capacity slot for exactly
+    that reason.
     """
-    record = _receipt(receipt_path) if receipt_path is not None else None
-    if record is not None:
-        pid = record["pid"]
+    record = _record(receipt_path) if receipt_path is not None else None
+    trusted = record is not None and _describes(
+        record, reservation=reservation, instance=instance, attempt=attempt, port=port)
+    if trusted and record.get("state") != REFUSAL_STATE:
+        pid = _pid(record)
+        if pid is None:
+            # A receipt for this attempt that names no process: the launcher may have
+            # spawned one and lost the write, so this is not a refusal either.
+            return _mark(registry_dir, reservation, instance, "uncertain", campaign,
+                         controller, token)
         identity = record.get("process_identity") or process_health_identity(pid)
         claim = tree_claim(pid) if identity is not None else None
         succeeded = completed is not None and completed.returncode == 0
         state = "running" if succeeded and identity is not None else "uncertain"
-        with resources.open_registry(registry_dir) as registry:
-            try:
-                return registry.mark_instance(
-                    reservation, instance, state, campaign=campaign, controller=controller,
-                    token=token, pid=pid, process_identity=identity,
-                    session=None if claim is None else claim.get("session"),
-                    receipt=str(receipt_path))
-            except resources.ResourceError:
-                return None
-    if completed is not None and completed.returncode != 0 and failure is None:
-        # The launcher refused before spawning: it writes no receipt until Popen.
-        with resources.open_registry(registry_dir) as registry:
-            try:
-                registry.mark_instance(reservation, instance, "failed", campaign=campaign,
-                                       controller=controller, token=token)
-            except resources.ResourceError:
-                pass
-        return None
-    with resources.open_registry(registry_dir) as registry:
-        try:
-            registry.mark_instance(reservation, instance, "uncertain", campaign=campaign,
-                                   controller=controller, token=token)
-        except resources.ResourceError:
-            pass
-    return None
+        return _mark(registry_dir, reservation, instance, state, campaign, controller, token,
+                     pid=pid, process_identity=identity,
+                     session=None if claim is None else claim.get("session"),
+                     receipt=str(receipt_path))
+    refused = (trusted and record.get("state") == REFUSAL_STATE and _pid(record) is None
+               and completed is not None and completed.returncode != 0 and failure is None)
+    return _mark(registry_dir, reservation, instance, "failed" if refused else "uncertain",
+                 campaign, controller, token)
 
 
 def shutdown(registry_dir, *, campaign, controller, token_file, reservation, instance,

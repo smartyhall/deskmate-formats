@@ -17,7 +17,10 @@ What these receipts show:
   affected sources are byte-identical to the reviewed base, and the local trace shows a
   reaped child (`returncode 0`) observed as `alive`;
 - the CodeQL wildcard values were the negative test fixtures, and the production sink
-  now binds literal loopback addresses only.
+  now binds literal loopback addresses only;
+- a nonzero launcher exit without a readable spawn receipt is no longer a releasable
+  `failed`: the launcher publishes its own pre-spawn refusal for the attempt, and only
+  that positive, attempt-matched record can release a reservation.
 
 What they do **not** establish: host concurrency of the corrected build, capacity,
 pointer input, bidirectional serial, or any security boundary between processes sharing

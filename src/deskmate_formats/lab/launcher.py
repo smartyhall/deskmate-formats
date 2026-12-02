@@ -215,53 +215,94 @@ def ownership(registry_dir, reservation, instance, ticket, machine, port):
     return {'reservation': reservation, 'instance': instance}
 
 
+def attempt(lab, port, mode, seed):
+    """Identity of one launch attempt, as the controller can verify it.
+
+    The ticket digest is the value only the launcher invocation of this attempt can
+    learn from the controller, so a receipt carrying it belongs to this attempt.
+    Port, mode and seed are recorded with it so a receipt stays attributable when a
+    reservation holds more than one instance.
+    """
+    record = {'mode': mode, 'port': port, 'seed': seed,
+              'lab_reservation': None, 'lab_instance': None, 'lab_ticket_sha256': None}
+    if lab is not None:
+        record.update(lab_reservation=lab[1], lab_instance=lab[2],
+                      lab_ticket_sha256=hashlib.sha256(lab[3].encode('utf-8')).hexdigest())
+    return record
+
+
+def refuse(receipt_target, attempt, error):
+    """Publish a refusal that certainly happened before any process existed.
+
+    Called only from the region above ``Popen``, so the record is positive evidence
+    the controller can act on. The spawn receipt is written *after* ``Popen``; when
+    that write is lost nothing is published here, and the controller keeps the
+    instance uncertain instead of inferring a refusal from silence.
+    """
+    if receipt_target is None:
+        return
+    record = dict(attempt, state='refused-before-spawn',
+                  error=f'{type(error).__name__}: {error}'[:500])
+    try:
+        Path(receipt_target).write_text(json.dumps(record, indent=2), encoding='utf-8')
+    except OSError:
+        return
+
+
 def launch(executable, machine, runtime, mode='visible', port=8765, seed=1, timeout=20,
            lab=None, receipt_target=None):
-    if os.name != 'nt':
-        raise OSError('this launcher currently targets Windows')
-    if mode not in MODES or timeout <= 0:
-        raise ValueError('invalid display mode or startup timeout')
-    executable, machine, runtime = (Path(p).resolve(strict=True) for p in (executable, machine, runtime))
-    command(executable, machine, 'validation-only', port, seed)
-    if ROOT is not None and machine.is_relative_to(ROOT):
-        raise ValueError('use a private machine outside the repository')
-    if not executable.is_file() or not runtime.is_dir():
-        raise ValueError('use an executable/runtime and a private machine outside the repository')
-    cfg = machine / '86box.cfg'
-    if (machine / 'baseline-manifest.json').exists() or not cfg.stat().st_mode & stat.S_IWRITE:
-        raise ValueError('clone the sealed/read-only baseline into a writable working directory')
-    if (machine / 'automation.token').exists():
-        raise ValueError('token already exists; inspect process state/stale token before launching')
-    reserved = None
-    if lab is not None:
-        reserved = ownership(lab[0], lab[1], lab[2], lab[3], machine, port)
-    initial = windows_state(os.getpid())
-    if mode == 'visible' and initial['session_id'] == 0:
-        raise ValueError('visible launch requires the interactive user session, not service session 0')
-    # Check without contacting or disturbing any existing automation service.
-    # The probe binds loopback explicitly; it never binds a wildcard address.
-    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
-        probe.bind(('127.0.0.1', port))
-    run = machine / ('launch-' + uuid.uuid4().hex)
-    run.mkdir()
-    config_hash = observer_preferences(machine, run)
-    global_config = run / '86box-global.cfg'
-    global_config.write_text('[Emulator]\ndo_auto_pause = 0\ndo_auto_dialog_pause = 0\n', encoding='ascii')
-    args = command(executable, machine, global_config, port, seed)
-    startup = subprocess.STARTUPINFO()
-    startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
-    # Request display without taking keyboard focus; background preserves legacy SW_HIDE.
-    startup.wShowWindow = 4 if mode == 'visible' else 0
-    receipt = {'mode': mode, 'command': args, 'creationflags': 0,
-               'lab_reservation': None if reserved is None else reserved['reservation'],
-               'lab_instance': None if reserved is None else reserved['instance'],
-               'show_window': startup.wShowWindow, 'config_sha256': config_hash,
-               'executable_sha256': hashlib.sha256(executable.read_bytes()).hexdigest(),
-               'caller_session_id': initial['session_id'],
-               'foreground_before': initial['foreground_hwnd'], 'state': 'starting'}
-    receipt_file = Path(receipt_target) if receipt_target is not None else run / 'launch.json'
-    if not receipt_file.parent.is_dir():
-        receipt_file.parent.mkdir(parents=True)
+    receipt_file = Path(receipt_target) if receipt_target is not None else None
+    attempt_record = attempt(lab, port, mode, seed)
+    try:
+        if os.name != 'nt':
+            raise OSError('this launcher currently targets Windows')
+        if mode not in MODES or timeout <= 0:
+            raise ValueError('invalid display mode or startup timeout')
+        executable, machine, runtime = (Path(p).resolve(strict=True)
+                                        for p in (executable, machine, runtime))
+        command(executable, machine, 'validation-only', port, seed)
+        if ROOT is not None and machine.is_relative_to(ROOT):
+            raise ValueError('use a private machine outside the repository')
+        if not executable.is_file() or not runtime.is_dir():
+            raise ValueError('use an executable/runtime and a private machine outside the repository')
+        cfg = machine / '86box.cfg'
+        if (machine / 'baseline-manifest.json').exists() or not cfg.stat().st_mode & stat.S_IWRITE:
+            raise ValueError('clone the sealed/read-only baseline into a writable working directory')
+        if (machine / 'automation.token').exists():
+            raise ValueError('token already exists; inspect process state/stale token before launching')
+        if lab is not None:
+            ownership(lab[0], lab[1], lab[2], lab[3], machine, port)
+        initial = windows_state(os.getpid())
+        if mode == 'visible' and initial['session_id'] == 0:
+            raise ValueError('visible launch requires the interactive user session, not service session 0')
+        # Check without contacting or disturbing any existing automation service.
+        # The probe binds loopback explicitly; it never binds a wildcard address.
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+            probe.bind(('127.0.0.1', port))
+        run = machine / ('launch-' + uuid.uuid4().hex)
+        run.mkdir()
+        config_hash = observer_preferences(machine, run)
+        global_config = run / '86box-global.cfg'
+        global_config.write_text('[Emulator]\ndo_auto_pause = 0\ndo_auto_dialog_pause = 0\n',
+                                 encoding='ascii')
+        args = command(executable, machine, global_config, port, seed)
+        startup = subprocess.STARTUPINFO()
+        startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+        # Request display without taking keyboard focus; background preserves legacy SW_HIDE.
+        startup.wShowWindow = 4 if mode == 'visible' else 0
+        receipt = dict(attempt_record, command=args, creationflags=0,
+                       show_window=startup.wShowWindow, config_sha256=config_hash,
+                       executable_sha256=hashlib.sha256(executable.read_bytes()).hexdigest(),
+                       caller_session_id=initial['session_id'],
+                       foreground_before=initial['foreground_hwnd'], state='starting')
+        if receipt_file is None:
+            receipt_file = run / 'launch.json'
+        if not receipt_file.parent.is_dir():
+            receipt_file.parent.mkdir(parents=True)
+    except (OSError, ValueError, RuntimeError) as refusal:
+        # Every statement above precedes Popen, so no emulator can be running yet.
+        refuse(receipt_file, attempt_record, refusal)
+        raise
     with (run / 'startup.log').open('xb') as log:
         process = subprocess.Popen(args, cwd=machine, env=child_environment(runtime, mode),
             startupinfo=startup, creationflags=0, stdin=subprocess.DEVNULL,

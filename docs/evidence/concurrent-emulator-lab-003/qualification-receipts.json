@@ -91,16 +91,43 @@
      "mechanism": "holders pruned and keyed by reservation_id; exclusive identities conflict across reservations of one campaign; release --resource refuses ambiguous ownership"},
     {"topic": "wildcard socket binding", "path": "src/deskmate_formats/lab/resources.py", "disposition": "false positive documented; open alerts left for owner dismissal"}
   ],
+  "settlement_correction": {
+    "reviewed_head": "60b7bda933c72cccebefcd329553fa50ec111b9a",
+    "defect": "_settle classified a nonzero launcher exit with no readable spawn receipt as a releasable 'failed', although lab/launcher.py calls Popen before writing the receipt, so a lost, truncated, malformed, unreadable or foreign record can hide a live emulator",
+    "correction": [
+      "only the pre-Popen region of lab/launcher.py publishes state 'refused-before-spawn' for the attempt, with reservation, instance, port, ticket digest and error",
+      "launch.py::_settle requires lab_reservation, lab_instance, port and lab_ticket_sha256 to match the ordered attempt before any receipt content is authoritative",
+      "'failed' additionally requires a pre-spawn refusal state, no PID, a nonzero launcher exit and no timeout; every other outcome is 'uncertain'"
+    ],
+    "regressions": [
+      {"test": "test_a_nonzero_exit_without_a_refusal_record_is_uncertain", "evidence": "a synthetic child stays alive while the launcher exits nonzero with no record; state uncertain without a PID; release, per-resource release, recovery and exclusive-host acquisition all refused; capacity slot retained"},
+      {"test": "test_a_truncated_receipt_is_not_a_refusal", "evidence": "a truncated write settles uncertain and release is refused"},
+      {"test": "test_a_receipt_for_another_attempt_is_not_authoritative", "evidence": "four cases (ticket digest, instance, reservation, port); no PID is adopted and the state is uncertain"},
+      {"test": "test_a_refusal_record_for_another_attempt_is_not_releasable", "evidence": "a refusal for a different attempt settles uncertain and cannot release"},
+      {"test": "test_a_refusal_record_with_a_successful_exit_is_uncertain", "evidence": "contradictory evidence is never promoted to a releasable failure"},
+      {"test": "test_a_pre_spawn_refusal_is_recorded_for_the_attempt_that_ordered_it", "evidence": "the real launcher writes the refusal record for the attempt that ordered it"},
+      {"test": "test_refused_before_spawn_is_failed_and_releasable", "evidence": "rewritten control: publishes the launcher's own refusal, then proves release, capacity return and exclusive-host acquisition"}
+    ],
+    "mutation_control": {"restored_rule": "refused = any nonzero launcher exit", "receipt_tests_failing_under_it": 3},
+    "preserved": [
+      "native lifecycle evidence (reports 001 and 002)",
+      "Ubuntu fixture permission correction",
+      "Windows delayed-ack independent-defect documentation",
+      "CodeQL false-positive disposition for open alerts 6 and 7"
+    ],
+    "live_emulator_experiment": "none; the correction is exercised with synthetic children and the real launcher's refusal path"
+  },
   "portable_qualification": {
-    "lab_tests_passing": 91,
+    "lab_tests_passing": 97,
     "tests_by_module": {
       "test_lab_resources.py": 33,
       "test_lab_concurrency.py": 10,
       "test_lab_cli.py": 11,
       "test_lab_capacity.py": 7,
-      "test_lab_review_corrections.py": 30
+      "test_lab_review_corrections.py": 36
     },
     "tests_failing": 0,
+    "qualification_command": "tests/portable/test_lab*.py over 107 tests with 10 existing test_lab_storage tests included",
     "existing_regressions": {
       "test_86box_launch.py": {"tests": 5, "result": "pass"},
       "test_lab_storage.py": {"tests": 10, "result": "pass"}

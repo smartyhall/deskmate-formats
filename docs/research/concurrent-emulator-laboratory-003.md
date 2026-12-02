@@ -11,7 +11,10 @@ The corrected ownership implementation and the native lifecycle qualification re
 in [report 002](concurrent-emulator-laboratory-002.md) are unchanged. Report 001 and
 its receipts remain the record of the original three-instance run at `0b0eb7e`; that
 run is not retroactively attributed to this implementation, and the corrected build is
-still qualified with one instance at a time.
+still qualified with one instance at a time. A residual settlement defect found by a
+later independent inspection of `60b7bda` is corrected in section 9; that correction
+does not revise the native evidence, the Ubuntu fixture correction, the Windows
+`delayed-ack` disposition or the CodeQL analysis in sections 1-6.
 
 ## 1. Hosted evidence
 
@@ -114,7 +117,7 @@ not dismiss them; the dismissal decision belongs to the repository owner.
 
 | Thread | Disposition |
 | --- | --- |
-| *Retain ownership when launcher failure leaves process state unknown* (`launch.py`) | **Corrected.** The launcher writes its spawn receipt — PID, process identity, port, executable digest — before the readiness wait and accepts `--receipt`, so identity survives a readiness failure, timeout or malformed output. `_settle` records `uncertain` with that PID and identity whenever a process may exist, and `uncertain` holds leases, counts capacity and blocks release, per-resource release, recovery and exclusive-host acquisition. `failed` is now only a launcher refusal that provably spawned nothing. |
+| *Retain ownership when launcher failure leaves process state unknown* (`launch.py`) | **Corrected.** The launcher writes its spawn receipt — PID, process identity, port, executable digest — before the readiness wait and accepts `--receipt`, so identity survives a readiness failure, timeout or malformed output. `_settle` records `uncertain` with that PID and identity whenever a process may exist, and `uncertain` holds leases, counts capacity and blocks release, per-resource release, recovery and exclusive-host acquisition. `failed` is now only a launcher refusal that provably spawned nothing, and section 9 makes that proof positive and attempt-scoped. |
 | *Preserve shared resource holds across a controller's reservations* (`resources.py`) | **Corrected.** Holds are keyed and pruned by `reservation_id`, never by `(campaign, controller)`. Two reservations of one campaign hold a shared identity independently; an exclusive identity conflicts with every other reservation including the same campaign's; `release --resource` refuses an identity held by more than one of the caller's reservations instead of choosing one. |
 | *Binding a socket to all network interfaces* (`resources.py`) | **False positive, documented.** Every bind site takes a literal loopback address and the helper has no string parameter; the query attributes a test's port-string argument to the address. See section 4. The two open alerts are left for the owner to dismiss; nothing is suppressed in code. |
 
@@ -163,3 +166,50 @@ Ruff, REUSE, the repository audit, and a wheel and sdist build from this head wi
 installation and installed-entry-point resolution checked. No hosted CI was polled,
 nothing was merged, and the Windows `delayed-ack` leg is reported here as failing
 rather than as passing.
+
+## 9. Residual correction: an unreadable receipt is not a pre-spawn refusal
+
+`_settle` classified a nonzero launcher exit with no readable spawn receipt as a
+releasable `failed`, on the reasoning that the launcher writes no receipt until it
+reaches `Popen`. That reasoning is wrong in the direction that matters:
+`lab/launcher.py` calls `Popen` **before** it writes the record, so a failure or
+interruption during that write -- or a truncated, malformed or unreadable file --
+leaves a running emulator with no receipt at all. Absence of evidence was being read
+as evidence of a pre-spawn refusal, and `failed` is releasable.
+
+The correction makes refusal evidence positive and attempt-scoped.
+
+- **The launcher publishes its own refusals.** Only the region above `Popen` records
+  `state: "refused-before-spawn"`, together with the reservation, instance, port,
+  ticket digest and the refusal error. A refusal whose record cannot be written leaves
+  nothing, which settles as uncertainty rather than as failure.
+- **A receipt is believed only for the attempt it describes.** `_settle` requires the
+  record's `lab_reservation`, `lab_instance`, `port` and `lab_ticket_sha256` to match
+  the attempt the controller ordered. The ticket digest is minted by the controller and
+  kept in the registry only as a digest, so a record of a sibling instance, an earlier
+  attempt of this instance or another reservation cannot lend its PID here, and its
+  refusal cannot release this instance.
+- **`failed` needs both halves of the evidence.** The record must belong to this
+  attempt, state a pre-spawn refusal, name no PID, and be accompanied by a nonzero
+  launcher exit with no timeout. Everything else is `uncertain`: a missing, truncated,
+  malformed, unreadable, foreign or self-contradictory record included.
+
+`uncertain` keeps every fence `failed` does not: the leases, the capacity slot, whole
+reservation release, per-resource release, recovery of the resource and acquisition of
+an exclusive host reservation. The regressions exercise that with a live synthetic
+child whose receipt publication failed: the child keeps running, the instance records
+no PID, all five operations are refused and the capacity slot is retained. Running the
+same three receipt tests against the old rule (any nonzero exit is a refusal) fails
+three of them, which is what makes them regressions rather than restatements.
+
+`test_refused_before_spawn_is_failed_and_releasable` no longer infers a refusal from
+missing output: the stub publishes the launcher's refusal record for the exact attempt,
+and the test then proves the reservation is releasable, the capacity slot is returned
+and an exclusive-host reservation can be acquired. A further control runs the real
+launcher on an invalid invocation and checks the refusal record it writes for the
+attempt that ordered it.
+
+All of this is additive. The observed ownership semantics, the native lifecycle
+evidence, the Ubuntu fixture correction, the Windows `delayed-ack` disposition and the
+CodeQL analysis in sections 1-6 are unchanged, and no additional live emulator
+experiment was performed for this correction.

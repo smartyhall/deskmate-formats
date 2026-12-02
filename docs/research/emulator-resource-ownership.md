@@ -261,11 +261,18 @@ normative; the sections above describe the model, this section records what chan
 
 **Uncertainty is an ownership state, not an error.** An instance is `uncertain` when
 a launch may have produced a process whose disposition or identity is not
-established. `failed` means only that the launcher refused before any process
-existed. `uncertain` retains every lease, consumes a capacity slot, and blocks
-release, per-resource release, recovery and exclusive-host acquisition. Identity is
-recovered from the launcher's spawn receipt, which is written before the readiness
-wait; "the controller exited" is never evidence that an emulator stopped.
+established. `failed` means only that the launcher **recorded** a refusal before any
+process existed, and only for the attempt that ordered it. A missing, truncated,
+malformed, unreadable or foreign spawn receipt is never a refusal: the launcher writes
+its receipt *after* `Popen`, so silence can hide a live emulator. The launcher
+publishes `refused-before-spawn` from the region above `Popen`, and the controller
+believes a receipt only when its reservation, instance, port and one-shot ticket
+digest match the attempt it ordered; otherwise the instance is `uncertain`.
+`uncertain` retains every lease, consumes a capacity slot, and blocks release,
+per-resource release, recovery and exclusive-host acquisition. Identity is recovered
+from the launcher's spawn receipt, which is written immediately after `Popen` and
+before the readiness wait; "the controller exited" is never evidence that an emulator
+stopped.
 
 **Authenticate before acting.** One `authenticate()` proves
 `(campaign, controller, token)` and that the reservation belongs to them. It runs
