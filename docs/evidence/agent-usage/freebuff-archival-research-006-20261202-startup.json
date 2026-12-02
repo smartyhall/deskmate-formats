@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff coding agent (desktop client, local filesystem and shell tools)",
+  "campaign_id": "archival-research-006",
+  "checkpoint": "startup",
+  "observed_at_utc": "2026-12-02",
+  "observed_at_note": "Host date 2026-12-02; exact UTC instant unknown to agent tools.",
+  "git_revision": "cdca13d",
+  "git_revision_note": "Head of the existing campaign worktree before any 006 artifact was written. Recorded as observed; see the completion receipt for the published head.",
+  "execution_mode": "documentary research in a dedicated provider worktree on one Windows 10 laboratory host; local shell tools; private evidence outside Git; no emulator, no guest, no OCR service, no external index, no paid service, no hosted CI polled, nothing merged",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools; recorded as unknown rather than inferred.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "python 3.13; tools/archive/document_mining.py 1.1.0; unittest; ruff; REUSE; repository audit",
+    "detail": "Corpus verification, the merged private store, the published index and the portable suite."
+  },
+  "coverage": "Startup of the continuation campaign: the campaign 005 corpus re-verified (10/10 ok), the 005 private store located for reuse, the Development System archive reopened and found to carry thirteen assembler includes in addition to its fifteen headers, and nineteen research topics written before extraction.",
+  "attribution_limits": "One Windows 10 host. Token, credit and allowance figures are not observable and are absent rather than inferred. The 005 store is reused under its own campaign's provenance; this receipt does not re-attribute its OCR or extraction to campaign 006.",
+  "status": "startup recorded; no 006 artifact committed",
+  "measurements": [
+    {"name": "corpus_documents_reverified", "value": 10, "unit": "documents", "scope": "campaign", "semantics": "cumulative", "observed_at": "startup", "reset_boundary": null},
+    {"name": "corpus_documents_succeeding_verification", "value": 10, "unit": "documents", "scope": "campaign", "semantics": "cumulative", "observed_at": "startup", "reset_boundary": null},
+    {"name": "assembler_includes_found", "value": 13, "unit": "files", "scope": "campaign", "semantics": "cumulative", "observed_at": "startup", "reset_boundary": null},
+    {"name": "research_topics_written", "value": 19, "unit": "topics", "scope": "campaign", "semantics": "cumulative", "observed_at": "startup", "reset_boundary": null},
+    {"name": "emulator_sessions_started", "value": 0, "unit": "sessions", "scope": "campaign", "semantics": "cumulative", "observed_at": "startup", "reset_boundary": null},
+    {"name": "ocr_pages_recognised", "value": 0, "unit": "pages", "scope": "campaign", "semantics": "cumulative", "observed_at": "startup", "reset_boundary": null}
+  ],
+  "measurement_note": "The ten verified documents and the zero OCR pages are the reuse claim: campaign 005's extraction was merged, not repeated. The thirteen includes are new corpus members, not re-extractions.",
+  "private_evidence": "The mirror root, the merged store, the page images and the campaign probe scripts stay outside Git."
+}

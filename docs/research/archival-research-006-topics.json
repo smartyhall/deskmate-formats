@@ -1,0 +1,140 @@
+[
+ {
+  "id": "db-limits",
+  "title": "Database record, field and name limits",
+  "query": "(MAX[_ ]?REC|MTABS|MCOLS|MSORT|MQLINES|MAX[_ ]?COL|MAX[_ ]?TAB|MAX[_ ]?QLINE|record (size|number)|numeric.*39|limited to a maximum size)",
+  "require": "max|limit|record size|numeric"
+ },
+ {
+  "id": "db-table-lifecycle",
+  "title": "Table creation, alteration, deletion and packing",
+  "query": "(CREATE[_ -]?TABLE|DROP[_ -]?TABLE|PACK[_ -]?TABLE|ALTER[_ -]?TABLE|OPEN[_ -]?TABLE|CLOSE[_ -]?TABLE)",
+  "require": "table"
+ },
+ {
+  "id": "db-index-ordering",
+  "title": "Index definition, ordering and temporary sorts",
+  "query": "(DEFINE[_ -]?INDEX|DROP[_ -]?INDEX|GET[_ -]?INDEX[_ -]?INFO|TEMP[_ -]?SORT|sort order|KS[_ -]?TKN)",
+  "require": "index|sort order"
+ },
+ {
+  "id": "db-record-identity",
+  "title": "Record numbers, deletion and allocation limits",
+  "query": "(record number|rec_num|deleted record|DB[_ -]?TABLE[_ -]?FULL|DB[_ -]?NEEDS[_ -]?PACK|DB[_ -]?NO[_ -]?PACK|GET[_ -]?RECORD[_ -]?LOCATION)",
+  "require": "record number|rec_num|deleted|pack"
+ },
+ {
+  "id": "db-date-time",
+  "title": "Date and time representation for database fields",
+  "query": "(julian|DATE_COL|cnvrt[_ -]?to[_ -]?julian|cnvrt[_ -]?to[_ -]?std|Date_fmt|Time_fmt)",
+  "require": "julian|date|time"
+ },
+ {
+  "id": "db-binding",
+  "title": "Database resource binding and service interfaces",
+  "query": "(db[_ -]?bind|INIT[_ -]?DB|END[_ -]?DB|BIND[_ -]?(READ|UPDATE|BUILD|ALL)|DBREAD|DMDBRD|DMDBUPD|DMDBBLD|db_mgr)",
+  "require": "bind|resource|db_mgr"
+ },
+ {
+  "id": "font-registration",
+  "title": "Font face support, registration and runtime font resources",
+  "query": "(font[_ -]?face[_ -]?support|font[_ -]?bind|DMFONT|\\.RFD\\b|FF1|eform[_ -]?bind[_ -]?init|font[_ -]?set[_ -]?buffer)",
+  "require": "font|FF1"
+ },
+ {
+  "id": "font-face-model",
+  "title": "Font face identifiers and face descriptions",
+  "query": "(FONT[_ -]?FACE|face[_ -]?defn|face_name|font[_ -]?get[_ -]?face|bType|PtSize)",
+  "require": "font|face"
+ },
+ {
+  "id": "font-metrics",
+  "title": "Font metrics, cell dimensions and advance widths",
+  "query": "(font[_ -]?get[_ -]?(cell|width|style|dpi)|width table|advance|FONT[_ -]?CELL|leading|ascent)",
+  "require": "width|cell|metric|leading|ascent"
+ },
+ {
+  "id": "font-bitmap",
+  "title": "Bitmap and rasterization representation",
+  "query": "(font[_ -]?get[_ -]?bitmap|font[_ -]?plot[_ -]?bitmap|FF[_ -]?RASTERIZE|FF[_ -]?RESIDENT|FF[_ -]?BITMAP|BITMAP)",
+  "require": "bitmap|rasterize|resident"
+ },
+ {
+  "id": "comms-configuration",
+  "title": "Serial configuration parameters",
+  "query": "(CPARMS|baud[_ ]?rate|word[_ ]?size|stop[_ ]?bits|parity|Xon|ASCfilter|LFfilter)",
+  "require": "baud|parity|parms|stop|word"
+ },
+ {
+  "id": "comms-receive-buffer",
+  "title": "Receive buffering and serial interrupt structures",
+  "query": "(COM[_ -]?BUFFER[_ -]?INFO|rs232[_ ]?buf|serial interrupt|com[_ -]?get[_ -]?buffer|input_ptr|output_ptr)",
+  "require": "buffer|rs232|input_ptr"
+ },
+ {
+  "id": "comms-modem-control",
+  "title": "Modem control, dialing and carrier handling",
+  "query": "(auto.?dial|modem protocol|com[_ -]?call|carrier|DTR|RTS|com[_ -]?test[_ -]?carrier|hang ?up)",
+  "require": "modem|carrier|dial"
+ },
+ {
+  "id": "comms-timeout",
+  "title": "Communications timeout and inactivity behaviour",
+  "query": "(timeout|time.?out|inactiv|delay|cfg[_ -]?(get|set)[_ -]?com)",
+  "require": "timeout|delay|inactiv"
+ },
+ {
+  "id": "comms-services",
+  "title": "Telecom, Host, PC-Link and DeskLink distinctions",
+  "query": "(PC-?Link|Telecom|Host mode|Autolog|DeskLink|DESKLINK)",
+  "require": "pc.?link|telecom|host|desklink|autolog"
+ },
+ {
+  "id": "loader-exec-interface",
+  "title": "Executive call interface, interrupt and function identifiers",
+  "query": "(DM[_ -]?EXEC|service request vector|srqv|Resource[_ -]?Load|use count|interrupt service number|RLOAD|ALOAD)",
+  "require": "dm_exec|exec|resource|interrupt"
+ },
+ {
+  "id": "loader-resource-identities",
+  "title": "Runtime resource identities and extension conventions",
+  "query": "(DMDB\\.R89|DMDBRD|DMDBUPD|DMDBBLD|DMFONT\\.RES|\\.RRS\\b|resource module|R89)",
+  "require": "resource|R89|\\.res"
+ },
+ {
+  "id": "loader-autoload",
+  "title": "Autoload registration and load priority",
+  "query": "(autoload|CallerId|LoadPriority|LOAD_PRIORITY|preload)",
+  "require": "autoload|priority"
+ },
+ {
+  "id": "loader-header",
+  "title": "Program header, shed size and declared resources",
+  "query": "(shed size|split address|extended header|DESKHDR|code shed|minalloc)",
+  "require": "shed|header|split"
+ },
+ {
+  "id": "exec-interface-identifiers",
+  "title": "Executive interrupt and major service classes (assembler include only)",
+  "query": "(DM_EXEC_INT|\\bRLOAD\\b|\\bALOAD\\b|\\bFIXUP\\b|\\bRUNACC\\b)",
+  "require": "dm_exec_int|rload|aload|runacc"
+ },
+ {
+  "id": "include-db-constants",
+  "title": "Database constants as defined in the assembler include",
+  "query": "(MAX_REC_SIZE|KS_TKN|ER_TKN|BIND_BUILD|MTABS|MCOLS)",
+  "require": "max_rec_size|ks_tkn|er_tkn|bind_build|mtabs"
+ },
+ {
+  "id": "include-comms-structures",
+  "title": "Communications structures as defined in the assembler include",
+  "query": "(COM_BUFFER_INFO|CPARMS_|rs232_start_ptr|COM_STATE_)",
+  "require": "com_buffer_info|cparms_|rs232_start_ptr"
+ },
+ {
+  "id": "include-autoload-structure",
+  "title": "Autoload structure as defined in the assembler include",
+  "query": "(AUTOLOAD STRUC|CallerId|LoadPriority|LOAD_PRIORITY)",
+  "require": "callerid|loadpriority|autoload struc"
+ }
+]

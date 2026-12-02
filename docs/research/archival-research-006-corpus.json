@@ -1,0 +1,331 @@
+{
+ "schema": "deskmate-document-mining-manifest/1",
+ "generated_utc": "2026-12-02T00:00:00Z",
+ "campaign": "freebuff/archival-research-006",
+ "archive_root": "http://ftp.oldskool.org/pub/tvdog/",
+ "note": "Archive-relative container paths, public source URLs and measured SHA-256 digests only. Private local paths are supplied at run time with --root. Document text is not published. The includes document group was added in campaign 006; the other ten documents are unchanged from campaign 005.",
+ "documents": [
+  {
+   "id": "sdk-technical-reference",
+   "title": "DeskMate Development System Technical Reference 03.05 replacement pages",
+   "kind": "pdf",
+   "container": {
+    "path": "tandy1000/wares/DeskMate-Development-System-3.03/DeskMate-Technical-Reference.zip",
+    "bytes": 24102757,
+    "sha256": "28c1fe248800e1a22f44511e849628076dd16e2e202890ff38a928704383ca34"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/wares/DeskMate-Development-System-3.03/DeskMate-Technical-Reference.zip",
+   "publisher": "Tandy Corporation",
+   "edition": "03.05 replacement page set",
+   "notes": "945-page replacement-page PDF. Page 1 begins \"Riplace pages 4-1 thru 4-4\", an artefact of the archive scan text layer, not of the printed page.",
+   "member": "DeskMate-Technical-Reference.pdf",
+   "body": {
+    "bytes": 25868833,
+    "sha256": "c4ce5457339234071ef46ac0ec021b7e2674b77cb869103389193ce2bed1352a"
+   }
+  },
+  {
+   "id": "sdk-development-guide",
+   "title": "DeskMate Development System Development Guide (Cat. No. 25-1351)",
+   "kind": "pdf",
+   "container": {
+    "path": "tandy1000/wares/DeskMate-Development-System-3.03/DeskMate-Development-Guide.zip",
+    "bytes": 15858190,
+    "sha256": "2f573eb49e79ffb4ba01e40e10815981ebb0385cb7d192884c9717d6eed2fff5"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/wares/DeskMate-Development-System-3.03/DeskMate-Development-Guide.zip",
+   "publisher": "Tandy Corporation",
+   "edition": "03.05 addendum bound first",
+   "notes": "493 pages. Opens with the 03.05 addendum on font capabilities in Draw.",
+   "member": "DeskMate-Development-Guide.pdf",
+   "body": {
+    "bytes": 16801017,
+    "sha256": "8081d5cd34305982844ab3598ebfbdf8887e7e369d1174a88a7631cba08439e0"
+   }
+  },
+  {
+   "id": "sdk-api-headers",
+   "title": "DeskMate Development System 3.03 API header set (Development Disk 1)",
+   "kind": "text",
+   "container": {
+    "path": "tandy1000/wares/DeskMate-Development-System-3.03/Development-Disk-1.zip",
+    "bytes": 63553,
+    "sha256": "924a25c479b69a2c27e9ee51adbe14356fba8534d73bd4afd41b9d2832759747"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/wares/DeskMate-Development-System-3.03/Development-Disk-1.zip",
+   "publisher": "Tandy Corporation",
+   "edition": "Development System 3.03",
+   "notes": "C headers for the DeskMate core services resource and database manager. Header dates run 03-24-89 to 10-25-89.",
+   "members": [
+    "AUTOLOAD.H",
+    "CSRBASE.H",
+    "CSRCFG.H",
+    "CSRCMPS.H",
+    "CSRFORM.H",
+    "CSRKEYS.H",
+    "CSRPRT.H",
+    "CSRVID.H",
+    "DMDB.H",
+    "DMDECL.H",
+    "DMEXEC.H",
+    "DMGUF.H",
+    "DMTHES.H",
+    "SPELL.H",
+    "VENDOR.H"
+   ],
+   "member_digests": {
+    "AUTOLOAD.H": "8748e7136d950a09095c28bc896402c9391fc1289c9decd2cf49a1b676721005",
+    "CSRBASE.H": "2bed5f27da5fbbcf44025b6a62494b0c591d13fdd2fce5b32cb1d6a285ce062a",
+    "CSRCFG.H": "4b29a36a78c65809ba55aaf3220f37bf5b852f17e63a3f5fe9c193597edc5557",
+    "CSRCMPS.H": "6d8a02bdb5e8128c011eeffe3cbeb251e0a210068a8b8d87de6e6b24e28733d7",
+    "CSRFORM.H": "4f51eb854cc5a250cc3ee8d36fb9e105c4a6594c230d99a796ab154912a284a3",
+    "CSRKEYS.H": "c51d49f6e3af08b74d545429ecf30b2a8881d62f64c781c0e1e235570c48a764",
+    "CSRPRT.H": "dcd793a8c4360feff26888fb7a508171fb9177f218214fa9f85c33ec2a2ce9cf",
+    "CSRVID.H": "0e145af64e6a171f99764089360b2919dc1f1cf617578590cc97115d8393bb46",
+    "DMDB.H": "47c2ff4638d8ab1bcc12aeab3e2dd5b51ccfeef9bbddb1a014912c831df4d5aa",
+    "DMDECL.H": "c0c3faea0bc947a534fbc181d97a51664935d07554c1ce2c94c0557e01e8473d",
+    "DMEXEC.H": "429061518c39dcf92379f1452cb7e4e81d58bf3e323c23ae05bba32192305b91",
+    "DMGUF.H": "b886189a6095f62bf2b6c93f6e646c2fa274b62dd81b5b62fd55ed1dca78116a",
+    "DMTHES.H": "6d9b9d80fe3f7cfcfd759fd787ec601b5203ddb96c44636efe2b788a59a97bf0",
+    "SPELL.H": "f4f6bcf1c1bd6a17f20bb5efce528a99ae633cf3e523dfb3e216b1b9813d56d2",
+    "VENDOR.H": "ed42e424b7597894f5e0e9adfc4cdd8144e6fa417c96b7e02654013b5ecf6df1"
+   }
+  },
+  {
+   "id": "sdk-pssj-sound-api",
+   "title": "PSSJ digital sound toolkit API and documentation set",
+   "kind": "text",
+   "container": {
+    "path": "tandy1000/wares/DeskMate-Development-System-3.03/PSSJ-Toolkit.zip",
+    "bytes": 576582,
+    "sha256": "3085a225a5138f310f15a25b959f62db35bc689c9e40f5902d6936630fdef59a"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/wares/DeskMate-Development-System-3.03/PSSJ-Toolkit.zip",
+   "publisher": "Frank Durda IV",
+   "edition": "toolkit version 3(39), 1994",
+   "notes": "Third-party toolkit shipped inside the DeskMate Development System set. Header states \"Copyright 1994 Frank Durda IV, all rights reserved. Commercial use is restricted.\"",
+   "members": [
+    "README",
+    "README.1ST",
+    "LIBSRC/SOUND.H",
+    "LIBSRC/SOUND.INC",
+    "LIBSRC/MAGIC.INC",
+    "LIBSRC/EXTERNAL.INC",
+    "LIBSRC/DECOMP.H",
+    "LIBDOC/README",
+    "LIBDOC/MAN/INTRO.N",
+    "LIBDOC/CAT/INTRO.CAT"
+   ],
+   "member_digests": {
+    "README": "bcd1e334b4d0d48cd75b4c05dbe2ea438c4a64ffcdd9b6707ca10e5a80e2960f",
+    "README.1ST": "048c79f61dd7f7c2b28df6fe5a61d9bcf4bc5b9ebd77eeb46a9f2677b0585b10",
+    "LIBSRC/SOUND.H": "2abaccc179394b7331753d9c6340f1917920c293c28a2ea14a022b2ad8aa90af",
+    "LIBSRC/SOUND.INC": "bc11ad4969d8056a94dd1236a29c53cb7f6d384016465f731d343f2c165da0ce",
+    "LIBSRC/MAGIC.INC": "90e262fab84703eeb4afecce4b901b47daf1cdc542c7cab2fa362dee6ea744fd",
+    "LIBSRC/EXTERNAL.INC": "4b36ec6cd8063206888cdc65d8941fa7a9fd6d1440d136ec81c7f238ec446c89",
+    "LIBSRC/DECOMP.H": "f26d47233637a28b0391b62c4105ec677bd9cb946fb349dee0336fed40866952",
+    "LIBDOC/README": "2386d5c97e522fa85859a71e4b20e6f88c934cb80a34ab73f257c303e8535806",
+    "LIBDOC/MAN/INTRO.N": "fed3909b32ed951a25822303fcca4985056f23aeea1569a28a9a56570536fc64",
+    "LIBDOC/CAT/INTRO.CAT": "c0b3fdbcbc13aeab46060cb8a45860695848d1092426f4ccc64ad2939899340c"
+   }
+  },
+  {
+   "id": "sdk-tandy-sound-toolkit",
+   "title": "Tandy Sound Toolkit with DeskMate accessory demonstration",
+   "kind": "text",
+   "container": {
+    "path": "tandy1000/wares/DeskMate-Development-System-3.03/Tandy-Sound-Toolkit.zip",
+    "bytes": 100888,
+    "sha256": "892bfc3c0922f7091c81dbb7816a05668462d28ce1165497885446fed1fc6e60"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/wares/DeskMate-Development-System-3.03/Tandy-Sound-Toolkit.zip",
+   "publisher": "Tandy Corporation",
+   "edition": "bundled with Development System 3.03",
+   "notes": "The DESKMATE/ subtree is a complete accessory demo built against the CSR headers, including a .PDM build recipe.",
+   "members": [
+    "SOUND.H",
+    "BUILD.BAT",
+    "DEMO",
+    "DEMO1.C",
+    "DEMO2.C",
+    "DEMO3.C",
+    "DGETBUF.C",
+    "DLOAD.C",
+    "DPLAY.C",
+    "DRECORD.C",
+    "DSAVE.C",
+    "DSETUP.C",
+    "DESKMATE/DMDEMO.C",
+    "DESKMATE/DMMENU.H",
+    "DESKMATE/DMSEGS.INC",
+    "DESKMATE/DMJOY.ASM",
+    "DESKMATE/DEMODLG.H",
+    "DESKMATE/DEMOINFO.H",
+    "DESKMATE/SOUND.H"
+   ],
+   "member_digests": {
+    "SOUND.H": "ec4c958b969f74906abeab3af17c81ff1742e263145f5f3d5800dc09668dae11",
+    "BUILD.BAT": "8127bffe126f152098582dd98df314ad5faee3407e35de6a056445ab3adcda13",
+    "DEMO": "ac8ceba1a9d0c501578f04f42edb602fec5747660a35d7b4710dd31a20bbfb0c",
+    "DEMO1.C": "fda7dc15c63e4dff19c7e4cb8dbc8c3412871571dc5ac82e73a17163e9a6dd4a",
+    "DEMO2.C": "d1d6b28cf48186ee6b8a90cf4be0cc2e2bcf3249a11df4e2fa3250d9471b7a2d",
+    "DEMO3.C": "bd40f77ff6c0574197d5d9a25b5d258fddaea320d9d0a7831c58d9b9ed55eae2",
+    "DGETBUF.C": "0c0cba8e295b44a0eb519b0c2edf9b46bfa0a37e71540c6eb88d1d05110df360",
+    "DLOAD.C": "72126d165e30ffebe2cf910f9629824e78526dcbfb58abd30117af2a2e897d3f",
+    "DPLAY.C": "37639551be6c4842c71106ff2571824a8a8176efa3e164ac820a432c045f30de",
+    "DRECORD.C": "b052d875f649cc89b77d48dbbbd74b033e1b11092365798df71c08fbcfd62dff",
+    "DSAVE.C": "9a261adbe70882b5b32f10fbe16227a1f4dc6c35475b9108bf2e286148cbe43c",
+    "DSETUP.C": "40436ca9d1d819387c86ab7bb66a0c1980951b0be2e3ce0944df0d3f5910de33",
+    "DESKMATE/DMDEMO.C": "ecbe9b1880b88b8144e85f7b9a6fdafa8ae48d70cba1bcd1ab52da14dbdb53de",
+    "DESKMATE/DMMENU.H": "4ee7043e8f9c099084d616659604d3e1e7872ff10196c4ec53438170885b2263",
+    "DESKMATE/DMSEGS.INC": "d28b24189e8f7c9cfef50a2d4575e4c49440323517de4a39fcd6ef42f6b57231",
+    "DESKMATE/DMJOY.ASM": "53ed3abe3a8be702eaa6a9cf9734f24361cd6a11094aa0d6d293ae7c27729271",
+    "DESKMATE/DEMODLG.H": "32e2679062411a29f189303bea865de8c11d47fb7f3bea86180bb643fd3aa00e",
+    "DESKMATE/DEMOINFO.H": "addd070315ce50378b876207d08f26c82e579a0979b6d8db48afc24ec59ffc3a",
+    "DESKMATE/SOUND.H": "ec4c958b969f74906abeab3af17c81ff1742e263145f5f3d5800dc09668dae11"
+   }
+  },
+  {
+   "id": "sdk-runtime-notes",
+   "title": "DeskMate Development System runtime disk notes and linker map",
+   "kind": "text",
+   "container": {
+    "path": "tandy1000/wares/DeskMate-Development-System-3.03/Runtime-Disk-3.zip",
+    "bytes": 55362,
+    "sha256": "96efe3c722658b8ae0d24d3a019d5251ccaa106dee99d424205bf0a9fda4d335"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/wares/DeskMate-Development-System-3.03/Runtime-Disk-3.zip",
+   "publisher": "Tandy Corporation",
+   "edition": "Development System 3.03 runtime disk 3",
+   "notes": "Runtime documentation shipped with the accessory runtime disks.",
+   "members": [
+    "DMVID.DOC",
+    "INSTALL.TEM"
+   ],
+   "member_digests": {
+    "DMVID.DOC": "dc29fcfffceb4db7be313896c08fed47217b157a7860480bbf68a30c95147474",
+    "INSTALL.TEM": "74d473ec2377df704c21219bb136ce093c0596548945a9dd13d09d50bcd04b10"
+   }
+  },
+  {
+   "id": "tandy1000-programmers-reference",
+   "title": "Tandy 1000 Programmer's Reference Manual",
+   "kind": "pdf",
+   "container": {
+    "path": "tandy1000/documents/1kprog.zip",
+    "bytes": 6328051,
+    "sha256": "ad522caff5256888a206e1e0d4083382e067c5bdffdde09eb2c61b9daf717535"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/documents/1kprog.zip",
+   "publisher": "Tandy Corporation",
+   "edition": "original Tandy 1000",
+   "notes": "251 pages; covers DOS and BIOS calls for assembler programming.",
+   "member": "1kprog.pdf",
+   "body": {
+    "bytes": 6743210,
+    "sha256": "229774c55421614228ed4ee0803ab02b086c2ebd5b8dc025de9917dba1c457b7"
+   }
+  },
+  {
+   "id": "tandy1000-technical-reference",
+   "title": "Tandy 1000 Technical Reference Manual",
+   "kind": "pdf",
+   "container": {
+    "path": "tandy1000/documents/1ktech.zip",
+    "bytes": 8452242,
+    "sha256": "518dcdbe38322b367d92022fdb05dc37493327f13d17edd0a2258cdc06c7c029"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/documents/1ktech.zip",
+   "publisher": "Tandy Corporation",
+   "edition": "original Tandy 1000",
+   "notes": "497 pages of hardware and BIOS reference.",
+   "member": "1ktech.pdf",
+   "body": {
+    "bytes": 9035473,
+    "sha256": "bbade051c8bd2e3d169c94d7d3059bd2901a46e2a474f69e478836c25ea9c61d"
+   }
+  },
+  {
+   "id": "guide-to-tandy1000",
+   "title": "A Guide to the Tandy 1000 (DeskMate tutorial and reference)",
+   "kind": "pdf",
+   "container": {
+    "path": "tandy1000/documents/1kguide.zip",
+    "bytes": 6612856,
+    "sha256": "bc7dfc77312152dae0724ddcd1618f618c477390106e0169d4e4255ce64b6fa1"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/documents/1kguide.zip",
+   "publisher": "Tandy Corporation",
+   "edition": "original Tandy 1000",
+   "notes": "337 pages. The archive index describes it as a DeskMate tutorial and reference plus a Basic reference.",
+   "member": "1kguide.pdf",
+   "body": {
+    "bytes": 7227716,
+    "sha256": "95906e3d63f8befe6e3166b1518f3921aeb231436bdac924ffd1012dfb0bb0f3"
+   }
+  },
+  {
+   "id": "express-publisher-manual",
+   "title": "Express Publisher for DeskMate user manual (Version 7.0)",
+   "kind": "pdf",
+   "container": {
+    "path": "tandy1000/wares/Express-Publisher-for-DeskMate/EPMan.zip",
+    "bytes": 6824572,
+    "sha256": "b612fae43988e5be0223689beab240396510281bb0f477c13e24cea8a4831f4e"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/wares/Express-Publisher-for-DeskMate/EPMan.zip",
+   "publisher": "Power Up! Software Corporation",
+   "edition": "1.00, manual version 7.0",
+   "notes": "216 pages. Title page names Power Up Software Corporation, San Mateo, California; the manual is not redistributed by this project.",
+   "member": "epman.pdf",
+   "body": {
+    "bytes": 7585927,
+    "sha256": "801db45f517f20662e39e6bb65dea7f58eea8dc565c41aacabee224e93d035db"
+   }
+  },
+  {
+   "id": "sdk-api-includes",
+   "title": "DeskMate Development System 3.03 assembler include set (Development Disk 1)",
+   "kind": "text",
+   "container": {
+    "path": "tandy1000/wares/DeskMate-Development-System-3.03/Development-Disk-1.zip",
+    "bytes": 63553,
+    "sha256": "924a25c479b69a2c27e9ee51adbe14356fba8534d73bd4afd41b9d2832759747"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/wares/DeskMate-Development-System-3.03/Development-Disk-1.zip",
+   "publisher": "Tandy Corporation",
+   "edition": "Development System 3.03",
+   "notes": "Assembler include files shipped beside the C headers on the same disk. DMEXEC.INC defines the executive call interrupt and the function identifiers the C header does not carry.",
+   "members": [
+    "AUTOLOAD.INC",
+    "CSRBASE.INC",
+    "CSRCFG.INC",
+    "CSRCMPS.INC",
+    "CSRFORM.INC",
+    "CSRKEYS.INC",
+    "CSRPRT.INC",
+    "CSRVID.INC",
+    "DMDB.INC",
+    "DMEXEC.INC",
+    "DMGUF.INC",
+    "DMTHES.INC",
+    "SPELL.INC"
+   ],
+   "member_digests": {
+    "AUTOLOAD.INC": "c9eff5b501c39e3c58432e93bda2f0b0e74d39c2a49e1f66ecb65904c5a5b0a2",
+    "CSRBASE.INC": "fce3542874c363cb15e5caf3f334139f2247ee0c470f4b59d6ebe92ab5289360",
+    "CSRCFG.INC": "7dde532939545aafc88fe1414634306e4137cf0f15024d9d963a17cea9bd64a1",
+    "CSRCMPS.INC": "b5ccd54499bfd0da2ebec84199922587ca53389bf845f939a43d501e57598687",
+    "CSRFORM.INC": "0c4b42540b770d990b52692fc4c8b0f3713b6343e7f26ae81e5c67ffb088d336",
+    "CSRKEYS.INC": "42d24b788f86bd9aaf2cd73861ce4fc753eaf19ed84a03edcb199ad933e10265",
+    "CSRPRT.INC": "3e88a3f9123512b9882cbda629bc33f221003771c7adbc53c417616b8ac0329b",
+    "CSRVID.INC": "f1c2a240607378572166c1fbdf7363cd9a1fa821bd235d24993109dde21442ae",
+    "DMDB.INC": "2ea33422d68ab2402ca2b83a1c1f5d7fee80db9c36000a8609d42712ce299a29",
+    "DMEXEC.INC": "d3290c8cf68b0be9eee4370c363cf367e779bf202c0fd67e6704dc735f9cda49",
+    "DMGUF.INC": "7b0f1a41e681e6c5c26aff3ef78e0cafc438d305faf353ff7873bb873f26c2b8",
+    "DMTHES.INC": "9629015d59d29f2b78cb42064f7e3cc5b25e544db697496b6e1ab4217bafb2f3",
+    "SPELL.INC": "03f334150b7c2d78ef4ee0fac956aa03078c2537f8841f6010553bbe955e0bc7"
+   }
+  }
+ ]
+}

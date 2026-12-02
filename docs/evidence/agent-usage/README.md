@@ -32,6 +32,15 @@ The initial supplemental receipt contract (schema version 1) includes:
 
 ## Receipts
 
+- [Archival research 006 startup](freebuff-archival-research-006-20261202-startup.json)
+  and [completion](freebuff-archival-research-006-20261202-completion.json)
+  — receipts for the [runtime services crosswalk campaign](../../research/archival-research-006-20261202.md).
+  Measurements are eleven corpus documents and 2,798 pages (thirteen pages added),
+  nineteen findings, sixteen crosswalk entries, six inspected page images, twenty-three
+  topics, three recorded contradictions and eighty-five passing portable tests, with
+  zero OCR pages and zero emulator sessions as the reuse claim. Token, credit and
+  allowance figures remain unknown and absent rather than inferred; no native
+  observation is claimed.
 - [Concurrent emulator laboratory 002 review corrections](freebuff-concurrent-lab-002-20261202-completion.json)
   — receipt for the [corrections to qualification 001](../../research/concurrent-emulator-laboratory-002.md).
   Measurements are eight corrected review findings, ninety-one portable tests with
