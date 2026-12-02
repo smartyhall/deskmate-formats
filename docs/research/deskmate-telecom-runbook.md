@@ -9,8 +9,9 @@ established, the [Telecom 002 report](deskmate-telecom-002.md) for the
 bidirectional terminal result and the transfer attempt that did **not** complete,
 and [Telecom 005](deskmate-telecom-005.md) for the reverse-byte, prefix and
 text-EOF results that now bound this surface. [Telecom 006](deskmate-telecom-006.md)
-adds the documented manual route, its `Alt+C` navigation, and the receive-leg
-stall that now limits both protocols.
+adds the documented manual route, its `Alt+C` navigation, and the receive leg
+that its own 20-second timeout ended before the payload arrived, which now limits
+both protocols.
 
 Everything here stays on loopback. Use fictional station identities and
 fictional extensions, and never dial anything that is not this host's own
