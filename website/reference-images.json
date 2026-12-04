@@ -3185,8 +3185,8 @@
       "height": 480,
       "origin": "documentary-software-ui-capture",
       "source_id": "fr07c-A16-reopened",
-      "caption": "The saved page after a cold restart: EPDM reopened DOCS\\UNTITLED.EPD and drew the stored line, but in the default face rather than the Dingbat2 applied before saving, so the text persisted and the face assignment did not visibly do so.",
-      "alt": "Express Publisher page with the title bar reading EP - DOCS\\UNTITLED.EPD and one text frame containing the line FR07C DINGBAT in a plain face.",
+      "caption": "The saved page after a cold restart: EPDM reopened DOCS\\UNTITLED.EPD and drew the stored line, but in the default face. The text persisted; whether the save carried a face assignment is not established, and no applied face was observed before saving, because the apply step's own receipt records that the application action was not observed.",
+      "alt": "Express Publisher page with the title bar reading EP - DOCS\\UNTITLED.EPD and one text frame containing the line FR07C DINGBAT drawn in the default face.",
       "rights_note": "Native Express Publisher 1.00 framebuffer capture, unaltered, showing this campaign’s own synthetic page text and vendor face names. Historical UI documentation under the operator’s 2026-11-21 authorization. Original interface: Power Up! Software Corporation and Tandy Corporation. Original vendor rights are retained.",
       "page_id": "research.express-publisher-catalogue-registration-20261202",
       "section_heading": "Express Publisher catalogue membership and application-level typeface qualification (FR-07C)"

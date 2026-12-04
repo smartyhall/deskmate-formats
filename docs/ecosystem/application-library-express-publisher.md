@@ -244,9 +244,9 @@ application drew the registered face.
 
 A page typed in the editor, saved through `Save as...` and cold-reopened,
 separates persistence into two: the **text** survived (`UNTITLED.EPD`, 3,260
-bytes, `f01a9c68…`, stored line at offset 3038) and the **face assignment** did
-not visibly survive, because the reopened page drew the same line in the
-default face. Whether the save stored no face reference, stored one the load
+bytes, `f01a9c68…`, stored line at offset 3038) and the **persistence of a
+face assignment** was not established: the reopened page drew the same line in
+the default face. Whether the save stored no face reference, stored one the load
 path could not resolve, or stored one the editor failed to draw was not
 resolved. The exact bytes are published as
 `tests/fixtures/application-generated/express-publisher/fr07c-saved-page.epd`
@@ -285,7 +285,8 @@ offered and installed, so that notice is not a per-file verdict.
   must not be used to test behavior that depends on the host's own runtime
   files. - The document specimen published from campaign
   `fr07c-express-catalogue` is a native save of a synthetic line; it is not a
-  layout exemplar, and its face assignment did not survive the reopen.
+  layout exemplar, and the reopen established no face assignment: the saved
+  page drew its line in the default face.
 
 ## Research opportunities
 
@@ -296,8 +297,9 @@ offered and installed, so that notice is not a per-file verdict.
   Publisher's own Choose Font list, which grew from four faces to five when the
   shipped Dingbat2 was registered. Whether the application then drew that face
   is unresolved — the list's selection stayed on Marin and no frame shows a
-  glyph substitution. The saved page kept its text across a cold reopen but not
-  visibly its face assignment.
+  glyph substitution. The saved page kept its text across a cold reopen;
+  whether it kept a face assignment is not established, because the reopened
+  page drew its line in the default face.
   A matched probe then showed the catalogue, not the font file, naming an
   entry: `MEMO.FF1` holding Dingbat2 bytes was offered as **Memo** and
   installed Memo's master record. No project-built face registered, so metrics
@@ -322,11 +324,14 @@ offered and installed, so that notice is not a per-file verdict.
   project does not own and will not fabricate, but it does not make catalogue
   membership the only acceptance condition: the duplicate-filename and one-byte
   header probes were single-factor trials that neither confirm nor rule out the
-  remaining candidates. A registered record also says nothing yet about
-  application-level typeface visibility, rendering, document persistence or
-  metrics consumption; none of those was measured. The remaining work is an
-  independent reader of the measured record layout plus the one cheap
-  single-factor probe, both written up in that record.
+  remaining candidates. At FR-07B's close a registered record also said
+  nothing yet about application-level typeface visibility, rendering, document
+  persistence or metrics consumption, and none of those was measured then. The
+  work that record wrote up was an independent reader of the measured record
+  layout plus one cheap single-factor probe; the later FR-07C campaign carried
+  out the probe and observed application-level visibility, so FR-07B's boundary
+  stands for FR-07B's own campaign and is not a current statement: rendering,
+  persistence of a face assignment and metrics consumption stay unmeasured.
 - Analyse the existing qualified `SYNTH02.EPD` container against the `.EPB`
   package format, and compare it with additional controlled specimens written
   through the same save path, varying frame count, fonts, and page size rather
