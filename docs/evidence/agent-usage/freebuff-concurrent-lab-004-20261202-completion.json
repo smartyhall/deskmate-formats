@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff coding agent (desktop client, local filesystem and shell tools)",
+  "campaign_id": "concurrent-lab-004",
+  "checkpoint": "completion",
+  "observed_at_utc": "2026-12-02",
+  "observed_at_note": "Host date 2026-12-02; exact UTC instant unknown to agent tools.",
+  "git_revision": "cdca13d77252447656504b00d0be9e48435eecae",
+  "git_revision_note": "The base commit of PR #269's merge that the campaign adopted. A receipt cannot contain the commit it is committed in.",
+  "execution_mode": "dedicated provider worktree on one Windows 10 laboratory host; local shell tools; disposable registry, disposable clones and campaign-owned ports; no other campaign displaced; no hosted CI polled beyond the single post-push observation that the expected workflows started; nothing merged; no paid service used",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools; recorded as unknown rather than inferred.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "python 3.13.17; unittest; ruff; REUSE; repository audit",
+    "detail": "Adoption inventory from read-only filesystem and registry reads, the CLI lifecycle runs, the registry's own release records and launch receipts, the automation client's status/framebuffer/oracle samples, and the portable suite output."
+  },
+  "coverage": "Read-only adoption inventory of registries, installations, 189 machine directories, nine baselines, mouse readiness, serial capability, media and capacity; a written transition procedure; the static lifecycle with a second independent campaign and four cross-campaign refusals; a native single-instance lifecycle through the default registry; a three-instance two-controller run with exact independent clocks, distinct post-command frames and three distinct stopped images; pointer motion and a button transition confirmed by the guest driver oracle; two demonstrated defects corrected with regressions; a preliminary requirements note for the future desktop arrangement utility. Bidirectional serial, the Pointer wrapper recipes and capacity re-measurement are deferred and not claimed.",
+  "attribution_limits": "One Windows 10 host at one point in time. Token, credit and allowance figures were not observable and are absent rather than inferred. The emulated-time figure is the sum of the instances' own recorded totals and excludes the cancelled attempt and any interval not covered by a quit receipt. Two concurrent launches were recorded startup_failed while their emulators were running and held; that is reported as a corrected defect, not as evidence of successful concurrency before the correction.",
+  "status": "complete for Phases A and B and the attainable Phase C; Phase C serial leg deferred; ready for independent review, not merged",
+  "measurements": [
+    {"name": "phases_completed", "value": 3, "unit": "phases", "scope": "campaign", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
+    {"name": "campaigns_registered", "value": 2, "unit": "campaigns", "scope": "registry", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
+    {"name": "cross_campaign_refusals", "value": 4, "unit": "refusals", "scope": "campaign", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
+    {"name": "emulator_instance_launches", "value": 6, "unit": "launches", "scope": "campaign", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
+    {"name": "pre_spawn_launch_refusals", "value": 1, "unit": "refusals", "scope": "campaign", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
+    {"name": "concurrent_emulator_instances_maximum", "value": 3, "unit": "instances", "scope": "host", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
+    {"name": "emulated_guest_milliseconds_recorded", "value": 283924, "unit": "milliseconds", "scope": "campaign", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
+    {"name": "portable_tests_passing", "value": 113, "unit": "tests", "scope": "campaign", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
+    {"name": "regression_tests_added", "value": 2, "unit": "tests", "scope": "campaign", "semantics": "delta", "observed_at": "completion", "reset_boundary": null},
+    {"name": "demonstrated_defects_corrected", "value": 2, "unit": "defects", "scope": "campaign", "semantics": "delta", "observed_at": "completion", "reset_boundary": null},
+    {"name": "abandoned_processes_left_running_after_release", "value": 0, "unit": "processes", "scope": "host", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
+    {"name": "releases_attested_rather_than_verified", "value": 0, "unit": "releases", "scope": "campaign", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
+    {"name": "leftover_leases", "value": 0, "unit": "leases", "scope": "registry", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
+    {"name": "other_campaigns_displaced", "value": 0, "unit": "campaigns", "scope": "host", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
+    {"name": "pre_existing_mutation_control_flakes", "value": 1, "unit": "failures", "scope": "campaign", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null}
+  ],
+  "measurement_note": "Six emulator processes were started: one for the single-instance native leg, two that survived the readiness defect, one third station relaunched after a pre-spawn registry-busy refusal, and two pointer-leg launches on a mouse-ready clone. The refused launch spawned nothing. No release used an operator attestation: both instances that settled uncertain were recovered by their own authenticated shutdown and then verified. The one mutation-control flake is the pre-existing non-atomic check-then-create control under load; it passed three times in isolation and no assertion was relaxed.",
+  "private_evidence": "Registries, clones, tokens, driver scripts and raw frames stay outside Git; sanitized results are in docs/evidence/concurrent-emulator-lab-004/."
+}

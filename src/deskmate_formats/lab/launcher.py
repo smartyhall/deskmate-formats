@@ -44,6 +44,15 @@ if not (ROOT / 'tools').is_dir():
     ROOT = None
 MODES = ('visible', 'headless', 'background')
 
+#: Failures a *starting* emulator can produce before it is ready to answer.
+#: They are retried until the readiness deadline; anything else ends the wait.
+#: ``TimeoutError`` is ``socket.timeout``: under three concurrent launches the
+#: automation server accepted the connection but did not reply inside the client's
+#: three-second bound, and letting that propagate aborted the whole readiness wait.
+#: The emulators were running and held; two of three launches were reported
+#: ``startup_failed`` and their instances settled ``uncertain`` for that reason.
+READY_RETRY_ERRORS = (ConnectionError, FileNotFoundError, ProtocolError, TimeoutError)
+
 
 def command(executable, machine, global_config, port, seed):
     if type(port) is not int or not 1 <= port <= 65535:
@@ -363,7 +372,7 @@ def launch(executable, machine, runtime, mode='visible', port=8765, seed=1, time
                     if mode != 'visible' or any(w['visible'] and '86Box' in w['title'] for w in window['windows']):
                         ready = True
                         break
-                except (ConnectionRefusedError, FileNotFoundError, ProtocolError):
+                except READY_RETRY_ERRORS:
                     pass  # The only requests here are authentication, status and info.
             time.sleep(0.1)
         if not ready:

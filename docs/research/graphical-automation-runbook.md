@@ -19,7 +19,21 @@ explains how each rule was measured, including the review corrections of
    campaigns may be running their own instances at the same time, so the lease —
    not the presence of an `86Box.exe` process — is what says these resources are
    yours. See the
-   [resource ownership specification](emulator-resource-ownership.md).
+   [resource ownership specification](emulator-resource-ownership.md). An existing
+   installation that predates the registry follows the [transition
+   procedure](emulator-resource-ownership.md#101-transitioning-an-existing-installation)
+   first, and a configuration that declares a mouse device is not thereby
+   mouse-ready: load the guest driver and confirm it with `MDIAG` before relying on
+   the pointer. After a refused launch, read `deskmate-lab status` before releasing:
+   only a recorded pre-spawn refusal settles `failed` and is releasable as recorded,
+   while registry contention inside ticket redemption leaves the instance `uncertain`
+   and its release blocked. An `uncertain` instance is kept, not resolved: retain the
+   reservation and escalate to the operator with what you checked and what remains
+   unproven. `--attest-stopped` records an **operator** attestation; it is not an
+   agent's response to contention, to a port with no listener or to an inconclusive
+   process observation, and the [resource ownership
+   specification](emulator-resource-ownership.md#131---attest-stopped-is-a-mechanism-not-an-agents-authority)
+   states what authorising one requires.
 
 The [mouse-ready baseline policy](../../AGENTS.md) applies to all research
 installations unless an explicit, recorded historical or experimental exception

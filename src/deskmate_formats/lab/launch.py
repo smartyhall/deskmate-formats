@@ -188,6 +188,14 @@ def launch(registry_dir, *, campaign, controller, token_file, reservation, insta
     token = _read_token(token_file)
     if mode not in MODES:
         raise LaunchError("unknown display mode")
+    # Resolve the operator default here, not only inside ``open_registry``: the
+    # launcher command needs a concrete directory, and ``Path(None)`` raised above
+    # ``Popen`` after the instance had already been marked ``starting``. That left
+    # six leases held with no process to verify and made the reservation releasable
+    # only by an operator attestation, which is what an Express Publisher campaign
+    # hit before this was fixed.
+    if registry_dir is None:
+        registry_dir = resources.default_registry()
     ticket = resources.secrets.token_urlsafe(24)
     digest = hashlib.sha256(ticket.encode("utf-8")).hexdigest()
     with resources.open_registry(registry_dir) as registry:

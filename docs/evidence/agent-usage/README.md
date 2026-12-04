@@ -32,6 +32,42 @@ The initial supplemental receipt contract (schema version 1) includes:
 
 ## Receipts
 
+- [Concurrent emulator laboratory 004 second review corrections](freebuff-concurrent-lab-004-20261204-review-corrections.json)
+  — receipt for the second independent-review round on the
+  [report 004](../../research/concurrent-emulator-laboratory-004.md#12-second-review-correction-2026-12-04)
+  campaign. Four findings dispositioned: the transition guidance no longer reads as an
+  agent's authority to attest an uncertain instance (retain the reservation, record the
+  observations, escalate; an attestation is an operator-authorized exception), the
+  Phase A free-physical figure is preserved unchanged with its unit recorded as
+  unresolved rather than converted, host-specific private locators are replaced by role
+  placeholders, and the 113-test campaign checkpoint is distinguished from the 115-test
+  corrected one. Measurements are this round's four documents, two receipts, two
+  retained synthetic controls and the 115 passing portable tests; no emulator was
+  launched, no resource released, no attestation used and no safeguard weakened. Token,
+  credit and allowance figures remain unknown and absent rather than inferred.
+- [Concurrent emulator laboratory 004 review corrections](freebuff-concurrent-lab-004-20261202-review-corrections.json)
+  — receipt for the [independent-review correction](../../research/concurrent-emulator-laboratory-004.md#11-review-correction-2026-12-02)
+  of that campaign. One substantive documentation finding: registry contention was
+  described as always a receipted pre-spawn refusal, when only contention after
+  ticket redemption is receipted, settles `failed` and is releasable as recorded;
+  contention inside redemption is unreceipted, settles `uncertain` and keeps release
+  blocked. Two synthetic controls drive both paths and a reconciliation with
+  `origin/main` at `bd0198b` preserves both sides' ledger entries. Measurements are
+  the two controls and the 115 portable laboratory tests; no emulator was launched,
+  no attestation was used in the campaign and no safeguard was weakened. Token,
+  credit and allowance figures remain unknown and absent rather than inferred.
+- [Concurrent emulator laboratory 004 completion](freebuff-concurrent-lab-004-20261202-completion.json)
+  — receipt for the
+  [operational adoption and native requalification](../../research/concurrent-emulator-laboratory-004.md).
+  Measurements are the campaign's own inventory counts, two registered campaigns,
+  four cross-campaign refusals, six emulator launches and one pre-spawn refusal,
+  three concurrent instances, the instances' recorded emulated milliseconds, 113
+  portable tests with two new regressions, and two corrected defects. Token, credit
+  and allowance figures remain unknown and absent rather than inferred; no release
+  used an operator attestation and no other campaign was displaced. Bidirectional
+  serial, the `Pointer` wrapper recipes and capacity re-measurement stay unqualified
+  and are recorded as deferred rather than as results.
+
 - [Archival research 006 startup](freebuff-archival-research-006-20261202-startup.json)
   and [completion](freebuff-archival-research-006-20261202-completion.json)
   — receipts for the [runtime services crosswalk campaign](../../research/archival-research-006-20261202.md).

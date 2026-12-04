@@ -5,13 +5,16 @@ the refusals that a campaign actually hits first: an unowned reservation, a busy
 port, and a machine directory that has not been cloned yet.
 """
 
+import hashlib
 import json
 import os
 from pathlib import Path
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
+from unittest import mock
 
 from deskmate_formats.lab import launch, resources
 
@@ -261,6 +264,40 @@ class LaunchIntegrationCase(unittest.TestCase):
             self.assertEqual(registry.instance_status(reservation.id, "two")["state"],
                              "reserved")
 
+    def test_launch_resolves_the_default_registry_for_the_launcher_command(self):
+        """A launch without ``--registry`` must reach the launcher with a real path.
+
+        The default registry was resolved for authentication but not for the
+        launcher argument, so the instance was marked ``starting`` and the command
+        was then built from ``Path(None)``. That raised above ``Popen``, held six
+        leases with no process to verify and left the reservation releasable only
+        by an operator attestation. The regression asserts the resolved directory
+        reaches the launcher, so the failure cannot return as a stuck instance.
+        """
+        token_file = self.root / "token"
+        token_file.write_text(TOKEN, encoding="utf-8")
+        recorded = {}
+
+        def fake_run(command, **_options):
+            recorded["command"] = command
+            return SimpleNamespace(returncode=1, stdout="", stderr="synthetic")
+
+        environment = {"DESKMATE_LAB_REGISTRY": str(self.directory)}
+        fake_subprocess = SimpleNamespace(run=fake_run)
+        with mock.patch.dict(os.environ, environment), \
+                mock.patch.object(launch, "subprocess", fake_subprocess):
+            with self.assertRaises(launch.LaunchError):
+                launch.launch(None, campaign="alpha", controller=self.controller,
+                              token_file=token_file, reservation=self.reservation.id,
+                              instance="one")
+        command = recorded["command"]
+        resolved = Path(command[command.index("--lab-registry") + 1])
+        self.assertEqual(resolved, self.directory)
+        with resources.open_registry(self.directory) as registry:
+            state = registry.instance_status(self.reservation.id, "one")["state"]
+        self.assertEqual(state, "uncertain",
+                         "a launch that may have spawned keeps its claims")
+
     def test_shutdown_refuses_an_instance_that_was_never_launched(self):
         token_file = self.root / "token"
         token_file.write_text(TOKEN, encoding="utf-8")
@@ -269,6 +306,186 @@ class LaunchIntegrationCase(unittest.TestCase):
                             token_file=token_file, reservation=self.reservation.id,
                             instance="one")
         self.assertIn("never launched", str(caught.exception))
+
+    @unittest.skipUnless(os.name == "nt", "the launcher targets Windows")
+    def test_readiness_retries_a_transient_transport_timeout(self):
+        """A starting emulator's socket timeout must not abort the readiness wait.
+
+        Under three concurrent cold launches the automation server accepted the
+        connection but did not answer inside the client's three-second bound. The
+        timeout escaped the narrow retry list, the launch was recorded
+        ``startup_failed`` and its instance settled ``uncertain`` while the emulator
+        was in fact running and held. Retrying a transient transport failure until
+        the readiness deadline is what makes concurrent launches reliable; a real
+        failure still ends the wait through the deadline or an exited process.
+        """
+        from deskmate_formats.lab import launcher
+
+        machine = self.root / "ready-machine"
+        machine.mkdir()
+        (machine / "86box.cfg").write_text("[General]\nmachine = tandy1000rsx\n",
+                                           encoding="utf-8")
+        executable = self.root / "86Box.exe"
+        executable.write_bytes(b"stub")
+        runtime = self.root / "runtime"
+        runtime.mkdir()
+        receipt_path = self.root / "receipt.json"
+        attempts = {"count": 0}
+
+        class FakeProcess:
+            pid = 4242
+
+            def __init__(self):
+                # The real emulator creates its automation token as it binds; the
+                # readiness loop gates on that file before it connects.
+                (machine / "automation.token").write_text("a" * 64, encoding="ascii")
+
+            def poll(self):
+                return None
+
+        class FakeClient:
+            def __init__(self, *_arguments, **_options):
+                attempts["count"] += 1
+                if attempts["count"] == 1:
+                    raise TimeoutError("timed out")
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_exception):
+                return False
+
+            def status(self):
+                return {"held": True, "paused": False, "ms": 0}
+
+            def info(self):
+                return {"serial": []}
+
+        window = {"session_id": 1, "windows": [{"hwnd": 1, "title": "c1 - 86Box 7.0",
+                                                 "visible": True, "bounds": [0, 0, 720, 400],
+                                                 "capture_hwnd": 0}],
+                  "cursor_clip": None, "foreground_hwnd": 0}
+        fake_launcher = SimpleNamespace(subprocess=SimpleNamespace(
+            Popen=lambda *_a, **_k: FakeProcess(),
+            STARTUPINFO=lambda: SimpleNamespace(dwFlags=0, wShowWindow=0),
+            STARTF_USESHOWWINDOW=1, DEVNULL=subprocess.DEVNULL,
+            STDOUT=subprocess.STDOUT),
+            Client=FakeClient, windows_state=lambda _pid: window,
+            ROOT=None, MODES=launcher.MODES)
+        with mock.patch.object(launcher, "subprocess", fake_launcher.subprocess), \
+                mock.patch.object(launcher, "Client", FakeClient), \
+                mock.patch.object(launcher, "windows_state", fake_launcher.windows_state), \
+                mock.patch.object(launcher, "ROOT", None):
+            _path, receipt = launcher.launch(
+                executable, machine, runtime, mode="visible", port=8796, seed=1,
+                timeout=5, receipt_target=receipt_path)
+        self.assertEqual(receipt["state"], "ready")
+        self.assertEqual(attempts["count"], 2, "the transient timeout was retried once")
+
+    def _contended_launch(self, patch_name):
+        """Run the real controller and launcher paths with registry contention.
+
+        ``subprocess.run`` is replaced by the real launcher module executing in this
+        process, so the registry marking, the launcher's own pre-spawn region and the
+        controller's settlement all run; only the emulator is absent. ``patch_name``
+        is the launcher step that is made to lose the registry's acquisition wait,
+        which is what decides whether a refusal receipt can be published.
+        """
+        from deskmate_formats.lab import launcher
+
+        token_file = self.root / "token"
+        token_file.write_text(TOKEN, encoding="utf-8")
+        seen = {}
+
+        def fake_run(command, **_options):
+            ticket = command[command.index("--lab-ticket") + 1]
+            target = Path(command[command.index("--receipt") + 1])
+            seen.update(receipt=target, ticket=ticket)
+            busy = resources.RegistryBusy("lab registry is busy")
+            try:
+                with mock.patch.object(launcher, patch_name, side_effect=busy):
+                    launcher.launch(self.root / "unused-86Box.exe", self.machine,
+                                    self.root / "unused-runtime", mode="headless",
+                                    port=8799, timeout=1,
+                                    lab=(self.directory, self.reservation.id, "one", ticket),
+                                    receipt_target=str(target))
+            except resources.RegistryBusy as error:
+                return SimpleNamespace(returncode=2, stdout="",
+                                       stderr=f"RegistryBusy: {error}")
+            self.fail("the launcher was expected to lose the registry acquisition wait")
+
+        with mock.patch.object(launch, "subprocess", SimpleNamespace(run=fake_run)):
+            with self.assertRaises(launch.LaunchError):
+                launch.launch(self.directory, campaign="alpha", controller=self.controller,
+                              token_file=token_file, reservation=self.reservation.id,
+                              instance="one")
+        return seen
+
+    def test_registry_contention_before_redemption_leaves_no_refusal_receipt(self):
+        """Contention inside ``redeem()`` is unreceipted, so release stays blocked.
+
+        The launcher cannot know whether another invocation spent the ticket and is
+        launching, so it publishes no refusal: a receipt here could claim that no
+        emulator exists while a sibling invocation had already started one. The
+        controller therefore settles ``uncertain``, which keeps the leases and blocks
+        an ordinary release. ``shutdown`` refuses as well, because no process identity
+        was ever recorded, so only an explicit operator attestation can release it.
+        """
+        seen = self._contended_launch("redeem")
+        self.assertFalse(seen["receipt"].exists(),
+                         "a launch that may belong to another attempt published a refusal")
+        with resources.open_registry(self.directory) as registry:
+            self.assertEqual(registry.instance_status(self.reservation.id, "one")["state"],
+                             "uncertain")
+            self.assertEqual(registry.reservation(self.reservation.id).instances["one"].launch_ticket,
+                             hashlib.sha256(seen["ticket"].encode("utf-8")).hexdigest(),
+                             "the ticket was never spent, so the launch never became attributable")
+        with self.assertRaises(resources.ResourceError) as blocked:
+            with resources.open_registry(self.directory) as registry:
+                registry.release(self.reservation.id, campaign="alpha",
+                                 controller=self.controller, token=TOKEN,
+                                 reason="premature")
+        self.assertIn("uncertain", str(blocked.exception))
+        token_file = self.root / "token"
+        with self.assertRaises(launch.LaunchError) as no_process:
+            launch.shutdown(self.directory, campaign="alpha", controller=self.controller,
+                            token_file=token_file, reservation=self.reservation.id,
+                            instance="one")
+        self.assertIn("no recorded process", str(no_process.exception))
+        with resources.open_registry(self.directory) as registry:
+            released = registry.release(
+                self.reservation.id, campaign="alpha", controller=self.controller,
+                token=TOKEN, attest_stopped=True,
+                reason="checked the machine directory and port: no process exists")
+        self.assertEqual(released["instances"],
+                         [{"name": "one", "process": "attested-stopped",
+                           "descendants": "unknown", "scope": None, "identity": None,
+                           "attested": True}])
+        self.assertEqual(len(released["resources"]), 6)
+
+    def test_registry_contention_after_redemption_publishes_a_refusal(self):
+        """Contention after redemption is the case laboratory 004 actually observed.
+
+        The attempt spent its ticket first, so the refusal is attributable and the
+        launcher publishes ``refused-before-spawn``. The controller settles ``failed``,
+        which is releasable as recorded without an attestation.
+        """
+        seen = self._contended_launch("declared_media")
+        record = json.loads(seen["receipt"].read_text(encoding="utf-8"))
+        self.assertEqual(record["state"], "refused-before-spawn")
+        self.assertIn("RegistryBusy", record["error"])
+        self.assertEqual(record["lab_ticket_sha256"],
+                         hashlib.sha256(seen["ticket"].encode("utf-8")).hexdigest(),
+                         "the refusal must carry the digest of the attempt that spent it")
+        with resources.open_registry(self.directory) as registry:
+            self.assertEqual(registry.instance_status(self.reservation.id, "one")["state"],
+                             "failed")
+            self.assertIsNone(registry.reservation(self.reservation.id).instances["one"].launch_ticket)
+            released = registry.release(self.reservation.id, campaign="alpha",
+                                        controller=self.controller, token=TOKEN,
+                                        reason="launcher refused before spawn")
+        self.assertEqual(released["instances"], [])
+        self.assertEqual(len(released["resources"]), 6)
 
     def test_launcher_requires_all_three_ownership_arguments(self):
         completed = subprocess.run(

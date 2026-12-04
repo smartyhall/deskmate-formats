@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff coding agent (desktop client, local filesystem and shell tools)",
+  "campaign_id": "concurrent-lab-004",
+  "checkpoint": "second-review-corrections",
+  "observed_at_utc": "2026-12-04",
+  "observed_at_note": "Host date 2026-12-04; exact UTC instant unknown to agent tools.",
+  "git_revision": "094c5f52d1a1b9c6be5aef022062e278b6bcdb72",
+  "git_revision_note": "The head the second independent review held; the correction is committed on top of it. A receipt cannot contain the commit it is committed in.",
+  "execution_mode": "dedicated provider worktree on one Windows 10 laboratory host; local shell tools; origin/main at bd0198b with no further commits pending; no emulator launched, no registry mutated, no laboratory resource released, no other campaign disturbed, no hosted CI polled, nothing merged",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools; recorded as unknown rather than inferred.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "python 3.13.17; unittest; ruff; REUSE; repository audit",
+    "detail": "The corrected specification, report, runbook and sanitized receipts, the campaign's preserved private evidence directories, and the focused laboratory test module."
+  },
+  "coverage": "Four independent-review findings dispositioned. (1) The transition and recovery guidance read as permission for an agent to attest an uncertain instance in order to release it; it now distinguishes the mechanism from the authority, requires an uncertain instance to be retained and escalated, and states what an exceptional operator-authorized attestation must record and disclose. (2) The Phase A free-physical figure was reconciled against the unit its key asserted and found unrecoverable; the raw value is preserved unchanged with its unit unresolved and both readings recorded. (3) Host-specific private locators were replaced by role placeholders in report section 2. (4) The 113-test campaign checkpoint and the 115-test corrected checkpoint are labelled separately.",
+  "attribution_limits": "One Windows 10 host; no emulator was launched and no native measurement was repeated. The memory-unit question is recorded as unresolved rather than resolved, because the original measurement was not retained. Token, credit and allowance figures were not observable and are absent rather than inferred.",
+  "status": "complete for the second review correction; ready for reviewer CI verification and integration, not merged",
+  "measurements": [
+    {"name": "review_findings_corrected", "value": 4, "unit": "findings", "scope": "campaign", "semantics": "delta", "observed_at": "second-review-corrections", "reset_boundary": null},
+    {"name": "documents_corrected", "value": 4, "unit": "documents", "scope": "campaign", "semantics": "delta", "observed_at": "second-review-corrections", "reset_boundary": null},
+    {"name": "receipts_corrected", "value": 2, "unit": "receipts", "scope": "campaign", "semantics": "delta", "observed_at": "second-review-corrections", "reset_boundary": null},
+    {"name": "synthetic_controls_retained", "value": 2, "unit": "tests", "scope": "campaign", "semantics": "cumulative", "observed_at": "second-review-corrections", "reset_boundary": null},
+    {"name": "portable_tests_passing", "value": 115, "unit": "tests", "scope": "campaign", "semantics": "cumulative", "observed_at": "second-review-corrections", "reset_boundary": null},
+    {"name": "emulator_launches", "value": 0, "unit": "launches", "scope": "campaign", "semantics": "delta", "observed_at": "second-review-corrections", "reset_boundary": null},
+    {"name": "operator_attestations_used", "value": 0, "unit": "releases", "scope": "campaign", "semantics": "delta", "observed_at": "second-review-corrections", "reset_boundary": null},
+    {"name": "laboratory_resources_released", "value": 0, "unit": "reservations", "scope": "host", "semantics": "delta", "observed_at": "second-review-corrections", "reset_boundary": null},
+    {"name": "safeguards_weakened", "value": 0, "unit": "checks", "scope": "campaign", "semantics": "delta", "observed_at": "second-review-corrections", "reset_boundary": null},
+    {"name": "other_campaigns_displaced", "value": 0, "unit": "campaigns", "scope": "host", "semantics": "cumulative", "observed_at": "second-review-corrections", "reset_boundary": null},
+    {"name": "main_commits_reconciled", "value": 0, "unit": "commits", "scope": "repository", "semantics": "delta", "observed_at": "second-review-corrections", "reset_boundary": null}
+  ],
+  "measurement_note": "The two prior synthetic controls are retained unchanged and were re-run with the rest of the focused module; this round added no test and removed none. The four corrected findings are the attestation-authority guidance, the memory-unit discrepancy, the published host locators and the test-count labelling. Zero main commits were pending: the branch was already reconciled with origin/main at bd0198b.",
+  "private_evidence": "No new private evidence: the correction reads the campaign's existing inventory records and documents. Sanitized results stay in docs/evidence/concurrent-emulator-lab-004/; concrete host locators remain in the private inventory and are not published."
+}
