@@ -5928,6 +5928,20 @@
       "generation_method": "Native application receive in a disposable guest; FAT extraction from the stopped image.",
       "evidence_class": "Native application output, whole-file identical to the synthetic source",
       "native_saved": true
+    },
+    {
+      "path": "express-publisher/fr07c-saved-page.epd",
+      "size": 3260,
+      "sha256": "f01a9c684e9d06a0fa9ea19e861df5299b7a6ea2171a8851e77c876ad1719533",
+      "application": "Express Publisher 1.00 for DeskMate",
+      "version": "1.00 with bundled DeskMate runtime 03.05.00",
+      "experiment": "FR-07C 2026-12-02 application-level saved-page text persistence",
+      "origin": "Native Save as of a page typed in the application after an attempt to apply the shipped Dingbat2 face from Choose Font. The face the application applied to that line is not established: the list kept its selection on Marin and no frame shows dingbat glyphs. Extracted from the stopped guest image; the same bytes reopened through EPDM after a cold restart and drew the stored line in the default face.",
+      "expected_content": "One text frame holding the line FR07C DINGBAT at offset 3038 followed by a TEXT FRAME object tag; no font data, artwork or personal information.",
+      "generation_method": "Pointer-driven typing, Text > Choose Font apply attempt, File > Save as in Express Publisher, then FAT16 extraction of DOCS\\UNTITLED.EPD.",
+      "evidence_class": "Native Express Publisher Save as of synthetic typed text",
+      "synthetic_data": true,
+      "native_saved": true
     }
   ]
 }

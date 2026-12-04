@@ -638,7 +638,10 @@ exclusive emulator custody.
    pointer preflight does not promise that every Express Publisher control
    accepts the pointer, and a documented keyboard route found after a passing
    preflight is still a valid observation. Until then the app-level list can
-   only be cited from the FR-07 capture.
+   only be cited from the FR-07 capture. The later [FR-07C
+   campaign](express-publisher-catalogue-registration-20261202.md) performed
+   that prerequisite and reached the list; its record carries the
+   application-level result, which this record does not claim.
 3. **A genuinely new face.** The refusals suggest, without proving, that a face
    outside the catalogue needs a catalogue record that this project does not own
    and will not fabricate. The legitimate variants are a purchased face the

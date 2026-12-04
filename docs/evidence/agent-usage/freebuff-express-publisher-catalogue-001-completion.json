@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff native desktop agent",
+  "campaign_id": "fr07c-express-catalogue",
+  "checkpoint": "completion",
+  "observed_at_utc": "2026-12-02",
+  "observed_at_note": "Host date 2026-12-02; exact UTC instant unknown to the agent tools. Emulator receipts carry their own millisecond stamps.",
+  "git_revision": null,
+  "git_revision_note": "The receipt ships with the commit it describes; the branch freebuff/express-publisher-font-registration-testing and its pull request carry the exact head.",
+  "execution_mode": "native desktop agent; dedicated worktree; one disposable 86Box instance at a time under the deskmate-lab reservation facility; authenticated loopback socket; open-loop pointer gestures from a measured response curve; no host input injection; no MCP server; no cloud execution",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools. No paid provider was connected, no credits purchased and no usage reset redeemed.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "deskmate_formats.automation.client protocol 1",
+    "detail": "Socket status counters, staged framebuffer captures, an independent FAT16 walker over stopped guest images, byte-for-byte comparison of 1081-byte font-database records, and the deskmate-lab registry's own receipts."
+  },
+  "coverage": "F49-F58: mouse preflight and cold-boot qualification after repair; reproduction of the shipped DINGBAT2 registration; the application's own Choose Font list before and after; an attempted face apply whose result is not established; a native save and a cold reopen; and a matched single-factor probe that staged vendor Dingbat2 bytes under the MEMO.FF1 catalogue filename, read the installer's lists, and compared the slave record written against the master records.",
+  "attribution_limits": "One Express Publisher 1.00 installation, one repaired clone lineage derived from the Application Library 002 stopped disk, one emulator executable and one driver identity. The catalogue probe varies the filename only; content validity was not varied. Phases C and D were not performed, so no project-built face and no metrics comparison is claimed.",
+  "measurements": [
+    {
+      "metric": "emulated_sessions",
+      "value": 5,
+      "unit": "sessions",
+      "scope": "campaign",
+      "semantics": "incremental",
+      "observed_at_utc": "2026-12-02"
+    },
+    {
+      "metric": "stopped_image_checkpoints",
+      "value": 3,
+      "unit": "images",
+      "scope": "campaign",
+      "semantics": "incremental",
+      "observed_at_utc": "2026-12-02",
+      "note": "base-repaired-1.img, stageA-registered.img and phaseB-memo.img; the sealed baseline was never launched."
+    },
+    {
+      "metric": "published_site_captures",
+      "value": 3,
+      "unit": "images",
+      "scope": "campaign",
+      "semantics": "incremental",
+      "observed_at_utc": "2026-12-02"
+    },
+    {
+      "metric": "published_synthetic_specimens",
+      "value": 1,
+      "unit": "files",
+      "scope": "campaign",
+      "semantics": "incremental",
+      "observed_at_utc": "2026-12-02"
+    },
+    {
+      "metric": "leftover_leases",
+      "value": 0,
+      "unit": "leases",
+      "scope": "campaign",
+      "semantics": "remaining",
+      "observed_at_utc": "2026-12-02",
+      "note": "Every reservation was released after its instance was proven stopped."
+    },
+    {
+      "metric": "provider_tokens_or_credits",
+      "value": null,
+      "unit": "unknown",
+      "scope": "account",
+      "semantics": "unavailable",
+      "observed_at_utc": "2026-12-02",
+      "note": "Freebuff exposes no usage telemetry to agent tools; null rather than zero."
+    }
+  ],
+  "limitations": "No project-built face registered, so metrics consumption and a rendered synthetic face are unmeasured. Document persistence is established for the text but not for the face assignment. Rendering is not established: the Choose Font selection bar stayed on Marin and no retained frame shows a glyph substitution, so no rendered face is claimed. Two visible-mode emulator exits remain unexplained. The 'Unsupported fonts were found and ignored' notice is shown here not to be a per-file verdict, which weakens one FR-07B inference without reversing its direct observations.",
+  "public_artifacts": [
+    "docs/research/express-publisher-catalogue-registration-20261202.md",
+    "tests/fixtures/application-generated/express-publisher/fr07c-saved-page.epd",
+    "website/src/assets/reference/express-publisher/choose-font-after-dingbat2.png",
+    "website/src/assets/reference/express-publisher/select-fonts-memo-entry.png",
+    "website/src/assets/reference/express-publisher/cold-reopened-page.png"
+  ]
+}

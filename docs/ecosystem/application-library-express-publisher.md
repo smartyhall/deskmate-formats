@@ -116,7 +116,7 @@ Installed list is exactly the `SLVEFONT` record set, and its Available list is
 the faces the master catalogue accounts for — five of the seven FF1 files
 present, because two structurally valid project-built files were refused. After
 the earlier campaign copied those two files into `C:\EXPRESS\FONT` and
-restarted, Choose Font… still offered only Cobb, Dixon, Marin and Springer, and
+restarted, Choose Font… still offered only Cobb, Dixon, Marin, and Springer, and
 both databases were unchanged afterwards.
 
 Registration therefore runs through `FONTINST.PDM`, which `INSTALL.PDM` calls
@@ -209,6 +209,58 @@ The 002 baseline is a smoke-tested image containing this document, not a clean
 installation. This page records the observation for campaign
 `application-library-002`; the 001 states above stay unchanged.
 
+### Third follow-on: the registered face in the application itself
+
+Campaign `fr07c-express-catalogue` (2026-12-02) added the piece both earlier
+follow-ons lacked: a guest pointer, and therefore the application's own menus.
+The clone it used failed the mouse preflight exactly as FR-07B recorded, and the
+repair used media already on the disk — `C:\DOS` holds `MOUSE.COM` (34,295
+bytes) and `MOUSE.SYS` (34,499 bytes), which contradicts FR-07B's statement
+that no `MOUSE` file exists there. After appending
+`DEVICE=C:\DOS\MOUSE.SYS` to `CONFIG.SYS` and rebooting cold, the Logitech
+6.00 driver reported itself resident and `MDIAG` confirmed live motion and
+working buttons; the pointer then reproduced the documented response curve
+exactly.
+
+With the pointer qualified, the campaign reproduced the shipped `DINGBAT2`
+registration byte for byte (`SLVEFONT.DAT` 4,324 → 5,405 bytes,
+`cc2bd238…`) and then read the surfaces FR-07B could not reach:
+
+| Surface | Before registration | After registration |
+| --- | --- | --- |
+| Installer Available Fonts | Cobb, Dingbat2, Dixon, Marin, Springer | unchanged |
+| Installer Installed Fonts | Cobb, Dixon, Marin, Springer | unchanged |
+| Application Choose Font | Cobb, Dixon, Marin, Springer | Cobb, **Dingbat2**, Dixon, Marin, Springer |
+| Page rendering | — | not established; no frame shows a glyph substitution |
+
+The application's list grew by exactly the registered face, so a registration
+that the installer records is visible to the application itself. Registration
+and listing are kept as separate observations because they fail
+independently. Rendering is a third and was attempted, not observed: after the
+apply click the Choose Font selection bar still sat on Marin, the step's own
+receipt records that the application action was not observed, and no retained
+frame shows the face's glyphs. The campaign therefore makes no claim that the
+application drew the registered face.
+
+A page typed in the editor, saved through `Save as...` and cold-reopened,
+separates persistence into two: the **text** survived (`UNTITLED.EPD`, 3,260
+bytes, `f01a9c68…`, stored line at offset 3038) and the **persistence of a
+face assignment** was not established: the reopened page drew the same line in
+the default face. Whether the save stored no face reference, stored one the load
+path could not resolve, or stored one the editor failed to draw was not
+resolved. The exact bytes are published as
+`tests/fixtures/application-generated/express-publisher/fr07c-saved-page.epd`
+so the reopen result can be checked against them.
+
+The same campaign also settled how a name addresses a catalogue record. With
+vendor `DINGBAT2.FF1` bytes copied to `MEMO.FF1` in a clone where Dingbat2 was
+not registered, the installer offered a sixth face named **Memo** — the
+catalogue record for that filename, not the Dingbat2 identity inside the file
+— and installing it wrote **Memo's** master record (record 5, ID 2749) into the
+slave database, not Dingbat2's (record 207, ID 185). It also showed that the
+*Unsupported fonts were found and ignored* notice can appear while an entry is
+offered and installed, so that notice is not a per-file verdict.
+
 ## Native files
 
 - `.EPD` — Express Publisher document, the Save As default type.
@@ -231,10 +283,27 @@ installation. This page records the observation for campaign
   defaults; the art-copy option and the alternate printer drivers were not
   exercised. - The distribution bundles a 03.05.00 runtime, so this baseline
   must not be used to test behavior that depends on the host's own runtime
-  files.
+  files. - The document specimen published from campaign
+  `fr07c-express-catalogue` is a native save of a synthetic line; it is not a
+  layout exemplar, and the reopen established no face assignment: the saved
+  page drew its line in the default face.
 
 ## Research opportunities
 
+- **Registration and application visibility are now observed for a shipped
+  face; rendering is not.** The [FR-07C
+  record](../research/express-publisher-catalogue-registration-20261202.md)
+  carries the native evidence: the repaired clone's pointer reached Express
+  Publisher's own Choose Font list, which grew from four faces to five when the
+  shipped Dingbat2 was registered. Whether the application then drew that face
+  is unresolved — the list's selection stayed on Marin and no frame shows a
+  glyph substitution. The saved page kept its text across a cold reopen;
+  whether it kept a face assignment is not established, because the reopened
+  page drew its line in the default face.
+  A matched probe then showed the catalogue, not the font file, naming an
+  entry: `MEMO.FF1` holding Dingbat2 bytes was offered as **Memo** and
+  installed Memo's master record. No project-built face registered, so metrics
+  consumption and a rendered synthetic face stay unmeasured.
 - **Answered for First Publisher**: its `FNT` files are bitmap resource maps,
   not FF1, and its distribution carries no FF1 resource and no DeskMate font
   module. Print Magic is still uncompared. See the
@@ -255,11 +324,14 @@ installation. This page records the observation for campaign
   project does not own and will not fabricate, but it does not make catalogue
   membership the only acceptance condition: the duplicate-filename and one-byte
   header probes were single-factor trials that neither confirm nor rule out the
-  remaining candidates. A registered record also says nothing yet about
-  application-level typeface visibility, rendering, document persistence or
-  metrics consumption; none of those was measured. The remaining work is an
-  independent reader of the measured record layout plus the one cheap
-  single-factor probe, both written up in that record.
+  remaining candidates. At FR-07B's close a registered record also said
+  nothing yet about application-level typeface visibility, rendering, document
+  persistence or metrics consumption, and none of those was measured then. The
+  work that record wrote up was an independent reader of the measured record
+  layout plus one cheap single-factor probe; the later FR-07C campaign carried
+  out the probe and observed application-level visibility, so FR-07B's boundary
+  stands for FR-07B's own campaign and is not a current statement: rendering,
+  persistence of a face assignment and metrics consumption stay unmeasured.
 - Analyse the existing qualified `SYNTH02.EPD` container against the `.EPB`
   package format, and compare it with additional controlled specimens written
   through the same save path, varying frame count, fonts, and page size rather
