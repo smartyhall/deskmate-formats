@@ -27,7 +27,16 @@ What these receipts show:
   confirmed by that guest's own driver oracle;
 - both demonstrated defects were reproduced before correction, and the readiness
   defect was observed natively with emulators that were running while their launch
-  was recorded as failed.
+  was recorded as failed;
+- no release in this campaign used an operator attestation. An `uncertain` instance
+  keeps its reservation, and the receipts describe the attestation mechanism without
+  authorising it: authority to attest stays with the operator.
+
+One value is recorded with its unit unresolved rather than converted: the Phase A
+free-physical figure of `2609892` was first published as bytes, which would be 2.5 MiB
+and contradicts the report. It is preserved unchanged, with both readings and the
+reason the original measurement could not be recovered, and no capacity claim uses it
+(report 004 §2.6.1 and §12.2).
 
 What they do **not** establish: bidirectional serial between two stations, the
 `Pointer` wrapper's menu and click recipes, capacity for the corrected build,

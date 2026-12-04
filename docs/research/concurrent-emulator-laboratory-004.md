@@ -26,7 +26,7 @@ commit `cdca13d` (the merge of PR #269). Worktree
 | Phase C guest file creation, verified from stopped images | complete |
 | Phase C actual pointer input on a mouse-ready installation | raw motion and button verified by the guest driver's oracle; the higher-level `Pointer` wrapper was not exercised (caller defect, §6.5) |
 | Phase C bidirectional serial between two stations | **deferred**, no qualified station pair outside another campaign's stations (§7.1) |
-| Demonstrated operational defects corrected | two code defects (§5); one documentation over-generalization corrected under independent review (§11) |
+| Demonstrated operational defects corrected | two code defects (§5); two independent-review correction rounds of documentation, evidence and publication hygiene (§11, §12) |
 | Baseline resealing | proposal only, not performed (§7.3) |
 | Phase D desktop arrangement utility | requirements note only, not implemented |
 | Hosted CI polled or anything merged | none |
@@ -46,8 +46,12 @@ inventory time.
 
 | Deployment | Schema | Contents | Role |
 | --- | --- | --- | --- |
-| `%USERPROFILE%\deskmate-lab\registry` | 2 | one campaign (`fr07c-express-catalogue`), one controller, 0 reservations, 0 leases, 11 release records, 0 takeovers, `max_concurrent_instances = 3` | the default and the only registry an agent reaches without `--registry` |
-| `C:\DeskMateLab\lab-registry` | 1 | `concurrent-lab-001-a`, `concurrent-lab-001-b`, 0 reservations, 0 leases, 3 releases | a legacy registry from report 001, not the default |
+| The default registry (`<home>\deskmate-lab\registry`) | 2 | one campaign (`fr07c-express-catalogue`), one controller, 0 reservations, 0 leases, 11 release records, 0 takeovers, `max_concurrent_instances = 3` | the default and the only registry an agent reaches without `--registry` |
+| An explicitly named legacy registry (`<lab root>\lab-registry`) | 1 | `concurrent-lab-001-a`, `concurrent-lab-001-b`, 0 reservations, 0 leases, 3 releases | a legacy registry from report 001, not the default |
+
+Host-specific locators in this section are role placeholders: the concrete registry,
+build, runtime, asset and baseline paths belong to the private inventory and stay
+outside Git (§12.3). The counts, schema versions and contents above are as observed.
 
 The legacy document is not a second live registry: nothing reaches it without an
 explicit `--registry`, and its schema is one revision behind. It is recorded here
@@ -66,10 +70,10 @@ this campaign began and worked around it with an operator attestation.
 
 | Item | Observed |
 | --- | --- |
-| Emulator executable | `C:\DeskMateLab\builds\86box-automation\src\86Box.exe` (launcher default) |
-| Second build | `C:\DeskMateLab\builds\86box-automation-idq` (input-delivery research build) |
-| Runtime | `C:\msys64\ucrt64\bin` |
-| Asset path | `C:\ProgramData\86Box\assets` |
+| Emulator executable | `<lab root>\builds\86box-automation\src\86Box.exe` (launcher default) |
+| Second build | `<lab root>\builds\86box-automation-idq` (input-delivery research build) |
+| Runtime | `<MSYS2 root>\ucrt64\bin` |
+| Asset path | `<program data>\86Box\assets` |
 | Installed wheel | `deskmate-formats 0.1.0.dev0` in the Python 3.13 site-packages |
 | Installed launcher | `deskmate_formats.lab.launcher`, SHA-256 `cc8699da72bcdfd9…`, **byte-identical** to the campaign head |
 | Entry point | `deskmate-lab` resolves, and `deskmate-lab launcher` reports module, file and digest |
@@ -82,7 +86,7 @@ so the qualification is not silently measuring a stale install.
 ### 2.3 Machines and baselines
 
 189 machine directories carry an `86box.cfg`. Nine entries sit under
-`C:\DeskMateLab\baselines`, of which two are the sealed RSX DOS 5 images
+`<lab root>\baselines`, of which two are the sealed RSX DOS 5 images
 (`rsx-dos5-as-installed-20261104`, `rsx-dos5-pristine-20261104`), six are
 application-library baselines, and one is a `.partial-incomplete` directory.
 
@@ -138,10 +142,28 @@ bidirectional-serial leg is deferred rather than attempted (§7.1).
 - Configuration carries a host-specific `host_cpu` and a per-instance `uuid`.
   Neither needs rewriting for a clone to boot, but neither is a portable identity;
   a resealed or distributed baseline should normalise both.
-- Host: 6 logical CPUs, 8 GB physical, 104 GB free on the fixed drive, ~2.6 GB free
-  physical at inventory, registry limit of 3 concurrent instances. Report 001's
-  per-instance working set (~217 MB) remains the only measured figure; this campaign
-  did not re-measure capacity.
+- Host: 6 logical CPUs, 8 GB physical, 104 GB free on the fixed drive, registry limit
+  of 3 concurrent instances, and one free-physical figure whose unit is unresolved
+  (§2.6.1). Report 001's per-instance working set (~217 MB) remains the only measured
+  figure; this campaign did not re-measure capacity.
+
+#### 2.6.1 The free-physical figure does not reconcile with its recorded unit
+
+The inventory recorded one free-physical figure, published here as "~2.6 GB" and in the
+sanitized receipt under a key that asserted bytes: `2609892`. The two cannot both be
+right, and 2 609 892 bytes is 2.5 MiB. The original measurement was **not retained** —
+Phase A's inventory commands were run ad hoc, were not written to a preserved log, and
+this campaign's private evidence directory was created afterwards — so the unit is
+inferred from consistency and is recorded as unresolved rather than converted:
+
+| Reading | Value | Consistent with the rest of the evidence |
+| --- | --- | --- |
+| bytes, as the key asserted | 2 609 892 B = 2.49 MiB | no: the host has 8 GB and report 001 measured ~1 946 MiB free before a three-instance run |
+| kilobytes, the unit Windows' `FreePhysicalMemory` reports | 2 548.7 MiB = 2.67 GB decimal | yes: the same order as the "~2.6 GB" written here, and plausible for an idle host shortly after that run |
+
+The raw number is preserved unchanged, the report no longer asserts a unit it cannot
+support, and no capacity claim uses the value. §7.4 already records that this campaign
+did not re-measure capacity, so nothing else here depends on it.
 
 ### 2.7 Active campaigns
 
@@ -180,9 +202,13 @@ disturbing an active campaign. This is the procedure this campaign followed.
    so a campaign cannot obtain one station and fail to obtain the other.
 7. **Launch, observe, shut down, verify, release.** Release only after the recorded
    process is positively gone, and read the recorded state first: `failed` is
-   releasable as recorded, `uncertain` is not. `--attest-stopped` is the explicit
-   last resort for an instance whose process cannot be established either way, after
-   checking the machine directory and port; say what you checked in the reason.
+   releasable as recorded, `uncertain` is not. An `uncertain` instance keeps every
+   lease and is **retained and escalated to the operator**, not resolved by the agent:
+   when positive process evidence cannot be established, holding the reservation is
+   the correct outcome. `--attest-stopped` exists in the command surface and records an
+   **operator** attestation; only the operator may authorise using it, and §12.1 gives
+   what that requires. It is not a response to contention, to a port with no listener
+   or to an inconclusive observation.
 8. **Leave the legacy path as a legacy path.** `tools/86box_launch.py` without
    `--lab-*` is documented as outside the enforcement boundary; an installation
    moved to the registry should stop using it for campaign work.
@@ -193,7 +219,8 @@ recorded as `failed` is releasable as recorded, while `uncertain` is not. That
 distinction matters more than the refusal's name: registry contention that expires
 inside ticket redemption publishes no receipt and leaves the instance `uncertain`,
 so the same `lab registry is busy` message can settle either way. §5.2 and §11 give
-the two paths.
+the two paths, and an `uncertain` instance is retained and escalated — contention is
+never itself a reason to attest (§12.1).
 
 ## 4. Phase B: operational verification
 
@@ -379,10 +406,12 @@ campaign makes no claim about it beyond the requirements it lists.
 
 ## 9. Checks
 
-Focused portable tests for the laboratory modules (111 before this campaign's two
-regressions, 115 with them and the two review controls of §11), Ruff on the changed
-files, REUSE compliance, and the repository audit, all passing except one
-pre-existing flake.
+Focused portable tests for the laboratory modules, Ruff on the changed files, REUSE
+compliance, and the repository audit, all passing except one pre-existing flake. The
+suite has two checkpoints and they are not interchangeable: **113** at this campaign's
+own checkpoint (111 before its two launch regressions), which is the figure in the
+completion receipt, and **115** at the corrected checkpoint after the two synthetic
+contention controls of §11, which is the one a reviewer reproduces.
 
 That flake is `test_non_atomic_check_then_create_lets_several_controllers_win`, the
 mutation control that asserts a deliberately racy check-then-create produces more
@@ -402,6 +431,7 @@ No hosted CI was polled and nothing was merged.
 | `src/deskmate_formats/lab/launcher.py` | readiness retry list (§5.2) |
 | `tests/portable/test_lab_cli.py` | two regressions and two review controls (§11) |
 | [emulator-resource-ownership.md](emulator-resource-ownership.md) | transition procedure and correction record |
+| [graphical-automation-runbook.md](graphical-automation-runbook.md) | preflight: read the recorded state, retain and escalate |
 | [desktop-arrangement-utility-requirements.md](desktop-arrangement-utility-requirements.md) | Phase D note |
 | [evidence/…/operational-receipts.json](../evidence/concurrent-emulator-lab-004/operational-receipts.json) | sanitized receipts |
 
@@ -419,7 +449,7 @@ lock. Contention can therefore expire on either side of redemption:
 
 | Contention point | Evidence published | Instance | Release |
 | --- | --- | --- | --- |
-| inside `redeem()` — `verify_instance` or `consume_launch_ticket` | none: `redeemed` is still false, so the launcher's refusal region is never entered, and it must not publish a refusal it cannot attribute | `uncertain` | blocked; `shutdown` refuses because no process identity was recorded, so only an explicit attestation after checking the machine directory and port releases it |
+| inside `redeem()` — `verify_instance` or `consume_launch_ticket` | none: `redeemed` is still false, so the launcher's refusal region is never entered, and it must not publish a refusal it cannot attribute | `uncertain` | blocked; `shutdown` refuses because no process identity was recorded. The reservation is retained and escalated to the operator, who may authorise an exceptional attestation — never the agent on its own (§12.1) |
 | after redemption — `declared_media` and the remaining pre-spawn checks | `refused-before-spawn` carrying the attempt's ticket digest | `failed` | ordinary release as recorded, no attestation |
 
 The campaign's observation is the second row: its receipt for station `b1` carries
@@ -439,4 +469,95 @@ release outcome of each:
 Neither control launches an emulator, and neither weakens an ownership, release or
 recovery check: the first asserts that release is refused without attestation, that
 `shutdown` refuses for want of a recorded process, and that the attestation is
-recorded as an attestation rather than as verification.
+recorded as an attestation rather than as verification. That last assertion is about
+the recording path: it demonstrates the mechanism and confers no authority to use it
+(§12.1).
+
+## 12. Second review correction (2026-12-04)
+
+A second independent review of PR #276 at head `094c5f5` held the change for three
+corrections and one label. All four are documentation, evidence and publication
+hygiene: no production behaviour, ownership check, release check or recovery check was
+changed, no control was removed, and the Phase B and Phase C measurements stand as
+recorded.
+
+### 12.1 Attestation is a mechanism, not an agent's authority
+
+§3 previously sent an agent whose instance could not be established "either way" to
+`--attest-stopped` after checking the machine directory and port. That reads as
+permission, and it is not what [AGENTS.md](../../AGENTS.md) grants. The standing
+requirements are that an uncertain launch **keeps its resources** until its process is
+positively verified gone, that uncertain ownership requires investigation rather than
+reclamation, and that an `uncertain` diagnostic means stop because the observations are
+insufficient.
+
+The flag itself is unchanged and stays: `resources.Registry.release` accepts
+`attest_stopped`, records `attested-stopped` instead of a process verdict and sets
+`attested: true`, and its own command help calls it *an operator attestation*. Test
+coverage of that recording path is not authority to use it. A producing agent that
+meets an `uncertain` instance therefore:
+
+1. **retains** the reservation — every lease, its capacity slot, and its block on
+   release, per-resource release, recovery and exclusive-host acquisition;
+2. **records** what it observed and what each observation does *not* prove, in the
+   campaign's own evidence;
+3. **escalates** to the operator with the instance, the interval and what would settle
+   the question, and leaves the decision there.
+
+An attestation is an exception the operator grants for a named instance, and it needs
+all of: explicit operator authorisation for that instance and that release; the
+observations written down; disclosure of the remaining uncertainty, so the release
+record and this report say the process was attested rather than verified and no later
+reader takes it as proof that no emulator existed; and no reuse of the released
+machine directory or port until the operator accepts that risk.
+
+None of the following is sufficient on its own, and none of them is a reason to attest:
+that the registry reported contention, that the port has no listener, that the machine
+directory shows no recent write, that the controller exited, or that a timeout elapsed.
+A dead listener is not a dead process.
+
+This round changed only the corpus: §3, §5.2, §11 and §12.1 here,
+[emulator-resource-ownership.md](emulator-resource-ownership.md) §10.1, §13 and §13.1,
+the runbook preflight, the sanitized receipts and the PR description. This campaign used
+no attestation: its `uncertain` stations were recovered by an authenticated `shutdown`
+over each station's own socket (§6.2), which is positive evidence, and its refusal was
+the receipted path. The mechanism is exercised only by the synthetic controls, which
+assert that a release is *recorded* as an attestation.
+
+### 12.2 The free-physical figure does not reconcile with its recorded unit
+
+§2.6 said "~2.6 GB free physical at inventory"; the sanitized receipt published
+`free_physical_bytes_at_inventory: 2609892`, which is 2.5 MiB — three orders of
+magnitude apart. §2.6.1 records the attempt to recover the original measurement, the
+two readings, and why the unit is recorded as unresolved rather than assumed: the
+inventory commands were not logged and the campaign's private evidence directory was
+created afterwards. The raw number is preserved unchanged, the receipt now carries the
+raw value with its ambiguity instead of a unit it cannot support, and no capacity
+conclusion rests on it.
+
+### 12.3 Host locators are no longer published
+
+§2 listed the host's private registry directories, emulator build paths, runtime path,
+asset path and baseline root in full. The standing publication rules keep private
+locators outside Git, so they are replaced by role placeholders (`<home>`,
+`<lab root>`, `<MSYS2 root>`, `<program data>`) and the concrete paths remain in the
+private inventory. Every count, schema version and content statement in those rows is
+unchanged, and no other document in this repository published those paths.
+
+### 12.4 The two test checkpoints are labelled
+
+113 portable laboratory tests is this campaign's own checkpoint — 111 before its two
+launch regressions — and stays the figure in the completion receipt. 115 is the
+corrected checkpoint after the two contention controls of §11. §9, the sanitized
+receipt and the PR description now name both instead of letting one number stand for
+both.
+
+### 12.5 What this round did not do
+
+No native experiment was repeated, no laboratory resource was released, no sealed
+baseline was modified and no infrastructure scope was added. The concurrency
+qualification, the two launcher corrections and both review rounds' synthetic controls
+are unchanged. The branch is reconciled with `origin/main` at `bd0198b`, with no
+further main commits pending at this correction head; hosted CI remains the reviewer's
+to run and nothing was merged.
+

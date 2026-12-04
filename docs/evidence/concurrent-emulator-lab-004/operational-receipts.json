@@ -9,7 +9,14 @@
     "logical_cpus": 6,
     "physical_memory_bytes": 8588865536,
     "free_disk_bytes": 104000000000,
-    "free_physical_bytes_at_inventory": 2609892,
+    "free_physical_at_inventory": {
+      "raw_value": 2609892,
+      "unit": "unresolved",
+      "problem": "this value was first published under a key asserting bytes, but 2609892 bytes is 2.5 MiB; that contradicts report 004's ~2.6 GB and report 001's ~1946 MiB free before a three-instance run",
+      "reading_if_bytes": {"bytes": 2609892, "mib": 2.49, "consistent_with_other_evidence": false},
+      "reading_if_kilobytes": {"bytes": 2672529408, "mib": 2548.7, "gb_decimal": 2.67, "consistent_with_other_evidence": true},
+      "status": "the original measurement artifact was not retained: the Phase A inventory commands were not written to a preserved log and the campaign's private evidence directory was created afterwards. The unit is inferred from consistency rather than recovered, the raw value is unchanged, and no capacity conclusion rests on it"
+    },
     "registry_max_concurrent_instances": 3
   },
   "phase_a_inventory": {
@@ -108,7 +115,7 @@
       "id": "default-registry-not-resolved",
       "observed_by": "an Express Publisher campaign before this campaign, and reproduced here",
       "symptom": "TypeError building the launcher command after the instance was marked starting",
-      "consequence": "six leases held with no process to verify; release refused; operator attestation required",
+      "consequence": "six leases held with no process to verify; release refused; resolved only by an operator attestation, which the Express Publisher campaign recorded and which no agent may substitute for positive evidence",
       "correction": "resolve the default registry at the top of launch()",
       "regression": "test_launch_resolves_the_default_registry_for_the_launcher_command"
     },
@@ -124,8 +131,8 @@
       "status": "documented, not changed",
       "symptom": "one of three simultaneous cold launches refused with 'lab registry is busy'",
       "consequence": "safe pre-spawn refusal recorded as failed and releasable without attestation",
-      "qualification": "this observation is the post-redemption path: the refusal receipt exists because the attempt had spent its ticket. Contention expiring inside redeem() (verify_instance or consume_launch_ticket) publishes no receipt, settles uncertain and blocks release; corrected in the spec and report after independent review",
-      "mitigation": "stagger cold launches; retry the refused instance only after reading lab status, and never answer contention with an attestation"
+      "qualification": "this observation is the post-redemption path: the refusal receipt exists because the attempt had spent its ticket. Contention expiring inside redeem() (verify_instance or consume_launch_ticket) publishes no receipt, settles uncertain and blocks release; corrected in the spec and report after independent review. That blocked instance is retained and escalated to the operator rather than attested by the agent",
+      "mitigation": "stagger cold launches; retry the refused instance only after reading lab status; retain an uncertain instance and escalate, because contention never justifies an attestation"
     }
   ],
   "phase_c": {
@@ -190,12 +197,39 @@
     "adoption of a running emulator (no CLI command)"
   ],
   "checks": {
-    "portable_lab_tests": 113,
-    "portable_lab_tests_note": "one pre-existing load-sensitive mutation control (non-atomic check-then-create) flaked once in a full run and passed 3/3 in isolation; no assertion was relaxed",
+    "portable_lab_tests_at_campaign_checkpoint": 113,
+    "portable_lab_tests_at_review_corrections": 115,
+    "portable_lab_tests_note": "113 is this campaign's own checkpoint count (111 before its two launch regressions) and is the earlier figure; 115 is the corrected checkpoint after the two synthetic contention controls of the review corrections. One pre-existing load-sensitive mutation control (non-atomic check-then-create) flaked once in a full run and passed 3/3 in isolation; no assertion was relaxed",
     "ruff": "pass",
     "reuse": "pass",
     "repository_audit": "pass",
     "hosted_ci_polled": false,
     "merged": false
-  }
+  },
+  "review_corrections": [
+    {
+      "date": "2026-12-02",
+      "finding": "registry contention was generalized to every busy-registry refusal",
+      "correction": "the two contention paths are distinguished in the specification, report, runbook and receipts, and two synthetic controls drive both",
+      "scope": "documentation only; no production behaviour changed; no ownership, release or recovery check relaxed"
+    },
+    {
+      "date": "2026-12-04",
+      "finding": "the transition guidance could be read as authorizing an agent to attest an uncertain instance in order to release it",
+      "correction": "attestation is now described as an operator-authorized exception: retain the reservation, record the observations and escalate. The flag remains implemented and the control remains, but coverage of the recording path confers no authority to use it",
+      "scope": "documentation only; no code change; no control removed; no attestation used in this campaign"
+    },
+    {
+      "date": "2026-12-04",
+      "finding": "free_physical_at_inventory did not reconcile with the unit its key asserted",
+      "correction": "the raw value is preserved unchanged and its unit is recorded as unresolved with both readings; no conversion was substituted and no capacity claim uses it",
+      "scope": "evidence qualification only"
+    },
+    {
+      "date": "2026-12-04",
+      "finding": "host-specific private locators were published in report 004 section 2",
+      "correction": "role placeholders substituted in the report; the concrete paths remain in the private inventory and the observed counts are unchanged",
+      "scope": "publication hygiene only"
+    }
+  ]
 }

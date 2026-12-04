@@ -265,10 +265,13 @@ not mid-run, and without touching anyone else's resources:
    reservation;
 7. launch, observe, shut down, verify and release — read the instance's recorded
    state first, because the refusal that stopped it decides what may be released:
-   `failed` is releasable as recorded, `uncertain` is not. `--attest-stopped` is the
-   explicit last resort for an instance whose process cannot be established either
-   way, after checking the machine directory and port yourself; record what you
-   checked and what remains unproven in the reason;
+   `failed` is releasable as recorded, `uncertain` is not. An `uncertain` instance
+   keeps every lease and is **retained and escalated to the operator**: holding the
+   reservation is the correct outcome when its process cannot be positively verified
+   gone, and no agent releases it on its own judgement. `--attest-stopped` exists in
+   the command surface but records an **operator** attestation; §13.1 states what
+   authorising one requires, and it is never the answer to contention, to a port with
+   no listener or to an inconclusive observation;
 8. stop using the token-free launcher path for campaign work: it remains supported
    and outside the enforcement boundary.
 
@@ -278,9 +281,10 @@ in both of its forms, but what it records depends on where the registry acquisit
 wait expired, so read `lab status` rather than assume: contention **inside
 redemption** leaves no refusal receipt and the instance settles `uncertain` (release
 blocked), while contention **after** a successful redemption is published as
-`refused-before-spawn` and settles `failed` (releasable as recorded). §13 gives the
-distinction in full. Separately, a clone that declares a mouse device is not thereby
-mouse-ready — load the guest driver and confirm it with `MDIAG` before relying on the
+`refused-before-spawn` and settles `failed` (releasable as recorded). An `uncertain`
+instance is retained and escalated, never attested because contention occurred. §13
+gives the distinction in full and §13.1 the authority to attest. Separately, a clone
+that declares a mouse device is not thereby mouse-ready — load the guest driver and confirm it with `MDIAG` before relying on the
 pointer.
 
 ## 11. What this is not
@@ -394,7 +398,7 @@ and neither loses a resource; they differ in what the controller can record:
 
 | Registry contention | Refusal receipt | Instance | Release |
 | --- | --- | --- | --- |
-| inside `redeem()` — `verify_instance` or `consume_launch_ticket` — before the ticket is spent | none. The launcher cannot tell whether another invocation spent the ticket and is launching, so it publishes nothing | `uncertain` | blocked: no process identity exists, so `shutdown` refuses too; only an explicit operator attestation after checking the machine directory and port releases it |
+| inside `redeem()` — `verify_instance` or `consume_launch_ticket` — before the ticket is spent | none. The launcher cannot tell whether another invocation spent the ticket and is launching, so it publishes nothing | `uncertain` | blocked: no process identity exists, so `shutdown` refuses too. Retained and escalated to the operator, who may authorise an exceptional attestation (§13.1); never released on the agent's own judgement |
 | after redemption — the media check and the rest of the pre-spawn region | `refused-before-spawn` carrying the attempt's ticket digest | `failed` | ordinary release as recorded, no attestation |
 
 The earlier wording of this section generalized the second case to every busy
@@ -404,5 +408,38 @@ and both paths are now covered without an emulator by
 `test_registry_contention_before_redemption_leaves_no_refusal_receipt` and
 `test_registry_contention_after_redemption_publishes_a_refusal`. Operational guidance
 depends on the recorded instance state and on positive process evidence, never on
-the fact that contention occurred: attestation is not the response to a busy
-registry, it is the response to an instance whose process cannot be verified.
+the fact that contention occurred. Attestation is neither the response to a busy
+registry nor an agent's response to an instance whose process cannot be verified: it
+is an operator-authorised exception for one, and §13.1 is the rule.
+
+### 13.1 `--attest-stopped` is a mechanism, not an agent's authority
+
+The flag is implemented, and a portable control keeps its recording path from
+regressing. Neither of those confers the authority to use it. The
+[standing ownership requirements](../../AGENTS.md) are unchanged: an uncertain launch
+keeps its resources until its process is positively verified gone, uncertain ownership
+requires investigation rather than reclamation, and an `uncertain` diagnostic means
+stop because the observations are insufficient.
+
+The command help already calls the flag *an operator attestation*; this section makes
+the consequence explicit. An agent that meets an `uncertain` instance retains the
+reservation, records what it observed and what each observation does *not* prove, and
+escalates to the operator. An attestation is an exception the operator grants for a
+named instance, and it needs all four of:
+
+- **explicit operator authorisation** for that instance and that release — not a general
+  instruction to keep the laboratory tidy, and not an inference from the agent's own
+  checks;
+- **documented observations** of what was checked, and when;
+- **disclosure of the remaining uncertainty**, so the release record and the campaign
+  report say the process was attested rather than verified, and a later reader cannot
+  take the release as proof that no emulator existed;
+- **no reuse** of the released machine directory or port until the operator accepts
+  that risk, because an attested release returns resources whose previous process was
+  never observed to stop.
+
+What is never sufficient: that the registry reported contention, that the port has no
+listener, that the machine directory looks untouched, that the controller exited, or
+that a timeout elapsed. A dead listener is not a dead process, and the synthetic
+control is not an example to follow — it exists so the recording path cannot regress,
+not so an agent can use it.

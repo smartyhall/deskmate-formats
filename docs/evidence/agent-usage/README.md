@@ -32,6 +32,19 @@ The initial supplemental receipt contract (schema version 1) includes:
 
 ## Receipts
 
+- [Concurrent emulator laboratory 004 second review corrections](freebuff-concurrent-lab-004-20261204-review-corrections.json)
+  — receipt for the second independent-review round on the
+  [report 004](../../research/concurrent-emulator-laboratory-004.md#12-second-review-correction-2026-12-04)
+  campaign. Four findings dispositioned: the transition guidance no longer reads as an
+  agent's authority to attest an uncertain instance (retain the reservation, record the
+  observations, escalate; an attestation is an operator-authorized exception), the
+  Phase A free-physical figure is preserved unchanged with its unit recorded as
+  unresolved rather than converted, host-specific private locators are replaced by role
+  placeholders, and the 113-test campaign checkpoint is distinguished from the 115-test
+  corrected one. Measurements are this round's four documents, two receipts, two
+  retained synthetic controls and the 115 passing portable tests; no emulator was
+  launched, no resource released, no attestation used and no safeguard weakened. Token,
+  credit and allowance figures remain unknown and absent rather than inferred.
 - [Concurrent emulator laboratory 004 review corrections](freebuff-concurrent-lab-004-20261202-review-corrections.json)
   — receipt for the [independent-review correction](../../research/concurrent-emulator-laboratory-004.md#11-review-correction-2026-12-02)
   of that campaign. One substantive documentation finding: registry contention was
