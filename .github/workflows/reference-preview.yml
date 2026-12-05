@@ -59,7 +59,7 @@ jobs:
           test -s website/_site/assets/vendor/bootstra386/fonts/Px437_IBM_EGA8.otf
           test -s website/_site/assets/vendor/bootstra386/ATTRIBUTION.txt
       - name: Upload preview without public deployment
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: deskmate-reference-preview
           path: website/_site/

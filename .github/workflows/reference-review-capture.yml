@@ -40,7 +40,7 @@ jobs:
       - name: Capture desktop and phone renders
         run: node website/scripts/capture_review.cjs --base http://127.0.0.1:8088 --out review-captures
       - name: Upload review captures
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: reference-review-captures
           path: review-captures/
