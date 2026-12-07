@@ -371,6 +371,14 @@ DOS releases, then compare its storage with the now-observed Information
 Center 3.61 and Filer databases. Do not treat `NOTEBOOK.PDM` as Corkboard
 without independent identity evidence, and do not assume format compatibility.
 
+**Communications status:** [Telecommunications 008](docs/research/deskmate-telecom-008.md)
+has established from the binary under test that `TELECOM.PDM` carries an XMODEM
+mode with per-block verification and retry messages, while the manual dialog's
+protocol selection remains unqualified: the checkpoint's one native session
+never reached the dialog, and cells C1–C4 still depend on a positive selection.
+The next bounded step is the reachability-first gesture set in
+[the protocol-selection record](docs/research/deskmate-telecom-008-protocol-selection.md).
+
 **Queued communications investigations:** [DOS Telecom #167](https://github.com/smartyhall/deskmate-formats/issues/167)
 is a controlled two-86Box, virtual-modem and native transfer-protocol study.
 [PC-Link #166](https://github.com/smartyhall/deskmate-formats/issues/166)

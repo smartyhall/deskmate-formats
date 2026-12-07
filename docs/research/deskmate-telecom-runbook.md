@@ -257,6 +257,16 @@ wording and pages behind each step. The route itself is real and reachable:
    file` item does not activate it and can open a Save File dialog instead.
 4. Fill the dialog: `Filename:`, `Send` or `Receive`, `ASCII` or `Xmodem`, the
    command-field options, and `OK`.
+
+   Capture the command screen after `Alt+C` and again after `F5`, before
+   pressing `T`. `Alt+C` is delivered to the terminal, so it is ignored when the
+   terminal is not focused or a row is `Processing`;
+   [Telecommunications 008](deskmate-telecom-008.md) lost a whole session to
+   that, reaching a station that still showed `RING` and `CONNECT 300` where the
+   dialog was expected, and could not say which step had failed because no
+   intermediate frame existed. Click the terminal area before the chord, and
+   treat a missing dialog at the first capture as a reachability failure rather
+   than as a protocol observation.
 5. On the receiving side, `OK` creates the destination file immediately and then
    opens an `INFORMATION` window — the window the 1991 reference describes at
    p. 120 as the receive display where error messages can be verified. The same
@@ -292,6 +302,14 @@ Two further limits are measured, not assumed:
   this dialog until the selection is shown to change in a capture, and do not
   conclude from those attempts that the build's manual dialog or its protocol
   support is unavailable or defective.
+- The protocol support itself is present. The `TELECOM.PDM` this laboratory
+  drives contains `XMODEM FILE TRANSFER`, `Checksum error`, `Wrong BLK#`,
+  `Internal BLK# error`, `Too many tries` and `RECORD# ACKNOWLEDGED: ` beside the
+  `ASCII FILE TRANSFER` banner, so an XMODEM mode with per-block verification
+  and bounded retries exists in the build
+  ([Telecommunications 008](deskmate-telecom-008.md)). That says nothing about
+  whether this dialog can select it. Static presence and a working selection are
+  separate claims and must be reported separately.
 - A relay `quit` receipt and a removed `automation.token` are not proof that the
   emulator process exited. 007 recorded one pair that reported `quit` and kept
   running with its ports bound; the shutdown step now waits for the launch
