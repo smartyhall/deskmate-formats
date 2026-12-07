@@ -1,5 +1,27 @@
 # Project status — DeskMate formats
 
+## Filer writer expansion — 2026-12-07
+
+The [FR-01B campaign](docs/research/filer-writer-expansion-20261207.md) converted
+the Filer writer's nonempty-table append from a structural extrapolation into a
+natively accepted operation. Four tool-built QRECORD databases — a second
+record, a third record, a leading sort key and a duplicate sort key — were
+copied into disposable guests, opened in native Filer 3.05, counted, closed and
+extracted; every application-saved file is **byte-identical** to the candidate.
+`filer_writer.append_record` now accepts any tuple position inside the populated
+index group and shifts the later tuples, so `index_position` is a caller-owned
+collation assertion rather than a fixed append-at-end rule.
+
+Offline analysis of the committed 175-record specimen explains the two-index-page
+state: a page holds four fixed groups, the native rebuild fills each to 20
+tuples, the routing key is the ten-byte sort-key prefix of the group's last
+tuple, the final group is sentinel-routed, and no record appears on both pages.
+The exact row count that opens a second page is still only bounded (3 and 175
+rows are measured; the 20-tuple rule predicts 81). Conditional Find, the G22
+numeric schema, Filer IDs above 255 and a cross-version comparison remain
+unperformed and are recorded as such. Four synthetic native-saved fixtures are
+published with exact hashes and provenance.
+
 ## Archival research 006 — runtime services and format crosswalk — 2026-12-02
 
 The [archival research 006 campaign](docs/research/archival-research-006-20261202.md)
