@@ -1,0 +1,167 @@
+{
+ "schema": "deskmate-archival-implementation-findings/1",
+ "campaign": "freebuff/archival-research-007-runtime-crosswalk",
+ "generated_utc": "2026-12-07T00:00:00Z",
+ "scope": "Static analysis of retained DeskMate 03.05.00, 03.04.04 OEM, 3.03, 3.02 and 3.00 images, plus file-level release inventory. No emulator, no guest, no native execution.",
+ "caution": "Every finding below is either a decoded instruction sequence, a raw table or immediate scan in an original retained image, or a file identity measured across retained release trees. A decoded instruction is not a taken branch, a byte pattern is not a call site, and a file inventory is not a release note. Static-analysis addresses are synthetic tool coordinates and are never guest addresses.",
+ "evidence_classes": {
+  "static-instruction": "An instruction sequence decoded from original bytes at a stated file offset with an explicit processor language. Synthetic address only.",
+  "static-data": "A raw table, byte string or immediate scan read from an original image without relying on decode.",
+  "measured-file": "A size, SHA-256 digest or presence observation measured across retained release trees or extracted distribution media.",
+  "documentary": "A statement carried from the campaign 006 corpus. Labelled here, not re-verified in this campaign."
+ },
+ "finding_classes": {
+  "newly-established": "Rests only on static-instruction, static-data or measured-file evidence.",
+  "negative": "A bounded scan or inventory that found nothing where a candidate would have been visible. The absence is bounded by the statement of what was scanned.",
+  "provisional": "Partly established and partly inferred; the inferred clause is named in the support split."
+ },
+ "findings": [
+  {
+   "id": "F32",
+   "class": "newly-established",
+   "area": "loading",
+   "claim": "The ALOAD class dispatcher at file 0x065F selects a near offset from a table that begins at file 0x0686 with a cap byte of 0x0D followed by fourteen near-offset words, and three selectors resolve to the same entry: AL=06 DM_EXEC_LOAD_RES, AL=09 DM_EXEC_TEMP_RES and AL=0C DM_EXEC_NLOAD_RES all give image offset 0x0505, file offset 0x0705.",
+   "documents": [
+    {"kind": "static-data", "artifact": "desk-305", "locator": "file 0x0686-0x06A3, ALOAD table: cap 0x0D; entries 06, 09 and 0C are each the word 0x0505", "detail": "fourteen words; adjacent entries differ (07 -> 0x0513, 08 -> 0x0518, 0B -> 0x051D, 0D -> 0x045A)"},
+    {"kind": "static-instruction", "artifact": "desk-305", "locator": "file 0x065F-0x0684, counting dispatcher: cap, double index, load near offset, store to DS:0410, jump through DS:0410", "detail": "no branch on the selector value other than the cap"}
+   ],
+   "support": {"established": ["the cap byte and all fourteen near offsets", "the shared entry for 06, 09 and 0C", "the dispatcher's cap-store-jump form"], "provisional": []},
+   "limits": "The table read is exact. Which selectors an application issues at run time is not established, and the table is the ALOAD class only.",
+   "notes": "Extends the campaign 006 X13 record, which named only the 06 and 0C pair. The third member, 0209, is the one the loader treats specially (F33, F34)."
+  },
+  {
+   "id": "F33",
+   "class": "newly-established",
+   "area": "loading",
+   "claim": "The shared ALOAD handler at file 0x0705 calls a stub at file 0x2D65 that stores AL into a module word at DS:0305, copies DX into AX and jumps to the shared loader at image 0x2BCE; on the successful-bind path the loader reloads that word into AH, subtracts 6, and passes the result to the resource module through the far-call slot DS:000C with offset 0x00CD, so DM_EXEC_LOAD_RES raises 0, DM_EXEC_TEMP_RES raises 3 and DM_EXEC_NLOAD_RES raises 6.",
+   "documents": [
+    {"kind": "static-instruction", "artifact": "desk-305", "locator": "file 0x0705-0x0712, shared handler: call 0x2D65, compare result with 1, return or reload AX from DX and jump", "detail": "the handler itself contains no selector test"},
+    {"kind": "static-instruction", "artifact": "desk-305", "locator": "file 0x2D65-0x2D6B, stub: MOV [0305],AL; MOV AX,DX; JMP 0x2BCE", "detail": "selector parked, name forwarded"},
+    {"kind": "static-instruction", "artifact": "desk-305", "locator": "file 0x2EFE-0x2F13, delta computation and far call: MOV AX,[BX]; ADD AL,AH; MOV AH,[BP-6]; SUB AH,6; MOV word [000C],00CD; CALLF [000C]", "detail": "AH carries selector minus 6 into the module entry"}
+   ],
+   "support": {"established": ["the parking store at file 0x2D65", "the AH = selector - 6 computation at file 0x2F02-0x2F05", "the DS:000C slot with offset 0x00CD at file 0x2F0A-0x2F10"], "provisional": []},
+   "limits": "The path is located, not executed. Whether DMDB.R89 acts on the delta is not established, and the byte at [BX] that is combined into AL before AH is overwritten is not identified.",
+   "notes": "This is the mechanism by which LOAD_RES and NLOAD_RES could differ at all: the distinction is forwarded to the module, not implemented in the executive."
+  },
+  {
+   "id": "F34",
+   "class": "negative",
+   "area": "loading",
+   "claim": "A whole-payload scan of the 03.05 DESK.EXE finds exactly ten direct disp16 references to DS:0305, and every comparison among them is against 9 or against the sentinel FF; no site compares the parked selector with 6 or with 0C, so in this build the executive does not distinguish DM_EXEC_LOAD_RES from DM_EXEC_NLOAD_RES and treats DM_EXEC_TEMP_RES as the only special case.",
+   "documents": [
+    {"kind": "static-data", "artifact": "desk-305", "locator": "immediate scan of the payload for direct disp16 forms addressing 0x0305: sites at file 0x2C9A, 0x2CFA, 0x2D65, 0x2DE0, 0x2DF4, 0x2E5E, 0x2E71, 0x2E93, 0x2E9A, 0x2FE9, 0x300A", "detail": "four CMP byte [0305],9 sites; two CMP byte [0305],FF sites; two sentinel writes; one push; one caller store; one internal write of 6"},
+    {"kind": "static-instruction", "artifact": "desk-305", "locator": "file 0x2BF4 and file 0x2C93-0x2C9E, the DM_EXEC_TEMP_RES branch: a loaded module under selector 9 increments its counter and returns", "detail": "the only selector-dependent branch read"}
+   ],
+   "support": {"established": ["the ten reference sites and their comparison operands", "the absence of any comparison against 6 or 0C"], "provisional": []},
+   "limits": "The scan covers direct disp16 forms only. An indirect, segment-overridden or register-computed access to DS:0305 would not appear. The finding is therefore 'no direct comparison exists', which is stronger than nothing and weaker than proof of absence.",
+   "notes": "This is the finding that disposes of lead L06 at the executive level: the executive has no LOAD_RES/NLOAD_RES branch to find."
+  },
+  {
+   "id": "F35",
+   "class": "newly-established",
+   "area": "loading",
+   "claim": "The nine-byte value the DESK installation path compares is the ASCII string DESKMATE$ at file 0x42A2, three bytes past the bootstrap entry at file 0x429F, whose first instruction is a two-byte jump followed by a NOP; the path reads the incumbent INT E0 vector with INT 21h AX=35E0h, compares nine bytes at ES:BX+3 with its own copy, and on equality returns carrying carry and a status offset instead of installing the handler at CS:004F with INT 21h AX=25E0h.",
+   "documents": [
+    {"kind": "static-data", "artifact": "desk-305", "locator": "file 0x429F-0x42AA, entry preamble and signature: jump, NOP, then the nine bytes 44 45 53 4B 4D 41 54 45 24", "detail": "the literal is data, not code; decoding it as instructions is meaningless"},
+    {"kind": "static-instruction", "artifact": "desk-305", "locator": "file 0x37B0-0x37E9, vector read, nine-byte compare at ES:BX+3, equality branch, alternative install of CS:004F", "detail": "get-vector AX=35E0h; set-vector AX=25E0h with DX=004F"}
+   ],
+   "support": {"established": ["the nine signature bytes and their offset from the entry", "the get-vector and set-vector sequence and the equality branch"], "provisional": []},
+   "limits": "The comparison identifies a name-bearing entry header. It does not authenticate code bytes, cannot distinguish one DESKMATE executive build from another, and a foreign handler that reproduced eleven bytes would pass.",
+   "notes": "Narrows the campaign 006 X13 open question. The correct reading is family membership by name, which is weaker than 'the executive's own handler' and stronger than 'an arbitrary retained vector'."
+  },
+  {
+   "id": "F36",
+   "class": "provisional",
+   "area": "database",
+   "claim": "Bounded immediate scans find MOV AX,0012 (DELETE_ROW 18) at three sites in CALENDAR.PDM and one in FILER.PDM, MOV AX,0011 (GET_RECORD 17) at six and one sites respectively, and no MOV AX,0017 (PACK_TABLE 23) anywhere in either payload.",
+   "documents": [
+    {"kind": "static-data", "artifact": "calendar-305", "locator": "immediate scan: 18 at file 0xA71F, 0xAF14, 0xBFAE; 17 at 0x1FE6, 0x20CC, 0x23D1, 0x3A45, 0xA04F, 0xA0B7; 23 absent", "detail": "immediate encoding only"},
+    {"kind": "static-data", "artifact": "filer-305", "locator": "immediate scan: 18 at file 0x1365 and 17 at 0x139A, roughly 0x35 bytes apart; 23 absent", "detail": "both sites precede the binding routine at 0x6C67 recorded by the database call review"},
+    {"kind": "documentary", "artifact": "archival-findings-006", "locator": "F16, DELETE_ROW marks a row deleted and PACK_TABLE is what physically removes it", "detail": "carried from campaign 006; not re-verified here"}
+   ],
+   "support": {"established": ["the immediate scan results for both images", "the absence of the immediate form of selector 23"], "provisional": ["that the located 18 sites are the delete path a user operation reaches, and that no non-immediate encoding issues 23"]},
+   "limits": "A selector loaded from a table, computed, or passed by another convention is invisible to this scan. Detecting the immediate is not proof that a user delete invokes it.",
+   "notes": "The load-bearing part for X01 and X05 is the negative: nothing in either application issues the immediate form of PACK_TABLE, so the common mechanism by which stored record numbers could be rewritten behind an application's back is not present."
+  },
+  {
+   "id": "F37",
+   "class": "provisional",
+   "area": "communications",
+   "claim": "TELECOM.PDM binds the Communications Manager resource and DMGUF by name (file 0x8646 and 0x862A) and contains no DMDB name string, so its MOV AX,0012 at file 0x6289 is not a Database call site and the telecom image carries no database binding.",
+   "documents": [
+    {"kind": "static-data", "artifact": "telecom-305", "locator": "name scan: DMCSR at file 0x8646, DMGUF at 0x862A, DMDB absent; immediate 18 present at 0x6289", "detail": "names are NUL-terminated strings at the offsets given"},
+    {"kind": "documentary", "artifact": "archival-findings-006", "locator": "F25, twelve Communications Manager calls with no receive call and no protocol call", "detail": "carried from campaign 006"}
+   ],
+   "support": {"established": ["the two name strings and the absence of a DMDB string", "the immediate-18 byte pattern"], "provisional": ["that the surrounding code is unrelated transfer logic rather than a document-storage path"]},
+   "limits": "Absence of a name string is bounded to this image. A resource could be reached through a pre-bound slot without a name-bearing sequence.",
+   "notes": "This is the discrimination the assignment asked for: the byte pattern exists, and it is not a call site. It also gives X11 its first measured application-level confirmation that the twelve com_* entries belong to a module Telecom loads."
+  },
+  {
+   "id": "F38",
+   "class": "newly-established",
+   "area": "loading",
+   "claim": "Among retained releases the .R89 extension first appears in 3.03: the retained 3.00 and 3.02 installations and the 3.02 distribution disk carry no .R89 file, the 3.03 installation carries DMCSR.R89, DMDB.R89 and DMGUF.R89, the 03.04.04 OEM installation and both 03.05.00 sources carry the same three, DMDB.R89 is byte-identical between 03.04.04 OEM and 03.05 but different in 3.03, and TELECOM.PDM is byte-identical in 3.00 and 3.02 and differs in every later release.",
+   "documents": [
+    {"kind": "measured-file", "artifact": "release-inventory", "locator": "installed trees and extracted media by release: 3.00 0 R89 files; 3.02 installation 0; 3.02 media 0; 3.03 3; 03.04.04 OEM 3; 03.05 installation 3; 03.05 nine-ZIP media 3", "detail": "release identity carried by the DESK.EXE digest in each tree"},
+    {"kind": "measured-file", "artifact": "release-inventory", "locator": "DMDB.R89 1109 bytes 799444bb... in 03.04.04 OEM and 03.05; 1117 bytes 5051e8d2... in 3.03", "detail": "one change between 3.03 and 3.04, then stable"},
+    {"kind": "measured-file", "artifact": "release-inventory", "locator": "DMCSR.R89 79983 / 81219 / 80911 bytes across 3.03 / 03.04.04 / 03.05; TELECOM.PDM identical in 3.00 and 3.02 (bb42c3ec...) and distinct in 3.03, 03.04.04 and 03.05", "detail": "the communications application changes at the same boundary as the extension"}
+   ],
+   "support": {"established": ["first observed presence in 3.03", "demonstrated absence in the retained 3.00, 3.02 installations and 3.02 media", "the module identities and their differences"], "provisional": []},
+   "limits": "Earliest retained occurrence is not proven introduction. 3.01 is referenced by a contemporary program list and was never acquired, so a 3.01 build shipping R89 would not appear here. The 03.04.04 OEM media were inventoried per disk, and one extracted disk holding only two R89 files is not evidence that the release omits the third.",
+   "notes": "Disposes of the campaign 006 X14 wording without dating the extension: the '3.3' sentence matches the first retained occurrence and the '3.05' sentence is contradicted as a first-introduction claim."
+  },
+  {
+   "id": "F39",
+   "class": "negative",
+   "area": "communications",
+   "claim": "A payload scan of DMCSR.R89 in 3.03 and in 03.05.00 finds no immediate form of any of the four standard serial base addresses 0x3F8, 0x2F8, 0x3E8 and 0x2E8 in either module, so port identity is data-driven in this module and the documented port-count difference cannot be resolved by reading base addresses out of it.",
+   "documents": [
+    {"kind": "static-data", "artifact": "dmcsr-303", "locator": "payload scan for B8/BA followed by 0x03F8, 0x02F8, 0x03E8 or 0x02E8: no occurrences", "detail": "79983-byte module"},
+    {"kind": "static-data", "artifact": "dmcsr-305", "locator": "same scan: no occurrences", "detail": "80911-byte module, different build"},
+    {"kind": "documentary", "artifact": "archival-findings-006", "locator": "F24, two declared ports in the 3.03 header and COM1 to COM4 on the 03.05 replacement page, with a two-active-line cap", "detail": "a declaration difference, not runtime behaviour"}
+   ],
+   "support": {"established": ["the absence of the immediate forms in both modules"], "provisional": []},
+   "limits": "A port table copied from configuration data or built at run time would not appear as an immediate. The negative says the module does not compile the addresses in; it does not say how many ports it accepts.",
+   "notes": "Answers the assignment's caution directly: the number of documented communications selectors is not evidence for the number of usable serial ports, and neither is the port count in this module."
+  },
+  {
+   "id": "F40",
+   "class": "negative",
+   "area": "fonts",
+   "claim": "The 03.05 DMFONT.RES payload contains ten TEST AL,1 sites and one AND AL,1 site and no immediate test of 0x02 in the forms scanned (TEST AL,2, TEST AH,2, AND AL,2, TEST AL,immediate encoding f6 c0 02), so this build offers no 0x02 face-type mask that could arbitrate the printed resident and rasterize contradiction.",
+   "documents": [
+    {"kind": "static-data", "artifact": "dmfont-305", "locator": "immediate bit-test scan: ten a8 01 sites, one 24 01 site, four 0c 01 sites, zero 0x02 masks", "detail": "39633-byte module"},
+    {"kind": "static-data", "artifact": "dmfont-305", "locator": "module identity: Microsoft C 1987 run-time copyright string present in the payload", "detail": "a compiled module, not an assembler source"},
+    {"kind": "documentary", "artifact": "archival-findings-006", "locator": "F20, printed 27-2 and 27-11 assign 0x01 and 0x02 to rasterize and resident in opposite orders", "detail": "both pages were read as images in 006"}
+   ],
+   "support": {"established": ["the bit-test scan result"], "provisional": []},
+   "limits": "A whole-value compare against 2, a jump-table index or an inline table could carry the distinction without any immediate mask. The negative rules out one arithmetic form, not the flag's existence.",
+   "notes": "Leaves X08 unresolved with a measured negative: a decoder may not justify a 0x02 meaning by pointing at DMFONT.RES, and the contradiction must still be settled by native observation."
+  },
+  {
+   "id": "F41",
+   "class": "newly-established",
+   "area": "fonts",
+   "claim": "DMFONT.RES contains the literal strings DMFONT.RES and COBB.FF1 in its payload, and the 03.05 installation tree contains no separate font-metrics resource, so the font resource resolves a face file by name at run time and an undocumented auxiliary metrics resource is not present in this installation.",
+   "documents": [
+    {"kind": "static-data", "artifact": "dmfont-305", "locator": "printable strings: COBB.FF1 at file 0x91CD, DMFONT.RES at 0x91C2, DMFONT at 0x8F00 and 0x9217, DMCSR at 0x9158, PRGUF at 0x9162", "detail": "NUL-terminated ASCII"},
+    {"kind": "measured-file", "artifact": "install-305", "locator": "installation tree: DMFONT.RES, DMPD1.RFD, DMPD2.RFD and further RFD files, COBB.FF1, DIXON.FF1, MARIN.FF1; no font-metrics RES file", "detail": "52 .RES files inventoried by name and role"}
+   ],
+   "support": {"established": ["the two literals and their offsets", "the absence of a separate metrics resource in this installation"], "provisional": []},
+   "limits": "A name literal shows the resource knows an FF1 filename; it does not show whether widths come from the FF1 body or from a table the module builds at load time.",
+   "notes": "Eliminates one of the four X09 candidates for this installation and gives the FF1 campaign a concrete join key: the resource names faces, which is consistent with the SDK having no numeric face identifier. The documentary basis for the roles of DMFONT.RES, the RFD files and the FF1 files is campaign 006 finding F22 and is not re-verified here."
+  },
+  {
+   "id": "F42",
+   "class": "newly-established",
+   "area": "fonts",
+   "claim": "The three shipped FF1 faces share a header shape: the leading word is 0x7ABD in all three, the byte at +0x03 is 0x01 in all three, the word at +0x08 is 1000 in all three, the word at +0x0A is 10 in all three, and the words at +0x10, +0x12 and +0x14 are 224 with face-dependent negative values at +0x12 and +0x14, which is the first region that differs between faces.",
+   "documents": [
+    {"kind": "measured-file", "artifact": "ff1-faces", "locator": "COBB.FF1 61503 bytes, DIXON.FF1 42049 bytes, MARIN.FF1 55782 bytes: header bytes 0x00-0x1F recorded for each", "detail": "+0x12 is -32, -44 and -72 for COBB, DIXON and MARIN"}
+   ],
+   "support": {"established": ["the measured header words and bytes in all three files", "the identity of the first differing region"], "provisional": []},
+   "limits": "These are candidate field identities, not decoded fields. No page or module in this campaign names them, and no meaning is assigned to the constant byte at +0x03.",
+   "notes": "Offered to the FF1 campaign as measured evidence. A value of 1000 in the same position in three independently authored faces is consistent with a units-per-em field; that reading is an interpretation and is not published as established. The documentary FONT_FACE and cell/width definitions this is offered against are campaign 006 findings F19 and F21."
+  }
+ ]
+}
