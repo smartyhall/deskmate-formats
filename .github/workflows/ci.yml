@@ -5,6 +5,13 @@
 # (tools/ci_scope.py) as an artifact and each of those four jobs re-validates it
 # before running anything, so a missing, empty, malformed, inconsistent or
 # nonexistent-module selection can never report success.
+#
+# A validated selection may be narrower than the whole portable suite: the
+# documentation tiers run the tests that consume documentation, and a change
+# confined to one qualified format group runs that group's reverse import
+# closure. Everything else, including every fallback and every unresolvable
+# change, runs the whole suite. The inventory is never reduced on a scheduled or
+# manually dispatched run.
 name: Portable tests and packaging
 
 on:
@@ -108,9 +115,12 @@ jobs:
       - name: Record site-only selection
         if: ${{ steps.selection.outputs.mode == 'site-only-licensing' }}
         run: 'echo "Site-only diff: this required context runs the licence declaration (REUSE) lint and validates the CI selection manifest. The portable suite, packaging, installation, static analysis, repository audit and MCP steps are not run for this diff. The reference site preview workflow runs its source-map, classifier-test, publication-boundary, navigation, build and generated-link checks; it does not run the portable suite or REUSE."'
+      - name: Record reduced selection
+        if: ${{ steps.selection.outputs.mode == 'selected-portable-modules' }}
+        run: 'echo "Reduced portable selection: this required context builds and installs the wheel on this operating system and interpreter, then runs exactly the modules the validated manifest names, plus the licence declaration (REUSE) lint, static analysis, the repository audit and the deployment script tests. The omitted modules are listed in the manifest and in the job summary."'
       - name: Record full selection
         if: ${{ steps.selection.outputs.mode == 'full-portable-suite' }}
-        run: 'echo "Full portable selection: this required context runs the portable suite, packaging, installation, static analysis, repository audit and MCP integration steps."'
+        run: 'echo "Full portable selection: this required context runs the whole portable inventory, packaging, installation, static analysis, repository audit and MCP integration steps."'
       - name: Install licence declaration tool (site-only diffs)
         if: ${{ steps.selection.outputs.portable == 'false' }}
         run: python -m pip install "reuse[charset-normalizer]"
@@ -129,17 +139,20 @@ jobs:
         if: ${{ steps.selection.outputs.portable == 'true' }}
         run: python tools/check_install.py
       - name: Observer tests without image dependency
-        if: ${{ steps.selection.outputs.portable == 'true' }}
+        if: ${{ steps.selection.outputs.observer == 'true' }}
         run: python -m unittest discover -s tests/portable -p "test_observer*.py" -v
       - name: Install built wheel with observer image extra
-        if: ${{ steps.selection.outputs.portable == 'true' }}
+        if: ${{ steps.selection.outputs.observer == 'true' }}
         run: python tools/install_wheel.py --observer
       - name: Install optional schema and outline tools
         if: ${{ steps.selection.outputs.portable == 'true' }}
         run: python -m pip install "jsonschema>=4.23,<5" "fonttools>=4.55,<5"
-      - name: Portable tests only (no lab fixtures)
-        if: ${{ steps.selection.outputs.portable == 'true' }}
+      - name: Portable tests only (no lab fixtures; full inventory)
+        if: ${{ steps.selection.outputs.mode == 'full-portable-suite' }}
         run: python -m unittest discover -s tests/portable -v
+      - name: Portable tests (validated selected scope)
+        if: ${{ steps.selection.outputs.mode == 'selected-portable-modules' }}
+        run: python tools/run_ci_selection.py --manifest ci-selection/selection-manifest.json
       - name: Deployment script portability tests (synthetic; no VM media)
         if: ${{ steps.selection.outputs.portable == 'true' }}
         run: python -m unittest discover -s deployment/windows10/tests -v
@@ -150,8 +163,8 @@ jobs:
         if: ${{ steps.selection.outputs.portable == 'true' }}
         run: python tools/audit_repository.py
       - name: Install the built wheel with its MCP extra
-        if: ${{ steps.selection.outputs.portable == 'true' }}
+        if: ${{ steps.selection.outputs.mcp == 'true' }}
         run: python -c "from pathlib import Path; import subprocess, sys; wheel, = Path('dist').glob('*.whl'); subprocess.run([sys.executable, '-m', 'pip', 'install', str(wheel) + '[mcp]'], check=True)"
       - name: Official MCP SDK stdio integration (synthetic native peer)
-        if: ${{ steps.selection.outputs.portable == 'true' }}
+        if: ${{ steps.selection.outputs.mcp == 'true' }}
         run: python -m unittest discover -s tests/portable -p test_mcp_stdio.py -v

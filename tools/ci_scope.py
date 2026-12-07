@@ -1,16 +1,24 @@
 #!/usr/bin/env python3
 """Classify GitHub Actions changes and explain every selection in a manifest.
 
-This is intentionally a small, conservative allowlist. Unknown, deleted, mixed,
-or unresolvable changes run the full cross-platform matrix.
+This is intentionally a small, conservative classifier. Unknown, deleted, mixed,
+unresolvable or shared changes run the full cross-platform portable suite.
 
-Phase 1a (CI-OPT-002) changes no routine test selection. It makes the existing
-selection auditable: every run writes a versioned selection manifest, and each
-required check context validates that manifest before it runs any test. A
-manifest that is missing, empty, malformed, inconsistent or names a test module
-that does not exist fails the job. The one behavioural correction is licensing:
-the REUSE lint now runs in every required context, including a site-only diff
-that skips the portable matrix.
+Schema version 2 adds the CI-OPT-003 tiers. A diff may now select three things:
+
+* the whole portable suite (T3, the default and the only answer for anything the
+  classifier is not confident about);
+* the tests that consume documentation (tier A/B), for a change that is only
+  documentation prose or a published reference article;
+* the reverse import closure of one qualified file-format group (T1), for a
+  change confined to that group's own modules and tests.
+
+Every reduced selection is *recomputed* from the recorded changed paths when the
+manifest is validated, and the required job runs exactly the modules the
+manifest names. A manifest that is missing, empty, malformed, names an absent
+module, disagrees with its own changed-path classification, or cannot account for
+a mandatory check fails the required context. So does one that omits a contract
+test, or that reduces coverage for an unknown, unclassified or fallback run.
 
 Usage::
 
@@ -26,9 +34,9 @@ Environment for validation: ``MANIFEST_PATH``, ``EVENT_NAME``,
 ``EXPECTED_PORTABLE`` (the value the workflow gated on) and ``GITHUB_SHA``.
 All three expectations are required: the validator is what a required check runs,
 so a missing or empty gating output must fail it rather than mean "unspecified".
-On success it republishes ``portable`` and ``mode`` to ``GITHUB_OUTPUT``, and the
-required job gates its later steps on that validated selection rather than on the
-raw job output.
+On success it republishes ``portable``, ``mode``, ``observer`` and ``mcp`` to
+``GITHUB_OUTPUT``, and the required job gates its later steps on that validated
+selection rather than on the raw job output.
 """
 # SPDX-FileCopyrightText: Copyright (c) 2026 Michael A. Hall
 # SPDX-License-Identifier: GPL-3.0-or-later
@@ -42,15 +50,19 @@ import re
 import subprocess
 import sys
 
-SCHEMA_VERSION = 1
+import ci_test_dependencies as dependencies
+
+SCHEMA_VERSION = 2
 DEFAULT_MANIFEST_PATH = "ci-selection/selection-manifest.json"
 SITE_DIRS = ("website/", "docs/site/")
 SITE_WORKFLOWS = frozenset({
     ".github/workflows/reference-preview.yml",
     ".github/workflows/reference-publish.yml",
 })
+PAGE_MAP = "docs/site/page-map.json"
 PORTABLE_DIRECTORY = "tests/portable"
 PORTABLE_DISCOVERY = "python -m unittest discover -s tests/portable -v"
+SELECTION_RUNNER = "python tools/run_ci_selection.py"
 
 # The four required check contexts. They are matched by job name, so these
 # strings and the matrix job name in ci.yml must stay literally identical.
@@ -64,17 +76,62 @@ REQUIRED_CONTEXTS = (
 KNOWN_EVENTS = frozenset({"pull_request", "push", "schedule", "workflow_dispatch"})
 FULL_SELECTION = "full-portable-suite"
 SITE_ONLY_SELECTION = "site-only-licensing"
-SELECTION_MODES = frozenset({FULL_SELECTION, SITE_ONLY_SELECTION})
+SELECTED_SELECTION = "selected-portable-modules"
+SELECTION_MODES = frozenset({
+    FULL_SELECTION, SITE_ONLY_SELECTION, SELECTED_SELECTION,
+})
 FALLBACK_REASONS = frozenset({
     "classifier-error",
     "invalid-revision",
     "unsupported-event",
     "empty-selection",
 })
-DIFF_CATEGORIES = frozenset({"site-only", "mixed", "non-site", "unknown"})
+DIFF_CATEGORIES = frozenset({
+    "site-only",
+    "documentation-prose",
+    "documentation-article",
+    "format-isolated",
+    "mixed",
+    "non-site",
+    "unknown",
+})
 EVENT_CATEGORIES = frozenset({"scheduled", "manual"})
 CATEGORIES = DIFF_CATEGORIES | EVENT_CATEGORIES | {"unclassified"}
 UNRESOLVED_CATEGORIES = frozenset({"unknown", "unclassified"})
+
+# The categories whose selection is narrower than the whole portable suite.
+REDUCED_CATEGORIES = frozenset({
+    "documentation-prose",
+    "documentation-article",
+    "format-isolated",
+})
+DOCUMENTATION_CATEGORIES = frozenset({
+    "documentation-prose",
+    "documentation-article",
+})
+
+# The tier each category belongs to. Published so a reviewer reads the reduction
+# from the manifest instead of inferring it, and asserted by the validator.
+CATEGORY_TIERS = {
+    "site-only": "site-licensing",
+    "documentation-prose": "documentation",
+    "documentation-article": "documentation",
+    "format-isolated": "format",
+    "mixed": "full-suite",
+    "non-site": "full-suite",
+    "unknown": "full-suite",
+    "unclassified": "full-suite",
+    "scheduled": "full-suite",
+    "manual": "full-suite",
+}
+
+# The rule that produced a reduced selection, named in the manifest.
+CATEGORY_RULES = {
+    "site-only": "site-licensing",
+    "documentation-prose": "documentation-consumers",
+    "documentation-article": "documentation-consumers",
+    "format-isolated": "format-import-closure",
+}
 
 # The classification each event is allowed to produce. A category that cannot
 # belong to the event is an inconsistency rather than a detail: `scheduled` or
@@ -82,12 +139,8 @@ UNRESOLVED_CATEGORIES = frozenset({"unknown", "unclassified"})
 # of the nightly run, and `site-only` on a scheduled run a way to claim reduced
 # coverage.
 EVENT_CATEGORY_ALLOWED = {
-    "pull_request": frozenset(
-        {"site-only", "mixed", "non-site", "unknown", "unclassified"}
-    ),
-    "push": frozenset(
-        {"site-only", "mixed", "non-site", "unknown", "unclassified"}
-    ),
+    "pull_request": DIFF_CATEGORIES | {"unclassified"},
+    "push": DIFF_CATEGORIES | {"unclassified"},
     "schedule": frozenset({"scheduled"}),
     "workflow_dispatch": frozenset({"manual"}),
 }
@@ -104,6 +157,16 @@ PREVIEW_PATHS = frozenset({
 QUALIFICATION_REFERENCE = ".github/workflows/reference-qualification.yml"
 QUALIFICATION_PREFIXES = ("website/", "qualification/", "docs/site/")
 SHA = re.compile(r"[0-9a-f]{40}")
+
+_GRAPH_CACHE: dict[str, dependencies.DependencyGraph] = {}
+
+
+def graph_for(root: Path | str = Path(".")) -> dependencies.DependencyGraph:
+    """Return the dependency graph for a checkout, reusing one per path."""
+    key = str(Path(root).resolve())
+    if key not in _GRAPH_CACHE:
+        _GRAPH_CACHE[key] = dependencies.DependencyGraph(Path(root))
+    return _GRAPH_CACHE[key]
 
 
 def is_site_path(path: str) -> bool:
@@ -132,15 +195,180 @@ def changed_paths(event: str, previous: str, base: str, head: str) -> set[str]:
 
 
 def portable_modules(root: Path | str = Path(".")) -> list[str]:
-    """Return the repository-relative module paths unittest discovery executes."""
+    """Return the dotted module names unittest discovery imports.
+
+    Dotted names are the unit the required job runs and the manifest records, so
+    the inventory, the selection and the command all speak the same language.
+    """
     directory = Path(root) / PORTABLE_DIRECTORY
     if not directory.is_dir():
         return []
     return sorted(
-        path.relative_to(root).as_posix()
+        f"tests.portable.{path.stem}"
         for path in directory.rglob("test*.py")
         if path.is_file()
     )
+
+
+def page_sources(root: Path | str = Path(".")) -> frozenset[str]:
+    """Return the documentation sources the reference site publishes."""
+    path = Path(root) / PAGE_MAP
+    try:
+        document = json.loads(path.read_text(encoding="utf-8"))
+        pages = document["pages"]
+    except (OSError, ValueError, KeyError, TypeError):
+        # Without a readable page map no document can be proven unpublished, so
+        # every documentation change must be treated as a published article.
+        return frozenset()
+    sources = set()
+    for page in pages:
+        if isinstance(page, dict) and isinstance(page.get("source"), str):
+            sources.add(page["source"])
+    return frozenset(sources)
+
+
+def is_documentation_prose(path: str) -> bool:
+    """Return True for a Markdown file under docs that is not site infrastructure."""
+    return (
+        path.startswith("docs/")
+        and path.endswith(".md")
+        and not is_site_path(path)
+    )
+
+
+def _vanished_modules(paths: set[str], root: Path | str) -> list[str]:
+    """Return changed source or test modules that do not exist at this revision.
+
+    A deleted or renamed-away module has no node in the dependency graph, so the
+    reverse closure cannot name the tests that used to import it. Reduced
+    selection is therefore refused for such a change rather than computed from a
+    graph that cannot see what was removed.
+    """
+    graph = graph_for(root)
+    vanished = []
+    for path in sorted(paths):
+        if path.startswith("src/") and path.endswith(".py"):
+            if path not in graph.source_by_path:
+                vanished.append(path)
+        elif path.startswith(PORTABLE_DIRECTORY + "/") and path.endswith(".py"):
+            if not (Path(root) / path).is_file():
+                vanished.append(path)
+    return vanished
+
+
+def classify(paths: set[str] | list[str], root: Path | str = Path(".")) -> dict:
+    """Return the category, tier, group and reason for a set of changed paths.
+
+    Order matters. A site-only diff keeps its existing treatment. A diff made
+    only of documentation Markdown is a documentation tier, split into prose and
+    published article. A diff confined to one qualified format group may select
+    that group's dependency closure. Everything else is full testing; a decision
+    the classifier cannot justify narrowly is never narrowed.
+    """
+    paths = set(paths)
+    if not paths:
+        return {
+            "category": "unknown",
+            "tier": CATEGORY_TIERS["unknown"],
+            "group": None,
+            "reason": "no changed paths were resolved; full CI required",
+        }
+    site = sorted(path for path in paths if is_site_path(path))
+    if len(site) == len(paths):
+        return {
+            "category": "site-only",
+            "tier": CATEGORY_TIERS["site-only"],
+            "group": None,
+            "reason": (
+                "every changed path is a site path; the portable matrix is "
+                "skipped and licence declarations (REUSE) still run in each "
+                "required context"
+            ),
+        }
+    prose = sorted(path for path in paths if is_documentation_prose(path))
+    if len(prose) == len(paths):
+        published = sorted(set(prose) & set(page_sources(root)))
+        if published:
+            return {
+                "category": "documentation-article",
+                "tier": CATEGORY_TIERS["documentation-article"],
+                "group": None,
+                "reason": (
+                    f"documentation-only diff including "
+                    f"{len(published)} published source(s); the documentation "
+                    "consumers and the repository, publication and selection "
+                    "contracts run, and the reference preview and browser "
+                    "qualification workflows keep their own path-filtered scope"
+                ),
+            }
+        return {
+            "category": "documentation-prose",
+            "tier": CATEGORY_TIERS["documentation-prose"],
+            "group": None,
+            "reason": (
+                "documentation-only diff of Markdown that the reference site "
+                "does not publish; the documentation consumers and the "
+                "repository, publication and selection contracts run"
+            ),
+        }
+    vanished = _vanished_modules(paths, root)
+    if vanished:
+        return {
+            "category": "mixed" if site else "non-site",
+            "tier": CATEGORY_TIERS["mixed" if site else "non-site"],
+            "group": None,
+            "reason": (
+                f"{len(vanished)} changed source or test module(s) no longer "
+                "exist at this revision (" + ", ".join(vanished[:3]) + "); a "
+                "deleted or renamed-away module has no dependency node, so the "
+                "reverse closure cannot name the tests that used it and the "
+                "full portable matrix runs"
+            ),
+        }
+    group = graph_for(root).group_for(paths)
+    if group is not None:
+        return {
+            "category": "format-isolated",
+            "tier": CATEGORY_TIERS["format-isolated"],
+            "group": group,
+            "reason": (
+                f"every changed path belongs to the {group!r} format group; the "
+                "reverse import closure of the changed modules plus the contract "
+                "tests run"
+            ),
+        }
+    if site:
+        return {
+            "category": "mixed",
+            "tier": CATEGORY_TIERS["mixed"],
+            "group": None,
+            "reason": (
+                f"{len(paths) - len(site)} of {len(paths)} changed paths are "
+                "outside the site allowlist and the diff is not documentation or "
+                "one isolated format group; the full portable matrix runs"
+            ),
+        }
+    return {
+        "category": "non-site",
+        "tier": CATEGORY_TIERS["non-site"],
+        "group": None,
+        "reason": (
+            "no changed path is inside the site allowlist and the diff is not "
+            "documentation or one isolated format group; the full portable "
+            "matrix runs"
+        ),
+    }
+
+
+def _selection_modules(
+    category: str, paths: set[str], root: Path | str,
+) -> list[str]:
+    """Return the portable modules a reduced classification requires."""
+    if category not in REDUCED_CATEGORIES:
+        return []
+    graph = graph_for(root)
+    required = graph.required_tests(paths)
+    return dependencies.selection_dotted(required)
 
 
 def _as_bool(value: object) -> bool | None:
@@ -201,6 +429,50 @@ def _qualification_scope(event: str, paths: set[str]) -> dict:
     }
 
 
+def derive_selection(
+    category: str, paths: set[str], root: Path | str = Path("."),
+) -> dict:
+    """Return the selection a manifest must record for this classification.
+
+    This is the single source of truth: the classifier writes it, and the
+    validator recomputes it from the recorded changed paths, so a manifest that
+    claims a different selection than its own classification is refused.
+    """
+    modules = portable_modules(root)
+    if category == "site-only":
+        return {
+            "mode": SITE_ONLY_SELECTION,
+            "rule": CATEGORY_RULES["site-only"],
+            "modules": [],
+            "omitted": list(modules),
+            "command": None,
+            "discovery": None,
+        }
+    selected: list[str] = []
+    if category in REDUCED_CATEGORIES:
+        selected = _selection_modules(category, paths, root)
+    if category not in REDUCED_CATEGORIES or not selected or set(selected) >= set(modules):
+        # The whole suite stays the answer when the classification requires it,
+        # or when the closure happens to be every module anyway.
+        return {
+            "mode": FULL_SELECTION,
+            "rule": "full-suite",
+            "modules": list(modules),
+            "omitted": [],
+            "command": PORTABLE_DISCOVERY,
+            "discovery": PORTABLE_DIRECTORY,
+        }
+    omitted = sorted(set(modules) - set(selected))
+    return {
+        "mode": SELECTED_SELECTION,
+        "rule": CATEGORY_RULES[category],
+        "modules": list(selected),
+        "omitted": omitted,
+        "command": SELECTION_RUNNER,
+        "discovery": None,
+    }
+
+
 def build_manifest(
     *,
     event: str,
@@ -215,18 +487,18 @@ def build_manifest(
     paths = set(paths or ())
     site = sorted(path for path in paths if is_site_path(path))
     other = sorted(path for path in paths if not is_site_path(path))
-    modules = portable_modules(root)
     scheduled = event == "schedule"
     manual = event == "workflow_dispatch"
+    if fallback is None and event in ("pull_request", "push") and not paths:
+        # No changed paths on a diff event means the diff could not be resolved.
+        # That is a fail-closed condition, not an empty selection to run.
+        fallback = "empty-selection"
 
     if fallback is not None:
-        portable = True
-        mode, category = FULL_SELECTION, "unclassified"
+        category, nominal = "unclassified", "unknown"
         reason = f"selection fell back to full testing: {fallback}"
     elif scheduled or manual:
-        portable = True
-        mode = FULL_SELECTION
-        category = "scheduled" if scheduled else "manual"
+        nominal = category = "scheduled" if scheduled else "manual"
         reason = (
             "nightly scheduled qualification always selects the full portable matrix"
             if scheduled
@@ -237,28 +509,29 @@ def build_manifest(
                 "; a dispatch run has no diff base, so an unset override cannot "
                 "reduce coverage and the full matrix stands"
             )
-    elif not paths:
-        portable = True
-        mode, category, fallback = FULL_SELECTION, "unknown", "empty-selection"
-        reason = "no changed paths were resolved; full CI required"
-    elif other:
-        portable = True
-        mode = FULL_SELECTION
-        category = "mixed" if site else "non-site"
-        reason = (
-            f"{len(other)} of {len(paths)} changed paths are outside the site "
-            "allowlist; the full portable matrix runs"
-            if site
-            else "no changed path is inside the site allowlist; the full portable "
-                 "matrix runs"
-        )
     else:
-        portable = False
-        mode, category = SITE_ONLY_SELECTION, "site-only"
-        reason = (
-            "every changed path is a site path; the portable matrix is skipped and "
-            "licence declarations (REUSE) still run in each required context"
-        )
+        decision = classify(paths, root)
+        category, nominal = decision["category"], decision["category"]
+        reason = decision["reason"]
+
+    group = decision["group"] if fallback is None and event not in (
+        "schedule", "workflow_dispatch") else None
+    tier = CATEGORY_TIERS[category]
+    selection = derive_selection(nominal, paths, root)
+    # An unresolved classification can never be derived from a diff, and a
+    # fallback always runs everything; both are enforced here rather than trusted
+    # to the caller.
+    if fallback is not None or category in UNRESOLVED_CATEGORIES:
+        selection = derive_selection("non-site", paths, root)
+
+    observer = bool(
+        selection["mode"] == FULL_SELECTION
+        or any(".test_observer" in name for name in selection["modules"])
+    )
+    mcp = bool(
+        selection["mode"] == FULL_SELECTION
+        or "tests.portable.test_mcp_stdio" in selection["modules"]
+    )
 
     manifest = {
         "schema_version": SCHEMA_VERSION,
@@ -271,32 +544,43 @@ def build_manifest(
         ),
         "classification": {
             "category": category,
+            "tier": tier,
+            "group": group,
             "reason": reason,
             "changed_path_count": len(paths),
             "site_paths": site,
             "other_paths": other,
         },
         "selection": {
-            "portable_matrix": portable,
-            # Phase 1a has no partial selection: the portable suite is either run
-            # whole or skipped with licensing still checked.
-            "full": mode == FULL_SELECTION,
-            "mode": mode,
-            "discovery": PORTABLE_DIRECTORY if portable else None,
-            "command": PORTABLE_DISCOVERY if portable else None,
-            "modules": modules if portable else [],
-            "omitted": [] if portable else modules,
+            "portable_matrix": selection["mode"] != SITE_ONLY_SELECTION,
+            "full": selection["mode"] == FULL_SELECTION,
+            "mode": selection["mode"],
+            "rule": selection["rule"],
+            "discovery": selection["discovery"],
+            "command": selection["command"],
+            "modules": selection["modules"],
+            "omitted": selection["omitted"],
+            "basis": (
+                "tools/ci_test_dependencies.py reverse import closure plus the "
+                "contract tests; recomputed on validation"
+                if selection["mode"] == SELECTED_SELECTION
+                else "whole portable suite"
+                if selection["mode"] == FULL_SELECTION
+                else "portable suite intentionally omitted; licensing still checked"
+            ),
         },
         "fallback": fallback,
         "checks": {
             "reuse_lint": True,
-            "portable_matrix": portable,
-            "packaging_and_install": portable,
-            "static_analysis": portable,
-            "repository_audit": portable,
+            "portable_matrix": selection["mode"] != SITE_ONLY_SELECTION,
+            "packaging_and_install": selection["mode"] != SITE_ONLY_SELECTION,
+            "static_analysis": selection["mode"] != SITE_ONLY_SELECTION,
+            "repository_audit": selection["mode"] != SITE_ONLY_SELECTION,
+            "observer_suite": observer,
+            "mcp_suite": mcp,
         },
         "qualification_scope": {
-            "portable_matrix": portable,
+            "portable_matrix": selection["mode"] != SITE_ONLY_SELECTION,
             "reuse_lint": True,
             "reference_site_preview": _preview_scope(event, paths),
             "reference_browser_qualification": _qualification_scope(event, paths),
@@ -411,6 +695,19 @@ def validate_manifest(
     category = classification.get("category")
     if category not in CATEGORIES:
         fail(f"classification.category {category!r} is not a known category")
+    tier = classification.get("tier")
+    if category in CATEGORY_TIERS and tier != CATEGORY_TIERS[category]:
+        fail(f"classification.tier must be {CATEGORY_TIERS[category]!r} for "
+             f"category {category!r}")
+    group = classification.get("group")
+    if category == "format-isolated":
+        if not isinstance(group, str) or not group:
+            fail("a format-isolated classification must name its group")
+        elif group not in dependencies.ISOLATED_GROUPS:
+            fail(f"classification.group {group!r} is not a qualified format group")
+    elif group is not None:
+        fail(f"classification.group must be null for category {category!r}")
+
     site_paths = _strings(classification.get("site_paths"))
     other_paths = _strings(classification.get("other_paths"))
     if site_paths is None:
@@ -463,11 +760,13 @@ def validate_manifest(
                 fail("a site-only classification names no site path")
             if other_paths:
                 fail("a site-only classification names paths outside the site allowlist")
-        elif category in ("mixed", "non-site"):
+        elif category in REDUCED_CATEGORIES or category in ("mixed", "non-site"):
             if not other_paths:
                 fail(f"a {category} classification names no non-site path")
             if category == "mixed" and not site_paths:
                 fail("a mixed classification names no site path")
+            if category in REDUCED_CATEGORIES and site_paths:
+                fail(f"a {category} classification names site paths")
             if category == "non-site" and site_paths:
                 fail("a non-site classification names site paths")
         elif category in EVENT_CATEGORIES and (site_paths or other_paths):
@@ -507,25 +806,10 @@ def validate_manifest(
     if not isinstance(full, bool):
         fail("selection.full is not a boolean")
     elif mode in SELECTION_MODES and full != (mode == FULL_SELECTION):
-        fail("selection.full disagrees with selection.mode; Phase 1a has no "
-             "partial selection")
+        fail("selection.full disagrees with selection.mode")
     if mode in SELECTION_MODES and portable is not None:
-        if (mode == FULL_SELECTION) != portable:
+        if (mode != SITE_ONLY_SELECTION) != portable:
             fail("selection.mode disagrees with selection.portable_matrix")
-    # The required job runs the recorded command, so what it records must be what
-    # this manifest was validated as selecting.
-    discovery = selection.get("discovery")
-    command = selection.get("command")
-    if portable is True:
-        if discovery != PORTABLE_DIRECTORY:
-            fail(f"a full selection must discover {PORTABLE_DIRECTORY!r}")
-        if command != PORTABLE_DISCOVERY:
-            fail("a full selection must record the command "
-                 f"{PORTABLE_DISCOVERY!r} that the required job runs")
-    elif portable is False:
-        if discovery is not None or command is not None:
-            fail("a site-only selection must not record a discovery directory or "
-                 "command")
 
     modules = _strings(selection.get("modules"))
     omitted = _strings(selection.get("omitted"))
@@ -537,14 +821,15 @@ def validate_manifest(
         omitted = []
     discovered = set(portable_modules(root))
     nonexistent = sorted(
-        module for module in modules
-        if module not in discovered or not (Path(root) / module).is_file()
+        module for module in modules + omitted
+        if module not in discovered
+        or not (Path(root) / (module.replace(".", "/") + ".py")).is_file()
     )
     if nonexistent:
         fail("selection names modules that do not exist at this revision: "
              + ", ".join(nonexistent[:5]))
-    # Duplicates have to be rejected explicitly: comparing `set(modules)` with the
-    # discovered set would hide a list that repeats an entry.
+    # Duplicates have to be rejected explicitly: comparing sets would hide a list
+    # that repeats an entry.
     for name, values in (("modules", modules), ("omitted", omitted)):
         repeated = _duplicates(values)
         if repeated:
@@ -554,6 +839,14 @@ def validate_manifest(
         fail("selection.modules and selection.omitted overlap: "
              + ", ".join(overlap[:5]))
 
+    # Every module must be accounted for exactly once, and the selection must
+    # actually be narrower than the suite when it claims a reduced mode.
+    if set(modules) | set(omitted) != discovered:
+        fail("selection.modules and selection.omitted do not account for every "
+             "portable module at this revision")
+    rule = selection.get("rule")
+    discovery = selection.get("discovery")
+    command = selection.get("command")
     if mode == FULL_SELECTION:
         if portable is False:
             fail("a full selection must run the portable matrix")
@@ -561,9 +854,29 @@ def validate_manifest(
             fail("a full selection names no test modules")
         elif omitted:
             fail("a full selection must not omit modules")
-        elif set(modules) != discovered:
-            fail("a full selection does not match the modules discovered at this "
-                 "revision")
+        if discovery != PORTABLE_DIRECTORY:
+            fail(f"a full selection must discover {PORTABLE_DIRECTORY!r}")
+        if command != PORTABLE_DISCOVERY:
+            fail("a full selection must record the command "
+                 f"{PORTABLE_DISCOVERY!r} that the required job runs")
+        if rule != "full-suite":
+            fail("a full selection must record the 'full-suite' rule")
+    elif mode == SELECTED_SELECTION:
+        if portable is False:
+            fail("a selected selection must run the portable matrix")
+        if not modules:
+            fail("a selected selection names no test modules")
+        if not omitted:
+            fail("a selected selection must record the modules it omits")
+        if discovery is not None:
+            fail("a selected selection must not record a discovery directory")
+        if command != SELECTION_RUNNER:
+            fail("a selected selection must record the command "
+                 f"{SELECTION_RUNNER!r} that the required job runs")
+        if rule not in set(CATEGORY_RULES.values()) - {"site-licensing"}:
+            fail(f"a selected selection records an unknown rule {rule!r}")
+        if set(modules) == discovered:
+            fail("a selected selection must select fewer than every module")
     elif mode == SITE_ONLY_SELECTION:
         if portable is True:
             fail("a site-only selection must not run the portable matrix")
@@ -571,18 +884,68 @@ def validate_manifest(
             fail("a site-only selection must not name portable test modules")
         if not omitted:
             fail("a site-only selection must record the modules it omits")
-        elif set(omitted) != discovered:
-            fail("omitted modules do not match the modules present at this revision")
+        if discovery is not None or command is not None:
+            fail("a site-only selection must not record a discovery directory or "
+                 "command")
+        if rule != "site-licensing":
+            fail("a site-only selection must record the 'site-licensing' rule")
 
-    # Nothing unresolved and nothing that fell back may reduce coverage.
-    if category in ("mixed", "non-site") and portable is False:
-        fail(f"a {category} classification must not skip the full matrix")
-    if category in UNRESOLVED_CATEGORIES and portable is False:
-        fail(f"a {category} classification must not skip the full matrix")
-    if fallback is not None and portable is False:
-        fail(f"fallback {fallback!r} must not skip the full matrix")
-    if category == "site-only" and portable is True:
+    # Nothing unresolved and nothing that fell back may reduce coverage, and a
+    # reduced classification may not be served by the full suite either: the
+    # manifest must describe the selection its own classification implies.
+    if category in ("mixed", "non-site") and mode != FULL_SELECTION:
+        fail(f"a {category} classification must run the full matrix")
+    if category in UNRESOLVED_CATEGORIES and mode != FULL_SELECTION:
+        fail(f"a {category} classification must run the full matrix")
+    if fallback is not None and mode != FULL_SELECTION:
+        fail(f"fallback {fallback!r} must run the full matrix")
+    if category == "site-only" and mode != SITE_ONLY_SELECTION:
         fail("a site-only classification must not run the portable matrix")
+    if category in REDUCED_CATEGORIES and mode == SITE_ONLY_SELECTION:
+        fail(f"a {category} classification must run the portable matrix")
+    if category in EVENT_CATEGORIES and mode != FULL_SELECTION:
+        fail(f"a {category} run must select the full portable matrix")
+
+    # Recompute the classification and the selection from the recorded changed
+    # paths. This is what makes an inconsistent manifest fail rather than report
+    # a scope it never derived: a manifest cannot name a selection the classifier
+    # would not have produced for the paths it itself lists.
+    if (
+        changed is not None
+        and event in ("pull_request", "push")
+        and category in DIFF_CATEGORIES - {"unknown"}
+        and fallback is None
+    ):
+        derived = classify(set(changed), root)
+        if derived["category"] != category:
+            fail(f"classification is inconsistent with the changed paths: they "
+                 f"classify as {derived['category']!r}, not {category!r}")
+        elif derived["group"] != group:
+            fail("classification.group does not match the group the changed paths "
+                 "belong to")
+        expected = derive_selection(category, set(changed), root)
+        if expected["mode"] != mode:
+            fail(f"selection.mode {mode!r} disagrees with the mode this "
+                 f"classification requires ({expected['mode']!r})")
+        if expected["modules"] != modules:
+            missing = sorted(set(expected["modules"]) - set(modules))
+            extra = sorted(set(modules) - set(expected["modules"]))
+            detail = []
+            if missing:
+                detail.append("missing " + ", ".join(missing[:5]))
+            if extra:
+                detail.append("unexpected " + ", ".join(extra[:5]))
+            fail("selection.modules disagrees with the dependency-derived "
+                 "selection for these changed paths"
+                 + (f" ({'; '.join(detail)})" if detail else ""))
+        if expected["omitted"] != omitted:
+            fail("selection.omitted disagrees with the dependency-derived "
+                 "selection for these changed paths")
+        if expected["command"] != command:
+            fail("selection.command is not the command this classification runs")
+        if expected["rule"] != rule:
+            fail(f"selection.rule {rule!r} disagrees with the rule this "
+                 f"classification uses ({expected['rule']!r})")
 
     if event in ("schedule", "workflow_dispatch"):
         if mode != FULL_SELECTION or full is not True:
@@ -610,6 +973,17 @@ def validate_manifest(
     ):
         if portable is not None and checks.get(name) is not portable:
             fail(f"checks.{name} disagrees with the selected scope")
+    expected_observer = bool(
+        mode == FULL_SELECTION
+        or any(".test_observer" in name for name in modules)
+    )
+    expected_mcp = bool(
+        mode == FULL_SELECTION or "tests.portable.test_mcp_stdio" in modules
+    )
+    for name, wanted in (("observer_suite", expected_observer),
+                         ("mcp_suite", expected_mcp)):
+        if checks.get(name) is not wanted:
+            fail(f"checks.{name} must be {wanted} for this selection")
 
     scope = manifest.get("qualification_scope")
     if not isinstance(scope, dict):
@@ -651,16 +1025,39 @@ def _append_summary(text: str) -> None:
 def _summary(manifest: dict) -> str:
     selection = manifest.get("selection", {})
     classification = manifest.get("classification", {})
+    modules = selection.get("modules") or []
+    omitted = selection.get("omitted") or []
+    mode = selection.get("mode")
+    if mode == FULL_SELECTION:
+        executed = f"all {len(modules)} portable modules (whole-suite discovery)"
+    elif mode == SELECTED_SELECTION:
+        executed = f"{len(modules)} selected portable modules"
+    else:
+        executed = "no portable module (licensing and manifest validation only)"
     lines = [
         "### CI selection manifest",
         "",
-        f"- Event: `{manifest.get('event')}`",
+        f"- Event: `{manifest.get('event')}`"
+        f" (scheduled full run: `{manifest.get('event') == 'schedule'}`;"
+        f" manual full run: `{manifest.get('event') == 'workflow_dispatch'}`)",
         f"- Revision: `{manifest.get('source_revision')}`",
-        f"- Category: `{classification.get('category')}`",
+        f"- Classification: `{classification.get('category')}`"
+        f" (tier `{classification.get('tier')}`"
+        + (f", group `{classification.get('group')}`"
+           if classification.get("group") else "")
+        + ")",
         f"- Reason: {classification.get('reason')}",
-        f"- Selection: `{selection.get('mode')}` "
-        f"(portable matrix: `{selection.get('portable_matrix')}`)",
+        f"- Selection: `{mode}` via rule `{selection.get('rule')}`",
+        f"- Executed: {executed}",
+        f"- Intentionally omitted: {len(omitted)} portable module(s)"
+        + (f" — e.g. {', '.join(omitted[:5])}" if omitted else ""),
+        f"- Mandatory checks: REUSE `{manifest.get('checks', {}).get('reuse_lint')}`,"
+        f" repository audit `{manifest.get('checks', {}).get('repository_audit')}`,"
+        f" packaging/install `{manifest.get('checks', {}).get('packaging_and_install')}`",
+        f"- Observer suite: `{manifest.get('checks', {}).get('observer_suite')}`;"
+        f" MCP stdio suite: `{manifest.get('checks', {}).get('mcp_suite')}`",
         f"- Fallback: `{manifest.get('fallback')}`",
+        f"- Changed paths: {classification.get('changed_path_count')}",
         "",
     ]
     return "\n".join(lines)
@@ -700,10 +1097,12 @@ def classify_command() -> int:
         generated_at=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     )
     selection = manifest["selection"]
-    print(f"Changed paths: {len(paths)}; portable matrix required: "
-          f"{selection['portable_matrix']}")
-    print(f"Selection: {selection['mode']}; "
-          f"reason: {manifest['classification']['reason']}")
+    print(f"Changed paths: {len(paths)}; category: "
+          f"{manifest['classification']['category']}; portable selection: "
+          f"{selection['mode']}")
+    print(f"Reason: {manifest['classification']['reason']}")
+    print(f"Selected modules: {len(selection['modules'])}; "
+          f"omitted: {len(selection['omitted'])}")
     for path in sorted(paths):
         print(f"  {path}")
 
@@ -747,7 +1146,8 @@ def validate_command() -> int:
             print(f"Selection manifest invalid: {problem}", file=sys.stderr)
         return 1
     selection = manifest["selection"]
-    print(f"Selection manifest valid: {selection['mode']}; "
+    checks = manifest.get("checks", {})
+    print(f"Selection manifest valid: {selection['mode']} ({selection['rule']}); "
           f"{len(selection['modules'])} selected module(s), "
           f"{len(selection['omitted'])} omitted module(s).")
     # Republish the scope that was validated. The required job gates every later
@@ -760,6 +1160,8 @@ def validate_command() -> int:
                 "portable="
                 f"{'true' if selection['portable_matrix'] else 'false'}\n"
                 f"mode={selection['mode']}\n"
+                f"observer={'true' if checks.get('observer_suite') else 'false'}\n"
+                f"mcp={'true' if checks.get('mcp_suite') else 'false'}\n"
             )
     _append_summary(_summary(manifest))
     return 0

@@ -192,6 +192,81 @@ class ValidatedScopeTests(unittest.TestCase):
         )
 
 
+class SelectiveScopeWorkflowTests(unittest.TestCase):
+    """A reduced selection is executed through the validated manifest only.
+
+    The workflow must not decide a scope of its own: the full inventory step and
+    the selected-scope step are both gated on the mode the validator republished,
+    and the observer/MCP prerequisites follow the validated selection rather than
+    running unconditionally.
+    """
+
+    def test_full_inventory_runs_only_for_a_full_selection(self):
+        block = indented_block(source(CI), "portable")
+        index = block.index(
+            "run: python -m unittest discover -s tests/portable -v"
+        )
+        self.assertEqual(
+            block[index - 1],
+            "if: ${{ steps.selection.outputs.mode == 'full-portable-suite' }}",
+        )
+
+    def test_reduced_selection_runs_the_validated_module_list(self):
+        block = indented_block(source(CI), "portable")
+        index = block.index(
+            "run: python tools/run_ci_selection.py --manifest "
+            "ci-selection/selection-manifest.json"
+        )
+        self.assertEqual(
+            block[index - 1],
+            "if: ${{ steps.selection.outputs.mode == "
+            "'selected-portable-modules' }}",
+        )
+
+    def test_reduced_selection_is_not_a_skip_or_a_second_discovery(self):
+        text = source(CI)
+        self.assertNotIn("selected-portable-modules' }}\n        run: echo", text)
+        self.assertNotIn("continue-on-error", text)
+
+    def test_observer_and_mcp_follow_the_validated_selection(self):
+        block = indented_block(source(CI), "portable")
+        for resource in ("observer", "mcp"):
+            with self.subTest(resource=resource):
+                gates = [
+                    line for line in block
+                    if line == (
+                        f"if: ${{{{ steps.selection.outputs.{resource} "
+                        "== 'true' }}"
+                    )
+                ]
+                self.assertEqual(len(gates), 2)
+
+    def test_validator_republishes_the_scope_the_job_runs(self):
+        text = source(CI)
+        self.assertIn("id: selection", text)
+        self.assertIn("run: python tools/ci_scope.py validate", text)
+        self.assertIn(
+            "EXPECTED_PORTABLE: ${{ needs.changes.outputs.portable }}", text
+        )
+
+    def test_no_substantive_step_reads_the_unvalidated_output(self):
+        block = indented_block(source(CI), "portable")
+        self.assertFalse([
+            line for line in block
+            if line.startswith("if:") and "needs.changes.outputs" in line
+        ])
+
+    def test_every_mode_is_recorded_for_the_job_summary(self):
+        text = source(CI)
+        for mode in (
+            "site-only-licensing",
+            "selected-portable-modules",
+            "full-portable-suite",
+        ):
+            with self.subTest(mode=mode):
+                self.assertIn(f"steps.selection.outputs.mode == '{mode}'", text)
+
+
 class ActionPinningTests(unittest.TestCase):
     def test_artifact_actions_are_pinned_to_reviewed_commits(self):
         text = source(CI)

@@ -1,5 +1,24 @@
 # Project status — DeskMate formats
 
+## Documentation-aware and format-specific CI selection — 2026-12-07
+
+The [CI-OPT-003 campaign](docs/research/ci-opt-003-selective-testing-20261207.md)
+implements Phase 1b of the CI performance plan on a review branch. A new
+dependency inventory (`tools/ci_test_dependencies.py`) derives every portable
+test's source, helper, fixture and path-literal dependencies and marks the six
+shapes it cannot resolve as required by every selection; the classifier
+(`tools/ci_scope.py`, selection-manifest schema 2) can therefore narrow a diff to
+the documentation consumers (16 of 165 modules) or to one qualified format
+group's reverse import closure (13–43 modules) and recomputes that selection from
+the recorded changed paths before a required context runs anything. Fifteen
+replayed cases, including PR #275 and #276, agree with their reviewed
+expectations. Fixtures, deletions, shared modules, Supervisor code, packaging, CI
+infrastructure, licensing and governance files, mixed campaigns and unknown
+paths still run the whole inventory, and scheduled and manual runs never reduce
+it. The four required contexts, the nightly schedule, the manual full dispatch,
+REUSE and the repository audit are unchanged. Hosted behaviour and two of three
+semantic mutation controls remain for independent review; nothing is merged.
+
 ## Archival research 006 — runtime services and format crosswalk — 2026-12-02
 
 The [archival research 006 campaign](docs/research/archival-research-006-20261202.md)

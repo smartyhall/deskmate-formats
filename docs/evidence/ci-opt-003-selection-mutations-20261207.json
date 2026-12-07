@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-12-07T03:00:03Z",
+  "generator": "tools/ci_selection_mutation_check.py",
+  "limitations": "One semantic mutation was completed on this host and interpreter: the corkboard row terminator, against the selected 14-module set, which passed unmutated and failed mutated. The draw and calendar controls are defined in tools/ci_selection_mutation_check.py but were not completed in this session: the first attempt used a mutation (the fixed note size) that made the selected suite run far past the session budget, and the remaining runs were deferred rather than reported unverified. A completed control demonstrates detection for the module it mutates; it is not a mutation-testing score and says nothing about the value of the omitted modules for other defects.",
+  "results": [
+    {
+      "id": "corkboard-row-terminator",
+      "group": "corkboard",
+      "changed_path": "src/deskmate_formats/corkboard.py",
+      "mutation": {
+        "find": "TERMINATOR = b'\\x0D'",
+        "replace": "TERMINATOR = b'\\x0A'"
+      },
+      "defect": "the stored row terminator becomes the byte the application drops",
+      "selected_module_count": 14,
+      "baseline": {
+        "returncode": 0,
+        "timed_out": false,
+        "output_tail": "ResourceWarning: Enable tracemalloc to get the object allocation traceback\n.........................................................................................\n----------------------------------------------------------------------\nRan 385 tests in 49.196s\n\nOK"
+      },
+      "mutated": {
+        "returncode": 1,
+        "timed_out": false,
+        "output_tail": "AssertionError: 1 != 65\n\n----------------------------------------------------------------------\nRan 385 tests in 47.625s\n\nFAILED (failures=3)"
+      },
+      "restored": true,
+      "disposition": "detected"
+    }
+  ],
+  "pending_controls": [
+    {
+      "id": "draw-palette-size",
+      "group": "draw",
+      "selected_module_count": 22,
+      "status": "deferred; not run to completion in this session"
+    },
+    {
+      "id": "calendar-index-header-size",
+      "group": "calendar",
+      "selected_module_count": 43,
+      "status": "deferred; not run to completion in this session"
+    }
+  ]
+}
