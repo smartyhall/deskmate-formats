@@ -372,12 +372,22 @@ Center 3.61 and Filer databases. Do not treat `NOTEBOOK.PDM` as Corkboard
 without independent identity evidence, and do not assume format compatibility.
 
 **Communications status:** [Telecommunications 008](docs/research/deskmate-telecom-008.md)
-has established from the binary under test that `TELECOM.PDM` carries an XMODEM
-mode with per-block verification and retry messages, while the manual dialog's
-protocol selection remains unqualified: the checkpoint's one native session
-never reached the dialog, and cells C1–C4 still depend on a positive selection.
-The next bounded step is the reachability-first gesture set in
-[the protocol-selection record](docs/research/deskmate-telecom-008-protocol-selection.md).
+has established one thing from the binary under test: `TELECOM.PDM` carries
+XMODEM-specific message strings, including `XMODEM FILE TRANSFER`, `Checksum
+error`, `Wrong BLK#` and `Too many tries`. It has **not** established an XMODEM
+implementation, block sequencing, checksum verification, bounded retries or a
+reachable selection — no call site or control table was decoded, and a block-mode
+reading of those strings is recorded as a hypothesis. The manual dialog's protocol
+selection remains unqualified: the checkpoint's one native session never reached
+the dialog, and cells C1–C4 still depend on a positive selection. The same
+checkpoint's launcher failure was caused by a stale installed wheel rather than by
+the packaged launcher, and its two releases were attested without operator
+authorization; both are recorded in the
+[launcher identity investigation](docs/research/deskmate-telecom-008-launcher-identity.md)
+and the [ownership incidents](docs/evidence/telecom-008-ownership-incidents.json).
+The next bounded step is the capture-bound reachability route in
+[the protocol-selection record](docs/research/deskmate-telecom-008-protocol-selection.md),
+which refuses to advance past a state it did not capture.
 
 **Queued communications investigations:** [DOS Telecom #167](https://github.com/smartyhall/deskmate-formats/issues/167)
 is a controlled two-86Box, virtual-modem and native transfer-protocol study.

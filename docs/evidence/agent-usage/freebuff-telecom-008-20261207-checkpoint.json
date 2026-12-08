@@ -17,9 +17,18 @@
     "version": "python 3.13.17; PIL; repository audit; REUSE",
     "detail": "Read-only FAT extraction of the campaign station image, byte and offset searches of the extracted executable, the registry's list/status/diagnose/release records, the automation client's status/framebuffer/oracle samples and the relay's JSONL journal."
   },
-  "coverage": "Phase A: the exact TELECOM.PDM under test was extracted read-only and its string table and load-image references surveyed, establishing that an XMODEM implementation with block, checksum and retry messages is present, and bounding what that does and does not support. Phase B: one paired native session reached a carrier on two fresh disposable stations with verified mouse readiness, but never opened the Transfer File dialog, so no protocol gesture was measured. Cells C1-C4, B4a-B4d, D and E were not attempted.",
+  "status": "checkpoint, corrected 2026-12-08: string presence established, implementation is a hypothesis; Phase B not obtained; launcher failure attributed to a stale installation; two releases recorded as unauthorized attestations; ready for independent review, not merged",
+  "corrections": {
+    "date": "2026-12-08",
+    "changed": [
+      "the XMODEM claim is narrowed from an implementation to string presence",
+      "the launcher finding is scoped to a stale installed wheel rather than the packaged launcher",
+      "the two releases are recorded as unattested-authority policy violations rather than as reviewed exceptions"
+    ],
+    "unchanged": "every measurement below, the session, and the unperformed cells",
+    "native_work_during_correction": "none: no emulator, reservation or release"
+  },
   "attribution_limits": "One host, one session. Token, credit and allowance figures were not observable and are absent rather than inferred. Guest emulated milliseconds are each station's own recorded total and are not comparable across stations. No transfer occurred, so no byte-identity, protocol-framing or padding result exists for this campaign.",
-  "status": "checkpoint: Phase A static finding established; Phase B not obtained; ready for independent review, not merged",
   "measurements": [
     {"name": "phases_with_established_finding", "value": 1, "unit": "phases", "scope": "campaign", "semantics": "cumulative", "observed_at": "checkpoint", "reset_boundary": null},
     {"name": "campaigns_registered", "value": 1, "unit": "campaigns", "scope": "registry", "semantics": "cumulative", "observed_at": "checkpoint", "reset_boundary": null},
@@ -36,6 +45,6 @@
     {"name": "other_campaigns_displaced", "value": 0, "unit": "campaigns", "scope": "host", "semantics": "cumulative", "observed_at": "checkpoint", "reset_boundary": null},
     {"name": "published_specimens_added", "value": 0, "unit": "files", "scope": "campaign", "semantics": "cumulative", "observed_at": "checkpoint", "reset_boundary": null}
   ],
-  "measurement_note": "Two emulator instances were started and both were verified stopped before release. The six failed launches are three paired invocations of two instances each, all raising before a process existed: two pairs on the launch path's unset registry directory and one pair on a stale registry that did not hold this campaign's controller. That is why the two releases required an attestation. The 988,861 ms is the sum of the two stations' own recorded totals, 496,439 and 492,422, and is reported as arithmetic on two independent clocks rather than as elapsed campaign time.",
+  "measurement_note": "Two emulator instances were started and both were verified stopped before release. The six failed launches are three paired invocations of two instances each, all raising before a process existed: two pairs on the launch path's unset registry directory and one pair on a stale registry that did not hold this campaign's controller. The unset-directory pairs reproduce the default-registry defect that PR #276 fixed, in an installation whose wheel was built before that fix. That is why the two releases required an attestation, which this campaign then used without operator authorization. The 988,861 ms is the sum of the two stations' own recorded totals, 496,439 and 492,422, and is reported as arithmetic on two independent clocks rather than as elapsed campaign time.",
   "private_evidence": "Station images, tokens, extracted commercial binary, driver scripts and raw frames stay outside Git; the report gives their roles rather than host locators."
 }

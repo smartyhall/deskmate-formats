@@ -52,8 +52,26 @@ Both stations are now exclusively yours; another campaign may be running its own
 instances beside them. See the
 [resource ownership specification](emulator-resource-ownership.md). Start each
 emulator visibly with its own endpoint, and remove any stale `automation.token`
-first so a new one is issued. `tools/86box_launch.py` still works directly for a
-machine you already own.
+first so a new one is issued.
+
+Before reserving anything, verify **which** launcher this installation will run.
+`deskmate-lab launcher` reports the resolved module file and its digest; compare
+that digest, and the digest of the installed `deskmate_formats/lab/launch.py`,
+with the same files at your base commit. A package version string proves nothing
+— Telecommunications 008 ran a wheel that reported `0.1.0.dev0` while carrying a
+`launch()` two days older than its own base, and met a defect that base had
+already fixed. The digests and the reasoning are in the
+[launcher identity record](deskmate-telecom-008-launcher-identity.md).
+
+Use the registry-managed launch, and only that. The legacy
+`tools/86box_launch.py` remains supported for a machine you already own outside a
+reservation, but it is a different implementation with no registry enforcement:
+using it as a fallback after a failed `deskmate-lab launch` leaves the registry
+with no process identity, which is how 008 ended up unable to release normally.
+If a launch fails, read the instance's recorded state, keep the reservation and
+escalate; the
+[incident record](../evidence/telecom-008-ownership-incidents.json) explains why
+that is the correct outcome and why capacity pressure is not a reason to attest.
 
 The emulator starts held at 0 ms. Release it before expecting frames.
 
@@ -259,14 +277,19 @@ wording and pages behind each step. The route itself is real and reachable:
    command-field options, and `OK`.
 
    Capture the command screen after `Alt+C` and again after `F5`, before
-   pressing `T`. `Alt+C` is delivered to the terminal, so it is ignored when the
-   terminal is not focused or a row is `Processing`;
-   [Telecommunications 008](deskmate-telecom-008.md) lost a whole session to
-   that, reaching a station that still showed `RING` and `CONNECT 300` where the
-   dialog was expected, and could not say which step had failed because no
-   intermediate frame existed. Click the terminal area before the chord, and
-   treat a missing dialog at the first capture as a reachability failure rather
-   than as a protocol observation.
+   pressing `T`. `Alt+C` is delivered to the terminal, so it is likely to be
+   ignored when the terminal is not focused or a row is `Processing`.
+   [Telecommunications 008](deskmate-telecom-008.md) reached a station that still
+   showed `RING` and `CONNECT 300` where the dialog was expected, and could not
+   say which step had failed because no intermediate frame existed — it clicked
+   nothing first, and also captured nothing between `Alt+C`, `F5`, `T` and
+   `Enter`. The missing click is a procedure difference, not an established
+   cause: a later menu step could have failed on its own. Click the terminal area
+   before the chord, capture after **each** gesture, and treat a missing dialog at
+   the first capture as an unreached state rather than as a protocol observation.
+   The capture-bound gate in
+   [`tools/telecom_lab/reachability.py`](../../tools/telecom_lab/reachability.py)
+   enforces that order and refuses to advance.
 5. On the receiving side, `OK` creates the destination file immediately and then
    opens an `INFORMATION` window — the window the 1991 reference describes at
    p. 120 as the receive display where error messages can be verified. The same
@@ -302,14 +325,17 @@ Two further limits are measured, not assumed:
   this dialog until the selection is shown to change in a capture, and do not
   conclude from those attempts that the build's manual dialog or its protocol
   support is unavailable or defective.
-- The protocol support itself is present. The `TELECOM.PDM` this laboratory
-  drives contains `XMODEM FILE TRANSFER`, `Checksum error`, `Wrong BLK#`,
+- The `TELECOM.PDM` this laboratory drives contains XMODEM-specific **message
+  strings**: `XMODEM FILE TRANSFER`, `Checksum error`, `Wrong BLK#`,
   `Internal BLK# error`, `Too many tries` and `RECORD# ACKNOWLEDGED: ` beside the
-  `ASCII FILE TRANSFER` banner, so an XMODEM mode with per-block verification
-  and bounded retries exists in the build
-  ([Telecommunications 008](deskmate-telecom-008.md)). That says nothing about
-  whether this dialog can select it. Static presence and a working selection are
-  separate claims and must be reported separately.
+  `ASCII FILE TRANSFER` banner ([Telecommunications 008](deskmate-telecom-008.md)).
+  That is all it establishes. It does not establish an operational XMODEM
+  implementation, block sequencing, checksum verification, bounded retries,
+  reachability through this dialog, or a transfer of any kind; no call site,
+  control table or dispatch was decoded for those strings, and the plain 16-bit
+  offset search for their labels found nothing. Treat a block-mode reading of
+  them as a hypothesis. Static string presence, an implementation finding and a
+  working selection are three separate claims and must be reported separately.
 - A relay `quit` receipt and a removed `automation.token` are not proof that the
   emulator process exited. 007 recorded one pair that reported `quit` and kept
   running with its ports bound; the shutdown step now waits for the launch
@@ -351,7 +377,8 @@ wrote payload, and it wrote the modem's result text in front of it.
 | A manual receive creates its destination and leaves it at 0 bytes | Telecom 006, four sessions: the `INFORMATION` window opens, the receiving UART takes every arriving byte, and nothing is written. The journals put the first payload byte 26–34 receiver-emulated seconds after arming, past the dialog's default `Timeout: 20`; the window had closed before delivery, so the receive was over when the bytes arrived. Look at the `Timeout:` value and the arming order before blaming the receive routine; check the destination in the stopped image before claiming anything. |
 | The `INFORMATION` window disappears before any payload arrives | Telecom 006: the selected `Timeout` (dialog default 20 seconds) elapsed while the operator was still naming the sender's file. The manual defines the field as the no-character interval after which Telecom closes the file and ends the transfer. Arm the receiver last, or raise the field, then confirm the window is still open when the first byte crosses. |
 | Exactly one byte leaves the receiving station | Telecom 006: `0x0d`, `0x20`, and `0x47` (the first character of a typed `GO6`) were the whole reverse channel in three armed sessions. Each matches a key the session itself pressed at the `INFORMATION` window and crossed 24–26 seconds before any payload, so none answers the sender. The field is not at fault — the text is visibly accepted — and why a dialog keystroke reaches the serial port is unresolved. |
-| `Alt+C` does nothing on an online terminal | Telecom 006: it works from an idle online terminal and has no effect while a row is `Processing`, which is the state the earlier campaigns' receive probes ended in. |
+| `Alt+C` does nothing on an online terminal | Telecom 006: it works from an idle online terminal and has no effect while a row is `Processing`, which is the state the earlier campaigns' receive probes ended in. Telecommunications 008 also reached a station that never left the terminal, but it neither focused the terminal first nor captured the intermediate steps, so which step failed there is unidentified. |
+| `deskmate-lab launch` raises `TypeError` on `str(Path(registry_dir))` | The installed package predates the default-registry correction merged in PR #276. Verify the installed `lab/launch.py` digest against your base commit and reinstall from reviewed source; see the [launcher identity record](deskmate-telecom-008-launcher-identity.md). Do not fall back to another launcher, and do not attest the release. |
 
 ## 7. Shut down
 

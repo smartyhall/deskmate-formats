@@ -1,10 +1,22 @@
 {
   "campaign": "telecom-008",
+  "record_revision": 2,
+  "revision_note": "2026-12-08 correction: the implementation claim is narrowed to string presence, the launcher finding is scoped to a stale installation, the two releases are recorded as unauthorized attestations, and the continuation procedure is expressed as a capture-bound gate.",
   "report": "docs/research/deskmate-telecom-008.md",
   "protocol_selection_record": "docs/research/deskmate-telecom-008-protocol-selection.md",
-  "date": "2026-12-07",
+  "launcher_identity_record": "docs/research/deskmate-telecom-008-launcher-identity.md",
+  "ownership_incidents": "docs/evidence/telecom-008-ownership-incidents.json",
+  "date": "2026-12-08",
   "base_commit": "c4c9542c965422ce29a701adb3d3ceec0d60c8ff",
   "evidence_root_role": "private campaign evidence tree (telecom-008-20261207), outside Git",
+  "native_work_this_correction": {
+    "emulators_launched": 0,
+    "reservations_taken": 0,
+    "releases_performed": 0,
+    "attestations_invoked": 0,
+    "shared_package_modified": false,
+    "note": "Offline analysis and documentation only."
+  },
   "artifact_under_analysis": {
     "name": "TELECOM.PDM",
     "bytes": 35661,
@@ -20,29 +32,39 @@
   "cells": [
     {
       "id": "A",
-      "name": "XMODEM implementation present in the build",
-      "evidence_class": "static implementation observation",
+      "name": "XMODEM-specific message strings present",
+      "evidence_class": "string presence",
       "state": "established",
-      "finding": "The string table carries XMODEM FILE TRANSFER, Checksum error, Wrong BLK#, Internal BLK# error, Too many tries, RECORD# ACKNOWLEDGED: and EXPECTING RECORD#: alongside ASCII FILE TRANSFER.",
-      "limits": "Says nothing about the manual dialog, its control enablement, or whether a selection is possible.",
+      "finding": "The string table carries XMODEM FILE TRANSFER, Checksum error, Wrong BLK#, Internal BLK# error, Too many tries, RECORD# ACKNOWLEDGED: and EXPECTING RECORD#: alongside ASCII FILE TRANSFER and an Xmodem label.",
+      "limits": "Shows that the strings exist in this build. Does not show an implementation, block sequencing, checksum verification, bounded retries, dialog reachability or a transfer.",
       "evidence": ["work/TELECOM.PDM"]
     },
     {
       "id": "A2",
-      "name": "Two transfer forms defined",
-      "evidence_class": "static implementation observation",
-      "state": "established",
-      "finding": "An unordered second string block carries the Autolog transfer form's labels (Command to start transfer:, Timeout action:, Stop Auto Log, Continue) plus DMCSR and other module names; the manual dialog's label lacks the colon and sits in the ordered block.",
-      "limits": "Distinguishes two definitions only; no control flags were decoded.",
-      "evidence": ["work/TELECOM.PDM"]
+      "name": "An XMODEM transfer mode is implemented",
+      "evidence_class": "static implementation finding",
+      "state": "hypothesis",
+      "finding": "A distinct banner plus block, checksum and retry messages is most economically explained by a block-oriented mode implemented beside the character-mode transfer.",
+      "limits": "No caller, code path, dispatch or control table was resolved. Confirmation needs a resolved call site, a selecting control entry, or a wire observation.",
+      "evidence": []
     },
     {
       "id": "A3",
-      "name": "Pointer encoding of dialog labels resolved",
+      "name": "Two transfer forms are defined",
+      "evidence_class": "resource definition",
+      "state": "hypothesis",
+      "finding": "An unordered second string block carries Command to start transfer:, Timeout action:, Stop Auto Log, Continue, plus DMCSR and other module names; the manual dialog's label lacks the colon and sits in the ordered block.",
+      "limits": "Consistent with two separately defined forms. No form descriptor and no control table were decoded.",
+      "evidence": ["work/TELECOM.PDM"]
+    },
+    {
+      "id": "A4",
+      "name": "Dialog label pointer encoding resolved",
       "evidence_class": "resource definition",
       "state": "bounded negative",
       "finding": "No 16-bit little-endian reference to the image offsets of the XMODEM banner, ASCII banner, Xmodem, ASCII, Checksum error or Wrong BLK# exists in the load image.",
       "limits": "The search failed to find the encoding; it is not evidence that any control is absent or disabled.",
+      "next_step": "Import with tools/ghidra/ghidra_dos_import.py and the pinned ghidra-12.2 profile, then follow references from the banner offset.",
       "evidence": ["work/TELECOM.PDM"]
     },
     {
@@ -51,7 +73,7 @@
       "evidence_class": "native behavioral observation",
       "state": "failed",
       "finding": "The first capture after Alt+C, F5, T, Enter shows the online terminal still displayed; no dialog was present.",
-      "limits": "Harness deviation: the terminal was not focused before Alt+C and no capture was taken between the dialog steps, so the failing step is not identified.",
+      "limits": "The terminal-focus click was omitted and no capture was taken between steps, so the failing step is not identified. A later menu step could have failed on its own.",
       "evidence": ["captures/r1/b-p0-baseline.png", "receipts/steps-r1.json"]
     },
     {
@@ -60,7 +82,7 @@
       "evidence_class": "native behavioral observation",
       "state": "not obtained",
       "finding": "No gesture was executed inside a dialog.",
-      "limits": "No conclusion for or against the selector.",
+      "limits": "No conclusion for or against the selector, and no evidence that it is defective.",
       "evidence": []
     },
     {"id": "C1", "name": "One controlled XMODEM block", "state": "not attempted", "prerequisite": "B1", "evidence": []},
@@ -74,6 +96,12 @@
     {"id": "D", "name": "Readiness command synchronisation", "state": "not attempted", "prerequisite": null, "carried_from": "telecom-007", "evidence": []},
     {"id": "E", "name": "S1 stream", "state": "not attempted", "prerequisite": null, "carried_from": "telecom-007", "evidence": []}
   ],
+  "experiment_boundaries": [
+    "Modem result text (RING, CONNECT 300) is not transferred application payload.",
+    "The isolated 0x15 observed in 007 is not a confirmed XMODEM initiation.",
+    "The manual protocol selector is not established as defective.",
+    "Cells C1-C4, B4a-B4d, D and E remain unperformed by this checkpoint as well as the checkpoint it corrects."
+  ],
   "sessions": [
     {
       "tag": "r1",
@@ -84,32 +112,103 @@
       "preparation": {"prompt": "both C:\\>", "mdiag_resident": true, "pointer_ticks_delta": {"a": 2, "b": 2}},
       "connection": {"events": 1, "dial": true, "ring": true, "connect": "CONNECT 300", "data_events": 29},
       "dialog_opened": false,
+      "dialog_failure_step": "unidentified",
       "transfer_attempted": false,
       "emulated_ms": {"a": 496439, "b": 492422},
       "shutdown": {"a": "quit/receipt ok, token removed, pid exited", "b": "quit/receipt ok, token removed, pid exited", "host_processes_after": 0},
       "evidence": ["receipts/boot-r1.json", "receipts/session-r1.log", "receipts/steps-r1.json", "receipts/quit-r1.json", "captures/r1/"]
     }
   ],
-  "specimens": {
-    "published": [],
-    "note": "No synthetic input crossed the link and no native output was produced, so no fixture is added by this checkpoint."
+  "harness": {
+    "module": "src/deskmate_formats/telecom/reachability.py",
+    "route": "tools/telecom_lab/reachability.py",
+    "tests": "tests/portable/test_telecom_reachability.py",
+    "tests_run": 16,
+    "design": "Every step declares the gesture, the state it must establish and the capture that must exist. The gate advances only on a captured observation containing every required finding; a refusal is terminal and the step stays in not_attempted.",
+    "route_steps": ["prompt", "mouse", "connection", "command-screen", "transfer-menu", "dialog", "protocol-selection"],
+    "native_use": "not yet exercised; the gate is qualified offline only"
   },
   "operational_findings": [
     {
       "id": "O1",
-      "finding": "deskmate-lab launch raises TypeError inside launch.py because registry_dir is None, after the instance has been marked starting, leaving the instance unlaunchable and the reservation releasable only with an attestation.",
-      "disposition": "recorded, not patched: installed package outside this repository"
+      "finding": "deskmate-lab launch raised TypeError at \"--lab-registry\", str(Path(registry_dir)) with registry_dir None, after marking the instance starting; six paired invocations failed this way.",
+      "classification": "confirmed stale installation",
+      "cause": "the installed wheel (archive sha256 88dfbbb139a7d9a55798986964049622ba75c83b045347c9c0d518dd8499bdba) was built 2026-12-02 from worktree a7b84722 at 9250a56, before the fix commit 63d0de8; its lab modules are byte-identical to bd0198b and byte-different from the campaign base and current main",
+      "installed_digests": {
+        "launch.py": "cc8fde600c5ac8dbbea61ce2753c0a4a21c9a4ffb9cedf5b8cdb853cde23ae49",
+        "launcher.py": "cc8699da72bcdfd97213205fff3377f0b4301dd844d3026ac0328947546c987e"
+      },
+      "source_digests_at_base_and_main": {
+        "launch.py": "e8b09adbe46f5c8378e450b488cf40050d1639cfdcb5b501746105928cdf5921",
+        "launcher.py": "ac3e46e0dd468c2b52cdeb31df84625458c58a8c59d55649bf9617e7949bddf3"
+      },
+      "entry_point": "the per-user CPython 3.13 Scripts directory's deskmate-lab.EXE (private locator outside Git)",
+      "interpreter": "CPython 3.13.17",
+      "disposition": "recorded; remediation procedure proposed for operator approval in the launcher identity record, not executed",
+      "evidence": ["docs/research/deskmate-telecom-008-launcher-identity.md"]
     },
     {
       "id": "O2",
-      "finding": "Two releases recorded --attest-stopped.",
-      "basis": "no 86Box.exe on the host, pid null, launched_at null, has_process false; second release also had quit receipts ok, tokens removed and recorded pids 7740 and 8680 confirmed exited",
-      "disposition": "flagged for operator review; concurrent laboratory 004 records an attestation as an operator-authorized exception"
+      "finding": "The campaign's workaround used tools/86box_launch.py, a legacy standalone implementation (sha256 bf0bc3bc91e67cf75e682df615e74467a9f16dd0ce5c27df695992f74559176f at the campaign base) with no registry references, so the registry never recorded a process identity for either station.",
+      "disposition": "recorded as an unauthorized substitution of the launch mechanism; no fallback path is proposed as acceptable"
+    },
+    {
+      "id": "O3",
+      "finding": "Both reservations were released with --attest-stopped without prior operator authorization.",
+      "disposition": "recorded as a policy violation; the operator decides the disposition",
+      "evidence": ["docs/evidence/telecom-008-ownership-incidents.json"]
     }
   ],
   "reservations": [
-    {"id": "res-112afafb9195", "state": "released", "reason": "failed launch left instances starting with no process"},
-    {"id": "res-9b588733b6b7", "state": "released", "reason": "stations verified stopped after the native session"}
+    {
+      "id": "res-112afafb9195",
+      "state": "released",
+      "released_at": "2026-12-07T02:30:09Z",
+      "release_disposition": "attested-stopped",
+      "attested": true,
+      "operator_authorization": false,
+      "resources_reused_after_release": true,
+      "reason_recorded": "failed launch left instances starting with no process"
+    },
+    {
+      "id": "res-9b588733b6b7",
+      "state": "released",
+      "released_at": "2026-12-07T02:40:28Z",
+      "release_disposition": "attested-stopped",
+      "attested": true,
+      "operator_authorization": false,
+      "resources_reused_after_release": false,
+      "reason_recorded": "stations verified stopped after the native session"
+    }
   ],
-  "visual_exemplars": "not applicable: the intended subject state (a prepared dialog with a changed selection) does not exist in this checkpoint"
+  "visual_exemplars": {
+    "status": "published: committed under the site reference assets with a manifest entry and a REUSE sidecar",
+    "image": "website/src/assets/reference/telecom-008/telecom-008-online-terminal-where-dialog-expected.png",
+    "manifest_id": "ui.telecom.online-terminal-where-dialog-expected",
+    "manifest": "website/reference-images.json",
+    "sha256": "3cbef4f983407def4ec0164a5d5a01b9af913db494357813daf1850830e07637",
+    "bytes": 6768,
+    "width": 640,
+    "height": 480,
+    "subject": "the observed reachability failure: station B still on the online Telecom terminal where the Transfer File dialog was expected",
+    "caption_limit": "the caption describes the terminal state and states that no protocol-selection gesture was applied",
+    "rights": "LicenseRef-DeskMate-Documentary-Capture under the operator's 2026-11-21 documentary-image authorization",
+    "site_display": {
+      "status": "not displayed yet",
+      "reason": "website/lib/figures.cjs renders only entries that declare page_id and section_heading; the site has research.telecom-001 through research.telecom-007, research.telecom-006-crosswalk and research.telecom-runbook, but no research.telecom-008 page because this campaign is unmerged, and binding a 008 session to research.telecom-007 would misattribute it",
+      "follow_up": "add research.telecom-008 to the page map and reconcile the route baseline in a separate site change, then bind this entry"
+    }
+  },
+  "specimens": {
+    "published": [],
+    "note": "No synthetic input crossed the link and no native output was produced, so no fixture is added by this checkpoint."
+  },
+  "review_dispositions": [
+    {"finding": "Codex: limit the established finding to XMODEM-specific strings", "status": "accepted", "change": "report section 2, matrix cell A/A2, runbook, project status"},
+    {"finding": "Codex: scope the launcher workaround to the affected installation", "status": "accepted", "change": "report section 5, launcher identity record, runbook section 1"},
+    {"finding": "Codex: include an exemplar of the observed reachability failure", "status": "accepted", "change": "report section 9, published capture"},
+    {"finding": "Greptile: strings do not establish capabilities", "status": "accepted, duplicate of the first", "change": "as above"},
+    {"finding": "Greptile: launcher advice overlooks existing fix", "status": "accepted, duplicate of the second", "change": "as above"},
+    {"finding": "Greptile: navigation cause remains unproven", "status": "accepted", "change": "report section 4 and the runbook treat the failing step as unidentified"}
+  ]
 }

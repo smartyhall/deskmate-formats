@@ -3222,6 +3222,20 @@
       "rights_note": "Native Express Publisher 1.00 framebuffer capture, unaltered, showing this campaign’s own synthetic page text and vendor face names. Historical UI documentation under the operator’s 2026-11-21 authorization. Original interface: Power Up! Software Corporation and Tandy Corporation. Original vendor rights are retained.",
       "page_id": "research.express-publisher-catalogue-registration-20261202",
       "section_heading": "Express Publisher catalogue membership and application-level typeface qualification (FR-07C)"
+    },
+    {
+      "id": "ui.telecom.online-terminal-where-dialog-expected",
+      "path": "telecom-008/telecom-008-online-terminal-where-dialog-expected.png",
+      "sha256": "3cbef4f983407def4ec0164a5d5a01b9af913db494357813daf1850830e07637",
+      "source_sha256": "3cbef4f983407def4ec0164a5d5a01b9af913db494357813daf1850830e07637",
+      "size": 6768,
+      "width": 640,
+      "height": 480,
+      "origin": "documentary-software-ui-capture",
+      "source_id": "telecom-008-session-r1-reachability",
+      "caption": "DeskMate Telecom 03.05 on disposable station B at the first capture after the intended Alt+C, F5, T, Enter sequence in session r1: the application is still on its online terminal, having shown RING and CONNECT 300 from the campaign's own virtual modem, with Commands Alt+C and On Line in the status bar. No Transfer File dialog opened and no protocol-selection gesture was applied.",
+      "alt": "Blue terminal screen with the yellow words RING and CONNECT 300 at the upper left, an otherwise empty terminal area, and a yellow status bar reading Commands Alt+C on the left and On Line on the right.",
+      "rights_note": "Native DeskMate Telecom framebuffer capture, unaltered, showing this campaign's own synthetic station input and its virtual modem's result text. Published under the operator's 2026-11-21 documentary-image authorization. Original interface: Tandy Corporation. Original vendor rights are retained and are not covered by the project's GPL or Creative Commons offers."
     }
   ]
 }
