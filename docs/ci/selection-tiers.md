@@ -92,3 +92,21 @@ A reduced run also lists every selected and every omitted module in the
   which modules ran; reuse that wording.
 - `docs/research/ci-opt-003-selective-testing-20261207.md` records what is qualified
   and what is not. Hosted behaviour remains the integration reviewer's check.
+
+## Selected-runner import semantics
+
+The reduced step runs bare module names with `tests/portable` and the repository
+root on the path, because that is the import environment ordinary unittest
+discovery establishes. Do not "fix" a `ModuleNotFoundError` in a selected run by
+adding package prefixes or `__init__.py` files: the portable tests deliberately
+import their sibling helpers by bare name, and a dotted identity would both break
+those imports and let one module be imported twice.
+
+## Changed test modules are dependency seeds
+
+A portable test module can export helpers other portable tests import
+(`test_telecom_verify_transfer` uses `build_image` from `test_telecom_fatdisk`).
+A change to any test module therefore selects that module, its importers and their
+importers, in the same closure a source change uses. If a reviewer sees a test
+module changed without its importers in the selection, the dependency inventory is
+wrong, not the expectation.

@@ -184,15 +184,60 @@ def _dotted_context(name: str, is_package: bool) -> str:
     return name.rpartition(".")[0]
 
 
+def module_aliases(*tables: dict[str, str]) -> dict[str, str]:
+    """Map repository-qualified dotted names onto graph node names.
+
+    ``tests/portable`` and ``tools`` are namespace directories, not packages, so
+    a test can reach a sibling as ``test_calendar``, as
+    ``tests.portable.test_calendar`` or as ``from tools.archive import
+    document_catalog``. The graph keys every test, helper and tool by stem; this
+    table lets a package-qualified import resolve to that same node instead of
+    being dropped. A stem shared by two files stays unaliased rather than
+    guessing which file the import meant.
+    """
+    aliases: dict[str, str] = {}
+    for table in tables:
+        seen: dict[str, list[str]] = {}
+        for name, path in table.items():
+            seen.setdefault(Path(path).stem, []).append(name)
+        for name, path in table.items():
+            if len(seen[Path(path).stem]) != 1:
+                continue
+            parts = list(Path(path).with_suffix("").parts)
+            if parts and parts[-1] == "__init__":
+                parts = parts[:-1]
+            if parts:
+                aliases[".".join(parts)] = name
+    return aliases
+
+
+def _alias_target(candidate: str, aliases: dict[str, str]) -> str | None:
+    """Return the node a dotted candidate names, allowing a member suffix.
+
+    ``from tools.archive.document_catalog import SCHEMA`` builds the candidate
+    ``tools.archive.document_catalog.SCHEMA``; the longest dotted prefix that is
+    a module in the inventory is the dependency that import reaches.
+    """
+    parts = candidate.split(".")
+    for cut in range(len(parts), 0, -1):
+        node = aliases.get(".".join(parts[:cut]))
+        if node is not None:
+            return node
+    return None
+
+
 def imported_names(
     tree: ast.Module, name: str, is_package: bool, known: set[str],
+    aliases: dict[str, str] | None = None,
 ) -> set[str]:
     """Resolve the imports of one module against the set of known node names.
 
     Absolute imports keep the dotted name GitHub checks out; relative imports are
     resolved against the importing module's package. A ``from package import
     submodule`` resolves to ``package.submodule`` when that module exists and to
-    ``package`` otherwise, because both are real dependencies.
+    ``package`` otherwise, because both are real dependencies. ``aliases`` maps
+    repository-qualified names (``tests.portable.test_x``, ``tools.a.b``) onto
+    the stem-keyed node the graph uses for that file.
     """
     found: set[str] = set()
 
@@ -201,6 +246,11 @@ def imported_names(
             probe = candidate + suffix
             if probe in known:
                 found.add(probe)
+                return
+        if aliases:
+            node = _alias_target(candidate, aliases)
+            if node is not None:
+                found.add(node)
                 return
         parent = candidate.rpartition(".")[0]
         if parent in known:
@@ -389,6 +439,7 @@ class DependencyGraph:
         self.helpers: dict[str, str] = {}
         self.tools: dict[str, str] = {}
         self.fixture_modules: dict[str, str] = {}
+        self.aliases: dict[str, str] = {}
         for path in _test_files(self.root):
             relative = _relative(self.root, path)
             if path.name.startswith("test"):
@@ -403,6 +454,12 @@ class DependencyGraph:
         if fixtures_directory.is_dir():
             for path in sorted(fixtures_directory.rglob("*.py")):
                 self.fixture_modules[path.stem] = _relative(self.root, path)
+
+        # Package-qualified spellings of the same file. Built before the scan so
+        # every import edge is resolved against one table.
+        self.aliases = module_aliases(
+            self.tests, self.helpers, self.tools, self.fixture_modules,
+        )
 
         self.dependencies: dict[str, set[str]] = {}
         self.paths: dict[str, set[str]] = {}
@@ -431,7 +488,7 @@ class DependencyGraph:
             tree = _parse(path)
             is_package = path.name == "__init__.py"
             strings = _strings(tree)
-            edges = imported_names(tree, name, is_package, known)
+            edges = imported_names(tree, name, is_package, known, self.aliases)
             edges |= _module_mentions(strings, self.source)
             loads = _dynamic_load_targets(tree)
             edges |= _file_mentions(loads, self.helpers)
@@ -447,11 +504,14 @@ class DependencyGraph:
                 path = self.root / relative
                 text = _text(path)
                 tree = _parse(path)
-                edges = imported_names(tree, name, False, known)
+                edges = imported_names(
+                    tree, name, False, known, self.aliases,
+                )
                 strings = _strings(tree)
                 edges |= _module_mentions(strings, self.source)
                 loads = _dynamic_load_targets(tree)
                 edges |= _file_mentions(loads, self.helpers)
+                edges |= _file_mentions(loads, self.tests)
                 edges |= _file_mentions(loads, self.tools)
                 edges |= _file_mentions(loads, self.fixture_modules)
                 edges.discard(name)
@@ -508,9 +568,12 @@ class DependencyGraph:
         """Return every test module the dependency analysis requires.
 
         A changed source, helper or tool module contributes its reverse import
-        closure. A changed test contributes itself and everything the code it
-        imports depends on. A changed data path contributes the tests that name
-        it. Tests with unresolved dependency shapes are always included.
+        closure. A changed test is selected and is *also* a seed: portable tests
+        export helpers other tests import (``test_telecom_verify_transfer``
+        reuses ``build_image`` from ``test_telecom_fatdisk``), so a change to one
+        test module must bring its importers with it even when no production
+        module changed. A changed data path contributes the tests that name it.
+        Tests with unresolved dependency shapes are always included.
         """
         required: set[str] = set(CONTRACT_TESTS) & set(self.tests)
         required |= set(self.globals)
@@ -519,7 +582,9 @@ class DependencyGraph:
             if path in self.source_by_path:
                 seeds.add(self.source_by_path[path])
             elif path in self.tests.values():
-                required.add(self._test_for_path(path))
+                name = self._test_for_path(path)
+                required.add(name)
+                seeds.add(name)
             else:
                 for table in (self.helpers, self.tools, self.fixture_modules):
                     if path in table.values():
@@ -577,9 +642,10 @@ class DependencyGraph:
     def inventory(self) -> dict:
         """Return the reproducible, machine-readable dependency inventory."""
         return {
-            "schema_version": 1,
+            "schema_version": 2,
             "generator": "tools/ci_test_dependencies.py",
             "contract_tests": list(CONTRACT_TESTS),
+            "module_aliases": dict(sorted(self.aliases.items())),
             "unresolved_dependency_tests": list(self.globals),
             "unresolved_markers": list(UNRESOLVED_MARKERS),
             "isolated_groups": {
@@ -634,7 +700,11 @@ def selection_dotted(tests: set[str]) -> list[str]:
 
 
 def discover_modules(root: Path | str = Path(".")) -> list[str]:
-    """Return the dotted names unittest discovery would import."""
+    """Return the manifest name for every portable test module.
+
+    Discovery itself imports these by bare stem; the manifest records the
+    package-qualified spelling and ``tools/run_ci_selection.py`` maps it back.
+    """
     return selection_dotted({path.stem for path in _test_files(Path(root))})
 
 

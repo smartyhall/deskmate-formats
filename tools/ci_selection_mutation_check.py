@@ -27,6 +27,8 @@ import subprocess
 import sys
 
 import ci_scope
+import ci_test_dependencies as dependencies
+import run_ci_selection
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -72,11 +74,20 @@ def selection_for(path: str) -> list[str]:
 
 
 def run(modules: list[str], timeout: int) -> dict:
-    environment = dict(os.environ)
-    environment["PYTHONPATH"] = str(ROOT / "src")
+    # Same execution semantics as the selected-scope runner: bare module names,
+    # with ``tests/portable`` on the path so portable sibling imports resolve.
+    # Loading ``tests.portable.test_x`` here would exercise an import environment
+    # no required context ever uses.
+    names = [run_ci_selection.bare_module(module) for module in modules]
+    if any(name is None for name in names):
+        raise SystemExit(f"unexpected module reference in {modules!r}")
+    environment = run_ci_selection.execution_environment()
+    environment["PYTHONPATH"] = os.pathsep.join([
+        environment["PYTHONPATH"], str(ROOT / "src"),
+    ])
     try:
         completed = subprocess.run(
-            [sys.executable, "-m", "unittest", *modules],
+            [sys.executable, "-m", "unittest", *names],
             cwd=ROOT, capture_output=True, text=True, env=environment,
             timeout=timeout,
         )
@@ -94,6 +105,102 @@ def run(modules: list[str], timeout: int) -> dict:
         "timed_out": False,
         "output_tail": "\n".join(completed.stderr.strip().splitlines()[-6:]),
     }
+
+
+class _DirectSelectionOnly(dependencies.DependencyGraph):
+    """The previous behaviour: a changed test is selected but not a seed."""
+
+    def required_tests(self, changed: list[str] | set[str]) -> set[str]:
+        by_path = {path: name for name, path in self.tests.items()}
+        changed = list(changed)
+        plain = [path for path in changed if path not in by_path]
+        required = super().required_tests(plain)
+        required |= {by_path[path] for path in changed if path in by_path}
+        return required
+
+
+REVERSE_DEPENDENCY_CONTROL = {
+    "id": "telecom-test-helper-consumer",
+    "path": "tests/portable/test_telecom_fatdisk.py",
+    "dependent": "test_telecom_verify_transfer",
+    # A helper that writes the payload prefix and zeroes the rest: the provider's
+    # own tests read five bytes, so they still pass, while the consumer, which
+    # verifies a 28-byte payload digest, must fail.
+    "find": "image[start:start + len(payload)] = payload",
+    "replace": (
+        "image[start:start + len(payload)] = payload[:5] + "
+        "bytes(len(payload) - 5)"
+    ),
+    "defect": "the shared image builder truncates the payload after five bytes",
+}
+
+
+def reverse_dependency_control(timeout: int) -> dict:
+    """Check that a changed test's importers are selected, and only because of it."""
+    control = REVERSE_DEPENDENCY_CONTROL
+    graph = dependencies.DependencyGraph(ROOT)
+    modules = dependencies.selection_dotted(graph.required_tests([control["path"]]))
+    removed = dependencies.selection_dotted(
+        _DirectSelectionOnly(ROOT).required_tests([control["path"]])
+    )
+    selected = f"tests.portable.{control['dependent']}" in modules
+    removed_selection = f"tests.portable.{control['dependent']}" not in removed
+    path = ROOT / control["path"]
+    original = path.read_bytes()
+    needle = control["find"].encode("utf-8")
+    replacement = control["replace"].encode("utf-8")
+    result = {
+        "id": control["id"],
+        "changed_path": control["path"],
+        "dependent": control["dependent"],
+        "mutation": {"find": control["find"], "replace": control["replace"]},
+        "defect": control["defect"],
+        "selected_module_count": len(modules),
+        "selection_includes_dependent": selected,
+        "selection_without_reverse_dependencies_omits_dependent": removed_selection,
+    }
+    if needle not in original:
+        result.update({
+            "disposition": "unavailable",
+            "reason": "mutation site not found; the helper changed under the control",
+        })
+        return result
+    baseline = run(modules, timeout)
+    removed_baseline = run(removed, timeout)
+    try:
+        path.write_bytes(original.replace(needle, replacement, 1))
+        mutated = run(modules, timeout)
+        mutated_without = run(removed, timeout)
+    finally:
+        path.write_bytes(original)
+    detected = baseline["returncode"] == 0 and (
+        mutated["timed_out"] or mutated["returncode"] != 0
+    )
+    # The control must fail when the reverse-dependency behaviour is removed:
+    # without the dependent module in the selection the defect goes unseen.
+    removal_matters = (
+        removed_selection
+        and removed_baseline["returncode"] == 0
+        and not mutated_without["timed_out"]
+        and mutated_without["returncode"] == 0
+    )
+    result.update({
+        "baseline": baseline,
+        "mutated": mutated,
+        "without_reverse_dependencies": {
+            "selection_includes_dependent": False,
+            "baseline": removed_baseline,
+            "mutated": mutated_without,
+        },
+        "restored": path.read_bytes() == original,
+        "detected": detected,
+        "removal_of_reverse_dependencies_misses_the_defect": removal_matters,
+        "disposition": (
+            "detected" if detected and removal_matters
+            and path.read_bytes() == original else "missed"
+        ),
+    })
+    return result
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -155,12 +262,26 @@ def main(argv: list[str] | None = None) -> int:
             f"baseline={baseline['returncode']} mutated={mutated['returncode']} "
             f"{results[-1]['disposition']}"
         )
+    reverse = None
+    if (arguments.only is None
+            or REVERSE_DEPENDENCY_CONTROL["id"] in arguments.only):
+        reverse = reverse_dependency_control(arguments.timeout)
+        if reverse["disposition"] != "detected":
+            failed += 1
+        print(
+            f"{reverse['id']:32s} modules={reverse['selected_module_count']:3d} "
+            f"dependent={reverse['selection_includes_dependent']} "
+            f"removal-misses={reverse.get('removal_of_reverse_dependencies_misses_the_defect')} "
+            f"{reverse['disposition']}"
+        )
+
     output = {
-        "schema_version": 1,
+        "schema_version": 2,
         "generated_at_utc": datetime.now(timezone.utc).strftime(
             "%Y-%m-%dT%H:%M:%SZ"
         ),
         "generator": "tools/ci_selection_mutation_check.py",
+        "reverse_dependency_control": reverse,
         "limitations": (
             "One semantic mutation per format group, on this host and interpreter, "
             "against the selected set only. It demonstrates detection, not the "

@@ -8,16 +8,26 @@ dependency inventory (`tools/ci_test_dependencies.py`) derives every portable
 test's source, helper, fixture and path-literal dependencies and marks the six
 shapes it cannot resolve as required by every selection; the classifier
 (`tools/ci_scope.py`, selection-manifest schema 2) can therefore narrow a diff to
-the documentation consumers (16 of 165 modules) or to one qualified format
-group's reverse import closure (13–43 modules) and recomputes that selection from
+the documentation consumers (17 of 166 modules) or to one qualified format
+group's reverse import closure (15–45 modules) and recomputes that selection from
 the recorded changed paths before a required context runs anything. Fifteen
 replayed cases, including PR #275 and #276, agree with their reviewed
 expectations. Fixtures, deletions, shared modules, Supervisor code, packaging, CI
 infrastructure, licensing and governance files, mixed campaigns and unknown
 paths still run the whole inventory, and scheduled and manual runs never reduce
 it. The four required contexts, the nightly schedule, the manual full dispatch,
-REUSE and the repository audit are unchanged. Hosted behaviour and two of three
-semantic mutation controls remain for independent review; nothing is merged.
+REUSE and the repository audit are unchanged.
+
+The 2026-12-08 correction fixed two executed-correctness defects found in review:
+the selected-scope runner now imports modules under the bare identity ordinary
+discovery uses (a Calendar-only selection no longer fails on `synthetic` or
+`calendar_corpus`), and a changed portable test module is now a dependency seed,
+so tests reusing its helpers are selected. Replayed cases were recomputed rather
+than reused. Local selected-scope execution is qualified on CPython 3.13 only
+and `test_supervisor_s2_live` blocks on this host without a live S2 peer; hosted
+reduced execution is **not** qualified, and
+[the hosted procedure](docs/ci/hosted-qualification-procedure.md) must pass in
+all four required contexts before reduced routing is enabled. Nothing is merged.
 
 ## Archival research 006 — runtime services and format crosswalk — 2026-12-02
 

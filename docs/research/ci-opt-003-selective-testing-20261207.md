@@ -389,3 +389,97 @@ the independent reviewer's hosted run is the authoritative packaging check.
    `.license` sidecar in a documentation-only PR).
 3. Confirm the artifact download still succeeds for a selected-scope run.
 4. Re-read ruleset 26284411 before merge (read-only).
+
+## 13. Correction 2026-12-08 (independent review)
+
+Two review findings were valid and are corrected on this branch. Both concerned
+executed correctness rather than selection construction.
+
+### 13.1 The selected runner did not reproduce discovery import semantics
+
+`tools/run_ci_selection.py` executed `python -m unittest tests.portable.test_x`.
+Ordinary discovery runs `python -m unittest discover -s tests/portable`, which puts
+`tests/portable` on `sys.path` and imports each module by its **bare** name
+(`test_calendar`). Portable tests rely on that: `test_calendar.py` imports
+`synthetic`, `test_calendar_corpus.py` imports `calendar_corpus`, and
+`test_telecom_verify_transfer.py` imports `test_telecom_fatdisk`. Under the dotted
+name those imports raised `ModuleNotFoundError`, so a Calendar-only selection
+could not have executed at all. Worse, a module imported by a sibling would have
+existed under two identities, so its tests could run twice.
+
+The runner now validates the manifest's dotted names, maps each to its bare
+discovery identity, refuses duplicates of that identity, and executes
+`python -m unittest -v <bare names...>` from the repository root with
+`tests/portable`, the root and any inherited `PYTHONPATH` (relative entries
+resolved against the root) on the path. It still executes exactly the validated
+inventory, and a failure propagates the unittest status unchanged.
+
+Regression qualification: `tests/portable/test_ci_selected_runner.py` executes the
+real runner in a subprocess against a throwaway checkout, covering a bare sibling
+helper, a test importing another test module, a single module identity (an
+import-time record proves the provider is imported once), a project package
+import, a failing selected test, accurate omitted reporting, and six fail-closed
+manifest shapes.
+
+### 13.2 Changed test modules were not reverse-dependency seeds
+
+`DependencyGraph.required_tests` selected a changed test module but did not add it
+to the closure seeds, so a test that reuses a helper **from another test module**
+was omitted. The reviewed counterexample is real:
+`test_telecom_verify_transfer` imports `build_image` from `test_telecom_fatdisk`;
+a change to the provider selected 14 modules and left the consumer out.
+
+Changed test modules are now seeds as well as selected modules, so their direct
+and transitive importers are selected even when no production module changed.
+Package-qualified spellings (`tests.portable.test_x`, `tools.archive.x`) resolve
+onto the same nodes through a new alias table, and literal dynamic imports of a
+test module are edges too. Where a shape still cannot be resolved the test remains
+in the always-selected set, and the full suite remains the answer for anything the
+classifier cannot justify.
+
+### 13.3 Recomputed inventories and replay
+
+Recomputed with the corrected resolver (this revision):
+
+| Group | Selected modules (was) | Group closure (was) |
+| --- | --- | --- |
+| calendar | 45 (44) | 35 (35) |
+| addressbook | 33 (33) | 24 (24) |
+| telecom | 31 (31) | 22 (22) |
+| draw | 23 (23) | 14 (14) |
+| filer | 22 (22) | 14 (14) |
+| worksheet | 20 (20) | 11 (11) |
+| text | 24 (24) | 24 (24) |
+| corkboard | 14 (14) | 5 (5) |
+| print-companion | 14 (14) | 5 (5) |
+| documentation | 17 (17) | — |
+
+The only selection that changes is a changed **test** module: the telecom
+counterexample grows from 14 to 15 modules and now contains
+`tests.portable.test_telecom_verify_transfer`. Group closures for source changes
+are unchanged, so the expected execution cost of every previously measured case is
+unchanged; the replay was nonetheless re-executed, not reused.
+
+Replay: `docs/evidence/ci-opt-003-selection-replay-20261208.json`, 15 of 15
+agree. Twelve of those cases are full-suite selections and therefore gained the
+new `tests.portable.test_ci_selected_runner` module (a new module in the
+inventory, not a dependency change). The three reduced cases are unchanged apart
+from that module appearing where the full inventory is selected. Two cases
+(`pr-208-prose-only`, `pr-275-express-publisher`, `pr-276-concurrent-laboratory`)
+are measured historical pull requests; the remainder are path sets derived from a
+named pull request, and are labelled `kind: paths` in the evidence.
+
+### 13.4 Qualification status
+
+Local: see `docs/evidence/ci-opt-003-selected-execution-qualification-20261208.json`
+and `docs/evidence/ci-opt-003-selection-mutations-reverse-dependency-20261208.json`.
+Hosted: not exercised. The procedure is
+`docs/ci/hosted-qualification-procedure.md`. Reduced routing must not be described
+as qualified, nor enabled by policy change, until a real pull request has passed
+that procedure in all four required contexts.
+
+Local limitation found while qualifying: `test_supervisor_s2_live` (a
+documentation consumer) blocks for more than 90 seconds on this host with no live
+S2 peer, so a documentation or Calendar selection cannot complete here without a
+timeout. That is an environment limit, not a selection result; it is recorded
+rather than hidden, and this host exercised only CPython 3.13.

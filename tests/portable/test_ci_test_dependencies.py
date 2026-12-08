@@ -35,7 +35,8 @@ class InventoryCoverageTests(unittest.TestCase):
 
     def test_inventory_is_serialisable_and_names_its_limits(self):
         inventory = GRAPH.inventory()
-        self.assertEqual(inventory["schema_version"], 1)
+        self.assertEqual(inventory["schema_version"], 2)
+        self.assertIn("tests.portable.test_calendar", inventory["module_aliases"])
         self.assertEqual(inventory["contract_tests"],
                          list(dependencies.CONTRACT_TESTS))
         self.assertTrue(inventory["unresolved_dependency_tests"])
@@ -55,6 +56,24 @@ class InventoryCoverageTests(unittest.TestCase):
     def test_changed_test_requires_itself(self):
         required = GRAPH.required_tests(["tests/portable/test_worksheet_native.py"])
         self.assertIn("test_worksheet_native", required)
+
+    def test_changed_test_requires_the_tests_that_reuse_its_helpers(self):
+        # The reviewed counterexample: ``test_telecom_verify_transfer`` imports
+        # ``build_image`` from ``test_telecom_fatdisk``. A change to the provider
+        # must select the consumer even though no production module changed.
+        self.assertIn("test_telecom_fatdisk",
+                      GRAPH.dependencies["test_telecom_verify_transfer"])
+        required = GRAPH.required_tests(["tests/portable/test_telecom_fatdisk.py"])
+        self.assertIn("test_telecom_verify_transfer", required)
+        self.assertIn("test_telecom_fatdisk", required)
+
+    def test_changed_test_participates_in_the_format_group_closure(self):
+        self.assertEqual(
+            GRAPH.group_for(["tests/portable/test_telecom_fatdisk.py"]), "telecom"
+        )
+        required = GRAPH.required_tests(["tests/portable/test_telecom_fatdisk.py"])
+        self.assertIn("test_telecom_verify_transfer", required)
+        self.assertIn("test_repository_audit", required)
 
     def test_prose_change_requires_documentation_consumers_only(self):
         required = GRAPH.required_tests(
@@ -182,6 +201,69 @@ class SyntheticGraphTests(unittest.TestCase):
         self.assertIn("test_app", graph.required_tests(
             ["src/deskmate_formats/app/codec.py"]
         ))
+
+    def _chain(self):
+        return self.build({
+            "src/deskmate_formats/__init__.py": "",
+            "tests/portable/test_base.py": """
+                VALUE = 1
+            """,
+            "tests/portable/test_mid.py": """
+                from test_base import VALUE
+            """,
+            "tests/portable/test_leaf.py": """
+                import test_mid
+            """,
+        })
+
+    def test_changed_test_selects_direct_and_transitive_importers(self):
+        graph = self._chain()
+        required = graph.required_tests(["tests/portable/test_base.py"])
+        self.assertEqual(
+            {"test_base", "test_mid", "test_leaf"} - required, set()
+        )
+        self.assertIn("test_base", graph.dependencies["test_mid"])
+        self.assertIn("test_mid", graph.dependencies["test_leaf"])
+
+    def test_package_qualified_test_import_is_an_edge(self):
+        graph = self.build({
+            "src/deskmate_formats/__init__.py": "",
+            "tests/portable/test_base.py": """
+                VALUE = 1
+            """,
+            "tests/portable/test_package_qualified.py": """
+                from tests.portable import test_base
+                from tests.portable.test_base import VALUE
+            """,
+        })
+        self.assertIn("test_base",
+                      graph.dependencies["test_package_qualified"])
+        self.assertIn("test_package_qualified",
+                      graph.required_tests(["tests/portable/test_base.py"]))
+
+    def test_tool_module_import_is_an_edge(self):
+        graph = self.build({
+            "src/deskmate_formats/__init__.py": "",
+            "tools/archive/document_catalog.py": "SCHEMA = 1\n",
+            "tests/portable/test_tool_consumer.py": """
+                from tools.archive.document_catalog import SCHEMA
+            """,
+        })
+        self.assertIn("document_catalog",
+                      graph.dependencies["test_tool_consumer"])
+        self.assertIn("test_tool_consumer", graph.required_tests(
+            ["tools/archive/document_catalog.py"]))
+
+    def test_literal_dynamic_import_of_a_test_module_is_an_edge(self):
+        graph = self.build({
+            "src/deskmate_formats/__init__.py": "",
+            "tests/portable/test_provider.py": "VALUE = 1\n",
+            "tests/portable/test_loader.py": """
+                import importlib
+                module = importlib.import_module("test_provider")
+            """,
+        })
+        self.assertIn("test_provider", graph.dependencies["test_loader"])
 
     def test_ordinary_prose_mention_is_not_an_import(self):
         graph = self.build({
