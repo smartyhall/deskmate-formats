@@ -563,13 +563,14 @@
         "PRINT record/report enablement (#54)"
       ],
       "cross_version": "not compared; 3.0 guide wording differs from installed 3.05 tables",
-      "native_acceptance": "five tool-generated QRECORD databases opened in native Filer and saved with no byte changed: the empty-to-one file (2026-11-29) and four nonempty appends (2026-12-07: second record, third record, leading sort key and duplicate sort key)",
+      "native_acceptance": "five tool-generated QRECORD databases opened in native Filer and saved with no byte changed: the empty-to-one file (2026-11-29) and four nonempty appends (2026-12-07: second record, third record, leading sort key and duplicate sort key). The four append sessions ran without the mandatory mouse-readiness preflight and are disclosed as such; requalification is blocked because the lab registry refuses this campaign's branch token",
       "blockers": [
         "conditional Find operator has no qualified input path",
         "second DATA index page unmeasured for writing",
-        "the 20-tuple index rebuild rule and the 81-row second-page threshold are inferred, not bracketed by a control"
+        "the 20-tuple index rebuild rule and the 81-row second-page threshold are inferred, not bracketed by a control",
+        "the 2026-12-07 append trials lacked the 2026-12-01 mouse-readiness preflight; the corrected runner is in place but requalification is blocked by registry campaign-branch validation"
       ],
-      "next_experiment": "drive the Find operator with the qualified pointer facility and record selected/total counts; bracket the second index page with 80- and 81-record controls",
+      "next_experiment": "requalify A0-A4 with the preflight-gated runner once the campaign can be registered; then drive the Find operator with the qualified pointer facility and record selected/total counts, and bracket the second index page with 80- and 81-record controls",
       "resources": [
         "exclusive 86Box guest",
         "private F00 baseline and CARMAINT sample"

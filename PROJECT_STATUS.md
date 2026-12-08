@@ -22,6 +22,20 @@ numeric schema, Filer IDs above 255 and a cross-version comparison remain
 unperformed and are recorded as such. Four synthetic native-saved fixtures are
 published with exact hashes and provenance.
 
+**Review corrections, 2026-12-08.** Independent review found two evidence
+defects. The five trials did **not** complete the mandatory mouse-readiness
+preflight and that omission was not disclosed: the results stand as observed,
+are not relabelled as preflighted, and the runner now refuses any trial without
+a validated readiness receipt and a per-session driver-liveness check. Their
+requalification is **blocked, not performed** — the installed laboratory wheel
+is stale (pre-PR #276) and the registry refuses this campaign's branch token, so
+no campaign could be registered, no emulator was requested and no reservation
+is held. Separately, the manifest derived the record total from the appended
+value count, so A1, A3 and A4 were published as "1 selected of 1"; the
+publisher now derives the total from the saved database and reconciles it with
+the retained native observation (2 of 2). Fixture bytes and hashes are
+unchanged. See the [correction section](docs/research/filer-writer-expansion-20261207.md#status-after-independent-review-2026-12-08).
+
 ## Archival research 006 — runtime services and format crosswalk — 2026-12-02
 
 The [archival research 006 campaign](docs/research/archival-research-006-20261202.md)

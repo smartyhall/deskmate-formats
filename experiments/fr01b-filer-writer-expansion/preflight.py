@@ -1,0 +1,272 @@
+"""Qualify mouse readiness for the FR-01B native requalification.
+
+The FR-01B trials were originally performed without the mouse-readiness
+preflight that the standing policy requires. This script performs it on a
+campaign-owned derivative of the sealed one-record parent and writes the
+receipt that ``run_trial.py`` demands before any application experiment.
+
+Steps, each of which must succeed:
+
+1. rebuild the committed ``MDIAG.COM`` diagnostic and verify its published
+   digest instead of copying an unverified binary;
+2. clone the sealed parent into this campaign's own working directory
+   (a sealed baseline is never modified);
+3. within the guest, back up ``AUTOEXEC.BAT``, append the shipped
+   ``C:\\DOS\\MOUSE.COM`` so the driver loads at boot, and install ``MDIAG.COM``;
+4. **cold boot** the clone again and, before any application starts, prove the
+   driver is resident (``INT 33h`` present, diagnostic ticks advancing) and
+   measure the pointer's per-axis response with the qualified facility;
+5. write the receipt, with the base image digest the trials must descend from.
+
+    python preflight.py --controller <name> --token-file <path>
+
+The full session receipts and captures stay in the private campaign tree; the
+sanitized receipt is written beside them for publication.
+"""
+from __future__ import annotations
+
+import argparse
+from datetime import datetime, timezone
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[2]
+PRIVATE = ROOT / 'local-results' / 'fr01b'
+sys.path.insert(0, str(ROOT / 'src'))
+sys.path.insert(0, str(ROOT / 'tools'))
+sys.path.insert(0, str(ROOT / 'tools' / 'experimental'))
+
+import importlib.util  # noqa: E402
+
+_spec = importlib.util.spec_from_file_location(
+    'fr01b_run_trial', Path(__file__).with_name('run_trial.py'))
+campaign = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(campaign)
+fr01 = campaign.fr01
+from deskmate_formats.automation.client import Client  # noqa: E402
+from deskmate_formats.automation.pointer import (  # noqa: E402
+    MemoryMouseOracle, Pointer, PointerError)
+
+MDIAG_SHA256 = 'b79d1f1379cdde704c2b00c8ca51a837e836476313d0c9969794207c6bbf6066'
+EVIDENCE = PRIVATE / 'preflight'
+
+
+def build_diagnostic():
+    """Rebuild MDIAG.COM and its one-file floppy, refusing an unexpected binary."""
+    out = EVIDENCE / 'mdiag'
+    image = EVIDENCE / 'mdiag.img'
+    builder = ROOT / 'tools' / 'experimental' / 'guest_mouse_diag' / 'build.py'
+    subprocess.run([str(Path(sys.executable)), str(builder), '--out', str(out),
+                    '--floppy', str(image)], check=True, capture_output=True, text=True)
+    program = (out / 'MDIAG.COM').read_bytes()
+    actual = hashlib.sha256(program).hexdigest()
+    if actual != MDIAG_SHA256:
+        raise SystemExit(f'MDIAG.COM digest {actual} does not match the published '
+                         f'{MDIAG_SHA256}; refusing to use an unverified diagnostic')
+    return out / 'MDIAG.COM', image, actual
+
+
+def patch_actions(image):
+    """Install the diagnostic and load the shipped driver at boot."""
+    return [
+        ('step', 22000), ('type', 'VER\n'), ('step', 600), ('shot', 'dos'),
+        ('floppy', 0, str(image)), ('step', 600),
+        ('type', 'COPY A:\\MDIAG.COM C:\\DOS\\MDIAG.COM\n'), ('step', 900),
+        ('type', 'COPY C:\\AUTOEXEC.BAT C:\\AUTOEXEC.ORI\n'), ('step', 700),
+        ('type', 'ECHO MOUSE>>C:\\AUTOEXEC.BAT\n'), ('step', 700),
+        ('type', 'TYPE C:\\AUTOEXEC.BAT\n'), ('step', 900), ('shot', 'autoexec'),
+        ('type', 'VER\n'), ('step', 400), ('shot', 'patched'),
+    ]
+
+
+def verify_actions():
+    """Cold boot, then load the resident diagnostic from the DOS prompt."""
+    return [
+        ('step', 22000), ('type', 'VER\n'), ('step', 600),
+        ('type', 'TYPE C:\\AUTOEXEC.BAT\n'), ('step', 900), ('shot', 'cold-autoexec'),
+        ('type', 'MDIAG\n'), ('step', 1200), ('shot', 'mdiag'),
+        ('mouseverify', 'driver-and-pointer'),
+    ]
+
+
+def verify_pointer(client):
+    """Prove driver residency, then measure the pointer response per axis."""
+    try:
+        oracle = MemoryMouseOracle.discover(client)
+        live = oracle.verify_live()
+    except (PointerError, OSError, ValueError) as exc:
+        return {'ok': False, 'error': f'{type(exc).__name__}: {exc}'}
+    result = {'live': live, 'driver_resident': live['ticks_delta'] > 0}
+    pointer = Pointer(client, oracle=oracle, press_ms=200)
+    try:
+        origin = pointer.home()
+        calibration = pointer.calibrate()
+    except (PointerError, OSError, ValueError) as exc:
+        result['ok'] = False
+        result['error'] = f'{type(exc).__name__}: {exc}'
+        return result
+    payload = calibration.as_dict()
+    result['ok'] = bool(result['driver_resident'] and payload.get('curves'))
+    result['home'] = origin
+    result['calibration'] = {'ok': bool(payload.get('curves')),
+                             'ratio': payload.get('x_ratio'),
+                             'y_ratio': payload.get('y_ratio'),
+                             'curves': payload.get('curves'),
+                             'screen': payload.get('screen'),
+                             'clamp': payload.get('clamp'),
+                             'skipped': payload.get('skipped'),
+                             'spread': payload.get('spread'),
+                             'emulated_ms': payload.get('emulated_ms')}
+    sample = pointer.oracle.read()
+    result['post_calibration_sample'] = sample
+    return result
+
+
+def replay(machine, actions, shots):
+    token = machine / 'automation.token'
+    records = []
+    with Client(token, port=campaign.PORT, timeout=60) as client:
+        client.hold()
+        for action in actions:
+            kind = action[0]
+            if kind == 'step':
+                remaining = action[1]
+                while remaining > 0:
+                    quantum = min(1000, remaining)
+                    client.step(quantum)
+                    remaining -= quantum
+            elif kind == 'type':
+                client.type_ascii(action[1], pace_ms=85)
+            elif kind == 'tap':
+                client.tap(action[1])
+            elif kind == 'floppy':
+                client.floppy(action[1], action[2])
+            elif kind == 'shot':
+                label = action[1]
+                observation, png = client.observe(framebuffer=True)
+                path = shots / f'{label}.png'
+                path.write_bytes(png)
+                records.append({'label': label, 'ms': observation['status']['ms'],
+                                'png_sha256': hashlib.sha256(png).hexdigest()})
+            elif kind == 'mouseverify':
+                check = verify_pointer(client)
+                records.append({'label': action[1], 'check': check})
+                if not check['ok']:
+                    raise RuntimeError(f'mouse readiness failed: {check}')
+            else:
+                raise ValueError(f'unknown action {kind}')
+        status = client.status()
+        client.quit()
+    return {'shots': records, 'final_status_ms': status.get('ms')}
+
+
+def run_session(machine, actions, shots, args, *, purpose):
+    evidence = EVIDENCE / f'{purpose}-reservation.json'
+    evidence.parent.mkdir(parents=True, exist_ok=True)
+    reservation = campaign.reserve(machine, args, evidence)
+    receipt = {'purpose': purpose, 'reservation': reservation}
+    receipt['launcher'] = campaign.launcher_identity()
+    receipt['launch'] = campaign.launch_registered(args)
+    receipt['replay'] = replay(machine, actions, shots)
+    try:
+        campaign.lab_launch.shutdown(None, campaign=args.campaign,
+                                     controller=args.controller,
+                                     token_file=Path(args.token_file),
+                                     reservation=reservation,
+                                     instance=args.instance)
+        stopped = fr01.wait_stopped(machine)
+        campaign.release(reservation, args, f'mouse preflight {purpose}: verified shutdown')
+        receipt['ownership'] = {'shutdown': 'verified', 'release': 'released'}
+    except Exception as exc:
+        receipt['ownership'] = {'shutdown': 'failed', 'release': 'held',
+                                'error': f'{type(exc).__name__}: {exc}'}
+        raise
+    if not stopped:
+        raise RuntimeError('emulator did not stop; the base image was not copied')
+    return receipt
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--campaign', default=campaign.CAMPAIGN)
+    parser.add_argument('--controller', required=True)
+    parser.add_argument('--token-file', type=Path, required=True)
+    parser.add_argument('--instance', default='fr01b-preflight')
+    parser.add_argument('--ttl', type=float, default=1800)
+    parser.add_argument('--port', type=int, default=campaign.PORT)
+    args = parser.parse_args(argv)
+    args.reservation = None
+    EVIDENCE.mkdir(parents=True, exist_ok=True)
+    shots = EVIDENCE / 'shots'
+    shots.mkdir(parents=True, exist_ok=True)
+    program, image, program_sha256 = build_diagnostic()
+    identity = campaign.launcher_identity()
+    problems = campaign.launcher_problems(identity)
+    if problems:
+        raise SystemExit('launcher identity check failed:\n  ' + '\n  '.join(problems))
+    platform_build = fr01.parent_dir('qrecord-one') / fr01.IMG
+    base = fr01.WORK_ROOT / campaign.BASE_NAME
+    if not base.exists():
+        base = fr01.clone('qrecord-one', campaign.BASE_NAME)
+    patch_receipt = run_session(base, patch_actions(image),
+                                shots, args, purpose='patch')
+    verify_receipt = run_session(base, verify_actions(), shots, args, purpose='verify')
+    check = next(record['check'] for record in verify_receipt['replay']['shots']
+                 if record['label'] == 'driver-and-pointer')
+    calibration = check['calibration']
+    receipt = {
+        'kind': campaign.PREFLIGHT_KIND,
+        'version': 1,
+        'campaign': campaign.CAMPAIGN,
+        'created_at': datetime.now(timezone.utc).isoformat(timespec='seconds'),
+        'ok': bool(check['ok'] and calibration['ok']),
+        'base': {'name': campaign.BASE_NAME,
+                 'parent': 'rsx-filer-text-20261117-f-clean-one',
+                 'image': fr01.IMG,
+                 'sha256': fr01.sha256(base / fr01.IMG)},
+        'platform_parent_sha256': fr01.sha256(platform_build),
+        'launcher': identity,
+        'diagnostic': {'program': program.name, 'sha256': program_sha256,
+                       'source': 'tools/experimental/guest_mouse_diag'},
+        'driver': {'name': 'Logitech Mouse 6.00',
+                   'file': 'C:\\DOS\\MOUSE.COM',
+                   'startup': 'appended to C:\\AUTOEXEC.BAT in this campaign-owned clone',
+                   'resident': check.get('driver_resident') is True,
+                   'int33_present': check.get('driver_resident') is True,
+                   'evidence': 'MDIAG001 record advancing under the driver',
+                   'sample': check.get('live', {}).get('sample')},
+        'pointer': {'live': check.get('live'),
+                    'home': check.get('home'),
+                    'calibration': calibration,
+                    'post_calibration_sample': check.get('post_calibration_sample')},
+        'sessions': {'patch': patch_receipt.get('reservation'),
+                     'verify': verify_receipt.get('reservation')},
+        'sealed_baseline_modified': False,
+    }
+    out = EVIDENCE / 'mouse-readiness.json'
+    out.write_text(json.dumps(receipt, indent=1), encoding='utf-8')
+    sanitized = {
+        'kind': receipt['kind'], 'version': receipt['version'],
+        'campaign': receipt['campaign'], 'created_at': receipt['created_at'],
+        'ok': receipt['ok'],
+        'base': receipt['base'],
+        'driver': {key: receipt['driver'][key]
+                   for key in ('name', 'file', 'startup', 'resident', 'int33_present')},
+        'pointer': {'live': {'ticks_delta': receipt['pointer']['live']['ticks_delta'],
+                             'emulated_ms': receipt['pointer']['live']['emulated_ms'],
+                             'sample': receipt['pointer']['live']['sample']},
+                    'calibration': receipt['pointer']['calibration']},
+        'diagnostic': receipt['diagnostic'],
+        'sealed_baseline_modified': False,
+    }
+    (EVIDENCE / 'mouse-readiness.sanitized.json').write_text(
+        json.dumps(sanitized, indent=1), encoding='utf-8')
+    print(json.dumps(sanitized, indent=1))
+    return 0 if receipt['ok'] else 1
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

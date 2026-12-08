@@ -12,6 +12,12 @@ of what FR-01 completed.
 Matrix campaign `fr01b-filer-writer-expansion`; readiness rows
 `filer.030500` and `dmdb.shared-framing`.
 
+**Read the [status after independent review](#status-after-independent-review-2026-12-08)
+before quoting a native result from this report.** The five original trials did
+not complete the mandatory mouse-readiness preflight, and their requalification
+is blocked; the fixture metadata that described three of them was also wrong
+and has been corrected.
+
 ## Answer in one paragraph
 
 The FR-01 writer's append to a **nonempty** table was a structural
@@ -30,6 +36,106 @@ open group, and no record appears on both pages. The exact live-row count at
 which a second index page appears is still not bracketed. Conditional Find,
 G22 and a cross-version comparison remain unperformed, recorded as such.
 
+## Status after independent review (2026-12-08)
+
+Independent review of [PR #279](https://github.com/smartyhall/deskmate-formats/pull/279)
+found two evidence defects in the original submission. Both are addressed here.
+The original observations are preserved exactly as they were made; nothing
+below relabels them as something they were not.
+
+### The mouse-readiness preflight was not performed for A0–A4
+
+The standing rule ([AGENTS.md](../../AGENTS.md), operator decision 2026-12-01)
+requires a mouse-ready baseline and, for an existing installation, a preflight
+that verifies driver residency and actual guest pointer response before
+application experiments. **None of the five original trials — A0, A1, A2, A3 or
+A4 — completed that preflight.** They were driven by keyboard over the
+authenticated socket on a clone of a sealed image whose boot configuration
+loads no mouse driver. Keyboard-only operation is not an exemption, campaign
+budget is not a documented historical, compatibility or experimental
+exception, and the omission was not disclosed when the results were first
+reported. The results above are exactly what was observed and their receipts
+are unchanged.
+
+The campaign runner now enforces two gates before an application action list
+runs:
+
+- `--preflight` must name a readiness receipt measured on the **exact base
+  image** the trial clones. The receipt must show a resident driver, `INT 33h`
+  present, an advancing `MDIAG` record and a completed per-axis pointer
+  calibration. A missing, failed or foreign-base receipt aborts the trial.
+- Every session re-proves the resident diagnostic is advancing *after* the
+  application's DOS prompt is reached and *before* the application is opened.
+  A stale or absent diagnostic raises rather than continues.
+
+The launcher is also checked at startup: the imported `launch()` must contain
+the default-registry resolution added by PR #276, and its module path and
+SHA-256 are written into the trial receipt.
+
+### Requalification is blocked before any emulator was requested
+
+1. **Installed implementation identity.** The installed wheel's
+   `deskmate_formats/lab/launch.py` and `lab/launcher.py` (Python 3.13
+   site-packages) hash to `cc8fde600c5ac8dbbea61ce2753c0a4a21c9a4ffb9cedf5b8cdb853cde23ae49`
+   and `cc8699da72bcdfd97213205fff3377f0b4301dd844d3026ac0328947546c987e`.
+   Both are byte-identical to the pre-PR #276 revisions, so the installed
+   command lacks the default-registry correction this campaign must invoke. The
+   shared installation was not modified or replaced, and no unprotected
+   launcher path was used.
+2. **Invoked implementation.** The campaign imports the repository source at
+   the correction head. `deskmate-lab launcher` reports
+   `src/deskmate_formats/lab/launcher.py` with SHA-256
+   `ac3e46e0dd468c2b52cdeb31df84625458c58a8c59d55649bf9617e7949bddf3`, and the
+   imported `launch()` contains the `resources.default_registry()` resolution,
+   so a qualified launcher is available from the checkout while the installed
+   console entry point stays stale.
+3. **Campaign registration.** The registry admits only lowercase campaign and
+   branch tokens (`[a-z0-9][a-z0-9/_-]{0,127}` in `lab/resources.py`). This
+   campaign's branch `freebuff/format-FR01B-filer-writer-expansion` is refused
+   with `ResourceError: invalid campaign branch` by the installed, worktree and
+   `origin/main` validators alike. Registering a lowercase stand-in would name a
+   branch that does not exist, so none was used.
+
+No campaign could be registered and no reservation created: no emulator was
+requested, no reservation is held and no guest was started for the correction.
+The repaired-clone driver residency check, the pointer calibration and the
+A0–A4 requalification are therefore **blocked, not performed**. Unblocking
+needs a registry identity rule that admits the real branch, or an operator
+decision on how to record it.
+
+### The fixture manifest reported the appended value count as the record total
+
+`make_manifest.py` derived the Records → Count total from `len(fields)` — the
+number of values appended in the trial — so A1, A3 and A4 were published as
+"1 selected of 1" while this report recorded 2 of 2. The publisher now derives
+the total from the **saved database**
+(`filer.parse_bytes(...).table('DATA')`), refuses generation when that total
+disagrees with the retained native observation, and keeps the three quantities
+separate:
+
+| Specimen | Appended values | Records selected | Records total |
+| --- | ---: | ---: | ---: |
+| A1 second record | 1 | 2 | 2 |
+| A2 third record | 3 | 3 | 3 |
+| A3 leading sort key | 1 | 2 | 2 |
+| A4 duplicate sort key | 1 | 2 | 2 |
+
+Fixture bytes and SHA-256 are unchanged; only metadata was regenerated.
+`make_manifest.py --check` repeats the reconciliation from the committed files
+without the private lab, and `tests/portable/test_filer_writer_expansion.py`
+covers the derivation, the original defect and the multi-record specimens.
+
+### Published exemplar
+
+[`ui.filer.fr01b-two-record-count.png`](../../website/src/assets/reference/format-fr01b/ui.filer.fr01b-two-record-count.png)
+shows native Filer's own message — "2 records are selected out of the 2 in the
+file" — for the A1 save, and is registered in
+[`website/reference-images.json`](../../website/reference-images.json). It is a
+documentary capture from the **original, pre-preflight** A1 session and is
+captioned that way: it corroborates the record count, not the missing
+preflight. No corrected-session capture exists because the requalification was
+blocked.
+
 ## Environment, sessions and receipts
 
 | Item | Value |
@@ -37,7 +143,7 @@ G22 and a cross-version comparison remain unperformed, recorded as such.
 | Machine | Tandy 1000 RSX, i386SX 25 MHz, 4,096 KiB, 86Box automation build, seed 1 |
 | Transport | Authenticated loopback socket, port 8791, headless launch, held at 0 ms |
 | Parent images | Stopped FR-01 (`rsx-filer-text-20261117-f-clean-one`) clones |
-| Sessions | 6 launches; 5 preserved receipts, 206,368 ms of emulated guest time |
+| Sessions | 6 launches; 5 preserved receipts, 206,368 ms of emulated guest time; **no mouse preflight** |
 | Captures | 31 framebuffer PNGs, private |
 | Extraction | 7-Zip on each stopped image; whole-tree SHA-256 manifests |
 
@@ -293,10 +399,13 @@ digest, the parent fixture digest, the generation command and the trial that
 produced them, in
 [`tests/fixtures/application-generated/manifest.json`](../../tests/fixtures/application-generated/manifest.json),
 each with a GPL-3.0-or-later OR CC-BY-4.0 REUSE sidecar. They contain no
-CARMAINT artwork, no commercial binary and no personal data. Guest disks,
-screenshots and private receipts stay outside Git. No documentary screenshot is
-published from this campaign: the captures are private session records and the
-findings are byte-level.
+CARMAINT artwork, no commercial binary and no personal data. Guest disks and
+private receipts stay outside Git. One documentary capture is published after
+review — the A1 Records → Count message that corroborates the corrected record
+total, registered as `ui.filer.fr01b-two-record-count` with a provenance caption
+and a `LicenseRef-DeskMate-Documentary-Capture` sidecar. The remaining captures
+stay private because they add no result beyond the hashes and the one published
+message.
 
 ## Limitations
 
@@ -313,6 +422,10 @@ findings are byte-level.
 - One discarded launch is recorded rather than silently retried: the boot step
   was too short, the disk was unchanged, and the trial was rerun from a fresh
   clone.
+- **The five trials ran without the mandatory mouse-readiness preflight**, and
+  the corrected runner could not be used because the campaign's branch cannot be
+  registered (see above). The native evidence therefore stands with that
+  deficiency; it is not requalified.
 
 ## Reproduction
 
@@ -320,7 +433,13 @@ findings are byte-level.
 PYTHONPATH=src python -m unittest discover -s tests/portable -p test_filer_writer.py
 PYTHONPATH=src python -m unittest discover -s tests/portable -p test_filer_example_specimens.py
 PYTHONPATH=src python experiments/fr01b-filer-writer-expansion/analyse_boundaries.py
+PYTHONPATH=src python experiments/fr01b-filer-writer-expansion/make_manifest.py --check
 PYTHONPATH=src python experiments/fr01b-filer-writer-expansion/run_trial.py --list
+# Native trials additionally need a readiness receipt and a lab reservation:
+#   python experiments/fr01b-filer-writer-expansion/preflight.py --controller <id> --token-file <path>
+#   python experiments/fr01b-filer-writer-expansion/run_trial.py <trial> \
+#       --preflight local-results/fr01b/preflight/mouse-readiness.json \
+#       --controller <id> --token-file <path>
 python tools/verify_format_readiness.py
 python tools/audit_repository.py
 ```

@@ -3222,6 +3222,22 @@
       "rights_note": "Native Express Publisher 1.00 framebuffer capture, unaltered, showing this campaign’s own synthetic page text and vendor face names. Historical UI documentation under the operator’s 2026-11-21 authorization. Original interface: Power Up! Software Corporation and Tandy Corporation. Original vendor rights are retained.",
       "page_id": "research.express-publisher-catalogue-registration-20261202",
       "section_heading": "Express Publisher catalogue membership and application-level typeface qualification (FR-07C)"
+    },
+    {
+      "id": "ui.filer.fr01b-two-record-count",
+      "path": "format-fr01b/ui.filer.fr01b-two-record-count.png",
+      "sha256": "832877e1f40f8a20632e4d907d099abcae8bcd0640cecdf9f47660bc40937aca",
+      "source_sha256": "832877e1f40f8a20632e4d907d099abcae8bcd0640cecdf9f47660bc40937aca",
+      "size": 12468,
+      "width": 640,
+      "height": 480,
+      "origin": "documentary-software-ui-capture",
+      "source_id": "deskmate-visual-fr01b-native-acceptance-count",
+      "caption": "Native Filer reports 2 records selected out of the 2 in a QRECORD database that the project's writer appended to and the application then re-saved with no byte changed. The count is the retained observation; the session predates the campaign's mouse-readiness requalification.",
+      "alt": "Filer message box reading: 2 records are selected out of the 2 in the file, with OK highlighted, over the program's Records menu and the single visible value F7Q9.",
+      "rights_note": "Historical UI documentation under the operator's 2026-11-21 documentary-image authorization. Original interface: Tandy Corporation. Original vendor rights are retained. Captured in the campaign's own emulated guest with synthetic test data.",
+      "page_id": "research.filer-lifecycle",
+      "section_heading": "Native acceptance of a generated record"
     }
   ]
 }
