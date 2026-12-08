@@ -205,7 +205,7 @@ stop, extraction and whole-tree comparison, and adds only this campaign's
 private roots, port and candidate actions. Guest control is the authenticated
 socket only; no host input was injected.
 
-## Phase A — native acceptance of a nonempty-table append
+## Phase A — native observation of a nonempty-table append (preflight not completed)
 
 Every trial cloned a stopped parent, copied one candidate over
 `C:\DESKMATE\QRECORD.FIL` from a virtual floppy, opened `QRECORD.FIL` through
