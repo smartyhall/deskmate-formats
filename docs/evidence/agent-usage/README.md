@@ -396,6 +396,15 @@ The initial supplemental receipt contract (schema version 1) includes:
   absent rather than inferred. Hosted event-level behaviour, including the
   fail-closed prerequisite and the mandatory gating inputs, is still unverified
   and stays with the integration reviewer; no hosted workflow was dispatched.
+- [CI artifact-action migration](freebuff-ci-artifact-action-migration-001-20261208.json)
+  — receipt for the reviewed artifact-action migration that supersedes
+  Dependabot PR 278. Records 72 focused tests, eight artifact-action references
+  across five workflows, three reviewed action identities and the removal of
+  four mutable `@v4` artifact tags, plus one repository audit and one REUSE lint
+  pass; token, credit and allowance figures remain unknown and absent rather
+  than inferred. Hosted artifact upload, download and manifest validation are
+  unverified by construction and stay with the integration reviewer; no hosted
+  workflow was dispatched.
 - [Final integration reconciliation](freebuff-performance-harness-reliability-002-20261130-integration-reconciliation.json)
   — receipt for the second integration-only reconciliation of the same campaign,
   this time with `origin/main` at `9dd5bdb` after Telecommunications 004, the CI
