@@ -2,13 +2,15 @@
  "schema": "deskmate-implementation-crosswalk/1",
  "campaign": "freebuff/archival-research-007-runtime-crosswalk",
  "generated_utc": "2026-12-07T00:00:00Z",
+ "revised_utc": "2026-12-08",
+ "revision_note": "Review reconciliation. Relations that had been promoted beyond their scans were returned to the position the evidence supports; X05 was corrected against a measured native result that the earlier revision contradicted.",
  "basis": {
   "findings": "archival-implementation-findings-007.json",
   "evidence": "archival-implementation-evidence-007.json",
   "predecessor": "archival-runtime-services-crosswalk-006.json",
   "evidence_kind": "static analysis of retained images and a file-level release inventory; no emulator and no native execution in this campaign"
  },
- "caution": "Each entry separates the documented position, the implementation position and this campaign's interpretation. The implementation column is evidence about code that was read, not about code that was run; a decoded instruction is not a taken branch. The interpretation column is not evidence, and a relation refers only to the named project claim.",
+ "caution": "Each entry separates the documented position, the implementation position and this campaign's interpretation. The implementation column is evidence about code that was read, not about code that was run; a decoded instruction is not a taken branch. The interpretation column is not evidence, and a relation refers only to the named project claim. A 'refines' relation means the implementation narrows the documented question without settling it.",
  "relations": ["resolves", "supports", "refines", "contradicts", "unresolved"],
  "entries": [
   {
@@ -16,21 +18,21 @@
    "area": "loading",
    "question": "What does the executive actually do with DM_EXEC_LOAD_RES 0206 and DM_EXEC_NLOAD_RES 020C?",
    "prior_relation": "resolves",
-   "relation": "resolves",
+   "relation": "refines",
    "documented_position": "DM_EXEC_LOAD_RES is 0206, DM_EXEC_TEMP_RES 0209 and DM_EXEC_NLOAD_RES 020C; Calendar selects 0206 or 020C on a signed helper result.",
-   "implementation_position": "All three selectors (0206, 0209 and 020C) reach the same ALOAD table entry at file 0x0705. That handler parks AL in DS:0305 and forwards the resource name to the shared loader at image 0x2BCE. The loader compares the parked word only with 9 and with the sentinel FF; on success it reloads the word into AH, so that AH = selector - 6, and passes the result to the module through the far-call slot DS:000C at offset 0x00CD.",
-   "disposition": "The executive has no LOAD_RES/NLOAD_RES branch. The distinction is forwarded to the loaded module as AH = selector - 6, so 0206 raises 0, 0209 raises 3 and 020C raises 6. Calendar's choice therefore selects a module-level mode, not a different executive path.",
+   "implementation_position": "All three selectors (0206, 0209 and 020C) reach the same ALOAD table entry at file 0x0705. That handler parks AL in DS:0305 and forwards the resource name to the shared loader at image 0x2BCE. The loader saves the parked word into its own frame, and on success reloads it into AH, so that AH = selector - 6, and passes the result to the module through the far-call slot DS:000C at offset 0x00CD. The ten direct references to DS:0305 include no comparison against 6 or 0C, and the single frame-slot read in the decoded loader body feeds the delta rather than a test.",
+   "disposition": "Established: a shared handler, one forwarded delta, and no observed distinction between 0206 and 020C in the forms scanned. Provisional: that the executive cannot distinguish them at all, which needs a complete selector trace because a subsequently saved or recomputed selector need not be read from DS:0305. Calendar's choice therefore selects a module-level mode as far as anything here shows, but executive-level equivalence is not proven.",
    "findings": ["F32", "F33", "F34", "F35"],
    "project_reference": [
     {"path": "docs/research/calendar-binding-25.md", "what": "recorded Calendar branch direction and the unresolved executive vector"},
     {"path": "docs/research/archival-runtime-services-crosswalk-006.json", "what": "X13 selector identity and lead L06"}
    ],
    "discriminating_experiment": {
-    "design": "Break at the module entry reached through DS:000C offset 0x00CD under 0206 and under 020C for the same resource name and compare the first divergence in behaviour or return.",
-    "requires": "validated non-writing execution breakpoints with a confirmed loaded-image mapping",
+    "design": "Trace the saved selector statically from the frame save at 0x2DE0-0x2DE4 through every consumer in the loader, then break at the module entry reached through DS:000C offset 0x00CD under 0206 and under 020C for the same resource name and compare the first divergence.",
+    "requires": "static data-flow tracing for the first half; validated non-writing execution breakpoints with a confirmed loaded-image mapping for the second",
     "if_supported": "The module acts on AH, and the executive-level equivalence is confirmed as a forwarding contract.",
     "if_refuted": "The module ignores AH, and the two selectors are indistinguishable even at the module, which would make the Calendar branch dead code.",
-    "authority": "native work needs separate authorization; nothing static remains for this question"
+    "authority": "the static trace needs no new authorization; the native half needs separate approval"
    }
   },
   {
@@ -40,8 +42,8 @@
    "prior_relation": "refines",
    "relation": "refines",
    "documented_position": "DELETE_ROW marks a row deleted and PACK_TABLE physically removes it; packing is advised only when deleted rows reach about a tenth of the table.",
-   "implementation_position": "CALENDAR.PDM issues the immediate form of selector 18 at three sites and FILER.PDM at one, and neither payload contains the immediate form of selector 23 anywhere.",
-   "disposition": "The common mechanism by which stored record numbers could be rewritten behind an application's back is not present in either image. Renumbering inside a pack is still unknown, so the earlier caveat stands: a record-number gap is not corruption, but a writer still may not assume a record number survives a pack.",
+   "implementation_position": "CALENDAR.PDM issues the immediate form of selector 18 at three sites and FILER.PDM at one, and neither payload contains the immediate form of selector 23.",
+   "disposition": "The scan establishes one bounded negative: that encoding of selector 23 is absent from both images. It does not establish that either application refrains from packing, because a selector can arrive from a table, a register or a computation, and the retained Filer measurements record DATA becoming dense and renumbered after deletions. What a pack does to surviving record numbers is still unknown, so the earlier caveat stands: a record-number gap is not corruption, but a writer still may not assume a record number survives a pack.",
    "findings": ["F36"],
    "project_reference": [
     {"path": "docs/research/cross-application-db.md", "what": "measured per-application identifier behaviour and shared index arithmetic"},
@@ -50,8 +52,8 @@
    "discriminating_experiment": {
     "design": "Trace the DMDB function-id argument during a single native delete in Filer and in Calendar, and record whether 23 ever appears through any encoding.",
     "requires": "a native session with argument tracing",
-    "if_supported": "The immediate scan is confirmed and neither application compacts.",
-    "if_refuted": "A non-immediate encoding issues 23, and the negative result must be narrowed to the immediate form only.",
+    "if_supported": "Selector 23 is issued through a non-immediate encoding and the immediate negative is bounded as expected.",
+    "if_refuted": "No encoding issues 23 during a delete, and compaction or renumbering must be explained by a route other than PACK_TABLE.",
     "authority": "native work needs separate authorization"
    }
   },
@@ -60,20 +62,21 @@
    "area": "database",
    "question": "Is Filer's retained-row deletion the documented shared soft delete?",
    "prior_relation": "supports",
-   "relation": "supports",
+   "relation": "refines",
    "documented_position": "DELETE_ROW marks a row deleted, scans skip it, and PACK_TABLE is what physically removes it.",
-   "implementation_position": "FILER.PDM issues the immediate form of selector 18 at file 0x1365 and selector 17 at 0x139A, about 0x35 bytes apart, and no 23; the earlier review placed the binding routine at 0x6C67 and the far-call thunk at 0x740D.",
-   "disposition": "A delete-then-refetch wrapper in the application is consistent with a soft delete that never compacts, which is what the retained-row measurements showed. The opaque token change remains unexplained by this finding.",
+   "implementation_position": "FILER.PDM issues the immediate form of selector 18 at file 0x1365 and selector 17 at 0x139A, about 0x35 bytes apart, and no immediate 23; the earlier review placed the binding routine at 0x6C67 and the far-call thunk at 0x740D. The retained native follow-up in cross-application-db.md records two measured Filer deletions producing dense, renumbered or truncated DATA at close.",
+   "disposition": "The located delete-then-refetch pair shows Filer calling the shared delete and then reading the table back. It does not show that the deletion is the documented soft delete alone: the measured result is a compacted, renumbered DATA region, which the documented mechanism attributes to PACK_TABLE while no immediate 23 exists in this image. The rewrite therefore happens through some route this scan does not see, and the earlier inference that Filer leaves deleted rows in place is withdrawn.",
    "findings": ["F36"],
    "project_reference": [
-    {"path": "docs/research/cross-application-db.md", "what": "E16-E19 retained rows, prefix change and opaque token increment"}
+    {"path": "docs/research/cross-application-db.md", "what": "E16-E19 retained rows, prefix change and opaque token increment; native follow-up recording two Filer deletions that renumbered DATA"},
+    {"path": "docs/research/filer-native-20261117.md", "what": "the native Filer campaign that produced the renumbered DATA observation"}
    ],
    "discriminating_experiment": {
-    "design": "Confirm that the routine containing file 0x1365 is entered from the application's delete command, rather than being an internal maintenance path.",
-    "requires": "static caller analysis of FILER.PDM",
-    "if_supported": "The user delete path reaches DELETE_ROW and the shared soft delete explains the observations.",
-    "if_refuted": "Filer's deletion is application-specific and the shared-resource explanation must be dropped for that path.",
-    "authority": "no new authorization: static analysis of already-retained images"
+    "design": "Trace the DMDB function-id argument and the DATA rewrite across one native Filer delete, and record whether the renumbering passes through selector 23 or through an application-side rewrite.",
+    "requires": "a native session with argument tracing and a before/after DATA comparison",
+    "if_supported": "Filer reaches PACK_TABLE through a non-immediate encoding and the documented shared mechanism holds after all.",
+    "if_refuted": "Filer rewrites DATA without selector 23, and deletion is application-specific rather than the shared pack.",
+    "authority": "native work needs separate authorization"
    }
   },
   {
@@ -83,19 +86,19 @@
    "prior_relation": "unresolved",
    "relation": "unresolved",
    "documented_position": "Printed 27-2 says rasterize 0x01 and resident 0x02; printed 27-11 says resident 0x01 and rasterize 0x02. Both were read as page images.",
-   "implementation_position": "DMFONT.RES, an MS C 1987 build, contains ten TEST AL,1 sites and one AND AL,1 site and no immediate 0x02 mask in any scanned form.",
-   "disposition": "The contradiction is not resolved by this build. What is now excluded is one way of arguing about it: the module offers no 0x02 immediate mask, so a 0x02 meaning cannot be justified by pointing at DMFONT.RES. A whole-value compare or table lookup could still carry the distinction and was not traced.",
+   "implementation_position": "DMFONT.RES, an MS C 1987 build, contains ten TEST AL,1 sites and one AND AL,1 site, and no match for the 0x02 mask forms that were searched.",
+   "disposition": "The contradiction is not resolved by this build. Excluded is one way of arguing about it: those immediate 0x02 forms are not present, so a 0x02 meaning cannot be justified by pointing at them. A whole-value compare, a jump-table index, an inline table, or a masking form outside the searched set could still carry the distinction, and none was traced.",
    "findings": ["F40"],
    "project_reference": [
     {"path": "docs/research/ff1-cross-application-20261129.md", "what": "installed faces and measured face files"},
     {"path": "docs/research/archival-findings-006.json", "what": "F20 holds the contradiction"}
    ],
    "discriminating_experiment": {
-    "design": "Pass a face-type byte of 0x01 and of 0x02 to font_face_support for a known face and observe whether the face is treated as resident or rasterized.",
-    "requires": "a native session with a minimal font client",
+    "design": "Trace the consumers of the face type byte statically, including whole-value compares and jump tables, then if the flag is still unidentified pass a face-type byte of 0x01 and of 0x02 to font_face_support for a known face and observe the treatment.",
+    "requires": "further static tracing for the first half; a native session with a minimal font client for the second",
     "if_supported": "One printed page is confirmed and the other is recorded as a printing error.",
     "if_refuted": "Neither page matches the implementation and the flag meanings must be derived from code.",
-    "authority": "native work needs separate authorization"
+    "authority": "the static half needs no new authorization; the native half needs separate approval"
    }
   },
   {
@@ -106,17 +109,17 @@
    "relation": "unresolved",
    "documented_position": "The font resource computes cell metrics and string width and caches generated bitmaps and width tables; no on-disk metrics record is defined by the SDK.",
    "implementation_position": "The 03.05 installation contains no separate font-metrics resource, and DMFONT.RES carries the literals DMFONT.RES and COBB.FF1, so the resource resolves a face by filename.",
-   "disposition": "One of the four candidates is eliminated for this installation: there is no auxiliary metrics resource to read. FF1-internal data remains the file-side candidate, but a width table built at load time would look identical from outside, so the source is still not attributed.",
+   "disposition": "One candidate is narrowed for this installation only: there is no auxiliary metrics resource in this tree to read. FF1-internal data, a width table built at load time, runtime defaults and application-side catalogue records all remain open; the Express Publisher study left the catalogue-record and FF1 alternatives unresolved, and nothing here separates them for a catalogue-registered face.",
    "findings": ["F41", "F42"],
    "project_reference": [
-    {"path": "docs/research/express-publisher-font-registration-20261201.md", "what": "catalogue record measurements and the non-per-face +42 region"}
+    {"path": "docs/research/express-publisher-font-registration-20261201.md", "what": "catalogue record measurements, the shared non-per-face region, and the unresolved advance source"}
    ],
    "discriminating_experiment": {
     "design": "Substitute one FF1 width-table region while holding everything else fixed and observe whether the rendered advance changes; then compare the FF1 width table against the catalogue record bytes for the same face.",
     "requires": "native rendering, or a static comparison of FF1 width tables against catalogue bytes",
     "if_supported": "The advance is attributed to exactly one candidate, which can then be decoded.",
     "if_refuted": "The advance changes only with both regions or with a third table, and attribution stays open.",
-    "authority": "native work needs separate authorization; the static comparison needs no new authorization"
+    "authority": "the static comparison needs no new authorization; native work needs separate approval"
    }
   },
   {
@@ -127,15 +130,15 @@
    "relation": "supports",
    "documented_position": "Twelve Communications Manager calls, none a receive call and none a transfer protocol; the only documented timeout is the dial delay.",
    "implementation_position": "TELECOM.PDM binds DMCSR by name at file 0x8646 and DMGUF at 0x862A, and contains no DMDB name string.",
-   "disposition": "The twelve documented entries belong to a resource Telecom loads by name, which is the first application-level confirmation of that mapping. A protocol implemented in the application remains the only candidate, but no XMODEM constant table was checked in this campaign and none is claimed.",
+   "disposition": "The twelve documented entries belong to a resource Telecom loads by name, which is the first application-level confirmation of that mapping. The protocol's location remains unresolved: code in the application and an undocumented resource entry are both open candidates, and the published prototype list lacks a receive or protocol call, which does not exclude a resource service that list omits. No XMODEM constant table was checked in this campaign and none is claimed.",
    "findings": ["F37"],
    "project_reference": [
     {"path": "docs/research/deskmate-telecom-001.md", "what": "measured transfer menu and dial timeout behaviour"},
     {"path": "docs/research/archival-findings-006.json", "what": "F25 and F26 record the documented call surface"}
    ],
    "discriminating_experiment": {
-    "design": "Scan TELECOM.PDM for the XMODEM block and control constants (SOH, STX, EOT, ACK, NAK, CAN, and the C request byte) in comparison contexts, and check that no com-style receive import exists.",
-    "requires": "static analysis of TELECOM.PDM",
+    "design": "Scan TELECOM.PDM for the XMODEM block and control constants (SOH, STX, EOT, ACK, NAK, CAN, and the C request byte) in comparison contexts, and enumerate every DMCSR entry Telecom calls, not only the documented twelve.",
+    "requires": "static analysis of TELECOM.PDM and DMCSR.R89",
     "if_supported": "The protocol is application code and the resource is only a byte pipe.",
     "if_refuted": "No protocol constants are present and the transfer path is reached through a resource entry the published surface omits.",
     "authority": "no new authorization"
@@ -149,17 +152,18 @@
    "relation": "resolves",
    "documented_position": "The same guide attributes R89 to DeskMate 3.3 on one page and 3.05 on another, in otherwise identical text.",
    "implementation_position": "Retained 3.00 and 3.02 installations and the 3.02 distribution disk carry no .R89 file; the 3.03 installation carries three; 03.04.04 OEM and both 03.05.00 sources carry the same three. DMDB.R89 is byte-identical between 03.04.04 OEM and 03.05 and differs in 3.03.",
-   "disposition": "As a corpus statement the question is answered: the first observed presence is 3.03, and the '3.05' sentence is contradicted as a first-introduction claim. The introduction date is not established, because 3.01 was never acquired and a 3.01 build shipping R89 would not appear in this inventory.",
+   "disposition": "As a corpus statement the question is answered: the earliest retained occurrence is 3.03, and the '3.05' sentence is contradicted as an earliest-attribution claim. The introduction date is not established, because 3.01 was never acquired and a 3.01 build shipping R89 would not appear in this inventory. The '3.3' sentence is consistent with what was retained and is not called wrong here.",
    "findings": ["F38"],
    "project_reference": [
     {"path": "docs/ecosystem/deskmate-installation-media-by-release.md", "what": "release media and extraction status by release"},
+    {"path": "docs/ecosystem/deskmate-installation-media.json", "what": "the DESK.EXE SHA-256 identity of each retained release source"},
     {"path": "docs/research/archival-findings-006.json", "what": "F30 holds the two contradictory sentences"}
    ],
    "discriminating_experiment": {
-    "design": "Acquire and inventory a 3.01 distribution or installation. If it ships any .R89 file, the first observed presence moves earlier and the '3.3' sentence also fails.",
+    "design": "Acquire and inventory a 3.01 distribution or installation, recording .R89 presence and the DESK.EXE digest.",
     "requires": "an acquired 3.01 medium",
-    "if_supported": "3.03 is confirmed as the boundary and both printed sentences are wrong.",
-    "if_refuted": "3.01 has no R89 and the '3.3' wording matches the measured boundary.",
+    "if_supported": "A 3.01 build ships .R89: the earliest observed occurrence moves earlier than 3.03, which also undercuts the '3.3' wording, and the introduction date is still not established.",
+    "if_refuted": "A 3.01 build ships no .R89: the retained evidence stays consistent with the '3.3' wording and supplies another bounded absence observation; neither result dates the introduction.",
     "authority": "acquisition outside this campaign; no new authorization for inventory once acquired"
    }
   },
@@ -170,42 +174,44 @@
    "prior_relation": "unresolved",
    "relation": "unresolved",
    "documented_position": "The 3.03 header declares two ports; the 03.05 replacement page 3-3 declares COM1 to COM4 with a two-active-line cap.",
-   "implementation_position": "DMCSR.R89 in 3.03 (79,983 bytes) and in 03.05 (80,911 bytes, a different build) contains no immediate form of any standard serial base address.",
-   "disposition": "The declaration difference cannot be settled by reading the module: port identity is data-driven, so the module neither confirms nor refutes either declaration. Application limits, runtime-service limits, hardware configuration and edition-specific behaviour stay separate, and the count of documented communications selectors is not evidence for any of them.",
+   "implementation_position": "DMCSR.R89 in 3.03 (79,983 bytes) and in 03.05 (80,911 bytes, a different build) contains no B8 or BA immediate load of any standard serial base address. Embedded tables, other registers, computed bases and configuration-supplied values were not searched.",
+   "disposition": "The declaration difference is not settled: the two searched encodings are absent, which says nothing about how many port positions the module can address or where their bases come from. Addressable port positions and simultaneously active lines are separate quantities, so a two-line cap cannot be read as a two-port limit or the reverse. Application limits, runtime-service limits, hardware configuration and edition-specific behaviour stay separate questions.",
    "findings": ["F39"],
    "project_reference": [
     {"path": "docs/research/deskmate-telecom-001.md", "what": "single-station session on one port"},
     {"path": "docs/research/deskmate-telecom-002.md", "what": "paired stations, one serial line each"}
    ],
    "discriminating_experiment": {
-    "design": "Open three ports where the hardware provides them and read the com_get_line_states mask; separately, compare the port table in the installed 03.05 configuration resource with the 3.03 one.",
-    "requires": "a native session for the mask; static inspection for the configuration resource",
-    "if_supported": "Four port positions are a 03.05 addition and the two-active-line cap holds in both editions.",
-    "if_refuted": "The port count did not change with the edition, and one document describes a different product.",
+    "design": "In one session, keep at most two lines active and attempt to address the third and fourth port positions - open on COM3 or COM4 with at most one other line open, and read the com_get_line_states mask - so that the port-position count is tested without exceeding the documented simultaneous-line cap. Separately, compare the port table in the installed 03.05 configuration resource with the 3.03 one.",
+    "requires": "a native session with hardware providing three or four positions for the mask; static inspection for the configuration resource",
+    "if_supported": "Ports beyond the second can be addressed while no more than two lines run, and the addressable count differs from the active-line cap.",
+    "if_refuted": "The third and fourth positions cannot be addressed even with only one line active, and an addressable-position limit of two is established for that edition.",
     "authority": "the static half needs no new authorization; the native half needs separate approval"
    }
   }
  ],
- "leads_dispositioned": [
+ "leads": [
   {
    "id": "L06",
-   "disposition": "Closed at the executive level. The two operations share one handler and differ only in the AH delta forwarded to the loaded module; the only selector the executive treats specially is 0209.",
+   "status": "open",
+   "disposition": "Narrowed, not closed. The two operations share one handler, park the same word, and reach the module with AH = selector - 6; no observed access form distinguishes 0206 from 020C.",
    "findings": ["F32", "F33", "F34"],
-   "residual": "Whether the module acts on the delta is a native question and is listed as such."
+   "residual": "Executive-level equivalence stays provisional until the saved selector is traced through every consumer, including accesses that do not read DS:0305. Whether the module acts on the delta is a separate native question."
   }
  ],
  "revision": {
-  "revised_utc": "2026-12-07T00:00:00Z",
-  "basis": "first implementation-side revision",
-  "relation_counts": {"resolves": 2, "supports": 2, "refines": 1, "contradicts": 0, "unresolved": 3},
+  "revised_utc": "2026-12-08",
+  "basis": "review reconciliation of the first implementation-side revision",
+  "relation_counts": {"resolves": 1, "supports": 1, "refines": 3, "contradicts": 0, "unresolved": 3},
   "unresolved": ["X08", "X09", "X16"],
   "changes": [
-   "X13 resolves with implementation locators: one shared handler for 0206, 0209 and 020C, and the selector forwarded to the module as AH = selector - 6.",
-   "X01 and X05 rest on an immediate scan that finds no PACK_TABLE 23 in Calendar or Filer, with the encoding limitation stated.",
-   "X08 and X09 stay unresolved; X08 gains a measured negative and X09 loses the auxiliary-metrics candidate.",
-   "X11 identifies DMCSR as the module Telecom binds, without asserting a protocol implementation.",
-   "X14 resolves as a corpus statement (first observed 3.03, absent in 3.00 and 3.02) while the introduction date stays open.",
-   "X16 stays unresolved with a measured negative: no serial base address is compiled into the communications module."
+   "X13 moves from resolves to refines: one shared handler and one forwarded delta are established, executive-level equivalence is provisional.",
+   "X01 keeps refines and now states only that no immediate encoding of 23 was found; it no longer infers that compaction is absent.",
+   "X05 moves from supports to refines after the measured Filer renumbering in cross-application-db.md contradicted the earlier 'never compacts' inference.",
+   "X11 keeps supports and now leaves the protocol location unresolved, with application code and an undocumented resource entry both open.",
+   "X14 keeps resolves as a corpus statement and its outcomes now follow from either 3.01 inventory result without dating the introduction.",
+   "X16 stays unresolved with the negative bounded to two immediate encodings, and its experiment now tests port positions rather than simultaneous lines.",
+   "X08 and X09 stay unresolved with their negatives scoped to the searched forms and to this installation respectively."
   ]
  }
 }

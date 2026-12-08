@@ -85,13 +85,14 @@ then jumps to the shared loader at image `0x2BCE`. The selector is therefore not
 consumed by dispatch at all; it is parked in mutable module state and the name is
 forwarded.
 
-**Where the parked selector is read.** A scan of the whole payload for direct
-`disp16` references to `DS:0305` finds exactly ten sites, and every comparison
-among them is against `9` or against the sentinel `FF` (`F34`):
+**Where the parked selector is read.** A scan of the whole payload for the
+declared direct `disp16` forms addressing `DS:0305` finds exactly ten sites
+(`F34`). Four compare the parked selector with `9`, two with the sentinel `FF`,
+two write it (`06` at `0x2CFA`, `FF` at `0x2E9A`), one pushes it and one stores
+the caller's selector:
 
 | File offset | Instruction | Reading |
 | --- | --- | --- |
-| `0x2C9A` | `MOV byte [0305],FF` | sentinel, retry after a failed step |
 | `0x2CFA` | `MOV byte [0305],06` | an internal re-entry that asks for `LOAD_RES` |
 | `0x2D65` | `MOV [0305],AL` | the caller's selector, parked |
 | `0x2DE0` | `PUSH word [0305]` | saved into the loader's frame |
@@ -99,28 +100,41 @@ among them is against `9` or against the sentinel `FF` (`F34`):
 | `0x2E9A` | `MOV byte [0305],FF` | sentinel |
 | `0x2FE9`, `0x300A` | `CMP byte [0305],FF` | sentinel test |
 
-There is no site that compares the parked selector with `6`, with `0C`, or with
-any bound that would separate them. **At the executive level in this build,
-`0206` and `020C` are not distinguished.** The only selector the loader treats
-specially is `0209`, and it does so four times: an already-loaded module under
-`TEMP_RES` is counted and returned without further work.
+No site in that set compares the parked selector with `6`, with `0C`, or with
+any bound that would separate them. The only selector the loader treats specially
+is `0209`, and it does so four times: an already-loaded module under `TEMP_RES`
+is counted and returned without further work.
+
+**The saved selector, followed one step further.** A scan of storage locations is
+not a data-flow trace, and the loader does not keep reading `DS:0305`: it pushes
+that word at `0x2DE0` and pops it into its own frame at `0x2DE4`, so a later
+selector-dependent step could read `[BP-6]` and never touch `DS:0305` again. The
+contiguous decoded loader body (file `0x2D26`–`0x3015`) contains exactly two
+accesses to that frame slot: the save at `0x2DE4` and a single read at `0x2F02`,
+which feeds `SUB AH,6` directly. Nothing in the decoded body compares it. What
+that supports is a bounded statement about the forms read — **no observed access
+form distinguishes `0206` from `020C`** — and not the stronger claim that the
+executive cannot distinguish them. A selector re-saved elsewhere, recomputed, or
+read through a form outside these windows would not appear, and no complete trace
+was performed.
 
 **What the module is told.** After a successful bind the loader computes a
 selector delta and passes it to the resource module itself (`F33`):
 
 ```text
-file 0x2F00   MOV AX,[BX]              ; module entry word
-file 0x2F02   ADD AL,AH
+file 0x2EFE   MOV AX,[BX]              ; module entry word
+file 0x2F00   ADD AL,AH
 file 0x2F02   MOV AH,[BP-6]            ; the parked selector saved at entry
 file 0x2F05   SUB AH,6                 ; 06 → 0, 09 → 3, 0C → 6
+file 0x2F08   MOV BP,SP
 file 0x2F0A   MOV word [000C],00CD     ; far-call slot, offset 0x00CD
 file 0x2F10   CALLF [000C]
 ```
 
 so the resource receives `AH = selector − 6`. That is the mechanism by which the
 two selectors could differ at all: the distinction is *forwarded to the loaded
-module*, not implemented in the executive. Whether `DMDB.R89` acts on it is a
-separate question and is not claimed here.
+module*, and no executive-level distinction was observed. Whether `DMDB.R89`
+acts on it is a separate question and is not claimed here.
 
 **Why the Calendar path chooses one or the other.** The Calendar review already
 recorded the direction: a preceding helper's signed-positive result selects
@@ -134,11 +148,11 @@ a *module-level* mode, and should not expect a different executive load path.
 
 | Question | Position | Support |
 | --- | --- | --- |
-| Argument differences | None at the executive: same name in `DX`, same `ES`, same handler. The only difference is the `AH` delta finally passed to the module. | `F32`, `F33` |
-| Return values | The shared handler tests the loader result against `1` and otherwise returns; the loader returns `AX = 1` for success and `AX = 0` on the failure paths read. No selector-specific return code was found. | `F33` |
-| Lookup and loading behaviour | Identical for `06`, `09`, `0C`: the name is matched against an autoload-table entry (`DS:0180`, stride `0x0B`, up to `0x20` entries, eight-byte name compare), then a segment is obtained through `INT 21h` `AH=48h`/`0x4B`-family calls seen in the surrounding routine. | `F33` |
-| Residency and lifetime | Only `0209` is treated specially: an already-loaded entry is counted and returned. `06` and `0C` take the same path. A lifetime difference between `06` and `0C` is therefore *not* implemented in `DESK`. | `F34` |
-| Error behaviour | Shared failure path: sentinel `FF` written to `DS:0305`, then retry or the `AX=0` return. No selector-specific error was found. | `F34` |
+| Argument differences | None observed at the executive: same name in `DX`, same `ES`, same handler. The only observed difference is the `AH` delta finally passed to the module. | `F32`, `F33` |
+| Return values | The shared handler tests the loader result against `1` and otherwise returns; the loader returns `AX = 1` for success and `AX = 0` on the failure paths read. No selector-specific return code appears in the decoded body. | `F33` |
+| Lookup and loading behaviour | Identical for `06`, `09`, `0C` in the decoded body: the name is matched against an autoload-table entry (`DS:0180`, stride `0x0B`, up to `0x20` entries, eight-byte name compare), then a segment is obtained through `INT 21h` `AH=48h`/`0x4B`-family calls seen in the surrounding routine. | `F33` |
+| Residency and lifetime | Only `0209` is treated specially: an already-loaded entry is counted and returned, and `06` and `0C` take the same path there. No lifetime difference between `06` and `0C` was observed, which is weaker than saying none exists: the decoded body does not cover every consumer of the saved selector. | `F34` |
+| Error behaviour | Shared failure path: the sentinel `FF` is written to `DS:0305`, then retry or the `AX=0` return. No selector-specific error appears in the decoded body. | `F34` |
 | Calendar's choice | Signed-positive helper result selects `020C`, otherwise `0206`; the executive consequence is the `AH` delta only. | 006 `X13` + `F33` |
 
 **The nine-byte signature.** The 006 report left it open whether the signature the
@@ -174,15 +188,20 @@ name, not image identity.
 immediate test of `0x02`** in any of the forms scanned (`TEST AL,2`,
 `TEST AH,2`, `AND AL,2`) (`F40`). The module is a Microsoft C 1987 build — its
 own run-time copyright string is present — so a type byte would normally be
-tested by mask or compared whole; on this build the only constant bit test in
-the module is bit 0.
+tested by mask or compared whole. The scan bounds the immediate mask forms it
+searched and nothing more: it does **not** establish that no other constant bit
+test exists in the module, because a whole-value compare, a jump-table index, an
+inline table, or a masking form outside the searched set would all leave a
+different trace.
 
 That does not decide which printed page is right. It decides something weaker
-and still useful: **the `0x02` mask is not part of this module's constant
-vocabulary**, so a decoder may not justify a `0x02` meaning by pointing at
-`DMFONT.RES`. `X08` stays `unresolved`, with a measured negative behind it
-rather than a hypothesis. A whole-value compare or a table lookup could still
-carry the distinction, and neither was traced to a named flag.
+and still useful: **the `0x02` mask is not present in the forms
+searched**, so a decoder may not justify a `0x02` meaning by pointing at those
+immediates in `DMFONT.RES`. `X08` stays `unresolved`, with a measured negative
+behind it rather than a hypothesis. A whole-value compare, a jump-table index or
+an inline table could still carry the distinction; none was traced to a named
+flag, and all of them remain ordinary static work rather than a reason to leave
+static analysis behind.
 
 **Face files are resolved by name at run time.** `DMFONT.RES` contains the
 literal `DMFONT.RES` and the literal `COBB.FF1` among its strings (`F41`). That
@@ -217,9 +236,10 @@ shipped faces (`F42`), all with the same shape:
 | `+0x14` | `f9 fc` | `67 fc` | `66 fc` | negative, face-dependent |
 
 `1000` in the same position in all three files is the kind of value a scalable
-format uses for units per em, and the `+0x10`/`+0x12`/`+0x14` trio behaves like
-vertical metrics because it is the first region that varies per face. These are
-**candidate** identities offered to the FF1 campaign, not decoded fields: no
+format uses for units per em. The word at `+0x10` is the constant `224` in every
+face, and `+0x12` is the first value that differs between faces, so the trio
+behaves like a constant paired with two face-dependent vertical quantities. These
+are **candidate** identities offered to the FF1 campaign, not decoded fields: no
 page or module in this campaign names them, and the report does not assign a
 meaning to the constant `+0x03` byte.
 
@@ -244,41 +264,57 @@ Filer deletes softly and does not compact (`F36`).
 **The limitation matters more than the count.** Detecting `MOV AX,18` is not
 proof that a user's delete operation reaches it. A selector could be loaded from
 a table, computed, or reached through a different calling convention, and the
-scan sees only one encoding. What the scan *does* establish with high confidence
-is a **negative**: neither `CALENDAR.PDM` nor `FILER.PDM` contains the immediate
-form of selector `23` anywhere in its payload. If either application packs its
-tables, it does so through an encoding this scan does not cover. On the evidence
-available, "Calendar does not pack and Filer does not compact" is supported for
-the immediate form and remains an inference in general.
+scan sees only one encoding. What the scan establishes is a single bounded
+**negative**: neither `CALENDAR.PDM` nor `FILER.PDM` contains the immediate form
+of selector `23` anywhere in its payload. It establishes nothing about whether
+either application packs. The retained Filer measurements recorded in
+[cross-application-db](cross-application-db.md) show two deletions that left
+DATA dense and renumbered, so a rewrite demonstrably happens through some route
+this scan does not see — which is why the earlier revision's "Filer does not
+compact" inference is withdrawn rather than reworded. "Calendar does not pack"
+is likewise unproven: the only support is the absent immediate, and the same
+alternative encodings would hide it.
 
-`PACK_TABLE` absent in both is the load-bearing part for `X01`: it removes the
-common mechanism by which stored record numbers could be rewritten behind an
-application's back. It does not establish what a pack does to surviving record
-numbers, and 006's `X01` caveat stands unchanged.
+What the negative contributes to `X01` is narrower than a mechanism argument: it
+shows that the one encoding looked for is absent, while the Filer measurements
+show record positions do change after a deletion. The route that changes them is
+unidentified, so the question of what a pack does to surviving record numbers is
+still open and 006's `X01` caveat stands unchanged.
 
-**Telecom is a false positive, and that is the useful result.** `TELECOM.PDM`
-has no `DMDB` name string at all; it binds `DMCSR` (file `0x8646`) and `DMGUF`
-(`0x862A`) (`F37`). Its `MOV AX,18` at `0x6289` is therefore *not* a Database
-call — it is an immediate that happens to equal the selector value. This is
-exactly the distinction the assignment asked to preserve: the existence of a byte
-pattern is not a call site, and a call site is not proof that an operation is
-invoked.
+**Telecom's immediate stays unclassified, and that is the useful result.**
+`TELECOM.PDM` has no `DMDB` name string at all; it binds `DMCSR` (file `0x8646`)
+and `DMGUF` (`0x862A`) (`F37`). Its `MOV AX,18` at `0x6289` cannot be called a
+Database call site on this evidence, and it cannot be called unrelated to
+Database services either: the string's absence bounds one binding mechanism, not
+all of them. A resource reached through a pre-bound slot needs no name-bearing
+sequence in the image. The immediate's consumer and eventual call target were not
+traced, so the site is recorded as an unresolved candidate. That is the
+distinction the assignment asked to preserve: a byte pattern is not a call site,
+a call site is not proof that an operation is invoked, and an untraced call site
+is not proof that the service is absent.
 
 **Communications service surface.** Telecom binds the Communications Manager
 resource by name, which is the first measured confirmation at the application
 level that 006's twelve documented `com_*` entries belong to a module Telecom
 loads (`X11`). The module is `DMCSR.R89`, not a database component, and no
-receive call appears in the published prototype list, so a transfer protocol must
-still be application code. No XMODEM constant table was asserted; that check was
-not run and is listed as an open question below.
+receive call appears in the published prototype list. Where the protocol lives
+stays open, with two candidates: code in the application, or an undocumented
+resource entry that the published surface omits. A prototype list that lacks a
+receive call is evidence about the documented surface, not about every entry a
+resource exports, so it does not decide between them. No XMODEM constant table
+was asserted or checked; that scan is listed below.
 
-**Serial-port count.** A scan of `DMCSR.R89` in both 3.03 and 3.05 for the
-immediate form of the four standard base addresses (`0x3F8`, `0x2F8`, `0x3E8`,
-`0x2E8`) finds **none** (`F39`). Port identity is therefore data-driven in this
-module — consistent with the documented `COM_STATE`/`CPARMS` structures and with
-`com_set_parms`, and consistent with either documented port declaration. The
-number of documented communications selectors is likewise unrelated to the
-number of usable serial ports: twelve selectors, and no base address compiled in.
+**Serial-port count.** A scan of `DMCSR.R89` in both 3.03 and 3.05 for a `B8` or
+`BA` immediate load of the four standard base addresses (`0x3F8`, `0x2F8`,
+`0x3E8`, `0x2E8`) finds **none** (`F39`). That is all it finds. An embedded table,
+an address moved into another register before use, a computed base, or a value
+taken from configuration would each survive the scan, so the result does not show
+that no base address is compiled in, and it does not show that port identity
+comes from data rather than from code. Port positions and simultaneously active
+lines are also separate
+quantities: a two-line cap says nothing about how many positions can be
+addressed, and the twelve documented communications selectors say nothing about
+either.
 
 ## 5. Phase D — release boundaries
 
@@ -295,6 +331,18 @@ distribution media that were already extracted:
 | 03.04.04 OEM | installed tree | `1c822291c83f` | 3 |
 | 03.05.00 | installed tree | `0f2a40243c99` | 3 |
 | 03.05.00 | nine-ZIP distribution media | `0f2a40243c99` | 3 |
+
+The prefixes identify the rows in the table; the full identities are published
+rather than promised. The `DESK.EXE` SHA-256 for each source is
+`27df5c7e26312e88f7a7075613a93a871ac71f72ad0a9ccf4ca69e0b508e9a2e` for 3.00,
+`ceafb18e3949f4b3f44a2ab2565e9450ff3ff025a3cfd8055eaf908834dfa61b` for both 3.02
+sources, `702a5f6237695793a773a327b2b9bedc706cce3d16a52360aa90c4f13f67066a` for
+3.03, `1c822291c83ffffafff61e264c0efa63cb57043d9bf46552db3a0fd1a14fcd38` for
+03.04.04 OEM and
+`0f2a40243c997276904d2555a117c60eedf0016dde073285e8d63c8345a2eba3` for both
+03.05.00 sources. The same values are recorded in the
+[installation media record](../ecosystem/deskmate-installation-media.json), so a
+reader can verify a release identity without private evidence.
 
 Four distinct states must be kept apart, and only three are established:
 
@@ -328,27 +376,27 @@ changed between 3.02 and 3.03, the same boundary as the `R89` extension itself.
 port count. The documentary difference 006 recorded — two declared ports in the
 3.03 header, four on the 03.05 replacement page, both with a two-active-line cap
 — remains a difference between sources (`X16`, still `unresolved`). The negative
-result above is the contribution: the runtime module does not compile a port
-table in, so the declaration difference cannot be resolved by reading
-`DMCSR.R89` for base addresses. Application limits, runtime-service limits,
-hardware configuration and edition-specific behaviour stay separate questions;
-the number of documented communications selectors is not evidence for any of
-them.
+result above is bounded: two immediate encodings are absent from both builds, so
+neither a compiled-in base nor a configuration-driven one is established, and the
+declaration difference is not settled by this scan. Application limits,
+runtime-service limits, hardware configuration and edition-specific behaviour
+stay separate questions; the number of documented communications selectors is not
+evidence for any of them.
 
 ## 6. Disposition of every targeted contradiction and relation
 
 | Item | Was | Now | Basis |
 | --- | --- | --- | --- |
-| `L06` `LOAD_RES` vs `NLOAD_RES` | open lead | **dispositioned** | `06`, `09`, `0C` share one handler; the executive distinguishes only `09`; the selector reaches the module as `AH = selector − 6` (`F32`–`F34`) |
-| `X13` Calendar binding | `resolves` | **`resolves`, strengthened** | selector identity unchanged; executive consequence now located (`F32`, `F33`) |
+| `L06` `LOAD_RES` vs `NLOAD_RES` | open lead | **open, narrowed** | `06`, `09`, `0C` share one handler and one forwarded delta; no observed access form distinguishes `0206` from `020C`, and equivalence stays provisional (`F32`–`F34`) |
+| `X13` Calendar binding | `resolves` | **`refines`** | selector identity unchanged; shared handler and forwarded `AH` located; executive-level equivalence provisional (`F32`, `F33`) |
 | nine-byte signature | open question in 006 | **resolved narrowly** | `DESKMATE$` at entry `+3`; equality retains the incumbent vector; family membership, not image identity (`F35`) |
-| `X01` record numbers | `refines` | **`refines`, one inference narrowed** | no `PACK_TABLE` immediate in Calendar or Filer; renumbering inside a pack still unknown (`F36`) |
-| `X05` Filer soft delete | `supports` | **`supports`, call site located** | `MOV AX,18` at `0x1365`, `MOV AX,17` at `0x139A`, no `23` (`F36`) |
-| `X08` face-type flags | `unresolved` | **`unresolved`, negative measured** | no immediate `0x02` mask in `DMFONT.RES`; the contradiction cannot be settled from this module (`F40`) |
-| `X09` advance-width source | `unresolved` | **`unresolved`, one candidate eliminated** | no auxiliary metrics resource; `DMFONT.RES` names `COBB.FF1` (`F41`) |
-| `X11` transfer protocol | `supports` | **`supports`, resource identified** | Telecom binds `DMCSR` and `DMGUF`, has no `DMDB` (`F37`) |
+| `X01` record numbers | `refines` | **`refines`, negative only** | no immediate `PACK_TABLE` in Calendar or Filer; compaction neither shown nor excluded, renumbering still unexplained (`F36`) |
+| `X05` Filer soft delete | `supports` | **`refines`, inference withdrawn** | `MOV AX,18` at `0x1365`, `MOV AX,17` at `0x139A`, no immediate `23`; measured Filer deletes renumber DATA, so a rewrite route exists (`F36`) |
+| `X08` face-type flags | `unresolved` | **`unresolved`, bounded negative** | the searched `0x02` mask forms are absent from `DMFONT.RES`; other static forms remain (`F40`) |
+| `X09` advance-width source | `unresolved` | **`unresolved`, one candidate scoped** | no auxiliary metrics resource in this installation; `DMFONT.RES` names `COBB.FF1`; catalogue records stay open (`F41`) |
+| `X11` transfer protocol | `supports` | **`supports`, resource identified** | Telecom binds `DMCSR` and `DMGUF`; protocol location unresolved, application code and an undocumented resource entry both open (`F37`) |
 | `X14` `R89` release | `unresolved` | **`resolves` as a corpus statement; date still open** | first observed 3.03, absent 3.00/3.02, 3.01 unretained (`F38`) |
-| `X16` serial ports | `unresolved` | **`unresolved`, with a negative** | no base-port immediates in `DMCSR.R89`; declarations still differ (`F39`) |
+| `X16` serial ports | `unresolved` | **`unresolved`, two encodings bounded** | no `B8`/`BA` base-port immediate in `DMCSR.R89`; tables, other registers and configuration remain open (`F39`) |
 | `F20` flag contradiction | `contradiction` | **unchanged** | recorded, not resolved; only one page can be right and this build does not say which |
 | `F24` port declaration | `contradiction` | **unchanged** | a declaration difference, not runtime behaviour |
 
@@ -357,18 +405,23 @@ them.
 Ordered by how much each would settle. None was attempted; none is authorised by
 this assignment.
 
-1. **Which page of `F20` is correct.** Pass a face-type byte of `0x01` and of
-   `0x02` to `font_face_support` in a disposable session and observe whether the
-   face is treated as resident or rasterized. This is the only remaining way to
-   settle it: the implementation offers no mask.
+1. **Which page of `F20` is correct.** Static work still comes first: trace the
+   consumers of the face-type byte, including whole-value compares, jump tables
+   and inline tables, none of which the mask scan covers. If no consumer is
+   found, pass a face-type byte of `0x01` and of `0x02` to `font_face_support`
+   in a disposable session and observe whether the face is treated as resident or
+   rasterized.
 2. **Whether `DMDB.R89` acts on the `AH = selector − 6` delta.** Break at the
    module entry reached through `DS:000C` offset `0x00CD` under `0206` and `020C`
    for the same resource and compare the first divergence. This is the last
    question in the `L06` chain and needs a validated debugger, not display
    stepping.
-3. **Whether `com_get_line_states` can report a third open line.** Open three
-   ports on a machine that has them and read the mask; this decides `X16`'s
-   runtime half.
+3. **Whether a third and fourth port position can be addressed.** With at most
+   two lines active, open on `COM3` or `COM4` and read the `com_get_line_states`
+   mask. The documented two-active-line cap is common to both declarations, so an
+   experiment that opens three lines at once cannot distinguish a two-port
+   implementation from a four-port one limited to two active lines; only the
+   position test speaks to `X16`.
 4. **What a `PACK_TABLE` does to surviving record numbers.** Requires a resource
    client and a before/after comparison; no static reading substitutes for it.
 5. **Whether either application packs through a non-immediate encoding.** A
@@ -377,11 +430,22 @@ this assignment.
 
 ## 8. Publication and provenance
 
-Nothing here republishes a commercial binary, a disassembly, header contents or
-vendor font data. The published files carry file names, sizes, SHA-256 digests,
-offset locators, selector values and short instruction identifiers where a
-locator would be ambiguous without them. The retained installations, the Ghidra
-projects and the decoded listings stay outside Git.
+Nothing here republishes a commercial binary, a disassembly, a complete file
+header or vendor font data. The published files carry file names, sizes, SHA-256
+digests, offset locators, selector values and short instruction identifiers where
+a locator would be ambiguous without them.
+
+The FF1 field table is the one place where measured file content appears, and the
+report states what it contains: seven individual values per face — the leading
+word at `+0x00`, the byte at `+0x03`, and the words at `+0x08`, `+0x0A`, `+0x10`,
+`+0x12` and `+0x14` — for three shipped faces. No complete header, no glyph
+directory, no outline or raster bytes and no face file itself is published.
+Publishing individual measured values at named offsets is what the earlier font
+campaigns already did, and it is what makes the candidate field identities
+checkable; the report labels them as candidates rather than decoded fields. If a
+later review judges even that too much, those table values are the only block
+that would need withholding, and the findings they support are candidate
+identities that stand or fall with it.
 
 Evidence classes for this campaign are implementation-side and are enforced by
 test:
@@ -408,11 +472,12 @@ note.
   release-inventory arithmetic, and the negative results checked directly.
 - `python -m unittest tests.portable.test_archival_crosswalk` — the campaign 006
   publication is unmodified and still passes.
-- Ghidra runs: five invocations of the existing bounded probe over the 03.05
-  `DESK.EXE` payload, each recorded in the evidence index with its windows. One
-  invocation failed to accept a comma-separated window list on the headless
-  command line and produced no output; the windows were re-run one per
-  invocation and the failed invocation is recorded rather than discarded.
+- Ghidra runs: thirteen successful invocations of the existing bounded probe
+  over the 03.05 `DESK.EXE` payload, one window each, all recorded in the
+  evidence index. A fourteenth attempt passed a comma-separated window list that
+  the headless launcher rejected; it produced no output and no log, so it is
+  recorded as an attempt rather than as a decode, and its windows were re-run as
+  separate invocations.
 - `python tools/ghidra/ghidra_toolchain.py --require-ghidra-version 12.2`
   reported a compatible selection before any decode.
 
@@ -420,7 +485,53 @@ No emulator was started. No native execution evidence exists in this campaign,
 and every runtime-sounding statement above is a statement about code that was
 read, not code that was run.
 
-## 10. Reproduction
+## 10. Review reconciliation
+
+Two advisory reviews and one static reviewer raised the same class of objection:
+claims that outran their scans, plus a handful of arithmetic and provenance
+slips. Each was checked against the retained outputs before any text changed.
+
+The arithmetic was wrong in ways that a recount settles. The reference table listed
+eleven offsets while the claim said ten and the evidence index counted ten; a
+re-run of the published scan specification over the payload returns ten, and the
+eleventh row — `0x2C9A`, described as a sentinel write — is not an instruction at
+all: the bytes there are `FF 75 06`, a push. The row is removed and the count
+stands at ten. In the same block, `ADD AL,AH` and `MOV AH,[BP-6]` had been given
+one start address; the retained decode separates them at `0x2F00` and `0x2F02`,
+and the intervening `MOV BP,SP` at `0x2F08` had been omitted. The decode arithmetic
+was also wrong: the campaign reported five invocations because it counted grouped
+window sets. The logs record thirteen successful single-window invocations and one
+rejected attempt, and the evidence index now lists all fourteen.
+
+| Review finding | Disposition |
+| --- | --- |
+| Executive equivalence claimed from a direct-reference scan | Accepted. Narrowed to the observed access forms and the frame slot; `L06` reopened as narrowed and `X13` returned to `refines`. The saved-selector path through `[BP-6]` is now traced within the decoded loader body, which is a real extension of the static work rather than a concession. |
+| Serial-address negative generalised to data-driven ports | Accepted. Bounded to the `B8`/`BA` forms; the data-driven inference is withdrawn from `F39`, `X16` and the report. |
+| Telecom immediate dismissed as a false positive | Accepted. Reclassified as an unclassified candidate; only the absent name string remains established. |
+| Compaction inferred absent from an immediate-only scan | Accepted. `F36` and `X01` now claim only the absent encoding. |
+| Filer "never compacts" | Accepted, and further than the reviews asked: [cross-application-db](cross-application-db.md) records two measured Filer deletions that left DATA dense and renumbered, so the inference is withdrawn outright rather than reworded, and `X05` moves to `refines`. |
+| Protocol "must" be application code | Accepted. Both candidates are retained and the location is recorded as unresolved. |
+| Font mask stated as the module's only bit test | Accepted. Bounded to the searched forms; the claim that native work is the only remaining route is removed and static alternatives are named. |
+| 224 assigned to `+0x12` and `+0x14` | Accepted. The constant is assigned to `+0x10` only, and the two face-dependent words are described separately. |
+| Release digests promised but shortened | Accepted. Full `DESK.EXE` digests are published for all seven sources and cross-referenced to the ecosystem record. |
+| Decode outcomes and totals contradictory | Accepted. Reconciled to thirteen successes plus one failed attempt, with the failed attempt named rather than folded in. |
+| 3.01 inventory outcomes overstated | Accepted. Either result now moves or confirms the earliest *observed* occurrence only, and neither dates the introduction. |
+| Test sidecar offered a CC alternative | Accepted. The Python test is `GPL-3.0-or-later` only; the JSON and Markdown sidecars keep the documentation expression the policy assigns them. |
+| Publication statement denied publishing header contents | Accepted. The statement now describes the seven measured values per face that the table does publish. |
+| Catalogue records dropped from `X09` | Accepted. The absence result is scoped to this installation and catalogue records stay open. |
+| Port experiment tested three simultaneous lines | Accepted. The experiment now tests the third and fourth positions with at most two lines active. |
+| Undocumented resource protocol excluded | Accepted. Retained as an open candidate alongside application code. |
+| Worktree contamination disclosure | Verified rather than accepted or denied: the other checkout has no staged change, no commit and no untracked file from this campaign, and the handoff records exactly that. |
+
+Two review points were not adopted as stated. The suggestion that `X13` should
+remain `resolves` because the forwarding contract is established was declined: the
+entry's own question asks what the executive *does* with the two selectors, and a
+scan that cannot see every consumer cannot answer it fully. The suggestion that the
+FF1 table should be withdrawn was declined for the reason given in section 8: the
+values are individual measurements, not header content, and the findings resting on
+them are labelled as candidates.
+
+## 11. Reproduction
 
 The toolchain and the payload extraction are the two steps that must be right;
 both are recorded in the evidence index.

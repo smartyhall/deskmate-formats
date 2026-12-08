@@ -2,8 +2,9 @@
  "schema": "deskmate-implementation-evidence/1",
  "campaign": "freebuff/archival-research-007-runtime-crosswalk",
  "generated_utc": "2026-12-07T00:00:00Z",
+ "revised_utc": "2026-12-08",
  "locators_only": true,
- "caution": "This index carries file identities, offsets and window coordinates only. No program bytes, decoded listing, disassembly, header content or font data is published. Private locator labels are opaque: they name a retained tree without exposing a host path.",
+ "caution": "This index carries file identities, offsets, window coordinates and scan specifications. It publishes no program bytes, no decoded listing, no disassembly and no complete file header. The one place where measured file content appears is the FF1 field table in the report, which records individual numeric values at named offsets for three shipped faces, in the same form earlier font campaigns used. Private locator labels are opaque: they name a retained tree without exposing a host path.",
  "toolchain": {
   "ghidra": {
    "version": "12.2",
@@ -127,7 +128,7 @@
     {"file": "DIXON.FF1", "size": 42049, "sha256": "f6cd8cedd1b1a3e6180a8cfca2206f8a5d20c5866bad3629caaf4a87793ff1d7"},
     {"file": "MARIN.FF1", "size": 55782, "sha256": "6ecdba8a835ce2b37481552e9d72027c9b3481e5ee1a2a03566b5e22cd85f0a4"}
    ],
-   "note": "Three members, each with its own size and digest. Only header bytes 0x00-0x1F are published, as numeric values."
+   "note": "Three members, each with its own size and digest. From each header only the individual numeric values listed in the report are published: the words at 0x08, 0x0A, 0x10, 0x12 and 0x14, the byte at 0x03, and the leading word at 0x00. No complete header, no glyph data and no outline bytes are published."
   },
   {
    "id": "install-305",
@@ -152,7 +153,7 @@
    "mz_header_bytes": null,
    "payload_size": null,
    "private_locator": "release-inventory",
-   "digest_note": "A set of retained trees and media extractions, not a single file; each tree is identified by its own DESK.EXE digest in the finding F38 locator.",
+   "digest_note": "A set of retained trees and media extractions, not a single file. Each source is identified by the full SHA-256 of its DESK.EXE, and those values are published both in the F38 locator and in docs/ecosystem/deskmate-installation-media.json.",
    "note": "Release identity carried by the DESK.EXE digest of each tree; .R89 presence, module sizes and module digests recorded per tree."
   },
   {
@@ -167,17 +168,46 @@
    "private_locator": "repository",
    "digest_note": "A published repository file whose identity is its own path and git revision, not a retained binary.",
    "note": "Documentary statements carried into this campaign are cited by finding id and are not re-verified here."
+  },
+  {
+   "id": "cross-application-db",
+   "file": "cross-application-db.md",
+   "role": "carried native measurement",
+   "release": "earlier campaign publication",
+   "size": null,
+   "sha256": null,
+   "mz_header_bytes": null,
+   "payload_size": null,
+   "private_locator": "repository",
+   "digest_note": "A published repository file whose identity is its own path and git revision, not a retained binary.",
+   "note": "Its 2026-11-17 native follow-up records two measured Filer deletions that produced dense, renumbered or truncated DATA. Cited here because it contradicts an inference the first revision of this campaign made from a static scan."
   }
  ],
  "decodes": [
-  {"artifact": "desk-305", "invocation": 1, "windows": ["0x65f:0x690", "0x686:0x715"], "outcome": "complete", "note": "The comma-separated form was rejected by the headless argument parser; the window list was split across invocations. This invocation produced output for the first window only."},
-  {"artifact": "desk-305", "invocation": 2, "windows": ["0x2d26:0x2d70", "0x2d65:0x2df0", "0x2df0:0x2e40"], "outcome": "complete", "note": "Shared handler stub, loader entry and the TEMP_RES branch."},
-  {"artifact": "desk-305", "invocation": 3, "windows": ["0x37a9:0x37f5", "0x3833:0x3850", "0x429f:0x42e0"], "outcome": "complete", "note": "Vector read, signature compare, equality branch and the bootstrap entry."},
-  {"artifact": "desk-305", "invocation": 4, "windows": ["0x2e40:0x2f00", "0x2f00:0x3015", "0x40cf:0x4120", "0x5c2:0x0620"], "outcome": "complete", "note": "Delta computation and far call; class entry. The 0x40cf window began inside data and its first instructions are not used by any finding."},
-  {"artifact": "desk-305", "invocation": 5, "windows": ["0x65f:0x690"], "outcome": "reread", "note": "Re-decoded from the boundary to confirm the dispatcher after the first invocation's rejected argument list."}
+  {"artifact": "desk-305", "invocation": 1, "windows": ["0x65f:0x690"], "outcome": "complete", "note": "ALOAD class entry and the counting dispatcher."},
+  {"artifact": "desk-305", "invocation": 2, "windows": ["0x686:0x715"], "outcome": "complete", "note": "The ALOAD table and the shared entry the three selectors reach."},
+  {"artifact": "desk-305", "invocation": 3, "windows": ["0x705:0x71a"], "outcome": "complete", "note": "Shared handler body."},
+  {"artifact": "desk-305", "invocation": 4, "windows": ["0x2d26:0x2d70"], "outcome": "complete", "note": "Loader entry and frame setup."},
+  {"artifact": "desk-305", "invocation": 5, "windows": ["0x2d65:0x2df0"], "outcome": "complete", "note": "The parking stub and the branches after it."},
+  {"artifact": "desk-305", "invocation": 6, "windows": ["0x2df0:0x2e40"], "outcome": "complete", "note": "TEMP_RES branch region."},
+  {"artifact": "desk-305", "invocation": 7, "windows": ["0x37a9:0x37f5"], "outcome": "complete", "note": "Vector read and nine-byte compare."},
+  {"artifact": "desk-305", "invocation": 8, "windows": ["0x3833:0x3850"], "outcome": "complete", "note": "Equality branch target."},
+  {"artifact": "desk-305", "invocation": 9, "windows": ["0x429f:0x42e0"], "outcome": "complete", "note": "Bootstrap entry and the signature bytes; the signature region is data."},
+  {"artifact": "desk-305", "invocation": 10, "windows": ["0x2e40:0x2f00"], "outcome": "complete", "note": "Approach to the delta computation, ending with MOV AX,[BX] at 0x2EFE."},
+  {"artifact": "desk-305", "invocation": 11, "windows": ["0x2f00:0x3015"], "outcome": "complete", "note": "The delta computation, the frame restore and the far call."},
+  {"artifact": "desk-305", "invocation": 12, "windows": ["0x40cf:0x4120"], "outcome": "complete", "note": "The window began inside data and its first instructions are not used by any finding."},
+  {"artifact": "desk-305", "invocation": 13, "windows": ["0x5c2:0x0620"], "outcome": "complete", "note": "Class-entry region requested with a zero-padded bound; decodes past the table boundary are not used."}
  ],
+ "decode_attempts": {
+  "total_attempted": 14,
+  "succeeded": 13,
+  "failed": 1,
+  "failed_note": "One attempted invocation passed a comma-separated window list on the headless command line and was rejected by the launcher argument parser ('unknown argument: 0x686:0x715'). It produced no decode, no window output and no log, so it is recorded here rather than in the successful list. Its windows were re-run one per invocation as numbers 2, 3 and 13 above; no finding rests on the failed attempt.",
+  "coverage_note": "The thirteen successful invocations each decoded exactly one window. Invocations 4-6 and 10-11 cover the contiguous loader region 0x2D26-0x3015, which is the extent of the frame-slot statement in F34."
+ },
  "scans": [
-  {"artifact": "desk-305", "kind": "immediate-reference scan", "target": "direct disp16 references to 0x0305", "forms": ["a0/a1/a2/a3", "8a/8b/88/89 06", "ff 36", "8f 06", "80 3e", "c6 06", "c7 06", "38/3a/84 06", "f6 06", "fe 06", "0b 06", "8e 06"], "hits": 10},
+  {"artifact": "desk-305", "kind": "immediate-reference scan", "target": "direct disp16 references to 0x0305", "forms": ["a0/a1/a2/a3", "8a/8b/88/89 06", "ff 36", "8f 06", "80 3e", "c6 06", "c7 06", "38/3a/84 06", "f6 06", "fe 06", "0b 06", "8e 06"], "hits": 10, "boundary": "unprefixed forms only; a prefixed access such as 26 c6 06 05 03 would address another segment and does not match, and modrm 26 (BP+SI) matches such as 8a 26 05 03 are correctly excluded"},
+  {"artifact": "desk-305", "kind": "frame-slot scan", "target": "accesses to [BP-6] within the decoded loader region 0x2D26-0x3015", "hits": 2, "boundary": "one write (POP at 0x2DE4) and one read (MOV AH,[BP-6] at 0x2F02); taken from the decoded listing, not from a byte pattern"},
   {"artifact": "calendar-305", "kind": "immediate scan", "target": "MOV AX,imm16 for 0x0011, 0x0012, 0x0017"},
   {"artifact": "filer-305", "kind": "immediate scan", "target": "MOV AX,imm16 for 0x0011, 0x0012, 0x0017"},
   {"artifact": "telecom-305", "kind": "immediate scan", "target": "MOV AX,imm16 for 0x0011, 0x0012, 0x0017"},
@@ -189,7 +219,8 @@
  ],
  "unchanged_inputs": "No retained binary, media image, documentation container or another campaign's analysis project was modified. The Ghidra project created by this campaign is private, owned by it, and separate from every earlier project.",
  "excluded": [
-  "Decoded listings, program bytes, header contents and font data",
+  "Decoded listings, program bytes and disassembly",
+  "Complete FF1 headers or any glyph, outline or raster data; only the individual measured values listed in the report",
   "Host paths for the private project, payload copies and logs",
   "The private decode logs"
  ]

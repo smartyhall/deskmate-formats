@@ -9,6 +9,12 @@ a documentary statement carried from 006, a negative result must say what it
 scanned, and the crosswalk, the revision block and the report must agree about
 which relations are still open.
 
+The first revision of this publication over-claimed in eleven places, so the
+second revision adds checks that would have caught the specific failures: a count
+that did not match its own location list, a decode total that did not match its
+own invocation list, a sidecar whose license expression was wrong for a Python
+file, and claims that turned a bounded scan into a proof of absence.
+
 Nothing here needs the archive, a Ghidra installation or a retained binary. Every
 assertion is about committed metadata.
 """
@@ -26,6 +32,7 @@ CROSSWALK_PATH = RESEARCH / 'archival-implementation-crosswalk-007.json'
 EVIDENCE_PATH = RESEARCH / 'archival-implementation-evidence-007.json'
 REPORT_PATH = RESEARCH / 'archival-research-007-20261207.md'
 PREDECESSOR_PATH = RESEARCH / 'archival-runtime-services-crosswalk-006.json'
+TEST_LICENSE_PATH = Path(__file__).with_suffix('.py.license')
 
 FINDINGS_SCHEMA = 'deskmate-archival-implementation-findings/1'
 CROSSWALK_SCHEMA = 'deskmate-implementation-crosswalk/1'
@@ -49,6 +56,20 @@ FORBIDDEN_KEYS = {'text', 'excerpt', 'snippet', 'content', 'ocr_text', 'bytes',
                   'disassembly', 'listing', 'hexdump', 'raw'}
 
 SHA256 = re.compile(r'^[0-9a-f]{64}$')
+FILE_OFFSET = re.compile(r'0x[0-9A-F]{4}')
+WINDOW = re.compile(r'^0x[0-9a-f]+:0x[0-9a-f]+$')
+
+# A claim may not turn a bounded scan into a proof that something cannot exist.
+# These phrasings are the ones the first revision used to do it.
+OVERCLAIM_PHRASES = (
+    'is therefore data-driven',
+    'port identity is data-driven',
+    'never compacts',
+    'the only remaining way',
+    'only constant bit test',
+    'the executive does not distinguish',
+    'the executive has no',
+)
 
 
 def load(path):
@@ -63,6 +84,14 @@ def walk(node):
     elif isinstance(node, list):
         for value in node:
             yield from walk(value)
+
+
+def finding(findings, name):
+    return next(item for item in findings['findings'] if item['id'] == name)
+
+
+def entry(crosswalk, name):
+    return next(item for item in crosswalk['entries'] if item['id'] == name)
 
 
 class PublishedFilesAreLocatorOnly(unittest.TestCase):
@@ -86,14 +115,22 @@ class PublishedFilesAreLocatorOnly(unittest.TestCase):
         self.assertTrue(evidence['caution'])
         self.assertTrue(evidence['excluded'])
 
+    def test_the_publication_statement_describes_what_is_published(self):
+        """The index publishes individual FF1 header values; it must say so."""
+        caution = load(EVIDENCE_PATH)['caution']
+        self.assertIn('FF1', caution)
+        self.assertIn('no complete file header', caution.lower())
+        excluded = ' '.join(load(EVIDENCE_PATH)['excluded']).lower()
+        self.assertIn('complete ff1 headers', excluded)
+
     def test_every_claim_names_its_evidence_class(self):
         findings = load(FINDINGS_PATH)
         self.assertEqual(set(findings['evidence_classes']), EVIDENCE_CLASSES)
-        for finding in findings['findings']:
-            self.assertTrue(finding['documents'], finding['id'])
-            for locator in finding['documents']:
-                self.assertIn(locator['kind'], EVIDENCE_CLASSES, finding['id'])
-                self.assertTrue(locator['locator'].strip(), finding['id'])
+        for item in findings['findings']:
+            self.assertTrue(item['documents'], item['id'])
+            for locator in item['documents']:
+                self.assertIn(locator['kind'], EVIDENCE_CLASSES, item['id'])
+                self.assertTrue(locator['locator'].strip(), item['id'])
 
 
 class FindingsAgreement(unittest.TestCase):
@@ -103,7 +140,7 @@ class FindingsAgreement(unittest.TestCase):
                           for artifact in load(EVIDENCE_PATH)['artifacts']}
 
     def test_ids_are_unique_and_continue_campaign_006(self):
-        ids = [finding['id'] for finding in self.findings['findings']]
+        ids = [item['id'] for item in self.findings['findings']]
         self.assertEqual(len(ids), len(set(ids)))
         numbers = sorted(int(name[1:]) for name in ids)
         self.assertEqual(numbers,
@@ -111,44 +148,123 @@ class FindingsAgreement(unittest.TestCase):
                                     FIRST_FINDING_NUMBER + len(numbers))))
 
     def test_every_finding_has_an_area_class_and_support_split(self):
-        for finding in self.findings['findings']:
-            self.assertIn(finding['area'], AREAS, finding['id'])
-            self.assertIn(finding['class'], FINDING_CLASSES, finding['id'])
-            self.assertTrue(finding['claim'], finding['id'])
-            self.assertTrue(finding['limits'], finding['id'])
-            self.assertIn('established', finding['support'], finding['id'])
-            self.assertIn('provisional', finding['support'], finding['id'])
+        for item in self.findings['findings']:
+            self.assertIn(item['area'], AREAS, item['id'])
+            self.assertIn(item['class'], FINDING_CLASSES, item['id'])
+            self.assertTrue(item['claim'], item['id'])
+            self.assertTrue(item['limits'], item['id'])
+            self.assertIn('established', item['support'], item['id'])
+            self.assertIn('provisional', item['support'], item['id'])
 
     def test_every_cited_artifact_is_identified_in_the_index(self):
-        for finding in self.findings['findings']:
-            for locator in finding['documents']:
-                self.assertIn(locator['artifact'], self.artifacts, finding['id'])
-                self.assertTrue(locator['detail'], finding['id'])
+        for item in self.findings['findings']:
+            for locator in item['documents']:
+                self.assertIn(locator['artifact'], self.artifacts, item['id'])
+                self.assertTrue(locator['detail'], item['id'])
 
     def test_newly_established_claims_rest_on_implementation_evidence(self):
-        for finding in self.findings['findings']:
-            if finding['class'] != 'newly-established':
+        for item in self.findings['findings']:
+            if item['class'] != 'newly-established':
                 continue
-            kinds = {locator['kind'] for locator in finding['documents']}
-            self.assertLessEqual(kinds, IMPLEMENTATION_EVIDENCE, finding['id'])
-            self.assertEqual(finding['support']['provisional'], [], finding['id'])
-            self.assertTrue(finding['support']['established'], finding['id'])
+            kinds = {locator['kind'] for locator in item['documents']}
+            self.assertLessEqual(kinds, IMPLEMENTATION_EVIDENCE, item['id'])
+            self.assertEqual(item['support']['provisional'], [], item['id'])
+            self.assertTrue(item['support']['established'], item['id'])
 
     def test_provisional_claims_say_which_clause_is_inferred(self):
-        for finding in self.findings['findings']:
-            if finding['class'] != 'provisional':
+        for item in self.findings['findings']:
+            if item['class'] != 'provisional':
                 continue
-            self.assertTrue(finding['support']['provisional'], finding['id'])
+            self.assertTrue(item['support']['provisional'], item['id'])
 
     def test_negative_results_name_what_was_scanned(self):
-        negatives = [finding for finding in self.findings['findings']
-                     if finding['class'] == 'negative']
+        negatives = [item for item in self.findings['findings']
+                     if item['class'] == 'negative']
         self.assertTrue(negatives)
-        for finding in negatives:
-            kinds = {locator['kind'] for locator in finding['documents']}
-            self.assertTrue(kinds & IMPLEMENTATION_EVIDENCE, finding['id'])
-            self.assertIn('no ', finding['claim'].lower(), finding['id'])
-            self.assertTrue(finding['limits'], finding['id'])
+        for item in negatives:
+            kinds = {locator['kind'] for locator in item['documents']}
+            self.assertTrue(kinds & IMPLEMENTATION_EVIDENCE, item['id'])
+            self.assertIn('no ', item['claim'].lower(), item['id'])
+            self.assertTrue(item['limits'], item['id'])
+
+    def test_no_claim_turns_a_bounded_scan_into_a_proof_of_absence(self):
+        for item in self.findings['findings']:
+            lowered = item['claim'].lower()
+            for phrase in OVERCLAIM_PHRASES:
+                self.assertNotIn(phrase, lowered, f'{item["id"]}: {phrase}')
+
+    def test_the_bounded_negatives_stay_bounded(self):
+        """Each narrowed negative keeps both what it covered and what it did not."""
+        for name in ('F34', 'F36', 'F37', 'F39', 'F40'):
+            limits = finding(self.findings, name)['limits'].lower()
+            self.assertTrue(limits, name)
+            self.assertTrue(
+                any(token in limits for token in
+                    ('not performed', 'invisible', 'not traced', 'survive',
+                     'not establish', 'absent', 'not searched', 'rules out',
+                     'not evidence')),
+                f'{name}: limits do not state a boundary')
+
+
+class DerivedCounts(unittest.TestCase):
+    """Counts must be derivable from the lists they summarise."""
+
+    def setUp(self):
+        self.findings = load(FINDINGS_PATH)
+        self.evidence = load(EVIDENCE_PATH)
+        self.crosswalk = load(CROSSWALK_PATH)
+
+    def test_the_selector_site_count_matches_its_location_list(self):
+        item = finding(self.findings, 'F34')
+        locator = item['documents'][0]['locator']
+        site_list = locator.split('sites at file', 1)[1]
+        offsets = set(FILE_OFFSET.findall(site_list))
+        self.assertEqual(len(offsets), 10, sorted(offsets))
+        self.assertNotIn('0x2C9A', site_list, 'the phantom site is back')
+        scan = next(scan for scan in self.evidence['scans']
+                    if scan['artifact'] == 'desk-305'
+                    and scan['kind'] == 'immediate-reference scan')
+        self.assertEqual(scan['hits'], len(offsets))
+        self.assertIn('ten', item['claim'])
+
+    def test_the_frame_slot_statement_names_both_accesses(self):
+        item = finding(self.findings, 'F34')
+        locator = next(doc['locator'] for doc in item['documents']
+                       if '0x2DE4' in doc['locator'])
+        self.assertIn('0x2DE4', locator)
+        self.assertIn('0x2F02', locator)
+        self.assertIn('0x2F02', item['claim'])
+        scan = next(scan for scan in self.evidence['scans']
+                    if scan['kind'] == 'frame-slot scan')
+        self.assertEqual(scan['hits'], 2)
+
+    def test_the_decode_totals_match_the_invocation_list(self):
+        decodes = self.evidence['decodes']
+        attempts = self.evidence['decode_attempts']
+        for decode in decodes:
+            self.assertEqual(len(decode['windows']), 1, decode['invocation'])
+        self.assertEqual(attempts['succeeded'], len(decodes))
+        self.assertEqual(attempts['total_attempted'],
+                         attempts['succeeded'] + attempts['failed'])
+        self.assertTrue(attempts['failed_note'])
+        self.assertEqual([decode['invocation'] for decode in decodes],
+                         list(range(1, len(decodes) + 1)))
+
+    def test_the_release_locator_carries_full_digests(self):
+        item = finding(self.findings, 'F38')
+        locator = ' '.join(doc['locator'] + ' ' + doc['detail']
+                           for doc in item['documents'])
+        digests = [token for token in re.split(r'[^0-9a-f]+', locator)
+                   if len(token) == 64]
+        for digest in digests:
+            self.assertTrue(SHA256.match(digest), digest)
+        self.assertGreaterEqual(len(set(digests)), 5, 'distinct release digests')
+        self.assertIn('deskmate-installation-media.json', locator)
+
+    def test_the_findings_state_which_revision_corrected_them(self):
+        self.assertTrue(self.findings['revision_note'])
+        self.assertTrue(self.crosswalk['revision_note'])
+        self.assertTrue(self.evidence['revised_utc'])
 
 
 class EvidenceIndexIdentities(unittest.TestCase):
@@ -203,7 +319,7 @@ class EvidenceIndexIdentities(unittest.TestCase):
             self.assertIn(decode['artifact'], self.artifacts)
             self.assertTrue(decode['windows'])
             for window in decode['windows']:
-                self.assertRegex(window, r'^0x[0-9a-f]+:0x[0-9a-f]+$')
+                self.assertRegex(window, WINDOW.pattern)
             self.assertTrue(decode['outcome'])
 
     def test_every_scan_names_an_artifact_and_a_target(self):
@@ -215,10 +331,10 @@ class EvidenceIndexIdentities(unittest.TestCase):
 class CrosswalkAgreement(unittest.TestCase):
     def setUp(self):
         self.crosswalk = load(CROSSWALK_PATH)
-        self.findings = {finding['id']
-                         for finding in load(FINDINGS_PATH)['findings']}
-        self.predecessor = {entry['id']
-                            for entry in load(PREDECESSOR_PATH)['entries']}
+        self.findings = {item['id']
+                         for item in load(FINDINGS_PATH)['findings']}
+        self.predecessor = {item['id']
+                            for item in load(PREDECESSOR_PATH)['entries']}
 
     def test_schema_relations_and_caution(self):
         self.assertTrue(self.crosswalk['caution'])
@@ -226,99 +342,150 @@ class CrosswalkAgreement(unittest.TestCase):
         self.assertEqual(set(self.crosswalk['relations']), RELATIONS)
 
     def test_entries_revise_predecessor_relations(self):
-        for entry in self.crosswalk['entries']:
-            self.assertIn(entry['id'], self.predecessor, entry['id'])
-            self.assertIn(entry['prior_relation'], RELATIONS, entry['id'])
+        for item in self.crosswalk['entries']:
+            self.assertIn(item['id'], self.predecessor, item['id'])
+            self.assertIn(item['prior_relation'], RELATIONS, item['id'])
 
     def test_every_entry_is_complete(self):
-        for entry in self.crosswalk['entries']:
-            self.assertIn(entry['area'], AREAS, entry['id'])
-            self.assertIn(entry['relation'], RELATIONS, entry['id'])
-            self.assertTrue(entry['question'].endswith('?'), entry['id'])
-            self.assertTrue(entry['documented_position'], entry['id'])
-            self.assertTrue(entry['implementation_position'], entry['id'])
-            self.assertTrue(entry['disposition'], entry['id'])
+        for item in self.crosswalk['entries']:
+            self.assertIn(item['area'], AREAS, item['id'])
+            self.assertIn(item['relation'], RELATIONS, item['id'])
+            self.assertTrue(item['question'].endswith('?'), item['id'])
+            self.assertTrue(item['documented_position'], item['id'])
+            self.assertTrue(item['implementation_position'], item['id'])
+            self.assertTrue(item['disposition'], item['id'])
 
     def test_findings_exist_and_cover_every_published_finding(self):
         covered = set()
-        for entry in self.crosswalk['entries']:
-            self.assertTrue(entry['findings'], entry['id'])
-            for name in entry['findings']:
-                self.assertIn(name, self.findings, entry['id'])
+        for item in self.crosswalk['entries']:
+            self.assertTrue(item['findings'], item['id'])
+            for name in item['findings']:
+                self.assertIn(name, self.findings, item['id'])
                 covered.add(name)
         self.assertEqual(covered, self.findings)
 
     def test_project_references_exist_in_the_repository(self):
-        for entry in self.crosswalk['entries']:
-            self.assertTrue(entry['project_reference'], entry['id'])
-            for reference in entry['project_reference']:
+        for item in self.crosswalk['entries']:
+            self.assertTrue(item['project_reference'], item['id'])
+            for reference in item['project_reference']:
                 path = REPO_ROOT / reference['path']
-                self.assertTrue(path.is_file(), f'{entry["id"]}: {reference["path"]}')
-                self.assertTrue(reference['what'], entry['id'])
+                self.assertTrue(path.is_file(), f'{item["id"]}: {reference["path"]}')
+                self.assertTrue(reference['what'], item['id'])
 
     def test_every_entry_states_a_discriminating_test(self):
-        for entry in self.crosswalk['entries']:
-            experiment = entry['discriminating_experiment']
+        for item in self.crosswalk['entries']:
+            experiment = item['discriminating_experiment']
             for key in ('design', 'requires', 'if_supported', 'if_refuted',
                         'authority'):
-                self.assertTrue(experiment[key], f'{entry["id"]}: {key}')
+                self.assertTrue(experiment[key], f'{item["id"]}: {key}')
             self.assertNotEqual(experiment['if_supported'],
-                                experiment['if_refuted'], entry['id'])
+                                experiment['if_refuted'], item['id'])
 
     def test_declared_open_set_and_counts_match_the_entries(self):
         counted = {}
-        for entry in self.crosswalk['entries']:
-            counted[entry['relation']] = counted.get(entry['relation'], 0) + 1
+        for item in self.crosswalk['entries']:
+            counted[item['relation']] = counted.get(item['relation'], 0) + 1
         declared = self.crosswalk['revision']['relation_counts']
         for relation in self.crosswalk['relations']:
             self.assertEqual(declared[relation], counted.get(relation, 0), relation)
-        unresolved = sorted(entry['id'] for entry in self.crosswalk['entries']
-                            if entry['relation'] == 'unresolved')
+        unresolved = sorted(item['id'] for item in self.crosswalk['entries']
+                            if item['relation'] == 'unresolved')
         self.assertEqual(sorted(self.crosswalk['revision']['unresolved']), unresolved)
 
-    def test_the_dispositioned_lead_names_real_findings(self):
-        leads = self.crosswalk['leads_dispositioned']
+    def test_the_open_lead_names_real_findings_and_stays_open(self):
+        leads = self.crosswalk['leads']
         self.assertEqual([lead['id'] for lead in leads], ['L06'])
         for lead in leads:
+            self.assertEqual(lead['status'], 'open')
             self.assertTrue(lead['disposition'])
             self.assertTrue(lead['residual'])
             for name in lead['findings']:
                 self.assertIn(name, self.findings)
 
+    def test_no_entry_claims_more_than_its_scan_supports(self):
+        for item in self.crosswalk['entries']:
+            lowered = ' '.join([item['implementation_position'],
+                                item['disposition']]).lower()
+            for phrase in OVERCLAIM_PHRASES:
+                self.assertNotIn(phrase, lowered, f'{item["id"]}: {phrase}')
+
+    def test_the_executive_entry_keeps_equivalence_provisional(self):
+        x13 = entry(self.crosswalk, 'X13')
+        self.assertEqual(x13['relation'], 'refines')
+        self.assertIn('provisional', x13['disposition'].lower())
+        self.assertIn('no observed', x13['disposition'].lower())
+
 
 class TheRecordedImplementationPositions(unittest.TestCase):
     """The load-bearing numbers, checked directly rather than by pattern."""
 
+    def setUp(self):
+        self.crosswalk = load(CROSSWALK_PATH)
+        self.findings = load(FINDINGS_PATH)
+
     def test_the_shared_entry_is_recorded_for_all_three_selectors(self):
-        entry = next(item for item in load(CROSSWALK_PATH)['entries']
-                     if item['id'] == 'X13')
+        x13 = entry(self.crosswalk, 'X13')
         for token in ('0206', '0209', '020C', '0x00CD'):
-            self.assertIn(token, entry['implementation_position'])
-        self.assertIn('selector - 6', entry['implementation_position'])
+            self.assertIn(token, x13['implementation_position'])
+        self.assertIn('selector - 6', x13['implementation_position'])
 
     def test_the_calendar_branch_direction_is_not_reversed(self):
-        entry = next(item for item in load(CROSSWALK_PATH)['entries']
-                     if item['id'] == 'X13')
-        self.assertIn('signed helper result', entry['documented_position'])
-        self.assertNotIn('LOAD_RES when', entry['disposition'])
+        x13 = entry(self.crosswalk, 'X13')
+        self.assertIn('signed helper result', x13['documented_position'])
+        self.assertNotIn('LOAD_RES when', x13['disposition'])
 
     def test_the_open_questions_keep_their_class(self):
-        entries = {item['id']: item for item in load(CROSSWALK_PATH)['entries']}
         for name in ('X08', 'X09', 'X16'):
-            self.assertEqual(entries[name]['relation'], 'unresolved', name)
-        self.assertIn('no 0x02 immediate mask',
-                      entries['X08']['disposition'].replace('immediate 0x02', '0x02 immediate'))
-        self.assertIn('no auxiliary metrics resource', entries['X09']['disposition'])
-        self.assertIn('data-driven', entries['X16']['disposition'])
+            self.assertEqual(entry(self.crosswalk, name)['relation'],
+                             'unresolved', name)
+        x08 = entry(self.crosswalk, 'X08')['disposition'].lower()
+        self.assertIn('searched', x08)
+        self.assertIn('whole-value compare', x08)
+        x09 = entry(self.crosswalk, 'X09')['disposition'].lower()
+        self.assertIn('catalogue records', x09)
+        x16 = entry(self.crosswalk, 'X16')['disposition'].lower()
+        self.assertIn('addressable port positions', x16)
+        self.assertIn('simultaneously active lines', x16)
+
+    def test_the_serial_port_experiment_respects_the_active_line_cap(self):
+        design = entry(self.crosswalk, 'X16')['discriminating_experiment']['design']
+        self.assertIn('third and fourth port positions', design)
+        self.assertIn('at most two lines active', design)
+        self.assertNotIn('open three ports', design)
+
+    def test_the_protocol_location_stays_unresolved(self):
+        x11 = entry(self.crosswalk, 'X11')
+        self.assertIn('unresolved', x11['disposition'].lower())
+        self.assertIn('open candidates', x11['disposition'].lower())
+        self.assertNotIn('false positive',
+                         finding(self.findings, 'F37')['claim'].lower())
+
+    def test_the_filer_entry_does_not_deny_compaction(self):
+        x05 = entry(self.crosswalk, 'X05')
+        self.assertEqual(x05['relation'], 'refines')
+        self.assertIn('renumbered', x05['implementation_position'])
+        self.assertIn('withdrawn', x05['disposition'].lower())
 
     def test_the_release_boundary_states_presence_and_absence(self):
-        entry = next(item for item in load(CROSSWALK_PATH)['entries']
-                     if item['id'] == 'X14')
-        self.assertEqual(entry['relation'], 'resolves')
-        self.assertIn('3.03', entry['implementation_position'])
-        self.assertIn('no .R89 file', entry['implementation_position'])
-        self.assertIn('not established', entry['disposition'])
-        self.assertIn('3.01', entry['disposition'])
+        x14 = entry(self.crosswalk, 'X14')
+        self.assertEqual(x14['relation'], 'resolves')
+        self.assertIn('3.03', x14['implementation_position'])
+        self.assertIn('no .R89 file', x14['implementation_position'])
+        self.assertIn('not established', x14['disposition'])
+        self.assertIn('3.01', x14['disposition'])
+        experiment = x14['discriminating_experiment']
+        self.assertIn('earlier than 3.03', experiment['if_supported'])
+        self.assertIn('consistent with', experiment['if_refuted'])
+        self.assertNotIn('both printed sentences are wrong',
+                         experiment['if_supported'])
+
+    def test_the_font_fields_are_assigned_to_their_measured_offsets(self):
+        claim = finding(self.findings, 'F42')['claim']
+        self.assertIn('224', claim)
+        self.assertIn('+0x10', claim)
+        self.assertIn('+0x12', claim)
+        self.assertIn('face-dependent', claim)
+        self.assertNotIn('+0x10, +0x12 and +0x14 are 224', claim)
 
 
 class ReportAccountsForTheCampaign(unittest.TestCase):
@@ -326,10 +493,10 @@ class ReportAccountsForTheCampaign(unittest.TestCase):
         self.text = REPORT_PATH.read_text(encoding='utf-8')
 
     def test_report_names_each_finding_and_each_entry(self):
-        for finding in load(FINDINGS_PATH)['findings']:
-            self.assertIn(finding['id'], self.text, finding['id'])
-        for entry in load(CROSSWALK_PATH)['entries']:
-            self.assertIn(entry['id'], self.text, entry['id'])
+        for item in load(FINDINGS_PATH)['findings']:
+            self.assertIn(item['id'], self.text, item['id'])
+        for item in load(CROSSWALK_PATH)['entries']:
+            self.assertIn(item['id'], self.text, item['id'])
         self.assertIn('L06', self.text)
 
     def test_report_links_the_published_artifacts(self):
@@ -349,6 +516,29 @@ class ReportAccountsForTheCampaign(unittest.TestCase):
         for phrase in ('we measured natively', 'native execution confirms',
                        'the guest executed'):
             self.assertNotIn(phrase, lowered)
+
+    def test_report_does_not_overclaim_what_the_scans_settled(self):
+        """The body must not assert what the reconciliation section records as fixed."""
+        body = self.text.split('## 10. Review reconciliation', 1)[0].lower()
+        for phrase in OVERCLAIM_PHRASES:
+            self.assertNotIn(phrase, body, phrase)
+
+    def test_report_records_the_review_reconciliation(self):
+        lowered = self.text.lower()
+        self.assertIn('review reconciliation', lowered)
+        self.assertIn('0x2c9a', lowered)
+        self.assertIn('thirteen', lowered)
+
+
+class TheTestIsSoftwareLicensed(unittest.TestCase):
+    def test_the_sidecar_offers_only_the_gpl(self):
+        """LICENSING.md: Python tests are GPL-3.0-or-later, with no CC alternative."""
+        sidecar = TEST_LICENSE_PATH.read_text(encoding='utf-8')
+        expressions = [line.split(':', 1)[1].strip()
+                       for line in sidecar.splitlines()
+                       if line.startswith('SPDX-License-Identifier:')]
+        self.assertEqual(expressions, ['GPL-3.0-or-later'])
+        self.assertIn('SPDX-FileCopyrightText:', sidecar)
 
 
 if __name__ == '__main__':
