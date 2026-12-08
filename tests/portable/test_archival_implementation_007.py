@@ -15,6 +15,12 @@ that did not match its own location list, a decode total that did not match its
 own invocation list, a sidecar whose license expression was wrong for a Python
 file, and claims that turned a bounded scan into a proof of absence.
 
+A third revision followed an independent re-review that found wording the second
+revision had left in place: a delete that "does not compact", located immediates
+described as calls, an executive equivalence wider than the scanned forms, and
+name strings described as a demonstrated binding. The final class below rejects
+those statements by name, so that a later edit cannot restore them quietly.
+
 Nothing here needs the archive, a Ghidra installation or a retained binary. Every
 assertion is about committed metadata.
 """
@@ -65,10 +71,17 @@ OVERCLAIM_PHRASES = (
     'is therefore data-driven',
     'port identity is data-driven',
     'never compacts',
+    'does not compact',
+    'deletes softly',
+    'delete-then-refetch',
     'the only remaining way',
     'only constant bit test',
     'the executive does not distinguish',
+    'the executive cannot',
     'the executive has no',
+    'no effect inside',
+    'binds the communications manager',
+    'is the first measured confirmation',
 )
 
 
@@ -414,6 +427,91 @@ class CrosswalkAgreement(unittest.TestCase):
         self.assertEqual(x13['relation'], 'refines')
         self.assertIn('provisional', x13['disposition'].lower())
         self.assertIn('no observed', x13['disposition'].lower())
+
+
+class TheSecondReconciliationKeepsClaimsBounded(unittest.TestCase):
+    """The 2026-12-08 re-review found statements that survived the first round.
+
+    Each test names one of them, so that a later edit cannot restore it without
+    a failure that says which one it is.
+    """
+
+    def setUp(self):
+        self.text = REPORT_PATH.read_text(encoding='utf-8')
+        self.body = self.text.split('## 10. Review reconciliation', 1)[0]
+        self.findings = load(FINDINGS_PATH)
+        self.crosswalk = load(CROSSWALK_PATH)
+
+    def paragraph(self, opening):
+        """One paragraph, lowercased and unwrapped, so line breaks do not hide a phrase."""
+        raw = self.body.split(opening, 1)[1].split('\n\n', 1)[0]
+        return ' '.join(raw.lower().split())
+
+    def test_the_filer_paragraph_claims_no_soft_delete_or_compaction(self):
+        paragraph = self.paragraph('Read with the earlier [database call review]')
+        for phrase in ('deletes softly', 'does not compact', 'never compacts',
+                       'delete-then-refetch'):
+            self.assertNotIn(phrase, paragraph, phrase)
+        self.assertIn('candidate selector references', paragraph)
+        self.assertIn('is not established', paragraph)
+
+    def test_the_calendar_branch_paragraph_stays_provisional(self):
+        paragraph = self.paragraph('**Why the Calendar path chooses one or the other.**')
+        self.assertIn('provisional', paragraph)
+        self.assertIn('no observed access form distinguishes', paragraph)
+        self.assertIn('not about every path the executive could take', paragraph)
+
+    def test_the_telecom_paragraph_separates_strings_from_binding(self):
+        paragraph = self.paragraph("**Telecom's immediate stays unclassified")
+        self.assertIn('name strings', paragraph)
+        self.assertIn('is a demonstrated resource binding', paragraph)
+        self.assertIn('did not locate the routine', paragraph)
+        self.assertIn('database-call-review.md', paragraph)
+        self.assertNotIn('binds', paragraph)
+
+    def test_the_communications_paragraph_makes_the_module_a_candidate(self):
+        paragraph = self.paragraph('**Communications service surface.**')
+        self.assertIn('candidate module', paragraph)
+        self.assertNotIn('first measured confirmation', paragraph)
+
+    def test_the_sub_question_table_does_not_claim_executive_equivalence(self):
+        table = self.body.split('**Answers to the six requested sub-questions.**', 1)[1]
+        table = table.split('**The nine-byte signature.**', 1)[0].lower()
+        self.assertIn('not established', table)
+        self.assertNotIn('the executive cannot', table)
+        self.assertNotIn('consequence is the `ah` delta only', table)
+
+    def test_the_finding_calls_the_immediates_candidates(self):
+        claim = finding(self.findings, 'F36')['claim'].lower()
+        self.assertIn('candidate selector references', claim)
+        self.assertIn('no consumer of either was traced', claim)
+        self.assertNotIn('delete-then-refetch', claim)
+        for name in ('X01', 'X05'):
+            position = entry(self.crosswalk, name)['implementation_position'].lower()
+            self.assertIn('candidate selector references', position, name)
+
+    def test_the_telecom_records_name_strings_and_not_a_binding(self):
+        self.assertNotIn('binds', finding(self.findings, 'F37')['claim'].lower())
+        x11 = entry(self.crosswalk, 'X11')
+        self.assertIn('candidate resource references',
+                      x11['implementation_position'])
+        self.assertIn('candidate module', x11['disposition'])
+        paths = [reference['path'] for reference in x11['project_reference']]
+        self.assertIn('docs/research/database-call-review.md', paths)
+
+    def test_the_experiment_outcomes_stay_inside_their_coverage(self):
+        for item in self.crosswalk['entries']:
+            experiment = item['discriminating_experiment']
+            outcomes = ' '.join([experiment['if_supported'],
+                                 experiment['if_refuted']]).lower()
+            for phrase in ('must be explained', 'establishes that',
+                           'proves that', 'the protocol lives in',
+                           'is established for that edition'):
+                self.assertNotIn(phrase, outcomes, f'{item["id"]}: {phrase}')
+
+    def test_the_report_records_the_second_reconciliation(self):
+        self.assertIn('Second reconciliation', self.text)
+        self.assertIn('2026-12-08', self.text)
 
 
 class TheRecordedImplementationPositions(unittest.TestCase):

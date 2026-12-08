@@ -3,6 +3,7 @@
  "campaign": "freebuff/archival-research-007-runtime-crosswalk",
  "generated_utc": "2026-12-07T00:00:00Z",
  "revised_utc": "2026-12-08",
+ "revision_note": "Second review reconciliation. No finding, scan, decode or digest changed. One prior publication is added as a documentary basis so that the binding form cited in F37 can be checked without private evidence, and the artifact notes now distinguish a name string from a traced binding.",
  "locators_only": true,
  "caution": "This index carries file identities, offsets, window coordinates and scan specifications. It publishes no program bytes, no decoded listing, no disassembly and no complete file header. The one place where measured file content appears is the FF1 field table in the report, which records individual numeric values at named offsets for three shipped faces, in the same form earlier font campaigns used. Private locator labels are opaque: they name a retained tree without exposing a host path.",
  "toolchain": {
@@ -170,6 +171,19 @@
    "note": "Documentary statements carried into this campaign are cited by finding id and are not re-verified here."
   },
   {
+   "id": "database-call-review",
+   "file": "database-call-review.md",
+   "role": "prior verified binding evidence",
+   "release": "earlier campaign publication",
+   "size": null,
+   "sha256": null,
+   "mz_header_bytes": null,
+   "payload_size": null,
+   "private_locator": "repository",
+   "digest_note": "A published repository file whose identity is its own path and git revision, not a retained binary.",
+   "note": "Records the name-bearing binding form at FILER.PDM 0x6C67, CALENDAR.PDM 0xD7E5 and ADDRESS.PDM 0xA1E5: name in DX, pointer slot in BX, AX=0206 or 020C, then INT E0. Cited because it shows what a binding sequence looks like, not because it establishes any TELECOM.PDM call path."
+  },
+  {
    "id": "cross-application-db",
    "file": "cross-application-db.md",
    "role": "carried native measurement",
@@ -211,7 +225,7 @@
   {"artifact": "calendar-305", "kind": "immediate scan", "target": "MOV AX,imm16 for 0x0011, 0x0012, 0x0017"},
   {"artifact": "filer-305", "kind": "immediate scan", "target": "MOV AX,imm16 for 0x0011, 0x0012, 0x0017"},
   {"artifact": "telecom-305", "kind": "immediate scan", "target": "MOV AX,imm16 for 0x0011, 0x0012, 0x0017"},
-  {"artifact": "telecom-305", "kind": "name scan", "target": "NUL-terminated DMDB, DMCSR, DMGUF, DMFONT"},
+  {"artifact": "telecom-305", "kind": "name scan", "target": "NUL-terminated DMDB, DMCSR, DMGUF, DMFONT", "boundary": "string presence only; the scan does not read the operand that consumes a string, so a located name is a candidate reference and not a demonstrated binding"},
   {"artifact": "dmfont-305", "kind": "bit-test scan", "target": "immediate masks 0x01 and 0x02 in the forms a8, 24, f6 c0, f6 c4, 0c, 34"},
   {"artifact": "dmfont-305", "kind": "string scan", "target": "printable runs of four or more characters"},
   {"artifact": "dmcsr-303", "kind": "immediate scan", "target": "B8/BA followed by 0x03F8, 0x02F8, 0x03E8, 0x02E8"},

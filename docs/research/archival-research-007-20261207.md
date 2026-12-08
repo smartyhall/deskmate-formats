@@ -111,10 +111,9 @@ that word at `0x2DE0` and pops it into its own frame at `0x2DE4`, so a later
 selector-dependent step could read `[BP-6]` and never touch `DS:0305` again. The
 contiguous decoded loader body (file `0x2D26`–`0x3015`) contains exactly two
 accesses to that frame slot: the save at `0x2DE4` and a single read at `0x2F02`,
-which feeds `SUB AH,6` directly. Nothing in the decoded body compares it. What
-that supports is a bounded statement about the forms read — **no observed access
-form distinguishes `0206` from `020C`** — and not the stronger claim that the
-executive cannot distinguish them. A selector re-saved elsewhere, recomputed, or
+which feeds `SUB AH,6` directly. Nothing in the decoded body compares it. What that supports is a bounded statement about the forms read — **no observed access
+form distinguishes `0206` from `020C`** — and not the stronger claim that no
+executive path distinguishes them. A selector re-saved elsewhere, recomputed, or
 read through a form outside these windows would not appear, and no complete trace
 was performed.
 
@@ -133,27 +132,31 @@ file 0x2F10   CALLF [000C]
 
 so the resource receives `AH = selector − 6`. That is the mechanism by which the
 two selectors could differ at all: the distinction is *forwarded to the loaded
-module*, and no executive-level distinction was observed. Whether `DMDB.R89`
-acts on it is a separate question and is not claimed here.
+module*, and no executive-level distinction was observed in the forms read
+(`F33`, `F34`). Whether `DMDB.R89` acts on it is a separate question and is not
+claimed here.
 
 **Why the Calendar path chooses one or the other.** The Calendar review already
 recorded the direction: a preceding helper's signed-positive result selects
-`020C`, otherwise `0206`. Nothing found in this campaign changes that. What the
-implementation adds is that the choice has no effect inside `DESK`: both reach
-the same handler, both park the same word, and both reach the module with a
-different `AH`. A reader should therefore treat the Calendar branch as selecting
-a *module-level* mode, and should not expect a different executive load path.
+`020C`, otherwise `0206`. Nothing found in this campaign changes that. What this
+campaign adds is narrower than an answer: both selectors reach the same handler,
+both park the same word, and both reach the module with a different `AH`, and no
+observed access form distinguishes them inside `DESK`. That is a statement about
+the forms that were read, not about every path the executive could take, so
+executive-wide equivalence stays provisional. A reader may treat the Calendar
+branch as selecting a *module-level* mode, and should not expect a different
+executive load path on the located evidence.
 
 **Answers to the six requested sub-questions.**
 
 | Question | Position | Support |
 | --- | --- | --- |
-| Argument differences | None observed at the executive: same name in `DX`, same `ES`, same handler. The only observed difference is the `AH` delta finally passed to the module. | `F32`, `F33` |
+| Argument differences | No difference observed in the located path: same name in `DX`, same `ES`, same handler. The only difference located is the `AH` delta finally passed to the module; that is not a statement that no executive path differs elsewhere. | `F32`, `F33` |
 | Return values | The shared handler tests the loader result against `1` and otherwise returns; the loader returns `AX = 1` for success and `AX = 0` on the failure paths read. No selector-specific return code appears in the decoded body. | `F33` |
-| Lookup and loading behaviour | Identical for `06`, `09`, `0C` in the decoded body: the name is matched against an autoload-table entry (`DS:0180`, stride `0x0B`, up to `0x20` entries, eight-byte name compare), then a segment is obtained through `INT 21h` `AH=48h`/`0x4B`-family calls seen in the surrounding routine. | `F33` |
+| Lookup and loading behaviour | The same decoded body serves `06`, `09` and `0C`: the name is matched against an autoload-table entry (`DS:0180`, stride `0x0B`, up to `0x20` entries, eight-byte name compare), then a segment is obtained through `INT 21h` `AH=48h`/`0x4B`-family calls seen in the surrounding routine. | `F33` |
 | Residency and lifetime | Only `0209` is treated specially: an already-loaded entry is counted and returned, and `06` and `0C` take the same path there. No lifetime difference between `06` and `0C` was observed, which is weaker than saying none exists: the decoded body does not cover every consumer of the saved selector. | `F34` |
 | Error behaviour | Shared failure path: the sentinel `FF` is written to `DS:0305`, then retry or the `AX=0` return. No selector-specific error appears in the decoded body. | `F34` |
-| Calendar's choice | Signed-positive helper result selects `020C`, otherwise `0206`; the executive consequence is the `AH` delta only. | 006 `X13` + `F33` |
+| Calendar's choice | Signed-positive helper result selects `020C`, otherwise `0206`; the only executive-side consequence located is the `AH` delta, so executive-wide equivalence between the two is not established. | 006 `X13` + `F33` |
 
 **The nine-byte signature.** The 006 report left it open whether the signature the
 DESK installation path tests identifies the executive's own handler or an
@@ -255,11 +258,13 @@ three database function selectors (`F36`):
 | `TELECOM.PDM` | `0x6289` | none | `0x3731`, `0x5018`, `0x5360` |
 
 Read with the earlier [database call review](database-call-review.md) coordinates,
-`FILER.PDM`'s `MOV AX,18` at `0x1365` and `MOV AX,17` at `0x139A` sit about
-`0x35` bytes apart in one routine, well before the binding routine at `0x6C67`
-and the far-call thunk at `0x740D` that the review recorded. That is the shape of
-a delete-then-refetch wrapper, and it is consistent with the 006 `X05` reading:
-Filer deletes softly and does not compact (`F36`).
+`FILER.PDM`'s immediate `18` at `0x1365` and `17` at `0x139A` sit about `0x35`
+bytes apart, before the binding routine at `0x6C67` and the far-call thunk at
+`0x740D` that the review recorded. These are **candidate selector references**,
+not established calls: no consumer of either immediate was traced to the binding
+routine or to the thunk, so a wrapper that deletes and then reads the table back
+is not established, and the pair says nothing by itself about how Filer stores
+or rewrites a row (`F36`).
 
 **The limitation matters more than the count.** Detecting `MOV AX,18` is not
 proof that a user's delete operation reaches it. A selector could be loaded from
@@ -270,10 +275,10 @@ of selector `23` anywhere in its payload. It establishes nothing about whether
 either application packs. The retained Filer measurements recorded in
 [cross-application-db](cross-application-db.md) show two deletions that left
 DATA dense and renumbered, so a rewrite demonstrably happens through some route
-this scan does not see — which is why the earlier revision's "Filer does not
-compact" inference is withdrawn rather than reworded. "Calendar does not pack"
-is likewise unproven: the only support is the absent immediate, and the same
-alternative encodings would hide it.
+this scan does not see — which is why the earlier revision's inference that
+Filer leaves deleted rows in place is withdrawn outright rather than reworded.
+"Calendar does not pack" is likewise unproven: the only support is the absent
+immediate, and the same alternative encodings would hide it.
 
 What the negative contributes to `X01` is narrower than a mechanism argument: it
 shows that the one encoding looked for is absent, while the Filer measurements
@@ -282,8 +287,18 @@ unidentified, so the question of what a pack does to surviving record numbers is
 still open and 006's `X01` caveat stands unchanged.
 
 **Telecom's immediate stays unclassified, and that is the useful result.**
-`TELECOM.PDM` has no `DMDB` name string at all; it binds `DMCSR` (file `0x8646`)
-and `DMGUF` (`0x862A`) (`F37`). Its `MOV AX,18` at `0x6289` cannot be called a
+`TELECOM.PDM` carries the name strings `DMCSR` (file `0x8646`) and `DMGUF`
+(`0x862A`) and has no `DMDB` name string at all (`F37`). A name string is not a
+binding: this campaign did not locate the routine that consumes either string,
+so neither is a demonstrated resource binding. What makes them candidate
+references is the form the earlier [database call review](database-call-review.md)
+verified in other images — Filer `0x6C67`, Calendar `D7E5` and Address Book
+`A1E5` each set `ES` from `DS`, pass a resource name in `DX` and a pointer-slot
+offset in `BX`, select `AX=0206` or `020C`, and issue `INT 0E0h` — and the
+[Calendar dialog review](calendar-dialog-identity.md) records the same operand
+form for `DMCSR` names at Filer `0x69A5` and Address Book `0x9582`. Those
+sequences belong to other images and do not establish Telecom's call path. Its
+`MOV AX,18` at `0x6289` cannot be called a
 Database call site on this evidence, and it cannot be called unrelated to
 Database services either: the string's absence bounds one binding mechanism, not
 all of them. A resource reached through a pre-bound slot needs no name-bearing
@@ -293,16 +308,19 @@ distinction the assignment asked to preserve: a byte pattern is not a call site,
 a call site is not proof that an operation is invoked, and an untraced call site
 is not proof that the service is absent.
 
-**Communications service surface.** Telecom binds the Communications Manager
-resource by name, which is the first measured confirmation at the application
-level that 006's twelve documented `com_*` entries belong to a module Telecom
-loads (`X11`). The module is `DMCSR.R89`, not a database component, and no
-receive call appears in the published prototype list. Where the protocol lives
-stays open, with two candidates: code in the application, or an undocumented
-resource entry that the published surface omits. A prototype list that lacks a
-receive call is evidence about the documented surface, not about every entry a
-resource exports, so it does not decide between them. No XMODEM constant table
-was asserted or checked; that scan is listed below.
+**Communications service surface.** Telecom's payload names the Communications
+Manager resource `DMCSR` and `DMGUF`, which makes `DMCSR.R89` a candidate module
+for 006's twelve documented `com_*` entries rather than a demonstrated one: the
+binding routine for those strings was not traced in this image (`X11`). The
+module is a communications component, not a database one, and no receive call
+appears in the published prototype list. Where the protocol lives stays open,
+with two candidates: code in the application, or an undocumented resource entry
+that the published surface omits. A prototype list that lacks a receive call is
+evidence about the documented surface, not about every entry a resource exports,
+so it does not decide between them. No XMODEM constant table was asserted or
+checked in this campaign, so nothing here places the protocol in either
+location; the scan that would speak to it is listed in the
+[crosswalk](archival-implementation-crosswalk-007.json).
 
 **Serial-port count.** A scan of `DMCSR.R89` in both 3.03 and 3.05 for a `B8` or
 `BA` immediate load of the four standard base addresses (`0x3F8`, `0x2F8`,
@@ -390,11 +408,11 @@ evidence for any of them.
 | `L06` `LOAD_RES` vs `NLOAD_RES` | open lead | **open, narrowed** | `06`, `09`, `0C` share one handler and one forwarded delta; no observed access form distinguishes `0206` from `020C`, and equivalence stays provisional (`F32`–`F34`) |
 | `X13` Calendar binding | `resolves` | **`refines`** | selector identity unchanged; shared handler and forwarded `AH` located; executive-level equivalence provisional (`F32`, `F33`) |
 | nine-byte signature | open question in 006 | **resolved narrowly** | `DESKMATE$` at entry `+3`; equality retains the incumbent vector; family membership, not image identity (`F35`) |
-| `X01` record numbers | `refines` | **`refines`, negative only** | no immediate `PACK_TABLE` in Calendar or Filer; compaction neither shown nor excluded, renumbering still unexplained (`F36`) |
-| `X05` Filer soft delete | `supports` | **`refines`, inference withdrawn** | `MOV AX,18` at `0x1365`, `MOV AX,17` at `0x139A`, no immediate `23`; measured Filer deletes renumber DATA, so a rewrite route exists (`F36`) |
+| `X01` record numbers | `refines` | **`refines`, negative only** | no immediate `PACK_TABLE` in Calendar or Filer; the located immediates are candidate selector references; compaction neither shown nor excluded, renumbering still unexplained (`F36`) |
+| `X05` Filer soft delete | `supports` | **`refines`, inference withdrawn** | immediate `18` at `0x1365` and `17` at `0x139A` as candidate references, no immediate `23`; no consumer traced, so no delete-and-refetch wrapper; measured Filer deletes renumber DATA, so a rewrite route exists (`F36`) |
 | `X08` face-type flags | `unresolved` | **`unresolved`, bounded negative** | the searched `0x02` mask forms are absent from `DMFONT.RES`; other static forms remain (`F40`) |
 | `X09` advance-width source | `unresolved` | **`unresolved`, one candidate scoped** | no auxiliary metrics resource in this installation; `DMFONT.RES` names `COBB.FF1`; catalogue records stay open (`F41`) |
-| `X11` transfer protocol | `supports` | **`supports`, resource identified** | Telecom binds `DMCSR` and `DMGUF`; protocol location unresolved, application code and an undocumented resource entry both open (`F37`) |
+| `X11` transfer protocol | `supports` | **`supports`, candidate resource only** | Telecom names `DMCSR` and `DMGUF`; binding not traced, protocol location unresolved, application code and an undocumented resource entry both open (`F37`) |
 | `X14` `R89` release | `unresolved` | **`resolves` as a corpus statement; date still open** | first observed 3.03, absent 3.00/3.02, 3.01 unretained (`F38`) |
 | `X16` serial ports | `unresolved` | **`unresolved`, two encodings bounded** | no `B8`/`BA` base-port immediate in `DMCSR.R89`; tables, other registers and configuration remain open (`F39`) |
 | `F20` flag contradiction | `contradiction` | **unchanged** | recorded, not resolved; only one page can be right and this build does not say which |
@@ -415,18 +433,26 @@ this assignment.
    module entry reached through `DS:000C` offset `0x00CD` under `0206` and `020C`
    for the same resource and compare the first divergence. This is the last
    question in the `L06` chain and needs a validated debugger, not display
-   stepping.
+   stepping. One comparison at one entry shows what that module does with the
+   delta for that call; it does not establish equivalence for every caller, and
+   a null result there does not show that no executive path acts on it.
 3. **Whether a third and fourth port position can be addressed.** With at most
    two lines active, open on `COM3` or `COM4` and read the `com_get_line_states`
    mask. The documented two-active-line cap is common to both declarations, so an
    experiment that opens three lines at once cannot distinguish a two-port
    implementation from a four-port one limited to two active lines; only the
-   position test speaks to `X16`.
+   position test speaks to `X16`. A failure on one edition and one hardware
+   configuration bounds the count there and does not settle the declaration
+   difference or another edition.
 4. **What a `PACK_TABLE` does to surviving record numbers.** Requires a resource
    client and a before/after comparison; no static reading substitutes for it.
+   One table and one application give one measured case, not a general rule for
+   either application.
 5. **Whether either application packs through a non-immediate encoding.** A
-   dynamic trace of the DMDB function-id argument during a delete would close the
-   remaining gap in `X01` that the immediate scan leaves.
+   dynamic trace of the DMDB function-id argument during a delete would show
+   whether that one operation issues `23` through an encoding the immediate scan
+   cannot see. A trace that does not see `23` covers that delete and that
+   application only, and would leave other encodings and other operations open.
 
 ## 8. Publication and provenance
 
@@ -530,6 +556,27 @@ scan that cannot see every consumer cannot answer it fully. The suggestion that 
 FF1 table should be withdrawn was declined for the reason given in section 8: the
 values are individual measurements, not header content, and the findings resting on
 them are labelled as candidates.
+
+### Second reconciliation — 2026-12-08
+
+An independent housekeeping re-review of the corrected head accepted the measured
+corrections and found four statements that still outran them, plus one class of
+overreach in the proposed experiments. Each was checked against the retained
+outputs and against the first-round decisions before the text changed.
+
+| Re-review finding | Disposition |
+| --- | --- |
+| Filer "deletes softly and does not compact" survived in section 4 | Accepted. The sentence is removed, not reworded. The same paragraph now calls the two immediates candidate selector references and states that no consumer was traced, so no delete-and-refetch wrapper is claimed. |
+| `F36`, `X01` and `X05` described the located immediates as calls | Accepted. All three now say candidate selector references, and `X05` no longer says the pair shows Filer calling the shared delete and reading the table back. |
+| `F33` notes and the sub-question table implied executive-wide equivalence | Accepted. The notes now say no executive-level distinction was observed, and that this is weaker than saying the executive cannot distinguish them. The table says the only executive-side consequence located is the `AH` delta and that equivalence beyond the observed forms is not established. |
+| `F37` and `X11` turned name strings into demonstrated binding | Accepted. Both now separate the strings from binding, cite the name-bearing binding form that earlier reviews verified in Filer, Calendar and Address Book, and record that Telecom's own binding edge was not traced. |
+| Proposed experiments implied more than a negative outcome shows | Accepted. Each negative outcome is now bounded to the traced operation, session, entry or tested edition, and the `X11` outcome no longer places the protocol in a resource when constants are absent. |
+
+Nothing measured changed in this round. The ten selector sites, the single frame
+slot, the thirteen decodes, the seven release digests and the FF1 values stand as
+published. Regression tests now reject the withdrawn phrasings by name, and the
+test module records that its first two revisions each over-claimed in a specific
+and repeatable way.
 
 ## 11. Reproduction
 

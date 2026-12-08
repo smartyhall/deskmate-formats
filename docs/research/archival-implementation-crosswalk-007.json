@@ -3,7 +3,7 @@
  "campaign": "freebuff/archival-research-007-runtime-crosswalk",
  "generated_utc": "2026-12-07T00:00:00Z",
  "revised_utc": "2026-12-08",
- "revision_note": "Review reconciliation. Relations that had been promoted beyond their scans were returned to the position the evidence supports; X05 was corrected against a measured native result that the earlier revision contradicted.",
+ "revision_note": "Review reconciliation, in two rounds. Relations promoted beyond their scans were returned to the position the evidence supports; X05 was corrected against a measured native result that the earlier revision contradicted. The second round separated located immediates from calls, name strings from demonstrated bindings, and bounded every proposed experiment's negative outcome to what that experiment would actually cover.",
  "basis": {
   "findings": "archival-implementation-findings-007.json",
   "evidence": "archival-implementation-evidence-007.json",
@@ -21,7 +21,7 @@
    "relation": "refines",
    "documented_position": "DM_EXEC_LOAD_RES is 0206, DM_EXEC_TEMP_RES 0209 and DM_EXEC_NLOAD_RES 020C; Calendar selects 0206 or 020C on a signed helper result.",
    "implementation_position": "All three selectors (0206, 0209 and 020C) reach the same ALOAD table entry at file 0x0705. That handler parks AL in DS:0305 and forwards the resource name to the shared loader at image 0x2BCE. The loader saves the parked word into its own frame, and on success reloads it into AH, so that AH = selector - 6, and passes the result to the module through the far-call slot DS:000C at offset 0x00CD. The ten direct references to DS:0305 include no comparison against 6 or 0C, and the single frame-slot read in the decoded loader body feeds the delta rather than a test.",
-   "disposition": "Established: a shared handler, one forwarded delta, and no observed distinction between 0206 and 020C in the forms scanned. Provisional: that the executive cannot distinguish them at all, which needs a complete selector trace because a subsequently saved or recomputed selector need not be read from DS:0305. Calendar's choice therefore selects a module-level mode as far as anything here shows, but executive-level equivalence is not proven.",
+   "disposition": "Established: a shared handler, one forwarded delta, and no observed distinction between 0206 and 020C in the forms scanned. Provisional: that no executive path distinguishes them at all, which needs a complete selector trace because a subsequently saved or recomputed selector need not be read from DS:0305. Calendar's choice therefore selects a module-level mode as far as anything here shows, but executive-level equivalence is not proven.",
    "findings": ["F32", "F33", "F34", "F35"],
    "project_reference": [
     {"path": "docs/research/calendar-binding-25.md", "what": "recorded Calendar branch direction and the unresolved executive vector"},
@@ -31,7 +31,7 @@
     "design": "Trace the saved selector statically from the frame save at 0x2DE0-0x2DE4 through every consumer in the loader, then break at the module entry reached through DS:000C offset 0x00CD under 0206 and under 020C for the same resource name and compare the first divergence.",
     "requires": "static data-flow tracing for the first half; validated non-writing execution breakpoints with a confirmed loaded-image mapping for the second",
     "if_supported": "The module acts on AH, and the executive-level equivalence is confirmed as a forwarding contract.",
-    "if_refuted": "The module ignores AH, and the two selectors are indistinguishable even at the module, which would make the Calendar branch dead code.",
+    "if_refuted": "The module entry ignored AH in the traced call, so the two selectors were indistinguishable at that entry, and the Calendar branch would have no module-level effect for that call. Whether other consumers, other resources or other callers distinguish them stays open.",
     "authority": "the static trace needs no new authorization; the native half needs separate approval"
    }
   },
@@ -42,8 +42,8 @@
    "prior_relation": "refines",
    "relation": "refines",
    "documented_position": "DELETE_ROW marks a row deleted and PACK_TABLE physically removes it; packing is advised only when deleted rows reach about a tenth of the table.",
-   "implementation_position": "CALENDAR.PDM issues the immediate form of selector 18 at three sites and FILER.PDM at one, and neither payload contains the immediate form of selector 23.",
-   "disposition": "The scan establishes one bounded negative: that encoding of selector 23 is absent from both images. It does not establish that either application refrains from packing, because a selector can arrive from a table, a register or a computation, and the retained Filer measurements record DATA becoming dense and renumbered after deletions. What a pack does to surviving record numbers is still unknown, so the earlier caveat stands: a record-number gap is not corruption, but a writer still may not assume a record number survives a pack.",
+   "implementation_position": "CALENDAR.PDM carries the immediate form of selector 18 as candidate selector references at three sites and FILER.PDM at one, and neither payload contains the immediate form of selector 23. No consumer of any located immediate was traced to a call.",
+   "disposition": "The scan establishes one bounded negative: that encoding of selector 23 is absent from both images. It does not establish that either application refrains from packing, because a selector can arrive from a table, a register or a computation, and the retained Filer measurements record DATA becoming dense and renumbered after deletions. The located immediates are candidates for selector references rather than demonstrated calls, so neither a delete call nor a wrapper that deletes and then reads the table back is established. What a pack does to surviving record numbers is still unknown, so the earlier caveat stands: a record-number gap is not corruption, but a writer still may not assume a record number survives a pack.",
    "findings": ["F36"],
    "project_reference": [
     {"path": "docs/research/cross-application-db.md", "what": "measured per-application identifier behaviour and shared index arithmetic"},
@@ -52,8 +52,8 @@
    "discriminating_experiment": {
     "design": "Trace the DMDB function-id argument during a single native delete in Filer and in Calendar, and record whether 23 ever appears through any encoding.",
     "requires": "a native session with argument tracing",
-    "if_supported": "Selector 23 is issued through a non-immediate encoding and the immediate negative is bounded as expected.",
-    "if_refuted": "No encoding issues 23 during a delete, and compaction or renumbering must be explained by a route other than PACK_TABLE.",
+    "if_supported": "Selector 23 was issued through a non-immediate encoding during that delete, which bounds the immediate negative to encoding rather than to behaviour.",
+    "if_refuted": "No encoding issued 23 during the traced delete, so that session's renumbering is not explained by PACK_TABLE on that evidence. Other sessions, other operations and other editions stay open.",
     "authority": "native work needs separate authorization"
    }
   },
@@ -64,8 +64,8 @@
    "prior_relation": "supports",
    "relation": "refines",
    "documented_position": "DELETE_ROW marks a row deleted, scans skip it, and PACK_TABLE is what physically removes it.",
-   "implementation_position": "FILER.PDM issues the immediate form of selector 18 at file 0x1365 and selector 17 at 0x139A, about 0x35 bytes apart, and no immediate 23; the earlier review placed the binding routine at 0x6C67 and the far-call thunk at 0x740D. The retained native follow-up in cross-application-db.md records two measured Filer deletions producing dense, renumbered or truncated DATA at close.",
-   "disposition": "The located delete-then-refetch pair shows Filer calling the shared delete and then reading the table back. It does not show that the deletion is the documented soft delete alone: the measured result is a compacted, renumbered DATA region, which the documented mechanism attributes to PACK_TABLE while no immediate 23 exists in this image. The rewrite therefore happens through some route this scan does not see, and the earlier inference that Filer leaves deleted rows in place is withdrawn.",
+   "implementation_position": "FILER.PDM carries the immediate forms of selector 18 at file 0x1365 and selector 17 at 0x139A, about 0x35 bytes apart, and no immediate 23; the earlier review placed the binding routine at 0x6C67 and the far-call thunk at 0x740D. The two immediates are candidate selector references, and no consumer of either was traced to that routine or that thunk, so a wrapper that deletes and then reads the table back is not established. The retained native follow-up in cross-application-db.md records two measured Filer deletions producing dense, renumbered or truncated DATA at close.",
+   "disposition": "The two located immediates are candidates, not a demonstrated call sequence: no consumer was traced, so neither a shared delete call nor a refetch is established. Nor do they show that the deletion is the documented soft delete alone: the measured result is a compacted, renumbered DATA region, which the documented mechanism attributes to PACK_TABLE while no immediate 23 exists in this image. The rewrite therefore happens through some route this scan does not see, and the earlier inference that Filer leaves deleted rows in place is withdrawn.",
    "findings": ["F36"],
    "project_reference": [
     {"path": "docs/research/cross-application-db.md", "what": "E16-E19 retained rows, prefix change and opaque token increment; native follow-up recording two Filer deletions that renumbered DATA"},
@@ -75,7 +75,7 @@
     "design": "Trace the DMDB function-id argument and the DATA rewrite across one native Filer delete, and record whether the renumbering passes through selector 23 or through an application-side rewrite.",
     "requires": "a native session with argument tracing and a before/after DATA comparison",
     "if_supported": "Filer reaches PACK_TABLE through a non-immediate encoding and the documented shared mechanism holds after all.",
-    "if_refuted": "Filer rewrites DATA without selector 23, and deletion is application-specific rather than the shared pack.",
+    "if_refuted": "No encoding issued 23 during the traced delete, so that session's rewrite is not explained by PACK_TABLE and deletion looks application-specific in that case. Other operations, tables and editions stay open.",
     "authority": "native work needs separate authorization"
    }
   },
@@ -97,7 +97,7 @@
     "design": "Trace the consumers of the face type byte statically, including whole-value compares and jump tables, then if the flag is still unidentified pass a face-type byte of 0x01 and of 0x02 to font_face_support for a known face and observe the treatment.",
     "requires": "further static tracing for the first half; a native session with a minimal font client for the second",
     "if_supported": "One printed page is confirmed and the other is recorded as a printing error.",
-    "if_refuted": "Neither page matches the implementation and the flag meanings must be derived from code.",
+    "if_refuted": "Neither page is confirmed for the tested face and the flag's meaning stays underived. One test cannot exclude a different meaning for another face or another code path.",
     "authority": "the static half needs no new authorization; the native half needs separate approval"
    }
   },
@@ -117,8 +117,8 @@
    "discriminating_experiment": {
     "design": "Substitute one FF1 width-table region while holding everything else fixed and observe whether the rendered advance changes; then compare the FF1 width table against the catalogue record bytes for the same face.",
     "requires": "native rendering, or a static comparison of FF1 width tables against catalogue bytes",
-    "if_supported": "The advance is attributed to exactly one candidate, which can then be decoded.",
-    "if_refuted": "The advance changes only with both regions or with a third table, and attribution stays open.",
+    "if_supported": "The advance changed with exactly one candidate and nothing else for the tested face, which attributes it to that candidate for that face.",
+    "if_refuted": "The advance changes only with both regions or with a third table, so attribution stays open for that face.",
     "authority": "the static comparison needs no new authorization; native work needs separate approval"
    }
   },
@@ -129,18 +129,20 @@
    "prior_relation": "supports",
    "relation": "supports",
    "documented_position": "Twelve Communications Manager calls, none a receive call and none a transfer protocol; the only documented timeout is the dial delay.",
-   "implementation_position": "TELECOM.PDM binds DMCSR by name at file 0x8646 and DMGUF at 0x862A, and contains no DMDB name string.",
-   "disposition": "The twelve documented entries belong to a resource Telecom loads by name, which is the first application-level confirmation of that mapping. The protocol's location remains unresolved: code in the application and an undocumented resource entry are both open candidates, and the published prototype list lacks a receive or protocol call, which does not exclude a resource service that list omits. No XMODEM constant table was checked in this campaign and none is claimed.",
+   "implementation_position": "TELECOM.PDM carries the name strings DMCSR at file 0x8646 and DMGUF at 0x862A, and contains no DMDB name string. The routine that would consume either string was not traced in this image, so the two are candidate resource references and not a demonstrated binding.",
+   "disposition": "The two strings make DMCSR.R89 a candidate module for the twelve documented entries, not a demonstrated one. Prior reviews verified the name-bearing binding form in Filer (0x6C67), Calendar (D7E5) and Address Book (A1E5) and the same operand form for DMCSR names at Filer 0x69A5 and Address Book 0x9582, but those sequences belong to other images and Telecom's own binding edge was not traced. The protocol's location remains unresolved: code in the application and an undocumented resource entry are both open candidates, and the published prototype list lacks a receive or protocol call, which does not exclude a resource service that list omits. No XMODEM constant table was checked in this campaign and none is claimed; the absence of such constants would not place the protocol in either location.",
    "findings": ["F37"],
    "project_reference": [
     {"path": "docs/research/deskmate-telecom-001.md", "what": "measured transfer menu and dial timeout behaviour"},
-    {"path": "docs/research/archival-findings-006.json", "what": "F25 and F26 record the documented call surface"}
+    {"path": "docs/research/archival-findings-006.json", "what": "F25 and F26 record the documented call surface"},
+    {"path": "docs/research/database-call-review.md", "what": "the name-bearing binding form verified in Filer, Calendar and Address Book, cited as the shape a binding takes"},
+    {"path": "docs/research/calendar-dialog-identity.md", "what": "DMCSR name operands at Filer 0x69A5 and Address Book 0x9582, recorded as static references to shared window services"}
    ],
    "discriminating_experiment": {
     "design": "Scan TELECOM.PDM for the XMODEM block and control constants (SOH, STX, EOT, ACK, NAK, CAN, and the C request byte) in comparison contexts, and enumerate every DMCSR entry Telecom calls, not only the documented twelve.",
     "requires": "static analysis of TELECOM.PDM and DMCSR.R89",
-    "if_supported": "The protocol is application code and the resource is only a byte pipe.",
-    "if_refuted": "No protocol constants are present and the transfer path is reached through a resource entry the published surface omits.",
+    "if_supported": "Protocol constants were found in TELECOM.PDM's own comparison contexts and the entries it calls stayed within the documented set, which supports application-side protocol code for this image.",
+    "if_refuted": "No protocol constants appear in the scanned comparison contexts. The location stays unresolved with both candidates open, because absence from that scan does not place the protocol in a resource and does not place it in application code.",
     "authority": "no new authorization"
    }
   },
@@ -184,8 +186,8 @@
    "discriminating_experiment": {
     "design": "In one session, keep at most two lines active and attempt to address the third and fourth port positions - open on COM3 or COM4 with at most one other line open, and read the com_get_line_states mask - so that the port-position count is tested without exceeding the documented simultaneous-line cap. Separately, compare the port table in the installed 03.05 configuration resource with the 3.03 one.",
     "requires": "a native session with hardware providing three or four positions for the mask; static inspection for the configuration resource",
-    "if_supported": "Ports beyond the second can be addressed while no more than two lines run, and the addressable count differs from the active-line cap.",
-    "if_refuted": "The third and fourth positions cannot be addressed even with only one line active, and an addressable-position limit of two is established for that edition.",
+    "if_supported": "On the tested edition and hardware configuration, positions beyond the second could be addressed while no more than two lines ran, so the addressable count and the simultaneous-line cap are separate limits there.",
+    "if_refuted": "On the tested edition and hardware configuration, the third and fourth positions could not be addressed with only one line active, which bounds the addressable count to two there. Other editions and configurations stay untested.",
     "authority": "the static half needs no new authorization; the native half needs separate approval"
    }
   }
@@ -211,7 +213,10 @@
    "X11 keeps supports and now leaves the protocol location unresolved, with application code and an undocumented resource entry both open.",
    "X14 keeps resolves as a corpus statement and its outcomes now follow from either 3.01 inventory result without dating the introduction.",
    "X16 stays unresolved with the negative bounded to two immediate encodings, and its experiment now tests port positions rather than simultaneous lines.",
-   "X08 and X09 stay unresolved with their negatives scoped to the searched forms and to this installation respectively."
+   "X08 and X09 stay unresolved with their negatives scoped to the searched forms and to this installation respectively.",
+   "Second round: X01, X05 and F36 now describe the located immediates as candidate selector references, and X05 no longer describes the pair as a demonstrated delete and refetch.",
+   "Second round: X11 and F37 separate the DMCSR and DMGUF name strings from a demonstrated binding, and cite the binding form verified in other images without treating it as Telecom's call path.",
+   "Second round: every proposed experiment's negative outcome is bounded to the traced operation, session, entry or tested edition, and the X11 outcome no longer infers the protocol's location."
   ]
  }
 }
