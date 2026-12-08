@@ -84,9 +84,25 @@
   "preflight": {
     "command": "deskmate-lab preflight",
     "implementation": "deskmate_formats.lab.provenance",
+    "identity_scheme": "package-tree-sha256-v1",
+    "identity_scope": "every Python module in the installed package, keyed by relative path",
     "reads": "files only; no registry, no reservation, no emulator, no network",
+    "verdicts": {
+      "verified": "a source tree or an expected digest was compared and matched",
+      "inventory-only": "the installation was read and compared with nothing; the report states that it does not show a match with any revision",
+      "failed": "a check failed"
+    },
+    "checks": ["modules_present", "entry_point", "origins_consistent", "no_shadow_installation", "matches_source", "matches_expected_digest"],
     "exit_codes": {"0": "every check passed", "3": "the installation is the problem", "2": "ordinary CLI refusal"},
-    "tests": 13,
+    "tests": 21,
+    "review_revision": {
+      "finding": "Codex P2 at provenance.py:40: the six-module digest omitted observer.process_health and supervisor.process_tree, so a current lab package with a stale dependency reported a match; independent review held the change on the same point",
+      "installed_identity_measured": {"modules": 146, "installation_digest": "8102324a59e944f4f05a0d81b126a63566b022e2bd5562b7f6af0751c9695163"},
+      "branch_identity_measured": {"modules": 147, "installation_digest": "9f872fbdcca827a5680c2c439977a0344896e3df04151219e1f4f58064a6a664"},
+      "branch_versus_installed": {"differences": ["lab/cli.py", "lab/resources.py"], "missing": ["lab/provenance.py"], "unexpected": []},
+      "installed_for_the_comparison": false,
+      "note": "the installed tree was read, not changed, to measure its identity with the new code; the divergence is the three files this change ships"
+    },
     "limitation": "the controller installed in this campaign predates the command, so it becomes available on the shared installation after this change merges and the next controlled reinstall runs"
   },
   "unresolved": [

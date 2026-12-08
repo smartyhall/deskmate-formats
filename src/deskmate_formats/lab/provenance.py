@@ -7,19 +7,26 @@ contained them: the launch raised the defect the reviewed source had fixed, and
 nothing in ``--help``, the version string or a passing import showed it.
 
 This module reports an explicit identity for the installed controller: the digest
-of every module that decides how a launch behaves, one installation digest over
+of every Python module in the installed package, one installation digest over
 those digests, the wheel hash the distribution recorded when it was installed, and
-any other installation that could shadow the imported one. Given a source tree or
-an expected digest it also says whether the installation matches.
+any other installation that could shadow the imported one.
+
+The identity is the whole package, not a hand-kept list of launch-critical
+modules. A launch also depends on internal modules outside ``lab``:
+``lab.launch`` and ``lab.resources`` verify process termination with
+``observer.process_health``, and both reach ``supervisor.process_tree`` for
+process-tree state. A list of six laboratory modules reported a matching
+controller while a stale copy of either dependency was installed. Walking the
+package cannot forget a module that a later change adds.
 
 It reads files only. It opens no registry, takes no reservation, starts no
 emulator and uses no network, so a campaign can run it before it reserves
 anything. Version strings are not evidence: two installations with one version can
-differ in exactly the module that was corrected, which is what these digests
-compare.
+differ in one module, which is what these digests compare.
 """
 
 import hashlib
+import importlib.machinery
 import importlib.metadata
 import importlib.util
 import json
@@ -33,11 +40,27 @@ ENTRY_TARGET = "deskmate_formats.lab.cli:main"
 PACKAGE = "deskmate_formats"
 LAB = "lab"
 
-#: Modules whose contents decide how a launch behaves. A stale one of these is the
-#: difference between a correction being on disk and being in force. Modules that
-#: do not affect a launch are deliberately outside the identity, so an unrelated
-#: documentation change in the same package does not read as a stale controller.
-MODULES = ("__init__", "capacity", "cli", "launch", "launcher", "resources")
+#: Identifies the digest scheme. Digests are comparable only within one scheme, so
+#: the value travels with every report.
+SCHEME = "package-tree-sha256-v1"
+
+#: Modules an installation cannot run a launch without, including the internal
+#: dependencies a launch reaches. Presence is checked; the identity covers the whole
+#: package, so this tuple never decides what is compared.
+ANCHORS = (
+    "__init__.py",
+    "automation/client.py",
+    "lab/__init__.py",
+    "lab/capacity.py",
+    "lab/cli.py",
+    "lab/launch.py",
+    "lab/launcher.py",
+    "lab/resources.py",
+    "observer/_private_storage.py",
+    "observer/events.py",
+    "observer/process_health.py",
+    "supervisor/process_tree.py",
+)
 
 
 def digest(path):
@@ -46,13 +69,18 @@ def digest(path):
 
 
 def module_digests(directory):
-    """Digest of each lab module present in ``directory``, keyed by module name."""
+    """Digest of every Python module in a package tree, keyed by relative path.
+
+    Keys are POSIX-style and relative, so one tree can be compared with another on
+    a different volume, and a module that moves reads as a change. Bytecode caches
+    are build output, not source, and are skipped.
+    """
     directory = Path(directory)
     found = {}
-    for name in MODULES:
-        path = directory / f"{name}.py"
-        if path.is_file():
-            found[name] = digest(path)
+    for path in sorted(directory.rglob("*.py")):
+        if "__pycache__" in path.parts or not path.is_file():
+            continue
+        found[path.relative_to(directory).as_posix()] = digest(path)
     return found
 
 
@@ -60,10 +88,32 @@ def installation_digest(digests):
     """One value identifying a set of module contents, independent of input order.
 
     Names are part of the payload, so a package that renames or drops a module
-    cannot produce the digest of one that has it.
+    cannot produce the digest of one that has it. The scheme is part of it too, so
+    a digest from an older inventory can never read as a match.
     """
-    payload = "".join(f"{name}\0{value}\n" for name, value in sorted(digests.items()))
-    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+    payload = [SCHEME]
+    payload.extend(f"{name}\0{value}" for name, value in sorted(digests.items()))
+    return hashlib.sha256("\n".join(payload).encode("utf-8")).hexdigest()
+
+
+def compare(installed, reference):
+    """A tree-by-tree comparison, naming what is stale, missing and unexpected.
+
+    A module only the reference has is missing from the installation. A module only
+    the installation has is unexpected there: the source cannot produce it, so one
+    of the two trees is not the revision it claims. Both are defects, named apart.
+    """
+    shared = set(installed) & set(reference)
+    differences = sorted(name for name in shared
+                         if installed[name] != reference[name])
+    missing = sorted(set(reference) - set(installed))
+    unexpected = sorted(set(installed) - set(reference))
+    return {
+        "differences": differences,
+        "missing": missing,
+        "unexpected": unexpected,
+        "matches": not (differences or missing or unexpected),
+    }
 
 
 def package_directory():
@@ -74,13 +124,21 @@ def package_directory():
     return Path(spec.origin).resolve().parent
 
 
+def _entry(value):
+    """One ``sys.path`` entry as a directory.
+
+    An empty entry is not a missing entry: it means the current directory, which is
+    what ``sys.path`` contains for a script run from its own folder. Skipping it
+    would miss an installation that shadows the imported one.
+    """
+    return Path.cwd() if not value else Path(value)
+
+
 def package_position(package, path=None):
     """Where one installation sits in path order, or None when it is unreachable."""
     entries = sys.path if path is None else path
     for index, entry in enumerate(entries):
-        if not entry:
-            continue
-        candidate = Path(entry) / PACKAGE / "__init__.py"
+        candidate = _entry(entry) / PACKAGE / "__init__.py"
         try:
             if candidate.is_file() and candidate.resolve().parent == Path(package).resolve():
                 return index
@@ -103,9 +161,7 @@ def shadow_candidates(package=None, path=None):
     entries = sys.path if path is None else path
     found, seen = [], set()
     for entry in entries:
-        if not entry:
-            continue
-        candidate = Path(entry) / PACKAGE / "__init__.py"
+        candidate = _entry(entry) / PACKAGE / "__init__.py"
         try:
             if not candidate.is_file():
                 continue
@@ -119,16 +175,81 @@ def shadow_candidates(package=None, path=None):
     return found
 
 
-def source_lab(root):
-    """The laboratory package inside a checkout, ``src`` tree or package directory."""
+def source_package(root):
+    """The package directory inside a checkout, ``src`` tree, package or lab directory."""
     root = Path(root)
     if root.name == LAB and (root / "launch.py").is_file():
-        return root.resolve()
-    for relative in (Path("src") / PACKAGE / LAB, Path(PACKAGE) / LAB, Path(LAB)):
-        candidate = root / relative
-        if candidate.is_dir():
+        parent = root.parent
+        if (parent / "__init__.py").is_file():
+            return parent.resolve()
+    for candidate in (root, root / "src" / PACKAGE, root / PACKAGE):
+        if (candidate / "__init__.py").is_file() and (candidate / LAB / "launch.py").is_file():
             return candidate.resolve()
     return None
+
+
+def module_origins(package):
+    """Where each anchor module resolves, without importing it."""
+    package = Path(package).resolve()
+    origins = {}
+    for name in ANCHORS:
+        relative = name[:-3].replace("/", ".")
+        parent = relative.rpartition(".")[0]
+        search = [str(package / Path(parent.replace(".", "/")))] if parent else [str(package)]
+        spec = importlib.machinery.PathFinder.find_spec(f"{PACKAGE}.{relative}", search)
+        origins[name] = (None if spec is None or spec.origin is None
+                         else str(Path(spec.origin).resolve()))
+    return origins
+
+
+def _inside(path, root):
+    path, root = Path(path).resolve(), Path(root).resolve()
+    return path == root or root in path.parents
+
+
+def origin_consistency(package, distribution):
+    """Whether imported modules and distribution metadata describe one installation.
+
+    Three outcomes, named rather than folded into a boolean. ``installed``: the
+    metadata records this package directory. ``checkout``: the imported package sits
+    outside the metadata's installation, as a ``PYTHONPATH`` checkout does; that is
+    reported, not failed, because it cannot shadow the installed controller.
+    ``inconsistent``: the package is inside the installation but not where its
+    metadata says, which is a mixed installation and fails.
+    """
+    package = Path(package).resolve()
+    origins = module_origins(package)
+    outside = sorted(name for name, origin in origins.items()
+                     if origin is None or not _inside(Path(origin), package))
+    location = distribution.get("location")
+    recorded = distribution.get("package_location")
+    recorded = None if recorded is None else Path(recorded).resolve()
+    inside_location = location is not None and _inside(package, Path(location))
+    same = recorded is not None and recorded == package
+    if outside:
+        kind, ok = "inconsistent", False
+        detail = ("these anchor modules do not come from the imported package: "
+                  + ", ".join(outside))
+    elif same:
+        kind, ok = "installed", True
+        detail = "the imported package is the package the distribution metadata records"
+    elif inside_location:
+        kind, ok = "inconsistent", False
+        detail = ("the imported package is inside the installation but the metadata "
+                  "records a different package directory")
+    else:
+        kind, ok = "checkout", True
+        detail = ("the imported package is outside the installation's metadata "
+                  "location: running from a source tree, not from the distribution")
+    return {
+        "ok": ok,
+        "kind": kind,
+        "detail": detail,
+        "origins": origins,
+        "outside_package": outside,
+        "distribution_package": None if recorded is None else str(recorded),
+        "same_installation": same,
+    }
 
 
 def _wheel_hash(distribution):
@@ -157,7 +278,7 @@ def _wheel_hash(distribution):
     return None, "no archive hash was recorded"
 
 
-def distribution_identity():
+def distribution_identity(package=None):
     """What the installed metadata claims, and whether its console script agrees."""
     try:
         distribution = importlib.metadata.distribution(DISTRIBUTION)
@@ -167,7 +288,7 @@ def distribution_identity():
     entry_points = [item for item in distribution.entry_points
                     if item.name == ENTRY_POINT]
     wheel_sha256, wheel_note = _wheel_hash(distribution)
-    return {
+    result = {
         "installed": True,
         "version": distribution.version,
         "location": str(Path(distribution.locate_file("")).resolve()),
@@ -177,21 +298,34 @@ def distribution_identity():
         "wheel_sha256": wheel_sha256,
         "wheel_note": wheel_note,
     }
+    if package is not None:
+        try:
+            recorded = Path(distribution.locate_file(PACKAGE)).resolve()
+        except (OSError, TypeError):
+            recorded = None
+        result["package_location"] = None if recorded is None else str(recorded)
+    return result
 
 
 def report(source=None, expect=None):
     """Report the installed controller's identity and every comparison it can make.
 
-    ``source`` is a checkout, ``src`` tree or lab directory to compare against.
+    ``source`` is a checkout, ``src`` tree or package directory to compare against.
     ``expect`` is an installation digest that must match. ``ok`` is True only when
     every check passed, so an unreadable or surprising installation fails instead
-    of passing quietly; ``verified_against`` says whether a caller-supplied
-    reference was actually compared.
+    of passing quietly.
+
+    ``verdict`` keeps the two kinds of success apart. ``verified`` means a
+    caller-supplied source revision or digest was compared and matched.
+    ``inventory-only`` means the command read the installation and compared it with
+    nothing, so it shows what is installed and not which revision it is.
+    ``failed`` means a check failed.
     """
     package = package_directory()
-    digests = module_digests(package / LAB)
+    digests = module_digests(package)
     identity = installation_digest(digests)
-    distribution = distribution_identity()
+    distribution = distribution_identity(package)
+    origins = origin_consistency(package, distribution)
     home = package_position(package)
     shadows, later = [], []
     for candidate in shadow_candidates(package):
@@ -200,26 +334,31 @@ def report(source=None, expect=None):
             shadows.append(str(candidate))
         else:
             later.append(str(candidate))
-    missing = sorted(set(MODULES) - set(digests))
+    absent = sorted(name for name in ANCHORS if name not in digests)
     checks = [
-        {"check": "modules_present", "ok": not missing,
-         "detail": ("all launch modules are installed" if not missing
-                    else "missing: " + ", ".join(missing))},
+        {"check": "modules_present", "ok": not absent,
+         "detail": ("every module a launch needs is installed, including the internal "
+                    "dependencies a launch reaches" if not absent
+                    else "missing: " + ", ".join(absent))},
         {"check": "entry_point", "ok": distribution.get("entry_point_matches") is True,
          "detail": ("deskmate-lab points at the packaged controller"
                     if distribution.get("entry_point_matches") is True
                     else "the console script does not point at " + ENTRY_TARGET)},
+        {"check": "origins_consistent", "ok": origins["ok"], "detail": origins["detail"]},
         {"check": "no_shadow_installation", "ok": not shadows,
          "detail": ("no other installation precedes this one on the path"
                     if not shadows
                     else "another installation precedes this one: " + "; ".join(shadows))},
     ]
     result = {
+        "identity_scheme": SCHEME,
         "interpreter": sys.executable,
         "package": str(package),
         "modules": digests,
+        "module_count": len(digests),
         "installation_digest": identity,
         "distribution": distribution,
+        "origins": origins,
         "shadows": shadows,
         "also_installed": later,
         "source": None,
@@ -227,25 +366,33 @@ def report(source=None, expect=None):
         "checks": checks,
     }
     if source is not None:
-        directory = source_lab(source)
+        directory = source_package(source)
         comparison = {"requested": str(Path(source)),
-                      "lab": None if directory is None else str(directory)}
+                      "package": None if directory is None else str(directory)}
         if directory is None:
-            comparison["error"] = "no laboratory package at that path; nothing compared"
+            comparison["error"] = "no Python package at that path; nothing compared"
             checks.append({"check": "matches_source", "ok": False,
                            "detail": comparison["error"]})
         else:
             reference = module_digests(directory)
-            differences = sorted(name for name in set(reference) | set(digests)
-                                 if reference.get(name) != digests.get(name))
+            verdict = compare(digests, reference)
             comparison["modules"] = reference
+            comparison["module_count"] = len(reference)
             comparison["installation_digest"] = installation_digest(reference)
-            comparison["differences"] = differences
-            comparison["matches"] = not differences
-            checks.append({"check": "matches_source", "ok": not differences,
-                           "detail": ("every launch module matches the source" if
-                                      not differences else
-                                      "differs: " + ", ".join(differences))})
+            comparison.update(verdict)
+            if verdict["matches"]:
+                detail = "every module matches the source"
+            else:
+                parts = []
+                if verdict["differences"]:
+                    parts.append("differs: " + ", ".join(verdict["differences"]))
+                if verdict["missing"]:
+                    parts.append("missing: " + ", ".join(verdict["missing"]))
+                if verdict["unexpected"]:
+                    parts.append("unexpected: " + ", ".join(verdict["unexpected"]))
+                detail = "; ".join(parts)
+            checks.append({"check": "matches_source", "ok": verdict["matches"],
+                           "detail": detail})
             result["verified_against"] = True
         result["source"] = comparison
     if expect is not None:
@@ -255,4 +402,16 @@ def report(source=None, expect=None):
                                   else "expected a different installation digest")})
         result["verified_against"] = True
     result["ok"] = all(item["ok"] for item in checks)
+    if not result["ok"]:
+        result["verdict"] = "failed"
+    elif result["verified_against"]:
+        result["verdict"] = "verified"
+    else:
+        result["verdict"] = "inventory-only"
+        # A bare inventory shows what is installed and nothing more. Saying so here
+        # keeps a green exit from reading as proof that the controller is current.
+        result["note"] = ("inventory only: this reports the installed package and "
+                          "compared it with nothing, so it does not show that the "
+                          "installation matches a reviewed revision. Pass --source or "
+                          "--expect to verify.")
     return result

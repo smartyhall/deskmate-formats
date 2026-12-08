@@ -170,15 +170,52 @@ with a source tree or an expected digest. It is implemented as
 `deskmate_formats.lab.provenance`.
 
 ```console
-deskmate-lab preflight --source <checkout>
-deskmate-lab preflight --expect <installation-digest>
+deskmate-lab preflight                               # inventory only
+deskmate-lab preflight --source <checkout>            # verify against a revision
+deskmate-lab preflight --expect <installation-digest> # verify against a digest
 ```
 
-It reports the digest of each module that decides how a launch behaves, one
-installation digest over them, the distribution's version, entry-point target and
-recorded wheel hash, any installation that **precedes** this one on the path, and any
-other installation that does not. It opens no registry, takes no reservation, starts
-no emulator and uses no network, so it can run before a campaign reserves anything.
+The identity is the **whole installed package**: one SHA-256 for every `.py` module
+in it, keyed by relative path, and one installation digest over those
+(`package-tree-sha256-v1`).
+
+Six laboratory modules were not enough, and section 11 records the review that found
+it. A launch also runs `observer.process_health` (to establish that a process
+stopped) and `supervisor.process_tree` (process-tree state), reached from
+`lab.launch` and `lab.resources`, and a mixed installation with a current `lab` and
+a stale copy of either reported a match. Walking the package cannot forget a module
+that a later change adds.
+
+`ok` is True only when every check passed. `verdict` says which kind of success it
+is:
+
+| `verdict` | Meaning |
+| --- | --- |
+| `verified` | a source tree or expected digest was compared and matched |
+| `inventory-only` | the installation was read and compared with nothing |
+| `failed` | a check failed, and the exit code is `3` |
+
+An inventory-only success carries a `note` that says it compared nothing and does
+not show a match with a reviewed revision. A green inventory is not proof of
+currency, so the report says it rather than leaving the reader to infer it.
+
+The other checks:
+
+- `modules_present` — every anchor module is installed, including the internal
+dependencies a launch reaches.
+- `entry_point` — `deskmate-lab` points at `deskmate_formats.lab.cli:main`.
+- `origins_consistent` — each anchor module resolves inside the imported package, and
+the distribution metadata records that same package directory. Three outcomes:
+`installed` (they agree), `checkout` (the imported package is outside the
+distribution's location, as a `PYTHONPATH` checkout is; reported, not failed,
+because it cannot shadow the installed controller) and `inconsistent` (the package
+is inside the installation but not where its metadata says; fails).
+- `no_shadow_installation` — no other installation precedes this one on the path,
+including through an empty `sys.path` entry, which means the current directory.
+
+`--source` names a stale module, a `missing` module (the reference has it, the
+installation does not) and an `unexpected` module (the installation has it, the
+reference cannot produce it) apart, and all three fail.
 
 Exit codes: `0` every check passed, `3` the command worked and the installation is
 the problem, `2` an ordinary CLI refusal. Folded into an ordinary failure, a
@@ -186,14 +223,15 @@ discrepancy would read as a bad argument.
 
 Three choices are deliberate.
 
-- **Module digests, not a version.** The stale installation had the same version as
-  the reviewed one; only the contents differed.
+- **The package, not a version.** The stale installation had the same version as the
+  reviewed one; only the contents differed. A version string cannot show that and
+  neither can one file.
 - **Precedence, not presence.** A copy *later* on the path cannot shadow the imported
   package. Failing on it would fail every developer run from a checkout and teach the
   reader to ignore the check.
-- **Only launch-relevant modules, plus names.** Documentation changes in the same
-  package should not read as a stale controller, and a package that renames a module
-  cannot produce the digest of one that has it.
+- **Names and the scheme, not just contents.** A package that renames a module cannot
+  produce the digest of one that has it, and the scheme name is in the payload, so a
+  digest from an older inventory can never read as a match.
 
 A wheel hash is recorded for provenance, but it is not the installation identity: the
 build is not bit-reproducible, so the same source produces a different wheel hash.
@@ -206,10 +244,10 @@ after this change merges and the next controlled reinstall runs. Editing the ins
 to add the command now would have installed unreviewed code into the shared
 controller, which is the defect this campaign exists to correct.
 
-The same is true of this change's own two module edits: merging it makes the installed
-`cli.py` and `resources.py` differ from `main` again until the next controlled
-reinstall. That is expected and stated rather than hidden — it is also the first case
-the preflight is meant to make visible.
+The same is true of this change's own three module edits: merging it makes the
+installed `cli.py` and `resources.py` differ from `main` and adds `provenance.py`,
+until the next controlled reinstall runs. That is expected and stated rather than
+hidden — it is also the first case the preflight is meant to make visible.
 
 ## 7. Recurrence prevention, and its limit
 
@@ -263,3 +301,59 @@ Use receipts: [completion](../evidence/agent-usage/freebuff-lab-maintenance-001-
 
 Private and outside Git: the rollback copy with its manifest, the built wheel, the
 qualification trees, the controller token file and the registry contents.
+
+## 11. Review revision — the identity covers the whole package
+
+Independent review at head `0f74b48` held this change on its prevention tooling, and
+Codex reported the same defect at `provenance.py:40` (P2): the installation digest
+covered six laboratory modules, so a current `lab` package with a stale
+`observer/process_health.py` or `supervisor/process_tree.py` matched both `--source`
+and `--expect`. `lab.launch.shutdown` and `lab.resources` use
+`observer.process_health.verify_process()` to establish that a process stopped, and
+both reach `supervisor.process_tree`; a stale copy of either changes what a launch
+does while the report says the installation matches.
+
+What changed:
+
+- **Whole-package identity.** Every `.py` module in the installed package, keyed by
+  relative path, under scheme `package-tree-sha256-v1`: 146 modules for the
+  installation made in Phase B. Walking the package replaces the hand-kept list, so a
+  module added later cannot be left out of the identity.
+- **Inventory and verification are distinct.** `verdict` is `verified`,
+  `inventory-only` or `failed`. A bare inventory exits `0` and states in `note` that
+  it compared nothing and does not show a match with a reviewed revision.
+- **Missing and unexpected modules are named apart** from stale ones, in the report
+  and in the exit code.
+- **Origins and metadata are checked against one another.** `installed`, `checkout`
+  and `inconsistent` are separate outcomes; only `inconsistent` fails.
+- **An empty `sys.path` entry is the current directory** in position and shadow
+  detection. Skipping it missed an installation that really does precede the imported
+  one.
+
+Measured by reading the installed tree with the new code, without installing anything:
+
+| Tree | Modules | Installation digest |
+| --- | --- | --- |
+| Installed `552e9dc` (Phase B) | 146 | `8102324a59e944f4f05a0d81b126a63566b022e2bd5562b7f6af0751c9695163` |
+| This branch | 147 | `9f872fbdcca827a5680c2c439977a0344896e3df04151219e1f4f58064a6a664` |
+
+Compared with the installed tree, the branch differs in `lab/cli.py` and
+`lab/resources.py` and adds `lab/provenance.py` — the three files this change ships.
+Nothing was installed to produce that comparison. The divergence is the expected one,
+and it is the first thing the next controlled reinstall reconciles.
+
+The six-module digests in sections 2 and 3 stay exactly as measured: they are the
+historical record of the replacement, and they are not comparable with a
+`package-tree-sha256-v1` digest.
+
+Regression coverage is `tests/portable/test_lab_provenance.py`, 21 tests: a stale
+laboratory module, a stale internal dependency, a missing module, an unexpected
+module, an inconsistent installation identity, an empty `sys.path` entry,
+inventory-only versus verified, and the command-line exit codes. The branch-name rule
+is unchanged: case is admitted in the branch pattern only, and
+`test_register_still_refuses_a_malformed_branch` still refuses a mixed-case campaign
+identity and a malformed branch.
+
+This revision is not installed. The shared controller stays at `552e9dc`, and the
+preflight reaches it only after this change merges and a second controlled reinstall
+runs.

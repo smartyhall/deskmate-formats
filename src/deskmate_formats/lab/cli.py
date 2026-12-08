@@ -198,8 +198,9 @@ def _parser():
                        help="report the launcher this installation resolves and its digest")
 
     preflight = actions.add_parser("preflight", allow_abbrev=False,
-                                   help="report the installed controller's identity and "
-                                        "compare it with a source tree or a digest")
+                                   help="report the installed package's identity, or verify "
+                                        "it against a source tree or a digest; an inventory "
+                                        "alone does not show a match with a revision")
     preflight.add_argument("--source", type=Path,
                            help="checkout, src tree or laboratory package to compare against")
     preflight.add_argument("--expect",

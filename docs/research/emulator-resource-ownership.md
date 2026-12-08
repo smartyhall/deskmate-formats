@@ -453,13 +453,23 @@ revision before it. `lab-maintenance-001` confirmed that and found the installat
 matched no single commit at all: two modules one merge behind, a third at a different
 revision. A version string cannot show this and neither can one file.
 
-`deskmate-lab preflight` reports the digest of every module that decides how a launch
-behaves, one installation digest over them, the distribution's version, entry-point
-target and recorded wheel hash, and any installation that precedes this one on the
-path. With `--source` it compares against a checkout; with `--expect` it compares
-against a named digest. Exit `0` means every check passed, `3` that the installation is
-the problem, `2` an ordinary refusal. It reads files only: no registry, no reservation,
-no emulator, no network, so it can run before a campaign reserves anything.
+`deskmate-lab preflight` reports one digest for every Python module in the installed
+package, one installation digest over them (`package-tree-sha256-v1`), the
+distribution's version, entry-point target and recorded wheel hash, and any
+installation that precedes this one on the path. The whole package is the identity:
+a launch also runs `observer.process_health` and `supervisor.process_tree`, and a
+hand-kept list of laboratory modules reported a match while either was stale. With
+`--source` it compares against a checkout; with `--expect` it compares against a named
+digest. It also checks that the imported modules and the distribution metadata are one
+installation, and treats an empty `sys.path` entry as the current directory when it
+looks for a shadow.
+
+An inventory alone is not a verification, and the report says so: `verdict` is
+`verified` only when a source tree or expected digest was compared and matched,
+`inventory-only` when nothing was compared, and `failed` otherwise. Exit `0` means
+every check passed, `3` that the installation is the problem, `2` an ordinary refusal.
+It reads files only: no registry, no reservation, no emulator, no network, so it can
+run before a campaign reserves anything.
 
 It is a check, not a gate. No reserve or launch path consults it, and making one refuse
 a mismatched installation is a behaviour and authority change that needs its own
