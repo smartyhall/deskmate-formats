@@ -8,12 +8,26 @@ the order [Telecommunications 006](../docs/research/deskmate-telecom-006.md) and
 :class:`deskmate_formats.telecom.reachability.Gate` so a harness cannot advance past
 a state it did not capture.
 
-The expectations are the ones this laboratory has actually observed. Steps 1-3 are
-007's proven preparation, step 4 is 007's terminal-focus click followed by the chord
-006 documented, and steps 5-7 are the dialog route. Step 8 is the open question the
-campaign exists to answer: whether a captured dialog ever shows `Xmodem` selected.
-Nothing here asserts that it does, and a session that stops at step 7 has established
-reachability only.
+The route separates three things the failed session ran together:
+
+- **Mouse readiness is mandatory and comes before any dialog work.** `MOUSE` and
+  `MDIAG` must be resident, and the pointer must be sampled twice and shown to move,
+  because a pointer that never moves cannot be shown to have delivered a click.
+- **The terminal-focus click is its own step.** 007 clicks (228, 118) before its
+  `Ctrl+E`, and the chord only works on a focused terminal. How far the click
+  reaches is not visible on its own, so the step claims only what a frame can show:
+  the click was delivered and the pointer sits over the terminal. The following
+  chord is where a focus failure would appear.
+- **The chord, and each menu key after it, needs its own capture.** The command
+  screen must be seen before `F5`, the menu before `T`, and the dialog before any
+  protocol gesture.
+
+Step 8 is the open question the campaign exists to answer: whether a captured dialog
+ever shows `Xmodem` selected. Nothing here asserts that it does, and a session that
+stops before step 8 has established reachability only.
+
+Offline gate tests over this table are not native qualification. They check that the
+harness refuses; they do not show that any gesture works on a station.
 """
 
 from deskmate_formats.telecom.reachability import Gate, Step
@@ -32,9 +46,9 @@ MANUAL_TRANSFER_STEPS = (
     Step(
         id='mouse',
         gesture='run MOUSE, then MDIAG, and sample the pointer twice',
-        expect='the pointer advances and MDIAG is resident',
+        expect='MDIAG is resident and the pointer moved between the two samples',
         capture='two successive pointer samples per station',
-        requires=('mdiag_resident', 'pointer_advanced'),
+        requires=('mdiag_resident', 'pointer_advanced', 'two_pointer_samples'),
     ),
     Step(
         id='connection',
@@ -44,12 +58,20 @@ MANUAL_TRANSFER_STEPS = (
         requires=('ring', 'connect', 'online_terminal'),
     ),
     Step(
+        id='terminal-focus',
+        gesture=f'click the terminal area at {TERMINAL_FOCUS_POINT} on each station and '
+                'confirm the pointer is drawn over the terminal',
+        expect='the click is delivered with the pointer over the terminal and the session '
+               'still online',
+        capture='the terminal after the focus click on each station',
+        requires=('click_delivered', 'pointer_over_terminal'),
+    ),
+    Step(
         id='command-screen',
-        gesture=f'click the terminal area at {TERMINAL_FOCUS_POINT} on each station, '
-                'then apply Alt+C',
+        gesture='apply Alt+C on each station, without any other key first',
         expect='the command screen, with the session still up',
         capture='the command screen on both stations',
-        requires=('command_screen',),
+        requires=('command_screen', 'session_still_online'),
     ),
     Step(
         id='transfer-menu',
@@ -75,6 +97,13 @@ MANUAL_TRANSFER_STEPS = (
 )
 
 
-def manual_transfer_gate():
-    """A fresh gate over the manual transfer route."""
-    return Gate(MANUAL_TRANSFER_STEPS)
+def manual_transfer_gate(session, verify):
+    """A fresh gate over the manual transfer route.
+
+    ``session`` names the run its captures must belong to, and ``verify`` is the
+    caller's verifier: it receives a capture and must return ``True`` only if the
+    frame exists and matches the recorded digest and size. Both are required,
+    because a route that accepted an unverified capture would confirm steps from a
+    filename rather than from evidence.
+    """
+    return Gate(MANUAL_TRANSFER_STEPS, session=session, verify=verify)

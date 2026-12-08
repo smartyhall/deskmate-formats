@@ -151,10 +151,10 @@ actually invoked did not. The difference is a stale installed wheel:
 
 | Artifact | Identity |
 | --- | --- |
-| Installed `deskmate_formats.lab.launch` | SHA-256 `cc8fde60…de23ae49` — byte-identical to the module at `bd0198b`, the merge before #276 |
-| Installed `deskmate_formats.lab.launcher` | SHA-256 `cc8699da…546c987e` — also `bd0198b` |
-| Source at the campaign base `c4c9542` and at current `main` | `e8b09adb…df5921` and `ac3e46e0…9bddf3`, both carrying the fix |
-| Wheel provenance | `file:///…/.freebuff/worktrees/a7b84722/deskmate-formats/dist/deskmate_formats-0.1.0.dev0-py3-none-any.whl`, archive SHA-256 `88dfbbb1…99bdba`, built 2026-12-02 04:17, installed at `Lib/site-packages` |
+| Installed `deskmate_formats.lab.launch` | SHA-256 `cc8fde60…cde23ae49` — byte-identical to the module at `bd0198b`, the merge before #276 |
+| Installed `deskmate_formats.lab.launcher` | SHA-256 `cc8699da…47546c987e` — also `bd0198b` |
+| Source at the campaign base `c4c9542` and at current `main` | `e8b09adb…928cdf5921` and `ac3e46e0…7949bddf3`, both carrying the fix |
+| Wheel provenance | `file:///…/.freebuff/worktrees/a7b84722/deskmate-formats/dist/deskmate_formats-0.1.0.dev0-py3-none-any.whl`, archive SHA-256 `88dfbbb1…8499bdba`, built 2026-12-02 04:17, installed at `Lib/site-packages` |
 
 The wheel was built from a worktree pinned before the fix commit, so the installed
 package predates the correction by a day and the fix never reached it. **Verdict:
@@ -169,6 +169,16 @@ Second, the earlier version of this report told readers to avoid `deskmate-lab l
 until the defect was fixed. That was wrong for anyone working from the campaign base
 or current `main`, and it is corrected: verify the installation identity, and use the
 registry-managed path.
+
+**The installation no longer matches this diagnosis.** Re-reading it read-only on
+2026-12-08, all four `lab` modules — `launch.py`, `launcher.py`, `resources.py` and
+`cli.py` — are byte-identical to `origin/main` and to this campaign's head, installed
+from a wheel built in a `labmaint-001` temporary directory. This campaign did not
+reinstall or modify anything; the maintenance campaign that owns the shared controller
+did. The finding above is therefore historical, and §3.7's portable probe now passes
+15 of 15 against the installed package where it passed 13 of 15 on 2026-12-07. That is
+a digest observation, not a qualification of the maintenance work, and it does not
+authorize a native session.
 
 ## 6. Two releases were attested without operator authorization
 
@@ -196,10 +206,23 @@ In summary, from the registry's own release history and the retained session evi
 
 The reuse in incident 1 matters: the ownership rule asks that an attested resource not
 be reused until the operator accepts the risk, and this campaign reused it immediately.
-That is recorded, not excused. A prevention design — implementation-identity preflight
-before reserving, refusal of any fallback launch path, stop-on-uncertain, retention and
-escalation, and an explicit operator-authorization file required before the flag can be
-invoked — is part of the same record, and none of it was executed here.
+That is recorded, not excused. The registry's own resource list for the campaign's next
+reservation names the same two machine directories, tokens and ports 8812/8813, so the
+reuse is corroborated by the registry rather than only by the campaign's account.
+
+**Safeguards, by what they would actually take.** The five are not one kind of thing,
+and the incident record now states each one's status. Already in the controller: release
+of a `starting`, `running` or `uncertain` instance is refused without a recorded process
+identity, retention is therefore the default, and an attestation is recorded with
+`identity: null` and `descendants: unknown` rather than as a verified stop; the
+`deskmate-lab launcher` command already reports the resolved module file and digest.
+Procedural only: the digest comparison before reserving (P1), the refusal of a fallback
+launcher (P2), the stop on a raising launch (P3), and escalation (P4) are rules in the
+runbook and this record, with nothing in code enforcing them. Requiring an
+operator-authorization file before `--attest-stopped` is accepted (P5) is **not
+implemented** and needs a reviewed change to the shared controller, which is a separate
+maintenance campaign's work. This campaign did not make that change, did not reinstall
+the package, and did not take any action against the released resources.
 
 ## 7. Corrected continuation: a capture-bound reachability gate
 
@@ -209,22 +232,87 @@ The procedure is now expressed as data and enforced in code, so the failure mode
 - [`deskmate_formats.telecom.reachability`](../../src/deskmate_formats/telecom/reachability.py)
   is a generic ordered gate: each step carries the gesture, the state it must
   establish, and the capture that must exist; the gate advances only on a captured
-  observation that satisfies every required finding, and a refusal is terminal and
-  keeps the step in `not_attempted`.
+  observation that meets its evidence contract, and a refusal is terminal.
 - [`tools/telecom_lab/reachability.py`](../../tools/telecom_lab/reachability.py) holds
   the Telecom-specific route: prompt → mouse readiness → connection and online
-  terminal → terminal-focus click at (228, 118) then `Alt+C` → command screen → `F5`
-  menu → `T`, `Enter` dialog → one protocol gesture. The last step requires
-  `xmodem_selected` in a capture, so a session that stops before the dialog can only
-  ever establish reachability.
+  terminal → terminal-focus click at (228, 118) → command screen → `F5` menu → `T`,
+  `Enter` dialog → one protocol gesture. The last step requires `xmodem_selected` in a
+  capture, so a session that stops before the dialog can only ever establish
+  reachability.
+
+This section was corrected again on **2026-12-08** after the independent housekeeping
+review. The first version accepted a truthy finding as an observation, treated a
+capture *reference* as a capture, and put a refused step in `not_attempted`, which
+conflated a step that was tried and failed with one that was never reached. All three
+are defects in the scaffolding, and all three are corrected below.
+
+### 7.1 The evidence contract
+
+A step advances only when four things hold. The receipt records which of them were
+actually checked, because they do not prove the same thing:
+
+| Part | Requirement | What it establishes |
+| --- | --- | --- |
+| Structure | a `Capture`: non-empty reference, session, lowercase 64-character SHA-256 and a positive byte count | that the caller named one frame consistently |
+| Provenance | `Capture.session` equals the gate's session | that the frame belongs to this run, not an earlier one |
+| Content | every required finding present and exactly the boolean `True` | that the caller saw the state, not a truthy substitute |
+| Verification | when a verifier is supplied, it must accept the capture | that the bytes exist and match the digest |
+
+`"false"`, `1`, `"yes"`, `[]`, `None` and an absent key are refused as malformed or
+absent, never as satisfied. A bare string is refused as a capture: a reference says a
+frame was named and nothing more, and an empty reference cannot even be constructed.
+When no verifier is supplied the gate checks structure only, and every confirmed record
+says so — `"structure and session checks only: the capture bytes were not re-read"` —
+so a receipt cannot imply verification it did not obtain. The route's factory requires
+both a session and a verifier, so a native session cannot run the route on structural
+checks alone.
+
+**This is receipt validation, not capture verification.** The gate cannot open a file,
+compare a digest, or know that a PNG decodes. Only the caller's verifier can do that,
+and the record attributes it to the caller. No test in this repository verifies a real
+capture: the tests supply a double that proves the gate calls a verifier and honours
+its answer.
+
+### 7.2 Receipt states
+
+Each step appears in at most one of six states, and they are disjoint:
+
+| State | Meaning |
+| --- | --- |
+| `attempted` | the harness applied that step's gesture and handed over an observation, accepted or not |
+| `observed` | a structurally valid capture from this session was recorded for the step; a false finding is observed and refused |
+| `confirmed` | the full contract held |
+| `refused` | the gate stopped there; at most one step |
+| `aborted` | the caller stopped deliberately; nothing is claimed for that step |
+| `not_attempted` | the step has no record at all, so nothing was done for it and nothing may be said about it |
+
+A refused step keeps the capture and findings it was given in `failed_observations`,
+with `established: false` and the reason. A later reader can therefore inspect what was
+on screen without inheriting a claim that the step succeeded. This is the correction
+that matters most for §4: the failed session looked like "every step was attempted and
+the dialog was absent" when in fact nothing was captured between the gestures.
+
+The mandatory parts of the documented sequence are now separate steps rather than
+prose inside another gesture: mouse readiness must show `MDIAG` resident, an advancing
+pointer and two pointer samples before any dialog work, and the terminal-focus click at
+(228, 118) is its own step before the `Alt+C` chord. The focus step claims only what a
+frame can show — the click was delivered with the pointer over the terminal — because
+focus itself is visible only through the chord that follows it.
+
+### 7.3 Offline qualification, and what it is not
 
 [`tests/portable/test_telecom_reachability.py`](../../tests/portable/test_telecom_reachability.py)
-covers the gate offline: an uncaptured step is refused and never counted, a missing or
-false finding is named, an out-of-order observation is refused, a refusal stops the
-procedure, `abort` claims nothing, and the Telecom table's order matches this section.
-Sixteen tests, no emulator, no fixture. The design requirement behind them: the
-harness must stop on the first state it cannot establish, rather than continuing and
-describing the later gestures as attempts.
+has 32 tests and needs no emulator, guest or private fixture. They cover the evidence
+contract (bare reference, other session, malformed capture, `"false"`, `1`, `None`,
+`[]`, missing and false findings), the receipt states and their disjointness, a refused
+verifier and a raising one, out-of-order and unknown observations, a refusal that
+stops the procedure, `abort`, and the route's order, mandatory mouse step and separate
+focus step.
+
+Passing them does not qualify an XMODEM protocol, a dialog, or any gesture on a
+station. They show that the harness refuses an unestablished state. Native
+qualification would need a real session with a real verifier, and none was run in this
+correction.
 
 ## 8. Cells
 

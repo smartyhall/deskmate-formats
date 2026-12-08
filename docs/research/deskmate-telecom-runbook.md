@@ -289,7 +289,12 @@ wording and pages behind each step. The route itself is real and reachable:
    the first capture as an unreached state rather than as a protocol observation.
    The capture-bound gate in
    [`tools/telecom_lab/reachability.py`](../../tools/telecom_lab/reachability.py)
-   enforces that order and refuses to advance.
+   enforces that order and refuses to advance. Hand it a `Capture` (reference,
+   session, SHA-256 and size) and a verifier that re-reads the frame; a bare file
+   name is refused, and every required finding must be the boolean `True`. Read the
+   receipt's `attempted`, `observed`, `confirmed`, `refused` and `not_attempted`
+   lists separately: a step that was applied and failed is attempted and refused,
+   never not-attempted, and its capture is kept under `failed_observations`.
 5. On the receiving side, `OK` creates the destination file immediately and then
    opens an `INFORMATION` window — the window the 1991 reference describes at
    p. 120 as the receive display where error messages can be verified. The same

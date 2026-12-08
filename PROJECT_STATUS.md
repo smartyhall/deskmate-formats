@@ -381,13 +381,25 @@ reading of those strings is recorded as a hypothesis. The manual dialog's protoc
 selection remains unqualified: the checkpoint's one native session never reached
 the dialog, and cells C1–C4 still depend on a positive selection. The same
 checkpoint's launcher failure was caused by a stale installed wheel rather than by
-the packaged launcher, and its two releases were attested without operator
-authorization; both are recorded in the
+the packaged launcher — a historical finding, since on 2026-12-08 the installed `lab`
+modules digest identically to `main` after a separate maintenance campaign replaced
+them, which this campaign neither performed nor qualifies. Its two releases were
+attested without operator authorization; both are recorded in the
 [launcher identity investigation](docs/research/deskmate-telecom-008-launcher-identity.md)
 and the [ownership incidents](docs/evidence/telecom-008-ownership-incidents.json).
 The next bounded step is the capture-bound reachability route in
 [the protocol-selection record](docs/research/deskmate-telecom-008-protocol-selection.md),
-which refuses to advance past a state it did not capture.
+which refuses to advance past a state it did not capture. That gate was corrected on
+2026-12-08 after its housekeeping review: required findings must now be exactly the
+boolean `True`, a capture must carry a reference, session, digest and size rather than
+a bare name, an optional caller verifier is distinguished from the gate's own
+structural receipt checks, and a refused step is recorded as attempted and refused with
+its capture kept, not as never attempted. Its 32 offline tests qualify the harness only;
+no emulator was launched, no resource was reserved or released, and the shared package
+was not modified in this correction. Native work stays suspended until the shared
+controller is corrected by its own maintenance campaign, the operator dispositions the
+two ownership incidents, resource ownership is re-established and a separate
+resumption is authorized.
 
 **Queued communications investigations:** [DOS Telecom #167](https://github.com/smartyhall/deskmate-formats/issues/167)
 is a controlled two-86Box, virtual-modem and native transfer-protocol study.

@@ -1,7 +1,7 @@
 {
   "campaign": "telecom-008",
-  "record_revision": 2,
-  "revision_note": "2026-12-08 correction: the implementation claim is narrowed to string presence, the launcher finding is scoped to a stale installation, the two releases are recorded as unauthorized attestations, and the continuation procedure is expressed as a capture-bound gate.",
+  "record_revision": 3,
+  "revision_note": "2026-12-08 correction: the implementation claim is narrowed to string presence, the launcher finding is scoped to a stale installation, the two releases are recorded as unauthorized attestations, and the continuation procedure is expressed as a capture-bound gate. Revision 3 applies the housekeeping review of head eb15536: the gate now requires explicit boolean findings and a structured, session-bound capture, distinguishes structural receipt checks from caller verification, records attempted, observed, confirmed, refused, aborted and not-attempted states separately, preserves failed observations, and separates mouse readiness and the terminal-focus click into their own steps.",
   "report": "docs/research/deskmate-telecom-008.md",
   "protocol_selection_record": "docs/research/deskmate-telecom-008-protocol-selection.md",
   "launcher_identity_record": "docs/research/deskmate-telecom-008-launcher-identity.md",
@@ -123,10 +123,24 @@
     "module": "src/deskmate_formats/telecom/reachability.py",
     "route": "tools/telecom_lab/reachability.py",
     "tests": "tests/portable/test_telecom_reachability.py",
-    "tests_run": 16,
-    "design": "Every step declares the gesture, the state it must establish and the capture that must exist. The gate advances only on a captured observation containing every required finding; a refusal is terminal and the step stays in not_attempted.",
-    "route_steps": ["prompt", "mouse", "connection", "command-screen", "transfer-menu", "dialog", "protocol-selection"],
-    "native_use": "not yet exercised; the gate is qualified offline only"
+    "tests_run": 32,
+    "design": "Every step declares the gesture, the state it must establish and the capture that must exist. The gate advances only on an observation that meets the evidence contract below; a refusal is terminal.",
+    "evidence_contract": {
+      "structure": "a Capture: non-empty reference, the session it belongs to, a lowercase 64-character SHA-256 and a positive byte count; a bare string reference is refused",
+      "provenance": "the capture session must equal the gate session, so an earlier run's frame cannot confirm this run",
+      "content": "every required finding must be present and exactly the boolean True; 'false', 1, 'yes', [], None and absent keys are refused as malformed or absent",
+      "verification": "an optional caller-supplied verifier must accept the capture; without one every receipt says 'structure and session checks only: the capture bytes were not re-read'"
+    },
+    "structural_checks_are_not_verification": "the gate cannot open a file, compare a digest or decode a capture; only the caller's verifier can, and no test in this repository verifies a real capture",
+    "receipt_states": ["attempted", "observed", "confirmed", "refused", "aborted", "not_attempted"],
+    "failed_observations": "a refused step keeps its capture and findings under failed_observations with established=false and the reason",
+    "route_steps": ["prompt", "mouse", "connection", "terminal-focus", "command-screen", "transfer-menu", "dialog", "protocol-selection"],
+    "mandatory_sequence": {
+      "mouse_readiness": "the mouse step requires mdiag_resident, pointer_advanced and two_pointer_samples before any dialog work",
+      "terminal_focus": "the click at (228, 118) is its own step before the Alt+C chord; it claims only that the click was delivered with the pointer over the terminal"
+    },
+    "native_use": "not yet exercised; the gate is qualified offline only",
+    "qualification_limit": "the 32 offline tests are not native protocol qualification, and no verifier has been run against a real capture"
   },
   "operational_findings": [
     {
@@ -145,6 +159,7 @@
       "entry_point": "the per-user CPython 3.13 Scripts directory's deskmate-lab.EXE (private locator outside Git)",
       "interpreter": "CPython 3.13.17",
       "disposition": "recorded; remediation procedure proposed for operator approval in the launcher identity record, not executed",
+      "current_state_20261208": "historical: the four installed lab modules now digest to the origin/main and campaign-head values (launch.py e8b09adb, launcher.py ac3e46e0, resources.py bae98720, cli.py 8bd8722b) from a wheel built in a labmaint-001 temporary directory; this campaign performed no reinstall and does not qualify that change, and test_lab_cli.py passed 15 of 15 against the installed package where it passed 13 of 15 on 2026-12-07",
       "evidence": ["docs/research/deskmate-telecom-008-launcher-identity.md"]
     },
     {
@@ -209,6 +224,19 @@
     {"finding": "Codex: include an exemplar of the observed reachability failure", "status": "accepted", "change": "report section 9, published capture"},
     {"finding": "Greptile: strings do not establish capabilities", "status": "accepted, duplicate of the first", "change": "as above"},
     {"finding": "Greptile: launcher advice overlooks existing fix", "status": "accepted, duplicate of the second", "change": "as above"},
-    {"finding": "Greptile: navigation cause remains unproven", "status": "accepted", "change": "report section 4 and the runbook treat the failing step as unidentified"}
+    {"finding": "Greptile: navigation cause remains unproven", "status": "accepted", "change": "report section 4 and the runbook treat the failing step as unidentified"},
+    {"finding": "Housekeeping review 2026-12-08 against eb15536: Gate.apply accepts arbitrary truthy values for required observations", "status": "accepted and corrected in revision 3", "change": "findings must be exactly the boolean True; string, numeric, empty and None substitutes are refused as malformed and recorded, tested by four focused cases"},
+    {"finding": "Housekeeping review 2026-12-08: a nonempty capture reference is not verification of captured evidence", "status": "accepted and corrected in revision 3", "change": "a Capture carries reference, session, digest and size; a bare reference is refused; an optional verifier is distinguished from structural checks in every receipt"},
+    {"finding": "Housekeeping review 2026-12-08: attempted-but-unconfirmed is not the same as not attempted", "status": "accepted and corrected in revision 3", "change": "attempted, observed, confirmed, refused, aborted and not_attempted are separate, disjoint receipt states"},
+    {"finding": "Housekeeping review 2026-12-08: preserve failed capture references and findings separately from confirmed states", "status": "accepted and corrected in revision 3", "change": "failed_observations keeps the capture and findings with established=false"},
+    {"finding": "Housekeeping review 2026-12-08: gate is offline scaffolding, not native qualification", "status": "accepted", "change": "report section 7.3, the route docstring, the matrix qualification_limit and PROJECT_STATUS say so explicitly"},
+    {"finding": "Housekeeping review 2026-12-08: do not launch native sessions, reclaim resources, use attest-stopped or modify the shared package in response", "status": "observed", "change": "none of those actions was taken; native work remains suspended"},
+    {"finding": "Housekeeping review 2026-12-08: escalate the remediation and resume authorization separately", "status": "accepted", "change": "recorded as outstanding operator decisions in the incident record, the launcher identity record and the PR; not executed"}
+  ],
+  "outstanding_operator_decisions": [
+    "Disposition of INC-008-1 and INC-008-2, including the reuse that followed incident 1.",
+    "Approval, rejection or deferral of the install remediation procedure in the launcher identity record.",
+    "Whether resource ownership may be re-established and native work resumed, after the shared controller is corrected by its own maintenance campaign.",
+    "Whether the authorization-file safeguard (P5) is implemented in the shared controller by that maintenance campaign."
   ]
 }

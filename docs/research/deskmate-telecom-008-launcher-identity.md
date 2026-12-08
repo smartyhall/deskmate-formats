@@ -12,6 +12,14 @@ tree that predates the fix, and byte-different from the campaign base and curren
 There is no entry-point or environment mismatch: the entry point, its interpreter and
 its module locations are the expected ones.
 
+**Status of that finding on 2026-12-08.** It is historical. When this correction
+re-read the installation, all four `lab` modules matched `origin/main` and this
+campaign's head byte for byte (§3.9). This campaign did **not** perform that change,
+and it did not request it: the replacement wheel names a `labmaint-001` temporary
+directory. The diagnosis below stands as the explanation of the 2026-12-07 failure; it
+no longer describes the current installation, and nothing here should be read as
+qualifying the maintenance campaign's work.
+
 Everything below was obtained read-only. No emulator was launched, no reservation was
 taken or released, no file in the installation or registry was modified, and the failed
 launch was **not** reproduced. The analysis is of the installed bytes, the retained
@@ -173,6 +181,31 @@ therefore cannot distinguish them, and a campaign that recorded "the package is 
 version the repository declares" would have been wrong here while looking correct. Only
 the module digests and the wheel hash separate the two.
 
+### 3.9 The installation changed during this correction — observed, not performed
+
+Re-reading the same four modules on 2026-12-08, read-only, gave different digests from
+§3.2. They now equal the reviewed source at `origin/main` and at this campaign's head:
+
+| Installed module | 2026-12-07 install (§3.2) | 2026-12-08 read | `origin/main` and this head |
+| --- | --- | --- | --- |
+| `lab/launch.py` | `cc8fde60…cde23ae49` | `e8b09adb…928cdf5921` | identical |
+| `lab/launcher.py` | `cc8699da…47546c987e` | `ac3e46e0…7949bddf3` | identical |
+| `lab/resources.py` | `ff5cc2ae…5a803df4cec` | `bae98720…57e22b1784` | identical |
+| `lab/cli.py` | `8bd8722b…778b0f3607` | `8bd8722b…778b0f3607` | identical |
+
+The distribution's `direct_url.json` now names a wheel built from a
+`…/Temp/labmaint-001/dist/deskmate_formats-0.1.0.dev0-py3-none-any.whl` path, archive
+hash `697e8e78…f02ed0bb4e`, replacing the `a7b84722` wheel of §3.3. **This campaign did
+not reinstall, repair or modify anything.** The change is recorded because a stale
+record is the defect this document exists to prevent, and because the portable probe of
+§3.7 now answers differently: `test_lab_cli.py` passed 15 of 15 against the installed
+package in this correction, where it passed 13 of 15 on 2026-12-07.
+
+Two limits apply to this observation. It is a digest comparison of four files, not a
+qualification of the installation or of the maintenance campaign that produced it; and
+it does not by itself authorize a native session, which still needs the operator
+disposition, re-established resource ownership and a separate resumption.
+
 ## 4. Cause, stated once
 
 A wheel was built at 2026-12-02 04:17 from worktree `a7b84722`, on
@@ -186,9 +219,16 @@ Telecommunications 008 is therefore not a recurrence of a defect and not evidenc
 
 ## 5. Remediation procedure — for operator approval, not executed
 
-Nothing in this procedure was run. It is written for the operator to approve, and it is
-deliberately scoped so it cannot disturb another campaign: it touches only the installed
-package, takes no reservation, and stops before any emulator operation.
+**Superseded in part, and kept for the record.** Nothing in this procedure was run by
+this campaign. On 2026-12-08 the installation already carried the reviewed modules
+(§3.9), so the update steps are no longer needed for `launch.py`, `launcher.py`,
+`resources.py` or `cli.py`. The verification and rollback steps below remain the
+correct way to check any installation, and the operator still decides whether the
+maintenance campaign's replacement is accepted as the qualification. Keeping the
+procedure is deliberate: a future stale wheel would need exactly this sequence.
+
+It is deliberately scoped so it cannot disturb another campaign: it touches only the
+installed package, takes no reservation, and stops before any emulator operation.
 
 **Target.** The single installation resolved in §3.1 — CPython 3.13.17's per-user
 root, whose `Scripts` and `Lib\site-packages` hold the entry point and modules

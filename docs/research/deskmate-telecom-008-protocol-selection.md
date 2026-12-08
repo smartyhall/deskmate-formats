@@ -139,12 +139,16 @@ Requirements, and how each is met:
 
 | Requirement | Mechanism |
 | --- | --- |
-| Verify initial state and mouse readiness | `prompt` and `mouse` steps require `prompt`, `mdiag_resident` and `pointer_advanced` from a capture |
-| Use the previously qualified terminal-focus sequence | the `command-screen` gesture names the (228, 118) click and then the chord |
-| Capture the state after each significant gesture | every step declares the capture it needs, and an uncaptured step is refused |
+| Verify initial state and mouse readiness | `prompt` requires `prompt`; `mouse` requires `mdiag_resident`, `pointer_advanced` and `two_pointer_samples` from a capture, before any dialog work |
+| Use the previously qualified terminal-focus sequence | the focus click at (228, 118) is its own step, before the chord, and the chord step requires the session still online |
+| Capture the state after each significant gesture | every step declares the capture it needs; a bare reference is refused and an unverified capture is reported as unverified |
+| Require real observations | every required finding must be exactly the boolean `True`; `"false"`, `1` and other truthy substitutes are refused |
 | Verify the command screen before proceeding | the next step cannot be confirmed until `command_screen` is true in a capture |
 | Verify the actual dialog before protocol selection | the `dialog` step requires the filename field, both directions and both protocol labels to be visible |
-| Refuse to advance when a state is not established | a refusal is terminal; the step stays in `not_attempted` and the gate names what was missing |
+| Refuse to advance when a state is not established | a refusal is terminal, the step is recorded as refused and attempted, its capture is kept with `established: false`, and the gate names what was missing |
+
+These are offline checks of the harness. None of them is native qualification of a
+protocol, a dialog or a gesture.
 
 The ordering matters more than any single click: the earlier harness applied a
 sequence and inspected only the end, which is why one missing state became an

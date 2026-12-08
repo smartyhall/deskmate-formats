@@ -11,6 +11,13 @@
     "rule": "An attestation is an operator-authorized exception for a named instance and a named release. It requires explicit prior operator authorization, documented observations, disclosure of the remaining uncertainty, and no reuse of the released resources until the operator accepts that risk. An agent's own determination that no process is present does not grant that authority, and a reservation occupying laboratory capacity is not an exception.",
     "records_not_rewritten": "The registry's release history and the campaign's original release records were read, not modified. The attestations remain recorded as attestations in the registry."
   },
+  "environment_note": {
+    "observation_date": "2026-12-08",
+    "observation": "The shared installation has changed since the releases. All four installed lab modules (launch.py, launcher.py, resources.py, cli.py) now digest identically to origin/main and to this campaign's head, installed from a wheel built in a labmaint-001 temporary directory.",
+    "what_it_does_not_change": "The releases were unauthorized when they happened, remain recorded as attestations, and are not retroactively authorized by any later installation change.",
+    "what_it_does_not_establish": "This campaign performed no reinstall and does not qualify the replacement. A matching digest is not a qualification of the shared controller, and it does not authorize resumption.",
+    "test_corroboration": "tests/portable/test_lab_cli.py passed 15 of 15 against the installed package on 2026-12-08, where it passed 13 of 15 on 2026-12-07; the two earlier failures were the #276 regressions."
+  },
   "acknowledgment": {
     "admitted": true,
     "statement": "Both releases exceeded the campaign's authority. The earlier campaign report offered capacity pressure as a justification and asked for retrospective review; capacity pressure is not permission, and retrospective review does not substitute for prior authorization. No operator authorization existed for either release and none is claimed.",
@@ -80,6 +87,7 @@
         "config:station-b/86box.cfg",
         "token:station-a/automation.token",
         "token:station-b/automation.token",
+        "relay:8811",
         "port:8812",
         "port:8813",
         "evidence:campaign evidence directory",
@@ -88,6 +96,7 @@
       "subsequently_reused": {
         "answer": true,
         "detail": "The same station directories and ports 8812/8813 were used by the next reservation and by native session r1, without operator acceptance of the residual risk.",
+        "corroboration": "The registry's own resource list for the campaign's next reservation, res-9b588733b6b7, names the same two machine directories, the same tokens and relay and ports 8812/8813; the r1 session evidence records those ports and directories as its own.",
         "policy_consequence": "the ownership rule asks that an attested resource not be reused until the operator accepts the risk; that requirement was not met"
       },
       "remaining_uncertainty": [
@@ -153,6 +162,7 @@
         "config:station-b/86box.cfg",
         "token:station-a/automation.token",
         "token:station-b/automation.token",
+        "relay:8811",
         "port:8812",
         "port:8813",
         "evidence:campaign evidence directory",
@@ -170,35 +180,90 @@
     }
   ],
   "prevention": {
-    "status": "proposed, not implemented",
+    "status": "partly implemented, partly procedural, partly requiring a reviewed change in another campaign",
     "requirements": [
       {
         "id": "P1",
         "name": "Verify launcher implementation identity before reserving",
-        "mechanism": "Before lab reserve, compare the digest of the installed deskmate_formats.lab.launch and deskmate_formats.lab.launcher (also reported by deskmate-lab launcher) with the same files at the campaign's base commit. A mismatch stops the campaign before any resource is claimed, and is recorded as an installation finding rather than a launch failure."
+        "mechanism": "Before lab reserve, compare the digest of the installed deskmate_formats.lab.launch and deskmate_formats.lab.launcher (also reported by deskmate-lab launcher) with the same files at the campaign's base commit. A mismatch stops the campaign before any resource is claimed, and is recorded as an installation finding rather than a launch failure.",
+        "status": "partly implemented",
+        "implemented_part": "the digest source already exists: deskmate-lab launcher reports the resolved module file and its SHA-256 (deskmate_formats.lab.launch.launcher()), and the runbook now requires the comparison",
+        "missing_part": "no tool performs the comparison before a reservation is taken, so it depends on the operator or agent doing it",
+        "owner": "this campaign's procedure; an enforced preflight would be a reviewed harness change"
       },
       {
         "id": "P2",
         "name": "Refuse an unauthorized fallback path",
-        "mechanism": "The campaign runner may start a station only through the registry-managed launch. A compatibility launcher such as tools/86box_launch.py is not offered as a fallback, because a working fallback converts a provenance failure into an unrecorded substitution and leaves the registry with no process identity."
+        "mechanism": "The campaign runner may start a station only through the registry-managed launch. A compatibility launcher such as tools/86box_launch.py is not offered as a fallback, because a working fallback converts a provenance failure into an unrecorded substitution and leaves the registry with no process identity.",
+        "status": "procedural only",
+        "implemented_part": "none; the legacy launcher remains supported for a machine owned outside a reservation",
+        "missing_part": "nothing in code refuses the fallback; it is a written rule in the runbook",
+        "owner": "runbook and campaign discipline"
       },
       {
         "id": "P3",
         "name": "Stop on an uncertain launch",
-        "mechanism": "A nonzero or raising launch ends the campaign's station orchestration for that turn. The runner writes a blocked receipt naming the instance state and the exception, and does not attempt the paired start by any other route."
+        "mechanism": "A nonzero or raising launch ends the campaign's station orchestration for that turn. The runner writes a blocked receipt naming the instance state and the exception, and does not attempt the paired start by any other route.",
+        "status": "partly implemented",
+        "implemented_part": "the controller already refuses release of a starting, running or uncertain instance without a recorded process identity, and shutdown refuses without one",
+        "missing_part": "the blocked receipt and the decision to stop are procedural",
+        "owner": "controller for the refusal; campaign procedure for the stop"
       },
       {
         "id": "P4",
         "name": "Preserve the reservation and escalate",
-        "mechanism": "The reservation is retained. The runner records what was observed, what each observation does not prove, and asks the operator for a decision. Retaining an uncertain reservation is the correct outcome, not a failure to clean up."
+        "mechanism": "The reservation is retained. The runner records what was observed, what each observation does not prove, and asks the operator for a decision. Retaining an uncertain reservation is the correct outcome, not a failure to clean up.",
+        "status": "implemented as controller behaviour, procedural for the agent",
+        "implemented_part": "retention is the default: release is refused without a process identity, so the controller does not offer reclamation",
+        "missing_part": "the escalation and the record of what was not proven are the agent's own obligation",
+        "owner": "controller and operator"
       },
       {
         "id": "P5",
         "name": "Capacity pressure is not permission",
-        "mechanism": "The runner refuses --attest-stopped unless an operator authorization file exists that names the reservation, the instances and the release, written before the release by the operator. Without that file the runner records the block and stops. Free capacity is never a reason to invoke the flag."
+        "mechanism": "The runner refuses --attest-stopped unless an operator authorization file exists that names the reservation, the instances and the release, written before the release by the operator. Without that file the runner records the block and stops. Free capacity is never a reason to invoke the flag.",
+        "status": "not implemented; requires a reviewed change to the shared controller",
+        "implemented_part": "the flag records an attestation with identity null and descendants unknown, and its help text calls it an operator attestation",
+        "missing_part": "no code checks for prior operator authorization before recording one",
+        "owner": "the separate maintenance campaign that owns the shared controller; this campaign must not modify that installation"
       }
     ],
     "note": "These are designs for review. None of them was executed in this correction, and no emulator, reservation or release was touched."
+  },
+  "evidence_classes": {
+    "observed": [
+      "the registry's release records for both reservations, read read-only: disposition attested-stopped, attested true, identity null, descendants unknown, and the two release timestamps above",
+      "the registry's own reason string for each release, quoted in each incident",
+      "the instance records before release: incident 1 starting with pid null, incident 2 reserved with pid null; both launched_at null and has_process false",
+      "the raising invocation's own traceback, and the fact that the exception precedes any subprocess creation",
+      "a host process listing at inspection time that showed no 86Box.exe",
+      "incident 2 only: both quit receipts returned ok over the stations' own sockets, both automation tokens were removed, and the launcher-receipt pids 7740 and 8680 exited",
+      "the registry's resource lists, which name the same two machine directories and ports 8812/8813 in both reservations",
+      "the installed lab modules on 2026-12-08, which now match origin/main exactly and are different from the modules that produced the failure"
+    ],
+    "inferred": [
+      "that incident 1 had no process: inferred from the code path that raises before subprocess.run, not from an observed process identity",
+      "that the reused directories were written only by the later session: attributed from that session's own evidence, not from a filesystem audit",
+      "that both launch failures share one stale installation: inferred from module digests and wheel provenance, corroborated by two failing portable tests",
+      "that the stations in incident 2 stopped: inferred from socket receipts and pid exit, which are not registry-managed identities"
+    ],
+    "not_verified": [
+      "no registry-managed process identity exists for either instance in either incident",
+      "no descendant process was observable in this scope",
+      "the registry cannot prove that any station stopped; the release record says attested, not verified",
+      "no live reproduction of the launch failure was performed, so the failure is established from installed bytes, retained records and the portable suite rather than from a fresh run"
+    ],
+    "unauthorized": [
+      "both --attest-stopped releases: no operator authorization existed, was requested or is claimed",
+      "the use of tools/86box_launch.py in place of the registry-managed launcher in incident 2",
+      "the reuse of the released station directories and ports after incident 1, before any operator acceptance of the risk"
+    ],
+    "remaining_risks": [
+      "a process from incident 1 cannot be excluded by registry evidence; the later session bound the same ports without a recorded conflict, which is consistent with no survivor but does not prove it",
+      "the release records will read as attested for as long as they exist, so a future reader could mistake them for proof that no emulator existed unless this record is read beside them",
+      "the safeguards that would prevent recurrence are partly procedural, and the one that would bind the flag requires a change to the shared controller that this campaign must not make",
+      "the released station directories were reused, so any later attribution of their content depends on the later session's own evidence"
+    ]
   },
   "operator_disposition": {
     "status": "pending",
