@@ -1,22 +1,35 @@
-"""FR-01B native acceptance trials for the Filer writer.
+"""FR-01B native *requalification* trials for the Filer writer.
 
-Each trial clones a stopped mouse-ready parent, optionally copies a candidate
-database over `QRECORD.FIL` from a virtual floppy, opens it in native Filer,
-checks Records -> Count, closes with Escape and extracts the whole DOS tree.
+The five original trials (A0-A4) ran without the mandatory mouse-readiness
+preflight. Their observations and receipts are preserved, but they are not
+policy-compliant native qualification and this runner does not relabel them.
+Each trial here clones a stopped mouse-ready parent, optionally copies a
+candidate database over `QRECORD.FIL` from a virtual floppy, opens it in
+native Filer, checks Records -> Count, closes with Escape and extracts the
+whole DOS tree.
 
-Two gates run before any application experiment, because the original five
-trials were performed without them:
+These gates run before any application experiment, because the original trials
+were performed without them:
 
-1. **Mouse readiness.** ``--preflight`` names a receipt written by
-   ``preflight.py`` for the exact base image a trial clones. It must show a
-   resident guest driver, a live diagnostic and a completed per-axis pointer
-   calibration. Every session additionally re-proves the resident diagnostic is
-   advancing *before* the application action list runs, and the trial aborts if
-   it is not.
-2. **Launcher identity.** The launcher module Python actually imported is
-   hashed and inspected for the default-registry resolution that PR #276 added.
-   A stale installed wheel is refused rather than worked around, and the
-   identity is recorded in the receipt.
+1. **Registration.** The checked-out branch must pass the registry's own
+   campaign validator, and the campaign must already be registered on that
+   branch. A branch that cannot be registered legitimately is refused before
+   any reservation is requested.
+2. **Controller identity.** The imported launcher must carry the
+   default-registry resolution from PR #276, and the *installed* controller must
+   be byte-identical to this checkout. A stale shared installation is refused
+   rather than worked around or replaced here.
+3. **Mouse readiness.** ``--preflight`` names a receipt written by
+   ``preflight.py`` for the exact base image a trial clones. It must bind the
+   campaign, the base trial identity, the disk, boot configuration and NVRAM
+   digests, the launcher and the diagnostic digest, and show a resident guest
+   driver, ``INT 33h`` presence, an advancing diagnostic and a completed
+   per-axis pointer calibration. Every session additionally re-proves the
+   resident diagnostic is advancing *before* the application action list runs.
+4. **Ownership.** A supplied reservation must belong to this campaign,
+   controller, instance, machine and port. The launched process identity is
+   checked against its spawn receipt. A reservation is released only after the
+   process is verified stopped; an uncertain outcome leaves it held.
 
 Registration is not optional: an emulator is only requested under a registry
 reservation created by this campaign, launched through
@@ -29,9 +42,11 @@ from __future__ import annotations
 import argparse
 from datetime import datetime, timezone
 import hashlib
+import importlib.metadata
 import inspect
 import json
 from pathlib import Path
+import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -64,6 +79,13 @@ PREFLIGHT_KIND = 'fr01b-mouse-readiness'
 #: the shipped guest mouse driver loaded at boot and MDIAG installed.
 BASE_PARENT = 'trial:fr01b-mouse-base'
 BASE_NAME = 'fr01b-mouse-base'
+#: The sealed ancestor every corrected trial must descend from.
+SEALED_PARENT = 'rsx-filer-text-20261117-f-clean-one'
+#: Published digest of the independently authored guest diagnostic.
+MDIAG_SHA256 = 'b79d1f1379cdde704c2b00c8ca51a837e836476313d0c9969794207c6bbf6066'
+#: Installed modules that must match this checkout before a native trial.
+CONTROLLER_SOURCES = ('deskmate_formats/lab/launch.py',
+                      'deskmate_formats/lab/launcher.py')
 
 
 def empty():
@@ -164,6 +186,97 @@ def launcher_identity():
     }
 
 
+def machine_sha256(machine):
+    """Digest of a parent's boot configuration and NVRAM, not just its disk."""
+    machine = Path(machine)
+    digest = hashlib.sha256()
+    paths = [machine / '86box.cfg']
+    nvr = machine / 'nvr'
+    if nvr.is_dir():
+        paths.extend(sorted(path for path in nvr.rglob('*') if path.is_file()))
+    for path in paths:
+        digest.update(path.relative_to(machine).as_posix().encode('utf-8') + b'\0')
+        digest.update(path.read_bytes())
+    return digest.hexdigest()
+
+
+def current_branch():
+    """The named branch this checkout is on, or None when it cannot be read."""
+    result = subprocess.run(['git', '-C', str(ROOT), 'rev-parse', '--abbrev-ref', 'HEAD'],
+                            capture_output=True, text=True, check=False)
+    name = result.stdout.strip()
+    return name if result.returncode == 0 and name and name != 'HEAD' else None
+
+
+def branch_problems(campaign, branch):
+    """Ask the registry's own branch pattern whether this branch is admissible."""
+    if not branch:
+        return ['the checked-out branch is not a named branch; refusing to reserve']
+    pattern = getattr(lab_resources, '_BRANCH', None)
+    if pattern is None:
+        return ['the installed registry does not expose its campaign-branch validator; '
+                'refusing to reserve']
+    if not pattern.fullmatch(branch):
+        return [f'the registry cannot register campaign {campaign!r} on branch '
+                f'{branch!r}: invalid campaign branch']
+    return []
+
+
+def registration_problems(campaign, branch, *, registry=None):
+    """Refuse a branch the registry cannot admit, or a campaign registered elsewhere."""
+    problems = branch_problems(campaign, branch)
+    try:
+        if registry is None:
+            with lab_resources.open_registry(None) as opened:
+                record = opened.campaign(campaign)
+        else:
+            record = registry.campaign(campaign)
+    except (OSError, lab_resources.ResourceError) as exc:
+        problems.append(f'the default registry could not be read: {exc}')
+        return problems
+    if record is None:
+        problems.append(f'campaign {campaign!r} is not registered in the default '
+                        'registry; register it from its real branch before reserving')
+    elif record.branch != branch:
+        problems.append(f'the registered branch {record.branch!r} is not the checked-out '
+                        f'branch {branch!r}; refusing to reserve under a different identity')
+    return problems
+
+
+def installed_controller():
+    """Identity of the controller installed in site-packages, not the checkout."""
+    try:
+        distribution = importlib.metadata.distribution('deskmate-formats')
+    except importlib.metadata.PackageNotFoundError:
+        return {'installed': False, 'files': {}}
+    files = {}
+    for relative in CONTROLLER_SOURCES:
+        path = Path(distribution.locate_file(relative))
+        files[relative] = ({'path': str(path), 'sha256': sha256_file(path)}
+                           if path.is_file() else None)
+    return {'installed': True, 'version': distribution.version, 'files': files}
+
+
+def controller_problems(installed, *, checkout=ROOT / 'src'):
+    """Refuse a shared controller that does not match this checkout (stale)."""
+    if installed.get('installed') is not True:
+        return ['no installed deskmate-formats distribution was found; the shared '
+                'controller identity cannot be verified (see the laboratory '
+                'maintenance campaign)']
+    problems = []
+    for relative in CONTROLLER_SOURCES:
+        item = (installed.get('files') or {}).get(relative)
+        expected = Path(checkout) / relative
+        if not item or not item.get('sha256'):
+            problems.append(f'the installed {relative} is missing; refusing an '
+                            'unverified controller')
+        elif not expected.is_file() or item['sha256'] != sha256_file(expected):
+            problems.append(f'the installed {relative} differs from this checkout '
+                            '(stale controller); run the reviewed laboratory reinstall '
+                            'before a native trial')
+    return problems
+
+
 def launcher_problems(identity):
     """Refuse a launcher that predates the integrated default-registry correction."""
     problems = []
@@ -175,19 +288,52 @@ def launcher_problems(identity):
     return problems
 
 
-def preflight_problems(receipt, *, base_sha256):
-    """Validate a mouse-readiness receipt against the base image a trial clones."""
+def preflight_problems(receipt, *, base_sha256, base_machine_sha256=None,
+                       base_trial=None, campaign=CAMPAIGN, launcher=None):
+    """Validate a mouse-readiness receipt against the base a trial clones.
+
+    The disk digest alone is not enough: the receipt must also name this
+    campaign, the base trial it qualifies, the sealed ancestor, the boot
+    configuration and NVRAM, the launcher build and the diagnostic build. A
+    receipt from another image, another launcher or another campaign therefore
+    cannot stand in for this one.
+    """
     if not isinstance(receipt, dict):
         return ['preflight receipt is not a JSON object']
     problems = []
     if receipt.get('kind') != PREFLIGHT_KIND:
         problems.append(f"preflight kind is {receipt.get('kind')!r}, expected {PREFLIGHT_KIND!r}")
+    if receipt.get('version') != 1:
+        problems.append(f"preflight version is {receipt.get('version')!r}, expected 1")
+    if receipt.get('campaign') != campaign:
+        problems.append(f"preflight campaign is {receipt.get('campaign')!r}, expected {campaign!r}")
     if receipt.get('ok') is not True:
         problems.append('preflight receipt is not marked ok')
+    if receipt.get('sealed_baseline_modified') is not False:
+        problems.append('preflight does not state that the sealed baseline was unmodified')
     base = receipt.get('base') or {}
     if base.get('sha256') != base_sha256:
         problems.append('preflight receipt was measured on a different base image '
                         f"({base.get('sha256')!r} != {base_sha256!r})")
+    if base_trial is not None and base.get('trial') != base_trial:
+        problems.append(f"preflight qualifies base trial {base.get('trial')!r}, "
+                        f'not {base_trial!r}')
+    if base.get('parent') != SEALED_PARENT:
+        problems.append(f"preflight base descends from {base.get('parent')!r}, "
+                        f'not the sealed {SEALED_PARENT!r}')
+    if base_machine_sha256 is not None and base.get('machine_sha256') != base_machine_sha256:
+        problems.append('preflight receipt was measured with a different boot '
+                        'configuration or NVRAM')
+    if launcher is not None:
+        recorded = receipt.get('launcher') or {}
+        for key in ('launch_module_sha256', 'launcher_module_sha256'):
+            if recorded.get(key) != launcher.get(key):
+                problems.append('preflight was measured with a different launcher build '
+                                f'({key})')
+                break
+    diagnostic = receipt.get('diagnostic') or {}
+    if diagnostic.get('sha256') != MDIAG_SHA256:
+        problems.append('preflight did not use the published MDIAG.COM build')
     driver = receipt.get('driver') or {}
     if driver.get('resident') is not True:
         problems.append('preflight did not observe a resident guest mouse driver')
@@ -195,6 +341,8 @@ def preflight_problems(receipt, *, base_sha256):
         problems.append('preflight did not observe INT 33h present')
     if not driver.get('name'):
         problems.append('preflight did not record the driver identity')
+    if not driver.get('int33_evidence'):
+        problems.append('preflight did not record how INT 33h presence was established')
     pointer = receipt.get('pointer') or {}
     live = pointer.get('live') or {}
     delta = live.get('ticks_delta')
@@ -210,15 +358,18 @@ def preflight_problems(receipt, *, base_sha256):
     return problems
 
 
-def load_preflight(path, *, base_sha256):
+def load_preflight(path, *, base_sha256, base_machine_sha256=None,
+                   base_trial=None, launcher=None):
     path = Path(path)
     if not path.is_file():
         raise SystemExit(f'mouse-readiness preflight receipt not found: {path}')
     try:
         receipt = json.loads(path.read_text(encoding='utf-8'))
-    except ValueError as exc:
-        raise SystemExit(f'preflight receipt is not valid JSON: {exc}')
-    problems = preflight_problems(receipt, base_sha256=base_sha256)
+    except (OSError, ValueError) as exc:
+        raise SystemExit(f'preflight receipt is not readable JSON: {exc}')
+    problems = preflight_problems(receipt, base_sha256=base_sha256,
+                                  base_machine_sha256=base_machine_sha256,
+                                  base_trial=base_trial, launcher=launcher)
     if problems:
         raise SystemExit('mouse-readiness preflight is not satisfied:\n  '
                          + '\n  '.join(problems))
@@ -300,6 +451,75 @@ def replay(machine, actions, shots):
 
 # ---------------------------------------------------------------- ownership
 
+def reservation_problems(entry, *, campaign, controller, instance, machine, port):
+    """Refuse a reservation that is not exactly this campaign's instance."""
+    if entry is None:
+        return ['the reservation does not exist']
+    problems = []
+    if entry.campaign != campaign:
+        problems.append(f'reservation belongs to campaign {entry.campaign!r}, not {campaign!r}')
+    if entry.controller != controller:
+        problems.append('reservation belongs to another controller')
+    item = entry.instances.get(instance)
+    if item is None:
+        problems.append(f'reservation has no instance {instance!r}')
+        return problems
+    if Path(item.machine).resolve() != Path(machine).resolve():
+        problems.append('the reserved machine directory is not this trial\u2019s machine')
+    if item.port != int(port):
+        problems.append(f'reservation declares port {item.port}, not {port}')
+    if item.state != 'reserved':
+        problems.append(f'reservation instance is {item.state!r}, not awaiting launch')
+    return problems
+
+
+def launch_problems(launched, *, reservation, instance, port):
+    """Refuse a launch whose process identity or spawn receipt is uncertain."""
+    problems = []
+    if launched.get('reservation') != reservation:
+        problems.append('launch result names a different reservation')
+    if launched.get('instance') != instance:
+        problems.append('launch result names a different instance')
+    if launched.get('port') != int(port):
+        problems.append('launch result names a different automation port')
+    if launched.get('state') != 'running':
+        problems.append(f"launch settled as {launched.get('state')!r}, not running")
+    pid = launched.get('pid')
+    if type(pid) is not int or isinstance(pid, bool) or pid <= 0:
+        problems.append('launch result has no usable process identifier')
+    record = None
+    path = launched.get('receipt')
+    if path:
+        try:
+            record = json.loads(Path(path).read_text(encoding='utf-8'))
+        except (OSError, ValueError):
+            record = None
+    if not isinstance(record, dict):
+        problems.append('the spawn receipt is missing or unreadable')
+    else:
+        if record.get('pid') != pid:
+            problems.append('the spawn receipt names a different process')
+        if record.get('lab_reservation') != reservation:
+            problems.append('the spawn receipt belongs to a different reservation')
+        if record.get('lab_instance') != instance:
+            problems.append('the spawn receipt belongs to a different instance')
+        if record.get('port') != int(port):
+            problems.append('the spawn receipt belongs to a different port')
+        if not record.get('lab_ticket_sha256'):
+            problems.append('the spawn receipt has no launch ticket digest')
+        if not record.get('process_identity'):
+            problems.append('the spawn receipt has no process identity')
+    return problems
+
+
+def release_after_stop(stopped, release):
+    """Release only after a verified stop; an uncertain stop stays held."""
+    if not stopped:
+        return 'held'
+    release()
+    return 'released'
+
+
 def reserve(machine, args, evidence):
     token = Path(args.token_file).read_text(encoding='utf-8').strip()
     with lab_resources.open_registry(None) as registry:
@@ -328,6 +548,13 @@ def launch_registered(args):
         campaign=args.campaign, controller=args.controller,
         token_file=Path(args.token_file), reservation=args.reservation,
         instance=args.instance, mode='headless', seed=fr01.SEED, timeout=180)
+
+
+def _write_receipt(receipt, trial):
+    (PRIVATE / 'receipts').mkdir(parents=True, exist_ok=True)
+    out = PRIVATE / 'receipts' / f'{trial}.json'
+    out.write_text(json.dumps(receipt, indent=1), encoding='utf-8')
+    return out
 
 
 def main(argv=None):
@@ -363,18 +590,39 @@ def main(argv=None):
     if missing:
         parser.error('registry ownership credentials are required; missing '
                      + ', '.join(missing))
-    base_sha256 = fr01.sha256(fr01.parent_dir(TRIALS[args.trial]['parent']) / fr01.IMG)
-    preflight = load_preflight(args.preflight, base_sha256=base_sha256)
+
+    branch = current_branch()
+    problems = registration_problems(args.campaign, branch)
+    if problems:
+        raise SystemExit('campaign registration check failed:\n  ' + '\n  '.join(problems))
     identity = launcher_identity()
     problems = launcher_problems(identity)
     if problems:
         raise SystemExit('launcher identity check failed:\n  ' + '\n  '.join(problems))
+    installed = installed_controller()
+    problems = controller_problems(installed)
+    if problems:
+        raise SystemExit('shared controller identity check failed:\n  '
+                         + '\n  '.join(problems))
 
     trial = dict(TRIALS[args.trial])
+    parent = fr01.parent_dir(trial['parent'])
+    preflight = load_preflight(
+        args.preflight, base_sha256=fr01.sha256(parent / fr01.IMG),
+        base_machine_sha256=machine_sha256(parent),
+        base_trial=trial['parent'], launcher=identity)
+
     PRIVATE.mkdir(parents=True, exist_ok=True)
     shots = PRIVATE / 'shots' / args.trial
     shots.mkdir(parents=True, exist_ok=True)
     machine = fr01.clone(trial['parent'], args.trial)
+    problems = preflight_problems(
+        preflight, base_sha256=fr01.sha256(machine / fr01.IMG),
+        base_machine_sha256=machine_sha256(machine),
+        base_trial=trial['parent'], launcher=identity)
+    if problems:
+        raise SystemExit('the cloned parent does not match the readiness receipt:\n  '
+                         + '\n  '.join(problems))
     candidates = {}
     if args.trial != 'a0-control':
         candidates = candidate_set(args.trial)
@@ -389,8 +637,12 @@ def main(argv=None):
     receipt = {'trial': args.trial, 'parent': trial['parent'], 'port': args.port,
                'preflight': {'path': str(args.preflight.resolve()),
                              'kind': preflight.get('kind'),
+                             'base_trial': preflight.get('base', {}).get('trial'),
                              'base_sha256': preflight.get('base', {}).get('sha256'),
+                             'base_machine_sha256': preflight.get('base', {}).get('machine_sha256'),
+                             'diagnostic_sha256': preflight.get('diagnostic', {}).get('sha256'),
                              'driver': preflight.get('driver')},
+               'controller': {'branch': branch, 'installed': installed},
                'launcher': identity,
                'candidates': {name: {'size': len(data),
                                      'sha256': hashlib.sha256(data).hexdigest()}
@@ -399,31 +651,66 @@ def main(argv=None):
     evidence.parent.mkdir(parents=True, exist_ok=True)
     given_reservation = args.reservation
     if given_reservation:
+        with lab_resources.open_registry(None) as registry:
+            entry = registry.reservation(given_reservation)
+        problems = reservation_problems(entry, campaign=args.campaign,
+                                        controller=args.controller,
+                                        instance=args.instance, machine=machine,
+                                        port=args.port)
+        if problems:
+            raise SystemExit('the supplied reservation is not usable:\n  '
+                             + '\n  '.join(problems))
         args.reservation = given_reservation
     else:
         args.reservation = reserve(machine, args, evidence)
+    try:
+        verified = lab_launch.verify_instance(
+            None, args.reservation, args.instance, machine=machine,
+            port=args.port, controller=args.controller)
+    except lab_launch.LaunchError as exc:
+        raise SystemExit(f'the reservation is not usable: {exc}')
     receipt['reservation'] = {'id': args.reservation, 'instance': args.instance,
-                              'created_by_runner': bool(not given_reservation)}
-    receipt['launch'] = launch_registered(args)
-    receipt['replay'] = replay(machine, trial['actions'], shots)
-    stopped = False
+                              'created_by_runner': bool(not given_reservation),
+                              'verified': verified}
+    try:
+        launched = launch_registered(args)
+        problems = launch_problems(launched, reservation=args.reservation,
+                                   instance=args.instance, port=args.port)
+        if problems:
+            raise RuntimeError('the launched process identity is uncertain:\n  '
+                               + '\n  '.join(problems))
+        receipt['launch'] = launched
+        receipt['replay'] = replay(machine, trial['actions'], shots)
+    except BaseException as exc:
+        receipt['ownership'] = {'shutdown': 'not attempted', 'release': 'held',
+                                'error': f'{type(exc).__name__}: {exc}'}
+        _write_receipt(receipt, args.trial)
+        raise
     try:
         lab_launch.shutdown(None, campaign=args.campaign, controller=args.controller,
                             token_file=Path(args.token_file),
                             reservation=args.reservation, instance=args.instance)
-        stopped = fr01.wait_stopped(machine)
-        release(args.reservation, args, f'{args.trial}: verified shutdown after requalification')
-        receipt['ownership'] = {'shutdown': 'verified', 'release': 'released'}
-    except Exception as exc:  # keep the reservation held rather than claim a release
+    except Exception as exc:
         receipt['ownership'] = {'shutdown': 'failed', 'release': 'held',
                                 'error': f'{type(exc).__name__}: {exc}'}
-        receipt['stopped'] = stopped
-        (PRIVATE / 'receipts').mkdir(exist_ok=True)
-        out = PRIVATE / 'receipts' / f'{args.trial}.json'
-        out.write_text(json.dumps(receipt, indent=1), encoding='utf-8')
+        _write_receipt(receipt, args.trial)
         raise
+    stopped = fr01.wait_stopped(machine)
     if not stopped:
-        raise RuntimeError('emulator did not stop; disk not copied')
+        receipt['ownership'] = {'shutdown': 'unverified', 'release': 'held'}
+        receipt['stopped'] = False
+        _write_receipt(receipt, args.trial)
+        raise RuntimeError('emulator did not stop; reservation held and disk not copied')
+    try:
+        state = release_after_stop(
+            stopped, lambda: release(args.reservation, args,
+                                     f'{args.trial}: verified shutdown after requalification'))
+    except Exception as exc:
+        receipt['ownership'] = {'shutdown': 'verified', 'release': 'uncertain',
+                                'error': f'{type(exc).__name__}: {exc}'}
+        _write_receipt(receipt, args.trial)
+        raise
+    receipt['ownership'] = {'shutdown': 'verified', 'release': state}
     receipt['stopped'] = stopped
     parent_root = PRIVATE / 'parents' / trial['parent'].replace(':', '-')
     if not (parent_root / 'manifest.json').exists():
@@ -449,9 +736,7 @@ def main(argv=None):
                 for row in sorted(table.rows, key=lambda item: item.offset)]
         except Exception as exc:  # record the refusal rather than failing the trial
             receipt['saved']['parse_error'] = f'{type(exc).__name__}: {exc}'
-    (PRIVATE / 'receipts').mkdir(exist_ok=True)
-    out = PRIVATE / 'receipts' / f'{args.trial}.json'
-    out.write_text(json.dumps(receipt, indent=1), encoding='utf-8')
+    out = _write_receipt(receipt, args.trial)
     summary = {key: receipt[key] for key in ('trial', 'stopped', 'saved', 'ownership')}
     summary['changed'] = receipt['database']['changed']
     summary['receipt'] = str(out)

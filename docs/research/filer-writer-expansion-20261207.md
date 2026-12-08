@@ -21,12 +21,16 @@ and has been corrected.
 ## Answer in one paragraph
 
 The FR-01 writer's append to a **nonempty** table was a structural
-extrapolation. Four native sessions now show it is not: a candidate that
-appends a second record, one that appends a third, one that places a key which
-sorts **before** the existing key, and one whose key is a **duplicate** were each
-opened in native Filer 3.05, counted, closed with Escape and extracted — and
-every saved file was **byte-identical** to the candidate. The writer therefore
-gains one generalisation: the caller asserts any tuple position inside the
+extrapolation. The original four append sessions observed that it is not: a
+candidate that appends a second record, one that appends a third, one that
+places a key which sorts **before** the existing key, and one whose key is a
+**duplicate** were each opened in native Filer 3.05, counted, closed with
+Escape and extracted — and every saved file was **byte-identical** to the
+candidate. **None of those five sessions (A0–A4) completed the mandatory
+mouse-readiness preflight, so they are observed native behavior and offline
+structural corroboration, not policy-compliant native qualification;
+requalification is blocked (see below).** The writer therefore gains one
+generalisation: the caller asserts any tuple position inside the
 populated index group, and tuples after it shift up by one six-byte slot. The
 two-index-page specimen is now explained without new native work: an index page
 holds four fixed groups, the native rebuild fills each group with 20 tuples
@@ -57,8 +61,8 @@ exception, and the omission was not disclosed when the results were first
 reported. The results above are exactly what was observed and their receipts
 are unchanged.
 
-The campaign runner now enforces two gates before an application action list
-runs:
+The campaign runner now enforces these readiness gates before an application
+action list runs:
 
 - `--preflight` must name a readiness receipt measured on the **exact base
   image** the trial clones. The receipt must show a resident driver, `INT 33h`
@@ -74,34 +78,74 @@ SHA-256 are written into the trial receipt.
 
 ### Requalification is blocked before any emulator was requested
 
-1. **Installed implementation identity.** The installed wheel's
-   `deskmate_formats/lab/launch.py` and `lab/launcher.py` (Python 3.13
-   site-packages) hash to `cc8fde600c5ac8dbbea61ce2753c0a4a21c9a4ffb9cedf5b8cdb853cde23ae49`
-   and `cc8699da72bcdfd97213205fff3377f0b4301dd844d3026ac0328947546c987e`.
-   Both are byte-identical to the pre-PR #276 revisions, so the installed
-   command lacks the default-registry correction this campaign must invoke. The
-   shared installation was not modified or replaced, and no unprotected
-   launcher path was used.
+1. **Installed implementation identity.** At the first correction the installed
+   wheel's `deskmate_formats/lab/launch.py` and `lab/launcher.py` (Python 3.13
+   site-packages) hashed to
+   `cc8fde600c5ac8dbbea61ce2753c0a4a21c9a4ffb9cedf5b8cdb853cde23ae49` and
+   `cc8699da72bcdfd97213205fff3377f0b4301dd844d3026ac0328947546c987e`,
+   byte-identical to the pre-PR #276 revisions. The separate laboratory
+   maintenance campaign has since replaced that installation with the reviewed
+   `552e9dc` build; the installed modules now hash to
+   `e8b09adbe46f5c8378e450b488cf40050d1639cfdcb5b501746105928cdf5921` and
+   `ac3e46e0dd468c2b52cdeb31df84625458c58a8c59d55649bf9617e7949bddf3`,
+   identical to this checkout. That maintenance PR is still open and unmerged,
+   and its `deskmate-lab preflight` provenance command is not in the installed
+   `552e9dc` build. The requalification runner now refuses any installed
+   controller that differs from its checkout; this campaign did not replace or
+   modify the shared installation.
 2. **Invoked implementation.** The campaign imports the repository source at
    the correction head. `deskmate-lab launcher` reports
-   `src/deskmate_formats/lab/launcher.py` with SHA-256
+   `src/deskmate_formats/lab/launcher.py` with the same
    `ac3e46e0dd468c2b52cdeb31df84625458c58a8c59d55649bf9617e7949bddf3`, and the
-   imported `launch()` contains the `resources.default_registry()` resolution,
-   so a qualified launcher is available from the checkout while the installed
-   console entry point stays stale.
+   imported `launch()` contains the `resources.default_registry()` resolution.
 3. **Campaign registration.** The registry admits only lowercase campaign and
    branch tokens (`[a-z0-9][a-z0-9/_-]{0,127}` in `lab/resources.py`). This
    campaign's branch `freebuff/format-FR01B-filer-writer-expansion` is refused
    with `ResourceError: invalid campaign branch` by the installed, worktree and
    `origin/main` validators alike. Registering a lowercase stand-in would name a
-   branch that does not exist, so none was used.
+   branch that does not exist, so none was used. The open maintenance PR would
+   admit the case difference in the branch pattern only, after merge and a
+   further controlled reinstall; until then this campaign cannot register.
 
 No campaign could be registered and no reservation created: no emulator was
 requested, no reservation is held and no guest was started for the correction.
 The repaired-clone driver residency check, the pointer calibration and the
 A0–A4 requalification are therefore **blocked, not performed**. Unblocking
-needs a registry identity rule that admits the real branch, or an operator
-decision on how to record it.
+needs the maintenance change merged and installed, or an operator decision on
+how to record the branch, followed by separate native-execution authorization.
+
+### Readiness gates after the second review (2026-12-08)
+
+A second read of the runner and preflight builder found that the first gate
+checked only the disk digest and was too easy to satisfy with the wrong parent
+or an uncertain reservation. The offline corrections are:
+
+- **Registration.** The runner applies the registry's own campaign-branch
+  pattern to the checked-out branch, then requires the default registry to hold
+  this campaign on that same branch. A refused branch, an unregistered campaign
+  or a different registered branch stops the run before any reservation.
+- **Controller.** The imported launcher must resolve the default registry, and
+  the installed `launch.py` and `launcher.py` must be byte-identical to this
+  checkout. A stale shared installation is refused, not replaced or bypassed.
+- **Receipt binding.** A readiness receipt must name this campaign, this base
+  trial, the sealed ancestor, the disk digest, the boot configuration and NVRAM
+  digest, the same launcher build and the published `MDIAG.COM` digest. It must
+  also record how `INT 33h` presence was established: `MDIAG` refuses to install
+  its record unless function 0 returns `FFFFh`.
+- **Post-clone recheck.** The same receipt is revalidated against the actual
+  clone's disk and machine digest before a reservation is requested, so a
+  parent swapped after validation cannot stand in.
+- **Ownership.** A supplied reservation must match this campaign, controller,
+  instance, machine path, port and `reserved` state. The launch must settle
+  `running` with a PID, and its spawn receipt must name the same reservation,
+  instance, port and launch ticket with a collected process identity.
+- **Release order.** The reservation is released only after the process is
+  verified stopped. A failed or unverified stop, a failed replay or an uncertain
+  launch leaves it held and writes the receipt with that state.
+
+These gates are portable controls, not native evidence. `preflight.py` has not
+been run against a live guest because the campaign still cannot register, and no
+emulator was requested to test it.
 
 ### The fixture manifest reported the appended value count as the record total
 
@@ -188,9 +232,11 @@ Exact results:
 
 What the four results establish:
 
-- **A nonempty-table append is native-accepted, not extrapolated.** The
-  application re-saved the writer's bytes unchanged, which is stronger than
-  "opened": a silent rewrite would have produced a different digest.
+- **A nonempty-table append was observed as native-accepted, not extrapolated.**
+  The application re-saved the writer's bytes unchanged, which is stronger than
+  "opened": a silent rewrite would have produced a different digest. The
+  original sessions lacked the preflight, so this is observed native behavior
+  plus offline structural verification, not policy-compliant qualification.
 - **Physical order is independent of index order.** A3 puts `A1B2` (ID 17) in
   the index ahead of `F7Q9` (ID 16) while the rows stay in append order. Native
   Filer preserved both the physical and the index arrangement exactly, so the

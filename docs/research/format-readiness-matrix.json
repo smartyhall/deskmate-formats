@@ -547,7 +547,7 @@
         "DMMDSERI/DMMDB resources"
       ],
       "independent_reader": "yes: bounded DMDB schema, rows, indexes and GRAPHICS; accepts QRECORD and the measured page-growth profile, rejects the native shorter sort descriptor",
-      "independent_writer": "bounded: opt-in record appender pinned to the measured QRECORD K-column profile (one DATA page, one index page); appends a row and places its tuple at the caller-asserted position inside the populated group, shifting later tuples; reproduces five native files byte-for-byte (empty-to-one and four nonempty appends), re-reads and verifies its own output, and refuses unmeasured schemas, page counts, retired rows, ordinal and counter states, index routing and populated groups, field types and its own claimed collation",
+      "independent_writer": "bounded: opt-in record appender pinned to the measured QRECORD K-column profile (one DATA page, one index page); appends a row and places its tuple at the caller-asserted position inside the populated group, shifting later tuples; its output matches five native files byte-for-byte (empty-to-one and four nonempty appends), re-reads and verifies its own output, and refuses unmeasured schemas, page counts, retired rows, ordinal and counter states, index routing and populated groups, field types and its own claimed collation. The byte comparisons are offline structural checks; the native sessions that produced those files did not complete the mouse-readiness preflight",
       "known_regions": [
         "LAYOUTS 13-column semantics",
         "DATA records",
@@ -563,14 +563,14 @@
         "PRINT record/report enablement (#54)"
       ],
       "cross_version": "not compared; 3.0 guide wording differs from installed 3.05 tables",
-      "native_acceptance": "five tool-generated QRECORD databases opened in native Filer and saved with no byte changed: the empty-to-one file (2026-11-29) and four nonempty appends (2026-12-07: second record, third record, leading sort key and duplicate sort key). The four append sessions ran without the mandatory mouse-readiness preflight and are disclosed as such; requalification is blocked because the lab registry refuses this campaign's branch token",
+      "native_acceptance": "unqualified native observation: five tool-generated QRECORD databases were opened in native Filer 3.05 and saved with no byte changed (the empty-to-one file from 2026-11-29 and four nonempty appends from 2026-12-07: second record, third record, leading sort key and duplicate sort key). The four append sessions did not complete the mandatory mouse-readiness preflight; they are preserved as observed native behavior and offline structural verification, not policy-compliant native qualification. Requalification is blocked because the registry still refuses this campaign's branch token",
       "blockers": [
         "conditional Find operator has no qualified input path",
         "second DATA index page unmeasured for writing",
         "the 20-tuple index rebuild rule and the 81-row second-page threshold are inferred, not bracketed by a control",
-        "the 2026-12-07 append trials lacked the 2026-12-01 mouse-readiness preflight; the corrected runner is in place but requalification is blocked by registry campaign-branch validation"
+        "the 2026-12-07 append trials lacked the 2026-12-01 mouse-readiness preflight; the corrected runner refuses an unbound receipt, a stale controller, an invalid or unregistered branch and an uncertain reservation, but requalification is blocked by registry campaign-branch validation"
       ],
-      "next_experiment": "requalify A0-A4 with the preflight-gated runner once the campaign can be registered; then drive the Find operator with the qualified pointer facility and record selected/total counts, and bracket the second index page with 80- and 81-record controls",
+      "next_experiment": "after the laboratory maintenance change is merged and installed, register and reserve one instance, run preflight.py, then requalify A0-A4 with --preflight; then drive the Find operator with the qualified pointer facility and record selected/total counts, and bracket the second index page with 80- and 81-record controls",
       "resources": [
         "exclusive 86Box guest",
         "private F00 baseline and CARMAINT sample"

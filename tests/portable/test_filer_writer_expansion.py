@@ -10,6 +10,8 @@ the mouse-readiness gate.
 import importlib.util
 import json
 from pathlib import Path
+import tempfile
+import types
 import unittest
 from contextlib import redirect_stdout
 import io
@@ -120,10 +122,18 @@ class PreflightGateTest(unittest.TestCase):
     def good_receipt(self):
         return {
             'kind': self.runner.PREFLIGHT_KIND,
+            'version': 1,
+            'campaign': self.runner.CAMPAIGN,
             'ok': True,
-            'base': {'sha256': 'a' * 64},
+            'sealed_baseline_modified': False,
+            'base': {'trial': self.runner.BASE_PARENT,
+                     'parent': self.runner.SEALED_PARENT,
+                     'sha256': 'a' * 64,
+                     'machine_sha256': 'c' * 64},
+            'diagnostic': {'sha256': self.runner.MDIAG_SHA256},
             'driver': {'name': 'Logitech Mouse 6.00', 'resident': True,
-                       'int33_present': True},
+                       'int33_present': True,
+                       'int33_evidence': 'MDIAG record found and advancing'},
             'pointer': {'live': {'ticks_delta': 2},
                         'calibration': {'ok': True,
                                         'curves': {'x': [[4, 2]], 'y': [[4, 2]]}}},
@@ -156,6 +166,35 @@ class PreflightGateTest(unittest.TestCase):
         problems = self.runner.preflight_problems(self.good_receipt(), base_sha256='b' * 64)
         self.assertTrue(any('different base image' in problem for problem in problems))
 
+    def test_other_base_trial_is_refused_even_with_equal_bytes(self):
+        problems = self.runner.preflight_problems(
+            self.good_receipt(), base_sha256='a' * 64, base_trial='trial:other-base')
+        self.assertTrue(any('qualifies base trial' in problem for problem in problems))
+
+    def test_incompatible_boot_configuration_is_refused(self):
+        problems = self.runner.preflight_problems(
+            self.good_receipt(), base_sha256='a' * 64, base_machine_sha256='d' * 64)
+        self.assertTrue(any('boot configuration' in problem for problem in problems))
+
+    def test_other_campaign_receipt_is_refused(self):
+        receipt = self.good_receipt()
+        receipt['campaign'] = 'another-campaign'
+        problems = self.runner.preflight_problems(receipt, base_sha256='a' * 64)
+        self.assertTrue(any('preflight campaign' in problem for problem in problems))
+
+    def test_unpublished_diagnostic_is_refused(self):
+        receipt = self.good_receipt()
+        receipt['diagnostic']['sha256'] = 'e' * 64
+        problems = self.runner.preflight_problems(receipt, base_sha256='a' * 64)
+        self.assertTrue(any('MDIAG' in problem for problem in problems))
+
+    def test_different_launcher_build_is_refused(self):
+        problems = self.runner.preflight_problems(
+            self.good_receipt(), base_sha256='a' * 64,
+            launcher={'launch_module_sha256': '1' * 64,
+                      'launcher_module_sha256': '2' * 64})
+        self.assertTrue(any('different launcher build' in problem for problem in problems))
+
     def test_launcher_without_default_registry_resolution_is_refused(self):
         identity = {'resolves_default_registry': False,
                     'launch_module': str(Path(__file__))}
@@ -178,6 +217,104 @@ class PreflightGateTest(unittest.TestCase):
             self.runner.main(['a1-second-after', '--controller', 'c',
                               '--token-file', str(Path(__file__))])
         self.assertEqual(caught.exception.code, 2)
+
+
+class RegistrationGateTest(unittest.TestCase):
+    """A branch the registry cannot admit is refused before any reservation."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.runner = load('run_trial')
+
+    def test_invalid_branch_is_refused_by_the_registry_validator(self):
+        problems = self.runner.branch_problems('format-fr01b-test', 'Freebuff/Bad Branch')
+        self.assertTrue(any('cannot register' in problem for problem in problems))
+
+    def test_valid_branch_passes_the_offline_registration(self):
+        self.assertEqual(
+            self.runner.branch_problems('format-fr01b-test', 'freebuff/fr01b-test'), [])
+
+    def test_unregistered_campaign_is_refused(self):
+        registry = types.SimpleNamespace(campaign=lambda name: None)
+        problems = self.runner.registration_problems(
+            'format-fr01b-test', 'freebuff/fr01b-test', registry=registry)
+        self.assertTrue(any('not registered' in problem for problem in problems))
+
+    def test_registered_branch_must_equal_the_checked_out_branch(self):
+        registry = types.SimpleNamespace(
+            campaign=lambda name: types.SimpleNamespace(branch='freebuff/other'))
+        problems = self.runner.registration_problems(
+            'format-fr01b-test', 'freebuff/fr01b-test', registry=registry)
+        self.assertTrue(any('registered branch' in problem for problem in problems))
+
+
+class ControllerGateTest(unittest.TestCase):
+    """A stale shared installation, a foreign reservation or an uncertain
+    process must stop the trial."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.runner = load('run_trial')
+
+    def current_files(self):
+        return {relative: {'sha256': self.runner.sha256_file(ROOT / 'src' / relative)}
+                for relative in self.runner.CONTROLLER_SOURCES}
+
+    def test_matching_installed_controller_is_accepted(self):
+        self.assertEqual(self.runner.controller_problems(
+            {'installed': True, 'files': self.current_files()}), [])
+
+    def test_stale_installed_controller_is_refused(self):
+        files = self.current_files()
+        first = self.runner.CONTROLLER_SOURCES[0]
+        files[first]['sha256'] = '0' * 64
+        problems = self.runner.controller_problems({'installed': True, 'files': files})
+        self.assertTrue(any('stale controller' in problem for problem in problems))
+
+    def test_missing_installation_is_refused(self):
+        problems = self.runner.controller_problems({'installed': False, 'files': {}})
+        self.assertTrue(any('cannot be verified' in problem for problem in problems))
+
+    def test_reservation_must_match_campaign_controller_instance_and_port(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            machine = Path(temporary) / 'trial'
+            entry = types.SimpleNamespace(
+                campaign='format-fr01b-test', controller='ctl',
+                instances={'fr01b-trial': types.SimpleNamespace(
+                    machine=str(machine), port=8791, state='reserved')})
+            self.assertEqual(self.runner.reservation_problems(
+                entry, campaign='format-fr01b-test', controller='ctl',
+                instance='fr01b-trial', machine=machine, port=8791), [])
+            problems = self.runner.reservation_problems(
+                entry, campaign='another-campaign', controller='ctl',
+                instance='fr01b-trial', machine=machine, port=8791)
+            self.assertTrue(any('belongs to campaign' in problem for problem in problems))
+
+    def test_launch_without_a_trustworthy_spawn_receipt_is_refused(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            receipt = Path(temporary) / 'launch.json'
+            record = {'pid': 4242, 'lab_reservation': 'r', 'lab_instance': 'i',
+                      'port': 8791, 'lab_ticket_sha256': 'f' * 64,
+                      'process_identity': {'pid': 4242}}
+            receipt.write_text(json.dumps(record), encoding='utf-8')
+            launched = {'reservation': 'r', 'instance': 'i', 'port': 8791,
+                        'state': 'running', 'pid': 4242, 'receipt': str(receipt)}
+            self.assertEqual(self.runner.launch_problems(
+                launched, reservation='r', instance='i', port=8791), [])
+            record['process_identity'] = None
+            receipt.write_text(json.dumps(record), encoding='utf-8')
+            problems = self.runner.launch_problems(
+                launched, reservation='r', instance='i', port=8791)
+            self.assertTrue(any('process identity' in problem for problem in problems))
+
+    def test_unverified_stop_keeps_the_reservation_held(self):
+        released = []
+        state = self.runner.release_after_stop(False, lambda: released.append(True))
+        self.assertEqual(state, 'held')
+        self.assertEqual(released, [])
+        state = self.runner.release_after_stop(True, lambda: released.append(True))
+        self.assertEqual(state, 'released')
+        self.assertEqual(released, [True])
 
 
 if __name__ == '__main__':

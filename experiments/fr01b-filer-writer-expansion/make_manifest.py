@@ -1,8 +1,10 @@
-"""Publish the FR-01B native acceptance specimens and their manifest entries.
+"""Publish the FR-01B native-observation specimens and their manifest entries.
 
 Copies the four application-saved QRECORD databases out of the campaign's
 private extraction tree into the committed synthetic-fixture directory, writes
 REUSE sidecars and writes manifest records with exact digests and provenance.
+The five original sessions did not complete the mandatory mouse-readiness
+preflight, so every entry says so and does not claim preflight qualification.
 
 The record count is **derived from the saved database**, never from the number
 of values the writer appended: the appended values describe one insertion, the
@@ -65,7 +67,10 @@ SPECIMENS = [
 ORIGIN = ('Tool-generated QRECORD-schema database written by '
           'deskmate_formats.filer_writer.append_record, delivered on a virtual '
           'floppy and opened in native Filer 3.05. {observation}; Escape saved '
-          'it, and the extracted file is byte-identical to the candidate.')
+          'it, and the extracted file is byte-identical to the candidate. The '
+          'session did not complete the mandatory mouse-readiness preflight, so '
+          'this is an observed native save, not preflight-qualified native '
+          'acceptance.')
 
 
 def digest(data):
@@ -139,7 +144,8 @@ def build_entry(specimen, *, saved, counts, parent_bytes):
         'sha256': digest(saved),
         'application': 'Tandy DeskMate Filer / Form Setup',
         'version': 'DeskMate 3.05.00',
-        'experiment': '2026-12-07 FR-01B native acceptance of a nonempty-table append',
+        'experiment': ('2026-12-07 FR-01B native observation of a nonempty-table '
+                       'append (preflight not completed)'),
         'origin': ORIGIN.format(observation=specimen['observation']),
         'expected_content': (specimen['expected']
                              + '; DATA count and next-ID advance, and no other '

@@ -9,19 +9,25 @@ Steps, each of which must succeed:
 
 1. rebuild the committed ``MDIAG.COM`` diagnostic and verify its published
    digest instead of copying an unverified binary;
-2. clone the sealed parent into this campaign's own working directory
+2. refuse a stale installed controller or a launcher without the PR #276
+   default-registry resolution; neither is replaced or bypassed here;
+3. clone the sealed parent into this campaign's own working directory
    (a sealed baseline is never modified);
-3. within the guest, back up ``AUTOEXEC.BAT``, append the shipped
+4. within the guest, back up ``AUTOEXEC.BAT``, append the shipped
    ``C:\\DOS\\MOUSE.COM`` so the driver loads at boot, and install ``MDIAG.COM``;
-4. **cold boot** the clone again and, before any application starts, prove the
+5. **cold boot** the clone again and, before any application starts, prove the
    driver is resident (``INT 33h`` present, diagnostic ticks advancing) and
    measure the pointer's per-axis response with the qualified facility;
-5. write the receipt, with the base image digest the trials must descend from.
+6. write the receipt bound to the campaign, the base trial, the sealed
+   ancestor, the disk digest, the boot configuration and NVRAM, the launcher
+   and the diagnostic, so it cannot stand in for another parent.
 
     python preflight.py --controller <name> --token-file <path>
 
 The full session receipts and captures stay in the private campaign tree; the
-sanitized receipt is written beside them for publication.
+sanitized receipt is written beside them for publication. A reservation is
+released only after the process is verified stopped; an uncertain stop leaves
+it held.
 """
 from __future__ import annotations
 
@@ -163,29 +169,64 @@ def replay(machine, actions, shots):
     return {'shots': records, 'final_status_ms': status.get('ms')}
 
 
+def _write_session(receipt, purpose):
+    out = EVIDENCE / f'{purpose}-session.json'
+    out.write_text(json.dumps(receipt, indent=1), encoding='utf-8')
+    return out
+
+
 def run_session(machine, actions, shots, args, *, purpose):
     evidence = EVIDENCE / f'{purpose}-reservation.json'
     evidence.parent.mkdir(parents=True, exist_ok=True)
+    args.reservation = None
     reservation = campaign.reserve(machine, args, evidence)
+    args.reservation = reservation
     receipt = {'purpose': purpose, 'reservation': reservation}
     receipt['launcher'] = campaign.launcher_identity()
-    receipt['launch'] = campaign.launch_registered(args)
-    receipt['replay'] = replay(machine, actions, shots)
+    try:
+        launched = campaign.launch_registered(args)
+        problems = campaign.launch_problems(launched, reservation=reservation,
+                                            instance=args.instance, port=args.port)
+        if problems:
+            raise RuntimeError('the launched process identity is uncertain:\n  '
+                               + '\n  '.join(problems))
+        receipt['launch'] = launched
+        receipt['replay'] = replay(machine, actions, shots)
+    except BaseException as exc:
+        receipt['ownership'] = {'shutdown': 'not attempted', 'release': 'held',
+                                'error': f'{type(exc).__name__}: {exc}'}
+        _write_session(receipt, purpose)
+        raise
     try:
         campaign.lab_launch.shutdown(None, campaign=args.campaign,
                                      controller=args.controller,
                                      token_file=Path(args.token_file),
                                      reservation=reservation,
                                      instance=args.instance)
-        stopped = fr01.wait_stopped(machine)
-        campaign.release(reservation, args, f'mouse preflight {purpose}: verified shutdown')
-        receipt['ownership'] = {'shutdown': 'verified', 'release': 'released'}
     except Exception as exc:
         receipt['ownership'] = {'shutdown': 'failed', 'release': 'held',
                                 'error': f'{type(exc).__name__}: {exc}'}
+        _write_session(receipt, purpose)
         raise
+    stopped = fr01.wait_stopped(machine)
     if not stopped:
-        raise RuntimeError('emulator did not stop; the base image was not copied')
+        receipt['ownership'] = {'shutdown': 'unverified', 'release': 'held'}
+        receipt['stopped'] = False
+        _write_session(receipt, purpose)
+        raise RuntimeError('emulator did not stop; reservation held and the base image '
+                           'was not copied')
+    try:
+        state = campaign.release_after_stop(
+            stopped, lambda: campaign.release(
+                reservation, args, f'mouse preflight {purpose}: verified shutdown'))
+    except Exception as exc:
+        receipt['ownership'] = {'shutdown': 'verified', 'release': 'uncertain',
+                                'error': f'{type(exc).__name__}: {exc}'}
+        _write_session(receipt, purpose)
+        raise
+    receipt['ownership'] = {'shutdown': 'verified', 'release': state}
+    receipt['stopped'] = stopped
+    receipt['session'] = str(_write_session(receipt, purpose))
     return receipt
 
 
@@ -199,6 +240,10 @@ def main(argv=None):
     parser.add_argument('--port', type=int, default=campaign.PORT)
     args = parser.parse_args(argv)
     args.reservation = None
+    branch = campaign.current_branch()
+    problems = campaign.registration_problems(args.campaign, branch)
+    if problems:
+        raise SystemExit('campaign registration check failed:\n  ' + '\n  '.join(problems))
     EVIDENCE.mkdir(parents=True, exist_ok=True)
     shots = EVIDENCE / 'shots'
     shots.mkdir(parents=True, exist_ok=True)
@@ -207,6 +252,11 @@ def main(argv=None):
     problems = campaign.launcher_problems(identity)
     if problems:
         raise SystemExit('launcher identity check failed:\n  ' + '\n  '.join(problems))
+    installed = campaign.installed_controller()
+    problems = campaign.controller_problems(installed)
+    if problems:
+        raise SystemExit('shared controller identity check failed:\n  '
+                         + '\n  '.join(problems))
     platform_build = fr01.parent_dir('qrecord-one') / fr01.IMG
     base = fr01.WORK_ROOT / campaign.BASE_NAME
     if not base.exists():
@@ -223,12 +273,17 @@ def main(argv=None):
         'campaign': campaign.CAMPAIGN,
         'created_at': datetime.now(timezone.utc).isoformat(timespec='seconds'),
         'ok': bool(check['ok'] and calibration['ok']),
-        'base': {'name': campaign.BASE_NAME,
-                 'parent': 'rsx-filer-text-20261117-f-clean-one',
+        'base': {'trial': campaign.BASE_PARENT,
+                 'name': campaign.BASE_NAME,
+                 'parent': campaign.SEALED_PARENT,
                  'image': fr01.IMG,
-                 'sha256': fr01.sha256(base / fr01.IMG)},
+                 'sha256': fr01.sha256(base / fr01.IMG),
+                 'machine_sha256': campaign.machine_sha256(base),
+                 'config_sha256': campaign.sha256_file(base / '86box.cfg')},
         'platform_parent_sha256': fr01.sha256(platform_build),
         'launcher': identity,
+        'controller': {'branch': campaign.current_branch(),
+                       'installed': installed},
         'diagnostic': {'program': program.name, 'sha256': program_sha256,
                        'source': 'tools/experimental/guest_mouse_diag'},
         'driver': {'name': 'Logitech Mouse 6.00',
@@ -236,6 +291,9 @@ def main(argv=None):
                    'startup': 'appended to C:\\AUTOEXEC.BAT in this campaign-owned clone',
                    'resident': check.get('driver_resident') is True,
                    'int33_present': check.get('driver_resident') is True,
+                   'int33_evidence': ('MDIAG.COM refuses to install its record unless '
+                                      'INT 33h function 0 returns FFFFh, and the record '
+                                      'was found and advanced'),
                    'evidence': 'MDIAG001 record advancing under the driver',
                    'sample': check.get('live', {}).get('sample')},
         'pointer': {'live': check.get('live'),
@@ -243,7 +301,9 @@ def main(argv=None):
                     'calibration': calibration,
                     'post_calibration_sample': check.get('post_calibration_sample')},
         'sessions': {'patch': patch_receipt.get('reservation'),
-                     'verify': verify_receipt.get('reservation')},
+                     'verify': verify_receipt.get('reservation'),
+                     'patch_receipt': patch_receipt.get('session'),
+                     'verify_receipt': verify_receipt.get('session')},
         'sealed_baseline_modified': False,
     }
     out = EVIDENCE / 'mouse-readiness.json'
@@ -254,7 +314,8 @@ def main(argv=None):
         'ok': receipt['ok'],
         'base': receipt['base'],
         'driver': {key: receipt['driver'][key]
-                   for key in ('name', 'file', 'startup', 'resident', 'int33_present')},
+                   for key in ('name', 'file', 'startup', 'resident', 'int33_present',
+                               'int33_evidence')},
         'pointer': {'live': {'ticks_delta': receipt['pointer']['live']['ticks_delta'],
                              'emulated_ms': receipt['pointer']['live']['emulated_ms'],
                              'sample': receipt['pointer']['live']['sample']},
