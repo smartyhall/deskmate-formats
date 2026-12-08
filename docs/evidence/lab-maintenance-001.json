@@ -1,0 +1,101 @@
+{
+  "schema": "deskmate-lab-maintenance/1",
+  "campaign": "lab-maintenance-001",
+  "branch": "freebuff/lab-maintenance-001-controller-reconciliation",
+  "base_commit": "552e9dc",
+  "observed": "2026-12-08 host local date; exact UTC instant of each step was not recorded by the agent tools",
+  "scope": "Controlled rebuild, replacement and offline qualification of the shared installed laboratory controller. No emulator was launched, no reservation was taken or released, no sealed baseline was modified and no other campaign's resource was touched.",
+  "entry_point": {
+    "console_script": "deskmate-lab",
+    "owning_interpreter": "CPython 3.13.17, per-user installation",
+    "distribution": "deskmate-formats 0.1.0.dev0",
+    "entry_point_value": "deskmate_formats.lab.cli:main",
+    "installer": "pip",
+    "copies_on_path": 1
+  },
+  "before": {
+    "recorded_wheel_sha256": "88dfbbb139a7d9a55798986964049622ba75c83b045347c9c0d518dd8499bdba",
+    "wheel_built": "2026-12-02 04:17 from a provider worktree rather than from a main commit",
+    "installation_digest": "fef76a16d846dd07d95b91f9fbea571821b27d577ac776e149e604ee3ece2092",
+    "modules": {
+      "__init__.py": {"sha256": "eb935f34b50e13901e1dac25bbf75dc9f28fc546e2c3a84ae9389d1d4435fe9d", "matches": "main"},
+      "capacity.py": {"sha256": "5017e07c0d581fc26da073408f77e105ecd67e13c83cb017f29d2778d4651d49", "matches": "main"},
+      "cli.py": {"sha256": "8bd8722b9552f526e36c2d585c5b79ab77b708ab1bc028a5012db5778b0f3607", "matches": "main"},
+      "launch.py": {"sha256": "cc8fde600c5ac8dbbea61ce2753c0a4a21c9a4ffb9cedf5b8cdb853cde23ae49", "matches": "bd0198b, the merge before PR #276"},
+      "launcher.py": {"sha256": "cc8699da72bcdfd97213205fff3377f0b4301dd844d3026ac0328947546c987e", "matches": "bd0198b, the merge before PR #276"},
+      "resources.py": {"sha256": "ff5cc2aed42367af694d52d712992c481254fbae8ccbcb0b2b1355a803df4cec", "matches": "neither bd0198b nor main"}
+    },
+    "finding": "The installed controller matched no single commit on main: two modules were one merge behind the reviewed source and a third was a different revision again."
+  },
+  "after": {
+    "reviewed_commit": "552e9dc",
+    "wheel_sha256": "697e8e7833cd82f98f0169a916190f5e0105757d2985f96d77a2c1f02ed0bb4e",
+    "wheel_members": 318,
+    "installation_digest": "a38bacf538e6da485a6a9f21452d16ea5d93f44c6c7f47b4d9a8ba660e9895ce",
+    "matches_reviewed_source": true,
+    "modules": {
+      "__init__.py": "eb935f34b50e13901e1dac25bbf75dc9f28fc546e2c3a84ae9389d1d4435fe9d",
+      "capacity.py": "5017e07c0d581fc26da073408f77e105ecd67e13c83cb017f29d2778d4651d49",
+      "cli.py": "8bd8722b9552f526e36c2d585c5b79ab77b708ab1bc028a5012db5778b0f3607",
+      "launch.py": "e8b09adbe46f5c8378e450b488cf40050d1639cfdcb5b501746105928cdf5921",
+      "launcher.py": "ac3e46e0dd468c2b52cdeb31df84625458c58a8c59d55649bf9617e7949bddf3",
+      "resources.py": "bae98720ee6eff284a3d30d06fc58a2b3be13e696cafa0cf2a50f657e22b1784"
+    },
+    "launcher_resolution": "deskmate-lab launcher reports deskmate_formats/lab/launcher.py inside site-packages with sha256 ac3e46e0...949bddf3",
+    "shadow_installations": 0
+  },
+  "coordination": {
+    "registry_reservations": 0,
+    "registry_instances": 0,
+    "live_or_stale_resources": 0,
+    "registered_campaigns": 2,
+    "concurrent_instance_limit": 3,
+    "emulator_processes_observed": 0,
+    "observation_note": "The registry result and the process-table result are separate observations that agree. Neither alone was treated as proof for the other.",
+    "decision": "Replacement proceeded because nothing was starting, running or uncertain and no campaign held a resource."
+  },
+  "replacement": {
+    "method": "git archive of the reviewed commit, wheel built in an isolated virtual environment, installed with pip --no-deps --force-reinstall by the interpreter that owns the console script",
+    "modules_copied_by_hand": 0,
+    "source_member_comparison": "all six laboratory modules compared with git show before installing",
+    "rollback_copy": "previous package tree, distribution metadata, console script and original wheel retained in private storage with a SHA-256 manifest of 323 files",
+    "rollback_verified": "the preserved wheel installs into a clean virtual environment and reproduces the before installation digest exactly",
+    "rollback_note": "Restoring it also restores the stale controller, so a rollback reverts the fix and is a recovery step rather than a safe resting state."
+  },
+  "qualification": [
+    {"item": "portable laboratory suite against the installed package", "result": "15 of 15 passed", "detail": "full export of the reviewed commit with src removed and PYTHONPATH unset"},
+    {"item": "default registry-directory resolution", "result": "passed", "detail": "the PR #276 regression, executed against the installed controller"},
+    {"item": "transient transport readiness retry", "result": "passed", "detail": "the PR #276 regression, executed against the installed controller"},
+    {"item": "launcher identification", "result": "passed", "detail": "digest matches the reviewed source"},
+    {"item": "registry and controller CLI integration", "result": "passed", "detail": "reservations, cross-controller refusals, both registry-contention paths, shutdown refusal"},
+    {"item": "entry-point consistency", "result": "passed", "detail": "one entry point, one console script on PATH, recorded wheel hash is the built wheel"},
+    {"item": "rollback viability", "result": "passed", "detail": "preserved wheel reinstalled in a clean virtual environment"},
+    {"item": "live emulator", "result": "not run", "detail": "the installation is qualified offline; no launch was performed to demonstrate currency"},
+    {"item": "first installed-package attempt from a synthetic directory", "result": "1 of 15 failed", "detail": "the directory lacked tools/86box_launch.py, which that test invokes; recorded as a layout artifact, and the export-based run is the qualification"}
+  ],
+  "branch_identity": {
+    "observed_refusal": "invalid campaign branch",
+    "cause": "the registry pattern admits only lowercase, and the branch contains F, R and B",
+    "proposal": "admit mixed case in the branch pattern only; every other constraint is unchanged, and campaign, controller, instance-name and label patterns still refuse uppercase",
+    "tests": ["test_register_records_a_mixed_case_branch_verbatim", "test_register_still_refuses_a_malformed_branch"],
+    "rejected_alternatives": ["registering a lowercase spelling that does not exist", "creating a Git alias branch for one head"],
+    "branches_renamed": 0
+  },
+  "preflight": {
+    "command": "deskmate-lab preflight",
+    "implementation": "deskmate_formats.lab.provenance",
+    "reads": "files only; no registry, no reservation, no emulator, no network",
+    "exit_codes": {"0": "every check passed", "3": "the installation is the problem", "2": "ordinary CLI refusal"},
+    "tests": 13,
+    "limitation": "the controller installed in this campaign predates the command, so it becomes available on the shared installation after this change merges and the next controlled reinstall runs"
+  },
+  "unresolved": [
+    "The preflight command is absent from the controller installed today.",
+    "Nothing forces a campaign to run the preflight; adoption is procedural.",
+    "The registry does not record which installation digest a reservation was taken with.",
+    "The mixed-case branch rule does not help PR #279 until this change merges and the installation is replaced again.",
+    "One host and one interpreter were qualified; a second installation is reported, not reconciled.",
+    "The private rollback copy is preservation, not evidence."
+  ],
+  "private_evidence": "The rollback copy and manifest, the built wheel, the qualification trees, the controller token file and the registry contents remain outside Git under the campaign's private evidence directory."
+}

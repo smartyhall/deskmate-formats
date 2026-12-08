@@ -17,7 +17,7 @@ import secrets
 import sys
 
 from ..supervisor.process_tree import tree_state
-from . import capacity, launch, resources
+from . import capacity, launch, provenance, resources
 
 
 def _json(value):
@@ -196,6 +196,14 @@ def _parser():
 
     actions.add_parser("launcher", allow_abbrev=False,
                        help="report the launcher this installation resolves and its digest")
+
+    preflight = actions.add_parser("preflight", allow_abbrev=False,
+                                   help="report the installed controller's identity and "
+                                        "compare it with a source tree or a digest")
+    preflight.add_argument("--source", type=Path,
+                           help="checkout, src tree or laboratory package to compare against")
+    preflight.add_argument("--expect",
+                           help="installation digest the installed controller must have")
     return parser
 
 
@@ -213,6 +221,11 @@ def _run(arguments):
         # importing the package or printing --help does not: a repository-path
         # resolution works in a checkout and fails in site-packages.
         return launch.launcher()
+
+    if action == "preflight":
+        # Reads files only: no registry is opened, so a campaign can check the
+        # installation it will launch with *before* it reserves any resource.
+        return provenance.report(source=arguments.source, expect=arguments.expect)
 
     if action == "capacity":
         before = capacity.comparable(capacity.process_usage(arguments.pid))
@@ -374,7 +387,7 @@ def _dispatch(arguments):
     that long would block every other controller, so they are dispatched outside.
     """
     action = arguments.action
-    if action in ("init", "capacity", "launcher"):
+    if action in ("init", "capacity", "launcher", "preflight"):
         return _run(arguments)
     if action == "launch":
         return launch.launch(arguments.registry, campaign=arguments.campaign,
@@ -403,6 +416,11 @@ def main():
         print(f"deskmate-lab: {type(error).__name__}: {error}", file=sys.stderr)
         raise SystemExit(2) from None
     _json(result)
+    if arguments.action == "preflight" and result.get("ok") is not True:
+        # Exit 3 is distinct from the exit-2 refusals: the command itself worked
+        # and the installation is the problem. A preflight that failed a check
+        # must not be mistaken for a bad argument.
+        raise SystemExit(3)
 
 
 if __name__ == "__main__":
