@@ -547,7 +547,7 @@
         "DMMDSERI/DMMDB resources"
       ],
       "independent_reader": "yes: bounded DMDB schema, rows, indexes and GRAPHICS; accepts QRECORD and the measured page-growth profile, rejects the native shorter sort descriptor",
-      "independent_writer": "bounded: opt-in one-record appender pinned to the measured QRECORD K-column profile (one DATA page, one index page); reproduces the native one-record file byte-for-byte, re-reads and verifies its own output, and refuses unmeasured schemas, page counts, retired rows, ordinal and counter states, index routing, field types and collation",
+      "independent_writer": "bounded: opt-in record appender pinned to the measured QRECORD K-column profile (one DATA page, one index page); appends a row and places its tuple at the caller-asserted position inside the populated group, shifting later tuples; its output matches five native files byte-for-byte (empty-to-one and four nonempty appends), re-reads and verifies its own output, and refuses unmeasured schemas, page counts, retired rows, ordinal and counter states, index routing and populated groups, field types and its own claimed collation. The byte comparisons are offline structural checks; the native sessions that produced those files did not complete the mouse-readiness preflight",
       "known_regions": [
         "LAYOUTS 13-column semantics",
         "DATA records",
@@ -557,19 +557,20 @@
       "unresolved": [
         "LAYOUTS TYPE code placement",
         "GRAPHICS ASCII encoding algorithm",
-        "conditional Find operator has no qualified input path (blocked 2026-11-29)",
-        "second DATA index page is unmeasured for writing",
-        "record identifiers above 255 live rows",
+        "conditional Find operator has no qualified input path (blocked 2026-11-29; the 2026-11-28 pointer facility is the route)",
+        "second DATA index page is unmeasured for writing; its 20-tuple routing rule is inferred from two specimens",
+        "record identifiers above 255 live rows are unmeasured in Filer; the container's two-byte typed ID is established by FR-03",
         "PRINT record/report enablement (#54)"
       ],
       "cross_version": "not compared; 3.0 guide wording differs from installed 3.05 tables",
-      "native_acceptance": "one tool-generated one-record QRECORD database opened in native Filer, counted 1 of 1 and saved with no byte changed (2026-11-29)",
+      "native_acceptance": "unqualified native observation: five tool-generated QRECORD databases were opened in native Filer 3.05 and saved with no byte changed (the empty-to-one file from 2026-11-29 and four nonempty appends from 2026-12-07: second record, third record, leading sort key and duplicate sort key). The four append sessions did not complete the mandatory mouse-readiness preflight; they are preserved as observed native behavior and offline structural verification, not policy-compliant native qualification. Requalification is blocked because the registry still refuses this campaign's branch token",
       "blockers": [
         "conditional Find operator has no qualified input path",
         "second DATA index page unmeasured for writing",
-        "append placement in a nonempty sorted index is extrapolated, not native-accepted"
+        "the 20-tuple index rebuild rule and the 81-row second-page threshold are inferred, not bracketed by a control",
+        "the 2026-12-07 append trials lacked the 2026-12-01 mouse-readiness preflight; the corrected runner refuses an unbound receipt, a stale controller, an invalid or unregistered branch and an uncertain reservation, but requalification is blocked by registry campaign-branch validation"
       ],
-      "next_experiment": "qualify a direction-symmetric pointer or a documented Find accelerator, then run the conditional Find controls; otherwise measure the index routing rule with a controlled second page",
+      "next_experiment": "after the laboratory maintenance change is merged and installed, register and reserve one instance, run preflight.py, then requalify A0-A4 with --preflight; then drive the Find operator with the qualified pointer facility and record selected/total counts, and bracket the second index page with 80- and 81-record controls",
       "resources": [
         "exclusive 86Box guest",
         "private F00 baseline and CARMAINT sample"
@@ -578,6 +579,7 @@
         "dmdb.shared-framing"
       ],
       "evidence": [
+        "docs/research/filer-writer-expansion-20261207.md",
         "docs/research/filer-lifecycle-20261129.md",
         "docs/evidence/fr01-filer-lifecycle-20261129.json",
         "tests/fixtures/example-derived/manifest.json",
@@ -1768,6 +1770,7 @@
         "Home Organizer schema comparison",
         "Calendar index repartition",
         "Filer positional identifiers and fit-in-page allocation (2026-11-29)",
+        "Filer two-index-page routing construction and 20-tuple group fill (2026-12-07; read from the committed 175-record specimen)",
         "19-file Home Organizer container comparison over seven programs (2026-11-29)",
         "record-ID width above 255 and next-ID = max(ID)+1 (2026-11-29)"
       ],
@@ -1823,6 +1826,7 @@
       ],
       "depends_on": [],
       "evidence": [
+        "docs/research/filer-writer-expansion-20261207.md",
         "docs/research/filer-lifecycle-20261129.md",
         "docs/research/cross-application-db.md",
         "docs/research/database-components.md",

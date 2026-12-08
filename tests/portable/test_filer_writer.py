@@ -24,6 +24,31 @@ class FilerWriterNativeTest(unittest.TestCase):
         accepted = load('tool-m9k2-20261129')
         self.assertEqual(filer_writer.append_record(load('empty'), ['M9K2']), accepted)
 
+    def test_reproduces_native_two_record_append_exactly(self):
+        """FR-01B A1: the native save of a nonempty-table append."""
+        self.assertEqual(
+            filer_writer.append_record(load('one'), ['M9K2'], index_position=1),
+            load('native-append-second-20261207'))
+
+    def test_reproduces_native_three_record_append_exactly(self):
+        """FR-01B A2: two appends over the empty native file."""
+        two = filer_writer.append_record(load('empty'), ['F7Q9'])
+        three = filer_writer.append_record(two, ['M9K2'], index_position=1)
+        self.assertEqual(filer_writer.append_record(three, ['Z9Q5'], index_position=2),
+                         load('native-append-third-20261207'))
+
+    def test_reproduces_native_first_position_insert_exactly(self):
+        """FR-01B A3: a key that sorts before the existing one, tuple shifted."""
+        self.assertEqual(
+            filer_writer.append_record(load('one'), ['A1B2'], index_position=0),
+            load('native-prepend-first-20261207'))
+
+    def test_reproduces_native_duplicate_key_append_exactly(self):
+        """FR-01B A4: an equal sort key is accepted and preserved as a second tuple."""
+        self.assertEqual(
+            filer_writer.append_record(load('one'), ['F7Q9'], index_position=1),
+            load('native-duplicate-key-20261207'))
+
     def test_append_frames_row_count_token_and_index(self):
         second = filer_writer.append_record(load('one'), ['M9K2'], index_position=1)
         table = filer.parse_bytes(second).table('DATA')
@@ -58,6 +83,50 @@ class FilerWriterNativeTest(unittest.TestCase):
             self.assertEqual(source[last:start], result[last:start])
             last = stop
         self.assertEqual(source[last:], result[last:])
+
+
+class FilerWriterIndexPositionTest(unittest.TestCase):
+    """A caller-asserted position inside the populated group, and its shift."""
+
+    def test_first_position_shifts_the_existing_tuple_by_one_slot(self):
+        source = load('one')
+        result = filer_writer.append_record(source, ['A1B2'], index_position=0)
+        table = filer.parse_bytes(result).table('DATA')
+        self.assertEqual([(entry.index_offset, entry.record_id) for entry in table.entries],
+                         [(0x1C28, 17), (0x1C2E, 16)])
+        self.assertEqual(result[0x1C28:0x1C2E],
+                         b'\x06\x00\x08\x00\x11\x00')
+        self.assertEqual(result[0x1C2E:0x1C34], source[0x1C28:0x1C2E])
+
+    def test_appending_after_the_last_tuple_keeps_the_control_layout(self):
+        source = load('one')
+        result = filer_writer.append_record(source, ['M9K2'], index_position=1)
+        self.assertEqual(source[0x1C28:0x1C2E], result[0x1C28:0x1C2E])
+        self.assertEqual(result[0x1C2E:0x1C34], b'\x06\x00\x08\x00\x11\x00')
+
+    def test_a_shift_cannot_overflow_the_measured_group(self):
+        source = load('empty')
+        for number in range(41):
+            source = filer_writer.append_record(
+                source, [f'R{number:03d}'], index_position=number)
+        self.assertEqual(filer.parse_bytes(source).table('DATA').record_count, 41)
+        with self.assertRaises(filer_writer.FilerWriteError) as caught:
+            filer_writer.append_record(source, ['ZZZ'], index_position=0)
+        self.assertEqual(caught.exception.code, 'index_group_full')
+
+    def test_a_shift_leaves_no_other_byte_changed(self):
+        source = load('one')
+        result = filer_writer.append_record(source, ['A1B2'], index_position=0)
+        table = filer.parse_bytes(source).table('DATA')
+        owned = [(0x1808, 0x1811), (0x1C28, 0x1C34),
+                 (table.token_offset(4), table.token_offset(4) + 5),
+                 (table.token_offset(6), table.token_offset(6) + 5)]
+        self.assertEqual(len(source), len(result))
+        changed = [offset for offset in range(len(source)) if source[offset] != result[offset]]
+        self.assertTrue(changed)
+        for offset in changed:
+            self.assertTrue(any(start <= offset < stop for start, stop in owned),
+                            f'unowned byte changed at 0x{offset:04X}')
 
 
 class FilerWriterRefusalTest(unittest.TestCase):
@@ -130,9 +199,13 @@ class FilerWriterRefusalTest(unittest.TestCase):
     def test_measured_schema_is_pinned(self):
         self.assert_refused('unsupported_schema', ['X'], source=carmaint())
 
-    def test_unmeasured_index_position(self):
+    def test_index_position_beyond_the_populated_group_is_refused(self):
         self.assert_refused('unsupported_index_position', ['F7Q9'], source=load('one'),
-                            index_position=0)
+                            index_position=2)
+        self.assert_refused('unsupported_index_position', ['F7Q9'], source=load('empty'),
+                            index_position=1)
+        self.assert_refused('unsupported_index_position', ['F7Q9'], source=load('one'),
+                            index_position=-1)
 
     def test_nonempty_table_requires_an_explicit_index_assertion(self):
         self.assert_refused('index_position_required', ['F7Q9'], source=load('one'))

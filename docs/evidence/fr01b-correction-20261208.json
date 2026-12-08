@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "campaign": "format-fr01b-filer-writer-expansion",
+  "as_of": "2026-12-08",
+  "purpose": "Independent-review corrections: mouse-readiness disclosure and gate, launcher identity, and record-count reconciliation",
+  "review": {
+    "pull_request": 279,
+    "reviewed_head": "1546e0091eed1291ca15bf0aafeb7b8ca409a2e4",
+    "findings_accepted": [
+      "the five native trials were performed without the mandatory mouse-readiness preflight",
+      "the manifest derived the record total from the appended value count"
+    ],
+    "findings_accepted_and_corrected": [
+      "Python experiment sidecars offered CC-BY-SA-4.0; LICENSING.md requires GPL-3.0-or-later only",
+      "run_trial.py --list was unreachable because the positional trial argument was required"
+    ]
+  },
+  "preflight": {
+    "policy": "AGENTS.md, mouse-ready baseline and preflight, operator decision 2026-12-01",
+    "trials_without_preflight": [
+      "a0-control",
+      "a1-second-after",
+      "a2-third-after",
+      "a3-first-before",
+      "a4-duplicate-key"
+    ],
+    "original_results": "preserved unchanged; not relabelled as preflighted",
+    "corrected_runner_gates": {
+      "receipt_required": "--preflight must name a readiness receipt for the exact base image",
+      "receipt_assertions": [
+        "resident driver",
+        "INT 33h present",
+        "advancing MDIAG record",
+        "per-axis pointer calibration"
+      ],
+      "per_session_check": "the resident diagnostic must advance before the application action list",
+      "launcher_check": "the imported launch() must resolve the default registry (PR #276)"
+    },
+    "requalification": {
+      "status": "blocked, not performed",
+      "reason": "the laboratory registry admits only lowercase branch tokens and refuses freebuff/format-FR01B-filer-writer-expansion",
+      "emulator_requested": false,
+      "reservation_held": false,
+      "repaired_clone_created": false
+    }
+  },
+  "launcher_identity": {
+    "installed_package": {
+      "role": "installed wheel deskmate_formats.lab (Python 3.13 site-packages)",
+      "launch_py_sha256": "cc8fde600c5ac8dbbea61ce2753c0a4a21c9a4ffb9cedf5b8cdb853cde23ae49",
+      "launcher_py_sha256": "cc8699da72bcdfd97213205fff3377f0b4301dd844d3026ac0328947546c987e",
+      "relation": "byte-identical to the pre-PR-276 revisions; the default-registry resolution is absent",
+      "modified": false
+    },
+    "invoked": {
+      "role": "<checkout>/src/deskmate_formats/lab/launcher.py",
+      "sha256": "ac3e46e0dd468c2b52cdeb31df84625458c58a8c59d55649bf9617e7949bddf3",
+      "resolves_default_registry": true,
+      "note": "reported by deskmate-lab launcher from the campaign checkout"
+    }
+  },
+  "registry": {
+    "default_registry_opened": true,
+    "active_instances_before": 0,
+    "max_concurrent_instances": 3,
+    "campaign_registration": "refused: ResourceError: invalid campaign branch",
+    "campaigns_registered": [
+      "fr07c-express-catalogue",
+      "telecom-008"
+    ],
+    "reservation_held": false,
+    "emulator_requested": false,
+    "other_campaigns_touched": false
+  },
+  "manifest": {
+    "defect": "count = len(fields) counted appended values, publishing 1 selected of 1 for two-record databases",
+    "correction": "the total is derived from the saved database and reconciled with the retained native observation; generation refuses disagreement",
+    "specimens": [
+      {
+        "fixture": "filer/qrecord-native-append-second-20261207.fil",
+        "appended_values": 1,
+        "records_selected": 2,
+        "records_total": 2
+      },
+      {
+        "fixture": "filer/qrecord-native-append-third-20261207.fil",
+        "appended_values": 3,
+        "records_selected": 3,
+        "records_total": 3
+      },
+      {
+        "fixture": "filer/qrecord-native-prepend-first-20261207.fil",
+        "appended_values": 1,
+        "records_selected": 2,
+        "records_total": 2
+      },
+      {
+        "fixture": "filer/qrecord-native-duplicate-key-20261207.fil",
+        "appended_values": 1,
+        "records_selected": 2,
+        "records_total": 2
+      }
+    ],
+    "fixture_bytes_and_digests_changed": false,
+    "controls": [
+      "experiments/fr01b-filer-writer-expansion/make_manifest.py --check",
+      "tests/portable/test_filer_writer_expansion.py"
+    ]
+  },
+  "visual_exemplar": {
+    "published": "website/src/assets/reference/format-fr01b/ui.filer.fr01b-two-record-count.png",
+    "manifest_id": "ui.filer.fr01b-two-record-count",
+    "provenance": "original A1 session capture, documentary software UI, synthetic data",
+    "statement": "corroborates the 2-of-2 record count; it is not a requalification capture"
+  },
+  "resources": {
+    "emulated_guest_time_ms": 0,
+    "guest_sessions": 0,
+    "sealed_baselines_modified": false,
+    "shared_installation_modified": false
+  },
+  "limitations": [
+    "the original A0-A4 native evidence remains preflight-deficient",
+    "no corrected qualification exists until the campaign can be registered",
+    "the installed controller was later reconciled with the reviewed 552e9dc build by the laboratory maintenance campaign; that change is unmerged and its provenance command is not installed"
+  ],
+  "followup_review_20261208": {
+    "review": {
+      "pull_request": 279,
+      "reviewed_head": "5315a9beb32d74cd8a6e8381547459b066bdd90c",
+      "outcome": "hold for operator disposition of the preflight-deficient native trials"
+    },
+    "installed_controller_current": {
+      "launch_py_sha256": "e8b09adbe46f5c8378e450b488cf40050d1639cfdcb5b501746105928cdf5921",
+      "launcher_py_sha256": "ac3e46e0dd468c2b52cdeb31df84625458c58a8c59d55649bf9617e7949bddf3",
+      "relation": "identical to this checkout at the 552e9dc base; replaced by the laboratory maintenance campaign, not by this campaign",
+      "maintenance_pull_request": 284,
+      "maintenance_merged": false
+    },
+    "gates_added": [
+      "the checked-out branch must pass the registry validator and the campaign must be registered on that branch",
+      "the installed controller must be byte-identical to the checkout and the imported launch() must resolve the default registry",
+      "the readiness receipt binds campaign, base trial, sealed ancestor, disk, boot configuration and NVRAM, launcher and diagnostic",
+      "the receipt is revalidated against the actual clone before a reservation",
+      "a supplied reservation must match campaign, controller, instance, machine, port and state",
+      "a launch must settle running with a PID and a matching spawn receipt that carries a process identity",
+      "a reservation is released only after a verified stop; an uncertain outcome stays held"
+    ],
+    "registration": {
+      "branch": "freebuff/format-FR01B-filer-writer-expansion",
+      "status": "refused by the installed 552e9dc validator: invalid campaign branch",
+      "mixed_case_rule": "exists only in the unmerged maintenance change"
+    },
+    "native_sessions": 0,
+    "emulator_requested": false,
+    "reservation_held": false,
+    "requalification": "blocked, not performed"
+  }
+}
