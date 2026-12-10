@@ -29,6 +29,23 @@ reduced execution is **not** qualified, and
 [the hosted procedure](docs/ci/hosted-qualification-procedure.md) must pass in
 all four required contexts before reduced routing is enabled. Nothing is merged.
 
+## CI artifact actions — reviewed migration — 2026-12-08
+
+The [artifact-action migration](docs/research/ci-artifact-action-migration-001-20261208.md)
+moved `actions/upload-artifact` from the reviewed `v4.6.2` commit to the
+`v7.0.2` commit `cf430e0` and `actions/download-artifact` from `v4.3.0` to the
+`v8.0.2` commit `9000827`. Both identities were read from the action repositories'
+
+release tags and `package.json`, and both releases depend on `@actions/artifact`
+6.3.1. The inputs this repository uses are unchanged, the artifacts keep their
+names, paths, retention and missing-file policy, and no workflow weakens the new
+digest-check default. The reviewed pin regression now covers every workflow, and
+four side-workflow `upload-artifact@v4` tags became reviewed commits. All 72
+focused CI tests, Ruff, the repository audit and REUSE pass locally; hosted
+artifact upload, download and manifest validation are not yet observed, so
+[Dependabot PR #278](https://github.com/smartyhall/deskmate-formats/pull/278)
+stays open for the integration reviewer.
+
 ## Archival research 006 — runtime services and format crosswalk — 2026-12-02
 
 The [archival research 006 campaign](docs/research/archival-research-006-20261202.md)
