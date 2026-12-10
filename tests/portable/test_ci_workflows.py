@@ -30,18 +30,91 @@ PR_GROUP = (
 )
 PR_CANCEL = "cancel-in-progress: ${{ github.event_name == 'pull_request' }}"
 
-# Reviewed immutable commits for the two artifact actions this workflow uses.
+# Reviewed immutable commits for the two artifact actions every workflow uses.
 # A tag can be moved; a commit cannot. Keep the version comment for updates.
+# Both identities were read from the action repositories' own tags: upload
+# v7.0.2 (2026-10-07) and download v8.0.2 (2026-10-07), each with package.json
+# version 7.0.2 / 8.0.2 and a dependency on @actions/artifact 6.3.1.
 PINNED_ARTIFACT_ACTIONS = (
     (
         "actions/upload-artifact",
-        "ea165f8d65b6e75b540449e92b4886f43607fa02",
-        "v4.6.2",
+        "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "v7.0.2",
     ),
     (
         "actions/download-artifact",
-        "d3f86a106a0bac45b974a628896c90dbdf5c8093",
-        "v4.3.0",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        "v8.0.2",
+    ),
+    # Already pinned before this migration; reviewed and kept as it was.
+    (
+        "actions/upload-pages-artifact",
+        "fc324d3547104276b827a68afc52ff2a11cc49c9",
+        "v5.0.0",
+    ),
+)
+
+WORKFLOWS = tuple(sorted((ROOT / ".github/workflows").glob("*.yml")))
+
+# The migration may move an action identity. It may not move the artifact
+# contract: a renamed artifact, a changed path or a relaxed retention or
+# missing-file policy would change what a consumer or a reader can rely on.
+EXPECTED_ARTIFACT_STEPS = (
+    (
+        "actions/upload-artifact",
+        "ci-selection-manifest",
+        "ci-selection/selection-manifest.json",
+        "14",
+        "error",
+    ),
+    (
+        "actions/download-artifact",
+        "ci-selection-manifest",
+        "ci-selection",
+        None,
+        None,
+    ),
+    (
+        "actions/upload-artifact",
+        "deskmate-reference-preview",
+        "website/_site/",
+        "7",
+        "error",
+    ),
+    (
+        "actions/upload-pages-artifact",
+        None,
+        "website/_site",
+        None,
+        None,
+    ),
+    (
+        "actions/upload-artifact",
+        "qualification-routine",
+        "qualification/qualification-results",
+        "14",
+        None,
+    ),
+    (
+        "actions/upload-artifact",
+        "qualification-${{ matrix.os }}",
+        "qualification/qualification-results",
+        "14",
+        None,
+    ),
+    (
+        "actions/upload-artifact",
+        "qualification-focused",
+        "qualification/qualification-results",
+        "14",
+        None,
+    ),
+    (
+        "actions/upload-artifact",
+        "reference-review-captures",
+        "review-captures/",
+        "14",
+        "error",
     ),
 )
 
@@ -192,19 +265,85 @@ class ValidatedScopeTests(unittest.TestCase):
         )
 
 
+def artifact_steps():
+    """Return (action, name, path, retention, missing-file) for each artifact use."""
+    steps = []
+    for path in WORKFLOWS:
+        lines = source(path).splitlines()
+        for position, line in enumerate(lines):
+            stripped = line.strip()
+            if not stripped.startswith("uses: actions/") or "-artifact@" not in stripped:
+                continue
+            action = stripped.split()[1].split("@")[0]
+            window = [item.strip() for item in lines[position + 1:position + 10]]
+
+            def value(key):
+                for item in window:
+                    if item.startswith(f"{key}:"):
+                        return item.split(":", 1)[1].strip()
+                return None
+
+            steps.append(
+                (
+                    action,
+                    value("name"),
+                    value("path"),
+                    value("retention-days"),
+                    value("if-no-files-found"),
+                )
+            )
+    return steps
+
+
 class ActionPinningTests(unittest.TestCase):
+    """Every artifact invocation in every workflow is a reviewed commit.
+
+    A mutable `@v4` left in a side workflow would be as unreviewed as one in the
+    required workflow, and a pin without its release comment cannot be audited
+    against a release, so the whole set is checked rather than ci.yml alone.
+    """
+
     def test_artifact_actions_are_pinned_to_reviewed_commits(self):
-        text = source(CI)
-        for action, sha, version in PINNED_ARTIFACT_ACTIONS:
-            with self.subTest(action=action):
-                self.assertIn(f"uses: {action}@{sha} # {version}", text)
-                self.assertNotIn(f"uses: {action}@v4", text)
+        reviewed = {
+            f"uses: {action}@{sha} # {version}"
+            for action, sha, version in PINNED_ARTIFACT_ACTIONS
+        }
+        references = []
+        for path in WORKFLOWS:
+            for line in source(path).splitlines():
+                stripped = line.strip()
+                if stripped.startswith("uses: actions/") and "-artifact@" in stripped:
+                    references.append((path.name, stripped))
+        self.assertTrue(references, "no artifact action reference was found")
+        for workflow, reference in references:
+            with self.subTest(workflow=workflow, reference=reference):
+                self.assertIn(reference, reviewed)
+
+    def test_no_workflow_keeps_a_mutable_artifact_tag(self):
+        for action, _sha, _version in PINNED_ARTIFACT_ACTIONS:
+            for path in WORKFLOWS:
+                with self.subTest(action=action, workflow=path.name):
+                    self.assertNotIn(f"uses: {action}@v", source(path))
 
     def test_pinned_commits_are_full_revisions(self):
         for action, sha, version in PINNED_ARTIFACT_ACTIONS:
             with self.subTest(action=action):
                 self.assertRegex(sha, r"^[0-9a-f]{40}$")
                 self.assertRegex(version, r"^v\d+\.\d+\.\d+$")
+
+    def test_artifact_contract_is_unchanged(self):
+        self.assertEqual(tuple(artifact_steps()), EXPECTED_ARTIFACT_STEPS)
+
+    def test_download_does_not_weaken_digest_checking(self):
+        # download-artifact v8 fails a run by default when a downloaded digest
+        # does not match the uploaded one. An override may only keep or tighten
+        # that behaviour, never turn the check into a warning or a no-op.
+        for path in WORKFLOWS:
+            text = source(path)
+            with self.subTest(workflow=path.name):
+                self.assertNotIn("digest-mismatch: ignore", text)
+                self.assertNotIn("digest-mismatch: warn", text)
+                self.assertNotIn("digest-mismatch: info", text)
 
 
 class QualificationCoverageTests(unittest.TestCase):
