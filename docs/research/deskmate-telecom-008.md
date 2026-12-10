@@ -246,6 +246,15 @@ capture *reference* as a capture, and put a refused step in `not_attempted`, whi
 conflated a step that was tried and failed with one that was never reached. All three
 are defects in the scaffolding, and all three are corrected below.
 
+This section was corrected again on **2026-12-10** after the integration review of
+head `c238a41`. A refused step reported that "the verifier rejected this capture"
+even when a false finding meant the verifier was never called; an observation
+submitted for the wrong step was discarded; and a gate with no verifier could report
+`complete` with `established: true`. The receipt now names four verification states,
+preserves out-of-order submissions under their own step, and separates
+`structural_only` progress from `evidence_qualified` completion. None of this is
+native qualification, and it did not resume the experiment.
+
 ### 7.1 The evidence contract
 
 A step advances only when four things hold. The receipt records which of them were
@@ -261,11 +270,16 @@ actually checked, because they do not prove the same thing:
 `"false"`, `1`, `"yes"`, `[]`, `None` and an absent key are refused as malformed or
 absent, never as satisfied. A bare string is refused as a capture: a reference says a
 frame was named and nothing more, and an empty reference cannot even be constructed.
-When no verifier is supplied the gate checks structure only, and every confirmed record
-says so — `"structure and session checks only: the capture bytes were not re-read"` —
-so a receipt cannot imply verification it did not obtain. The route's factory requires
-both a session and a verifier, so a native session cannot run the route on structural
-checks alone.
+
+A verifier is reported only when it was actually called. A false or malformed finding
+is refused first, so that record says `not_performed` instead of naming a rejection.
+The four states are `not_performed` (no verifier, or a refusal before it ran),
+`rejected`, `failed` (the verifier raised) and `accepted`; `capture_verified` is
+`null` exactly when verification was not performed. A gate opened without a verifier
+checks structure, provenance and content only, confirms steps, and labels the result
+`completion: structural_only` with `established: false` on every record. Only the
+native factory, which requires a callable verifier, can reach `complete`. A separate
+structural factory exists for offline harness testing and says what it is.
 
 **This is receipt validation, not capture verification.** The gate cannot open a file,
 compare a digest, or know that a PNG decodes. Only the caller's verifier can do that,
@@ -275,22 +289,44 @@ its answer.
 
 ### 7.2 Receipt states
 
-Each step appears in at most one of six states, and they are disjoint:
+The four evidence lists overlap, and their subset relations are the claim:
 
-| State | Meaning |
+| List | Meaning |
 | --- | --- |
-| `attempted` | the harness applied that step's gesture and handed over an observation, accepted or not |
+| `attempted` | the harness applied that step's gesture and submitted an observation for it, accepted or not |
 | `observed` | a structurally valid capture from this session was recorded for the step; a false finding is observed and refused |
-| `confirmed` | the full contract held |
+| `confirmed` | the structure, provenance and content parts held |
+| `verified` | the caller's verifier accepted the capture |
+
+`verified` ⊆ `confirmed` ⊆ `observed` ⊆ `attempted`. A gate with no verifier
+confirms steps but reports an empty `verified` list; its completion is
+`structural_only`. `complete` and `qualified` are true only when every record was
+accepted by a verifier, and `completion` names the state as `evidence_qualified`,
+`structural_only` or `incomplete`. `structurally_complete` reports the weaker state
+for offline harness testing.
+
+Three terminal categories sit beside those lists:
+
+| Category | Meaning |
+| --- | --- |
 | `refused` | the gate stopped there; at most one step |
 | `aborted` | the caller stopped deliberately; nothing is claimed for that step |
-| `not_attempted` | the step has no record at all, so nothing was done for it and nothing may be said about it |
+| `not_attempted` | no record exists for the step, so the gate has no confirmation attempt there |
 
 A refused step keeps the capture and findings it was given in `failed_observations`,
-with `established: false` and the reason. A later reader can therefore inspect what was
-on screen without inheriting a claim that the step succeeded. This is the correction
-that matters most for §4: the failed session looked like "every step was attempted and
-the dialog was absent" when in fact nothing was captured between the gestures.
+with `established: false` and the reason, and its record names the verification state
+it reached. A later reader can inspect what was on screen without inheriting a claim
+that the step succeeded. This is the correction that matters most for §4: the failed
+session looked like "every step was attempted and the dialog was absent" when in fact
+nothing was captured between the gestures.
+
+An observation submitted for a step the gate was not waiting for is preserved under
+its own `submitted_step`, `submitted_capture` and `submitted_findings`, and the pair
+appears in `out_of_sequence`. The expected step is refused but **not** attempted: a
+frame submitted for a later step does not show that the earlier gesture was applied.
+The refusal stays terminal. `not_attempted` still lists that later step because the
+gate has no confirmation attempt at it, and `out_of_sequence` prevents that from being
+read as "nothing was done".
 
 The mandatory parts of the documented sequence are now separate steps rather than
 prose inside another gesture: mouse readiness must show `MDIAG` resident, an advancing
@@ -302,12 +338,15 @@ focus itself is visible only through the chord that follows it.
 ### 7.3 Offline qualification, and what it is not
 
 [`tests/portable/test_telecom_reachability.py`](../../tests/portable/test_telecom_reachability.py)
-has 32 tests and needs no emulator, guest or private fixture. They cover the evidence
+has 42 tests and needs no emulator, guest or private fixture. They cover the evidence
 contract (bare reference, other session, malformed capture, `"false"`, `1`, `None`,
-`[]`, missing and false findings), the receipt states and their disjointness, a refused
-verifier and a raising one, out-of-order and unknown observations, a refusal that
-stops the procedure, `abort`, and the route's order, mandatory mouse step and separate
-focus step.
+`[]`, missing and false findings), the four verification states — not performed for a
+refused finding, a bare reference or another session; rejected; failed through an
+exception; accepted — the nesting of `verified`, `confirmed`, `observed` and
+`attempted`, the preserved out-of-order submission and its terminal refusal,
+structural-only completion against verifier-qualified completion, a refusal that stops
+the procedure, `abort`, and the route's order, mandatory mouse step, separate focus
+step and verifier-required factory.
 
 Passing them does not qualify an XMODEM protocol, a dialog, or any gesture on a
 station. They show that the harness refuses an unestablished state. Native

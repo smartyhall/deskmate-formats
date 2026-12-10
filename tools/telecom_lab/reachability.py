@@ -26,8 +26,12 @@ Step 8 is the open question the campaign exists to answer: whether a captured di
 ever shows `Xmodem` selected. Nothing here asserts that it does, and a session that
 stops before step 8 has established reachability only.
 
-Offline gate tests over this table are not native qualification. They check that the
-harness refuses; they do not show that any gesture works on a station.
+Two factories make the difference between a structural harness check and a
+qualified route explicit. :func:`manual_transfer_gate` requires a session and a
+verifier; :func:`structural_transfer_gate` supplies no verifier and therefore can
+never report evidence-qualified completion. Offline gate tests over this table are
+not native qualification. They check that the harness refuses; they do not show
+that any gesture works on a station.
 """
 
 from deskmate_formats.telecom.reachability import Gate, Step
@@ -98,12 +102,27 @@ MANUAL_TRANSFER_STEPS = (
 
 
 def manual_transfer_gate(session, verify):
-    """A fresh gate over the manual transfer route.
+    """A fresh gate over the manual transfer route, bound to a real verifier.
 
     ``session`` names the run its captures must belong to, and ``verify`` is the
     caller's verifier: it receives a capture and must return ``True`` only if the
     frame exists and matches the recorded digest and size. Both are required,
     because a route that accepted an unverified capture would confirm steps from a
-    filename rather than from evidence.
+    filename rather than from evidence. No default means a native caller cannot
+    accidentally open this route on structural checks alone.
     """
+    if not callable(verify):
+        raise TypeError('the native transfer route needs a callable verifier that '
+                        're-reads each capture')
     return Gate(MANUAL_TRANSFER_STEPS, session=session, verify=verify)
+
+
+def structural_transfer_gate(session):
+    """A structural-only gate over the same route, for offline harness testing.
+
+    It checks sequence, capture shape, provenance and findings, but it reads no
+    frame bytes. Its records therefore carry ``established: false`` and its receipt
+    reports ``completion: structural_only``; it must never be used to report a
+    native result.
+    """
+    return Gate(MANUAL_TRANSFER_STEPS, session=session)

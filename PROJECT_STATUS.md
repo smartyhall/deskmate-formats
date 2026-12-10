@@ -407,13 +407,16 @@ and the [ownership incidents](docs/evidence/telecom-008-ownership-incidents.json
 The next bounded step is the capture-bound reachability route in
 [the protocol-selection record](docs/research/deskmate-telecom-008-protocol-selection.md),
 which refuses to advance past a state it did not capture. That gate was corrected on
-2026-12-08 after its housekeeping review: required findings must now be exactly the
-boolean `True`, a capture must carry a reference, session, digest and size rather than
-a bare name, an optional caller verifier is distinguished from the gate's own
-structural receipt checks, and a refused step is recorded as attempted and refused with
-its capture kept, not as never attempted. Its 32 offline tests qualify the harness only;
-no emulator was launched, no resource was reserved or released, and the shared package
-was not modified in this correction. Native work stays suspended until the shared
+2026-12-08 after its housekeeping review and again on 2026-12-10 after its integration
+review: required findings must be exactly the boolean `True`, a capture must carry a
+reference, session, digest and size rather than a bare name, and verification is
+reported as not performed, rejected, failed or accepted, so a refused finding is not
+blamed on the verifier. `established` and `complete` now require verifier acceptance,
+and a verifier-less gate reports `structural_only` completion. A refused step keeps
+its capture, and evidence submitted for another step is kept under its own
+`submitted_step` without crediting the expected gesture. Its 42 offline tests qualify
+the harness only; no emulator was launched, no resource was reserved or released, and
+the shared package was not modified in this correction. Native work stays suspended until the shared
 controller is corrected by its own maintenance campaign, the operator dispositions the
 two ownership incidents, resource ownership is re-established and a separate
 resumption is authorized.

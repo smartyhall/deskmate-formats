@@ -3,9 +3,11 @@
 These cover the harness defect that Telecommunications 008 disclosed: a gesture
 sequence was applied and only the final state was examined, so a failure anywhere in
 the chain was reported as an absent dialog and no step could be shown to have worked.
-They also cover the defects the 2026-12-08 housekeeping review named: truthy findings
+They also cover the defects the 2026-12-08 housekeeping review named — truthy findings
 accepted as observations, a capture *reference* treated as a capture, and a receipt
-that could not tell an attempted-but-unrefused step from an unattempted one.
+that could not tell an attempted-but-unrefused step from an unattempted one — and the
+2026-12-10 integration review: verification reported as rejected when it never ran,
+out-of-order submissions discarded, and structural progress reported as completion.
 
 They need no emulator, no guest and no private fixture. The verifier used here is a
 test double: it proves the gate calls it and honours its answer, not that any frame
@@ -47,6 +49,11 @@ def three_steps():
     ], session='r1', verify=accepts)
 
 
+def one_step(verify):
+    return Gate([Step(id='only', gesture='g', expect='e', capture='c',
+                      requires=('seen',))], session='r1', verify=verify)
+
+
 class EvidenceContractTests(unittest.TestCase):
     def test_advances_only_through_confirmed_captured_states(self):
         gate = three_steps()
@@ -57,14 +64,20 @@ class EvidenceContractTests(unittest.TestCase):
         gate.apply(Observation('three', capture('cap-3'), {'seen': True}))
         self.assertIsNone(gate.current)
         self.assertTrue(gate.complete)
+        self.assertTrue(gate.qualified)
         receipt = gate.receipt()
+        self.assertEqual(receipt['completion'], 'evidence_qualified')
         self.assertEqual(receipt['confirmed'], ['one', 'two', 'three'])
+        self.assertEqual(receipt['verified'], ['one', 'two', 'three'])
         self.assertEqual(receipt['attempted'], ['one', 'two', 'three'])
         self.assertEqual(receipt['not_attempted'], [])
         self.assertEqual(receipt['refused'], [])
+        self.assertEqual(receipt['out_of_sequence'], [])
         self.assertIsNone(receipt['stopped_at'])
         self.assertEqual(receipt['verification'], 'caller-supplied verifier')
         self.assertTrue(all(record['capture_verified'] is True
+                            for record in receipt['records']))
+        self.assertTrue(all(record['verification_state'] == 'accepted'
                             for record in receipt['records']))
 
     def test_a_capture_reference_alone_is_not_a_capture(self):
@@ -74,6 +87,8 @@ class EvidenceContractTests(unittest.TestCase):
         self.assertIn('no structured capture', str(caught.exception))
         receipt = gate.receipt()
         self.assertFalse(receipt['complete'])
+        self.assertFalse(receipt['structurally_complete'])
+        self.assertEqual(receipt['completion'], 'incomplete')
         self.assertEqual(receipt['stopped_at'], 'one')
         self.assertEqual(receipt['confirmed'], [])
         self.assertEqual(receipt['attempted'], ['one'])
@@ -106,6 +121,7 @@ class EvidenceContractTests(unittest.TestCase):
         self.assertEqual(receipt['confirmed'], [])
         self.assertEqual(receipt['refused'], ['one'])
         self.assertFalse(receipt['records'][0]['established'])
+        self.assertEqual(receipt['records'][0]['verification_state'], 'not_performed')
 
     def test_numeric_and_other_truthy_findings_are_refused(self):
         for value in (1, 0, None, 'yes', [], {'seen': True}):
@@ -117,6 +133,7 @@ class EvidenceContractTests(unittest.TestCase):
                 failure = gate.receipt()['failed_observations'][0]
                 self.assertEqual(failure['findings'], {'seen': value})
                 self.assertFalse(failure['established'])
+                self.assertEqual(failure['verification_state'], 'not_performed')
 
     def test_a_missing_finding_is_refused_and_named(self):
         gate = three_steps()
@@ -148,18 +165,14 @@ class EvidenceContractTests(unittest.TestCase):
             gate.apply(Observation('one', capture(), ['seen']))
         self.assertIn('must be a mapping', str(caught.exception))
 
-    def test_an_observation_of_another_step_is_refused(self):
+    def test_a_refusal_stops_the_procedure(self):
         gate = three_steps()
+        with self.assertRaises(ReachabilityError):
+            gate.apply(Observation('one', capture(), {'seen': False}))
         with self.assertRaises(ReachabilityError) as caught:
-            gate.apply(Observation('two', capture(), {'seen': True}))
-        self.assertIn("expected an observation of 'one'", str(caught.exception))
-        self.assertEqual(gate.receipt()['refused'], ['one'])
-
-    def test_an_unknown_step_is_refused(self):
-        gate = three_steps()
-        with self.assertRaises(ReachabilityError) as caught:
-            gate.apply(Observation('ghost', capture(), {'seen': True}))
-        self.assertIn("'ghost'", str(caught.exception))
+            gate.apply(Observation('one', capture(), {'seen': True}))
+        self.assertIn('is stopped at', str(caught.exception))
+        self.assertIsNone(gate.current)
 
     def test_malformed_captures_cannot_even_be_constructed(self):
         with self.assertRaises(ValueError):
@@ -181,67 +194,234 @@ class EvidenceContractTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             capture(size='1024')
 
-    def test_a_refusal_stops_the_procedure(self):
-        gate = three_steps()
+    # -- verification reporting: four distinct states -----------------------
+
+    def test_a_false_finding_does_not_claim_the_verifier_rejected_the_capture(self):
+        calls = []
+
+        def verifier(frame):
+            calls.append(frame)
+            return True
+
+        gate = one_step(verifier)
         with self.assertRaises(ReachabilityError):
-            gate.apply(Observation('one', capture(), {'seen': False}))
-        with self.assertRaises(ReachabilityError) as caught:
-            gate.apply(Observation('one', capture(), {'seen': True}))
-        self.assertIn('is stopped at', str(caught.exception))
-        self.assertIsNone(gate.current)
+            gate.apply(Observation('only', capture(), {'seen': False}))
+        self.assertEqual(calls, [], 'the verifier must not be called after a refused finding')
+        record = gate.receipt()['records'][0]
+        self.assertEqual(record['verification_state'], 'not_performed')
+        self.assertIsNone(record['capture_verified'])
+        self.assertIn('not performed', record['verification'])
+        self.assertNotIn('rejected', record['verification'])
+        self.assertFalse(record['established'])
 
-    def test_an_unverifiable_capture_is_refused(self):
-        gate = Gate([
-            Step(id='only', gesture='g', expect='e', capture='c', requires=('seen',)),
-        ], session='r1', verify=lambda _capture: False)
-        with self.assertRaises(ReachabilityError) as caught:
+    def test_a_malformed_finding_does_not_claim_the_verifier_was_invoked(self):
+        calls = []
+        gate = one_step(lambda frame: calls.append(frame) or True)
+        with self.assertRaises(ReachabilityError):
+            gate.apply(Observation('only', capture(), {'seen': 'yes'}))
+        self.assertEqual(calls, [])
+        failure = gate.receipt()['failed_observations'][0]
+        self.assertEqual(failure['verification_state'], 'not_performed')
+        self.assertIn('not performed', failure['verification'])
+
+    def test_a_rejected_capture_is_reported_as_attempted_and_rejected(self):
+        gate = one_step(lambda _capture: False)
+        with self.assertRaises(ReachabilityError):
             gate.apply(Observation('only', capture(), {'seen': True}))
-        self.assertIn('could not be verified', str(caught.exception))
         receipt = gate.receipt()
-        self.assertEqual(receipt['observed'], ['only'])
-        self.assertEqual(receipt['confirmed'], [])
-        self.assertFalse(receipt['failed_observations'][0]['established'])
+        record = receipt['records'][0]
+        self.assertEqual(record['verification_state'], 'rejected')
+        self.assertIs(record['capture_verified'], False)
+        self.assertIn('attempted and rejected', record['verification'])
+        self.assertFalse(record['established'])
+        self.assertEqual(receipt['verified'], [])
+        self.assertEqual(receipt['failed_observations'][0]['verification_state'], 'rejected')
 
-    def test_a_raising_verifier_fails_closed(self):
+    def test_a_raising_verifier_is_reported_as_attempted_and_failed(self):
         def explodes(_capture):
             raise OSError('the evidence tree is not mounted')
 
-        gate = Gate([
-            Step(id='only', gesture='g', expect='e', capture='c', requires=('seen',)),
-        ], session='r1', verify=explodes)
+        gate = one_step(explodes)
         with self.assertRaises(ReachabilityError):
             gate.apply(Observation('only', capture(), {'seen': True}))
-        self.assertEqual(gate.receipt()['confirmed'], [])
+        receipt = gate.receipt()
+        record = receipt['records'][0]
+        self.assertEqual(record['verification_state'], 'failed')
+        self.assertIs(record['capture_verified'], False)
+        self.assertIn('attempted and failed', record['verification'])
+        self.assertIn('OSError', record['verification'])
+        self.assertIn('not mounted', record['verification'])
+        self.assertEqual(receipt['confirmed'], [])
+        self.assertEqual(receipt['verified'], [])
+
+    def test_an_accepted_capture_is_reported_as_attempted_and_accepted(self):
+        gate = one_step(accepts)
+        record = gate.apply(Observation('only', capture(), {'seen': True}))
+        self.assertEqual(record['verification_state'], 'accepted')
+        self.assertIs(record['capture_verified'], True)
+        self.assertIn('attempted and accepted', record['verification'])
+        self.assertTrue(record['established'])
+
+    def test_a_structural_gate_reports_verification_not_performed(self):
+        gate = one_step(None)
+        gate.apply(Observation('only', capture(), {'seen': True}))
+        receipt = gate.receipt()
+        self.assertEqual(receipt['verification'],
+                         'none: structure, provenance and content checks only')
+        self.assertFalse(receipt['verification_available'])
+        record = receipt['records'][0]
+        self.assertEqual(record['verification_state'], 'not_performed')
+        self.assertIsNone(record['capture_verified'])
+        self.assertIn('opened without a verifier', record['verification'])
+
+    def test_a_bare_reference_does_not_claim_verification_was_attempted(self):
+        calls = []
+        gate = one_step(lambda frame: calls.append(frame) or True)
+        with self.assertRaises(ReachabilityError):
+            gate.apply(Observation('only', 'cap-1', {'seen': True}))
+        self.assertEqual(calls, [])
+        record = gate.receipt()['records'][0]
+        self.assertEqual(record['verification_state'], 'not_performed')
+        self.assertIsNone(record['capture_verified'])
+
+    def test_a_capture_from_another_session_does_not_claim_verification(self):
+        calls = []
+        gate = Gate([Step(id='only', gesture='g', expect='e', capture='c',
+                          requires=('seen',))], session='r1',
+                    verify=lambda frame: calls.append(frame) or True)
+        with self.assertRaises(ReachabilityError):
+            gate.apply(Observation('only', capture(session='r0'), {'seen': True}))
+        self.assertEqual(calls, [])
+        record = gate.receipt()['records'][0]
+        self.assertEqual(record['verification_state'], 'not_performed')
+        self.assertIn('another session', record['verification'])
 
     def test_the_verifier_receives_the_capture_itself(self):
         seen = []
-        gate = Gate([
-            Step(id='only', gesture='g', expect='e', capture='c', requires=('seen',)),
-        ], session='r1', verify=lambda frame: seen.append(frame) or True)
+        gate = one_step(lambda frame: seen.append(frame) or True)
         frame = capture('cap-7', sha256='b' * 64, size=99)
         gate.apply(Observation('only', frame, {'seen': True}))
         self.assertEqual(seen, [frame])
 
-    def test_structure_only_gates_say_so_in_the_receipt(self):
-        gate = Gate([
-            Step(id='only', gesture='g', expect='e', capture='c', requires=('seen',)),
-        ], session='r1')
-        gate.apply(Observation('only', capture(), {'seen': True}))
+    # -- out-of-order evidence is preserved, not discarded ------------------
+
+    def test_an_out_of_order_submission_keeps_its_own_step_and_evidence(self):
+        gate = three_steps()
+        with self.assertRaises(ReachabilityError) as caught:
+            gate.apply(Observation('two', capture('cap-two'),
+                                   {'seen': True, 'settled': True}))
+        self.assertIn("expected an observation of 'one'", str(caught.exception))
         receipt = gate.receipt()
-        self.assertEqual(receipt['verification'], 'none: structure and session checks only')
-        self.assertIsNone(receipt['records'][0]['capture_verified'])
-        self.assertIn('not re-read', receipt['records'][0]['verification'])
+        self.assertEqual(receipt['refused'], ['one'])
+        self.assertEqual(receipt['confirmed'], [])
+        self.assertEqual(receipt['attempted'], [])
+        self.assertEqual(receipt['observed'], [])
+        self.assertEqual(receipt['not_attempted'], ['two', 'three'])
+        self.assertEqual(receipt['out_of_sequence'],
+                         [{'expected_step': 'one', 'submitted_step': 'two'}])
+        record = receipt['records'][0]
+        self.assertEqual(record['step'], 'one')
+        self.assertEqual(record['submitted_step'], 'two')
+        self.assertIsNone(record['capture'])
+        self.assertIsNone(record['findings'])
+        self.assertEqual(record['submitted_capture']['reference'], 'cap-two')
+        self.assertEqual(record['submitted_findings'],
+                         {'seen': True, 'settled': True})
+        self.assertFalse(record['attempted'])
+        self.assertFalse(record['structure_established'])
+        self.assertFalse(record['established'])
+        self.assertEqual(record['verification_state'], 'not_performed')
+        self.assertEqual(record['rejection_reason'], record['reason'])
+        failure = receipt['failed_observations'][0]
+        self.assertEqual(failure['submitted_step'], 'two')
+        self.assertEqual(failure['submitted_capture']['reference'], 'cap-two')
+        self.assertEqual(failure['submitted_findings'],
+                         {'seen': True, 'settled': True})
+        self.assertFalse(failure['established'])
+
+    def test_an_out_of_order_submission_is_not_an_attempt_at_the_expected_step(self):
+        gate = three_steps()
+        with self.assertRaises(ReachabilityError):
+            gate.apply(Observation('three', capture(), {'seen': True}))
+        self.assertEqual(gate.receipt()['attempted'], [])
+        self.assertEqual(gate.receipt()['stopped_at'], 'one')
+
+    def test_an_out_of_order_refusal_remains_terminal(self):
+        gate = three_steps()
+        with self.assertRaises(ReachabilityError):
+            gate.apply(Observation('two', capture(), {'seen': True, 'settled': True}))
+        with self.assertRaises(ReachabilityError) as caught:
+            gate.apply(Observation('one', capture(), {'seen': True}))
+        self.assertIn('is stopped at', str(caught.exception))
+        self.assertEqual(gate.receipt()['confirmed'], [])
+
+    def test_an_out_of_order_bare_reference_is_kept_without_a_capture(self):
+        gate = three_steps()
+        with self.assertRaises(ReachabilityError):
+            gate.apply(Observation('two', 'cap-two', {'seen': True}))
+        record = gate.receipt()['records'][0]
+        self.assertEqual(record['submitted_step'], 'two')
+        self.assertIsNone(record['submitted_capture'])
+        self.assertEqual(record['submitted_findings'], {'seen': True})
+        self.assertIsNone(record['capture'])
+
+    def test_an_unknown_step_is_refused(self):
+        gate = three_steps()
+        with self.assertRaises(ReachabilityError) as caught:
+            gate.apply(Observation('ghost', capture(), {'seen': True}))
+        self.assertIn("'ghost'", str(caught.exception))
+        self.assertEqual(gate.receipt()['out_of_sequence'],
+                         [{'expected_step': 'one', 'submitted_step': 'ghost'}])
+
+    # -- structural progress is not evidence-qualified completion ----------
+
+    def test_structural_completion_is_labelled_and_not_qualified(self):
+        gate = Gate([
+            Step(id='one', gesture='g', expect='e', capture='c', requires=('seen',)),
+        ], session='r1')
+        gate.apply(Observation('one', capture(), {'seen': True}))
+        self.assertTrue(gate.structurally_complete)
+        self.assertFalse(gate.qualified)
+        self.assertFalse(gate.complete)
+        receipt = gate.receipt()
+        self.assertEqual(receipt['completion'], 'structural_only')
+        self.assertFalse(receipt['complete'])
+        self.assertTrue(receipt['structurally_complete'])
+        self.assertEqual(receipt['confirmed'], ['one'])
+        self.assertEqual(receipt['verified'], [])
+        record = receipt['records'][0]
+        self.assertTrue(record['structure_established'])
+        self.assertFalse(record['established'])
+        self.assertEqual(record['verification_state'], 'not_performed')
+
+    def test_confirmed_observed_attempted_and_verified_are_nested(self):
+        gate = three_steps()
+        gate.apply(Observation('one', capture(), {'seen': True}))
+        with self.assertRaises(ReachabilityError):
+            gate.apply(Observation('two', capture(), {'seen': True, 'settled': False}))
+        receipt = gate.receipt()
+        self.assertEqual(receipt['attempted'], ['one', 'two'])
+        self.assertEqual(receipt['observed'], ['one', 'two'])
+        self.assertEqual(receipt['confirmed'], ['one'])
+        self.assertEqual(receipt['verified'], ['one'])
+        self.assertTrue(set(receipt['verified']) <= set(receipt['confirmed']))
+        self.assertTrue(set(receipt['confirmed']) <= set(receipt['observed']))
+        self.assertTrue(set(receipt['observed']) <= set(receipt['attempted']))
+        self.assertEqual(set(receipt['confirmed']) & set(receipt['refused']), set())
+        self.assertEqual(set(receipt['confirmed']) & set(receipt['aborted']), set())
 
     def test_abort_names_the_reason_and_claims_nothing(self):
         gate = three_steps()
         gate.abort('the terminal never showed the command screen')
         receipt = gate.receipt()
         self.assertEqual(receipt['stopped_at'], 'one')
+        self.assertFalse(receipt['complete'])
         self.assertEqual(receipt['confirmed'], [])
         self.assertEqual(receipt['aborted'], ['one'])
         self.assertEqual(receipt['attempted'], [])
         self.assertEqual(receipt['not_attempted'], ['two', 'three'])
         self.assertIn('command screen', receipt['reason'])
+        self.assertEqual(receipt['records'][0]['verification_state'], 'not_performed')
 
     def test_abort_needs_a_reason(self):
         with self.assertRaises(ValueError):
@@ -278,18 +458,6 @@ class EvidenceContractTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             Gate([object()], session='r1')
 
-    def test_the_receipt_states_stay_disjoint(self):
-        gate = three_steps()
-        gate.apply(Observation('one', capture(), {'seen': True}))
-        with self.assertRaises(ReachabilityError):
-            gate.apply(Observation('two', capture(), {'seen': True, 'settled': False}))
-        receipt = gate.receipt()
-        self.assertEqual(set(receipt['confirmed']) & set(receipt['refused']), set())
-        self.assertEqual(set(receipt['confirmed']) & set(receipt['aborted']), set())
-        self.assertTrue(set(receipt['confirmed']) <= set(receipt['attempted']))
-        self.assertEqual(set(receipt['observed']), {'one', 'two'})
-        self.assertEqual(receipt['not_attempted'], ['three'])
-
 
 class ManualTransferTableTests(unittest.TestCase):
     def test_the_route_is_ordered_and_ends_at_the_open_question(self):
@@ -323,14 +491,36 @@ class ManualTransferTableTests(unittest.TestCase):
         self.assertIn('Alt+C', chord.gesture)
         self.assertIn('session_still_online', chord.requires)
 
-    def test_the_route_gate_needs_a_session_and_a_verifier(self):
+    def test_the_native_route_factory_needs_a_session_and_a_verifier(self):
         with self.assertRaises(TypeError):
             telecom.manual_transfer_gate('r2')
         with self.assertRaises(TypeError):
             telecom.manual_transfer_gate()
         with self.assertRaises(ValueError):
             telecom.manual_transfer_gate('', accepts)
-        self.assertEqual(telecom.manual_transfer_gate('r2', accepts).session, 'r2')
+        with self.assertRaises(TypeError):
+            telecom.manual_transfer_gate('r2', None)
+        with self.assertRaises(TypeError):
+            telecom.manual_transfer_gate('r2', 'accepts')
+        gate = telecom.manual_transfer_gate('r2', accepts)
+        self.assertEqual(gate.session, 'r2')
+        self.assertEqual(gate.receipt()['verification'], 'caller-supplied verifier')
+
+    def test_the_structural_route_factory_is_labelled_for_offline_use(self):
+        gate = telecom.structural_transfer_gate('r2')
+        self.assertEqual(gate.receipt()['verification'],
+                         'none: structure, provenance and content checks only')
+        for step in gate.steps:
+            gate.apply(Observation(step.id, capture(f'cap-{step.id}', session='r2'),
+                                   {name: True for name in step.requires}))
+        receipt = gate.receipt()
+        self.assertTrue(receipt['structurally_complete'])
+        self.assertFalse(receipt['qualified'])
+        self.assertFalse(receipt['complete'])
+        self.assertEqual(receipt['completion'], 'structural_only')
+        self.assertEqual(receipt['verified'], [])
+        self.assertTrue(all(record['established'] is False
+                            for record in receipt['records']))
 
     def _reach_command_screen(self, gate, session='r2'):
         for step_id, findings in (

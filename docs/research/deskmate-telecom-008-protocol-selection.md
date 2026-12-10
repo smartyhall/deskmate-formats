@@ -141,11 +141,13 @@ Requirements, and how each is met:
 | --- | --- |
 | Verify initial state and mouse readiness | `prompt` requires `prompt`; `mouse` requires `mdiag_resident`, `pointer_advanced` and `two_pointer_samples` from a capture, before any dialog work |
 | Use the previously qualified terminal-focus sequence | the focus click at (228, 118) is its own step, before the chord, and the chord step requires the session still online |
-| Capture the state after each significant gesture | every step declares the capture it needs; a bare reference is refused and an unverified capture is reported as unverified |
+| Capture the state after each significant gesture | every step declares the capture it needs; a bare reference is refused, and verification is reported as `not_performed`, `rejected`, `failed` or `accepted` |
 | Require real observations | every required finding must be exactly the boolean `True`; `"false"`, `1` and other truthy substitutes are refused |
 | Verify the command screen before proceeding | the next step cannot be confirmed until `command_screen` is true in a capture |
 | Verify the actual dialog before protocol selection | the `dialog` step requires the filename field, both directions and both protocol labels to be visible |
-| Refuse to advance when a state is not established | a refusal is terminal, the step is recorded as refused and attempted, its capture is kept with `established: false`, and the gate names what was missing |
+| Refuse to advance when a state is not established | a refusal is terminal, its capture is kept with `established: false`, and the gate names what was missing |
+| Distinguish structural progress from qualified evidence | `complete` requires verifier acceptance; a verifier-less gate reports `completion: structural_only` and `established: false` on every record |
+| Preserve evidence submitted for the wrong step | it is kept under its own `submitted_step`, `submitted_capture` and `submitted_findings` in `out_of_sequence`, and it does not count as an attempt at the expected step |
 
 These are offline checks of the harness. None of them is native qualification of a
 protocol, a dialog or a gesture.

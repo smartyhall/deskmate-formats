@@ -292,9 +292,15 @@ wording and pages behind each step. The route itself is real and reachable:
    enforces that order and refuses to advance. Hand it a `Capture` (reference,
    session, SHA-256 and size) and a verifier that re-reads the frame; a bare file
    name is refused, and every required finding must be the boolean `True`. Read the
-   receipt's `attempted`, `observed`, `confirmed`, `refused` and `not_attempted`
-   lists separately: a step that was applied and failed is attempted and refused,
-   never not-attempted, and its capture is kept under `failed_observations`.
+   receipt's `attempted`, `observed`, `confirmed` and `verified` lists as nested
+   evidence: `verified` ⊆ `confirmed` ⊆ `observed` ⊆ `attempted`. A step that was
+   applied and failed is attempted and refused, never not-attempted, and its capture
+   is kept under `failed_observations`. Verification is reported as `not_performed`,
+   `rejected`, `failed` or `accepted`; a false finding is refused before the verifier
+   runs, so its record does not claim a rejection. `complete` needs verifier
+   acceptance; a gate without one reports `completion: structural_only`. An
+   observation submitted for another step is kept under its own `submitted_step` in
+   `out_of_sequence` and does not credit the expected step with an attempt.
 5. On the receiving side, `OK` creates the destination file immediately and then
    opens an `INFORMATION` window — the window the 1991 reference describes at
    p. 120 as the receive display where error messages can be verified. The same

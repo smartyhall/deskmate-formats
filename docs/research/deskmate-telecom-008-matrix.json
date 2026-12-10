@@ -1,12 +1,12 @@
 {
   "campaign": "telecom-008",
-  "record_revision": 3,
-  "revision_note": "2026-12-08 correction: the implementation claim is narrowed to string presence, the launcher finding is scoped to a stale installation, the two releases are recorded as unauthorized attestations, and the continuation procedure is expressed as a capture-bound gate. Revision 3 applies the housekeeping review of head eb15536: the gate now requires explicit boolean findings and a structured, session-bound capture, distinguishes structural receipt checks from caller verification, records attempted, observed, confirmed, refused, aborted and not-attempted states separately, preserves failed observations, and separates mouse readiness and the terminal-focus click into their own steps.",
+  "record_revision": 4,
+  "revision_note": "2026-12-08 correction: the implementation claim is narrowed to string presence, the launcher finding is scoped to a stale installation, the two releases are recorded as unauthorized attestations, and the continuation procedure is expressed as a capture-bound gate. Revision 3 applies the housekeeping review of head eb15536: the gate now requires explicit boolean findings and a structured, session-bound capture, distinguishes structural receipt checks from caller verification, records attempted, observed, confirmed, refused, aborted and not-attempted states separately, preserves failed observations, and separates mouse readiness and the terminal-focus click into their own steps. Revision 4 applies the 2026-12-10 integration review of head c238a41: verification is reported as not performed, rejected, failed or accepted instead of being blamed for a pre-verification refusal; an out-of-order submission keeps its own step, capture, findings and reason; structural completion is separated from evidence-qualified completion and the native route factory requires a callable verifier; and the evidence lists are described by their subset relations.",
   "report": "docs/research/deskmate-telecom-008.md",
   "protocol_selection_record": "docs/research/deskmate-telecom-008-protocol-selection.md",
   "launcher_identity_record": "docs/research/deskmate-telecom-008-launcher-identity.md",
   "ownership_incidents": "docs/evidence/telecom-008-ownership-incidents.json",
-  "date": "2026-12-08",
+  "date": "2026-12-10",
   "base_commit": "c4c9542c965422ce29a701adb3d3ceec0d60c8ff",
   "evidence_root_role": "private campaign evidence tree (telecom-008-20261207), outside Git",
   "native_work_this_correction": {
@@ -123,24 +123,33 @@
     "module": "src/deskmate_formats/telecom/reachability.py",
     "route": "tools/telecom_lab/reachability.py",
     "tests": "tests/portable/test_telecom_reachability.py",
-    "tests_run": 32,
+    "tests_run": 42,
     "design": "Every step declares the gesture, the state it must establish and the capture that must exist. The gate advances only on an observation that meets the evidence contract below; a refusal is terminal.",
     "evidence_contract": {
       "structure": "a Capture: non-empty reference, the session it belongs to, a lowercase 64-character SHA-256 and a positive byte count; a bare string reference is refused",
       "provenance": "the capture session must equal the gate session, so an earlier run's frame cannot confirm this run",
       "content": "every required finding must be present and exactly the boolean True; 'false', 1, 'yes', [], None and absent keys are refused as malformed or absent",
-      "verification": "an optional caller-supplied verifier must accept the capture; without one every receipt says 'structure and session checks only: the capture bytes were not re-read'"
+      "verification": "an optional caller-supplied verifier must accept the capture; a verifier that was called is reported as accepted, rejected or failed, and a capture refused before the verifier ran is reported as not_performed; without a verifier every record says 'not performed: the gate was opened without a verifier, so only structure, provenance and content were checked'"
     },
     "structural_checks_are_not_verification": "the gate cannot open a file, compare a digest or decode a capture; only the caller's verifier can, and no test in this repository verifies a real capture",
-    "receipt_states": ["attempted", "observed", "confirmed", "refused", "aborted", "not_attempted"],
-    "failed_observations": "a refused step keeps its capture and findings under failed_observations with established=false and the reason",
+    "verification_states": ["not_performed", "rejected", "failed", "accepted"],
+    "verification_reporting": "capture_verified is true only for accepted, false for rejected or failed, and null when verification was not performed; a false or malformed finding is refused before the verifier is called and is not reported as a rejection",
+    "completion": "complete and qualified require verifier acceptance for every record; structurally_complete covers the non-verification parts; completion is one of evidence_qualified, structural_only or incomplete; established is true only after acceptance",
+    "out_of_sequence": "an observation for another step is kept under submitted_step, submitted_capture and submitted_findings and listed in out_of_sequence; the expected step is refused but not attempted, and the refusal remains terminal",
+    "receipt_states": {
+      "evidence_lists": ["attempted", "observed", "confirmed", "verified"],
+      "nesting": "verified is a subset of confirmed, which is a subset of observed, which is a subset of attempted",
+      "terminal_categories": ["refused", "aborted", "not_attempted"],
+      "not_attempted": "no record exists for the step, so the gate has no confirmation attempt there; an out-of-order submission is listed separately in out_of_sequence"
+    },
+    "failed_observations": "a refused step keeps its capture, findings, verification state and reason under failed_observations with established=false; an out-of-order submission also keeps submitted_step, submitted_capture and submitted_findings separately",
     "route_steps": ["prompt", "mouse", "connection", "terminal-focus", "command-screen", "transfer-menu", "dialog", "protocol-selection"],
     "mandatory_sequence": {
       "mouse_readiness": "the mouse step requires mdiag_resident, pointer_advanced and two_pointer_samples before any dialog work",
       "terminal_focus": "the click at (228, 118) is its own step before the Alt+C chord; it claims only that the click was delivered with the pointer over the terminal"
     },
     "native_use": "not yet exercised; the gate is qualified offline only",
-    "qualification_limit": "the 32 offline tests are not native protocol qualification, and no verifier has been run against a real capture"
+    "qualification_limit": "the 42 offline tests are not native protocol qualification, and no verifier has been run against a real capture"
   },
   "operational_findings": [
     {
@@ -227,11 +236,17 @@
     {"finding": "Greptile: navigation cause remains unproven", "status": "accepted", "change": "report section 4 and the runbook treat the failing step as unidentified"},
     {"finding": "Housekeeping review 2026-12-08 against eb15536: Gate.apply accepts arbitrary truthy values for required observations", "status": "accepted and corrected in revision 3", "change": "findings must be exactly the boolean True; string, numeric, empty and None substitutes are refused as malformed and recorded, tested by four focused cases"},
     {"finding": "Housekeeping review 2026-12-08: a nonempty capture reference is not verification of captured evidence", "status": "accepted and corrected in revision 3", "change": "a Capture carries reference, session, digest and size; a bare reference is refused; an optional verifier is distinguished from structural checks in every receipt"},
-    {"finding": "Housekeeping review 2026-12-08: attempted-but-unconfirmed is not the same as not attempted", "status": "accepted and corrected in revision 3", "change": "attempted, observed, confirmed, refused, aborted and not_attempted are separate, disjoint receipt states"},
+    {"finding": "Housekeeping review 2026-12-08: attempted-but-unconfirmed is not the same as not attempted", "status": "accepted and corrected in revision 3", "change": "attempted, observed, confirmed, refused, aborted and not_attempted became separate receipt lists; revision 4 states the subset relation among the four evidence lists and keeps the three terminal categories separate"},
     {"finding": "Housekeeping review 2026-12-08: preserve failed capture references and findings separately from confirmed states", "status": "accepted and corrected in revision 3", "change": "failed_observations keeps the capture and findings with established=false"},
     {"finding": "Housekeeping review 2026-12-08: gate is offline scaffolding, not native qualification", "status": "accepted", "change": "report section 7.3, the route docstring, the matrix qualification_limit and PROJECT_STATUS say so explicitly"},
     {"finding": "Housekeeping review 2026-12-08: do not launch native sessions, reclaim resources, use attest-stopped or modify the shared package in response", "status": "observed", "change": "none of those actions was taken; native work remains suspended"},
-    {"finding": "Housekeeping review 2026-12-08: escalate the remediation and resume authorization separately", "status": "accepted", "change": "recorded as outstanding operator decisions in the incident record, the launcher identity record and the PR; not executed"}
+    {"finding": "Housekeeping review 2026-12-08: escalate the remediation and resume authorization separately", "status": "accepted", "change": "recorded as outstanding operator decisions in the incident record, the launcher identity record and the PR; not executed"},
+    {"finding": "Integration review 2026-12-10 against c238a41: a refusal caused by false or malformed findings reported capture_verified=false and 'the verifier rejected this capture' even though the verifier was never called", "status": "accepted and corrected in revision 4", "change": "receipts now record not_performed, rejected, failed or accepted; capture_verified is null when verification was not performed; a refusal before the verifier ran is reported as not performed; tests cover each state"},
+    {"finding": "Integration review 2026-12-10: an observation submitted for an unexpected step disappeared from the receipt", "status": "accepted and corrected in revision 4", "change": "the submitted step, capture, findings and rejection reason are preserved under submitted_step, submitted_capture and submitted_findings and listed in out_of_sequence; the expected step is not credited with an attempt and the refusal remains terminal"},
+    {"finding": "Integration review 2026-12-10: a gate without a byte verifier could emit established=true and report completion", "status": "accepted and corrected in revision 4", "change": "established is true only after verifier acceptance; complete and qualified require it; structurally_complete is separate; the native factory requires a callable verifier and a structural factory is labelled for offline harness use"},
+    {"finding": "Integration review 2026-12-10: attempted, observed and confirmed were described as disjoint rather than as overlapping evidence categories", "status": "accepted and corrected in revision 4", "change": "the report, runbook, protocol-selection record and matrix describe verified being a subset of confirmed, observed and attempted, with refused, aborted and not_attempted as terminal categories"},
+    {"finding": "Integration review 2026-12-10: preserve the XMODEM string-presence boundary and reconcile with origin/main without losing campaign records", "status": "accepted", "change": "no hypothesis was promoted; the branch was merged with origin/main at c2be275 with all campaign status, incident and evidence entries retained"},
+    {"finding": "Integration review 2026-12-10: ownership incidents remain suspended and offline correction is not resumption authority", "status": "observed", "change": "no launch, reservation, recovery, attested release or shared-controller change was performed; res-112afafb9195 and res-9b588733b6b7 remain recorded as unauthorized and unmodified"}
   ],
   "outstanding_operator_decisions": [
     "Disposition of INC-008-1 and INC-008-2, including the reuse that followed incident 1.",
