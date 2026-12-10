@@ -1,6 +1,6 @@
 # CI performance improvement plan
 
-**Status:** plan and roadmap. Phases 1b–6 remain unimplemented. **Phase 1a
+**Status:** plan and roadmap. Phases 2–6 remain unimplemented. **Phase 1a
 (CI-OPT-002) is implemented on a review branch** and is recorded in
 [CI scheduling and auditable selection manifests](ci-scheduling-and-selection-manifests-001-20261201.md),
 which also lists the hosted behaviour that only an integration run can confirm.
@@ -8,7 +8,11 @@ which also lists the hosted behaviour that only an integration run can confirm.
 review branch, measured hosted, and withdrawn without merging, recorded in
 [OS-independent CI invariant consolidation](ci-invariant-consolidation-001-20261201.md).
 **No part of it is on `main`** — no shared job, no manifest schema change, no tool or
-test. Dependency verification leaves only REUSE, Ruff and the repository audit
+test. **Phase 1b (CI-OPT-003) is implemented on a review branch too:** the
+documentation-aware tiers and the computed format-group selection are recorded in
+[Documentation-aware and format-specific CI selection](ci-opt-003-selective-testing-20261207.md),
+which also states which categories deliberately retain full testing and why the
+Supervisor group is not excluded (that is Phase 1b's item 2 and CI-OPT-004). Dependency verification leaves only REUSE, Ruff and the repository audit
 genuinely invariant (31.7 s per run across the four legs); the shared job that
 replaced them cost 31 s, so the aggregate change is ≈0.01 runner minutes while every
 required context starts 21–25 s later. It could not remove the REUSE install either,

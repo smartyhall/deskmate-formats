@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff desktop coding agent",
+  "campaign_id": "CI-OPT-003",
+  "checkpoint": "review-correction-and-selective-execution-qualification",
+  "observed_at_utc": "2026-12-10T00:00:00Z",
+  "observed_at_note": "Host date 2026-12-10; the exact UTC instant is not exposed to agent tools.",
+  "git_revision": "c2be27560c5c1a9937973f6e4b0cf7e535913847",
+  "git_revision_note": "The origin/main revision this turn integrated (merge of PR #283). A receipt cannot contain the hash of the commit that contains it; the campaign head is recorded on the branch freebuff/ci-opt-003-selective-testing and in PR #282.",
+  "execution_mode": "local desktop agent in one dedicated worktree; one CPython 3.13.17 interpreter on Windows for the committed checks; local subprocess runs of the real selected-scope runner and mutation controls. No hosted workflow dispatched, no disposable pull request created, no main-branch push manufactured, no emulator operated and no paid provider connected.",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools and not independently verified. No credits purchased, no reset redeemed and no additional worker dispatched.",
+  "source": {
+    "kind": "agent tool transcripts and command exit statuses",
+    "version": "not machine-readable",
+    "detail": "Focused portable tests, Ruff, the repository audit, one REUSE lint pass, the regenerated replay evidence and the qualification evidence are preserved in docs/evidence/ci-opt-003-*20261210*.json."
+  },
+  "coverage": "Integration of origin/main c2be275 (the reviewed artifact-action migration) without moving the upload/download pins; parent package initializers added to import resolution for absolute, relative and literal dynamic imports; replay exit status made strict with a labelled diagnostic mode; mutation timeout output decoded and results classified; local selective execution qualified through the real runner.",
+  "attribution_limits": "Hosted reduced execution is not exercised: this pull request changes CI infrastructure and therefore runs the full suite. Only CPython 3.13 on Windows was available; the Calendar mutation control exceeded the 600 s per-run bound on this host and is recorded as deferred, not detected. The replay remains path-set heavy because recent history contains almost no narrowly scoped diffs.",
+  "status": "correction implemented and locally verified on the existing campaign branch: 133 focused tests, Ruff, repository audit and REUSE pass, replay 15/15 complete, two semantic and one reverse-dependency mutation control detected, five selected-execution scenarios met; PR updated; no self-merge, no hosted polling and no branch-protection or merge-policy change",
+  "measurements": [
+    {
+      "name": "portable_modules_at_revision",
+      "value": 170,
+      "unit": "modules",
+      "scope": "repository",
+      "semantics": "final",
+      "observed_at": "2026-12-10T00:00:00Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "focused_tests_executed",
+      "value": 133,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "the seven test_ci* portable modules, all passing",
+      "observed_at": "2026-12-10T00:00:00Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "replay_cases",
+      "value": 15,
+      "unit": "cases",
+      "scope": "campaign",
+      "semantics": "all available, all agreeing; complete and qualified",
+      "observed_at": "2026-12-10T00:00:00Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "documentation_selection_modules",
+      "value": 18,
+      "unit": "modules",
+      "scope": "classification",
+      "semantics": "documentation-prose and documentation-article selections",
+      "observed_at": "2026-12-10T00:00:00Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "calendar_selection_modules",
+      "value": 47,
+      "unit": "modules",
+      "scope": "classification",
+      "semantics": "format-isolated Calendar selection",
+      "observed_at": "2026-12-10T00:00:00Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "draw_selected_run",
+      "value": 25,
+      "unit": "modules",
+      "scope": "selected-real-run",
+      "semantics": "real runner subprocess; 554 tests; exit 0; 80.0 s; 145 omitted",
+      "observed_at": "2026-12-10T00:00:00Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "telecom_test_change_selected_run",
+      "value": 15,
+      "unit": "modules",
+      "scope": "selected-real-run",
+      "semantics": "real runner subprocess; 404 tests; exit 0; 67.3 s; includes test_telecom_verify_transfer",
+      "observed_at": "2026-12-10T00:00:00Z",
+      "reset_boundary": null
+    }
+  ],
+  "measurement_note": "Provider allowance, tokens, context size, session wall time and quota remain unobservable to the agent. No figure is estimated. Hosted runner cost is not measured here.",
+  "checks": {
+    "focused_ci_tests": "133 tests, OK",
+    "replay": "15/15 pass; qualification complete and qualified",
+    "mutation_controls": "corkboard and draw detected by assertion failure; reverse-dependency detected; calendar deferred",
+    "selected_execution": "5 of 5 scenarios met",
+    "ruff": "All checks passed",
+    "repository_audit": "exit 0",
+    "reuse_lint": "compliant, 2642 / 2642 files",
+    "full_local_portable_suite": "not run locally; hosted CI runs it on the pull request",
+    "hosted_ci": "not run by the producing agent; integration reviewer"
+  },
+  "publication": {
+    "published_here": [
+      "docs/research/ci-opt-003-selective-testing-20261207.md",
+      "docs/evidence/ci-opt-003-selection-replay-20261210.json",
+      "docs/evidence/ci-opt-003-selection-mutations-20261210.json",
+      "docs/evidence/ci-opt-003-selected-execution-qualification-20261210.json"
+    ],
+    "private": [
+      "campaign virtual environment",
+      "host temporary logs"
+    ],
+    "excluded": "no commercial or third-party material is involved"
+  }
+}

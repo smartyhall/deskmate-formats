@@ -1,0 +1,102 @@
+{
+  "schema_version": 2,
+  "generated_at_utc": "2026-12-10T16:15:11Z",
+  "generator": "tools/ci_selection_mutation_check.py",
+  "reverse_dependency_control": {
+    "id": "telecom-test-helper-consumer",
+    "changed_path": "tests/portable/test_telecom_fatdisk.py",
+    "dependent": "test_telecom_verify_transfer",
+    "mutation": {
+      "find": "image[start:start + len(payload)] = payload",
+      "replace": "image[start:start + len(payload)] = payload[:5] + bytes(len(payload) - 5)"
+    },
+    "defect": "the shared image builder truncates the payload after five bytes",
+    "selected_module_count": 15,
+    "selection_includes_dependent": true,
+    "selection_without_reverse_dependencies_omits_dependent": true,
+    "baseline": {
+      "returncode": 0,
+      "timed_out": false,
+      "output_tail": "......C:\\Users\\DeskMateLab\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\subprocess.py:1141: ResourceWarning: subprocess 8316 is still running\n  _warn(\"subprocess %s is still running\" % self.pid,\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n....................C:\\Users\\DeskMateLab\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\subprocess.py:1141: ResourceWarning: subprocess 6920 is still running\n  _warn(\"subprocess %s is still running\" % self.pid,\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n.......C:\\Users\\DeskMateLab\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\subprocess.py:1141: ResourceWarning: subprocess 7640 is still running\n  _warn(\"subprocess %s is still running\" % self.pid,\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n.C:\\Users\\DeskMateLab\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\subprocess.py:1141: ResourceWarning: subprocess 7548 is still running\n  _warn(\"subprocess %s is still running\" % self.pid,\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n.C:\\Users\\DeskMateLab\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\subprocess.py:1141: ResourceWarning: subprocess 3868 is still running\n  _warn(\"subprocess %s is still running\" % self.pid,\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n.....................................................................................................................\n----------------------------------------------------------------------\nRan 404 tests in 47.819s\n\nOK"
+    },
+    "baseline_outcome": "passed",
+    "mutated": {
+      "returncode": 1,
+      "timed_out": false,
+      "output_tail": "    self.assertEqual(code, 0)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^\nAssertionError: 1 != 0\n\n======================================================================\nFAIL: test_extract_reports_identity_and_is_read_only (test_telecom_verify_transfer.VerifierTest.test_extract_reports_identity_and_is_read_only)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\DeskMateLab\\sources\\deskmate-formats\\.worktrees\\ci-opt-003-selective-testing\\tests\\portable\\test_telecom_verify_transfer.py\", line 39, in test_extract_reports_identity_and_is_read_only\n    self.assertEqual(record['sha256'], hashlib.sha256(self.payload).hexdigest())\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'de97f302e47e479b8cf2e2d2570a072eaa59de55763246a36d867796a25e98ea' != '9fc53fca1db8ebc6702398619f7afdbda55c432032828c2b15ecc5ffdd7bb7a7'\n- de97f302e47e479b8cf2e2d2570a072eaa59de55763246a36d867796a25e98ea\n+ 9fc53fca1db8ebc6702398619f7afdbda55c432032828c2b15ecc5ffdd7bb7a7\n\n\n----------------------------------------------------------------------\nRan 404 tests in 66.533s\n\nFAILED (failures=2)"
+    },
+    "mutated_outcome": "assertion-failure",
+    "without_reverse_dependencies": {
+      "selection_includes_dependent": false,
+      "baseline": {
+        "returncode": 0,
+        "timed_out": false,
+        "output_tail": "......C:\\Users\\DeskMateLab\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\subprocess.py:1141: ResourceWarning: subprocess 9812 is still running\n  _warn(\"subprocess %s is still running\" % self.pid,\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n....................C:\\Users\\DeskMateLab\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\subprocess.py:1141: ResourceWarning: subprocess 9956 is still running\n  _warn(\"subprocess %s is still running\" % self.pid,\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n.......C:\\Users\\DeskMateLab\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\subprocess.py:1141: ResourceWarning: subprocess 1016 is still running\n  _warn(\"subprocess %s is still running\" % self.pid,\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n.C:\\Users\\DeskMateLab\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\subprocess.py:1141: ResourceWarning: subprocess 8200 is still running\n  _warn(\"subprocess %s is still running\" % self.pid,\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n.C:\\Users\\DeskMateLab\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\subprocess.py:1141: ResourceWarning: subprocess 7384 is still running\n  _warn(\"subprocess %s is still running\" % self.pid,\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n...............................................................................................................\n----------------------------------------------------------------------\nRan 398 tests in 46.263s\n\nOK"
+      },
+      "baseline_outcome": "passed",
+      "mutated": {
+        "returncode": 0,
+        "timed_out": false,
+        "output_tail": "......C:\\Users\\DeskMateLab\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\subprocess.py:1141: ResourceWarning: subprocess 9136 is still running\n  _warn(\"subprocess %s is still running\" % self.pid,\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n....................C:\\Users\\DeskMateLab\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\subprocess.py:1141: ResourceWarning: subprocess 3584 is still running\n  _warn(\"subprocess %s is still running\" % self.pid,\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n.......C:\\Users\\DeskMateLab\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\subprocess.py:1141: ResourceWarning: subprocess 10332 is still running\n  _warn(\"subprocess %s is still running\" % self.pid,\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n.C:\\Users\\DeskMateLab\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\subprocess.py:1141: ResourceWarning: subprocess 8904 is still running\n  _warn(\"subprocess %s is still running\" % self.pid,\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n.C:\\Users\\DeskMateLab\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\subprocess.py:1141: ResourceWarning: subprocess 2652 is still running\n  _warn(\"subprocess %s is still running\" % self.pid,\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n...............................................................................................................\n----------------------------------------------------------------------\nRan 398 tests in 48.911s\n\nOK"
+      },
+      "mutated_outcome": "passed"
+    },
+    "restored": true,
+    "detected": true,
+    "removal_of_reverse_dependencies_misses_the_defect": true,
+    "disposition": "detected"
+  },
+  "limitations": "One semantic mutation per format group, on this host and interpreter, against the selected set only. It demonstrates detection, not the absence of value in the omitted modules.",
+  "results": [
+    {
+      "id": "corkboard-row-terminator",
+      "group": "corkboard",
+      "changed_path": "src/deskmate_formats/corkboard.py",
+      "mutation": {
+        "find": "TERMINATOR = b'\\x0D'",
+        "replace": "TERMINATOR = b'\\x0A'"
+      },
+      "defect": "the stored row terminator becomes the byte the application drops",
+      "selected_module_count": 16,
+      "baseline": {
+        "returncode": 0,
+        "timed_out": false,
+        "output_tail": "......C:\\Users\\DeskMateLab\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\subprocess.py:1141: ResourceWarning: subprocess 10340 is still running\n  _warn(\"subprocess %s is still running\" % self.pid,\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n....................C:\\Users\\DeskMateLab\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\subprocess.py:1141: ResourceWarning: subprocess 10896 is still running\n  _warn(\"subprocess %s is still running\" % self.pid,\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n.......C:\\Users\\DeskMateLab\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\subprocess.py:1141: ResourceWarning: subprocess 10864 is still running\n  _warn(\"subprocess %s is still running\" % self.pid,\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n.C:\\Users\\DeskMateLab\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\subprocess.py:1141: ResourceWarning: subprocess 7232 is still running\n  _warn(\"subprocess %s is still running\" % self.pid,\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n.C:\\Users\\DeskMateLab\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\subprocess.py:1141: ResourceWarning: subprocess 1796 is still running\n  _warn(\"subprocess %s is still running\" % self.pid,\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n.........................................................................................\n----------------------------------------------------------------------\nRan 417 tests in 48.704s\n\nOK"
+      },
+      "baseline_outcome": "passed",
+      "mutated": {
+        "returncode": 1,
+        "timed_out": false,
+        "output_tail": "    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'CURSOR PROBE 20261128 ALPHA\\rBRAVO LINE TWO CHARLIE\\rXABDELTA LAST' != 'XABDELTA LAST'\n- CURSOR PROBE 20261128 ALPHA\n- BRAVO LINE TWO CHARLIE\n  XABDELTA LAST\n\n\n======================================================================\nFAIL: test_measured_maximum_note_is_65_rows_of_42_characters (test_corkboard.CorkboardTests.test_measured_maximum_note_is_65_rows_of_42_characters)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\DeskMateLab\\sources\\deskmate-formats\\.worktrees\\ci-opt-003-selective-testing\\tests\\portable\\test_corkboard.py\", line 56, in test_measured_maximum_note_is_65_rows_of_42_characters\n    self.assertEqual(len(note.rows), 65)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\nAssertionError: 1 != 65\n\n----------------------------------------------------------------------\nRan 417 tests in 46.405s\n\nFAILED (failures=3)"
+      },
+      "mutated_outcome": "assertion-failure",
+      "restored": true,
+      "disposition": "detected"
+    },
+    {
+      "id": "draw-palette-size",
+      "group": "draw",
+      "changed_path": "src/deskmate_formats/draw.py",
+      "mutation": {
+        "find": "PALETTE_SIZE = 64",
+        "replace": "PALETTE_SIZE = 65"
+      },
+      "defect": "the stored palette size no longer matches the measured format",
+      "selected_module_count": 25,
+      "baseline": {
+        "returncode": 0,
+        "timed_out": false,
+        "output_tail": "......C:\\Users\\DeskMateLab\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\subprocess.py:1141: ResourceWarning: subprocess 5652 is still running\n  _warn(\"subprocess %s is still running\" % self.pid,\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n...........................C:\\Users\\DeskMateLab\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\subprocess.py:1141: ResourceWarning: subprocess 5076 is still running\n  _warn(\"subprocess %s is still running\" % self.pid,\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n.C:\\Users\\DeskMateLab\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\subprocess.py:1141: ResourceWarning: subprocess 10380 is still running\n  _warn(\"subprocess %s is still running\" % self.pid,\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n.C:\\Users\\DeskMateLab\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\subprocess.py:1141: ResourceWarning: subprocess 7788 is still running\n  _warn(\"subprocess %s is still running\" % self.pid,\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n......C:\\Users\\DeskMateLab\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\subprocess.py:1141: ResourceWarning: subprocess 2360 is still running\n  _warn(\"subprocess %s is still running\" % self.pid,\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n........................s..........................................................................................\n----------------------------------------------------------------------\nRan 554 tests in 58.490s\n\nOK (skipped=1)"
+      },
+      "baseline_outcome": "passed",
+      "mutated": {
+        "returncode": 1,
+        "timed_out": false,
+        "output_tail": "  File \"C:\\DeskMateLab\\sources\\deskmate-formats\\.worktrees\\ci-opt-003-selective-testing\\src\\deskmate_formats\\draw.py\", line 47, in parse_bytes\n    raise graphics.GraphicsFormatError('inconsistent FIG form or palette extent')\ndeskmate_formats.graphics.GraphicsFormatError: inconsistent FIG form or palette extent\n\nThe above exception was the direct cause of the following exception:\n\ndeskmate_formats.preservation.model.PreservationError: draw reader rejected the source: inconsistent FIG form or palette extent\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"C:\\DeskMateLab\\sources\\deskmate-formats\\.worktrees\\ci-opt-003-selective-testing\\tests\\portable\\test_preservation.py\", line 213, in test_draw_native_palette_and_opaque_elements\n    with self.assertRaisesRegex(PreservationError, 'extended element exceeds its record'):\n         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: \"extended element exceeds its record\" does not match \"draw reader rejected the source: inconsistent FIG form or palette extent\"\n\n----------------------------------------------------------------------\nRan 554 tests in 57.098s\n\nFAILED (failures=73, errors=100, skipped=1)"
+      },
+      "mutated_outcome": "assertion-failure",
+      "restored": true,
+      "disposition": "detected"
+    }
+  ]
+}
