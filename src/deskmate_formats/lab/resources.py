@@ -132,7 +132,13 @@ STALE_STATES = frozenset(("stale", "abandoned", "uncertain"))
 _CAMPAIGN = re.compile(r"[a-z0-9][a-z0-9-]{0,63}")
 _CONTROLLER = re.compile(r"[a-z0-9][a-z0-9-]{0,63}")
 _COMMIT = re.compile(r"[a-f0-9]{40}")
-_BRANCH = re.compile(r"[a-z0-9][a-z0-9/_-]{0,127}")
+#: A branch name is attribution, not identity: it is printed in a sanitized
+#: listing and is never resolved as a path or compared as a resource. Git branch
+#: names legitimately carry uppercase (`freebuff/format-FR01B-...`), and refusing
+#: them forced a campaign to misreport its branch or invent an alias, so case is
+#: admitted here while every other constraint stays: no leading separator, no
+#: whitespace, no other punctuation, and the same 128-character bound.
+_BRANCH = re.compile(r"[A-Za-z0-9][A-Za-z0-9/_-]{0,127}")
 _NAME = re.compile(r"[a-z][a-z0-9-]{0,15}:.{0,260}")
 _LABEL = re.compile(r"[a-z0-9][a-z0-9.-]{0,31}")
 

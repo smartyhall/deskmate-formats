@@ -32,6 +32,32 @@ The initial supplemental receipt contract (schema version 1) includes:
 
 ## Receipts
 
+- [Laboratory maintenance 001 completion](freebuff-lab-maintenance-001-20261208-completion.json)
+  — receipt for the
+  [installed controller reconciliation](../../research/lab-maintenance-001.md). The
+  shared installation was replaced from reviewed `main` commit `552e9dc`: three of six
+  launch modules were stale before (two at the revision before PR #276, one at a third
+  revision) and none is stale after, with installation digests `fef76a16…` and
+  `a38bacf5…`. Measurements are the same 15 portable laboratory tests passing against
+  the installed package, 13 new provenance tests, two new branch-identity regressions
+  and one verified rollback artifact. No emulator was launched, no reservation was
+  taken or released, no sealed baseline was modified and no other campaign was
+  displaced. Token, credit and allowance figures remain unknown and absent rather than
+  inferred; the preflight command this campaign added is absent from the controller
+  installed today and becomes available on the next controlled reinstall.
+- [Laboratory maintenance 001 review correction](freebuff-lab-maintenance-001-20261210-review.json)
+  — receipt for the review-correction checkpoint on
+  [installed controller reconciliation](../../research/lab-maintenance-001.md#12-final-review-revision--a-checkout-is-not-verification).
+  The branch is reconciled with `origin/main` `c2be275`, which preserves the reviewed
+  artifact-action migration from PR #283. A hosted test that asserted the absence of
+  the temporary installation root now asserts the absence of the private registry
+  locator, and a `direct_url.json` regression keeps a private wheel location out of
+  the report. A checkout comparison now receives the non-qualifying `checkout`
+  verdict, and a regression shows a matching checkout beside a stale synthetic
+  installation cannot qualify it. Measurements are the 45 passing focused tests (23
+  provenance), ruff, `reuse lint` over 2,627 files and the repository audit; zero
+  installations, emulator launches or reservations. Token, credit and allowance
+  figures remain unknown and absent rather than inferred.
 - [Concurrent emulator laboratory 004 second review corrections](freebuff-concurrent-lab-004-20261204-review-corrections.json)
   — receipt for the second independent-review round on the
   [report 004](../../research/concurrent-emulator-laboratory-004.md#12-second-review-correction-2026-12-04)
