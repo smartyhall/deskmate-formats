@@ -23,6 +23,7 @@ from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 
@@ -31,6 +32,10 @@ import ci_test_dependencies as dependencies
 import run_ci_selection
 
 ROOT = Path(__file__).resolve().parents[1]
+
+_TAIL_LINES = 20
+_TAIL_CHARS = 4000
+_FAILURE_SUMMARY = re.compile(r"^FAILED \(([^)]*)\)", re.MULTILINE)
 
 CONTROLS = (
     {
@@ -73,6 +78,93 @@ def selection_for(path: str) -> list[str]:
     return selection["modules"]
 
 
+def text_value(value: object) -> str:
+    """Return captured output as text.
+
+    ``subprocess.run(text=True)`` still hands ``TimeoutExpired`` byte strings on
+    some interpreters. A byte value would make the evidence file unserialisable
+    exactly when a timeout is the result worth recording, so every capture is
+    decoded before it is stored.
+    """
+    if value is None:
+        return ""
+    if isinstance(value, bytes):
+        return value.decode("utf-8", "replace")
+    return str(value)
+
+
+def output_tail(value: object) -> str:
+    """Return a bounded, text-only tail of captured output."""
+    lines = text_value(value).strip().splitlines()[-_TAIL_LINES:]
+    return "\n".join(lines)[-_TAIL_CHARS:]
+
+
+def execute(
+    command: list[str], timeout: int,
+    environment: dict[str, str] | None = None,
+) -> dict:
+    """Run a command and return a JSON-serialisable result."""
+    try:
+        # The selected tests emit CP437 bytes. Decoding with the host locale
+        # (cp1252 on this host) kills the reader thread and loses the output that
+        # classifies the result, so decoding is explicit and lossy rather than
+        # locale-dependent.
+        completed = subprocess.run(
+            command, cwd=ROOT, capture_output=True, text=True,
+            encoding="utf-8", errors="replace",
+            env=environment, timeout=timeout,
+        )
+    except subprocess.TimeoutExpired as expired:
+        # A mutation that hangs the selected suite is a real finding, but it is
+        # not the same finding as an assertion failure, so it is recorded as a
+        # timeout rather than as a clean failure.
+        return {
+            "returncode": None,
+            "timed_out": True,
+            "output_tail": output_tail(expired.stderr or expired.stdout),
+        }
+    return {
+        "returncode": completed.returncode,
+        "timed_out": False,
+        "output_tail": output_tail(completed.stderr),
+    }
+
+
+def outcome(result: dict) -> str:
+    """Classify one run without conflating its failure modes."""
+    if result.get("timed_out"):
+        return "timeout"
+    if result.get("returncode") == 0:
+        return "passed"
+    tail = result.get("output_tail") or ""
+    if "ModuleNotFoundError" in tail or "No module named" in tail:
+        return "unavailable-environment"
+    match = _FAILURE_SUMMARY.search(tail)
+    if match is not None and re.search(r"\bfailures=[1-9]\d*", match.group(1)):
+        # One or more assertions failed. An unrelated error in the same run does
+        # not hide that detection, but a run with errors only does not count.
+        return "assertion-failure"
+    return "execution-error"
+
+
+def disposition(baseline: dict, mutated: dict | None) -> str:
+    """Return a control's disposition from what the two runs actually did.
+
+    ``detected`` means the unmutated selection passed and the mutated selection
+    failed a relevant assertion. A timeout, an execution error or an import
+    failure is recorded as itself: none of them demonstrates that an assertion
+    caught the defect.
+    """
+    if mutated is None or outcome(baseline) != "passed":
+        return "unavailable"
+    found = outcome(mutated)
+    if found == "assertion-failure":
+        return "detected"
+    if found == "passed":
+        return "missed"
+    return found
+
+
 def run(modules: list[str], timeout: int) -> dict:
     # Same execution semantics as the selected-scope runner: bare module names,
     # with ``tests/portable`` on the path so portable sibling imports resolve.
@@ -85,26 +177,7 @@ def run(modules: list[str], timeout: int) -> dict:
     environment["PYTHONPATH"] = os.pathsep.join([
         environment["PYTHONPATH"], str(ROOT / "src"),
     ])
-    try:
-        completed = subprocess.run(
-            [sys.executable, "-m", "unittest", *names],
-            cwd=ROOT, capture_output=True, text=True, env=environment,
-            timeout=timeout,
-        )
-    except subprocess.TimeoutExpired as expired:
-        # A mutation that hangs the selected suite is a detected defect, but it is
-        # recorded as a timeout rather than as a clean failure so the distinction
-        # survives into the evidence.
-        return {
-            "returncode": None,
-            "timed_out": True,
-            "output_tail": (expired.stderr or "")[-400:],
-        }
-    return {
-        "returncode": completed.returncode,
-        "timed_out": False,
-        "output_tail": "\n".join(completed.stderr.strip().splitlines()[-6:]),
-    }
+    return execute([sys.executable, "-m", "unittest", *names], timeout, environment)
 
 
 class _DirectSelectionOnly(dependencies.DependencyGraph):
@@ -173,32 +246,36 @@ def reverse_dependency_control(timeout: int) -> dict:
         mutated_without = run(removed, timeout)
     finally:
         path.write_bytes(original)
-    detected = baseline["returncode"] == 0 and (
-        mutated["timed_out"] or mutated["returncode"] != 0
-    )
+    found = disposition(baseline, mutated)
     # The control must fail when the reverse-dependency behaviour is removed:
     # without the dependent module in the selection the defect goes unseen.
     removal_matters = (
         removed_selection
-        and removed_baseline["returncode"] == 0
-        and not mutated_without["timed_out"]
-        and mutated_without["returncode"] == 0
+        and outcome(removed_baseline) == "passed"
+        and outcome(mutated_without) == "passed"
     )
+    if found == "detected" and not removal_matters:
+        # The mutation was caught, but not because of the behaviour under test.
+        found = "control-invalid"
+    restored = path.read_bytes() == original
+    if not restored:
+        found = "restore-failed"
     result.update({
         "baseline": baseline,
+        "baseline_outcome": outcome(baseline),
         "mutated": mutated,
+        "mutated_outcome": outcome(mutated),
         "without_reverse_dependencies": {
             "selection_includes_dependent": False,
             "baseline": removed_baseline,
+            "baseline_outcome": outcome(removed_baseline),
             "mutated": mutated_without,
+            "mutated_outcome": outcome(mutated_without),
         },
-        "restored": path.read_bytes() == original,
-        "detected": detected,
+        "restored": restored,
+        "detected": found == "detected",
         "removal_of_reverse_dependencies_misses_the_defect": removal_matters,
-        "disposition": (
-            "detected" if detected and removal_matters
-            and path.read_bytes() == original else "missed"
-        ),
+        "disposition": found,
     })
     return result
 
@@ -238,12 +315,11 @@ def main(argv: list[str] | None = None) -> int:
             mutated = run(modules, arguments.timeout)
         finally:
             path.write_bytes(original)
-        detected = bool(
-            baseline["returncode"] == 0
-            and (mutated["timed_out"] or mutated["returncode"] != 0)
-        )
+        found = disposition(baseline, mutated)
         restored = path.read_bytes() == original
-        if not (detected and restored):
+        if not restored:
+            found = "restore-failed"
+        if found != "detected":
             failed += 1
         results.append({
             "id": control["id"],
@@ -253,9 +329,11 @@ def main(argv: list[str] | None = None) -> int:
             "defect": control["defect"],
             "selected_module_count": len(modules),
             "baseline": baseline,
+            "baseline_outcome": outcome(baseline),
             "mutated": mutated,
+            "mutated_outcome": outcome(mutated) if mutated is not None else "not-run",
             "restored": restored,
-            "disposition": "detected" if detected and restored else "missed",
+            "disposition": found,
         })
         print(
             f"{control['id']:32s} modules={len(modules):3d} "

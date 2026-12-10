@@ -136,7 +136,8 @@ def validate(manifest_path: Path, head: str) -> subprocess.CompletedProcess[str]
     environment.pop("GITHUB_OUTPUT", None)
     return subprocess.run(
         [sys.executable, "tools/ci_scope.py", "validate"],
-        cwd=ROOT, capture_output=True, text=True, env=environment,
+        cwd=ROOT, capture_output=True, text=True,
+        encoding="utf-8", errors="replace", env=environment,
     )
 
 
@@ -166,6 +167,8 @@ def run_scenario(scenario: dict, manifest_path: Path, head: str) -> dict:
         cwd=ROOT,
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
         env=dict(os.environ),
     )
     record.update({
@@ -237,7 +240,12 @@ def main(argv: list[str] | None = None) -> int:
             if manifest is not None and name in manifest["selection"]["modules"]
         ]
         problems = []
-        expected_validation = 1 if scenario["expect"] == "validate-refused" else 0
+        # A malformed or inconsistent manifest must fail validation, whether the
+        # scenario calls that a refusal or a validation refusal. A full-suite
+        # manifest is valid and is refused by the runner instead.
+        expected_validation = (
+            1 if scenario["expect"] in ("refused", "validate-refused") else 0
+        )
         if record["validation_exit_code"] != expected_validation:
             problems.append(
                 f"validation exit {record['validation_exit_code']}, expected "

@@ -281,6 +281,26 @@ def imported_names(
     return found
 
 
+def _package_initializers(names: set[str], known: set[str]) -> set[str]:
+    """Return every known package initializer these imports execute.
+
+    Importing a leaf module such as ``calendar/personal.py`` runs each package
+    initializer above it first, and a package initializer can change behaviour
+    for every consumer below it. A leaf-only edge would miss that: a change
+    confined to a package ``__init__.py`` would then reach no test at all. Each
+    known dotted prefix is recorded, so absolute imports, relative imports and
+    literal dynamic imports all obtain the same initializer edges.
+    """
+    found: set[str] = set()
+    for name in names:
+        parts = name.split(".")
+        for cut in range(len(parts) - 1, 0, -1):
+            candidate = ".".join(parts[:cut])
+            if candidate in known:
+                found.add(candidate)
+    return found
+
+
 def _strings(tree: ast.Module) -> list[str]:
     values: list[str] = []
     for node in ast.walk(tree):
@@ -494,7 +514,11 @@ class DependencyGraph:
             edges |= _file_mentions(loads, self.helpers)
             edges |= _file_mentions(loads, self.tools)
             edges |= _file_mentions(loads, self.fixture_modules)
-            self.dependencies[name] = edges
+            edges.discard(name)
+            # A module also executes its own package initializers when imported.
+            self.dependencies[name] = edges | _package_initializers(
+                edges | {name}, known,
+            )
             self.strings[name] = strings
             self.paths[name] = _path_prefixes(strings)
             self.unresolved[name] = _unresolved(tree, text, targets)
@@ -515,7 +539,9 @@ class DependencyGraph:
                 edges |= _file_mentions(loads, self.tools)
                 edges |= _file_mentions(loads, self.fixture_modules)
                 edges.discard(name)
-                self.dependencies[name] = edges
+                self.dependencies[name] = edges | _package_initializers(
+                    edges, known,
+                )
                 self.strings[name] = strings
                 self.paths[name] = _path_prefixes(strings)
                 self.unresolved[name] = _unresolved(tree, text, targets)

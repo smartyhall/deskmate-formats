@@ -471,8 +471,9 @@ named pull request, and are labelled `kind: paths` in the evidence.
 
 ### 13.4 Qualification status
 
-Local: see `docs/evidence/ci-opt-003-selected-execution-qualification-20261208.json`
-and `docs/evidence/ci-opt-003-selection-mutations-reverse-dependency-20261208.json`.
+Local qualification evidence is recorded again in §14.4
+(`docs/evidence/ci-opt-003-selected-execution-qualification-20261210.json` and
+`docs/evidence/ci-opt-003-selection-mutations-20261210.json`).
 Hosted: not exercised. The procedure is
 `docs/ci/hosted-qualification-procedure.md`. Reduced routing must not be described
 as qualified, nor enabled by policy change, until a real pull request has passed
@@ -483,3 +484,196 @@ documentation consumer) blocks for more than 90 seconds on this host with no liv
 S2 peer, so a documentation or Calendar selection cannot complete here without a
 timeout. That is an environment limit, not a selection result; it is recorded
 rather than hidden, and this host exercised only CPython 3.13.
+
+## 14. Correction 2026-12-10
+
+This revision integrates current `main` and corrects the three remaining
+independent-review findings that affected executed correctness rather than
+selection construction. No reduction rule was widened, and no required context,
+branch-protection rule or merge policy was changed.
+
+### 14.1 Integration of the artifact-action migration
+
+The branch was merged with `origin/main` `c2be275` (merge of PR #283, the
+reviewed artifact-action migration) at merge commit `1d77f80`. The merge keeps
+both project-status entries and both sides of the workflow test module. The
+reviewed pins are unchanged and still asserted: `upload-artifact`
+`cf430e030ddbb5b0abf93d22962f4752f3646cd9` (`v7.0.2`),
+`download-artifact` `9000827ccba6bdab643e8b6fd33ac0654aef8333` (`v8.0.2`) and
+`upload-pages-artifact` `fc324d3547104276b827a68afc52ff2a11cc49c9` (`v5.0.0`).
+The artifact contract test and the mutable-tag refusal run on every workflow.
+
+### 14.2 Package initializers are import dependencies
+
+Import resolution recorded the leaf module an import names and stopped there.
+Python executes each parent package initializer first, so a change confined to
+`src/deskmate_formats/calendar/__init__.py` selected **no** Calendar test:
+`test_calendar` and `test_calendar_sdk` execute that initializer through their
+submodule imports, but the graph gave them no edge to it. `_package_initializers`
+now adds every known dotted prefix of every resolved import, including the
+importing module's own package. It applies to static absolute imports, relative
+imports, package-qualified test and tool imports, and literal dynamic loads
+(`importlib.import_module`, `spec_from_file_location` and the other supported
+calls). A shape that still cannot be resolved keeps the existing conservative
+treatment: the test runs in every selection, and any change the classifier cannot
+justify narrowly runs the full suite.
+
+Regression coverage:
+
+- `test_package_initializer_change_requires_its_calendar_consumers` uses the real
+  repository: a change to `calendar/__init__.py` classifies as `format-isolated`
+  `calendar` and requires `test_calendar` and `test_calendar_sdk`;
+- synthetic graphs cover an absolute leaf import, a relative import and a literal
+  dynamic leaf import, each selecting its consumer from an initializer-only
+  change;
+- the existing unresolved-shape tests still require the six unresolved modules in
+  every selection.
+
+Recomputed at this revision: **170** portable modules; a Calendar change selects
+**47** modules and a documentation change **18** (was 45 and 17 before this
+correction and the main integration). The increase is not a rule change. Two new
+selection-test modules and one archival test module joined the inventory; the
+selection tools already record a dependency on every package initializer through
+the `"__init__.py"` file-name literal they contain, so those modules follow a
+Calendar change. That is conservative over-selection, not under-selection.
+
+### 14.3 Replay availability is not success
+
+`tools/ci_selection_replay.py` recorded an absent historical revision as
+`unavailable` and then exited zero whenever no case *disagreed*. In a shallow
+clone, an entirely unavailable replay therefore looked like a successful one.
+The command now writes a `qualification` block (`requested`, `available` and
+`unavailable` counts, `complete`, `qualified`) and exits zero only when every
+requested case replayed **and** agreed with its reviewed expectation. An empty
+case list fails. `--permissive` remains available for diagnostics, exits with
+status **2** and labels the evidence `permissive: true`, `qualified: false` and
+`complete: false`, so its output cannot be read as qualification.
+
+Regression coverage: `tests/portable/test_ci_selection_replay.py` covers an
+unavailable case in an otherwise successful replay, an entirely unavailable
+dataset, a genuine success, a disagreement, the permissive mode and an empty
+file.
+
+Recomputed with all 15 reviewed cases available: **15 of 15** agree, and the
+regenerated evidence is
+`docs/evidence/ci-opt-003-selection-replay-20261210.json`.
+
+### 14.4 Mutation results carry their failure mode
+
+`TimeoutExpired.stderr` is byte-valued even under `text=True` on this
+interpreter, so a timed-out mutation reached `json.dumps` as bytes and lost the
+whole evidence file. Captured output is now decoded before storage, bounded to
+the last 20 lines, and classified:
+
+| Outcome | Meaning |
+| --- | --- |
+| `passed` | the run completed and every selected test passed |
+| `assertion-failure` | unittest reported `FAILED (failures=…)` with no errors |
+| `timeout` | the run exceeded its bound |
+| `unavailable-environment` | the run failed to import a selected module |
+| `execution-error` | any other non-zero run, including unittest errors |
+
+A control is `detected` only when the unmutated selection passed and the mutated
+selection produced an `assertion-failure`. A timeout, an execution error or an
+unavailable environment is recorded as itself and fails the control; the earlier
+code counted a timeout as detection. The reverse-dependency control additionally
+requires the removed-selection mutation to pass unchanged; otherwise it is
+`control-invalid`, not `detected`.
+
+Regression coverage: `tests/portable/test_ci_selection_mutation_check.py` covers
+the assertion/timeout/import/execution classifications, the dispositions, a
+child that writes non-UTF-8 bytes to stderr, and a timed-out child that writes to
+stderr and must still serialise.
+
+A second decoding defect was found while qualifying, in the harness rather than
+the classifier: `subprocess.run(text=True)` decoded test output with the host
+locale (cp1252), and the selected tests emit CP437 bytes. The reader thread died,
+the captured output was lost and a real assertion failure was misclassified as
+an execution error. Both `tools/ci_selection_mutation_check.py` and
+`tools/qualify_selected_execution.py` now decode explicitly as UTF-8 with
+replacement, so hostile bytes cannot erase the result. The qualification harness
+also expected validation to *pass* for a malformed manifest; that expectation was
+wrong (a malformed manifest must fail validation) and is corrected.
+
+Recomputed controls on this revision:
+
+| Control | Selected modules | Baseline | Mutated | Disposition |
+| --- | --- | --- | --- | --- |
+| `corkboard-row-terminator` | 16 | passed | `assertion-failure` | **detected** |
+| `draw-palette-size` | 25 | passed | `assertion-failure` | **detected** |
+| `telecom-test-helper-consumer` | 15 | passed | `assertion-failure` | **detected**, and the same mutation passes when reverse-dependency selection is removed |
+| `calendar-index-header-size` | 47 | — | — | **deferred**: an earlier run exceeded the 600 s per-run bound on this host, so it is recorded as not completed, not as detection |
+
+The reverse-dependency control also confirms `test_telecom_verify_transfer` is in
+the 15-module selection and that the mutated provider passes when the consumer is
+removed, so the detection is caused by the behaviour under test.
+
+### 14.5 Local selective execution actually occurs
+
+The qualification harness executes the production runner, not a copy of it.
+Each scenario builds a manifest with `tools/ci_scope.py`, validates it with the
+same `validate` command the required context runs (with `EVENT_NAME`,
+`EXPECTED_PORTABLE` and `GITHUB_SHA` set), then runs
+`python tools/run_ci_selection.py --manifest …` in a subprocess and records what
+ran. Recomputed on this revision (CPython 3.13.17, Windows):
+
+| Scenario | Category | Mode | Selected / omitted | Tests run | Exit | Wall |
+| --- | --- | --- | --- | --- | --- | --- |
+| Draw source change | `format-isolated` | selected | 25 / 145 | 554 | 0 | 80.0 s |
+| Changed telecom test helper | `format-isolated` | selected | 15 / 155 | 404 | 0 | 67.3 s |
+| Calendar + packaging | `non-site` | full suite | 170 / 0 | 0 | 1 | 0.2 s |
+| Malformed manifest | — | — | — | 0 | 1 | 0.2 s |
+| Inconsistent manifest | `format-isolated` | selected (tampered) | 47 / 0 | 0 | — | 0.0 s |
+
+The two reduced runs are the evidence this campaign previously lacked: a
+classified change selected a subset, the validator approved that subset, and the
+runner executed exactly those modules and passed. The telecom case also proves
+the reverse-dependency fix end to end: the selection contains both
+`test_telecom_fatdisk` and its consumer `test_telecom_verify_transfer`. The three
+refusals show the fail-closed side: a full-suite manifest is refused by the
+reduced runner, a malformed manifest is refused before any test, and a tampered
+reduced manifest is refused by validation.
+
+**Demonstrated versus proposed.** Demonstrated: the selected-scope execution
+path, manifest validation, import semantics, omission accounting and refusal
+paths on one host and interpreter. Proposed and unproven: the same behaviour on
+the four hosted required contexts, the other Python version, hosted artifact
+upload/download, and job-level gating and summaries. Those belong to the hosted
+procedure and the integration reviewer.
+
+### 14.6 Hosted status and the conservative fallback
+
+Hosted reduced execution remains **not exercised**. This pull request changes CI
+infrastructure, so its own diff classifies as `non-site` and runs the full suite;
+a green full run cannot qualify the reduced path. No workflow was dispatched, no
+disposable pull request was created, and branch protection, required jobs and
+merge policy are unchanged.
+
+Until a real pull request passes
+[the hosted procedure](../ci/hosted-qualification-procedure.md) in all four
+required contexts, reduced routing stays unqualified. The conservative
+full-suite fallback therefore remains the answer for anything the classifier
+cannot justify (fixtures, deletions, shared modules, Supervisor and packaging
+code, CI infrastructure, licensing, mixed and unknown paths), and a change that
+cannot be resolved must still select everything. Claiming otherwise would report
+a scope that was never checked.
+
+### 14.7 Verification record (2026-12-10)
+
+CPython 3.13.17 on Windows, `PYTHONPATH=src`, campaign virtual environment:
+
+| Check | Result |
+| --- | --- |
+| `test_ci_scope`, `test_ci_test_dependencies`, `test_ci_selection_replay`, `test_ci_selection_mutation_check`, `test_ci_selection_manifest`, `test_ci_workflows`, `test_ci_selected_runner` | **133 tests, OK** |
+| `ruff check src tests/portable tools` | **all checks passed** |
+| `tools/audit_repository.py` | **exit 0** |
+| `reuse lint` | **compliant, 2642 / 2642 files** |
+| replay | **15 of 15 pass; `complete` and `qualified` true** |
+| mutation controls | **2 semantic controls and the reverse-dependency control detected; Calendar deferred** |
+| selected-execution qualification | **5 of 5 scenarios met** |
+| full portable suite | **not run locally**; hosted CI runs it on the pull request |
+| hosted reduced execution | **not exercised**; the procedure and the four required contexts stay with the integration reviewer |
+
+Only CPython 3.13 was available on this host, so the Python 3.14 matrix legs and
+the Ubuntu legs were not exercised locally. That limitation is unchanged from the
+earlier revision and is not a claim about those contexts.

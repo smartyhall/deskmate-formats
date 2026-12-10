@@ -1,6 +1,6 @@
 # Project status — DeskMate formats
 
-## Documentation-aware and format-specific CI selection — 2026-12-07
+## Documentation-aware and format-specific CI selection — 2026-12-10
 
 The [CI-OPT-003 campaign](docs/research/ci-opt-003-selective-testing-20261207.md)
 implements Phase 1b of the CI performance plan on a review branch. A new
@@ -8,8 +8,8 @@ dependency inventory (`tools/ci_test_dependencies.py`) derives every portable
 test's source, helper, fixture and path-literal dependencies and marks the six
 shapes it cannot resolve as required by every selection; the classifier
 (`tools/ci_scope.py`, selection-manifest schema 2) can therefore narrow a diff to
-the documentation consumers (17 of 166 modules) or to one qualified format
-group's reverse import closure (15–45 modules) and recomputes that selection from
+the documentation consumers (18 of 170 modules) or to one qualified format
+group's reverse import closure (15–47 modules) and recomputes that selection from
 the recorded changed paths before a required context runs anything. Fifteen
 replayed cases, including PR #275 and #276, agree with their reviewed
 expectations. Fixtures, deletions, shared modules, Supervisor code, packaging, CI
@@ -18,16 +18,24 @@ paths still run the whole inventory, and scheduled and manual runs never reduce
 it. The four required contexts, the nightly schedule, the manual full dispatch,
 REUSE and the repository audit are unchanged.
 
-The 2026-12-08 correction fixed two executed-correctness defects found in review:
-the selected-scope runner now imports modules under the bare identity ordinary
-discovery uses (a Calendar-only selection no longer fails on `synthetic` or
-`calendar_corpus`), and a changed portable test module is now a dependency seed,
-so tests reusing its helpers are selected. Replayed cases were recomputed rather
-than reused. Local selected-scope execution is qualified on CPython 3.13 only
-and `test_supervisor_s2_live` blocks on this host without a live S2 peer; hosted
-reduced execution is **not** qualified, and
-[the hosted procedure](docs/ci/hosted-qualification-procedure.md) must pass in
-all four required contexts before reduced routing is enabled. Nothing is merged.
+The 2026-12-10 correction integrated `origin/main`, including the reviewed
+artifact-action migration from PR #283, without moving the upload/download pins,
+and fixed three executed-correctness findings from independent review. Import
+resolution now records the parent package initializers a leaf import executes, so
+a change confined to a package `__init__.py` reaches its consumers; the replay
+exits successfully only when every requested case replayed and agreed, and its
+`--permissive` mode is labelled diagnostic and exits 2; and mutation evidence
+decodes timed-out output and separates an assertion failure from a timeout, an
+execution error and an unavailable environment. Local selective execution is
+demonstrated through the validated runner: a Draw change selected 25 of 170
+modules (552 tests) and a changed telecom helper selected 15 (404 tests), while
+full-suite, malformed and inconsistent manifests were refused. Only CPython 3.13
+on Windows was exercised, `test_supervisor_s2_live` still blocks documentation
+and Calendar selections on this host, and hosted reduced execution is **not**
+qualified; [the hosted procedure](docs/ci/hosted-qualification-procedure.md) must
+pass in all four required contexts before reduced routing is described as
+qualified, and the conservative full-suite fallback stays in force. Nothing is
+merged.
 
 ## CI artifact actions — reviewed migration — 2026-12-08
 

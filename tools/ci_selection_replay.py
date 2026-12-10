@@ -8,11 +8,17 @@ checks and every disagreement with the reviewed expectation. It never repairs a
 disagreement: an unexpected classification is a finding, not something to
 explain away.
 
+A case whose revisions are absent from this clone is recorded as ``unavailable``.
+That is not a pass: the command exits non-zero unless every requested case
+replays and agrees with its expectation, so an incomplete run cannot be read as
+a successful qualification. ``--permissive`` exists for diagnostics in a shallow
+clone; it still exits with status 2 and labels the evidence as diagnostic-only.
+
 Usage::
 
     python tools/ci_selection_replay.py \
         --cases docs/ci/selection-replay-cases.json \
-        --output /tmp/replay.json
+        --output /tmp/replay.json [--permissive]
 """
 # SPDX-FileCopyrightText: Copyright (c) 2026 Michael A. Hall
 # SPDX-License-Identifier: GPL-3.0-or-later
@@ -73,7 +79,9 @@ def replay(case: dict) -> dict:
     try:
         paths = changed_paths(case)
     except (LookupError, subprocess.CalledProcessError) as error:
+        # An absent revision is a missing measurement, not a passing case.
         result["disposition"] = "unavailable"
+        result["available"] = False
         result["error"] = str(error)
         return result
 
@@ -112,6 +120,7 @@ def replay(case: dict) -> dict:
         disagreements.extend(f"manifest validation: {problem}" for problem in problems)
 
     result.update({
+        "available": True,
         "changed_paths": paths,
         "changed_path_count": len(paths),
         "category": classification["category"],
@@ -135,14 +144,26 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cases", required=True)
     parser.add_argument("--output", required=True)
+    parser.add_argument(
+        "--permissive",
+        action="store_true",
+        help=(
+            "diagnostics only: allow unavailable cases, still exit 2 and label "
+            "the evidence as not a qualification"
+        ),
+    )
     arguments = parser.parse_args(argv)
     document = json.loads(Path(arguments.cases).read_text(encoding="utf-8"))
-    results = [replay(case) for case in document["cases"]]
+    cases = document["cases"]
+    results = [replay(case) for case in cases]
     dispositions: dict[str, int] = {}
     for result in results:
         dispositions[result["disposition"]] = (
             dispositions.get(result["disposition"], 0) + 1
         )
+    unavailable = dispositions.get("unavailable", 0)
+    complete = bool(results) and unavailable == 0
+    qualified = complete and dispositions.get("pass", 0) == len(results)
     output = {
         "schema_version": 1,
         "generated_at_utc": datetime.now(timezone.utc).strftime(
@@ -155,6 +176,21 @@ def main(argv: list[str] | None = None) -> int:
             "contract_tests": list(ci_test_dependencies.CONTRACT_TESTS),
         },
         "dispositions": dispositions,
+        "qualification": {
+            "requested_cases": len(results),
+            "available_cases": len(results) - unavailable,
+            "unavailable_cases": unavailable,
+            "complete": complete,
+            "qualified": qualified,
+            "permissive": arguments.permissive,
+            "basis": (
+                "every requested case replayed and agreed with its reviewed "
+                "expectation"
+                if qualified
+                else "not a successful qualification: at least one case is "
+                "unavailable, disagrees or was not requested"
+            ),
+        },
         "results": results,
     }
     Path(arguments.output).write_text(
@@ -164,7 +200,29 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{result['disposition']:12s} {result['id']}")
         for disagreement in result.get("disagreements", []):
             print(f"    {disagreement}")
-    return 0 if dispositions.get("disagreement", 0) == 0 else 1
+        if result["disposition"] == "unavailable":
+            print(f"    unavailable: {result.get('error', 'revision not present')}")
+    if qualified:
+        return 0
+    if not results:
+        print("No replay cases were requested; nothing was qualified.", file=sys.stderr)
+        return 1
+    if arguments.permissive and dispositions.get("disagreement", 0) == 0:
+        print(
+            "DIAGNOSTIC ONLY: " + str(unavailable) + " of " + str(len(results))
+            + " case(s) could not be replayed. This run is not a successful "
+            "qualification and the evidence records it as incomplete.",
+            file=sys.stderr,
+        )
+        return 2
+    if unavailable:
+        print(
+            "Replay incomplete: " + str(unavailable) + " of " + str(len(results))
+            + " case(s) are unavailable in this clone. Use --permissive only for "
+            "diagnostics; it cannot qualify the replay.",
+            file=sys.stderr,
+        )
+    return 1
 
 
 if __name__ == "__main__":

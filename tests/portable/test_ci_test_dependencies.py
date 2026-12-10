@@ -75,6 +75,25 @@ class InventoryCoverageTests(unittest.TestCase):
         self.assertIn("test_telecom_verify_transfer", required)
         self.assertIn("test_repository_audit", required)
 
+    def test_package_initializer_change_requires_its_calendar_consumers(self):
+        # Importing ``calendar.personal`` executes ``calendar/__init__.py``
+        # first, so a change confined to that initializer reaches every Calendar
+        # consumer. A leaf-only edge would select none of them.
+        self.assertIn(
+            "deskmate_formats.calendar",
+            GRAPH.dependencies["deskmate_formats.calendar.personal"],
+        )
+        self.assertEqual(
+            GRAPH.group_for(["src/deskmate_formats/calendar/__init__.py"]),
+            "calendar",
+        )
+        required = GRAPH.required_tests(
+            ["src/deskmate_formats/calendar/__init__.py"]
+        )
+        for name in ("test_calendar", "test_calendar_sdk"):
+            with self.subTest(name=name):
+                self.assertIn(name, required)
+
     def test_prose_change_requires_documentation_consumers_only(self):
         required = GRAPH.required_tests(
             ["docs/research/ci-performance-baseline-001-20261129.md"]
@@ -201,6 +220,63 @@ class SyntheticGraphTests(unittest.TestCase):
         self.assertIn("test_app", graph.required_tests(
             ["src/deskmate_formats/app/codec.py"]
         ))
+
+    def test_absolute_leaf_import_requires_each_package_initializer(self):
+        graph = self.build({
+            "src/deskmate_formats/__init__.py": "",
+            "src/deskmate_formats/app/__init__.py": "",
+            "src/deskmate_formats/app/reader.py": "",
+            "tests/portable/test_leaf.py": """
+                from deskmate_formats.app.reader import read
+            """,
+        })
+        self.assertIn("deskmate_formats", graph.dependencies["test_leaf"])
+        self.assertIn("deskmate_formats.app", graph.dependencies["test_leaf"])
+        for path in (
+            "src/deskmate_formats/app/__init__.py",
+            "src/deskmate_formats/__init__.py",
+        ):
+            with self.subTest(path=path):
+                self.assertIn("test_leaf", graph.required_tests([path]))
+
+    def test_relative_import_records_the_importing_package_initializer(self):
+        graph = self.build({
+            "src/deskmate_formats/__init__.py": "",
+            "src/deskmate_formats/app/__init__.py": "",
+            "src/deskmate_formats/app/codec.py": "",
+            "src/deskmate_formats/app/reader.py": """
+                from . import codec
+            """,
+            "tests/portable/test_consumer.py": """
+                from deskmate_formats.app import reader
+            """,
+        })
+        self.assertIn(
+            "deskmate_formats.app",
+            graph.dependencies["deskmate_formats.app.reader"],
+        )
+        self.assertIn(
+            "test_consumer",
+            graph.required_tests(["src/deskmate_formats/app/__init__.py"]),
+        )
+
+    def test_literal_dynamic_leaf_import_requires_package_initializers(self):
+        graph = self.build({
+            "src/deskmate_formats/__init__.py": "",
+            "src/deskmate_formats/app/__init__.py": "",
+            "src/deskmate_formats/app/reader.py": "",
+            "tests/portable/test_dynamic.py": """
+                import importlib
+                module = importlib.import_module("deskmate_formats.app.reader")
+            """,
+        })
+        self.assertEqual(graph.globals, [])
+        self.assertIn("deskmate_formats.app",
+                      graph.dependencies["test_dynamic"])
+        self.assertIn(
+            "test_dynamic",
+            graph.required_tests(["src/deskmate_formats/app/__init__.py"]),
+        )
 
     def _chain(self):
         return self.build({
