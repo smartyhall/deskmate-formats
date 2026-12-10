@@ -88,13 +88,16 @@
     "identity_scope": "every Python module in the installed package, keyed by relative path",
     "reads": "files only; no registry, no reservation, no emulator, no network",
     "verdicts": {
-      "verified": "a source tree or an expected digest was compared and matched",
-      "inventory-only": "the installation was read and compared with nothing; the report states that it does not show a match with any revision",
+      "verified": "the imported package is the installed controller, and a source tree or expected digest was compared and matched; this is the only verdict that qualifies the installation",
+      "checkout": "the interpreter imported a source tree, which can only prove itself; the report names the installation the distribution metadata records, and the result never qualifies the installed controller",
+      "inventory-only": "the installed controller was read and compared with nothing; the report states that it does not show a match with any revision",
       "failed": "a check failed"
     },
+    "qualifying_verdicts": ["verified"],
     "checks": ["modules_present", "entry_point", "origins_consistent", "no_shadow_installation", "matches_source", "matches_expected_digest"],
     "exit_codes": {"0": "every check passed", "3": "the installation is the problem", "2": "ordinary CLI refusal"},
-    "tests": 21,
+    "tests": 23,
+    "installed_controller_invocation": "run the installed interpreter from outside a checkout with PYTHONPATH unset; python -I -m deskmate_formats.lab.cli preflight --source <reviewed checkout>; require verdict: verified and origins.kind: installed",
     "review_revision": {
       "finding": "Codex P2 at provenance.py:40: the six-module digest omitted observer.process_health and supervisor.process_tree, so a current lab package with a stale dependency reported a match; independent review held the change on the same point",
       "installed_identity_measured": {"modules": 146, "installation_digest": "8102324a59e944f4f05a0d81b126a63566b022e2bd5562b7f6af0751c9695163"},
@@ -103,7 +106,23 @@
       "installed_for_the_comparison": false,
       "note": "the installed tree was read, not changed, to measure its identity with the new code; the divergence is the three files this change ships"
     },
-    "limitation": "the controller installed in this campaign predates the command, so it becomes available on the shared installation after this change merges and the next controlled reinstall runs"
+    "limitation": "the controller installed in this campaign predates the command, so it becomes available on the shared installation after this change merges and the next controlled reinstall runs",
+    "final_review_revision": {
+      "reviewed_head": "d788a5fe4e6fd16d35e3126e2062b604248fc8a9",
+      "reconciled_main": "c2be275",
+      "hosted_failure": "both Ubuntu matrix contexts failed test_preflight_cli_reports_an_inventory_and_says_so: it asserted that the temporary directory root is absent from the report, but the synthetic installation legitimately lives beneath that directory",
+      "test_correction": "the test now asserts absence of the private registry locator only; the privacy contract and the installation identity fields are unchanged",
+      "privacy_regression": "a synthetic direct_url.json whose url is a private wheel location is reported as its recorded wheel hash only; the location never appears in the report",
+      "checkout_defect": "a PYTHONPATH=src run that compared a checkout with itself received verified while the installed distribution could be stale",
+      "checkout_correction": "checkout comparisons receive the non-qualifying verdict checkout; the report also digests the package directory the distribution metadata records and names what differs from the source when --source is given",
+      "checkout_regression": "a matching checkout beside a synthetic installation with a stale observer/process_health.py receives verdict checkout, installed.matches false and the stale module named; it cannot qualify the installation",
+      "tests_run": 45,
+      "installed_identity_measured": {"modules": 146, "installation_digest": "8102324a59e944f4f05a0d81b126a63566b022e2bd5562b7f6af0751c9695163"},
+      "branch_identity_measured": {"modules": 147, "installation_digest": "63e3cb9f3713433b66e88426210ea7551cdc2549f70f65e2ca9013d2277a735a"},
+      "branch_versus_installed": {"differences": ["lab/cli.py", "lab/resources.py"], "missing": ["lab/provenance.py"], "unexpected": []},
+      "installed_for_the_comparison": false,
+      "notes": "the whole-package identity, stale, missing and unexpected module detection and empty sys.path handling are unchanged; the branch digest changed from 9f872fbd because lab/provenance.py changed again"
+    }
   },
   "unresolved": [
     "The preflight command is absent from the controller installed today.",

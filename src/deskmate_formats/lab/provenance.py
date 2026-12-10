@@ -202,6 +202,37 @@ def module_origins(package):
     return origins
 
 
+def installed_package(distribution, imported=None):
+    """The package directory the distribution metadata records, when it exists.
+
+    This is the controller a launch would run. It is reported apart from the
+    imported package so a source-tree run can show that it checked nothing but
+    itself, and so a stale installation beside the checkout is named.
+    """
+    recorded = distribution.get("package_location")
+    if not recorded:
+        return None
+    path = Path(recorded)
+    try:
+        if imported is not None and path.resolve() == Path(imported).resolve():
+            return None
+    except OSError:
+        return None
+    return path if (path / "__init__.py").is_file() else None
+
+
+def _describe(result):
+    """One line naming what a comparison found."""
+    parts = []
+    if result["differences"]:
+        parts.append("differs: " + ", ".join(result["differences"]))
+    if result["missing"]:
+        parts.append("missing: " + ", ".join(result["missing"]))
+    if result["unexpected"]:
+        parts.append("unexpected: " + ", ".join(result["unexpected"]))
+    return "; ".join(parts)
+
+
 def _inside(path, root):
     path, root = Path(path).resolve(), Path(root).resolve()
     return path == root or root in path.parents
@@ -315,10 +346,13 @@ def report(source=None, expect=None):
     every check passed, so an unreadable or surprising installation fails instead
     of passing quietly.
 
-    ``verdict`` keeps the two kinds of success apart. ``verified`` means a
-    caller-supplied source revision or digest was compared and matched.
-    ``inventory-only`` means the command read the installation and compared it with
-    nothing, so it shows what is installed and not which revision it is.
+    ``verdict`` keeps the kinds of success apart. ``verified`` means the imported
+    package is the installed controller and a caller-supplied source revision or
+    digest was compared and matched. ``inventory-only`` means the installed
+    controller was read and compared with nothing, so it shows what is installed
+    and not which revision it is. ``checkout`` means the interpreter imported a
+    source tree: that tree can match itself, but the result says nothing about the
+    installation a launch would run, so it never reads as ``verified``.
     ``failed`` means a check failed.
     """
     package = package_directory()
@@ -361,10 +395,13 @@ def report(source=None, expect=None):
         "origins": origins,
         "shadows": shadows,
         "also_installed": later,
+        "installed": None,
         "source": None,
         "verified_against": False,
         "checks": checks,
     }
+    reference = None
+    directory = None
     if source is not None:
         directory = source_package(source)
         comparison = {"requested": str(Path(source)),
@@ -380,17 +417,8 @@ def report(source=None, expect=None):
             comparison["module_count"] = len(reference)
             comparison["installation_digest"] = installation_digest(reference)
             comparison.update(verdict)
-            if verdict["matches"]:
-                detail = "every module matches the source"
-            else:
-                parts = []
-                if verdict["differences"]:
-                    parts.append("differs: " + ", ".join(verdict["differences"]))
-                if verdict["missing"]:
-                    parts.append("missing: " + ", ".join(verdict["missing"]))
-                if verdict["unexpected"]:
-                    parts.append("unexpected: " + ", ".join(verdict["unexpected"]))
-                detail = "; ".join(parts)
+            detail = ("every module matches the source" if verdict["matches"]
+                      else _describe(verdict))
             checks.append({"check": "matches_source", "ok": verdict["matches"],
                            "detail": detail})
             result["verified_against"] = True
@@ -401,9 +429,38 @@ def report(source=None, expect=None):
                        "detail": ("the installation digest is the expected one" if matches
                                   else "expected a different installation digest")})
         result["verified_against"] = True
+    recorded = (installed_package(distribution, package)
+                if origins["kind"] == "checkout" else None)
+    if recorded is not None:
+        # A checkout is not the controller. Report the installation it stands beside
+        # so a stale one is visible instead of implied by a clean checkout.
+        installed_digests = module_digests(recorded)
+        state = {
+            "package": str(recorded),
+            "module_count": len(installed_digests),
+            "installation_digest": installation_digest(installed_digests),
+        }
+        if reference is not None:
+            state.update(compare(installed_digests, reference))
+        result["installed"] = state
     result["ok"] = all(item["ok"] for item in checks)
     if not result["ok"]:
         result["verdict"] = "failed"
+    elif not origins["same_installation"]:
+        # A source tree can match itself. That proves the checkout, not the
+        # installation a launch would run, so it cannot receive `verified`.
+        result["verdict"] = "checkout"
+        note = ("checkout only: the imported package is a source tree, not the "
+                "installed controller, so this does not show what a launch would "
+                "run. Verification needs the installed interpreter outside the "
+                "checkout, with PYTHONPATH unset: for example "
+                "`python -I -m deskmate_formats.lab.cli preflight --source "
+                "<reviewed checkout>`.")
+        state = result["installed"]
+        if state is not None and state.get("matches") is False:
+            note += (" The installed package at " + state["package"]
+                     + " does not match the source: " + _describe(state) + ".")
+        result["note"] = note
     elif result["verified_against"]:
         result["verdict"] = "verified"
     else:

@@ -191,13 +191,21 @@ is:
 
 | `verdict` | Meaning |
 | --- | --- |
-| `verified` | a source tree or expected digest was compared and matched |
-| `inventory-only` | the installation was read and compared with nothing |
+| `verified` | the imported package is the installed controller, and a source tree or expected digest was compared and matched |
+| `checkout` | the interpreter imported a source tree; that tree was compared, but it cannot qualify the installation a launch would run |
+| `inventory-only` | the installed controller was read and compared with nothing |
 | `failed` | a check failed, and the exit code is `3` |
 
 An inventory-only success carries a `note` that says it compared nothing and does
 not show a match with a reviewed revision. A green inventory is not proof of
 currency, so the report says it rather than leaving the reader to infer it.
+
+A checkout comparison carries the same warning in its own verdict. A source tree
+always matches itself, so a green `--source` run proves the tree and not the
+controller that a launch would run. The report names the installation the
+distribution metadata records beside the checkout, and with `--source` it also says
+which modules that installation differs in. Section 12 records why this distinction
+was added and how to invoke the installed controller for verification.
 
 The other checks:
 
@@ -320,8 +328,9 @@ What changed:
   installation made in Phase B. Walking the package replaces the hand-kept list, so a
   module added later cannot be left out of the identity.
 - **Inventory and verification are distinct.** `verdict` is `verified`,
-  `inventory-only` or `failed`. A bare inventory exits `0` and states in `note` that
-  it compared nothing and does not show a match with a reviewed revision.
+  `inventory-only` or `failed` (section 12 adds the non-qualifying `checkout`
+  verdict). A bare inventory exits `0` and states in `note` that it compared
+  nothing and does not show a match with a reviewed revision.
 - **Missing and unexpected modules are named apart** from stale ones, in the report
   and in the exit code.
 - **Origins and metadata are checked against one another.** `installed`, `checkout`
@@ -335,7 +344,7 @@ Measured by reading the installed tree with the new code, without installing any
 | Tree | Modules | Installation digest |
 | --- | --- | --- |
 | Installed `552e9dc` (Phase B) | 146 | `8102324a59e944f4f05a0d81b126a63566b022e2bd5562b7f6af0751c9695163` |
-| This branch | 147 | `9f872fbdcca827a5680c2c439977a0344896e3df04151219e1f4f58064a6a664` |
+| Branch at `d788a5f` | 147 | `9f872fbdcca827a5680c2c439977a0344896e3df04151219e1f4f58064a6a664` |
 
 Compared with the installed tree, the branch differs in `lab/cli.py` and
 `lab/resources.py` and adds `lab/provenance.py` — the three files this change ships.
@@ -357,3 +366,107 @@ identity and a malformed branch.
 This revision is not installed. The shared controller stays at `552e9dc`, and the
 preflight reaches it only after this change merges and a second controlled reinstall
 runs.
+
+## 12. Final review revision — a checkout is not verification
+
+Integration review of `d788a5f` on 2026-12-08 accepted the whole-package identity and
+raised two defects. Both are corrected here, and the branch is reconciled with
+`origin/main` at `c2be275`, which preserves the reviewed artifact-action migration from
+PR #283.
+
+### 12.1 The hosted test asserted more than the privacy contract
+
+Both Ubuntu matrix contexts failed
+`test_preflight_cli_reports_an_inventory_and_says_so`. The test asserted that the
+temporary directory root does not appear in the report. The synthetic installation
+lives beneath that directory on purpose, so the report's `package`, `interpreter` and
+module-origin paths legitimately contain it. The assertion was wrong, not the report.
+
+The test now asserts the absence of the actual private locator: the registry directory
+that `DESKMATE_LAB_REGISTRY` names. A separate test writes a `direct_url.json` whose
+`url` is a private wheel location, then checks that the preflight reports the recorded
+wheel hash and never the location. The privacy contract is unchanged: only the wheel
+hash is read from that file, and it never enters the report.
+
+### 12.2 A matching checkout could qualify a stale installation
+
+At `d788a5f`, a `PYTHONPATH=src` run that imported the checkout and compared it with
+that same checkout received `verified`. The origin check called that outcome
+`checkout` and treated it as acceptable, so a developer tree could qualify the
+controller while the installed distribution was stale.
+
+There are now four verdicts, and only one qualifies the installation:
+
+| `verdict` | Qualifies the installed controller | Meaning |
+| --- | --- | --- |
+| `verified` | yes | the imported package is the installed controller, and the source or expected digest matched |
+| `checkout` | no | the interpreter imported a source tree, which can only prove itself |
+| `inventory-only` | no | the installed controller was read and compared with nothing |
+| `failed` | no | a check failed |
+
+When the origin is a checkout, the report now also digests the package directory that
+the distribution metadata records, and with `--source` it compares that installation
+with the source. A regression test builds a synthetic installation, makes one
+installed dependency stale, and runs the matching checkout beside it: the verdict is
+`checkout`, `installed.matches` is false, and the note names
+`observer/process_health.py` as the difference. The result cannot qualify the
+installation.
+
+### 12.3 Invoking it against the installed controller
+
+A campaign that verifies the installed controller must not import the checkout. Run the
+installed interpreter from a directory that is not a checkout, with `PYTHONPATH`
+cleared; `-I` also ignores `PYTHONPATH` and the user site directory:
+
+```console
+cd <a directory that is not a checkout>
+python -I -m deskmate_formats.lab.cli preflight --source <reviewed checkout>
+```
+
+Expect `verdict: verified` and `origins.kind: installed`. If the run imports a
+checkout, the verdict is `checkout` and the command says so, whatever the comparison
+found. `python -m deskmate_formats.lab.cli` without `-I` is only reliable when no
+`PYTHONPATH` entry reaches a source tree.
+
+### 12.4 The next controlled reinstall
+
+Nothing in this revision is installed. The shared controller stays at `552e9dc`, and this
+revision must not be installed into it before merge and independent review. After merge,
+the Phase B procedure in section 7 repeats unchanged: inspect the registry and process
+table, export the reviewed `main` commit, build a wheel in isolation, compare every
+installed member with `git show`, preserve a rollback copy, reinstall with
+`--no-deps --force-reinstall`, and qualify offline.
+
+Two digests must be kept apart in the receipt:
+
+- the **reviewed installation digest** measured by the new controller after reinstall,
+  with `--source <reviewed checkout>`; this is the identity a campaign records;
+- its **own working checkout digest**, which the same command reports when it imports a
+  checkout, with verdict `checkout`; this is not an installation identity and must not
+  be recorded as one.
+
+The reinstall receipt records the reviewed commit, wheel hash, installation digest,
+`origins.kind: installed`, and the preflight's full check list. Until that receipt
+exists, every campaign records the installed controller as `552e9dc`, which is the
+preflight-less control.
+
+### 12.5 Verification of this revision
+
+`PYTHONPATH=src python -m unittest tests.portable.test_lab_cli
+tests.portable.test_lab_provenance tests.portable.test_86box_launch` — 45 passed.
+`test_lab_provenance` has 23 tests, including the two new controls above. Ruff,
+`reuse lint` (2,627 files) and `tools/audit_repository.py` also pass. No emulator ran,
+no reservation was taken or released, and no module was installed into the shared
+controller.
+
+Measured by reading both trees with this revision's code, without installing anything:
+
+| Tree | Modules | Installation digest |
+| --- | --- | --- |
+| Installed `552e9dc` | 146 | `8102324a59e944f4f05a0d81b126a63566b022e2bd5562b7f6af0751c9695163` |
+| This branch, including the verdict correction | 147 | `63e3cb9f3713433b66e88426210ea7551cdc2549f70f65e2ca9013d2277a735a` |
+
+The installed tree differs in `lab/cli.py` and `lab/resources.py` and lacks
+`lab/provenance.py`; nothing else differs. The branch digest changed from `9f872fbd…`
+because `lab/provenance.py` changed again; the scheme value is unchanged, so the two
+are comparable and the difference is the correction itself.

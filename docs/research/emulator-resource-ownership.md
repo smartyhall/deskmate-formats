@@ -464,12 +464,19 @@ digest. It also checks that the imported modules and the distribution metadata a
 installation, and treats an empty `sys.path` entry as the current directory when it
 looks for a shadow.
 
-An inventory alone is not a verification, and the report says so: `verdict` is
-`verified` only when a source tree or expected digest was compared and matched,
-`inventory-only` when nothing was compared, and `failed` otherwise. Exit `0` means
-every check passed, `3` that the installation is the problem, `2` an ordinary refusal.
-It reads files only: no registry, no reservation, no emulator, no network, so it can
-run before a campaign reserves anything.
+An inventory alone is not a verification, and the report says so. `verdict` is
+`verified` only when the imported package is the installed controller and a source tree
+or expected digest was compared and matched. A run that imports a source tree gets
+`checkout`: the tree can match itself while the installed controller beside it is
+stale, so that verdict never qualifies the installation, and the report names the
+installation the distribution metadata records alongside. `inventory-only` means the
+installed controller was read and compared with nothing; `failed` means a check failed.
+Exit `0` means every check passed, `3` that the installation is the problem, `2` an
+ordinary refusal. Run the verification with the installed interpreter, from outside
+the checkout and with `PYTHONPATH` unset (`python -I` ignores it), then require
+`verdict: verified` and `origins.kind: installed`. It reads files only: no registry, no
+reservation, no emulator, no network, so it can run before a campaign reserves
+anything.
 
 It is a check, not a gate. No reserve or launch path consults it, and making one refuse
 a mismatched installation is a behaviour and authority change that needs its own

@@ -4,7 +4,9 @@ No registry is opened, no reservation is taken and no 86Box executable is needed
 the preflight reads files, so these tests are ordinary portable tests. The controls
 that matter are the stale-dependency one, because a launch also runs code outside
 ``lab``, and the inventory-versus-verified one, because a green inventory must not
-read as proof of currency.
+read as proof of currency. A third control keeps a checkout from qualifying the
+installed controller: a source tree can match itself while the installation beside
+it is stale.
 
 The command-line tests run against a synthetic installation: a copy of the package
 plus distribution metadata for it. That makes the metadata and the imported package
@@ -43,6 +45,9 @@ def working_directory(path):
 class PreflightCase(unittest.TestCase):
     def setUp(self):
         self.root = Path(self.enterContext(TemporaryDirectory()))
+        # A marker that can appear in neither a legitimate installation path nor a
+        # JSON escaping of one, so the assertion holds on Windows and Linux.
+        self.registry = str(self.root / "private-registry-locator")
 
     def source_tree(self):
         """A disposable package tree whose modules can be altered at will."""
@@ -50,7 +55,7 @@ class PreflightCase(unittest.TestCase):
         shutil.copytree(PACKAGE, tree / "src" / "deskmate_formats")
         return tree
 
-    def installation(self):
+    def installation(self, direct_url=None):
         """A package tree plus distribution metadata that describes that tree."""
         install = self.root / "install"
         shutil.copytree(PACKAGE, install / "deskmate_formats")
@@ -62,14 +67,20 @@ class PreflightCase(unittest.TestCase):
         (metadata / "entry_points.txt").write_text(
             "[console_scripts]\ndeskmate-lab = deskmate_formats.lab.cli:main\n",
             encoding="utf-8")
+        if direct_url is not None:
+            (metadata / "direct_url.json").write_text(json.dumps({
+                "url": direct_url,
+                "archive_info": {"hash": "sha256=" + "ab" * 32},
+            }), encoding="utf-8")
         return install
 
-    def preflight(self, *arguments, install=None):
+    def preflight(self, *arguments, install=None, path=None):
         environment = dict(os.environ)
-        environment["PYTHONPATH"] = str(self.installation() if install is None else install)
+        environment["PYTHONPATH"] = str(
+            path if path is not None else (self.installation() if install is None else install))
         # A registry location that does not exist proves the preflight does not
         # need one: any attempt to open it would fail before the report printed.
-        environment["DESKMATE_LAB_REGISTRY"] = str(self.root / "absent-registry")
+        environment["DESKMATE_LAB_REGISTRY"] = self.registry
         return subprocess.run([sys.executable, "-m", "deskmate_formats.lab.cli",
                                "preflight", *arguments],
                               capture_output=True, text=True, env=environment, timeout=120)
@@ -87,20 +98,23 @@ class PreflightCase(unittest.TestCase):
                            "the identity must cover the package, not six modules")
         self.assertTrue(report["ok"], report["checks"])
 
-    def test_a_bare_inventory_is_not_a_verification(self):
+    def test_a_bare_checkout_report_cannot_verify_the_installation(self):
+        # These tests import the source checkout, so the report speaks about the
+        # checkout. It must not read as an inventory of the installed controller.
         report = provenance.report()
         self.assertFalse(report["verified_against"])
-        self.assertEqual(report["verdict"], "inventory-only")
-        self.assertIn("does not show", report["note"])
+        self.assertEqual(report["verdict"], "checkout")
+        self.assertIn("not the installed controller", report["note"])
 
-    def test_report_matches_the_source_tree_it_is_compared_with(self):
+    def test_report_matches_the_source_tree_but_does_not_qualify_the_installation(self):
         report = provenance.report(source=SRC.parent)
         self.assertTrue(report["verified_against"])
-        self.assertEqual(report["verdict"], "verified")
+        self.assertEqual(report["verdict"], "checkout")
         self.assertEqual(report["source"]["differences"], [])
         self.assertEqual(report["source"]["installation_digest"],
                          report["installation_digest"])
         self.assertTrue(report["ok"], report["checks"])
+        self.assertIn("checkout only", report["note"])
 
     def test_source_package_accepts_a_checkout_a_src_tree_and_a_package(self):
         self.assertEqual(provenance.source_package(SRC.parent), PACKAGE.resolve())
@@ -177,7 +191,9 @@ class PreflightCase(unittest.TestCase):
         identity = provenance.report()["installation_digest"]
         matched = provenance.report(expect=identity)
         self.assertTrue(matched["ok"])
-        self.assertEqual(matched["verdict"], "verified")
+        # The digest belongs to the checkout these tests import, so even a match
+        # cannot identify the installed controller.
+        self.assertEqual(matched["verdict"], "checkout")
         mismatch = provenance.report(expect="0" * 64)
         self.assertFalse(mismatch["ok"])
         self.assertEqual(mismatch["verdict"], "failed")
@@ -276,8 +292,21 @@ class PreflightCase(unittest.TestCase):
         self.assertEqual(payload["verdict"], "inventory-only")
         self.assertFalse(payload["verified_against"])
         self.assertIn("inventory only", payload["note"])
-        self.assertNotIn(str(self.root), json.dumps(payload),
+        # The installation itself lives under the temporary directory, so its paths
+        # are legitimate. Only the private registry locator must be absent.
+        self.assertNotIn("private-registry-locator", json.dumps(payload),
                          "the report must not echo the registry location")
+
+    def test_preflight_cli_does_not_expose_a_recorded_wheel_location(self):
+        private = "file:///C:/private-lab/wheels/deskmate_formats-0.1.0.dev0-py3-none-any.whl"
+        install = self.installation(direct_url=private)
+        completed = self.preflight("--source", str(SRC.parent), install=install)
+        self.assertEqual(completed.returncode, 0, completed.stderr + completed.stdout)
+        payload = json.loads(completed.stdout)
+        self.assertEqual(payload["distribution"]["wheel_sha256"], "ab" * 32)
+        self.assertNotIn("private-lab", completed.stdout)
+        self.assertNotIn("file:///", completed.stdout)
+        self.assertNotIn("url", payload["distribution"])
 
     def test_preflight_cli_verifies_against_a_matching_source(self):
         completed = self.preflight("--source", str(SRC.parent))
@@ -298,6 +327,28 @@ class PreflightCase(unittest.TestCase):
         payload = json.loads(completed.stdout)
         self.assertEqual(payload["verdict"], "failed")
         self.assertEqual(payload["source"]["differences"], ["observer/process_health.py"])
+
+    def test_a_matching_checkout_cannot_qualify_a_stale_installation(self):
+        # The checkout matches its own source. Beside it, the installation that a
+        # launch would run has a stale process-health module. The result may not be
+        # `verified`, and it must name the stale installation.
+        install = self.installation()
+        stale = install / "deskmate_formats" / "observer" / "process_health.py"
+        stale.write_text(stale.read_text(encoding="utf-8") + "\n# stale installed copy\n",
+                         encoding="utf-8")
+        completed = self.preflight("--source", str(SRC.parent),
+                                    path=os.pathsep.join([str(SRC), str(install)]))
+        self.assertEqual(completed.returncode, 0, completed.stderr + completed.stdout)
+        payload = json.loads(completed.stdout)
+        self.assertTrue(payload["ok"], payload["checks"])
+        self.assertEqual(payload["verdict"], "checkout")
+        self.assertEqual(payload["origins"]["kind"], "checkout")
+        self.assertTrue(payload["source"]["matches"])
+        self.assertFalse(payload["installed"]["matches"])
+        self.assertEqual(payload["installed"]["differences"],
+                         ["observer/process_health.py"])
+        self.assertIn("does not match the source", payload["note"])
+        self.assertIn("process_health.py", payload["note"])
 
     def test_preflight_cli_exit_three_is_distinct_from_a_refusal(self):
         completed = self.preflight("--expect", "0" * 64)

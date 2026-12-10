@@ -200,9 +200,12 @@ def _parser():
     preflight = actions.add_parser("preflight", allow_abbrev=False,
                                    help="report the installed package's identity, or verify "
                                         "it against a source tree or a digest; an inventory "
-                                        "alone does not show a match with a revision")
+                                        "alone does not show a match with a revision, and a "
+                                        "checkout comparison is not installation verification")
     preflight.add_argument("--source", type=Path,
-                           help="checkout, src tree or laboratory package to compare against")
+                           help="checkout, src tree or laboratory package to compare against; "
+                                "when the interpreter imports a checkout the verdict is "
+                                "'checkout', not 'verified'")
     preflight.add_argument("--expect",
                            help="installation digest the installed controller must have")
     return parser
