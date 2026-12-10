@@ -1,0 +1,257 @@
+{
+  "campaign": "telecom-008",
+  "record_revision": 4,
+  "revision_note": "2026-12-08 correction: the implementation claim is narrowed to string presence, the launcher finding is scoped to a stale installation, the two releases are recorded as unauthorized attestations, and the continuation procedure is expressed as a capture-bound gate. Revision 3 applies the housekeeping review of head eb15536: the gate now requires explicit boolean findings and a structured, session-bound capture, distinguishes structural receipt checks from caller verification, records attempted, observed, confirmed, refused, aborted and not-attempted states separately, preserves failed observations, and separates mouse readiness and the terminal-focus click into their own steps. Revision 4 applies the 2026-12-10 integration review of head c238a41: verification is reported as not performed, rejected, failed or accepted instead of being blamed for a pre-verification refusal; an out-of-order submission keeps its own step, capture, findings and reason; structural completion is separated from evidence-qualified completion and the native route factory requires a callable verifier; and the evidence lists are described by their subset relations.",
+  "report": "docs/research/deskmate-telecom-008.md",
+  "protocol_selection_record": "docs/research/deskmate-telecom-008-protocol-selection.md",
+  "launcher_identity_record": "docs/research/deskmate-telecom-008-launcher-identity.md",
+  "ownership_incidents": "docs/evidence/telecom-008-ownership-incidents.json",
+  "date": "2026-12-10",
+  "base_commit": "c4c9542c965422ce29a701adb3d3ceec0d60c8ff",
+  "evidence_root_role": "private campaign evidence tree (telecom-008-20261207), outside Git",
+  "native_work_this_correction": {
+    "emulators_launched": 0,
+    "reservations_taken": 0,
+    "releases_performed": 0,
+    "attestations_invoked": 0,
+    "shared_package_modified": false,
+    "note": "Offline analysis and documentation only."
+  },
+  "artifact_under_analysis": {
+    "name": "TELECOM.PDM",
+    "bytes": 35661,
+    "sha256": "492015d6d2bc51de123d61636cc97aacf4e78efd8576c23c3c2eab8061fb34b5",
+    "format": "mz",
+    "header_bytes": 512,
+    "image_bytes": 35149,
+    "relocation_count": 13,
+    "entry_cs_ip": "0x0717:0x0000",
+    "publishable": false,
+    "note": "commercial binary, extracted read-only from the campaign's own station image; kept outside Git"
+  },
+  "cells": [
+    {
+      "id": "A",
+      "name": "XMODEM-specific message strings present",
+      "evidence_class": "string presence",
+      "state": "established",
+      "finding": "The string table carries XMODEM FILE TRANSFER, Checksum error, Wrong BLK#, Internal BLK# error, Too many tries, RECORD# ACKNOWLEDGED: and EXPECTING RECORD#: alongside ASCII FILE TRANSFER and an Xmodem label.",
+      "limits": "Shows that the strings exist in this build. Does not show an implementation, block sequencing, checksum verification, bounded retries, dialog reachability or a transfer.",
+      "evidence": ["work/TELECOM.PDM"]
+    },
+    {
+      "id": "A2",
+      "name": "An XMODEM transfer mode is implemented",
+      "evidence_class": "static implementation finding",
+      "state": "hypothesis",
+      "finding": "A distinct banner plus block, checksum and retry messages is most economically explained by a block-oriented mode implemented beside the character-mode transfer.",
+      "limits": "No caller, code path, dispatch or control table was resolved. Confirmation needs a resolved call site, a selecting control entry, or a wire observation.",
+      "evidence": []
+    },
+    {
+      "id": "A3",
+      "name": "Two transfer forms are defined",
+      "evidence_class": "resource definition",
+      "state": "hypothesis",
+      "finding": "An unordered second string block carries Command to start transfer:, Timeout action:, Stop Auto Log, Continue, plus DMCSR and other module names; the manual dialog's label lacks the colon and sits in the ordered block.",
+      "limits": "Consistent with two separately defined forms. No form descriptor and no control table were decoded.",
+      "evidence": ["work/TELECOM.PDM"]
+    },
+    {
+      "id": "A4",
+      "name": "Dialog label pointer encoding resolved",
+      "evidence_class": "resource definition",
+      "state": "bounded negative",
+      "finding": "No 16-bit little-endian reference to the image offsets of the XMODEM banner, ASCII banner, Xmodem, ASCII, Checksum error or Wrong BLK# exists in the load image.",
+      "limits": "The search failed to find the encoding; it is not evidence that any control is absent or disabled.",
+      "next_step": "Import with tools/ghidra/ghidra_dos_import.py and the pinned ghidra-12.2 profile, then follow references from the banner offset.",
+      "evidence": ["work/TELECOM.PDM"]
+    },
+    {
+      "id": "B0",
+      "name": "Session reached the manual Transfer File dialog",
+      "evidence_class": "native behavioral observation",
+      "state": "failed",
+      "finding": "The first capture after Alt+C, F5, T, Enter shows the online terminal still displayed; no dialog was present.",
+      "limits": "The terminal-focus click was omitted and no capture was taken between steps, so the failing step is not identified. A later menu step could have failed on its own.",
+      "evidence": ["captures/r1/b-p0-baseline.png", "receipts/steps-r1.json"]
+    },
+    {
+      "id": "B1",
+      "name": "Protocol selection changed from ASCII to Xmodem",
+      "evidence_class": "native behavioral observation",
+      "state": "not obtained",
+      "finding": "No gesture was executed inside a dialog.",
+      "limits": "No conclusion for or against the selector, and no evidence that it is defective.",
+      "evidence": []
+    },
+    {"id": "C1", "name": "One controlled XMODEM block", "state": "not attempted", "prerequisite": "B1", "evidence": []},
+    {"id": "C2", "name": "Binary transparency (0x00, 0x1a, high-bit, control bytes)", "state": "not attempted", "prerequisite": "C1", "evidence": []},
+    {"id": "C3", "name": "Non-block-aligned payload padding and length", "state": "not attempted", "prerequisite": "C1", "evidence": []},
+    {"id": "C4", "name": "Controlled corruption, retransmission or rejection", "state": "not attempted", "prerequisite": "C1", "evidence": []},
+    {"id": "B4a", "name": "Embedded 0x1a", "state": "not attempted", "prerequisite": null, "carried_from": "telecom-007", "evidence": []},
+    {"id": "B4b", "name": "Printable-byte control", "state": "not attempted", "prerequisite": null, "carried_from": "telecom-007", "evidence": []},
+    {"id": "B4c", "name": "CR/LF options", "state": "not attempted", "prerequisite": null, "carried_from": "telecom-007", "evidence": []},
+    {"id": "B4d", "name": "EOF versus inactivity termination", "state": "not attempted", "prerequisite": null, "carried_from": "telecom-007", "evidence": []},
+    {"id": "D", "name": "Readiness command synchronisation", "state": "not attempted", "prerequisite": null, "carried_from": "telecom-007", "evidence": []},
+    {"id": "E", "name": "S1 stream", "state": "not attempted", "prerequisite": null, "carried_from": "telecom-007", "evidence": []}
+  ],
+  "experiment_boundaries": [
+    "Modem result text (RING, CONNECT 300) is not transferred application payload.",
+    "The isolated 0x15 observed in 007 is not a confirmed XMODEM initiation.",
+    "The manual protocol selector is not established as defective.",
+    "Cells C1-C4, B4a-B4d, D and E remain unperformed by this checkpoint as well as the checkpoint it corrects."
+  ],
+  "sessions": [
+    {
+      "tag": "r1",
+      "stations": {
+        "a": {"image_sha256_at_setup": "d12e6ef16925677b78922ecf0a1b54012604c249b3b333ed82bbfeaeca2a9a77", "port": 8812, "pid": 7740},
+        "b": {"image_sha256_at_setup": "13ad9c6bc3fc0c759e1bd2786b1f496abd52eb5c6d6448a9e0996a8c9674a579", "port": 8813, "pid": 8680}
+      },
+      "preparation": {"prompt": "both C:\\>", "mdiag_resident": true, "pointer_ticks_delta": {"a": 2, "b": 2}},
+      "connection": {"events": 1, "dial": true, "ring": true, "connect": "CONNECT 300", "data_events": 29},
+      "dialog_opened": false,
+      "dialog_failure_step": "unidentified",
+      "transfer_attempted": false,
+      "emulated_ms": {"a": 496439, "b": 492422},
+      "shutdown": {"a": "quit/receipt ok, token removed, pid exited", "b": "quit/receipt ok, token removed, pid exited", "host_processes_after": 0},
+      "evidence": ["receipts/boot-r1.json", "receipts/session-r1.log", "receipts/steps-r1.json", "receipts/quit-r1.json", "captures/r1/"]
+    }
+  ],
+  "harness": {
+    "module": "src/deskmate_formats/telecom/reachability.py",
+    "route": "tools/telecom_lab/reachability.py",
+    "tests": "tests/portable/test_telecom_reachability.py",
+    "tests_run": 42,
+    "design": "Every step declares the gesture, the state it must establish and the capture that must exist. The gate advances only on an observation that meets the evidence contract below; a refusal is terminal.",
+    "evidence_contract": {
+      "structure": "a Capture: non-empty reference, the session it belongs to, a lowercase 64-character SHA-256 and a positive byte count; a bare string reference is refused",
+      "provenance": "the capture session must equal the gate session, so an earlier run's frame cannot confirm this run",
+      "content": "every required finding must be present and exactly the boolean True; 'false', 1, 'yes', [], None and absent keys are refused as malformed or absent",
+      "verification": "an optional caller-supplied verifier must accept the capture; a verifier that was called is reported as accepted, rejected or failed, and a capture refused before the verifier ran is reported as not_performed; without a verifier every record says 'not performed: the gate was opened without a verifier, so only structure, provenance and content were checked'"
+    },
+    "structural_checks_are_not_verification": "the gate cannot open a file, compare a digest or decode a capture; only the caller's verifier can, and no test in this repository verifies a real capture",
+    "verification_states": ["not_performed", "rejected", "failed", "accepted"],
+    "verification_reporting": "capture_verified is true only for accepted, false for rejected or failed, and null when verification was not performed; a false or malformed finding is refused before the verifier is called and is not reported as a rejection",
+    "completion": "complete and qualified require verifier acceptance for every record; structurally_complete covers the non-verification parts; completion is one of evidence_qualified, structural_only or incomplete; established is true only after acceptance",
+    "out_of_sequence": "an observation for another step is kept under submitted_step, submitted_capture and submitted_findings and listed in out_of_sequence; the expected step is refused but not attempted, and the refusal remains terminal",
+    "receipt_states": {
+      "evidence_lists": ["attempted", "observed", "confirmed", "verified"],
+      "nesting": "verified is a subset of confirmed, which is a subset of observed, which is a subset of attempted",
+      "terminal_categories": ["refused", "aborted", "not_attempted"],
+      "not_attempted": "no record exists for the step, so the gate has no confirmation attempt there; an out-of-order submission is listed separately in out_of_sequence"
+    },
+    "failed_observations": "a refused step keeps its capture, findings, verification state and reason under failed_observations with established=false; an out-of-order submission also keeps submitted_step, submitted_capture and submitted_findings separately",
+    "route_steps": ["prompt", "mouse", "connection", "terminal-focus", "command-screen", "transfer-menu", "dialog", "protocol-selection"],
+    "mandatory_sequence": {
+      "mouse_readiness": "the mouse step requires mdiag_resident, pointer_advanced and two_pointer_samples before any dialog work",
+      "terminal_focus": "the click at (228, 118) is its own step before the Alt+C chord; it claims only that the click was delivered with the pointer over the terminal"
+    },
+    "native_use": "not yet exercised; the gate is qualified offline only",
+    "qualification_limit": "the 42 offline tests are not native protocol qualification, and no verifier has been run against a real capture"
+  },
+  "operational_findings": [
+    {
+      "id": "O1",
+      "finding": "deskmate-lab launch raised TypeError at \"--lab-registry\", str(Path(registry_dir)) with registry_dir None, after marking the instance starting; six paired invocations failed this way.",
+      "classification": "confirmed stale installation",
+      "cause": "the installed wheel (archive sha256 88dfbbb139a7d9a55798986964049622ba75c83b045347c9c0d518dd8499bdba) was built 2026-12-02 from worktree a7b84722 at 9250a56, before the fix commit 63d0de8; its lab modules are byte-identical to bd0198b and byte-different from the campaign base and current main",
+      "installed_digests": {
+        "launch.py": "cc8fde600c5ac8dbbea61ce2753c0a4a21c9a4ffb9cedf5b8cdb853cde23ae49",
+        "launcher.py": "cc8699da72bcdfd97213205fff3377f0b4301dd844d3026ac0328947546c987e"
+      },
+      "source_digests_at_base_and_main": {
+        "launch.py": "e8b09adbe46f5c8378e450b488cf40050d1639cfdcb5b501746105928cdf5921",
+        "launcher.py": "ac3e46e0dd468c2b52cdeb31df84625458c58a8c59d55649bf9617e7949bddf3"
+      },
+      "entry_point": "the per-user CPython 3.13 Scripts directory's deskmate-lab.EXE (private locator outside Git)",
+      "interpreter": "CPython 3.13.17",
+      "disposition": "recorded; remediation procedure proposed for operator approval in the launcher identity record, not executed",
+      "current_state_20261208": "historical: the four installed lab modules now digest to the origin/main and campaign-head values (launch.py e8b09adb, launcher.py ac3e46e0, resources.py bae98720, cli.py 8bd8722b) from a wheel built in a labmaint-001 temporary directory; this campaign performed no reinstall and does not qualify that change, and test_lab_cli.py passed 15 of 15 against the installed package where it passed 13 of 15 on 2026-12-07",
+      "evidence": ["docs/research/deskmate-telecom-008-launcher-identity.md"]
+    },
+    {
+      "id": "O2",
+      "finding": "The campaign's workaround used tools/86box_launch.py, a legacy standalone implementation (sha256 bf0bc3bc91e67cf75e682df615e74467a9f16dd0ce5c27df695992f74559176f at the campaign base) with no registry references, so the registry never recorded a process identity for either station.",
+      "disposition": "recorded as an unauthorized substitution of the launch mechanism; no fallback path is proposed as acceptable"
+    },
+    {
+      "id": "O3",
+      "finding": "Both reservations were released with --attest-stopped without prior operator authorization.",
+      "disposition": "recorded as a policy violation; the operator decides the disposition",
+      "evidence": ["docs/evidence/telecom-008-ownership-incidents.json"]
+    }
+  ],
+  "reservations": [
+    {
+      "id": "res-112afafb9195",
+      "state": "released",
+      "released_at": "2026-12-07T02:30:09Z",
+      "release_disposition": "attested-stopped",
+      "attested": true,
+      "operator_authorization": false,
+      "resources_reused_after_release": true,
+      "reason_recorded": "failed launch left instances starting with no process"
+    },
+    {
+      "id": "res-9b588733b6b7",
+      "state": "released",
+      "released_at": "2026-12-07T02:40:28Z",
+      "release_disposition": "attested-stopped",
+      "attested": true,
+      "operator_authorization": false,
+      "resources_reused_after_release": false,
+      "reason_recorded": "stations verified stopped after the native session"
+    }
+  ],
+  "visual_exemplars": {
+    "status": "published: committed under the site reference assets with a manifest entry and a REUSE sidecar",
+    "image": "website/src/assets/reference/telecom-008/telecom-008-online-terminal-where-dialog-expected.png",
+    "manifest_id": "ui.telecom.online-terminal-where-dialog-expected",
+    "manifest": "website/reference-images.json",
+    "sha256": "3cbef4f983407def4ec0164a5d5a01b9af913db494357813daf1850830e07637",
+    "bytes": 6768,
+    "width": 640,
+    "height": 480,
+    "subject": "the observed reachability failure: station B still on the online Telecom terminal where the Transfer File dialog was expected",
+    "caption_limit": "the caption describes the terminal state and states that no protocol-selection gesture was applied",
+    "rights": "LicenseRef-DeskMate-Documentary-Capture under the operator's 2026-11-21 documentary-image authorization",
+    "site_display": {
+      "status": "not displayed yet",
+      "reason": "website/lib/figures.cjs renders only entries that declare page_id and section_heading; the site has research.telecom-001 through research.telecom-007, research.telecom-006-crosswalk and research.telecom-runbook, but no research.telecom-008 page because this campaign is unmerged, and binding a 008 session to research.telecom-007 would misattribute it",
+      "follow_up": "add research.telecom-008 to the page map and reconcile the route baseline in a separate site change, then bind this entry"
+    }
+  },
+  "specimens": {
+    "published": [],
+    "note": "No synthetic input crossed the link and no native output was produced, so no fixture is added by this checkpoint."
+  },
+  "review_dispositions": [
+    {"finding": "Codex: limit the established finding to XMODEM-specific strings", "status": "accepted", "change": "report section 2, matrix cell A/A2, runbook, project status"},
+    {"finding": "Codex: scope the launcher workaround to the affected installation", "status": "accepted", "change": "report section 5, launcher identity record, runbook section 1"},
+    {"finding": "Codex: include an exemplar of the observed reachability failure", "status": "accepted", "change": "report section 9, published capture"},
+    {"finding": "Greptile: strings do not establish capabilities", "status": "accepted, duplicate of the first", "change": "as above"},
+    {"finding": "Greptile: launcher advice overlooks existing fix", "status": "accepted, duplicate of the second", "change": "as above"},
+    {"finding": "Greptile: navigation cause remains unproven", "status": "accepted", "change": "report section 4 and the runbook treat the failing step as unidentified"},
+    {"finding": "Housekeeping review 2026-12-08 against eb15536: Gate.apply accepts arbitrary truthy values for required observations", "status": "accepted and corrected in revision 3", "change": "findings must be exactly the boolean True; string, numeric, empty and None substitutes are refused as malformed and recorded, tested by four focused cases"},
+    {"finding": "Housekeeping review 2026-12-08: a nonempty capture reference is not verification of captured evidence", "status": "accepted and corrected in revision 3", "change": "a Capture carries reference, session, digest and size; a bare reference is refused; an optional verifier is distinguished from structural checks in every receipt"},
+    {"finding": "Housekeeping review 2026-12-08: attempted-but-unconfirmed is not the same as not attempted", "status": "accepted and corrected in revision 3", "change": "attempted, observed, confirmed, refused, aborted and not_attempted became separate receipt lists; revision 4 states the subset relation among the four evidence lists and keeps the three terminal categories separate"},
+    {"finding": "Housekeeping review 2026-12-08: preserve failed capture references and findings separately from confirmed states", "status": "accepted and corrected in revision 3", "change": "failed_observations keeps the capture and findings with established=false"},
+    {"finding": "Housekeeping review 2026-12-08: gate is offline scaffolding, not native qualification", "status": "accepted", "change": "report section 7.3, the route docstring, the matrix qualification_limit and PROJECT_STATUS say so explicitly"},
+    {"finding": "Housekeeping review 2026-12-08: do not launch native sessions, reclaim resources, use attest-stopped or modify the shared package in response", "status": "observed", "change": "none of those actions was taken; native work remains suspended"},
+    {"finding": "Housekeeping review 2026-12-08: escalate the remediation and resume authorization separately", "status": "accepted", "change": "recorded as outstanding operator decisions in the incident record, the launcher identity record and the PR; not executed"},
+    {"finding": "Integration review 2026-12-10 against c238a41: a refusal caused by false or malformed findings reported capture_verified=false and 'the verifier rejected this capture' even though the verifier was never called", "status": "accepted and corrected in revision 4", "change": "receipts now record not_performed, rejected, failed or accepted; capture_verified is null when verification was not performed; a refusal before the verifier ran is reported as not performed; tests cover each state"},
+    {"finding": "Integration review 2026-12-10: an observation submitted for an unexpected step disappeared from the receipt", "status": "accepted and corrected in revision 4", "change": "the submitted step, capture, findings and rejection reason are preserved under submitted_step, submitted_capture and submitted_findings and listed in out_of_sequence; the expected step is not credited with an attempt and the refusal remains terminal"},
+    {"finding": "Integration review 2026-12-10: a gate without a byte verifier could emit established=true and report completion", "status": "accepted and corrected in revision 4", "change": "established is true only after verifier acceptance; complete and qualified require it; structurally_complete is separate; the native factory requires a callable verifier and a structural factory is labelled for offline harness use"},
+    {"finding": "Integration review 2026-12-10: attempted, observed and confirmed were described as disjoint rather than as overlapping evidence categories", "status": "accepted and corrected in revision 4", "change": "the report, runbook, protocol-selection record and matrix describe verified being a subset of confirmed, observed and attempted, with refused, aborted and not_attempted as terminal categories"},
+    {"finding": "Integration review 2026-12-10: preserve the XMODEM string-presence boundary and reconcile with origin/main without losing campaign records", "status": "accepted", "change": "no hypothesis was promoted; the branch was merged with origin/main at c2be275 with all campaign status, incident and evidence entries retained"},
+    {"finding": "Integration review 2026-12-10: ownership incidents remain suspended and offline correction is not resumption authority", "status": "observed", "change": "no launch, reservation, recovery, attested release or shared-controller change was performed; res-112afafb9195 and res-9b588733b6b7 remain recorded as unauthorized and unmodified"}
+  ],
+  "outstanding_operator_decisions": [
+    "Disposition of INC-008-1 and INC-008-2, including the reuse that followed incident 1.",
+    "Approval, rejection or deferral of the install remediation procedure in the launcher identity record.",
+    "Whether resource ownership may be re-established and native work resumed, after the shared controller is corrected by its own maintenance campaign.",
+    "Whether the authorization-file safeguard (P5) is implemented in the shared controller by that maintenance campaign."
+  ]
+}

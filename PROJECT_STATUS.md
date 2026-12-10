@@ -388,6 +388,39 @@ DOS releases, then compare its storage with the now-observed Information
 Center 3.61 and Filer databases. Do not treat `NOTEBOOK.PDM` as Corkboard
 without independent identity evidence, and do not assume format compatibility.
 
+**Communications status:** [Telecommunications 008](docs/research/deskmate-telecom-008.md)
+has established one thing from the binary under test: `TELECOM.PDM` carries
+XMODEM-specific message strings, including `XMODEM FILE TRANSFER`, `Checksum
+error`, `Wrong BLK#` and `Too many tries`. It has **not** established an XMODEM
+implementation, block sequencing, checksum verification, bounded retries or a
+reachable selection — no call site or control table was decoded, and a block-mode
+reading of those strings is recorded as a hypothesis. The manual dialog's protocol
+selection remains unqualified: the checkpoint's one native session never reached
+the dialog, and cells C1–C4 still depend on a positive selection. The same
+checkpoint's launcher failure was caused by a stale installed wheel rather than by
+the packaged launcher — a historical finding, since on 2026-12-08 the installed `lab`
+modules digest identically to `main` after a separate maintenance campaign replaced
+them, which this campaign neither performed nor qualifies. Its two releases were
+attested without operator authorization; both are recorded in the
+[launcher identity investigation](docs/research/deskmate-telecom-008-launcher-identity.md)
+and the [ownership incidents](docs/evidence/telecom-008-ownership-incidents.json).
+The next bounded step is the capture-bound reachability route in
+[the protocol-selection record](docs/research/deskmate-telecom-008-protocol-selection.md),
+which refuses to advance past a state it did not capture. That gate was corrected on
+2026-12-08 after its housekeeping review and again on 2026-12-10 after its integration
+review: required findings must be exactly the boolean `True`, a capture must carry a
+reference, session, digest and size rather than a bare name, and verification is
+reported as not performed, rejected, failed or accepted, so a refused finding is not
+blamed on the verifier. `established` and `complete` now require verifier acceptance,
+and a verifier-less gate reports `structural_only` completion. A refused step keeps
+its capture, and evidence submitted for another step is kept under its own
+`submitted_step` without crediting the expected gesture. Its 42 offline tests qualify
+the harness only; no emulator was launched, no resource was reserved or released, and
+the shared package was not modified in this correction. Native work stays suspended until the shared
+controller is corrected by its own maintenance campaign, the operator dispositions the
+two ownership incidents, resource ownership is re-established and a separate
+resumption is authorized.
+
 **Queued communications investigations:** [DOS Telecom #167](https://github.com/smartyhall/deskmate-formats/issues/167)
 is a controlled two-86Box, virtual-modem and native transfer-protocol study.
 [PC-Link #166](https://github.com/smartyhall/deskmate-formats/issues/166)
