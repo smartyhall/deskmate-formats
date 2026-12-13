@@ -45,6 +45,23 @@ publisher now derives the total from the saved database and reconciles it with
 the retained native observation (2 of 2). Fixture bytes and hashes are
 unchanged. See the [correction section](docs/research/filer-writer-expansion-20261207.md#status-after-independent-review-2026-12-08).
 
+## CI artifact actions — reviewed migration — 2026-12-08
+
+The [artifact-action migration](docs/research/ci-artifact-action-migration-001-20261208.md)
+moved `actions/upload-artifact` from the reviewed `v4.6.2` commit to the
+`v7.0.2` commit `cf430e0` and `actions/download-artifact` from `v4.3.0` to the
+`v8.0.2` commit `9000827`. Both identities were read from the action repositories'
+
+release tags and `package.json`, and both releases depend on `@actions/artifact`
+6.3.1. The inputs this repository uses are unchanged, the artifacts keep their
+names, paths, retention and missing-file policy, and no workflow weakens the new
+digest-check default. The reviewed pin regression now covers every workflow, and
+four side-workflow `upload-artifact@v4` tags became reviewed commits. All 72
+focused CI tests, Ruff, the repository audit and REUSE pass locally; hosted
+artifact upload, download and manifest validation are not yet observed, so
+[Dependabot PR #278](https://github.com/smartyhall/deskmate-formats/pull/278)
+stays open for the integration reviewer.
+
 ## Archival research 006 — runtime services and format crosswalk — 2026-12-02
 
 The [archival research 006 campaign](docs/research/archival-research-006-20261202.md)
@@ -415,6 +432,39 @@ should locate any genuine Corkboard module and saved specimen in the preserved
 DOS releases, then compare its storage with the now-observed Information
 Center 3.61 and Filer databases. Do not treat `NOTEBOOK.PDM` as Corkboard
 without independent identity evidence, and do not assume format compatibility.
+
+**Communications status:** [Telecommunications 008](docs/research/deskmate-telecom-008.md)
+has established one thing from the binary under test: `TELECOM.PDM` carries
+XMODEM-specific message strings, including `XMODEM FILE TRANSFER`, `Checksum
+error`, `Wrong BLK#` and `Too many tries`. It has **not** established an XMODEM
+implementation, block sequencing, checksum verification, bounded retries or a
+reachable selection — no call site or control table was decoded, and a block-mode
+reading of those strings is recorded as a hypothesis. The manual dialog's protocol
+selection remains unqualified: the checkpoint's one native session never reached
+the dialog, and cells C1–C4 still depend on a positive selection. The same
+checkpoint's launcher failure was caused by a stale installed wheel rather than by
+the packaged launcher — a historical finding, since on 2026-12-08 the installed `lab`
+modules digest identically to `main` after a separate maintenance campaign replaced
+them, which this campaign neither performed nor qualifies. Its two releases were
+attested without operator authorization; both are recorded in the
+[launcher identity investigation](docs/research/deskmate-telecom-008-launcher-identity.md)
+and the [ownership incidents](docs/evidence/telecom-008-ownership-incidents.json).
+The next bounded step is the capture-bound reachability route in
+[the protocol-selection record](docs/research/deskmate-telecom-008-protocol-selection.md),
+which refuses to advance past a state it did not capture. That gate was corrected on
+2026-12-08 after its housekeeping review and again on 2026-12-10 after its integration
+review: required findings must be exactly the boolean `True`, a capture must carry a
+reference, session, digest and size rather than a bare name, and verification is
+reported as not performed, rejected, failed or accepted, so a refused finding is not
+blamed on the verifier. `established` and `complete` now require verifier acceptance,
+and a verifier-less gate reports `structural_only` completion. A refused step keeps
+its capture, and evidence submitted for another step is kept under its own
+`submitted_step` without crediting the expected gesture. Its 42 offline tests qualify
+the harness only; no emulator was launched, no resource was reserved or released, and
+the shared package was not modified in this correction. Native work stays suspended until the shared
+controller is corrected by its own maintenance campaign, the operator dispositions the
+two ownership incidents, resource ownership is re-established and a separate
+resumption is authorized.
 
 **Queued communications investigations:** [DOS Telecom #167](https://github.com/smartyhall/deskmate-formats/issues/167)
 is a controlled two-86Box, virtual-modem and native transfer-protocol study.

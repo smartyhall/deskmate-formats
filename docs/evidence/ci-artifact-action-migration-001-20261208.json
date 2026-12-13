@@ -1,0 +1,212 @@
+{
+  "schema_version": 1,
+  "title": "CI artifact-action migration 001 \u2014 sanitized evidence summary",
+  "campaign_id": "ci-artifact-action-migration-001",
+  "assignment": "CI maintenance: reviewed GitHub artifact action migration (supersedes Dependabot #278 once merged)",
+  "provider": "Freebuff",
+  "generated_at_utc": "2026-12-08T00:00:00Z",
+  "base_revision": "552e9dc6afb0e43e36ae6652a4e41d35a34684ae",
+  "report": "docs/research/ci-artifact-action-migration-001-20261208.md",
+  "units": {
+    "counts": "integer counts of files, references, tests or checks as recorded",
+    "exit_codes": "process exit status; 0 is success"
+  },
+  "measurement_boundaries": {
+    "local": "this campaign's own command runs in one dedicated worktree on 2026-12-08: the portable CI test modules under one CPython 3.13 interpreter on Windows, Ruff, one repository audit and one REUSE lint pass.",
+    "external_read_only": "the GitHub API through the GitHub CLI on 2026-12-08 for the action tag lists, releases, action.yml and package.json at each pinned commit, and for pull request 278 and its comments. Reads only.",
+    "hosted": "none. No workflow was dispatched, no artifact was uploaded or downloaded on GitHub infrastructure, no disposable pull request was created and no main-branch push was manufactured.",
+    "excluded": "no timing measurement was taken; this campaign makes no duration claim."
+  },
+  "reviewed_identities": {
+    "actions/upload-artifact": {
+      "commit": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+      "release": "v7.0.2",
+      "published_at": "2026-10-07T10:08:14Z",
+      "package_version": "7.0.2",
+      "actions_artifact_dependency": "^6.3.1",
+      "runtime": "node24",
+      "verification": "the release tag points at this commit; the tag list holds no other v7.0.2 commit; package.json at the commit reports version 7.0.2; action.yml at the commit declares runs.using: node24",
+      "classification": "observed"
+    },
+    "actions/download-artifact": {
+      "commit": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+      "release": "v8.0.2",
+      "published_at": "2026-10-07T10:09:51Z",
+      "package_version": "8.0.2",
+      "actions_artifact_dependency": "^6.3.1",
+      "runtime": "node24",
+      "verification": "the release tag points at this commit; the tag list holds no other v8.0.2 commit; package.json at the commit reports version 8.0.2; action.yml at the commit declares runs.using: node24",
+      "classification": "observed"
+    },
+    "actions/upload-pages-artifact": {
+      "commit": "fc324d3547104276b827a68afc52ff2a11cc49c9",
+      "release": "v5.0.0",
+      "changed_by_this_campaign": false,
+      "verification": "the release tag points at this commit; the pin predates this campaign and is preserved",
+      "classification": "observed"
+    },
+    "superseded": {
+      "actions/upload-artifact": {
+        "commit": "ea165f8d65b6e75b540449e92b4886f43607fa02",
+        "release": "v4.6.2"
+      },
+      "actions/download-artifact": {
+        "commit": "d3f86a106a0bac45b974a628896c90dbdf5c8093",
+        "release": "v4.3.0"
+      }
+    }
+  },
+  "compatibility_findings": {
+    "runner_requirement": "node24 requires Actions Runner 2.327.1 or newer; every job here runs on GitHub-hosted ubuntu-latest, windows-latest or macos-latest, and no self-hosted runner is used",
+    "inputs_in_use": "upload-artifact: name, path, if-no-files-found, retention-days; download-artifact: name, path. Each name exists with the same meaning in the pinned releases",
+    "unchanged_defaults": "upload-artifact if-no-files-found still defaults to warn and retention-days is unchanged; no job uses archive, compression-level, overwrite, include-hidden-files, merge-multiple, pattern, run-id, repository or github-token",
+    "artifact_format": "both pinned actions depend on @actions/artifact ^6.3.1 on the same artifact service generation; an upload from upload-artifact v7 is readable by download-artifact v8",
+    "download_unzip_behaviour": "download-artifact v8 checks Content-Type before unzipping; a directory archive such as the selection manifest is still extracted",
+    "digest_behaviour": "download-artifact v8 defaults digest-mismatch to error; no workflow overrides it and a regression test refuses a weaker setting",
+    "esm": "both actions were converted to ESM modules; no input, output or repository checkout is affected",
+    "release_content": "v7.0.2 and v8.0.2 release notes describe HTTP 429 retry handling and the @actions/artifact 6.3.1 update; no input, output or artifact-format change is claimed",
+    "classification": "inferred from the releases, action.yml and package.json at the pinned commits; not observed on hosted infrastructure"
+  },
+  "artifact_references": {
+    "workflows_scanned": 5,
+    "references_total": 8,
+    "upload_artifact": 6,
+    "download_artifact": 1,
+    "upload_pages_artifact": 1,
+    "mutable_artifact_tags_before": 4,
+    "mutable_artifact_tags_after": 0,
+    "inventory": [
+      {
+        "workflow": ".github/workflows/ci.yml",
+        "step": "Upload the selection manifest",
+        "action": "actions/upload-artifact",
+        "artifact": "ci-selection-manifest",
+        "path": "ci-selection/selection-manifest.json",
+        "retention_days": 14,
+        "if_no_files_found": "error"
+      },
+      {
+        "workflow": ".github/workflows/ci.yml",
+        "step": "Download the selection manifest",
+        "action": "actions/download-artifact",
+        "artifact": "ci-selection-manifest",
+        "path": "ci-selection"
+      },
+      {
+        "workflow": ".github/workflows/reference-preview.yml",
+        "step": "Upload preview without public deployment",
+        "action": "actions/upload-artifact",
+        "artifact": "deskmate-reference-preview",
+        "path": "website/_site/",
+        "retention_days": 7,
+        "if_no_files_found": "error"
+      },
+      {
+        "workflow": ".github/workflows/reference-publish.yml",
+        "step": "Upload static site",
+        "action": "actions/upload-pages-artifact",
+        "artifact": "Pages artifact",
+        "path": "website/_site",
+        "changed": false
+      },
+      {
+        "workflow": ".github/workflows/reference-qualification.yml",
+        "step": "Upload qualification artifacts (routine)",
+        "action": "actions/upload-artifact",
+        "artifact": "qualification-routine",
+        "path": "qualification/qualification-results",
+        "retention_days": 14,
+        "if_no_files_found": "default (warn)"
+      },
+      {
+        "workflow": ".github/workflows/reference-qualification.yml",
+        "step": "Upload qualification artifacts (comprehensive)",
+        "action": "actions/upload-artifact",
+        "artifact": "qualification-${{ matrix.os }}",
+        "path": "qualification/qualification-results",
+        "retention_days": 14,
+        "if_no_files_found": "default (warn)"
+      },
+      {
+        "workflow": ".github/workflows/reference-qualification.yml",
+        "step": "Upload qualification artifacts (focused)",
+        "action": "actions/upload-artifact",
+        "artifact": "qualification-focused",
+        "path": "qualification/qualification-results",
+        "retention_days": 14,
+        "if_no_files_found": "default (warn)"
+      },
+      {
+        "workflow": ".github/workflows/reference-review-capture.yml",
+        "step": "Upload review captures",
+        "action": "actions/upload-artifact",
+        "artifact": "reference-review-captures",
+        "path": "review-captures/",
+        "retention_days": 14,
+        "if_no_files_found": "error"
+      }
+    ],
+    "note": "the artifact contract test compares this inventory, including artifact name, path, retention and missing-file behaviour in step order, so a migration cannot silently rename or reposition an artifact"
+  },
+  "preserved_safeguards": {
+    "required_contexts": [
+      "ubuntu-latest / Python 3.13",
+      "windows-latest / Python 3.13",
+      "ubuntu-latest / Python 3.14",
+      "windows-latest / Python 3.14"
+    ],
+    "selection_manifest": "uploaded from ci-selection/selection-manifest.json with if-no-files-found: error, downloaded into ci-selection, validated by python tools/ci_scope.py validate before any substantive step",
+    "full_runs": "the nightly schedule and the workflow_dispatch full override are untouched",
+    "not_changed": "concurrency expression, prerequisite fail-closed gate, validated-selection gating, REUSE lint step and publication boundaries"
+  },
+  "verification": {
+    "unittest": "72 tests in the test_ci* modules, OK",
+    "workflow_yaml": "all five workflow files parsed; job sets unchanged (ci: changes, portable; preview: build; publish: publish; qualification: routine, comprehensive, focused; capture: capture)",
+    "ruff": "all checks passed (src, tests/portable, tools)",
+    "audit": "tools/audit_repository.py exited 0 with 5231 source files checked",
+    "reuse_lint": "compliant with REUSE 3.3; 2615 of 2615 files carry copyright and licence information",
+    "not_run": "hosted workflows, hosted artifact upload or download, the full portable suite, any emulator, any dispatch"
+  },
+  "hosted_qualification_outstanding": [
+    {
+      "item": "required contexts",
+      "trigger": "automatic on the pull request",
+      "exercises": "manifest upload, download, validation and selected or full execution on both operating systems and both interpreters"
+    },
+    {
+      "item": "reference site preview",
+      "trigger": "automatic on this diff",
+      "exercises": "deskmate-reference-preview production from website/_site/ and the if-no-files-found failure path"
+    },
+    {
+      "item": "routine browser qualification",
+      "trigger": "manual workflow_dispatch, not performed",
+      "exercises": "qualification-routine upload under if: always()"
+    },
+    {
+      "item": "review captures",
+      "trigger": "manual workflow_dispatch, not performed",
+      "exercises": "reference-review-captures upload and missing-file policy"
+    },
+    {
+      "item": "artifact inspection",
+      "trigger": "after a hosted run",
+      "exercises": "archive extraction top level for the manifest, preview and qualification artifacts"
+    }
+  ],
+  "expected_integration_conflicts": {
+    "pull_request": 282,
+    "files": [
+      ".github/workflows/ci.yml",
+      "tests/portable/test_ci_workflows.py"
+    ],
+    "ci_yml": "282 changes comments and step gates around the selection mode and does not touch either uses: line; a conflict would be resolved by keeping this campaign's two uses: lines",
+    "test_module": "282 inserts a test class immediately before ActionPinningTests; this campaign edits only the reviewed table and ActionPinningTests, so the conflict surface is adjacency rather than overlap"
+  },
+  "disposition": {
+    "dependabot_pr_278": "left open; superseded once this migration is independently verified and merged",
+    "self_merge": false,
+    "hosted_dispatch": false,
+    "paid_review_requests": 0
+  }
+}

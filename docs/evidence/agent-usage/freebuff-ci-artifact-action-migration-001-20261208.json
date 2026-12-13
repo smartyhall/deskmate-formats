@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff desktop coding agent",
+  "campaign_id": "ci-artifact-action-migration-001",
+  "checkpoint": "implementation-and-handoff",
+  "observed_at_utc": "2026-12-08T00:00:00Z",
+  "observed_at_note": "Approximate UTC reading for this campaign. Exact shell timestamps per command are not recorded; the check order and results are.",
+  "git_revision": "552e9dc6afb0e43e36ae6652a4e41d35a34684ae",
+  "git_revision_note": "The base commit this campaign started from. A receipt cannot contain the hash of the commit that contains it; the campaign head is recorded on the branch freebuff/ci-artifact-action-migration-001 and in the pull request that references Dependabot 278.",
+  "execution_mode": "local desktop agent in one dedicated worktree; one CPython 3.13 interpreter on Windows for the committed checks; read-only GitHub API calls through the GitHub CLI for the action tags, releases, action.yml and package.json at each pinned commit and for pull request 278. No hosted workflow dispatched, no artifact uploaded or downloaded on GitHub infrastructure, no disposable pull request created, no main-branch push manufactured, no emulator operated and no shared Python installation modified.",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools and not independently verified. No paid provider was connected, no credits purchased and no additional worker dispatched.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "Python 3.13.17 unittest and Ruff; REUSE 6.3.0 (REUSE Specification 3.3); PyYAML for the read-only workflow parse; GitHub CLI for the action metadata and the pull request thread",
+    "detail": "The portable CI test modules, Ruff, the repository audit, one REUSE lint pass and a read-only YAML parse of all five workflow files."
+  },
+  "coverage": "Reviewed migration of actions/upload-artifact from the v4.6.2 commit to the v7.0.2 commit cf430e030ddbb5b0abf93d22962f4752f3646cd9, and of actions/download-artifact from the v4.3.0 commit to the v8.0.2 commit 9000827ccba6bdab643e8b6fd33ac0654aef8333, in the required portable workflow and in the three reference workflows that still carried the mutable @v4 tag. The reviewed pin regression now covers every workflow and every artifact action, the artifact contract is asserted in step order, and the v8 digest-check default cannot be weakened. The four required contexts, the concurrency expression, the fail-closed prerequisite gate, validated-selection gating, the nightly schedule, the manual full override and the publication boundaries are unchanged. Dependabot pull request 278 is left open for the integration reviewer.",
+  "attribution_limits": "Hosted artifact production and consumption remain unobserved: the upload, the download, the manifest validation on the four matrix jobs, the preview artifact, the qualification artifacts under if: always() and the archive extraction top level are properties of GitHub infrastructure and are listed as outstanding. Provider allowance, token, credit and quota figures are not observable and are recorded as absent rather than inferred. The workflow YAML structure check used PyYAML from a sibling virtual environment; that tool is not a project dependency and the check is not part of the test suite.",
+  "status": "implementation: pin table and pin regression updated, all six upload-artifact references pinned, both artifact actions reviewed and moved together, 72 focused tests, workflow YAML parse, Ruff, repository audit and REUSE pass; report, evidence and receipts written; no hosted run, no dispatch, no self-merge and no hosted CI polling",
+  "measurements": [
+    {
+      "name": "focused_tests_executed",
+      "value": 72,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "the test_ci* portable modules, all passing; three of those tests are new in this campaign",
+      "observed_at": "2026-12-08T00:00:00Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "artifact_references_reviewed",
+      "value": 8,
+      "unit": "action references",
+      "scope": "campaign",
+      "semantics": "six upload-artifact, one download-artifact and one upload-pages-artifact across five workflows; four mutable upload-artifact tags removed",
+      "observed_at": "2026-12-08T00:00:00Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "artifact_actions_pinned",
+      "value": 3,
+      "unit": "reviewed identities",
+      "scope": "campaign",
+      "semantics": "upload-artifact cf430e030ddbb5b0abf93d22962f4752f3646cd9 (v7.0.2), download-artifact 9000827ccba6bdab643e8b6fd33ac0654aef8333 (v8.0.2) and the preserved upload-pages-artifact fc324d3547104276b827a68afc52ff2a11cc49c9 (v5.0.0)",
+      "observed_at": "2026-12-08T00:00:00Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "repository_audits",
+      "value": 1,
+      "unit": "audit runs",
+      "scope": "campaign",
+      "semantics": "tools/audit_repository.py exited 0 with 5231 source files checked",
+      "observed_at": "2026-12-08T00:00:00Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "reuse_lint_passes",
+      "value": 1,
+      "unit": "lint runs",
+      "scope": "campaign",
+      "semantics": "compliant with REUSE 3.3; 2615 of 2615 files carry copyright and licence information",
+      "observed_at": "2026-12-08T00:00:00Z",
+      "reset_boundary": null
+    },
+    {
+      "name": "hosted_workflows_dispatched",
+      "value": 0,
+      "unit": "workflow dispatches",
+      "scope": "campaign",
+      "semantics": "no hosted run, disposable pull request or main-branch push was created for this campaign",
+      "observed_at": "2026-12-08T00:00:00Z",
+      "reset_boundary": null
+    }
+  ],
+  "verification": {
+    "unittest": "72 tests, OK",
+    "workflow_yaml": "all five workflow files parsed; job sets unchanged",
+    "ruff": "all checks passed (src, tests/portable, tools)",
+    "audit": "repository content audit passed",
+    "reuse_lint": "compliant with REUSE 3.3, 2615 / 2615",
+    "not_run": "hosted CI, hosted artifact upload or download, the full portable suite, any emulator, any network dispatch"
+  }
+}

@@ -1,0 +1,241 @@
+{
+ "schema": "deskmate-implementation-evidence/1",
+ "campaign": "freebuff/archival-research-007-runtime-crosswalk",
+ "generated_utc": "2026-12-07T00:00:00Z",
+ "revised_utc": "2026-12-08",
+ "revision_note": "Second review reconciliation. No finding, scan, decode or digest changed. One prior publication is added as a documentary basis so that the binding form cited in F37 can be checked without private evidence, and the artifact notes now distinguish a name string from a traced binding.",
+ "locators_only": true,
+ "caution": "This index carries file identities, offsets, window coordinates and scan specifications. It publishes no program bytes, no decoded listing, no disassembly and no complete file header. The one place where measured file content appears is the FF1 field table in the report, which records individual numeric values at named offsets for three shipped faces, in the same form earlier font campaigns used. Private locator labels are opaque: they name a retained tree without exposing a host path.",
+ "toolchain": {
+  "ghidra": {
+   "version": "12.2",
+   "build_date": "2026-Oct-16 1220 UTC",
+   "revision": "8ca9077040cc43cd790babcfccf19475622a3e9a",
+   "selection": "tools/ghidra/ghidra_toolchain.py --require-ghidra-version 12.2",
+   "java": "Temurin 25.0.5.1+2 (application.java.min=25)",
+   "pyghidra": null,
+   "pyghidra_note": "The decodes used the headless launcher with a Java script. PyGhidra was not required and its version is not recorded."
+  },
+  "loader": {
+   "loader": "BinaryLoader over the MZ payload (original file from cparh * 16)",
+   "processor": "x86:LE:16:Real Mode",
+   "base": "0x10000",
+   "analysis": "none (-noanalysis), read-only processing",
+   "coordinate_map": "file offset f = synthetic linear - 0x10000 + 0x200; all retained images in this campaign have a 0x200-byte MZ header",
+   "coordinate_caution": "Synthetic tool addresses. They are not guest segment:offset addresses and no mapping to a loaded paragraph is claimed."
+  },
+  "script": {
+   "path": "tools/ghidra/BoundedDecode.java",
+   "properties": "bounded straight-line decode of explicitly requested file windows; follows no branch graph; runs no analysis; changes no program bytes, comments or symbols"
+  }
+ },
+ "artifacts": [
+  {
+   "id": "desk-305",
+   "file": "DESK.EXE",
+   "role": "executive",
+   "release": "generic DeskMate 03.05.00",
+   "size": 19047,
+   "sha256": "0f2a40243c997276904d2555a117c60eedf0016dde073285e8d63c8345a2eba3",
+   "mz_header_bytes": 512,
+   "payload_size": 18535,
+   "private_locator": "install-305",
+   "note": "Same image the database call review and the Calendar binding review used."
+  },
+  {
+   "id": "calendar-305",
+   "file": "CALENDAR.PDM",
+   "role": "application",
+   "release": "generic DeskMate 03.05.00",
+   "size": 72593,
+   "sha256": "819df5658b663aa69b15584abf805062679e97f587f3404738f6e82876e4bd23",
+   "mz_header_bytes": 512,
+   "payload_size": 72081,
+   "private_locator": "install-305",
+   "note": "Identity matches the campaign 005/calendar-binding record."
+  },
+  {
+   "id": "filer-305",
+   "file": "FILER.PDM",
+   "role": "application",
+   "release": "generic DeskMate 03.05.00",
+   "size": 40081,
+   "sha256": "5c62bfcf9676153003753046b223467136659a23ad0883ba56fb312e55b96005",
+   "mz_header_bytes": 512,
+   "payload_size": 39569,
+   "private_locator": "install-305",
+   "note": "Digest measured from the retained tree. The findings that rest on this image are immediate scans only."
+  },
+  {
+   "id": "telecom-305",
+   "file": "TELECOM.PDM",
+   "role": "application",
+   "release": "generic DeskMate 03.05.00",
+   "size": 35661,
+   "sha256": "492015d6d2bc51de123d61636cc97aacf4e78efd8576c23c3c2eab8061fb34b5",
+   "mz_header_bytes": 512,
+   "payload_size": 35149,
+   "private_locator": "install-305",
+   "note": "Digest measured from the retained tree; identical in the 03.05 nine-ZIP media extraction."
+  },
+  {
+   "id": "dmfont-305",
+   "file": "DMFONT.RES",
+   "role": "font resource",
+   "release": "generic DeskMate 03.05.00",
+   "size": 39633,
+   "sha256": "c23c440793c4bc154ea8af14fd195e45018e5af581a0b197109380f8d0da4be4",
+   "mz_header_bytes": 512,
+   "payload_size": 39121,
+   "private_locator": "install-305",
+   "note": "Bit-test scan and printable-string scan were taken from the payload of this file."
+  },
+  {
+   "id": "dmcsr-303",
+   "file": "DMCSR.R89",
+   "role": "communications resource",
+   "release": "generic DeskMate 3.03",
+   "size": 79983,
+   "sha256": "b756c00bf3c9320819a8ae763bb6866cdaf4f2e902e1fd50aa0c17c2e44580a9",
+   "mz_header_bytes": 512,
+   "payload_size": 79471,
+   "private_locator": "release-inventory",
+   "note": "Port-address immediate scan only."
+  },
+  {
+   "id": "dmcsr-305",
+   "file": "DMCSR.R89",
+   "role": "communications resource",
+   "release": "generic DeskMate 03.05.00",
+   "size": 80911,
+   "sha256": "085edb2f2c67ae323343d9efedd7c731778f5fbb8dc59ed8bd6560006b45da75",
+   "mz_header_bytes": 512,
+   "payload_size": 80399,
+   "private_locator": "install-305",
+   "note": "Port-address immediate scan only."
+  },
+  {
+   "id": "ff1-faces",
+   "file": "COBB.FF1, DIXON.FF1, MARIN.FF1",
+   "role": "shipped faces",
+   "release": "generic DeskMate 03.05.00",
+   "size": null,
+   "sha256": null,
+   "mz_header_bytes": null,
+   "payload_size": null,
+   "private_locator": "install-305",
+   "members": [
+    {"file": "COBB.FF1", "size": 61503, "sha256": "891e9f07ed2d9fd5f5c8e75d0facd3d4094e891096a6e77a6a8b3db1518a265f"},
+    {"file": "DIXON.FF1", "size": 42049, "sha256": "f6cd8cedd1b1a3e6180a8cfca2206f8a5d20c5866bad3629caaf4a87793ff1d7"},
+    {"file": "MARIN.FF1", "size": 55782, "sha256": "6ecdba8a835ce2b37481552e9d72027c9b3481e5ee1a2a03566b5e22cd85f0a4"}
+   ],
+   "note": "Three members, each with its own size and digest. From each header only the individual numeric values listed in the report are published: the words at 0x08, 0x0A, 0x10, 0x12 and 0x14, the byte at 0x03, and the leading word at 0x00. No complete header, no glyph data and no outline bytes are published."
+  },
+  {
+   "id": "install-305",
+   "file": "installation tree inventory",
+   "role": "installed file set for the analysed 03.05.00 tree",
+   "release": "generic DeskMate 03.05.00",
+   "size": null,
+   "sha256": null,
+   "mz_header_bytes": null,
+   "payload_size": null,
+   "private_locator": "install-305",
+   "digest_note": "A directory inventory rather than a single file, so no single digest describes it; the identity of the tree is the DESK.EXE digest recorded on the desk-305 artifact.",
+   "note": "52 .RES files counted by name and role, together with the RFD resident font definitions and the COBB, DIXON and MARIN face files. No font-metrics resource is present in this tree."
+  },
+  {
+   "id": "release-inventory",
+   "file": "retained release trees and extracted media",
+   "role": "release boundary inventory",
+   "release": "3.00, 3.02, 3.03, 03.04.04 OEM, 03.05.00",
+   "size": null,
+   "sha256": null,
+   "mz_header_bytes": null,
+   "payload_size": null,
+   "private_locator": "release-inventory",
+   "digest_note": "A set of retained trees and media extractions, not a single file. Each source is identified by the full SHA-256 of its DESK.EXE, and those values are published both in the F38 locator and in docs/ecosystem/deskmate-installation-media.json.",
+   "note": "Release identity carried by the DESK.EXE digest of each tree; .R89 presence, module sizes and module digests recorded per tree."
+  },
+  {
+   "id": "archival-findings-006",
+   "file": "archival-findings-006.json",
+   "role": "documentary basis",
+   "release": "campaign 006 publication",
+   "size": null,
+   "sha256": null,
+   "mz_header_bytes": null,
+   "payload_size": null,
+   "private_locator": "repository",
+   "digest_note": "A published repository file whose identity is its own path and git revision, not a retained binary.",
+   "note": "Documentary statements carried into this campaign are cited by finding id and are not re-verified here."
+  },
+  {
+   "id": "database-call-review",
+   "file": "database-call-review.md",
+   "role": "prior verified binding evidence",
+   "release": "earlier campaign publication",
+   "size": null,
+   "sha256": null,
+   "mz_header_bytes": null,
+   "payload_size": null,
+   "private_locator": "repository",
+   "digest_note": "A published repository file whose identity is its own path and git revision, not a retained binary.",
+   "note": "Records the name-bearing binding form at FILER.PDM 0x6C67, CALENDAR.PDM 0xD7E5 and ADDRESS.PDM 0xA1E5: name in DX, pointer slot in BX, AX=0206 or 020C, then INT E0. Cited because it shows what a binding sequence looks like, not because it establishes any TELECOM.PDM call path."
+  },
+  {
+   "id": "cross-application-db",
+   "file": "cross-application-db.md",
+   "role": "carried native measurement",
+   "release": "earlier campaign publication",
+   "size": null,
+   "sha256": null,
+   "mz_header_bytes": null,
+   "payload_size": null,
+   "private_locator": "repository",
+   "digest_note": "A published repository file whose identity is its own path and git revision, not a retained binary.",
+   "note": "Its 2026-11-17 native follow-up records two measured Filer deletions that produced dense, renumbered or truncated DATA. Cited here because it contradicts an inference the first revision of this campaign made from a static scan."
+  }
+ ],
+ "decodes": [
+  {"artifact": "desk-305", "invocation": 1, "windows": ["0x65f:0x690"], "outcome": "complete", "note": "ALOAD class entry and the counting dispatcher."},
+  {"artifact": "desk-305", "invocation": 2, "windows": ["0x686:0x715"], "outcome": "complete", "note": "The ALOAD table and the shared entry the three selectors reach."},
+  {"artifact": "desk-305", "invocation": 3, "windows": ["0x705:0x71a"], "outcome": "complete", "note": "Shared handler body."},
+  {"artifact": "desk-305", "invocation": 4, "windows": ["0x2d26:0x2d70"], "outcome": "complete", "note": "Loader entry and frame setup."},
+  {"artifact": "desk-305", "invocation": 5, "windows": ["0x2d65:0x2df0"], "outcome": "complete", "note": "The parking stub and the branches after it."},
+  {"artifact": "desk-305", "invocation": 6, "windows": ["0x2df0:0x2e40"], "outcome": "complete", "note": "TEMP_RES branch region."},
+  {"artifact": "desk-305", "invocation": 7, "windows": ["0x37a9:0x37f5"], "outcome": "complete", "note": "Vector read and nine-byte compare."},
+  {"artifact": "desk-305", "invocation": 8, "windows": ["0x3833:0x3850"], "outcome": "complete", "note": "Equality branch target."},
+  {"artifact": "desk-305", "invocation": 9, "windows": ["0x429f:0x42e0"], "outcome": "complete", "note": "Bootstrap entry and the signature bytes; the signature region is data."},
+  {"artifact": "desk-305", "invocation": 10, "windows": ["0x2e40:0x2f00"], "outcome": "complete", "note": "Approach to the delta computation, ending with MOV AX,[BX] at 0x2EFE."},
+  {"artifact": "desk-305", "invocation": 11, "windows": ["0x2f00:0x3015"], "outcome": "complete", "note": "The delta computation, the frame restore and the far call."},
+  {"artifact": "desk-305", "invocation": 12, "windows": ["0x40cf:0x4120"], "outcome": "complete", "note": "The window began inside data and its first instructions are not used by any finding."},
+  {"artifact": "desk-305", "invocation": 13, "windows": ["0x5c2:0x0620"], "outcome": "complete", "note": "Class-entry region requested with a zero-padded bound; decodes past the table boundary are not used."}
+ ],
+ "decode_attempts": {
+  "total_attempted": 14,
+  "succeeded": 13,
+  "failed": 1,
+  "failed_note": "One attempted invocation passed a comma-separated window list on the headless command line and was rejected by the launcher argument parser ('unknown argument: 0x686:0x715'). It produced no decode, no window output and no log, so it is recorded here rather than in the successful list. Its windows were re-run one per invocation as numbers 2, 3 and 13 above; no finding rests on the failed attempt.",
+  "coverage_note": "The thirteen successful invocations each decoded exactly one window. Invocations 4-6 and 10-11 cover the contiguous loader region 0x2D26-0x3015, which is the extent of the frame-slot statement in F34."
+ },
+ "scans": [
+  {"artifact": "desk-305", "kind": "immediate-reference scan", "target": "direct disp16 references to 0x0305", "forms": ["a0/a1/a2/a3", "8a/8b/88/89 06", "ff 36", "8f 06", "80 3e", "c6 06", "c7 06", "38/3a/84 06", "f6 06", "fe 06", "0b 06", "8e 06"], "hits": 10, "boundary": "unprefixed forms only; a prefixed access such as 26 c6 06 05 03 would address another segment and does not match, and modrm 26 (BP+SI) matches such as 8a 26 05 03 are correctly excluded"},
+  {"artifact": "desk-305", "kind": "frame-slot scan", "target": "accesses to [BP-6] within the decoded loader region 0x2D26-0x3015", "hits": 2, "boundary": "one write (POP at 0x2DE4) and one read (MOV AH,[BP-6] at 0x2F02); taken from the decoded listing, not from a byte pattern"},
+  {"artifact": "calendar-305", "kind": "immediate scan", "target": "MOV AX,imm16 for 0x0011, 0x0012, 0x0017"},
+  {"artifact": "filer-305", "kind": "immediate scan", "target": "MOV AX,imm16 for 0x0011, 0x0012, 0x0017"},
+  {"artifact": "telecom-305", "kind": "immediate scan", "target": "MOV AX,imm16 for 0x0011, 0x0012, 0x0017"},
+  {"artifact": "telecom-305", "kind": "name scan", "target": "NUL-terminated DMDB, DMCSR, DMGUF, DMFONT", "boundary": "string presence only; the scan does not read the operand that consumes a string, so a located name is a candidate reference and not a demonstrated binding"},
+  {"artifact": "dmfont-305", "kind": "bit-test scan", "target": "immediate masks 0x01 and 0x02 in the forms a8, 24, f6 c0, f6 c4, 0c, 34"},
+  {"artifact": "dmfont-305", "kind": "string scan", "target": "printable runs of four or more characters"},
+  {"artifact": "dmcsr-303", "kind": "immediate scan", "target": "B8/BA followed by 0x03F8, 0x02F8, 0x03E8, 0x02E8"},
+  {"artifact": "dmcsr-305", "kind": "immediate scan", "target": "B8/BA followed by 0x03F8, 0x02F8, 0x03E8, 0x02E8"}
+ ],
+ "unchanged_inputs": "No retained binary, media image, documentation container or another campaign's analysis project was modified. The Ghidra project created by this campaign is private, owned by it, and separate from every earlier project.",
+ "excluded": [
+  "Decoded listings, program bytes and disassembly",
+  "Complete FF1 headers or any glyph, outline or raster data; only the individual measured values listed in the report",
+  "Host paths for the private project, payload copies and logs",
+  "The private decode logs"
+ ]
+}

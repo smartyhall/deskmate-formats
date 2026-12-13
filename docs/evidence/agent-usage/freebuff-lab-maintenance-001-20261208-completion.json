@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff coding agent (desktop client, local filesystem and shell tools)",
+  "campaign_id": "lab-maintenance-001",
+  "checkpoint": "completion",
+  "observed_at_utc": "2026-12-08",
+  "observed_at_note": "Host date 2026-12-08; the exact UTC instant is not exposed to the agent tools.",
+  "git_revision": "552e9dc",
+  "git_revision_note": "The reviewed main commit selected as the installation source. The campaign's own commits are made on top of it, so a receipt cannot contain the commit it is committed in.",
+  "execution_mode": "dedicated provider worktree on one Windows 10 laboratory host; local shell tools; isolated virtual environment for the wheel build; no emulator launched, no reservation taken or released, no sealed baseline modified, no hosted CI polled, nothing merged",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools; recorded as unknown rather than inferred.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "python 3.13.17; pip 26.2.2; build 1.6.1; unittest; ruff; REUSE 6.3.0; repository audit",
+    "detail": "The installed distribution metadata, the reviewed commit exported with git archive, the preserved pre-change installation, the campaign's portable test modules and the private rollback copy."
+  },
+  "coverage": "Phase A inventory of the installed console entry point, interpreter, package, recorded wheel and coordination state; Phase B replacement from reviewed main commit 552e9dc with a preserved rollback copy; Phase C offline qualification of the installed package; Phase D investigation of the refused campaign branch and a narrowly scoped mixed-case proposal with regressions, plus a new installation provenance preflight; Phase E documentation, sanitized evidence and this receipt.",
+  "attribution_limits": "One Windows 10 host and one interpreter were qualified. The installation was replaced, so the shared controller now runs the reviewed source; the effect on any later experiment is not measured here. Token, credit and allowance figures were not observable and are absent rather than inferred. The preflight command ships with this change and is absent from the controller installed during this campaign.",
+  "status": "complete for local verification; ready for independent review and integration, not merged",
+  "measurements": [
+    {"name": "installed_controller_replaced", "value": 1, "unit": "installation", "scope": "host", "semantics": "delta", "observed_at": "completion", "reset_boundary": null},
+    {"name": "stale_modules_before", "value": 3, "unit": "modules", "scope": "campaign", "semantics": "absolute", "observed_at": "phase-a", "reset_boundary": null},
+    {"name": "stale_modules_after", "value": 0, "unit": "modules", "scope": "campaign", "semantics": "absolute", "observed_at": "phase-b", "reset_boundary": null},
+    {"name": "portable_lab_tests_passing_installed", "value": 15, "unit": "tests", "scope": "campaign", "semantics": "absolute", "observed_at": "phase-c", "reset_boundary": null},
+    {"name": "provenance_tests_added", "value": 13, "unit": "tests", "scope": "campaign", "semantics": "delta", "observed_at": "phase-d", "reset_boundary": null},
+    {"name": "branch_identity_regressions_added", "value": 2, "unit": "tests", "scope": "campaign", "semantics": "delta", "observed_at": "phase-d", "reset_boundary": null},
+    {"name": "rollback_artifact_verified", "value": 1, "unit": "installations", "scope": "campaign", "semantics": "delta", "observed_at": "phase-c", "reset_boundary": null},
+    {"name": "emulator_launches", "value": 0, "unit": "launches", "scope": "campaign", "semantics": "delta", "observed_at": "completion", "reset_boundary": null},
+    {"name": "laboratory_resources_reserved_or_released", "value": 0, "unit": "reservations", "scope": "host", "semantics": "delta", "observed_at": "completion", "reset_boundary": null},
+    {"name": "sealed_baselines_modified", "value": 0, "unit": "images", "scope": "host", "semantics": "delta", "observed_at": "completion", "reset_boundary": null},
+    {"name": "other_campaigns_displaced", "value": 0, "unit": "campaigns", "scope": "host", "semantics": "cumulative", "observed_at": "completion", "reset_boundary": null},
+    {"name": "safeguards_weakened", "value": 0, "unit": "checks", "scope": "campaign", "semantics": "delta", "observed_at": "completion", "reset_boundary": null}
+  ],
+  "measurement_note": "The three stale modules are launch.py and launcher.py at the revision before PR #276 and resources.py at a third revision; the after state has none. The 15 passing tests were run against the installed package from a full export of the reviewed commit with src removed, so a stale installation fails them. The two branch-identity regressions are counted separately from the 13 provenance tests.",
+  "private_evidence": "The rollback copy and its SHA-256 manifest, the built wheel, the qualification trees, the controller token file and the registry contents remain in private campaign storage outside Git. Published results are digests, counts and dispositions only."
+}

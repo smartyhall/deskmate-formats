@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff coding agent (desktop client, local filesystem and shell tools)",
+  "campaign_id": "lab-maintenance-001",
+  "checkpoint": "review-correction",
+  "observed_at_utc": "2026-12-10",
+  "observed_at_note": "Host date 2026-12-10; the exact UTC instant is not exposed to the agent tools.",
+  "git_revision": "d788a5fe4e6fd16d35e3126e2062b604248fc8a9",
+  "git_revision_note": "The reviewed head this checkpoint corrects. Its own commits are made on top of it, so a receipt cannot contain the commit it is committed in.",
+  "execution_mode": "dedicated provider worktree on one Windows 10 laboratory host; local shell tools; focused portable tests; no emulator launched, no reservation taken or released, no sealed baseline modified, no module installed into the shared controller, no hosted CI polled, nothing merged",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools; recorded as unknown rather than inferred.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "python 3.13.17; unittest; ruff; REUSE 6.3.0; repository audit",
+    "detail": "The campaign branch merged with origin/main c2be275, the synthetic installation and checkout fixtures in the portable tests, the reviewed installed tree (read only) and the campaign report and sanitized evidence."
+  },
+  "coverage": "Reconciliation with origin/main c2be275 including the reviewed artifact-action migration from PR #283; correction of the hosted test failure; a distinct non-qualifying checkout verdict with a stale-installation comparison; a recorded-wheel-location privacy regression; report, sanitized evidence and this receipt.",
+  "attribution_limits": "One Windows 10 host and one interpreter were qualified. The checkout verdict and the stale-installation comparison are demonstrated with synthetic installations; the shared installed controller predates the command and was not reinstalled or modified. Hosted CI on the resulting head was not inspected. Token, credit and allowance figures were not observable and are absent rather than inferred.",
+  "status": "corrections complete for local verification; handed to independent review, not merged",
+  "measurements": [
+    {"name": "hosted_failing_tests_corrected", "value": 1, "unit": "tests", "scope": "campaign", "semantics": "delta", "observed_at": "review-correction", "reset_boundary": null},
+    {"name": "checkout_qualification_regressions_added", "value": 2, "unit": "tests", "scope": "campaign", "semantics": "delta", "observed_at": "review-correction", "reset_boundary": null},
+    {"name": "portable_laboratory_tests_passing", "value": 45, "unit": "tests", "scope": "campaign", "semantics": "absolute", "observed_at": "review-correction", "reset_boundary": null},
+    {"name": "installed_controller_reinstalled", "value": 0, "unit": "installations", "scope": "host", "semantics": "delta", "observed_at": "review-correction", "reset_boundary": null},
+    {"name": "emulator_launches", "value": 0, "unit": "launches", "scope": "campaign", "semantics": "delta", "observed_at": "review-correction", "reset_boundary": null},
+    {"name": "laboratory_resources_reserved_or_released", "value": 0, "unit": "reservations", "scope": "host", "semantics": "delta", "observed_at": "review-correction", "reset_boundary": null}
+  ],
+  "measurement_note": "The 45 passing tests are tests.portable.test_lab_cli, tests.portable.test_lab_provenance and tests.portable.test_86box_launch run with PYTHONPATH=src; 23 of them are the provenance module. Ruff, reuse lint (2,627 files) and tools/audit_repository.py also passed. The failing hosted test asserted the absence of the temporary installation root; it now asserts the absence of the private registry locator. No installation was replaced.",
+  "private_evidence": "The private registry contents, controller token file, rollback copy and wheel remain outside Git. Published results are digests, counts and dispositions only."
+}
