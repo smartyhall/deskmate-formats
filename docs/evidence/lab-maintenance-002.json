@@ -1,0 +1,124 @@
+{
+  "schema": "deskmate-lab-maintenance/1",
+  "campaign": "lab-maintenance-002",
+  "branch": "freebuff/lab-maintenance-002-reviewed-controller-deployment",
+  "approved_commit": "a47bb6c0489d30bd7c6a61b6f82c6ef267f6bbae",
+  "observed": "2026-12-13 host local date; the exact UTC instant of each step was not recorded by the agent tools",
+  "scope": "Controlled replacement and offline qualification of the shared installed laboratory controller from the reviewed merge commit. No emulator was launched, no reservation was taken or released, no attestation was used, no sealed baseline was modified and no other campaign's resource was touched.",
+  "entry_point": {
+    "console_script": "deskmate-lab",
+    "owning_interpreter": "CPython 3.13.17, per-user installation",
+    "distribution": "deskmate-formats 0.1.0.dev0",
+    "entry_point_value": "deskmate_formats.lab.cli:main",
+    "installer": "pip",
+    "copies_on_path": 1
+  },
+  "window": {
+    "registry_reservations": 0,
+    "registry_instances": 0,
+    "stale_or_uncertain_resources": 0,
+    "emulator_processes_observed": 0,
+    "registered_campaigns_before": 2,
+    "registered_campaigns_after": 3,
+    "concurrent_instance_limit": 3,
+    "decision": "Replacement proceeded because nothing was starting, running, stale or uncertain and no campaign held a resource.",
+    "observation_note": "The registry result and the process-table result are separate observations that agree. Neither alone was treated as proof for the other."
+  },
+  "reference": {
+    "source_export": "git archive a47bb6c",
+    "build_environment": "isolated virtual environment on the system temp volume, CPython 3.13.17, build 1.6.1, setuptools 84.2.1, wheel 0.48.0, python -m build --wheel --no-isolation",
+    "build_tool_added_to_shared_interpreter": false,
+    "wheel": "deskmate_formats-0.1.0.dev0-py3-none-any.whl",
+    "wheel_sha256": "be58fdc676a08cf0eea3162c32dc2d96a4c430fde5df5307509445359aaaa9b5",
+    "wheel_members": 322,
+    "identity_scheme": "package-tree-sha256-v1",
+    "modules": 148,
+    "installation_digest": "d47e55d4b0a46ce612a773eff5dbf6cf185580033b891db6accb8aa02144c47b",
+    "member_comparison": {
+      "method": "every Python module in the extracted wheel compared byte-for-byte with git show a47bb6c:src/deskmate_formats/<path>, before installation",
+      "compared": 148,
+      "differences": [],
+      "missing": [],
+      "unexpected": [],
+      "matches_source": true
+    }
+  },
+  "before": {
+    "installation_digest": "8102324a59e944f4f05a0d81b126a63566b022e2bd5562b7f6af0751c9695163",
+    "modules": 146,
+    "recorded_wheel_sha256": "697e8e7833cd82f98f0169a916190f5e0105757d2985f96d77a2c1f02ed0bb4e",
+    "identity_matches_maintenance_001_record": true,
+    "versus_approved_source": {
+      "differences": ["lab/cli.py", "lab/resources.py"],
+      "missing": ["lab/provenance.py", "telecom/reachability.py"],
+      "unexpected": []
+    },
+    "note": "The measured digest and module count are the values maintenance 001 recorded for 552e9dc, so the installed controller was still that revision when this campaign began."
+  },
+  "rollback": {
+    "preserved": ["package tree", "distribution metadata", "deskmate-lab console script", "original wheel"],
+    "original_wheel_sha256": "697e8e7833cd82f98f0169a916190f5e0105757d2985f96d77a2c1f02ed0bb4e",
+    "manifest_files": 469,
+    "manifest_verified_in_place": true,
+    "location": "private storage outside Git",
+    "note": "Restoring it also restores the stale controller, so a rollback reverts the fix and is a recovery step rather than a safe resting state."
+  },
+  "deployment": {
+    "command": "python -m pip install --no-deps --force-reinstall --no-index <wheel>",
+    "interpreter": "the interpreter that owns the deskmate-lab console script",
+    "modules_copied_by_hand": 0,
+    "editable_or_unreviewed_source_used": false,
+    "other_interpreters_modified": 0
+  },
+  "after": {
+    "verdict": "verified",
+    "origins_kind": "installed",
+    "metadata_kind": "wheel",
+    "distribution_installed": true,
+    "installation_digest": "d47e55d4b0a46ce612a773eff5dbf6cf185580033b891db6accb8aa02144c47b",
+    "modules": 148,
+    "matches_source": true,
+    "matches_expected_digest": true,
+    "recorded_wheel_sha256": "be58fdc676a08cf0eea3162c32dc2d96a4c430fde5df5307509445359aaaa9b5",
+    "wheel_identity_consistent_with_built_artifact": true,
+    "entry_point_matches": true,
+    "shadow_installations": 0,
+    "console_script_preflight": "deskmate-lab preflight --expect <digest> returns verified, origins.kind installed and the same digest",
+    "launcher_resolution": "deskmate-lab launcher reports deskmate_formats/lab/launcher.py with sha256 ac3e46e0...e7949bddf3, the reviewed launcher",
+    "invocation": "python -I -m deskmate_formats.lab.cli preflight --source <checkout at a47bb6c> --expect <digest>, run outside the checkout with PYTHONPATH unset"
+  },
+  "qualification": [
+    {"item": "provenance preflight from outside the checkout", "result": "passed", "detail": "verdict verified, origins.kind installed, digest matches the approved reference"},
+    {"item": "console entry point", "result": "passed", "detail": "one entry point, points at deskmate_formats.lab.cli:main; launcher command resolves the packaged launcher"},
+    {"item": "laboratory portable tests against the installed package", "result": "87 of 87 passed", "detail": "test_lab_provenance, test_lab_cli, test_lab_resources and test_lab_concurrency in one process that imported site-packages"},
+    {"item": "launcher tool tests", "result": "5 of 5 passed", "detail": "test_86box_launch in its own process"},
+    {"item": "telecommunications reachability tests", "result": "42 of 42 passed", "detail": "test_telecom_reachability in its own process"},
+    {"item": "mixed-case branch attribution", "result": "2 of 2 passed", "detail": "test_register_records_a_mixed_case_branch_verbatim and test_register_still_refuses_a_malformed_branch, both using a synthetic registry; no live reservation"},
+    {"item": "member comparison before installation", "result": "passed", "detail": "148 of 148 modules identical to the approved commit"},
+    {"item": "live emulator", "result": "not run", "detail": "the installation is qualified offline; no launch was performed to demonstrate currency"}
+  ],
+  "finding": {
+    "title": "a discovery run imports the checkout, not the installation",
+    "detail": "In one process, tests/portable/test_86box_launch.py and tests/portable/test_telecom_reachability.py insert <checkout>/src on sys.path at import time. A preflight later in that process correctly reports a shadow, and python -m unittest discover imports those modules early enough that the rest of the suite resolves deskmate_formats from the checkout. A discovery run is therefore not proof of the installed controller.",
+    "evidence": "A two-module process reported no_shadow_installation false naming <checkout>/src/deskmate_formats; each group run separately passed. After discovery, sys.path held <checkout>/src before site-packages.",
+    "disposition": "recorded, not changed; this campaign changed documentation only"
+  },
+  "unresolved": [
+    "Nothing forces a campaign to run the preflight; adoption is procedural.",
+    "The registry does not record which installation digest a reservation was taken with.",
+    "One host and one interpreter were qualified; a second installation is reported, not reconciled.",
+    "Python 3.14 was not run; the deployment runs on CPython 3.13.17.",
+    "The private rollback copy is preservation, not evidence."
+  ],
+  "trusted_reference": {
+    "source_commit": "a47bb6c0489d30bd7c6a61b6f82c6ef267f6bbae",
+    "distribution": "deskmate-formats 0.1.0.dev0",
+    "wheel_sha256": "be58fdc676a08cf0eea3162c32dc2d96a4c430fde5df5307509445359aaaa9b5",
+    "identity_scheme": "package-tree-sha256-v1",
+    "modules": 148,
+    "installation_digest": "d47e55d4b0a46ce612a773eff5dbf6cf185580033b891db6accb8aa02144c47b",
+    "required_verdict": "verified",
+    "required_origin_kind": "installed"
+  },
+  "private_evidence": "The rollback copy and manifest, the built wheel, the isolated build environment, the registry contents and the campaign token file remain outside Git. Published results are digests, counts and dispositions only."
+}

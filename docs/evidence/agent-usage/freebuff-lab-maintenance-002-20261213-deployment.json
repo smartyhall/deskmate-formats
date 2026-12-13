@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff coding agent (desktop client, local filesystem and shell tools)",
+  "campaign_id": "lab-maintenance-002",
+  "checkpoint": "reviewed-controller-deployment",
+  "observed_at_utc": "2026-12-13",
+  "observed_at_note": "Host date 2026-12-13; the exact UTC instant is not exposed to the agent tools.",
+  "git_revision": "a47bb6c0489d30bd7c6a61b6f82c6ef267f6bbae",
+  "git_revision_note": "The approved installation source. The report and receipt are committed on a branch based on it, so a receipt cannot contain the commit it is committed in.",
+  "execution_mode": "dedicated provider worktree on one Windows 10 laboratory host; a second worktree checked out the approved merge commit; an isolated virtual environment built the wheel; the owning interpreter installed it into the shared controller; qualification ran offline from outside the checkout; no emulator launched, no reservation taken or released, no attestation used, no hosted CI polled, nothing merged",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools; recorded as unknown rather than inferred.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "python 3.13.17; python -m build; pip; unittest; the installed controller's preflight; the lab registry listing and diagnose commands; the host process table",
+    "detail": "The approved commit exported with git archive, its wheel built in an isolated environment and compared member by member with git show, the previous installation preserved with a SHA-256 manifest, the preflight run with the owning interpreter outside the checkout, and the portable laboratory tests run against the installed package."
+  },
+  "coverage": "Reviewed controller deployment: maintenance-window inspection, installation-reference verification, rollback preservation, controlled reinstall, preflight qualification, portable tests against the installed package, mixed-case branch attribution through synthetic tests, and the report, sanitized evidence and this receipt.",
+  "attribution_limits": "One Windows 10 host and one interpreter were qualified. The preflight was run from outside the checkout with source-tree imports excluded, but no live emulator launch was performed, so currency is shown offline and not by a native run. Python 3.14 was not available locally and was not run. Token, credit and allowance figures were not observable and are absent rather than inferred.",
+  "status": "deployment and offline qualification complete; documentation handed to independent review, not merged",
+  "measurements": [
+    {"name": "installations_replaced", "value": 1, "unit": "installations", "scope": "host", "semantics": "delta", "observed_at": "reviewed-controller-deployment", "reset_boundary": null},
+    {"name": "modules_compared_before_installation", "value": 148, "unit": "modules", "scope": "campaign", "semantics": "absolute", "observed_at": "reviewed-controller-deployment", "reset_boundary": null},
+    {"name": "member_mismatches", "value": 0, "unit": "modules", "scope": "campaign", "semantics": "absolute", "observed_at": "reviewed-controller-deployment", "reset_boundary": null},
+    {"name": "installed_modules", "value": 148, "unit": "modules", "scope": "host", "semantics": "absolute", "observed_at": "reviewed-controller-deployment", "reset_boundary": null},
+    {"name": "rollback_manifest_files", "value": 469, "unit": "files", "scope": "campaign", "semantics": "absolute", "observed_at": "reviewed-controller-deployment", "reset_boundary": null},
+    {"name": "laboratory_tests_passing", "value": 87, "unit": "tests", "scope": "campaign", "semantics": "absolute", "observed_at": "reviewed-controller-deployment", "reset_boundary": null},
+    {"name": "launcher_tool_tests_passing", "value": 5, "unit": "tests", "scope": "campaign", "semantics": "absolute", "observed_at": "reviewed-controller-deployment", "reset_boundary": null},
+    {"name": "telecom_reachability_tests_passing", "value": 42, "unit": "tests", "scope": "campaign", "semantics": "absolute", "observed_at": "reviewed-controller-deployment", "reset_boundary": null},
+    {"name": "mixed_case_branch_tests_passing", "value": 2, "unit": "tests", "scope": "campaign", "semantics": "absolute", "observed_at": "reviewed-controller-deployment", "reset_boundary": null},
+    {"name": "emulator_launches", "value": 0, "unit": "launches", "scope": "campaign", "semantics": "delta", "observed_at": "reviewed-controller-deployment", "reset_boundary": null},
+    {"name": "laboratory_resources_reserved_or_released", "value": 0, "unit": "reservations", "scope": "host", "semantics": "delta", "observed_at": "reviewed-controller-deployment", "reset_boundary": null}
+  ],
+  "measurement_note": "The wheel digest is be58fdc6...5aaaa9b5 and the installed package digest is d47e55d4...2144c47b under package-tree-sha256-v1; the previous controller measured 8102324a...c9695163 over 146 modules, the value maintenance 001 recorded for 552e9dc. The 87 laboratory tests are test_lab_provenance, test_lab_cli, test_lab_resources and test_lab_concurrency run in one process that imported site-packages; the launcher and telecommunications tests ran in separate processes because their modules insert the checkout on sys.path. The preflight returned verdict verified with origins.kind installed, one matching entry point and no shadow installation.",
+  "private_evidence": "The registry contents, campaign token file, rollback copy and manifest, the built wheel and the isolated build environment remain outside Git. Published results are digests, counts and dispositions only."
+}
