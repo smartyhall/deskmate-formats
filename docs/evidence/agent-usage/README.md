@@ -32,6 +32,24 @@ The initial supplemental receipt contract (schema version 1) includes:
 
 ## Receipts
 
+- [FR-01B execution-closure correction](freebuff-format-fr01b-filer-writer-expansion-execution-closure.json)
+  — receipt for the correction of the
+  [Filer writer campaign's](../../research/filer-writer-expansion-20261207.md#requalification-preparation--2026-12-13)
+  controller gate. Independent review found that a six-module execution allowlist
+  did not establish the identity of every controller dependency actually executed:
+  the runner imports `automation.pointer` directly, and the route's transitive
+  imports were unchecked. The gate now measures the executed code instead: an
+  isolated subprocess imports the entry modules and reports the whole 14-module
+  closure with per-module hashes, the campaign package tree is compared file by
+  file with the approved installation with only `filer_writer.py` permitted to
+  differ, and every module the process imported must be the installation's bytes.
+  The readiness receipt is version 3 and binds that route, and consuming it
+  recomputes the route. Measurements are the 60 focused tests, 102 Filer portable
+  tests, 87 laboratory and provenance tests, 304 package files compared with one
+  permitted difference, and zero installations, emulator launches or
+  reservations. Recorded limits: the closure depends on CPython 3.13 on Windows,
+  and no native run exercised it. Token, credit and allowance figures remain
+  unknown and absent rather than inferred.
 - [Laboratory maintenance 002 deployment](freebuff-lab-maintenance-002-20261213-deployment.json)
   — receipt for the [reviewed controller deployment](../../research/lab-maintenance-002.md).
   The shared installation was replaced from approved merge commit `a47bb6c`, the
