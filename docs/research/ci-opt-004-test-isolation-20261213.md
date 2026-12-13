@@ -75,6 +75,11 @@ installed wheel that cannot find a checkout, it therefore fell back to
 added `<cwd>/src` onto the path — the defect the whole campaign is about, in
 production code.
 
+That file is a byte-identical mirror of `tools/audit_repository.py`, and
+`test_supervisor_editing` asserts the equality. Both copies therefore carry the
+same gated insertion, so the mirror stays exact and neither changes the path on
+import.
+
 ## 2. What changed
 
 | Change | Purpose |
@@ -83,7 +88,7 @@ production code.
 | `tests/portable/test_test_isolation.py` | Six regression tests: full-inventory origin, the two Draw orders, the reported `test_input_delivery` → `test_preservation` pair, a static scan for source insertions, and two synthetic controls that prove the check fails on a shadow module |
 | Ten portable modules | The checkout is no longer put on `sys.path`; tools are loaded by file location where a bare import would have needed a path entry |
 | Seven tool modules | The insertion now happens only on a direct script run (`__name__ == '__main__'`), so importing a tool cannot change the origin |
-| `repository_audit.py` | No import-time checkout resolution at all |
+| `repository_audit.py` | The checkout is resolved only for a direct script run; the packaged mirror stays byte-identical to the tool |
 | `test_86box_launch` | Imports `deskmate_formats.lab.launcher`, the qualified implementation, instead of the `tools/` compatibility script |
 
 Nothing was weakened: no assertion was removed, no test was skipped and no
