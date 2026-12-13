@@ -34,9 +34,10 @@ full-suite, malformed and inconsistent manifests were refused.
 Hosted qualification was performed on 2026-12-13 with disposable stacked pull
 requests that targeted this branch and were never merged. A documentation-prose
 change ([#286](https://github.com/smartyhall/deskmate-formats/pull/286)) ran 18 of
-170 modules and 545 tests in all four required contexts with every mandatory
-check green ([run 49053524685](https://github.com/smartyhall/deskmate-formats/actions/runs/49053524685));
-a Draw change ([#287](https://github.com/smartyhall/deskmate-formats/pull/287))
+172 modules and 552 tests in all four required contexts with every mandatory
+check green ([run 49059405956](https://github.com/smartyhall/deskmate-formats/actions/runs/49059405956)),
+with the activation record in force because the run's base is the gate commit; a
+Draw change ([#287](https://github.com/smartyhall/deskmate-formats/pull/287))
 ran 25 of 170 modules and 554 tests the same way. Classification alone no longer
 reduces coverage: `tools/ci_scope.py` narrows a category only when a
 `HOSTED_QUALIFIED` record cites such a run, and the manifest validator refuses a

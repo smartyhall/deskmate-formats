@@ -707,8 +707,13 @@ and the workflow definition is the one reviewed at `e218cd0`.
 
 | Category | Qualification PR | Head | Workflow run | Classification | Selected / omitted | Tests per context | Four contexts |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `documentation-prose` | [#286](https://github.com/smartyhall/deskmate-formats/pull/286) | `0c70c59` | [49053524685](https://github.com/smartyhall/deskmate-formats/actions/runs/49053524685) | `documentation-consumers`, `selected-portable-modules` | 18 / 152 of 170 | 545 | all success |
-| `format-isolated` group `draw` | [#287](https://github.com/smartyhall/deskmate-formats/pull/287) | `217047b` | [49053528731](https://github.com/smartyhall/deskmate-formats/actions/runs/49053528731) | `format-import-closure`, `selected-portable-modules` | 25 / 145 of 170 | 554 | all success |
+| `documentation-prose` | [#286](https://github.com/smartyhall/deskmate-formats/pull/286) | `a43def5` | [49059405956](https://github.com/smartyhall/deskmate-formats/actions/runs/49059405956) | `documentation-consumers`, `selected-portable-modules` | 18 / 154 of 172 | 552 | all success |
+| `format-isolated` group `draw` (withdrawn) | [#287](https://github.com/smartyhall/deskmate-formats/pull/287) | `217047b` | [49053528731](https://github.com/smartyhall/deskmate-formats/actions/runs/49053528731) | `format-import-closure`, `selected-portable-modules` | 25 / 145 of 170 | 554 | all success |
+
+The prose row is a re-run at `a43def5`, whose base is the gate commit, so the
+`HOSTED_QUALIFIED` record and the validator were in force while the reduced
+scope executed. An earlier run at `0c70c59` qualified the same category before
+the gate existed; both are kept in the evidence file.
 
 In both runs, in every one of the four contexts, the log shows the manifest
 validation line, the `Selected scope: N of M portable modules` line, every

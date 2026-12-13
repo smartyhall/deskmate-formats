@@ -3,7 +3,7 @@
   "generated_at_utc": "2026-12-13T02:40:00Z",
   "generator": "hosted pull-request runs of two disposable qualification branches",
   "description": "Hosted qualification runs of reduced selective execution for the CI-OPT-003 categories. Each entry is the ordinary pull-request workflow of a genuine change confined to one category, on all four required contexts, in a stacked pull request that targets the CI-OPT-003 branch and is never merged. Only an entry with status qualified has an effect in tools/ci_scope.py.",
-  "method": "Disposable stacked qualification pull requests #286 and #287 target freebuff/ci-opt-003-selective-testing, so the diff under test is only the qualification change and the workflow definition comes from the CI-OPT-003 head reviewed at e218cd0. No workflow was dispatched, no pull-request override was used, and no temporary change is merged.",
+  "method": "Disposable stacked qualification pull requests #286 and #287 target freebuff/ci-opt-003-selective-testing, so the diff under test is only the qualification change and the workflow definition comes from the CI-OPT-003 head. Run 49053524685 qualified documentation-prose; run 49053528731 qualified Draw, which was then withdrawn; run 49059405956 re-qualified documentation-prose at the head that carries the activation gate, so the record and the validator were in force during the reduced run. No workflow was dispatched, no override input was used and no temporary change is merged.",
   "evidence": [
     {
       "category": "documentation-prose",
@@ -11,15 +11,18 @@
       "changed_path": "docs/historical-utility-validation.md",
       "qualification_pull_request": 286,
       "qualification_branch": "freebuff/ci-opt-003-qualification-documentation",
-      "head": "0c70c5953c2a18b5c915e36c88328b2b65958885",
+      "head": "a43def5e64a6244891bf21551f26957b2ce7fd61",
+      "base": "b68f6655b436b818b32394bd53285bcb66230058",
       "workflow": ".github/workflows/ci.yml (Portable tests and packaging)",
-      "workflow_run": "https://github.com/smartyhall/deskmate-formats/actions/runs/49053524685",
+      "workflow_run": "https://github.com/smartyhall/deskmate-formats/actions/runs/49059405956",
+      "status": "qualified",
+      "note": "Re-run at the gate head: the base commit carries the HOSTED_QUALIFIED record and the validator, so this run shows the gate permitting a recorded category to reduce. The earlier run 49053524685 qualified the same category before the gate existed.",
       "classifier": {
         "category_output": "documentation-prose",
         "rule": "documentation-consumers",
         "mode": "selected-portable-modules",
-        "selected_modules": 18,
-        "omitted_modules": 152,
+        "qualified_modules": 18,
+        "omitted_modules": 154,
         "selected_module_paths": [
           "tests/portable/test_archival_crosswalk.py",
           "tests/portable/test_archival_implementation_007.py",
@@ -115,6 +118,7 @@
           "tests/portable/test_lab_capacity.py",
           "tests/portable/test_lab_cli.py",
           "tests/portable/test_lab_concurrency.py",
+          "tests/portable/test_lab_provenance.py",
           "tests/portable/test_lab_storage.py",
           "tests/portable/test_mcp_stdio.py",
           "tests/portable/test_mz_structure.py",
@@ -171,8 +175,8 @@
           "tests/portable/test_supervisor_snapshot.py",
           "tests/portable/test_supervisor_task_cli.py",
           "tests/portable/test_supervisor_task_deterministic.py",
-          "tests/portable/test_supervisor_task_git.py",
-          "tests/portable/test_supervisor_task_http.pywrote /tmp/tmpfqq9hs3b/capabilities.md",
+          "tests/portable/test_supervisor_task_git.pywrote /tmp/tmp0tkseh67/capabilities.md",
+          "tests/portable/test_supervisor_task_http.py",
           "tests/portable/test_supervisor_task_queue.py",
           "tests/portable/test_supervisor_timeouts.py",
           "tests/portable/test_supervisor_windows_backend.py",
@@ -184,6 +188,7 @@
           "tests/portable/test_telecom_link.py",
           "tests/portable/test_telecom_modem.py",
           "tests/portable/test_telecom_pair_control.py",
+          "tests/portable/test_telecom_reachability.py",
           "tests/portable/test_telecom_runner.py",
           "tests/portable/test_telecom_serial_files.py",
           "tests/portable/test_telecom_verify_transfer.py",
@@ -195,14 +200,14 @@
           "tests/portable/test_worksheet_writer.py"
         ]
       },
-      "inventory_at_qualified_revision": 170,
+      "inventory_at_qualified_revision": 172,
       "contexts": [
         {
           "context": "ubuntu-latest / Python 3.13",
           "conclusion": "success",
-          "manifest_validation": "selected-portable-modules (documentation-consumers); 18 selected module(s), 152 omitted module(s).",
-          "selected_scope": "2026-12-13T01:55:01.4276207Z Selected scope: 18 of 170 portable modules (rule documentation-consumers; category documentation-prose)",
-          "portable_tests_run": 545,
+          "manifest_validation": "selected-portable-modules (documentation-consumers); 18 selected module(s), 154 omitted module(s).",
+          "selected_scope": "2026-12-13T03:02:46.3711946Z Selected scope: 18 of 172 portable modules (rule documentation-consumers; category documentation-prose)",
+          "portable_tests_run": 552,
           "deployment_script_tests_run": 31,
           "mandatory_steps": {
             "Download the selection manifest": "success",
@@ -218,14 +223,14 @@
           },
           "full_inventory_step": "skipped",
           "selected_module_lines": 18,
-          "omitted_module_lines": 152
+          "omitted_module_lines": 154
         },
         {
           "context": "ubuntu-latest / Python 3.14",
           "conclusion": "success",
-          "manifest_validation": "selected-portable-modules (documentation-consumers); 18 selected module(s), 152 omitted module(s).",
-          "selected_scope": "2026-12-13T01:55:20.0094890Z Selected scope: 18 of 170 portable modules (rule documentation-consumers; category documentation-prose)",
-          "portable_tests_run": 545,
+          "manifest_validation": "selected-portable-modules (documentation-consumers); 18 selected module(s), 154 omitted module(s).",
+          "selected_scope": "2026-12-13T03:03:08.3913782Z Selected scope: 18 of 172 portable modules (rule documentation-consumers; category documentation-prose)",
+          "portable_tests_run": 552,
           "deployment_script_tests_run": 31,
           "mandatory_steps": {
             "Download the selection manifest": "success",
@@ -241,14 +246,14 @@
           },
           "full_inventory_step": "skipped",
           "selected_module_lines": 18,
-          "omitted_module_lines": 152
+          "omitted_module_lines": 154
         },
         {
           "context": "windows-latest / Python 3.13",
           "conclusion": "success",
-          "manifest_validation": "selected-portable-modules (documentation-consumers); 18 selected module(s), 152 omitted module(s).",
-          "selected_scope": "2026-12-13T01:55:24.1799041Z Selected scope: 18 of 170 portable modules (rule documentation-consumers; category documentation-prose)",
-          "portable_tests_run": 545,
+          "manifest_validation": "selected-portable-modules (documentation-consumers); 18 selected module(s), 154 omitted module(s).",
+          "selected_scope": "2026-12-13T03:03:09.8980478Z Selected scope: 18 of 172 portable modules (rule documentation-consumers; category documentation-prose)",
+          "portable_tests_run": 552,
           "deployment_script_tests_run": 31,
           "mandatory_steps": {
             "Download the selection manifest": "success",
@@ -264,14 +269,14 @@
           },
           "full_inventory_step": "skipped",
           "selected_module_lines": 18,
-          "omitted_module_lines": 152
+          "omitted_module_lines": 154
         },
         {
           "context": "windows-latest / Python 3.14",
           "conclusion": "success",
-          "manifest_validation": "selected-portable-modules (documentation-consumers); 18 selected module(s), 152 omitted module(s).",
-          "selected_scope": "2026-12-13T01:58:35.5752675Z Selected scope: 18 of 170 portable modules (rule documentation-consumers; category documentation-prose)",
-          "portable_tests_run": 545,
+          "manifest_validation": "selected-portable-modules (documentation-consumers); 18 selected module(s), 154 omitted module(s).",
+          "selected_scope": "2026-12-13T03:06:04.6272430Z Selected scope: 18 of 172 portable modules (rule documentation-consumers; category documentation-prose)",
+          "portable_tests_run": 552,
           "deployment_script_tests_run": 31,
           "mandatory_steps": {
             "Download the selection manifest": "success",
@@ -287,12 +292,11 @@
           },
           "full_inventory_step": "skipped",
           "selected_module_lines": 18,
-          "omitted_module_lines": 152
+          "omitted_module_lines": 154
         }
       ],
       "all_required_contexts_green": true,
-      "all_mandatory_steps_green": true,
-      "status": "qualified"
+      "all_mandatory_steps_green": true
     },
     {
       "category": "format-isolated (draw)",

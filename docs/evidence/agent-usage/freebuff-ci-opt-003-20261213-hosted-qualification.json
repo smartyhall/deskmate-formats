@@ -53,7 +53,7 @@
       "value": 18,
       "unit": "modules",
       "scope": "hosted-selected-run",
-      "semantics": "545 tests in each of the four contexts; 152 omitted of 170 at the qualified revision; exit success",
+      "semantics": "552 tests in each of the four contexts at a43def5, whose base is the gate commit; 154 omitted of 172; exit success",
       "observed_at": "2026-12-13T00:00:00Z",
       "reset_boundary": null
     },

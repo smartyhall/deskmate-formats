@@ -154,10 +154,10 @@ HOSTED_QUALIFIED = {
         "group": None,
         "rule": "documentation-consumers",
         "qualification_pull_request": 286,
-        "head": "0c70c5953c2a18b5c915e36c88328b2b65958885",
+        "head": "a43def5e64a6244891bf21551f26957b2ce7fd61",
         "workflow_run": (
             "https://github.com/smartyhall/deskmate-formats/actions/runs/"
-            "49053524685"
+            "49059405956"
         ),
         "evidence": (
             "docs/evidence/ci-opt-003-hosted-qualification-20261213.json"
