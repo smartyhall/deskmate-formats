@@ -14,17 +14,30 @@ repository root on the path, exactly as ``tools/run_ci_selection.py`` does),
 records every path entry an import adds and the origin of ``deskmate_formats``
 after each one, and fails on:
 
-* a path entry added by a test import that resolves inside ``<root>/src``;
+* a path entry added by a test import that resolves inside ``<root>/src``, which
+  includes inserting a directory the run already has, because that reorders the
+  path;
+* a package that resolves inside the checkout but outside ``<root>/src``, which
+  is a checkout-root or portable-directory shadow;
+* a package outside the checkout that is not the file of an installed
+  distribution, which has no verified origin;
 * an origin that changes during the import sequence;
 * an origin that appears during the import sequence from an undeclared checkout
   path entry (that is, ``<root>/src`` was not already on the inherited path);
 * an import that raises, because discovery would fail on it too.
 
-The origin kind is reported as ``installed`` when the package resolved from
-outside the checkout, ``checkout`` when it resolved from ``<root>/src`` because
-that entry was already on the inherited path, and ``absent`` when it did not
-resolve at all. A ``checkout`` origin is a declared checkout run, not an
-installed-package qualification: evidence must say which one it measured.
+The origin kind is ``installed`` only when the package resolves to the file of an
+installed distribution in a ``site-packages`` directory of this interpreter,
+``checkout`` when it resolved from ``<root>/src`` because that entry was already
+on the inherited path, ``checkout-shadow`` for a checkout copy outside
+``<root>/src``, ``external`` for a copy outside the checkout that is not that
+installed file, and ``absent`` when it did not resolve at all. A ``checkout``
+origin is a declared checkout run, not an installed-package qualification:
+evidence must say which one it measured. ``installed_origin_verified`` is true
+only when every order is qualified with an ``installed`` origin.
+
+Output a test module prints while it is imported goes to stderr, so it cannot
+corrupt the machine-readable report on stdout.
 
 Usage::
 
@@ -40,6 +53,8 @@ Exit status is 0 only when every requested order is qualified.
 from __future__ import annotations
 
 import argparse
+from collections import Counter
+import contextlib
 import json
 import os
 from pathlib import Path
@@ -50,6 +65,8 @@ ROOT = Path(__file__).resolve().parents[1]
 PORTABLE_DIRECTORY = "tests/portable"
 SCHEMA_VERSION = 1
 SOURCE_DIRECTORY = "src"
+INSTALLED_DISTRIBUTION = "deskmate-formats"
+SITE_DIRECTORIES = ("site-packages", "dist-packages")
 
 
 def portable_modules(root: Path, directory: str) -> list[str]:
@@ -78,6 +95,28 @@ def inside(path: str, base: Path) -> bool:
         return False
 
 
+def path_entries() -> list[str]:
+    """Return the current ``sys.path`` as normalized entries, with duplicates."""
+    return [normalized(entry) for entry in sys.path]
+
+
+def added_entries(before: list[str], after: list[str]) -> list[str]:
+    """Return the entries an import added, counting repeats.
+
+    Membership alone is not enough: a module that inserts a directory the run
+    already has adds no new distinct entry but does reorder the path, so the
+    extra copy must be reported.
+    """
+    remaining = Counter(before)
+    added = []
+    for entry in after:
+        if remaining[entry]:
+            remaining[entry] -= 1
+        else:
+            added.append(entry)
+    return added
+
+
 def import_environment(root: Path, directory: str) -> dict[str, str]:
     """Return the child environment the selected-scope runner establishes."""
     environment = dict(os.environ)
@@ -98,34 +137,64 @@ def _package_origin() -> str | None:
     return None if origin is None else str(Path(origin).resolve())
 
 
+def installed_package_file(distribution_name: str = INSTALLED_DISTRIBUTION) -> str | None:
+    """Return this interpreter's installed ``deskmate_formats/__init__.py``."""
+    from importlib import metadata
+
+    try:
+        distribution = metadata.distribution(distribution_name)
+        located = Path(distribution.locate_file("deskmate_formats/__init__.py"))
+    except Exception:  # not installed, or metadata that cannot be read
+        return None
+    try:
+        return str(located.resolve())
+    except OSError:  # pragma: no cover - an unreadable install is not verified
+        return str(located)
+
+
+def in_site_packages(path: str) -> bool:
+    """Return True when ``path`` sits in a ``site-packages`` of this interpreter."""
+    try:
+        parts = Path(path).resolve().parts
+    except OSError:  # pragma: no cover - an unresolvable path is not verified
+        parts = Path(path).parts
+    return any(part in SITE_DIRECTORIES for part in parts)
+
+
 def probe(root: Path, directory: str, modules: list[str]) -> dict:
-    """Import the modules in order and record paths, origins and failures."""
+    """Import the modules in order and record paths, origins and failures.
+
+    Output printed while a module is imported is sent to stderr: the report on
+    stdout must stay machine readable whatever a collection module prints.
+    """
     import importlib
 
-    start_path = [normalized(entry) for entry in sys.path]
+    start_path = path_entries()
     try:
-        importlib.import_module("deskmate_formats")
+        with contextlib.redirect_stdout(sys.stderr):
+            importlib.import_module("deskmate_formats")
         absent_reason = None
     except Exception as error:  # a missing installation is a reported state
         absent_reason = f"{type(error).__name__}: {error}"
     start_origin = _package_origin()
     records = []
     for name in modules:
-        before_path = [normalized(entry) for entry in sys.path]
+        before_path = path_entries()
         before_origin = _package_origin()
         error = None
         try:
-            importlib.import_module(name)
+            with contextlib.redirect_stdout(sys.stderr):
+                importlib.import_module(name)
         except (Exception, SystemExit) as failure:
             error = f"{type(failure).__name__}: {failure}"
+        after_path = path_entries()
         after_origin = _package_origin()
-        added = [entry for entry in (normalized(item) for item in sys.path)
-                 if entry not in before_path]
         records.append({
             "module": name,
             "ok": error is None,
             "error": error,
-            "added_path_entries": added,
+            "added_path_entries": added_entries(before_path, after_path),
+            "removed_path_entries": added_entries(after_path, before_path),
             "deskmate_formats_origin": after_origin,
             "origin_changed": before_origin != after_origin,
             "origin_appeared": before_origin is None and after_origin is not None,
@@ -140,6 +209,21 @@ def probe(root: Path, directory: str, modules: list[str]) -> dict:
         "imports": records,
         "end_origin": _package_origin(),
     }
+
+
+def classify_origin(root: Path, origin: str | None, package_file: str | None) -> str:
+    """Name where the package came from, and refuse to guess the installation."""
+    if origin is None:
+        return "absent"
+    if inside(origin, root / SOURCE_DIRECTORY):
+        return "checkout"
+    if inside(origin, root):
+        return "checkout-shadow"
+    if (package_file is not None
+            and normalized(origin) == normalized(package_file)
+            and in_site_packages(origin)):
+        return "installed"
+    return "external"
 
 
 def evaluate(root: Path, result: dict) -> dict:
@@ -164,17 +248,20 @@ def evaluate(root: Path, result: dict) -> dict:
                 "origin": record["deskmate_formats_origin"],
             })
     origin = result["end_origin"]
-    if origin is None:
-        origin_kind = "absent"
-    elif inside(origin, source):
-        origin_kind = "checkout"
-    else:
-        origin_kind = "installed"
-    qualified = not (contaminating or origin_changes or undeclared or import_failures)
+    package_file = installed_package_file()
+    origin_kind = classify_origin(root, origin, package_file)
+    package_shadows = [] if origin_kind != "checkout-shadow" else [{"origin": origin}]
+    unattributed = [] if origin_kind != "external" else [
+        {"origin": origin, "installed_package_file": package_file}]
+    qualified = not (contaminating or origin_changes or undeclared or import_failures
+                     or package_shadows or unattributed)
     return {
         "modules": len(result["imports"]),
         "origin": origin,
         "origin_kind": origin_kind,
+        "installed_package_file": package_file,
+        "package_shadows": package_shadows,
+        "unattributed_origin": unattributed,
         "contaminating_path_entries": contaminating,
         "undeclared_checkout_entries": undeclared,
         "origin_changes": origin_changes,
@@ -199,7 +286,12 @@ def run_probe(root: Path, directory: str, modules: list[str], timeout: int) -> d
             "The origin probe failed to run: "
             f"{completed.returncode}\n{completed.stderr.strip()}"
         )
-    return json.loads(completed.stdout)
+    try:
+        return json.loads(completed.stdout)
+    except json.JSONDecodeError as error:
+        raise SystemExit(
+            f"The origin probe report is not JSON: {error}\n{completed.stdout.strip()}"
+        ) from error
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -250,6 +342,11 @@ def main(argv: list[str] | None = None) -> int:
               f"{'qualified' if verdict['qualified'] else 'NOT qualified'}")
         for entry in verdict["contaminating_path_entries"]:
             print(f"  contaminating: {entry['module']} added {entry['entry']}")
+        for shadow in verdict["package_shadows"]:
+            print(f"  package shadow inside the checkout: {shadow['origin']}")
+        for entry in verdict["unattributed_origin"]:
+            print(f"  unverified origin {entry['origin']} (installed package file: "
+                  f"{entry['installed_package_file']})")
         for change in verdict["origin_changes"]:
             print(f"  origin changed after {change['module']}: {change['origin']}")
 
@@ -259,7 +356,7 @@ def main(argv: list[str] | None = None) -> int:
         print("Origin differs between import orders: " + ", ".join(sorted(
             "absent" if origin is None else origin for origin in origins)))
     qualified = consistent and all(report["verdict"]["qualified"] for report in reports)
-    installed = bool(reports) and all(
+    installed = bool(reports) and qualified and all(
         report["verdict"]["origin_kind"] == "installed" for report in reports)
 
     document = {
@@ -272,9 +369,11 @@ def main(argv: list[str] | None = None) -> int:
         "installed_origin_verified": installed,
         "qualified": qualified,
         "note": (
-            "An installed origin means the run exercised an installed package. "
-            "A checkout origin came from an inherited PYTHONPATH entry and is a "
-            "source run, not installed-package qualification."
+            "An installed origin means the run exercised the file of an installed "
+            "distribution, and installed_origin_verified is true only when every "
+            "order is qualified with that origin. A checkout origin came from an "
+            "inherited PYTHONPATH entry and is a source run, not installed-package "
+            "qualification. A checkout shadow and an external copy are neither."
         ),
     }
     if arguments.json_out:

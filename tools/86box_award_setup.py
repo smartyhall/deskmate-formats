@@ -3,6 +3,14 @@ import argparse
 import importlib
 import json
 from pathlib import Path
+import sys
+
+# A direct script run needs the package, and a checkout may not install it. The
+# client wrapper no longer inserts the source at import, because portable tests
+# load it by path and an import-time insertion made the origin of
+# deskmate_formats depend on import order. So the bootstrap belongs here.
+if __name__ == '__main__':
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 
 box = importlib.import_module('86box_client')
 TEXT_MODES = {0, 1, 2, 3, 7}

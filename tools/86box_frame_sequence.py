@@ -5,8 +5,15 @@ import importlib
 from io import BytesIO
 import json
 from pathlib import Path
+import sys
 
 from PIL import Image, ImageChops
+
+# A direct script run needs the package, and a checkout may not install it. The
+# client wrapper no longer inserts the source at import, so bootstrapping the
+# checkout belongs to this standalone entry point.
+if __name__ == '__main__':
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 
 Client = importlib.import_module('86box_client').Client
 

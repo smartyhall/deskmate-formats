@@ -20,6 +20,10 @@ import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
+# The client wrapper no longer inserts the checkout source at import, because an
+# imported module must not decide the origin of deskmate_formats. This script
+# needs that source, so it bootstraps the checkout before loading the wrapper.
+sys.path.insert(0, str(ROOT / 'src'))
 BOX_SPEC = importlib.util.spec_from_file_location('box_client', ROOT / 'tools/86box_client.py')
 box = importlib.util.module_from_spec(BOX_SPEC)
 BOX_SPEC.loader.exec_module(box)
@@ -28,7 +32,6 @@ DISK_SPEC = importlib.util.spec_from_file_location(
 draw_disk = importlib.util.module_from_spec(DISK_SPEC)
 DISK_SPEC.loader.exec_module(draw_disk)
 
-sys.path.insert(0, str(ROOT / 'src'))
 from deskmate_formats.automation import input as inp          # noqa: E402
 from deskmate_formats.automation import profiles              # noqa: E402
 

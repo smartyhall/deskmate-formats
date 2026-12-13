@@ -6,11 +6,24 @@ cannot decide by import order whether the wheel or the checkout is executed;
 ``tools/86box_launch.py`` is only a compatibility script over this module.
 """
 import configparser
+from collections import Counter
+import importlib.util
 from pathlib import Path
+import sys
 import tempfile
 import unittest
 
 from deskmate_formats.lab import launcher as launch
+
+WRAPPER = Path(__file__).resolve().parents[2] / 'tools' / '86box_launch.py'
+
+
+def load_wrapper():
+    """Load the documented compatibility script by file location."""
+    spec = importlib.util.spec_from_file_location('86box_launch_wrapper', WRAPPER)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 class LaunchTests(unittest.TestCase):
@@ -70,6 +83,38 @@ class LaunchTests(unittest.TestCase):
                 launch.observer_preferences(machine, machine/'does-not-exist')
             self.assertEqual((machine/'86box.cfg').read_bytes(), before)
             self.assertFalse((machine/'does-not-exist').exists())
+
+
+class CompatibilityWrapperTests(unittest.TestCase):
+    """The documented script still works, and importing it changes no origin.
+
+    These checks load ``tools/86box_launch.py`` itself, so removing one of its
+    re-exports fails here even though the package tests keep passing. Loading it
+    must also leave ``sys.path`` alone: a portable test loads it by path, and an
+    import-time insertion would decide the origin of ``deskmate_formats``.
+    """
+
+    def test_wrapper_reexports_the_packaged_launcher(self):
+        wrapper = load_wrapper()
+        for name in ('command', 'child_environment', 'observer_preferences',
+                     'windows_state', 'launch', 'main', 'MODES'):
+            self.assertTrue(hasattr(wrapper, name),
+                            f'tools/86box_launch.py no longer provides {name}')
+        self.assertIs(wrapper.command, launch.command)
+        self.assertIs(wrapper.child_environment, launch.child_environment)
+        self.assertIs(wrapper.observer_preferences, launch.observer_preferences)
+        self.assertIs(wrapper.windows_state, launch.windows_state)
+        self.assertIs(wrapper.launch, launch.launch)
+        self.assertIs(wrapper.main, launch.main)
+
+    def test_loading_the_wrapper_does_not_add_the_checkout_source(self):
+        def counted():
+            return Counter(str(Path(entry or '.').resolve()) for entry in sys.path)
+
+        before = counted()
+        load_wrapper()
+        self.assertEqual(counted() - before, Counter(),
+                         'tools/86box_launch.py changed sys.path when imported')
 
 
 if __name__ == '__main__':
