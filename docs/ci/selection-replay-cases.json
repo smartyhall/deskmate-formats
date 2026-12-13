@@ -8,15 +8,25 @@
       "pull_request": 208,
       "base": "874762f19193298342f97a10eb73a075189f4abc",
       "head": "6c707975739071aeaf3c5eaeff42e17c1974e941",
-      "expected": {"category": "documentation-prose", "mode": "selected-portable-modules", "group": null},
+      "expected": {
+        "category": "documentation-prose",
+        "mode": "selected-portable-modules",
+        "group": null
+      },
       "notes": "The only merged change in recent history whose diff is documentation Markdown alone. It selects the documentation consumers and the contract tests."
     },
     {
       "id": "path-set-published-article",
       "intent": "published research article",
-      "paths": ["docs/history/introduction.md"],
-      "expected": {"category": "documentation-article", "mode": "selected-portable-modules", "group": null},
-      "notes": "docs/history/introduction.md is a page-map source, so it is a published article rather than internal prose. The selection is the same documentation-consumer set; the reference workflows keep their own path-filtered scope."
+      "paths": [
+        "docs/history/introduction.md"
+      ],
+      "expected": {
+        "category": "documentation-article",
+        "mode": "full-portable-suite",
+        "group": null
+      },
+      "notes": "A published documentation article derives the same 18-module documentation closure as prose. The article tier has no hosted qualification record, so it runs the full suite and withholds that candidate, while the prose tier executes it."
     },
     {
       "id": "path-set-reference-image-manifest",
@@ -27,7 +37,11 @@
         "website/src/assets/reference/format-fr08/ui.calendar.fr08-day-after-removal.png.license"
       ],
       "derived_from": "pull request 257",
-      "expected": {"category": "site-only", "mode": "site-only-licensing", "group": null},
+      "expected": {
+        "category": "site-only",
+        "mode": "site-only-licensing",
+        "group": null
+      },
       "notes": "Reference imagery and its manifest are site infrastructure. The portable suite is omitted as before, and the REUSE lint still runs in every required context, so a missing image sidecar fails a required check."
     },
     {
@@ -38,7 +52,11 @@
         "tests/fixtures/application-generated/calendar/native-delete-save-20261129.cln.license"
       ],
       "derived_from": "pull request 257",
-      "expected": {"category": "non-site", "mode": "full-portable-suite", "group": null},
+      "expected": {
+        "category": "non-site",
+        "mode": "full-portable-suite",
+        "group": null
+      },
       "notes": "No reduction. Fixtures are loaded through path expressions the static inventory cannot resolve without over-selecting, so a fixture addition keeps the full suite. This is a deliberate decision to retain coverage."
     },
     {
@@ -55,8 +73,12 @@
         "tests/portable/test_calendar_record_lifecycle.py"
       ],
       "derived_from": "pull request 257",
-      "expected": {"category": "format-isolated", "mode": "selected-portable-modules", "group": "calendar"},
-      "notes": "The Calendar source subtree and its own new test, taken from PR #257. PR #257 also changed src/deskmate_formats/interchange.py and preservation/pim.py, which are shared modules; those are excluded here because they would (correctly) select the full suite, and case path-set-pr-257-full records that."
+      "expected": {
+        "category": "format-isolated",
+        "mode": "full-portable-suite",
+        "group": "calendar"
+      },
+      "notes": "A change confined to the Calendar format package still classifies as format-isolated with group 'calendar', and the classifier still derives the 47-module closure. No hosted run has exercised that group, so the required contexts run the whole portable suite and the manifest records the closure as a withheld candidate. The same case is the control that a recorded qualification, not classification, is what narrows coverage."
     },
     {
       "id": "path-set-pr-257-full",
@@ -75,56 +97,105 @@
         "website/reference-images.json"
       ],
       "derived_from": "pull request 257",
-      "expected": {"category": "mixed", "mode": "full-portable-suite", "group": null},
+      "expected": {
+        "category": "mixed",
+        "mode": "full-portable-suite",
+        "group": null
+      },
       "notes": "The same campaign as a whole: documentation, a shared module, a fixture and site assets. No reduction is appropriate, which is the class of case the conservative default exists for."
     },
     {
       "id": "path-set-shared-database",
       "intent": "shared database or parser change",
-      "paths": ["src/deskmate_formats/database.py"],
-      "expected": {"category": "non-site", "mode": "full-portable-suite", "group": null},
+      "paths": [
+        "src/deskmate_formats/database.py"
+      ],
+      "expected": {
+        "category": "non-site",
+        "mode": "full-portable-suite",
+        "group": null
+      },
       "notes": "The shared DMDB layer is not inside any qualified format group, so its reverse closure would be most of the suite anyway; the classifier refuses the reduction before computing it."
     },
     {
       "id": "path-set-supervisor",
       "intent": "Supervisor and orchestration change",
-      "paths": ["src/deskmate_formats/supervisor/procedures.py"],
-      "expected": {"category": "non-site", "mode": "full-portable-suite", "group": null},
+      "paths": [
+        "src/deskmate_formats/supervisor/procedures.py"
+      ],
+      "expected": {
+        "category": "non-site",
+        "mode": "full-portable-suite",
+        "group": null
+      },
       "notes": "Supervisor isolation is CI-OPT-004 and is not implemented here. The whole suite runs."
     },
     {
       "id": "path-set-packaging",
       "intent": "packaging and shared dependency change",
-      "paths": ["pyproject.toml", "MANIFEST.in"],
-      "expected": {"category": "non-site", "mode": "full-portable-suite", "group": null},
+      "paths": [
+        "pyproject.toml",
+        "MANIFEST.in"
+      ],
+      "expected": {
+        "category": "non-site",
+        "mode": "full-portable-suite",
+        "group": null
+      },
       "notes": "Packaging changes are interpreter- and platform-sensitive; both Pythons on both operating systems keep the full suite."
     },
     {
       "id": "path-set-ci-infrastructure",
       "intent": "workflow and selection-tool change",
-      "paths": [".github/workflows/ci.yml", "tools/ci_scope.py"],
-      "expected": {"category": "non-site", "mode": "full-portable-suite", "group": null},
+      "paths": [
+        ".github/workflows/ci.yml",
+        "tools/ci_scope.py"
+      ],
+      "expected": {
+        "category": "non-site",
+        "mode": "full-portable-suite",
+        "group": null
+      },
       "notes": "A change to the selection machinery itself can never select less than everything."
     },
     {
       "id": "path-set-deleted-module",
       "intent": "deleted or renamed-away module",
-      "paths": ["src/deskmate_formats/print_companion_legacy.py"],
-      "expected": {"category": "non-site", "mode": "full-portable-suite", "group": null},
+      "paths": [
+        "src/deskmate_formats/print_companion_legacy.py"
+      ],
+      "expected": {
+        "category": "non-site",
+        "mode": "full-portable-suite",
+        "group": null
+      },
       "notes": "A deleted module inside the print-companion group. The path does not exist at this revision, so it has no dependency node and the reverse closure cannot name the tests that used to import it. The classifier refuses the reduction explicitly rather than computing a selection from a graph that cannot see what was removed."
     },
     {
       "id": "path-set-renamed-out-of-site",
       "intent": "rename out of the site allowlist",
-      "paths": ["website/src/base.njk", "docs/research/renamed-note.md"],
-      "expected": {"category": "mixed", "mode": "full-portable-suite", "group": null},
+      "paths": [
+        "website/src/base.njk",
+        "docs/research/renamed-note.md"
+      ],
+      "expected": {
+        "category": "mixed",
+        "mode": "full-portable-suite",
+        "group": null
+      },
       "notes": "git diff --no-renames reports a rename as a delete plus an add. A site path paired with a non-site path is mixed and runs everything."
     },
     {
       "id": "path-set-unclassified",
       "intent": "unknown or unclassifiable path",
-      "paths": ["ops/unknown-binary.bin"],
-      "expected": {"category": "non-site", "mode": "full-portable-suite", "group": null},
+      "paths": [
+        "ops/unknown-binary.bin"
+      ],
+      "expected": {
+        "category": "non-site",
+        "mode": "full-portable-suite",
+        "group": null
+      },
       "notes": "No allowlist entry matches, so the conservative default applies."
     },
     {
@@ -133,7 +204,11 @@
       "pull_request": 275,
       "base": "c2ac5dee0b84c8703400154499f7e06714507bb4",
       "head": "727c35e01095cbdb9f38010f7ca7f4c213ff5ec5",
-      "expected": {"category": "mixed", "mode": "full-portable-suite", "group": null},
+      "expected": {
+        "category": "mixed",
+        "mode": "full-portable-suite",
+        "group": null
+      },
       "notes": "Express Publisher: fonts, a format module, product documentation, fixtures and reference imagery together."
     },
     {
@@ -142,7 +217,11 @@
       "pull_request": 276,
       "base": "bd0198bb203671a89f31b327df00293f2bf11002",
       "head": "63d0de8d1ad84e4b3a4383ef6bb3c82cb0b080db",
-      "expected": {"category": "non-site", "mode": "full-portable-suite", "group": null},
+      "expected": {
+        "category": "non-site",
+        "mode": "full-portable-suite",
+        "group": null
+      },
       "notes": "Concurrent Laboratory: laboratory launcher sources, tests and documentation, with no site paths."
     }
   ]

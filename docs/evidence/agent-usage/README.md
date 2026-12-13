@@ -32,6 +32,46 @@ The initial supplemental receipt contract (schema version 1) includes:
 
 ## Receipts
 
+- [Laboratory maintenance 001 completion](freebuff-lab-maintenance-001-20261208-completion.json)
+  — receipt for the
+  [installed controller reconciliation](../../research/lab-maintenance-001.md). The
+  shared installation was replaced from reviewed `main` commit `552e9dc`: three of six
+  launch modules were stale before (two at the revision before PR #276, one at a third
+  revision) and none is stale after, with installation digests `fef76a16…` and
+  `a38bacf5…`. Measurements are the same 15 portable laboratory tests passing against
+  the installed package, 13 new provenance tests, two new branch-identity regressions
+  and one verified rollback artifact. No emulator was launched, no reservation was
+  taken or released, no sealed baseline was modified and no other campaign was
+  displaced. Token, credit and allowance figures remain unknown and absent rather than
+  inferred; the preflight command this campaign added is absent from the controller
+  installed today and becomes available on the next controlled reinstall.
+- [Laboratory maintenance 001 review correction](freebuff-lab-maintenance-001-20261210-review.json)
+  — receipt for the review-correction checkpoint on
+  [installed controller reconciliation](../../research/lab-maintenance-001.md#12-final-review-revision--a-checkout-is-not-verification).
+  The branch is reconciled with `origin/main` `c2be275`, which preserves the reviewed
+  artifact-action migration from PR #283. A hosted test that asserted the absence of
+  the temporary installation root now asserts the absence of the private registry
+  locator, and a `direct_url.json` regression keeps a private wheel location out of
+  the report. A checkout comparison now receives the non-qualifying `checkout`
+  verdict, and a regression shows a matching checkout beside a stale synthetic
+  installation cannot qualify it. Measurements are the 45 passing focused tests (23
+  provenance), ruff, `reuse lint` over 2,627 files and the repository audit; zero
+  installations, emulator launches or reservations. Token, credit and allowance
+  figures remain unknown and absent rather than inferred.
+- [Laboratory maintenance 001 build-tree correction](freebuff-lab-maintenance-001-20261212-review.json)
+  — receipt for the second review-correction checkpoint on
+  [installed controller reconciliation](../../research/lab-maintenance-001.md#13-second-review-revision--build-tree-metadata-is-not-an-installation).
+  The four hosted failures were reproduced with the repository's own build-and-install
+  procedure: the required suite imports the installed wheel, not the checkout, and a
+  built checkout selected its own `src/deskmate_formats.egg-info`, which reported
+  `verified` while naming only the source tree. Metadata units are now enumerated and
+  classified as wheel, editable or source-tree; only a wheel unit that records the
+  imported package can qualify the controller, competing claims fail closed, and the
+  stale-installation comparison uses a wheel unit only. Measurements are the 49
+  focused tests (27 provenance) in three import layouts, ruff, `reuse lint` and the
+  repository audit; zero installations, emulator launches or reservations. Python
+  3.14 was not available locally and was not run. Token, credit and allowance figures
+  remain unknown and absent rather than inferred.
 - [Concurrent emulator laboratory 004 second review corrections](freebuff-concurrent-lab-004-20261204-review-corrections.json)
   — receipt for the second independent-review round on the
   [report 004](../../research/concurrent-emulator-laboratory-004.md#12-second-review-correction-2026-12-04)
@@ -405,6 +445,15 @@ The initial supplemental receipt contract (schema version 1) includes:
   than inferred. Hosted artifact upload, download and manifest validation are
   unverified by construction and stay with the integration reviewer; no hosted
   workflow was dispatched.
+- [CI-OPT-003 hosted qualification and activation gate](freebuff-ci-opt-003-20261213-hosted-qualification.json)
+  — receipt for the round that resolved the activation-before-qualification
+  finding on [CI-OPT-003](../../research/ci-opt-003-selective-testing-20261207.md#15-hosted-qualification-and-the-activation-gate--2026-12-13).
+  Records two disposable stacked qualification pull requests (#286 documentation
+  prose, #287 Draw) whose ordinary pull-request workflows ran 18 of 170 modules
+  (545 tests) and 25 of 170 (554 tests) in all four required contexts, the
+  classifier gate that activates a reduction only when such a run is recorded,
+  138 focused tests, a 15/15 complete replay and seven local scenarios; token,
+  credit and allowance figures remain unknown and absent rather than inferred.
 - [CI-OPT-003 review correction and selective-execution qualification](freebuff-ci-opt-003-20261210-correction.json)
   — receipt for the round that integrated `main` `c2be275` and closed the
   parent-initializer, replay-availability and mutation-timeout findings on

@@ -77,6 +77,38 @@ class CliCase(unittest.TestCase):
                           "--label", "conversation", "--token-out", str(self.token_file))
         return created["controller"]
 
+    def test_register_records_a_mixed_case_branch_verbatim(self):
+        # `freebuff/format-FR01B-filer-writer-expansion` is a real branch and was
+        # refused, so PR #279 could not register a campaign at all. Branch names are
+        # attribution, never a resource identity, so case is admitted and kept.
+        self.ok("init")
+        branch = "freebuff/format-FR01B-filer-writer-expansion"
+        record = self.ok("register", "alpha", "--owner", "Campaign A",
+                         "--provider", "freebuff", "--branch", branch,
+                         "--worktree", str(self.root / "wt-alpha"),
+                         "--purpose", "Mixed-case branch")
+        self.assertEqual(record["branch"], branch)
+        listing = self.ok("list")
+        self.assertEqual([item["branch"] for item in listing["campaigns"]], [branch])
+
+    def test_register_still_refuses_a_malformed_branch(self):
+        self.ok("init")
+        for branch in ("/leading", "freebuff/with space", "freebuff/" + "a" * 120,
+                       "freebuff/branch.with.dots"):
+            with self.subTest(branch=branch):
+                message = self.refuses("register", "alpha", "--owner", "Campaign A",
+                                       "--provider", "freebuff", "--branch", branch,
+                                       "--worktree", str(self.root / "wt-alpha"),
+                                       "--purpose", "Malformed branch")
+                self.assertIn("invalid campaign branch", message)
+        # The campaign identity keeps its own stricter rule: uppercase there would
+        # make two spellings of one identifier.
+        message = self.refuses("register", "Alpha", "--owner", "Campaign A",
+                               "--provider", "freebuff", "--branch", "freebuff/alpha",
+                               "--worktree", str(self.root / "wt-alpha"),
+                               "--purpose", "Malformed identity")
+        self.assertIn("invalid campaign identity", message)
+
     def reserve_instances(self, machine_names=("one",), ports=(8761,)):
         arguments = ["reserve", "--campaign", "alpha", "--controller", self.controller,
                      "--token-file", str(self.token_file), "--purpose", "Two stations",

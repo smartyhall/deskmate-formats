@@ -28,6 +28,8 @@ ROOT = Path(__file__).resolve().parents[2]
 REVISION = "b" * 40
 SITE_PATHS = {"website/src/_includes/base.njk", "docs/site/page-map.json"}
 CODE_PATH = "src/deskmate_formats/calendar/personal.py"
+# A format group with a recorded hosted qualification, so its closure executes.
+QUALIFIED_CODE_PATH = "src/deskmate_formats/draw.py"
 PROSE_PATH = "docs/research/ci-performance-baseline-001-20261129.md"
 ARTICLE_PATH = "docs/history/introduction.md"
 FULL = ci_scope.FULL_SELECTION
@@ -98,8 +100,17 @@ class EmissionTests(unittest.TestCase):
         self.assertEqual(
             article["classification"]["tier"], "documentation",
         )
+        # Both tiers derive the same documentation closure. Only the prose tier
+        # has a hosted qualification record, so the article tier runs the whole
+        # suite and records the closure it withheld.
+        self.assertEqual(article["selection"]["mode"], FULL)
         self.assertEqual(
-            article["selection"]["modules"], prose["selection"]["modules"]
+            article["selection"]["qualification"]["status"],
+            "awaiting-hosted-qualification",
+        )
+        self.assertEqual(
+            article["selection"]["qualification"]["candidate"]["modules"],
+            prose["selection"]["modules"],
         )
         self.assertTrue(
             article["qualification_scope"]["reference_browser_qualification"][
@@ -114,22 +125,99 @@ class EmissionTests(unittest.TestCase):
                          "documentation-article")
 
     def test_format_change_selects_the_closure_and_contracts(self):
+        # A recorded group selects its closure. The record is patched rather than
+        # assumed, because the committed set changes as groups are qualified and
+        # withdrawn; what must not change is what a record does to a selection.
+        record = {
+            "qualified_at": "2026-12-13",
+            "category": "format-isolated",
+            "group": "draw",
+            "rule": "format-import-closure",
+            "qualification_pull_request": 287,
+            "head": "2" * 40,
+            "workflow_run": "https://github.com/example/actions/runs/1",
+            "evidence": "docs/evidence/example.json",
+        }
+        with mock.patch.dict(
+            ci_scope.HOSTED_QUALIFIED,
+            {"format-isolated:draw": record},
+            clear=False,
+        ):
+            manifest = build({QUALIFIED_CODE_PATH})
+            selection = manifest["selection"]
+            self.assertEqual(manifest["classification"]["category"],
+                             "format-isolated")
+            self.assertEqual(manifest["classification"]["tier"], "format")
+            self.assertEqual(manifest["classification"]["group"], "draw")
+            self.assertEqual(selection["mode"], SELECTED)
+            self.assertEqual(selection["rule"], "format-import-closure")
+            for name in (
+                "tests.portable.test_draw_writer",
+                "tests.portable.test_repository_audit",
+                "tests.portable.test_ci_selection_manifest",
+            ):
+                self.assertIn(name, selection["modules"])
+            self.assertNotIn(
+                "tests.portable.test_telecom_modem", selection["modules"])
+            self.assertEqual(problems(manifest), [])
+
+    def test_withdrawn_group_keeps_the_full_suite(self):
+        # Draw passed a hosted qualification and was withdrawn again when the
+        # merged head made its closure fail; the withdrawal is a code decision.
+        self.assertNotIn("format-isolated:draw", ci_scope.HOSTED_QUALIFIED)
+        self.assertIn("format-isolated:draw", ci_scope.WITHDRAWN_QUALIFICATIONS)
+        manifest = build({QUALIFIED_CODE_PATH})
+        selection = manifest["selection"]
+        self.assertEqual(selection["mode"], FULL)
+        self.assertEqual(
+            selection["qualification"]["status"],
+            "awaiting-hosted-qualification",
+        )
+        candidate = selection["qualification"]["candidate"]
+        self.assertIn("tests.portable.test_draw_writer", candidate["modules"])
+        self.assertEqual(problems(manifest), [])
+
+    def test_format_group_without_a_hosted_record_keeps_the_full_suite(self):
+        # The classifier still derives the Calendar closure, but no hosted run
+        # has exercised that group, so the required context runs everything and
+        # the manifest records the selection it withheld.
         manifest = build({CODE_PATH})
         selection = manifest["selection"]
-        self.assertEqual(manifest["classification"]["category"],
-                         "format-isolated")
-        self.assertEqual(manifest["classification"]["tier"], "format")
         self.assertEqual(manifest["classification"]["group"], "calendar")
-        self.assertEqual(selection["mode"], SELECTED)
-        self.assertEqual(selection["rule"], "format-import-closure")
-        for name in (
-            "tests.portable.test_calendar",
-            "tests.portable.test_repository_audit",
-            "tests.portable.test_ci_selection_manifest",
-        ):
-            self.assertIn(name, selection["modules"])
-        self.assertNotIn("tests.portable.test_telecom_modem", selection["modules"])
+        self.assertEqual(selection["mode"], FULL)
+        self.assertEqual(
+            selection["qualification"]["status"],
+            "awaiting-hosted-qualification",
+        )
+        self.assertEqual(selection["qualification"]["key"], "format-isolated:calendar")
+        candidate = selection["qualification"]["candidate"]
+        self.assertIn("tests.portable.test_calendar", candidate["modules"])
+        self.assertEqual(
+            sorted(candidate["modules"] + candidate["omitted"]),
+            ci_scope.portable_modules(ROOT),
+        )
+        self.assertTrue(manifest["checks"]["observer_suite"])
+        self.assertTrue(manifest["checks"]["mcp_suite"])
         self.assertEqual(problems(manifest), [])
+
+    def test_qualified_categories_record_their_hosted_run(self):
+        qualification = build({PROSE_PATH})["selection"]["qualification"]
+        self.assertEqual(qualification["status"], "hosted-qualified")
+        evidence = qualification["evidence"]
+        self.assertRegex(evidence["head"], r"^[0-9a-f]{40}$")
+        self.assertTrue(
+            evidence["workflow_run"].startswith("https://github.com/")
+        )
+        self.assertIn("hosted-qualification", evidence["evidence"])
+        self.assertIn(evidence["qualified_at"], "2026-12-13")
+
+    def test_withdrawn_record_keeps_its_evidence(self):
+        # A withdrawal is a decision with a reason, not a deletion: the hosted
+        # run that once qualified the group stays auditable.
+        record = ci_scope.WITHDRAWN_QUALIFICATIONS["format-isolated:draw"]
+        self.assertTrue(record["reason"])
+        self.assertRegex(record["head"], r"^[0-9a-f]{40}$")
+        self.assertTrue(record["workflow_run"].startswith("https://github.com/"))
 
     def test_mixed_and_unknown_diffs_run_the_full_suite(self):
         for paths in (
@@ -375,6 +463,35 @@ class RejectionTests(unittest.TestCase):
             "command": ci_scope.SELECTION_RUNNER, "discovery": None,
         })
         self.assert_rejected(manifest, "must run the full matrix")
+
+    def test_selected_selection_requires_a_hosted_record(self):
+        # The Calendar closure exists, but claiming it as the executed scope is
+        # refused: only a recorded hosted qualification may narrow a context.
+        manifest = clone(build({CODE_PATH}))
+        candidate = manifest["selection"]["qualification"]["candidate"]
+        manifest["selection"].update({
+            "mode": SELECTED, "full": False, "rule": candidate["rule"],
+            "modules": candidate["modules"], "omitted": candidate["omitted"],
+            "command": ci_scope.SELECTION_RUNNER, "discovery": None,
+        })
+        manifest["checks"].update({"observer_suite": False, "mcp_suite": False})
+        self.assert_rejected(manifest, "requires a hosted qualification record")
+
+    def test_hosted_record_must_cite_its_run_and_head(self):
+        manifest = clone(build({PROSE_PATH}))
+        manifest["selection"]["qualification"]["evidence"]["workflow_run"] = ""
+        self.assert_rejected(manifest, "workflow run")
+        manifest = clone(build({PROSE_PATH}))
+        manifest["selection"]["qualification"]["evidence"]["head"] = "main"
+        self.assert_rejected(manifest, "head revision")
+        manifest = clone(build({PROSE_PATH}))
+        manifest["selection"]["qualification"]["status"] = "trusted"
+        self.assert_rejected(manifest, "not a known state")
+
+    def test_withheld_candidate_must_stay_recorded(self):
+        manifest = clone(build({CODE_PATH}))
+        manifest["selection"]["qualification"]["candidate"] = None
+        self.assert_rejected(manifest, "candidate")
 
     def test_mandatory_checks_cannot_be_switched_off(self):
         manifest = clone(build({PROSE_PATH}))

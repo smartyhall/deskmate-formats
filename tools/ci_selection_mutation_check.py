@@ -65,17 +65,30 @@ CONTROLS = (
 )
 
 
-def selection_for(path: str) -> list[str]:
+def selection_for(path: str) -> tuple[list[str], bool]:
+    """Return the closure the classifier derives, and whether it is qualified.
+
+    A local mutation control needs the closure, not permission to activate it. A
+    format group without a hosted qualification keeps the full suite in CI, so
+    the classifier records its closure as a withheld candidate; the control still
+    tests that closure and records that the category is not hosted-qualified.
+    """
     manifest = ci_scope.build_manifest(
         event="pull_request", paths={path}, revision="0" * 40, root=ROOT,
         generated_at="2026-12-07T00:00:00Z",
     )
     selection = manifest["selection"]
-    if selection["mode"] != ci_scope.SELECTED_SELECTION:
-        raise SystemExit(
-            f"{path} did not produce a reduced selection: {selection['mode']}"
-        )
-    return selection["modules"]
+    if selection["mode"] == ci_scope.SELECTED_SELECTION:
+        return selection["modules"], True
+    qualification = selection.get("qualification") or {}
+    candidate = qualification.get("candidate") or {}
+    modules = candidate.get("modules")
+    if isinstance(modules, list) and modules:
+        return modules, False
+    raise SystemExit(
+        f"{path} produced neither a selection nor a withheld candidate: "
+        f"{selection['mode']}"
+    )
 
 
 def text_value(value: object) -> str:
@@ -293,7 +306,7 @@ def main(argv: list[str] | None = None) -> int:
     results = []
     failed = 0
     for control in controls:
-        modules = selection_for(control["path"])
+        modules, hosted = selection_for(control["path"])
         path = ROOT / control["path"]
         # Bytes, not text: a text rewrite normalises line endings on a Windows
         # checkout with autocrlf, which would leave the control file modified.
@@ -328,6 +341,7 @@ def main(argv: list[str] | None = None) -> int:
             "mutation": {"find": control["find"], "replace": control["replace"]},
             "defect": control["defect"],
             "selected_module_count": len(modules),
+            "hosted_qualified": hosted,
             "baseline": baseline,
             "baseline_outcome": outcome(baseline),
             "mutated": mutated,

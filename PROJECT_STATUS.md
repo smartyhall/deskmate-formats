@@ -29,13 +29,27 @@ decodes timed-out output and separates an assertion failure from a timeout, an
 execution error and an unavailable environment. Local selective execution is
 demonstrated through the validated runner: a Draw change selected 25 of 170
 modules (552 tests) and a changed telecom helper selected 15 (404 tests), while
-full-suite, malformed and inconsistent manifests were refused. Only CPython 3.13
-on Windows was exercised, `test_supervisor_s2_live` still blocks documentation
-and Calendar selections on this host, and hosted reduced execution is **not**
-qualified; [the hosted procedure](docs/ci/hosted-qualification-procedure.md) must
-pass in all four required contexts before reduced routing is described as
-qualified, and the conservative full-suite fallback stays in force. Nothing is
-merged.
+full-suite, malformed and inconsistent manifests were refused.
+
+Hosted qualification was performed on 2026-12-13 with disposable stacked pull
+requests that targeted this branch and were never merged. A documentation-prose
+change ([#286](https://github.com/smartyhall/deskmate-formats/pull/286)) ran 18 of
+170 modules and 545 tests in all four required contexts with every mandatory
+check green ([run 49053524685](https://github.com/smartyhall/deskmate-formats/actions/runs/49053524685));
+a Draw change ([#287](https://github.com/smartyhall/deskmate-formats/pull/287))
+ran 25 of 170 modules and 554 tests the same way. Classification alone no longer
+reduces coverage: `tools/ci_scope.py` narrows a category only when a
+`HOSTED_QUALIFIED` record cites such a run, and the manifest validator refuses a
+reduced mode without one. The Draw record was then **withdrawn**, because
+the merged head makes its 25-module closure fail `test_preservation` after
+`test_input_delivery` in one process; it is kept in `WITHDRAWN_QUALIFICATIONS`
+with the reason and its run, and the group runs the whole inventory again. Every
+other reduced category — the article tier and all nine format groups — likewise
+runs the whole inventory while recording the closure it withheld as a candidate.
+Only CPython 3.13 on Windows was available locally. The conservative fallback,
+the four required contexts, the reviewed action pins, the nightly and manual full
+runs and [the hosted procedure](docs/ci/hosted-qualification-procedure.md) are
+unchanged, and nothing is merged.
 
 ## CI artifact actions — reviewed migration — 2026-12-08
 
@@ -424,6 +438,39 @@ should locate any genuine Corkboard module and saved specimen in the preserved
 DOS releases, then compare its storage with the now-observed Information
 Center 3.61 and Filer databases. Do not treat `NOTEBOOK.PDM` as Corkboard
 without independent identity evidence, and do not assume format compatibility.
+
+**Communications status:** [Telecommunications 008](docs/research/deskmate-telecom-008.md)
+has established one thing from the binary under test: `TELECOM.PDM` carries
+XMODEM-specific message strings, including `XMODEM FILE TRANSFER`, `Checksum
+error`, `Wrong BLK#` and `Too many tries`. It has **not** established an XMODEM
+implementation, block sequencing, checksum verification, bounded retries or a
+reachable selection — no call site or control table was decoded, and a block-mode
+reading of those strings is recorded as a hypothesis. The manual dialog's protocol
+selection remains unqualified: the checkpoint's one native session never reached
+the dialog, and cells C1–C4 still depend on a positive selection. The same
+checkpoint's launcher failure was caused by a stale installed wheel rather than by
+the packaged launcher — a historical finding, since on 2026-12-08 the installed `lab`
+modules digest identically to `main` after a separate maintenance campaign replaced
+them, which this campaign neither performed nor qualifies. Its two releases were
+attested without operator authorization; both are recorded in the
+[launcher identity investigation](docs/research/deskmate-telecom-008-launcher-identity.md)
+and the [ownership incidents](docs/evidence/telecom-008-ownership-incidents.json).
+The next bounded step is the capture-bound reachability route in
+[the protocol-selection record](docs/research/deskmate-telecom-008-protocol-selection.md),
+which refuses to advance past a state it did not capture. That gate was corrected on
+2026-12-08 after its housekeeping review and again on 2026-12-10 after its integration
+review: required findings must be exactly the boolean `True`, a capture must carry a
+reference, session, digest and size rather than a bare name, and verification is
+reported as not performed, rejected, failed or accepted, so a refused finding is not
+blamed on the verifier. `established` and `complete` now require verifier acceptance,
+and a verifier-less gate reports `structural_only` completion. A refused step keeps
+its capture, and evidence submitted for another step is kept under its own
+`submitted_step` without crediting the expected gesture. Its 42 offline tests qualify
+the harness only; no emulator was launched, no resource was reserved or released, and
+the shared package was not modified in this correction. Native work stays suspended until the shared
+controller is corrected by its own maintenance campaign, the operator dispositions the
+two ownership incidents, resource ownership is re-established and a separate
+resumption is authorized.
 
 **Queued communications investigations:** [DOS Telecom #167](https://github.com/smartyhall/deskmate-formats/issues/167)
 is a controlled two-86Box, virtual-modem and native transfer-protocol study.
