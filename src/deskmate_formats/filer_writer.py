@@ -3,9 +3,11 @@
 The writer implements one measured operation only: append a single record to a
 database whose DATA table holds exactly one ``K`` column, whose DATA area is one
 page, and whose index fits on the first page. It rewrites the DATA stream
-terminator, the directory record count and next-ID token, and one six-byte index
-tuple. It never invents pages, never renumbers existing rows and never rewrites
-schema, LAYOUTS or GRAPHICS bytes.
+terminator, the directory record count and next-ID token, and the six-byte
+tuples from the asserted insertion position to the end of the populated index
+group (one new tuple plus any tuples shifted by it). It never invents pages,
+never renumbers existing rows and never rewrites schema, LAYOUTS or GRAPHICS
+bytes.
 
 Measured basis (docs/research/filer-lifecycle-20261129.md):
 
@@ -16,10 +18,14 @@ Measured basis (docs/research/filer-lifecycle-20261129.md):
   high-water mark.
 - An insert appends the row physically and places its tuple in collation order.
   This module cannot compare application collation, so for a nonempty table the
-  caller must assert the final index position; only appending after the last
-  existing tuple is accepted. That placement is a structural extrapolation, not
-  a native-accepted result: the only natively accepted specimen is the
-  empty-to-one QRECORD file (G21).
+  caller asserts the tuple's final position. Any position in the populated
+  group is accepted, and tuples after it shift up by one slot; the writer only
+  checks that the shift stays inside that group's six-byte-slot capacity. A
+  position in an earlier populated group is refused, and so is a missing
+  assertion. Placement is a structural extrapolation, not a native-accepted
+  result: FR-01B measured native acceptance for appending after the last tuple
+  and for a key that sorts first, and the empty-to-one QRECORD file (G21) for
+the empty table.
 
 The measured profile is pinned rather than inferred. Every source state is
 checked before any byte is constructed, and the finished result is re-read and
@@ -189,22 +195,35 @@ def _check_profile(snapshot):
     return table, rows, end
 
 
-def _index_slot(table):
-    """Offset of the tuple slot the measured append uses, and its group room."""
+def _index_slot(table, position):
+    """Absolute offset of the tuple slot at `position`, and its group's free room.
+
+    `position` counts tuples in the table's own order; the slot is inside the
+    group that already holds that ordinal, so a shift never crosses groups.
+    """
     populated = [group for group in table.index_groups if group.entries]
     if not populated:
         return (table.index_page * database.PAGE_SIZE + database.INDEX_HEADER_SIZE,
-                database.INDEX_GROUP_CAPACITY)
+                database.INDEX_GROUP_CAPACITY, 0)
+    seen = 0
+    for group in populated:
+        if position < seen + len(group.entries):
+            base = group.entries[0].index_offset
+            return (base + INDEX_ENTRY_SIZE * (position - seen),
+                    database.INDEX_GROUP_CAPACITY - len(group.entries),
+                    len(group.entries))
+        seen += len(group.entries)
     group = populated[-1]
-    return (group.entries[-1].index_offset + INDEX_ENTRY_SIZE,
-            database.INDEX_GROUP_CAPACITY - len(group.entries))
+    base = group.entries[0].index_offset
+    return (base + INDEX_ENTRY_SIZE * len(group.entries),
+            database.INDEX_GROUP_CAPACITY - len(group.entries), len(group.entries))
 
 
 def _verify(source, result, *, table, end, row, fields, record_id, tuple_offset, entry,
-            index_position):
+            index_position, group_tail):
     """Re-read the output; it may differ from the source only in owned bytes."""
     owned = sorted([(end, end + len(row) + 1),
-                    (tuple_offset, tuple_offset + INDEX_ENTRY_SIZE),
+                    (tuple_offset, group_tail),
                     (table.token_offset(COUNT_TOKEN), table.token_offset(COUNT_TOKEN) + 5),
                     (table.token_offset(NEXT_ID_TOKEN), table.token_offset(NEXT_ID_TOKEN) + 5)])
     _refuse(len(source) == len(result), 'writer_verification_failed', 'file length changed')
@@ -223,7 +242,8 @@ def _verify(source, result, *, table, end, row, fields, record_id, tuple_offset,
     _refuse(after.record_count == len(table.rows) + 1
             and after.next_id_candidate == FIRST_RECORD_ID + len(table.rows) + 1,
             'writer_verification_failed', 'record counters did not advance')
-    _refuse(len(after.rows) == len(table.rows) + 1 and len(after.entries) == index_position + 1,
+    _refuse(len(after.rows) == len(table.rows) + 1
+            and len(after.entries) == len(table.entries) + 1,
             'writer_verification_failed', 'row or tuple count did not advance')
     kept = {item.offset: (item.record_id, item.raw) for item in after.rows}
     _refuse(kept.get(end) == (record_id, row), 'writer_verification_failed',
@@ -240,10 +260,12 @@ def _verify(source, result, *, table, end, row, fields, record_id, tuple_offset,
     for position, (before, current) in enumerate(zip(expected, after.entries)):
         if position == index_position:
             continue
-        _refuse((before.index_offset, before.page, before.in_page_offset, before.record_id)
+        moved = INDEX_ENTRY_SIZE if position > index_position else 0
+        _refuse((before.index_offset + moved, before.page, before.in_page_offset,
+                 before.record_id)
                 == (current.index_offset, current.page, current.in_page_offset,
                     current.record_id),
-                'writer_verification_failed', 'an existing tuple changed or moved')
+                'writer_verification_failed', 'an existing tuple changed or moved unexpectedly')
     created = after.entries[index_position]
     _refuse((created.index_offset, created.page, created.in_page_offset, created.record_id)
             == (tuple_offset, table.data_pages[0], end - table.data_pages[0] * database.PAGE_SIZE,
@@ -258,33 +280,38 @@ def append_record(source, fields, *, index_position=None):
 
     `fields` is the single column's value: a `str`/`bytes` value or a
     one-element list/tuple of one. `index_position` is the ordinal the new
-    tuple takes in the table's own
-    order. For a nonempty table the caller must pass it explicitly; only the
-    final position is accepted because this module cannot establish the
-    application's collation. An empty table needs no assertion.
+    tuple takes in the table's own order. For a nonempty table the caller must
+    pass it explicitly because this module cannot establish the application's
+    collation; any position in the populated group is accepted, and tuples
+    after it shift up one six-byte slot. An empty table needs no assertion and
+    has exactly one position.
     """
     original = bytes(source)
     table, rows, end = _check_profile(filer.parse_bytes(original))
     if rows:
         _refuse(index_position is not None, 'index_position_required',
                 'a nonempty table needs an explicit caller-owned index position')
-        _refuse(index_position == len(table.entries), 'unsupported_index_position',
-                'only appending after the last measured tuple is supported')
+        _refuse(type(index_position) is int and 0 <= index_position <= len(table.entries),
+                'unsupported_index_position',
+                f'index position {index_position!r} is outside 0..{len(table.entries)}')
     else:
         _refuse(index_position in (None, 0), 'unsupported_index_position',
                 'an empty table has exactly one measured position')
         index_position = 0
+    _refuse(index_position <= len(table.entries), 'unsupported_index_position',
+            'a new tuple cannot be placed beyond the last populated tuple')
     record_id = FIRST_RECORD_ID + len(rows)
     row, encoded = encode_row(record_id, fields, table.columns)
     page = table.data_pages[0]
     page_limit = (page + 1) * database.PAGE_SIZE
     _refuse(end + len(row) + 1 <= page_limit, 'data_page_full',
             f'the row needs {len(row)} bytes and only {page_limit - end - 1} remain on the page')
-    tuple_offset, room = _index_slot(table)
+    tuple_offset, room, occupied = _index_slot(table, index_position)
     _refuse(room >= 1, 'index_group_full',
             'the measured index group is full; a second group is unmeasured for this writer')
-    _refuse(not any(original[tuple_offset:tuple_offset + INDEX_ENTRY_SIZE]),
-            'unsupported_index_state', 'the target index slot is not clear')
+    group_end = tuple_offset + INDEX_ENTRY_SIZE * (occupied - index_position)
+    _refuse(not any(original[group_end:group_end + INDEX_ENTRY_SIZE]),
+            'unsupported_index_state', 'the slot after the shifted tuples is not clear')
 
     data = bytearray(original)
     data[end:end + len(row)] = row
@@ -298,10 +325,11 @@ def append_record(source, fields, *, index_position=None):
     entry = (page.to_bytes(2, 'little')
              + (end - page * database.PAGE_SIZE).to_bytes(2, 'little')
              + record_id.to_bytes(2, 'little'))
-    data[tuple_offset:tuple_offset + INDEX_ENTRY_SIZE] = entry
+    shifted = bytes(data[tuple_offset:group_end])
+    data[tuple_offset:group_end + INDEX_ENTRY_SIZE] = entry + shifted
 
     result = bytes(data)
     _verify(original, result, table=table, end=end, row=row, fields=encoded,
             record_id=record_id, tuple_offset=tuple_offset, entry=entry,
-            index_position=index_position)
+            index_position=index_position, group_tail=group_end + INDEX_ENTRY_SIZE)
     return result

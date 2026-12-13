@@ -25,6 +25,87 @@ Draw and every other format group still keep the full CI inventory:
 four required contexts, action pins, manifest validation, nightly schedule, manual
 dispatch and merge governance are untouched.
 
+## Filer writer expansion — 2026-12-07
+
+The [FR-01B campaign](docs/research/filer-writer-expansion-20261207.md) recorded
+four native Filer 3.05 saves of tool-built QRECORD databases — a second record,
+a third record, a leading sort key and a duplicate sort key. The files were
+copied into disposable guests, opened in native Filer 3.05, counted, closed and
+extracted; every application-saved file is **byte-identical** to the candidate.
+**Those five sessions (A0–A4) did not complete the mandatory mouse-readiness
+preflight. Their observations and receipts are preserved unchanged, but they are
+observed native behavior, not policy-compliant native qualification.**
+`filer_writer.append_record` now accepts any tuple position inside the populated
+index group and shifts the later tuples, so `index_position` is a caller-owned
+collation assertion rather than a fixed append-at-end rule; that structural
+behaviour is verified offline, and the native saves corroborate it without the
+preflight.
+
+Offline analysis of the committed 175-record specimen explains the two-index-page
+state: a page holds four fixed groups, the native rebuild fills each to 20
+tuples, the routing key is the ten-byte sort-key prefix of the group's last
+tuple, the final group is sentinel-routed, and no record appears on both pages.
+The exact row count that opens a second page is still only bounded (3 and 175
+rows are measured; the 20-tuple rule predicts 81). Conditional Find, the G22
+numeric schema, Filer IDs above 255 and a cross-version comparison remain
+unperformed and are recorded as such. Four synthetic native-saved fixtures are
+published with exact hashes and provenance.
+
+**Review corrections, 2026-12-08.** Independent review found two evidence
+defects. The five trials did **not** complete the mandatory mouse-readiness
+preflight and that omission was not disclosed: the results stand as observed,
+are not relabelled as preflighted, and the runner now refuses any trial without
+a validated readiness receipt and a per-session driver-liveness check. The
+runner also refuses a stale installed controller, a branch the registry cannot
+admit, a receipt bound to another campaign, image, launcher or diagnostic, a
+foreign reservation, an uncertain process identity, and any release before a
+verified stop. Their requalification is **blocked, not performed**: the shared
+laboratory installation has been reconciled with the reviewed `main` build, but
+[the maintenance change](https://github.com/smartyhall/deskmate-formats/pull/284)
+is unmerged and not installed, so the registry still refuses this campaign's
+branch token. No campaign could be registered, no emulator was requested and no
+reservation is held. Separately, the manifest derived the record total from the
+appended value count, so A1, A3 and A4 were published as "1 selected of 1"; the
+publisher now derives the total from the saved database and reconciles it with
+the retained native observation (2 of 2). Fixture bytes and hashes are
+unchanged. See the [correction section](docs/research/filer-writer-expansion-20261207.md#status-after-independent-review-2026-12-08).
+
+**Requalification preparation, 2026-12-13.** The reviewed controller is now
+installed: measured from the owning interpreter outside the checkout, the
+installation reports `verified` and `installed`, 148 modules, installation
+digest `d47e55d4…2144c47b` under `package-tree-sha256-v1`, wheel
+`be58fdc6…5aaaa9b5`, and no shadow installation. FR-01B replaces its two-module
+check with that whole-package provenance interface plus a byte-identical check
+of the six modules it executes, and its readiness receipt is version 2: it binds
+the campaign, the mixed-case branch, the controller source commit, scheme,
+installation digest and verified origin, the base disk and machine identity, the
+sealed ancestor, the launcher and diagnostic builds and the measured driver and
+pointer calibration, and it is marked as measured evidence. The runnable trials
+are `rq-a0-control` and `rq-a1` to `rq-a4` under
+`local-results/fr01b/requalification/`; the original identifiers are preserved
+and refused. **No native work was performed:** nothing was registered, no
+reservation was taken, no emulator was launched, and requalification still needs
+a separate operator authorization. The executable procedure is
+[`docs/research/fr01b-requalification-20261213.md`](docs/research/fr01b-requalification-20261213.md).
+
+**Execution-closure correction, 2026-12-13.** Independent review of that
+six-module execution allowlist found it did not establish the identity of every
+controller dependency actually executed: the runner imports `automation.pointer`
+for `MemoryMouseOracle` and `PointerError`, and the route's transitive imports
+were unchecked. The gate now measures the executed code instead of listing it. An
+isolated subprocess imports the entry modules and reports the whole 14-module
+import closure with per-module hashes, digest `eed6d019…5b34633`, which includes
+`observer/events.py` and `observer/_private_storage.py` that no list named; the
+campaign package tree is compared file by file with the approved installation
+with only `filer_writer.py` permitted to differ, one of 304 files; and every
+module this process loaded must resolve inside the installation and match its
+bytes. The readiness receipt is version 3 and binds that route, and
+`run_trial.py` recomputes and revalidates it when it consumes the receipt. The
+branch is reconciled with `origin/main` at `fd7387f`, preserving the laboratory
+maintenance 002 and selective-CI campaigns. **Still no native work:** nothing was
+registered, no reservation was taken, no emulator was launched and no resource was
+released.
+
 ## Documentation-aware and format-specific CI selection — 2026-12-10
 
 The [CI-OPT-003 campaign](docs/research/ci-opt-003-selective-testing-20261207.md)
