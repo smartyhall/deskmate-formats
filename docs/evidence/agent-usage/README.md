@@ -32,6 +32,22 @@ The initial supplemental receipt contract (schema version 1) includes:
 
 ## Receipts
 
+- [Laboratory maintenance 002 deployment](freebuff-lab-maintenance-002-20261213-deployment.json)
+  — receipt for the [reviewed controller deployment](../../research/lab-maintenance-002.md).
+  The shared installation was replaced from approved merge commit `a47bb6c`, the
+  merge of PR #284 that also incorporates Telecommunications 008. Before the change
+  the controller was still `552e9dc` (146 modules, digest `8102324a…`); after it the
+  installation is `a47bb6c` (148 modules, digest `d47e55d4…`) and the preflight
+  returns `verdict: verified` with `origins.kind: installed`, one matching entry
+  point, the built wheel hash and no shadow installation. Measurements are the 148
+  modules compared with `git show` before installation, a 469-file rollback manifest,
+  87 laboratory tests plus 5 launcher-tool and 42 telecommunications tests passing
+  against the installed package, and two mixed-case branch tests through a synthetic
+  registry. Recorded limit: two test modules put the checkout on `sys.path` at
+  import, so a discovery run is not proof of the installed controller. No emulator
+  was launched, no reservation was taken or released, no attestation was used and
+  nothing was merged. Token, credit and allowance figures remain unknown and absent
+  rather than inferred.
 - [Laboratory maintenance 001 completion](freebuff-lab-maintenance-001-20261208-completion.json)
   — receipt for the
   [installed controller reconciliation](../../research/lab-maintenance-001.md). The
