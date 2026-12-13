@@ -1,0 +1,135 @@
+{
+  "all_expectations_met": true,
+  "generated_at_utc": "2026-12-10T15:47:14Z",
+  "generator": "tools/qualify_selected_execution.py",
+  "interpreter": "CPython 3.13.17",
+  "limitations": [
+    "One host only: this qualification executed the selected scope on the platform above in the single interpreter version recorded. It does not qualify the other required context (the hosted matrix runs it).",
+    "Reduced routing remains disabled for hosted runs until the required contexts have executed a validated selected selection on a real pull request; see docs/ci/hosted-qualification-procedure.md."
+  ],
+  "platform": "Windows-10-10.0.19045-SP0",
+  "python_version": "3.13.17",
+  "runner": "tools/run_ci_selection.py",
+  "scenarios": [
+    {
+      "category": "format-isolated",
+      "changed_paths": [
+        "src/deskmate_formats/draw.py"
+      ],
+      "duration_seconds": 80.0,
+      "exit_code": 0,
+      "expectation": "selected",
+      "failure_lines": [],
+      "mode": "selected-portable-modules",
+      "name": "draw-format",
+      "omitted_lines": 145,
+      "omitted_modules": 145,
+      "output_tail": "test_retains_draw_profile_and_line_feed (test_rsx_ibm_graphic.IbmGraphicTests.test_retains_draw_profile_and_line_feed) ... ok\n\n----------------------------------------------------------------------\nRan 554 tests in 60.326s\n\nOK (skipped=1)",
+      "problems": [],
+      "required_modules_present": [],
+      "selected_lines": 25,
+      "selected_modules": 25,
+      "tests_run": 554,
+      "validation_exit_code": 0,
+      "validation_problems": []
+    },
+    {
+      "category": "format-isolated",
+      "changed_paths": [
+        "tests/portable/test_telecom_fatdisk.py"
+      ],
+      "duration_seconds": 67.3,
+      "exit_code": 0,
+      "expectation": "selected",
+      "failure_lines": [],
+      "mode": "selected-portable-modules",
+      "name": "changed-test-reverse-dependency",
+      "omitted_lines": 155,
+      "omitted_modules": 155,
+      "output_tail": "test_non_exact_comparison_fails_and_reports_the_offset (test_telecom_verify_transfer.VerifierTest.test_non_exact_comparison_fails_and_reports_the_offset) ... ok\n\n----------------------------------------------------------------------\nRan 404 tests in 47.877s\n\nOK",
+      "problems": [],
+      "required_modules_present": [
+        "tests.portable.test_telecom_fatdisk",
+        "tests.portable.test_telecom_verify_transfer"
+      ],
+      "selected_lines": 15,
+      "selected_modules": 15,
+      "tests_run": 404,
+      "validation_exit_code": 0,
+      "validation_problems": []
+    },
+    {
+      "category": "non-site",
+      "changed_paths": [
+        "src/deskmate_formats/calendar/personal.py",
+        "pyproject.toml"
+      ],
+      "duration_seconds": 0.2,
+      "exit_code": 1,
+      "expectation": "full-refused",
+      "failure_lines": [],
+      "mode": "full-portable-suite",
+      "name": "conservative-full-fallback",
+      "omitted_lines": 0,
+      "omitted_modules": 0,
+      "output_tail": "Selection mode is 'full-portable-suite', not 'selected-portable-modules'; refusing to run the selected-scope step",
+      "problems": [],
+      "required_modules_present": [],
+      "selected_lines": 0,
+      "selected_modules": 170,
+      "tests_run": 0,
+      "validation_exit_code": 0,
+      "validation_problems": []
+    },
+    {
+      "category": null,
+      "changed_paths": [],
+      "duration_seconds": 0.2,
+      "exit_code": 1,
+      "expectation": "refused",
+      "failure_lines": [],
+      "mode": null,
+      "name": "malformed-manifest",
+      "omitted_lines": 0,
+      "omitted_modules": null,
+      "output_tail": "Selection manifest unavailable: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+      "problems": [],
+      "required_modules_present": [],
+      "selected_lines": 0,
+      "selected_modules": null,
+      "tests_run": 0,
+      "validation_exit_code": 1,
+      "validation_problems": [
+        "Selection manifest invalid: selection manifest is not valid JSON: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"
+      ]
+    },
+    {
+      "category": "format-isolated",
+      "changed_paths": [
+        "src/deskmate_formats/calendar/personal.py"
+      ],
+      "duration_seconds": 0.0,
+      "exit_code": null,
+      "expectation": "validate-refused",
+      "failure_lines": [],
+      "mode": "selected-portable-modules",
+      "name": "inconsistent-manifest",
+      "omitted_lines": 0,
+      "omitted_modules": 0,
+      "output_tail": "",
+      "problems": [],
+      "required_modules_present": [],
+      "selected_lines": 0,
+      "selected_modules": 47,
+      "tests_run": 0,
+      "validation_exit_code": 1,
+      "validation_problems": [
+        "Selection manifest invalid: selection.modules and selection.omitted do not account for every portable module at this revision",
+        "Selection manifest invalid: a selected selection must record the modules it omits",
+        "Selection manifest invalid: selection.omitted disagrees with the dependency-derived selection for these changed paths"
+      ]
+    }
+  ],
+  "schema_version": 1,
+  "source_revision": "1d77f807a86ef8ad3b743926072d720b6db8066e"
+}

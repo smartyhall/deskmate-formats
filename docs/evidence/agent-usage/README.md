@@ -461,6 +461,27 @@ The initial supplemental receipt contract (schema version 1) includes:
   than inferred. Hosted artifact upload, download and manifest validation are
   unverified by construction and stay with the integration reviewer; no hosted
   workflow was dispatched.
+- [CI-OPT-003 hosted qualification and activation gate](freebuff-ci-opt-003-20261213-hosted-qualification.json)
+  — receipt for the round that resolved the activation-before-qualification
+  finding on [CI-OPT-003](../../research/ci-opt-003-selective-testing-20261207.md#15-hosted-qualification-and-the-activation-gate--2026-12-13).
+  Records two disposable stacked qualification pull requests (#286 documentation
+  prose, #287 Draw) whose ordinary pull-request workflows ran 18 of 170 modules
+  (545 tests) and 25 of 170 (554 tests) in all four required contexts, the
+  classifier gate that activates a reduction only when such a run is recorded,
+  138 focused tests, a 15/15 complete replay and seven local scenarios; token,
+  credit and allowance figures remain unknown and absent rather than inferred.
+- [CI-OPT-003 review correction and selective-execution qualification](freebuff-ci-opt-003-20261210-correction.json)
+  — receipt for the round that integrated `main` `c2be275` and closed the
+  parent-initializer, replay-availability and mutation-timeout findings on
+  [CI-OPT-003](../../research/ci-opt-003-selective-testing-20261207.md). Records
+  133 focused tests, a 15/15 complete replay, two semantic and one
+  reverse-dependency mutation control detected (the Calendar control exceeded the
+  host bound and is deferred), and five selected-execution scenarios (Draw 25 of
+  170 modules and 554 tests; changed telecom helper 15 and 404 tests); token,
+  credit and allowance figures remain unknown and absent rather than inferred.
+  Hosted reduced execution, the other Python versions and the Ubuntu legs remain
+  unverified and stay with the integration reviewer; no hosted workflow was
+  dispatched and no branch-protection or merge-policy change was made.
 - [Final integration reconciliation](freebuff-performance-harness-reliability-002-20261130-integration-reconciliation.json)
   — receipt for the second integration-only reconciliation of the same campaign,
   this time with `origin/main` at `9dd5bdb` after Telecommunications 004, the CI
