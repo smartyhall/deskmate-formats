@@ -155,8 +155,22 @@
     "emulator_requested": false,
     "reservation_held": false,
     "requalification": "blocked by operator authorization only; the installed controller now admits the mixed-case branch and verifies the approved installation",
-    "requalification_preparation_20261213": {
-      "evidence": "docs/evidence/fr01b-requalification-readiness-20261213.json",
+      "requalification_preparation_20261213": {
+   "evidence": "docs/evidence/fr01b-requalification-readiness-20261213.json",
+   "execution_closure_review_correction": {
+    "finding": "the six-module EXECUTION_ROUTE allowlist did not establish the identity of every controller dependency actually executed; run_trial.py imports automation.pointer (MemoryMouseOracle, PointerError) and the route's transitive imports were unchecked",
+    "correction": "the closure is measured by an isolated import probe, the whole campaign package tree is compared with the installation permitting only filer_writer.py, and every module this process loaded must resolve inside the installation and match its bytes",
+    "closure": {
+     "scheme": "execution-closure-sha256-v1",
+     "modules": 14,
+     "digest": "eed6d01968f843cfb86025211d39f77bb7ca7dac1efd00c275ae252595b34633"
+    },
+    "receipt_version": 3,
+    "package_tree": {
+     "files": 304,
+     "permitted_difference": "filer_writer.py"
+    }
+   },
       "procedure": "docs/research/fr01b-requalification-20261213.md",
       "installed_controller": {
         "source_commit": "a47bb6c0489d30bd7c6a61b6f82c6ef267f6bbae",

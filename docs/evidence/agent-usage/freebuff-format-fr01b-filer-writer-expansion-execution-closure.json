@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff coding agent (desktop client, local filesystem and shell tools)",
+  "campaign_id": "format-fr01b-filer-writer-expansion",
+  "checkpoint": "execution-closure-correction",
+  "observed_at_utc": "2026-12-13",
+  "observed_at_note": "Host date 2026-12-13; the exact UTC instant is not exposed to the agent tools.",
+  "git_revision": "4a8a3e6",
+  "git_revision_note": "The reviewed head the correction starts from. The correction is committed on the same branch, so a receipt cannot contain the commit it is committed in.",
+  "execution_mode": "dedicated provider worktree on one Windows 10 laboratory host; origin/main reconciled offline; the installed controller was read with the owning interpreter from outside the checkout; the campaign package tree was compared with the installation; the closure probe ran as an isolated subprocess; no emulator launched, no reservation taken or released, no attestation used, no hosted CI polled, nothing merged",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools; recorded as unknown rather than inferred.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "python 3.13.17; unittest; the installed controller's preflight; an isolated import probe; file digests; ruff; reuse; the repository audit",
+    "detail": "The installed provenance report and the import closure were produced by subprocesses of the owning interpreter with -I, PYTHONPATH removed and a temporary working directory. The closure digest, the package file count and the checkout-versus-installation comparison were computed from file bytes."
+  },
+  "coverage": "Independent review of the six-module execution allowlist, and the offline correction that replaces it: a measured 14-module closure seeded from the modules the runner imports, a whole-package comparison permitting only filer_writer.py, an imported-origin check, a version-3 readiness receipt bound to the route, receipt revalidation when consumed, the negative controls, the branch reconciliation with origin/main fd7387f, and the documentation, evidence and receipt updates.",
+  "attribution_limits": "One Windows 10 host and one interpreter were qualified. The closure depends on the imports of CPython 3.13 on Windows; a platform-conditional import elsewhere would produce a different closure, which the gate refuses rather than reconciles. No emulator launch was performed, so the controller is verified offline and not by a native run. Token, credit and allowance figures were not observable and are absent rather than inferred.",
+  "status": "correction verified offline and handed to independent review on the existing branch; not merged",
+  "measurements": [
+    {
+      "name": "closure_modules_verified",
+      "value": 14,
+      "unit": "modules",
+      "scope": "host",
+      "semantics": "absolute",
+      "observed_at": "execution-closure-correction",
+      "reset_boundary": null
+    },
+    {
+      "name": "package_files_compared",
+      "value": 304,
+      "unit": "files",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "execution-closure-correction",
+      "reset_boundary": null
+    },
+    {
+      "name": "permitted_package_differences",
+      "value": 1,
+      "unit": "files",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "execution-closure-correction",
+      "reset_boundary": null
+    },
+    {
+      "name": "fr01b_focused_tests_passing",
+      "value": 60,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "execution-closure-correction",
+      "reset_boundary": null
+    },
+    {
+      "name": "filer_portable_tests_passing",
+      "value": 102,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "execution-closure-correction",
+      "reset_boundary": null
+    },
+    {
+      "name": "laboratory_and_provenance_tests_passing",
+      "value": 87,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "execution-closure-correction",
+      "reset_boundary": null
+    },
+    {
+      "name": "controller_installations",
+      "value": 0,
+      "unit": "installations",
+      "scope": "host",
+      "semantics": "delta",
+      "observed_at": "execution-closure-correction",
+      "reset_boundary": null
+    },
+    {
+      "name": "emulator_launches",
+      "value": 0,
+      "unit": "launches",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "execution-closure-correction",
+      "reset_boundary": null
+    },
+    {
+      "name": "laboratory_resources_reserved_or_released",
+      "value": 0,
+      "unit": "reservations",
+      "scope": "host",
+      "semantics": "delta",
+      "observed_at": "execution-closure-correction",
+      "reset_boundary": null
+    }
+  ],
+  "measurement_note": "The approved closure digest is eed6d01968f843cfb86025211d39f77bb7ca7dac1efd00c275ae252595b34633 under execution-closure-sha256-v1, measured against installation digest d47e55d4...2144c47b and wheel be58fdc6...5aaaa9b5. The checkout differs from the installation in filer_writer.py only. The 60 focused tests are tests/portable/test_filer_writer_expansion.py; the 102 are the Filer portable set; the 87 are the laboratory and provenance set. One focused control reads the live installation report and asserts it is either approved or refused, so it does not qualify the installation.",
+  "private_evidence": "The registry contents, campaign token file and any laboratory paths remain outside Git. Published results are digests, counts and dispositions only."
+}

@@ -32,6 +32,40 @@ The initial supplemental receipt contract (schema version 1) includes:
 
 ## Receipts
 
+- [FR-01B execution-closure correction](freebuff-format-fr01b-filer-writer-expansion-execution-closure.json)
+  — receipt for the correction of the
+  [Filer writer campaign's](../../research/filer-writer-expansion-20261207.md#requalification-preparation--2026-12-13)
+  controller gate. Independent review found that a six-module execution allowlist
+  did not establish the identity of every controller dependency actually executed:
+  the runner imports `automation.pointer` directly, and the route's transitive
+  imports were unchecked. The gate now measures the executed code instead: an
+  isolated subprocess imports the entry modules and reports the whole 14-module
+  closure with per-module hashes, the campaign package tree is compared file by
+  file with the approved installation with only `filer_writer.py` permitted to
+  differ, and every module the process imported must be the installation's bytes.
+  The readiness receipt is version 3 and binds that route, and consuming it
+  recomputes the route. Measurements are the 60 focused tests, 102 Filer portable
+  tests, 87 laboratory and provenance tests, 304 package files compared with one
+  permitted difference, and zero installations, emulator launches or
+  reservations. Recorded limits: the closure depends on CPython 3.13 on Windows,
+  and no native run exercised it. Token, credit and allowance figures remain
+  unknown and absent rather than inferred.
+- [Laboratory maintenance 002 deployment](freebuff-lab-maintenance-002-20261213-deployment.json)
+  — receipt for the [reviewed controller deployment](../../research/lab-maintenance-002.md).
+  The shared installation was replaced from approved merge commit `a47bb6c`, the
+  merge of PR #284 that also incorporates Telecommunications 008. Before the change
+  the controller was still `552e9dc` (146 modules, digest `8102324a…`); after it the
+  installation is `a47bb6c` (148 modules, digest `d47e55d4…`) and the preflight
+  returns `verdict: verified` with `origins.kind: installed`, one matching entry
+  point, the built wheel hash and no shadow installation. Measurements are the 148
+  modules compared with `git show` before installation, a 469-file rollback manifest,
+  87 laboratory tests plus 5 launcher-tool and 42 telecommunications tests passing
+  against the installed package, and two mixed-case branch tests through a synthetic
+  registry. Recorded limit: two test modules put the checkout on `sys.path` at
+  import, so a discovery run is not proof of the installed controller. No emulator
+  was launched, no reservation was taken or released, no attestation was used and
+  nothing was merged. Token, credit and allowance figures remain unknown and absent
+  rather than inferred.
 - [Laboratory maintenance 001 completion](freebuff-lab-maintenance-001-20261208-completion.json)
   — receipt for the
   [installed controller reconciliation](../../research/lab-maintenance-001.md). The
@@ -445,6 +479,27 @@ The initial supplemental receipt contract (schema version 1) includes:
   than inferred. Hosted artifact upload, download and manifest validation are
   unverified by construction and stay with the integration reviewer; no hosted
   workflow was dispatched.
+- [CI-OPT-003 hosted qualification and activation gate](freebuff-ci-opt-003-20261213-hosted-qualification.json)
+  — receipt for the round that resolved the activation-before-qualification
+  finding on [CI-OPT-003](../../research/ci-opt-003-selective-testing-20261207.md#15-hosted-qualification-and-the-activation-gate--2026-12-13).
+  Records two disposable stacked qualification pull requests (#286 documentation
+  prose, #287 Draw) whose ordinary pull-request workflows ran 18 of 170 modules
+  (545 tests) and 25 of 170 (554 tests) in all four required contexts, the
+  classifier gate that activates a reduction only when such a run is recorded,
+  138 focused tests, a 15/15 complete replay and seven local scenarios; token,
+  credit and allowance figures remain unknown and absent rather than inferred.
+- [CI-OPT-003 review correction and selective-execution qualification](freebuff-ci-opt-003-20261210-correction.json)
+  — receipt for the round that integrated `main` `c2be275` and closed the
+  parent-initializer, replay-availability and mutation-timeout findings on
+  [CI-OPT-003](../../research/ci-opt-003-selective-testing-20261207.md). Records
+  133 focused tests, a 15/15 complete replay, two semantic and one
+  reverse-dependency mutation control detected (the Calendar control exceeded the
+  host bound and is deferred), and five selected-execution scenarios (Draw 25 of
+  170 modules and 554 tests; changed telecom helper 15 and 404 tests); token,
+  credit and allowance figures remain unknown and absent rather than inferred.
+  Hosted reduced execution, the other Python versions and the Ubuntu legs remain
+  unverified and stay with the integration reviewer; no hosted workflow was
+  dispatched and no branch-protection or merge-policy change was made.
 - [Final integration reconciliation](freebuff-performance-harness-reliability-002-20261130-integration-reconciliation.json)
   — receipt for the second integration-only reconciliation of the same campaign,
   this time with `origin/main` at `9dd5bdb` after Telecommunications 004, the CI

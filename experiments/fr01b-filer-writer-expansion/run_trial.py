@@ -19,11 +19,16 @@ were performed without them:
    default-registry resolution from PR #276, and the *installed* controller must
    be the reviewed whole-package identity that laboratory maintenance 002
    deployed (``controller_gate``): ``verdict: verified``, ``origins.kind:
-   installed`` and the approved installation digest, plus an execution route
-   whose modules are byte-identical to that installation. The approved revision
-   is the reviewed merge commit, not this writer branch. A stale, editable,
-   ambiguous or shadowed installation is refused rather than worked around or
-   replaced here.
+   installed`` and the approved installation digest. The gate then measures the
+   executed code rather than trusting a list: an isolated subprocess imports the
+   modules this runner uses, including ``automation.pointer``, and reports the
+   whole import closure; the campaign package tree is compared with the
+   installation with only the Filer writer under test permitted to differ; and
+   every module this process imported must be the installation's bytes. The
+   approved revision is the reviewed merge commit, not this writer branch. A
+   stale, editable, ambiguous or shadowed installation, a stale dependency and an
+   unexpected checkout module are refused rather than worked around or replaced
+   here.
 3. **Mouse readiness.** ``--preflight`` names a receipt written by
    ``preflight.py`` for the exact base image a trial clones. It must bind this
    campaign, the checked-out branch, the reviewed controller source commit,
@@ -34,7 +39,7 @@ were performed without them:
    per-axis pointer calibration. Every session additionally re-proves the
    resident diagnostic is advancing *before* the application action list runs.
    A receipt is therefore not transferable between campaigns, branches,
-   controller revisions or machines.
+   controller revisions, execution routes or machines.
 4. **Ownership.** A supplied reservation must belong to this campaign,
    controller, instance, machine and port. The launched process identity is
    checked against its spawn receipt. A reservation is released only after the
@@ -66,16 +71,21 @@ sys.path.insert(0, str(ROOT / 'experiments' / 'fr01-filer-lifecycle'))
 import run_trial as fr01  # noqa: E402
 import draw_floppy  # noqa: E402
 
+#: The controller modules this runner executes. They are imported here so the
+#: gate can check where each one actually came from in this process; the
+#: installed closure is measured separately. ``automation_client``,
+#: ``process_health`` and ``process_tree`` are also reached through the launcher,
+#: and importing them here keeps the loaded-module check from depending on that.
 import deskmate_formats  # noqa: E402
 from deskmate_formats import filer, filer_writer  # noqa: E402
-from deskmate_formats.automation import client as automation_client  # noqa: E402
+from deskmate_formats.automation import client as automation_client  # noqa: E402, F401
 from deskmate_formats.automation.client import Client  # noqa: E402
 from deskmate_formats.automation.pointer import MemoryMouseOracle, PointerError  # noqa: E402
 from deskmate_formats.lab import launch as lab_launch  # noqa: E402
 from deskmate_formats.lab import launcher as lab_launcher  # noqa: E402
 from deskmate_formats.lab import resources as lab_resources  # noqa: E402
-from deskmate_formats.observer import process_health  # noqa: E402
-from deskmate_formats.supervisor import process_tree  # noqa: E402
+from deskmate_formats.observer import process_health  # noqa: E402, F401
+from deskmate_formats.supervisor import process_tree  # noqa: E402, F401
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import controller_gate as gate  # noqa: E402
@@ -89,8 +99,9 @@ fr01.WORK_ROOT = fr01.MACHINES / 'fr01b-local'
 FIXTURES = ROOT / 'tests' / 'fixtures' / 'application-generated' / 'filer'
 CAMPAIGN = 'format-fr01b-filer-writer-expansion'
 PREFLIGHT_KIND = 'fr01b-mouse-readiness'
-#: Receipt contract version. Version 2 adds branch and controller bindings.
-PREFLIGHT_VERSION = 2
+#: Receipt contract version. Version 3 adds the verified execution-route binding
+#: to the controller binding of version 2.
+PREFLIGHT_VERSION = 3
 #: Only measured laboratory evidence may stand as a readiness receipt.
 EVIDENCE_KIND = 'measured'
 #: Requalification evidence never shares a location with the original trials.
@@ -271,42 +282,39 @@ def registration_problems(campaign, branch, *, registry=None):
     return problems
 
 
-def controller_route():
-    """The modules this runner will execute for launch, shutdown and release."""
-    modules = {
-        'automation/client.py': automation_client,
-        'lab/launch.py': lab_launch,
-        'lab/launcher.py': lab_launcher,
-        'lab/resources.py': lab_resources,
-        'observer/process_health.py': process_health,
-        'supervisor/process_tree.py': process_tree,
-    }
-    return {name: str(Path(module.__file__).resolve())
-            for name, module in modules.items()}
-
-
 def controller_report():
     """Read the installed controller's own whole-package provenance report."""
     return gate.installed_report()
 
 
-def installed_controller(report):
-    """The reviewed identity a readiness receipt records for its controller."""
-    return gate.binding(report)
+def controller_check(report, *, checkout=ROOT / 'src', probe=None, loaded=None):
+    """Verify the installed controller and return its execution route and problems.
 
-
-def controller_problems(report, *, route=None, checkout=ROOT / 'src'):
-    """Refuse anything but the reviewed installation on the executed route."""
+    The route is measured, not listed: it is the closure the installed
+    interpreter imports, compared with the approved closure, together with the
+    whole-package comparison and the origin of every module this process loaded.
+    """
     problems = gate.report_problems(report)
-    if not isinstance(report, dict) or report.get('error'):
-        return problems
+    if problems or not isinstance(report, dict):
+        return None, problems
     installation = report.get('package')
     if not installation:
-        problems.append('the installed controller report names no package directory')
-        return problems
-    problems.extend(gate.route_problems(route if route is not None else controller_route(),
-                                        installation=installation, checkout=checkout))
-    return problems
+        return None, problems + ['the installed controller report names no package '
+                                 'directory']
+    package = Path(checkout) / 'deskmate_formats'
+    return gate.route_check(report, installation=installation, checkout=package,
+                            probe=probe, loaded=loaded)
+
+
+def controller_problems(report, *, checkout=ROOT / 'src', probe=None, loaded=None):
+    """Refuse anything but the reviewed installation and its executed modules."""
+    return controller_check(report, checkout=checkout, probe=probe,
+                            loaded=loaded)[1]
+
+
+def installed_controller(report, route=None):
+    """The reviewed identity and execution route a readiness receipt records."""
+    return gate.binding(report, route)
 
 
 def launcher_problems(identity):
@@ -322,7 +330,7 @@ def launcher_problems(identity):
 
 def preflight_problems(receipt, *, base_sha256, base_machine_sha256=None,
                        base_trial=None, campaign=CAMPAIGN, launcher=None,
-                       branch=None, controller=None):
+                       branch=None, controller=None, route=None):
     """Validate a mouse-readiness receipt against the base a trial clones.
 
     The disk digest alone is not enough: the receipt must also name this
@@ -352,7 +360,7 @@ def preflight_problems(receipt, *, base_sha256, base_machine_sha256=None,
         problems.append(f"preflight was measured on branch {receipt.get('branch')!r}, "
                         f'not the checked-out branch {branch!r}')
     recorded = receipt.get('controller')
-    problems.extend(gate.binding_problems(recorded))
+    problems.extend(gate.binding_problems(recorded, expected_route=route))
     if controller is not None and isinstance(recorded, dict):
         for key in ('source_commit', 'installation_digest', 'origin_kind'):
             if recorded.get(key) != controller.get(key):
@@ -411,7 +419,8 @@ def preflight_problems(receipt, *, base_sha256, base_machine_sha256=None,
 
 
 def load_preflight(path, *, base_sha256, base_machine_sha256=None,
-                   base_trial=None, launcher=None, branch=None, controller=None):
+                   base_trial=None, launcher=None, branch=None, controller=None,
+                   route=None):
     path = Path(path)
     if not path.is_file():
         raise SystemExit(f'mouse-readiness preflight receipt not found: {path}')
@@ -422,7 +431,7 @@ def load_preflight(path, *, base_sha256, base_machine_sha256=None,
     problems = preflight_problems(receipt, base_sha256=base_sha256,
                                   base_machine_sha256=base_machine_sha256,
                                   base_trial=base_trial, launcher=launcher,
-                                  branch=branch, controller=controller)
+                                  branch=branch, controller=controller, route=route)
     if problems:
         raise SystemExit('mouse-readiness preflight is not satisfied:\n  '
                          + '\n  '.join(problems))
@@ -658,12 +667,11 @@ def main(argv=None):
     if problems:
         raise SystemExit('launcher identity check failed:\n  ' + '\n  '.join(problems))
     installed = controller_report()
-    problems = controller_problems(installed)
+    route, problems = controller_check(installed)
     if problems:
         raise SystemExit('installed controller identity check failed:\n  '
                          + '\n  '.join(problems))
-    controller = gate.binding(installed)
-    route = controller_route()
+    controller = installed_controller(installed, route)
 
     trial = dict(TRIALS[args.trial])
     parent = fr01.parent_dir(trial['parent'])
@@ -681,7 +689,7 @@ def main(argv=None):
         preflight, base_sha256=fr01.sha256(machine / fr01.IMG),
         base_machine_sha256=machine_sha256(machine),
         base_trial=trial['parent'], launcher=identity,
-        branch=branch, controller=controller)
+        branch=branch, controller=controller, route=route)
     if problems:
         raise SystemExit('the cloned parent does not match the readiness receipt:\n  '
                          + '\n  '.join(problems))
@@ -708,7 +716,7 @@ def main(argv=None):
                              'diagnostic_sha256': preflight.get('diagnostic', {}).get('sha256'),
                              'driver': preflight.get('driver')},
                'controller': {'branch': branch, 'identity': controller,
-                              'execution_route': route},
+                              'verified_execution_route': route},
                'launcher': identity,
                'candidates': {name: {'size': len(data),
                                      'sha256': hashlib.sha256(data).hexdigest()}

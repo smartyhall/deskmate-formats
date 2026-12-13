@@ -506,30 +506,37 @@ verified`, `origins.kind: installed`, 148 modules and installation digest
 and no shadow installation. That is the reviewed reference, not this branch: the
 campaign checkout differs from it only in `filer_writer.py`.
 
-Three corrections replace the earlier two-module controller check and the
-version-1 receipt:
+Four corrections replace the earlier two-module controller check and the
+version-1 receipt. The fourth answers independent review of the six-module
+execution allowlist: a list of executed modules cannot cover a dependency nobody
+listed, and the runner imports `automation.pointer` directly.
 
 - **Whole-package controller gate.** `controller_gate.py` asks the installed
   controller's own provenance interface for the installation identity and refuses
   anything but the approved digest, scheme, module count, wheel hash, `verified`
-  verdict and `installed` origin. It then requires the six modules FR-01B
-  executes for launch, shutdown and release to be byte-identical to that
-  installation. A stale internal dependency, a matching checkout beside a stale
-  installation, an editable or ambiguous installation, an incorrect expected
-  digest, an inventory-only run, a shadow installation and an execution route
-  outside the approved installation are each refused, and
-  `tests/portable/test_filer_writer_expansion.py` covers each case against
-  disposable synthetic trees.
-- **Version-2 readiness receipt.** `preflight.py` binds the campaign, the
+  verdict, `installed` origin and exit code 0. It then verifies the executed
+  code: an isolated subprocess imports the modules FR-01B uses and reports the
+  whole import closure (14 modules, digest `eed6d019…5b34633`), the campaign
+  package tree is compared with the installation with only `filer_writer.py`
+  permitted to differ, and every module this process imported must be the
+  installation's bytes. A stale `automation.pointer` module, a stale transitive
+  dependency, an unexpected module origin, an unexpected checkout module, a
+  matching checkout beside a stale installation, an editable or ambiguous
+  installation, an incorrect expected digest, an inventory-only run, a shadow
+  installation, an unreadable provenance report and a non-zero exit are each
+  refused, and `tests/portable/test_filer_writer_expansion.py` covers each case
+  against disposable synthetic trees.
+- **Version-3 readiness receipt.** `preflight.py` binds the campaign, the
   checked-out mixed-case branch, the controller source commit, scheme,
-  installation digest, module count, wheel hash and verified origin, the base
-  disk and machine identity, the sealed ancestor, the launcher and diagnostic
-  builds, the driver residency and `INT 33h` evidence and the per-axis pointer
-  calibration. It marks the receipt `evidence_kind: measured` and re-runs the
-  contract on its own output. `run_trial.py` revalidates every binding when it
+  installation digest, module count, wheel hash and verified origin, the
+  verified execution route, the base disk and machine identity, the sealed
+  ancestor, the launcher and diagnostic builds, the driver residency and
+  `INT 33h` evidence and the per-axis pointer calibration. It marks the receipt
+  `evidence_kind: measured` and re-runs the contract on its own output.
+  `run_trial.py` recomputes the route and revalidates every binding when it
   consumes the receipt, so a receipt cannot move between campaigns, branches,
-  controller revisions or machines, and a synthetic observation cannot qualify a
-  trial.
+  controller revisions, execution routes or machines, and a synthetic
+  observation cannot qualify a trial.
 - **Separate requalification evidence.** The runnable trials are now
   `rq-a0-control` and `rq-a1` to `rq-a4`; their receipts, captures, candidates
   and extracts go to `local-results/fr01b/requalification/`. The original

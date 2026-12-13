@@ -1,0 +1,128 @@
+# Hosted qualification procedure for a reduced selection
+
+A reduced selection narrows a *required* context, so it may not be activated just
+because the classifier can compute it. This procedure is how one category earns
+the right to run less. Until it has passed, that category runs the whole portable
+suite.
+
+Activation is a reviewed code change, not a side effect of classifying a diff.
+`tools/ci_scope.py` holds the record:
+
+```python
+HOSTED_QUALIFIED = {
+    "documentation-prose": {...},
+    "format-isolated:draw": {...},
+}
+```
+
+`derive_selection` narrows a category only when it has an entry there. Every
+other reduced category still computes its closure, runs the whole suite, and
+records the closure it withheld in `selection.qualification.candidate`. The
+manifest validator refuses a `selected-portable-modules` mode whose
+qualification status is not `hosted-qualified`, so a manifest cannot claim a
+reduction that no hosted run has exercised.
+
+A pull request that changes CI infrastructure classifies as `non-site` and runs
+the whole suite. A green run of it says nothing about the reduced path.
+
+## 1. Use a disposable stacked pull request
+
+Reduction is qualified by the ordinary pull-request workflow of a real change,
+not by a dispatched job:
+
+1. Branch from the campaign head.
+2. Make one genuine change confined to the category — a real documentation edit
+   for `documentation-prose`, or a real edit to one qualified format group's own
+   modules for `format-isolated`.
+3. Open the pull request against the campaign branch (not `main`) and mark it a
+   draft. Its diff is then exactly the qualification change; the workflow
+   definition comes from the campaign head.
+4. Never merge it. It is evidence, not a deliverable.
+
+The categories and groups are named in `tools/ci_test_dependencies.py`
+(`ISOLATED_GROUPS`) and in `tools/ci_scope.py`. As of 2026-12-13 the qualified
+set is `documentation-prose` alone; `draw` passed and was withdrawn when the
+merged head broke its closure, and its record is kept in
+`WITHDRAWN_QUALIFICATIONS` with the reason. See
+[the evidence](../evidence/ci-opt-003-hosted-qualification-20261213.json).
+
+Passing the procedure is necessary but not sufficient. The reduction must also be
+safe at the head that carries it. Re-qualify a category when `main` is integrated
+and the group's own tests change, and withdraw the record if its selected scope
+stops passing.
+
+## 2. Inspect the classifier job
+
+In the `changes` job, confirm:
+
+- `Changed paths`, `category` and `portable selection` in the log;
+- the summary section `### CI selection manifest`: category, tier, rule,
+  executed count, omitted count, mandatory checks, and the hosted qualification
+  status;
+- the uploaded artifact `ci-selection-manifest`, which contains
+  `ci-selection/selection-manifest.json`.
+
+A `mode` of `selected-portable-modules` is the only mode this procedure
+qualifies. `full-portable-suite` and `site-only-licensing` have their own paths.
+
+## 3. Confirm the required contexts validated the manifest
+
+Each of the four jobs runs `python tools/ci_scope.py validate` before any
+substantive step. Confirm the log line:
+
+```
+Selection manifest valid: selected-portable-modules (<rule>); N selected module(s), M omitted module(s).
+```
+
+A missing manifest, a manifest that disagrees with its own changed paths, a
+module that does not exist at the revision, a gating output that was never
+produced, or a selected mode without a hosted qualification record must fail
+here, before tests run.
+
+## 4. Confirm the selected scope actually executed
+
+Confirm the step `Portable tests (validated selected scope)` ran (not the
+`full inventory` step, which is gated off for this mode) and that its log lists:
+
+- `Selected scope: N of N+M portable modules (rule ..., category ...)`;
+- every `selected:` path and every `omitted:` path;
+- a `Ran N tests` line with `OK`.
+
+The number of `selected:` lines must equal `N` in the manifest, and the number of
+`omitted:` lines must equal `M`. A `ModuleNotFoundError` here is a hard failure:
+it is the import defect fixed on 2026-12-08 and must not be worked around.
+
+## 5. Confirm the mandatory checks still ran
+
+For a reduced selection, all of these must be present and green in every one of
+the four contexts: REUSE lint, build wheel and source archive, install the built
+wheel, import and CLI check, repository audit, static analysis (`ruff`), and the
+deployment-script portability tests. The observer and MCP suites run when the
+validated selection names them; they are not part of the reduction.
+
+## 6. Confirm failed-prerequisite behaviour
+
+On a run where the `changes` job fails (for example an invalid revision), each
+required context must fail rather than report an empty success. The four context
+names must still be the job names; a skipped job is not a passing required check.
+
+## 7. Record the result
+
+Write `docs/evidence/ci-opt-003-hosted-qualification-<date>.json` with, per
+category:
+
+- the workflow and the head revision;
+- the classifier category, rule and mode;
+- the selected and omitted module inventory;
+- the `Ran N tests` figure from each of the four contexts;
+- all four matrix conclusions and every mandatory step's conclusion;
+- the categories and groups that remain unqualified.
+
+Then add the `HOSTED_QUALIFIED` entry in `tools/ci_scope.py` with
+`qualified_at`, `category`, `group`, `rule`, `qualification_pull_request`,
+`head`, `workflow_run` and `evidence`. The record is what activates the
+reduction, so it is reviewed like any other behavioural change.
+
+A local harness run (`tools/qualify_selected_execution.py`) covers the selected
+execution path on one host and one interpreter. It is not a substitute for this
+procedure and cannot activate a category.

@@ -10,6 +10,7 @@ the mouse-readiness gate.
 import importlib.util
 import json
 from pathlib import Path
+import subprocess
 import tempfile
 import types
 import unittest
@@ -128,7 +129,17 @@ class PreflightGateTest(unittest.TestCase):
                 'module_count': 148,
                 'wheel_sha256':
                     'be58fdc676a08cf0eea3162c32dc2d96a4c430fde5df5307509445359aaaa9b5',
-                'origin_kind': 'installed', 'verdict': 'verified'}
+                'origin_kind': 'installed', 'verdict': 'verified',
+                'execution_route': self.good_route()}
+
+    def good_route(self):
+        """The execution route a receipt binds: measured closure, one permitted diff."""
+        return {'scheme': self.runner.gate.EXECUTION_CLOSURE_SCHEME,
+                'entry_modules': list(self.runner.gate.ENTRY_MODULES),
+                'closure_modules': self.runner.gate.APPROVED_CLOSURE_MODULES,
+                'closure_digest': self.runner.gate.APPROVED_CLOSURE_DIGEST,
+                'package_files': 304,
+                'permitted_differences': list(self.runner.gate.PERMITTED_DIFFERENCES)}
 
     def good_receipt(self):
         return {
@@ -164,10 +175,40 @@ class PreflightGateTest(unittest.TestCase):
             launcher=self.good_receipt()['launcher']), [])
 
     def test_previous_receipt_contract_version_is_refused(self):
+        for previous in (1, 2):
+            receipt = self.good_receipt()
+            receipt['version'] = previous
+            problems = self.runner.preflight_problems(receipt, base_sha256='a' * 64)
+            self.assertTrue(any('preflight version' in problem for problem in problems))
+
+    def test_receipt_without_an_execution_route_is_refused(self):
         receipt = self.good_receipt()
-        receipt['version'] = 1
+        del receipt['controller']['execution_route']
         problems = self.runner.preflight_problems(receipt, base_sha256='a' * 64)
-        self.assertTrue(any('preflight version' in problem for problem in problems))
+        self.assertTrue(any('no controller execution route' in problem
+                            for problem in problems))
+
+    def test_receipt_execution_closure_must_be_the_approved_one(self):
+        receipt = self.good_receipt()
+        receipt['controller']['execution_route']['closure_digest'] = '0' * 64
+        problems = self.runner.preflight_problems(receipt, base_sha256='a' * 64)
+        self.assertTrue(any('execution closure digest' in problem
+                            for problem in problems))
+
+    def test_receipt_with_an_unapproved_permitted_difference_is_refused(self):
+        receipt = self.good_receipt()
+        receipt['controller']['execution_route']['permitted_differences'] = [
+            'filer_writer.py', 'automation/pointer.py']
+        problems = self.runner.preflight_problems(receipt, base_sha256='a' * 64)
+        self.assertTrue(any('permits' in problem for problem in problems))
+
+    def test_receipt_from_another_execution_route_is_refused_when_consumed(self):
+        route = self.good_route()
+        other = dict(route, closure_digest='f' * 64)
+        problems = self.runner.preflight_problems(
+            self.good_receipt(), base_sha256='a' * 64, route=other)
+        self.assertTrue(any('different controller execution route' in problem
+                            for problem in problems))
 
     def test_synthetic_observation_cannot_qualify_a_native_trial(self):
         receipt = self.good_receipt()
@@ -321,32 +362,83 @@ class RegistrationGateTest(unittest.TestCase):
 
 
 class ControllerGateTest(unittest.TestCase):
-    """Only the reviewed installed controller may run a native trial.
+    """Only the reviewed installation, and the code it really runs, may run a trial.
 
     Every installation and checkout used here is a disposable synthetic tree, so
-    the controls prove the gate's rules and never the shared installation.
+    the controls prove the gate's rules and never the shared installation. The
+    tree carries the modules the runner imports and the transitive dependencies a
+    hand-kept list used to miss.
     """
+
+    FILES = {
+        '__init__.py': b'init',
+        'automation/__init__.py': b'automation',
+        'automation/client.py': b'client',
+        'automation/pointer.py': b'pointer',
+        'lab/__init__.py': b'lab',
+        'lab/launch.py': b'launch',
+        'lab/launcher.py': b'launcher',
+        'lab/resources.py': b'resources',
+        'observer/__init__.py': b'observer',
+        'observer/events.py': b'events',
+        'observer/process_health.py': b'health',
+        'supervisor/__init__.py': b'supervisor',
+        'supervisor/process_tree.py': b'tree',
+        'filer_writer.py': b'writer-installed',
+    }
 
     @classmethod
     def setUpClass(cls):
         cls.runner = load('run_trial')
         cls.gate = cls.runner.gate
 
-    def write_tree(self, root, overrides=None):
-        root = Path(root)
-        for relative in self.gate.EXECUTION_ROUTE:
-            path = root / relative
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes((overrides or {}).get(relative, relative.encode('ascii')))
-        return root
+    # ---------------------------------------------------------------- fixtures
+    def dotted(self, relative):
+        """The module name a package-relative path is imported as."""
+        if relative == '__init__.py':
+            tail = ''
+        elif relative.endswith('/__init__.py'):
+            tail = relative[:-len('/__init__.py')].replace('/', '.')
+        else:
+            tail = relative[:-3].replace('/', '.')
+        return 'deskmate_formats' + (f'.{tail}' if tail else '')
 
-    def route(self, root):
-        return {relative: str(Path(root) / relative)
-                for relative in self.gate.EXECUTION_ROUTE}
+    def write(self, package, overrides=None, *, omit=()):
+        package = Path(package)
+        for relative, data in self.FILES.items():
+            if relative in omit:
+                continue
+            path = package / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes((overrides or {}).get(relative, data))
+        return package
+
+    def installed(self, root, overrides=None, **options):
+        return self.write(Path(root) / 'site-packages' / 'deskmate_formats',
+                          overrides, **options)
+
+    def checkout(self, root, overrides=None, **options):
+        return self.write(Path(root) / 'src' / 'deskmate_formats',
+                          overrides, **options)
+
+    def probe(self, package):
+        """An import-closure payload shaped like the isolated probe's report."""
+        modules = {}
+        for relative in self.FILES:
+            path = Path(package) / relative
+            if not path.is_file():
+                continue
+            modules[self.dotted(relative)] = {'file': str(path),
+                                              'sha256': self.gate.sha256_file(path)}
+        return {'ok': True, 'package': str(package), 'failures': [],
+                'modules': modules}
+
+    def loaded(self, package):
+        return dict(self.probe(package)['modules'])
 
     def report(self, package, **overrides):
         report = {
-            'ok': True, 'verdict': 'verified',
+            'ok': True, 'exit_code': 0, 'verdict': 'verified',
             'identity_scheme': self.gate.APPROVED_SCHEME,
             'installation_digest': self.gate.APPROVED_INSTALLATION_DIGEST,
             'module_count': self.gate.APPROVED_MODULES,
@@ -362,98 +454,222 @@ class ControllerGateTest(unittest.TestCase):
         report.update(overrides)
         return report
 
+    def check(self, installation, checkout, *, probe=None, loaded=None,
+              expected_digest=None, expected_modules=None):
+        """Verify one synthetic installation against one synthetic checkout."""
+        probe = self.probe(installation) if probe is None else probe
+        loaded = self.loaded(checkout) if loaded is None else loaded
+        modules = probe.get('modules') if isinstance(probe, dict) else None
+        if expected_digest is None and isinstance(modules, dict):
+            expected_digest = self.gate.closure_digest(modules)
+        if expected_modules is None and isinstance(modules, dict):
+            expected_modules = len(modules)
+        return self.gate.route_check(
+            self.report(installation), installation=installation, checkout=checkout,
+            probe=probe, loaded=loaded, expected_closure_digest=expected_digest,
+            expected_closure_modules=expected_modules)
+
+    # ------------------------------------------------------------------ rules
     def test_reviewed_installation_on_matching_checkout_is_accepted(self):
         with tempfile.TemporaryDirectory() as temporary:
-            installation = self.write_tree(Path(temporary) / 'site-packages')
-            checkout = self.write_tree(Path(temporary) / 'checkout')
-            self.assertEqual(self.runner.controller_problems(
-                self.report(installation), route=self.route(checkout),
-                checkout=checkout), [])
+            installation = self.installed(temporary)
+            checkout = self.checkout(temporary,
+                                     {'filer_writer.py': b'writer-branch'})
+            identity, problems = self.check(installation, checkout)
+            self.assertEqual(problems, [])
+            self.assertEqual(identity['closure_modules'], len(self.FILES))
+            self.assertEqual(identity['permitted_differences'], ['filer_writer.py'])
+            self.assertEqual(identity['scheme'],
+                             self.gate.EXECUTION_CLOSURE_SCHEME)
 
-    def test_stale_internal_controller_dependency_is_refused(self):
+    def test_stale_automation_pointer_module_is_refused(self):
         with tempfile.TemporaryDirectory() as temporary:
-            installation = self.write_tree(Path(temporary) / 'site-packages')
-            checkout = self.write_tree(Path(temporary) / 'checkout',
-                                      {'observer/process_health.py': b'stale'})
-            problems = self.runner.controller_problems(
-                self.report(installation), route=self.route(checkout),
-                checkout=checkout)
-            self.assertTrue(any('stale internal controller dependency' in problem
+            installation = self.installed(temporary)
+            checkout = self.checkout(temporary, {'automation/pointer.py': b'stale'})
+            _, problems = self.check(installation, checkout)
+            self.assertTrue(any('automation/pointer.py' in problem
                                 for problem in problems))
+            self.assertTrue(any('stale' in problem for problem in problems))
+
+    def test_stale_transitive_dependency_is_refused(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            installation = self.installed(temporary)
+            checkout = self.checkout(temporary, {'observer/events.py': b'stale'})
+            _, problems = self.check(installation, checkout)
+            self.assertTrue(any('observer/events.py' in problem
+                                for problem in problems))
+
+    def test_stale_imported_module_is_refused_even_with_a_clean_tree(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            installation = self.installed(temporary)
+            checkout = self.checkout(temporary)
+            loaded = self.loaded(checkout)
+            stale = Path(temporary) / 'stale.py'
+            stale.write_bytes(b'stale pointer')
+            loaded['deskmate_formats.automation.pointer'] = {
+                'file': str(stale), 'sha256': self.gate.sha256_file(stale)}
+            _, problems = self.check(installation, checkout, loaded=loaded)
+            self.assertTrue(any('deskmate_formats.automation.pointer' in problem
+                                for problem in problems))
+
+    def test_unexpected_module_origin_is_refused(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            installation = self.installed(temporary)
+            checkout = self.checkout(temporary)
+            elsewhere = Path(temporary) / 'elsewhere'
+            elsewhere.mkdir()
+            (elsewhere / 'pointer.py').write_bytes(b'pointer')
+            loaded = self.loaded(checkout)
+            loaded['deskmate_formats.automation.pointer'] = {
+                'file': str(elsewhere / 'pointer.py'),
+                'sha256': self.gate.sha256_file(elsewhere / 'pointer.py')}
+            _, problems = self.check(installation, checkout, loaded=loaded)
+            self.assertTrue(any('unexpected controller execution origin' in problem
+                                for problem in problems))
+
+    def test_unexpected_checkout_module_is_refused(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            installation = self.installed(temporary)
+            checkout = self.checkout(temporary)
+            (checkout / 'automation' / 'debug.py').write_bytes(b'debug')
+            _, problems = self.check(installation, checkout)
+            self.assertTrue(any('automation/debug.py' in problem
+                                for problem in problems))
+            self.assertTrue(any('unexpected checkout module' in problem
+                                for problem in problems))
+
+    def test_module_missing_from_the_checkout_is_refused(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            installation = self.installed(temporary)
+            checkout = self.checkout(temporary, omit=('observer/events.py',))
+            _, problems = self.check(installation, checkout)
+            self.assertTrue(any('observer/events.py' in problem
+                                for problem in problems))
+            self.assertTrue(any('stale or incomplete' in problem
+                                for problem in problems))
+
+    def test_executed_module_outside_the_installation_is_refused(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            installation = self.installed(temporary)
+            checkout = self.checkout(temporary)
+            elsewhere = Path(temporary) / 'elsewhere'
+            elsewhere.mkdir()
+            (elsewhere / 'pointer.py').write_bytes(b'pointer')
+            probe = self.probe(installation)
+            probe['modules']['deskmate_formats.automation.pointer'] = {
+                'file': str(elsewhere / 'pointer.py'),
+                'sha256': self.gate.sha256_file(elsewhere / 'pointer.py')}
+            _, problems = self.check(installation, checkout, probe=probe)
+            self.assertTrue(any('unexpected controller execution origin' in problem
+                                for problem in problems))
+
+    def test_import_probe_answering_from_a_checkout_is_refused(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            installation = self.installed(temporary)
+            checkout = self.checkout(temporary)
+            probe = self.probe(installation)
+            probe['package'] = str(checkout)
+            _, problems = self.check(installation, checkout, probe=probe)
+            self.assertTrue(any('shadow or checkout answered' in problem
+                                for problem in problems))
+
+    def test_failed_import_probe_is_refused(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            installation = self.installed(temporary)
+            checkout = self.checkout(temporary)
+            probe = {'ok': False, 'package': str(installation), 'modules': {},
+                     'failures': [{'module': 'deskmate_formats.automation.pointer',
+                                   'error': 'ImportError: broken pointer module'}]}
+            _, problems = self.check(installation, checkout, probe=probe)
+            self.assertTrue(any('could not import' in problem and 'pointer' in problem
+                                for problem in problems))
+
+    def test_unreadable_import_probe_is_refused(self):
+        completed = subprocess.CompletedProcess(args=[], returncode=0,
+                                               stdout='', stderr='boom')
+        probe = self.gate.closure_probe(run=lambda *a, **k: completed)
+        self.assertTrue(probe.get('error'))
+        with tempfile.TemporaryDirectory() as temporary:
+            problems = self.gate.closure_problems(
+                probe, installation=self.installed(temporary))
+            self.assertTrue(problems)
+
+    def test_closure_digest_must_be_the_approved_one(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            installation = self.installed(temporary)
+            checkout = self.checkout(temporary)
+            _, problems = self.check(installation, checkout,
+                                     expected_digest='0' * 64)
+            self.assertTrue(any('executed closure digest' in problem
+                                for problem in problems))
+
+    def test_unreadable_provenance_report_is_refused(self):
+        completed = subprocess.CompletedProcess(args=[], returncode=0,
+                                               stdout='not a report', stderr='boom')
+        report = self.gate.installed_report(run=lambda *a, **k: completed)
+        problems = self.runner.controller_problems(report)
+        self.assertTrue(any('no readable report' in problem for problem in problems))
+
+    def test_nonzero_provenance_exit_is_refused(self):
+        payload = json.dumps(self.report('C:/reviewed/controller'))
+        completed = subprocess.CompletedProcess(args=[], returncode=3,
+                                               stdout=payload, stderr='')
+        report = self.gate.installed_report(run=lambda *a, **k: completed)
+        problems = self.gate.report_problems(report)
+        self.assertTrue(any('exited 3' in problem for problem in problems))
 
     def test_matching_checkout_beside_stale_installation_is_refused(self):
         with tempfile.TemporaryDirectory() as temporary:
-            installation = self.write_tree(Path(temporary) / 'site-packages')
-            checkout = self.write_tree(Path(temporary) / 'checkout')
+            installation = self.installed(temporary)
             report = self.report(installation, installation_digest='0' * 64)
-            problems = self.runner.controller_problems(
-                report, route=self.route(checkout), checkout=checkout)
+            problems = self.runner.controller_problems(report)
             self.assertTrue(any('is not the reviewed' in problem for problem in problems))
 
     def test_editable_installation_is_refused(self):
         with tempfile.TemporaryDirectory() as temporary:
-            installation = self.write_tree(Path(temporary) / 'site-packages')
-            checkout = self.write_tree(Path(temporary) / 'checkout')
+            installation = self.installed(temporary)
             report = self.report(installation, origins={'kind': 'checkout'},
                                  distribution={
                                      'metadata_kind': 'editable',
                                      'installed': False,
                                      'wheel_sha256': self.gate.APPROVED_WHEEL_SHA256,
                                      'entry_point_matches': True})
-            problems = self.runner.controller_problems(
-                report, route=self.route(checkout), checkout=checkout)
+            problems = self.runner.controller_problems(report)
             self.assertTrue(any('origin kind' in problem for problem in problems))
-            self.assertTrue(any('not an installed wheel' in problem for problem in problems))
+            self.assertTrue(any('not an installed wheel' in problem
+                                for problem in problems))
 
     def test_ambiguous_installation_is_refused(self):
         with tempfile.TemporaryDirectory() as temporary:
-            installation = self.write_tree(Path(temporary) / 'site-packages')
-            checkout = self.write_tree(Path(temporary) / 'checkout')
+            installation = self.installed(temporary)
             problems = self.runner.controller_problems(
-                self.report(installation, origins={'kind': 'ambiguous'}),
-                route=self.route(checkout), checkout=checkout)
+                self.report(installation, origins={'kind': 'ambiguous'}))
             self.assertTrue(any('origin kind' in problem for problem in problems))
 
     def test_incorrect_expected_digest_is_refused(self):
         with tempfile.TemporaryDirectory() as temporary:
-            installation = self.write_tree(Path(temporary) / 'site-packages')
-            checkout = self.write_tree(Path(temporary) / 'checkout')
+            installation = self.installed(temporary)
             report = self.report(installation, installation_digest='e' * 64)
-            problems = self.runner.controller_problems(
-                report, route=self.route(checkout), checkout=checkout)
+            problems = self.runner.controller_problems(report)
             self.assertTrue(any('is not the reviewed' in problem for problem in problems))
 
     def test_inventory_only_verification_is_refused(self):
         with tempfile.TemporaryDirectory() as temporary:
-            installation = self.write_tree(Path(temporary) / 'site-packages')
-            checkout = self.write_tree(Path(temporary) / 'checkout')
+            installation = self.installed(temporary)
             report = self.report(installation, verdict='inventory-only',
                                  checks=[{'check': name, 'ok': True}
                                          for name in self.gate.REQUIRED_CHECKS
                                          if name != 'matches_expected_digest'])
-            problems = self.runner.controller_problems(
-                report, route=self.route(checkout), checkout=checkout)
+            problems = self.runner.controller_problems(report)
             self.assertTrue(any("not 'verified'" in problem for problem in problems))
-            self.assertTrue(any('matches_expected_digest' in problem for problem in problems))
-
-    def test_incorrect_controller_execution_origin_is_refused(self):
-        with tempfile.TemporaryDirectory() as temporary:
-            installation = self.write_tree(Path(temporary) / 'site-packages')
-            checkout = self.write_tree(Path(temporary) / 'checkout')
-            elsewhere = self.write_tree(Path(temporary) / 'elsewhere')
-            problems = self.runner.controller_problems(
-                self.report(installation), route=self.route(elsewhere),
-                checkout=checkout)
-            self.assertTrue(any('incorrect controller execution origin' in problem
+            self.assertTrue(any('matches_expected_digest' in problem
                                 for problem in problems))
 
     def test_shadow_installation_is_refused(self):
         with tempfile.TemporaryDirectory() as temporary:
-            installation = self.write_tree(Path(temporary) / 'site-packages')
-            checkout = self.write_tree(Path(temporary) / 'checkout')
+            installation = self.installed(temporary)
             problems = self.runner.controller_problems(
-                self.report(installation, shadows=['/another/site-packages']),
-                route=self.route(checkout), checkout=checkout)
+                self.report(installation, shadows=['/another/site-packages']))
             self.assertTrue(any('shadowed' in problem for problem in problems))
 
     def test_an_unapproved_installation_is_never_reported_as_verified(self):

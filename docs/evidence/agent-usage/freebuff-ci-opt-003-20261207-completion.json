@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff native desktop agent",
+  "campaign_id": "CI-OPT-003",
+  "checkpoint": "completion",
+  "observed_at_utc": "2026-12-07",
+  "observed_at_note": "Host date 2026-12-07; the exact UTC instant is not exposed to agent tools.",
+  "git_revision": null,
+  "git_revision_note": "The receipt ships with the commit it describes; the branch freebuff/ci-opt-003-selective-testing and its pull request carry the exact head.",
+  "execution_mode": "native desktop agent; isolated Git worktree; campaign-owned virtual environment under .venv-ci-opt-003; no emulator, no native application, no host input injection, no MCP server",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools. No paid provider was connected, no credits purchased and no reset redeemed.",
+  "source": {
+    "kind": "agent tool transcripts and command exit statuses",
+    "version": "not machine-readable",
+    "detail": "Classification, replay and mutation results are preserved independently in docs/evidence/ci-opt-003-*.json."
+  },
+  "coverage": "Phase 1b documentation-aware tiers, computed format-group selections, manifest schema 2 with recomputed-selection validation, selected-scope workflow execution, 15 replayed cases and three semantic mutation controls.",
+  "attribution_limits": "Hosted GitHub Actions behaviour is unverified; the replay is path-set heavy because recent history contains almost no narrowly scoped diffs; the local wheel build fails on this host for an unrelated setuptools license-path reason, so local runs use PYTHONPATH=src.",
+  "status": "campaign complete on a review branch: classifier, dependency inventory, runner, workflow integration, replay evidence, mutation controls, operator guide and report; independent review pending",
+  "measurements": [
+    {"name": "portable_modules_at_revision", "value": 165, "unit": "modules",
+     "scope": "repository", "semantics": "final", "observed_at": "completion",
+     "reset_boundary": null},
+    {"name": "replay_cases", "value": 15, "unit": "cases",
+     "scope": "campaign", "semantics": "final", "observed_at": "completion",
+     "reset_boundary": null},
+    {"name": "replay_disagreements", "value": 0, "unit": "cases",
+     "scope": "campaign", "semantics": "final", "observed_at": "completion",
+     "reset_boundary": null},
+    {"name": "documentation_selection_modules", "value": 16, "unit": "modules",
+     "scope": "classification", "semantics": "final", "observed_at": "completion",
+     "reset_boundary": null},
+    {"name": "calendar_selection_modules", "value": 43, "unit": "modules",
+     "scope": "classification", "semantics": "final", "observed_at": "completion",
+     "reset_boundary": null},
+    {"name": "corkboard_selected_run_local_wall", "value": 63.7, "unit": "s",
+     "scope": "selected 14 modules on this host", "semantics": "single observation",
+     "observed_at": "completion", "reset_boundary": null},
+    {"name": "full_portable_suite_local_wall", "value": 1399.45, "unit": "s",
+     "scope": "baseline 001 mean of three iterations on a quiet host",
+     "semantics": "reference", "observed_at": null, "reset_boundary": null}
+  ],
+  "measurement_note": "Provider allowance, tokens, context size, session wall time and quota remain unobservable to the agent. No figure is estimated. Hosted runner cost is not measured here.",
+  "checks": {
+    "focused_ci_tests": "87 tests, OK",
+    "replay": "15/15 pass",
+    "ruff": "all checks passed",
+    "reuse_lint": "compliant, 2623 / 2623 files",
+    "repository_audit": "passed (no dist/ members on this host)",
+    "mutation_controls": "1 of 3 completed and detected; 2 deferred",
+    "full_local_portable_suite": "not run locally; ~23 minutes on this host; hosted CI runs it on the pull request",
+    "hosted_ci": "not run by the producing agent; integration reviewer"
+  },
+  "publication": {
+    "published_here": [
+      "docs/research/ci-opt-003-selective-testing-20261207.md",
+      "docs/ci/selection-tiers.md",
+      "docs/ci/selection-replay-cases.json",
+      "docs/evidence/ci-opt-003-selection-replay-20261207.json",
+      "docs/evidence/ci-opt-003-selection-mutations-20261207.json"
+    ],
+    "private": [
+      "campaign virtual environment",
+      "host temporary logs"
+    ],
+    "excluded": "no commercial or third-party material is involved"
+  }
+}

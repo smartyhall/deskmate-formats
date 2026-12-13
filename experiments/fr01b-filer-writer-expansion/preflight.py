@@ -10,9 +10,10 @@ Steps, each of which must succeed:
 1. rebuild the committed ``MDIAG.COM`` diagnostic and verify its published
    digest instead of copying an unverified binary;
 2. refuse anything but the reviewed installed controller — the whole-package
-   `package-tree-sha256-v1` identity and the executed route modules — or a
-   launcher without the PR #276 default-registry resolution; neither is
-   replaced or bypassed here;
+   `package-tree-sha256-v1` identity and the measured execution closure, with the
+   campaign package tree compared against the installation and only the Filer
+   writer permitted to differ — or a launcher without the PR #276
+   default-registry resolution; neither is replaced or bypassed here;
 3. clone the sealed parent into this campaign's own working directory
    (a sealed baseline is never modified);
 4. within the guest, back up ``AUTOEXEC.BAT``, append the shipped
@@ -20,13 +21,15 @@ Steps, each of which must succeed:
 5. **cold boot** the clone again and, before any application starts, prove the
    driver is resident (``INT 33h`` present, diagnostic ticks advancing) and
    measure the pointer's per-axis response with the qualified facility;
-6. write the version-2 receipt bound to the campaign, the checked-out branch,
+6. write the version-3 receipt bound to the campaign, the checked-out branch,
    the controller source commit, scheme, installation digest and verified
-   origin, the base trial, the sealed ancestor, the disk digest, the boot
-   configuration and NVRAM, the launcher and the diagnostic, and mark it as
-   measured evidence, so it cannot stand in for another campaign, branch,
-   controller revision or parent. The script re-runs the contract on its own
-   receipt before writing it.
+   origin, the verified execution route (closure scheme, entry modules, module
+   count, closure digest and the one permitted difference), the base trial, the
+   sealed ancestor, the disk digest, the boot configuration and NVRAM, the
+   launcher and the diagnostic, and mark it as measured evidence, so it cannot
+   stand in for another campaign, branch, controller revision, execution route
+   or parent. The script re-runs the contract on its own receipt before writing
+   it.
 
     python preflight.py --controller <name> --token-file <path>
 
@@ -259,11 +262,11 @@ def main(argv=None):
     if problems:
         raise SystemExit('launcher identity check failed:\n  ' + '\n  '.join(problems))
     report = campaign.controller_report()
-    problems = campaign.controller_problems(report)
+    route, problems = campaign.controller_check(report)
     if problems:
         raise SystemExit('installed controller identity check failed:\n  '
                          + '\n  '.join(problems))
-    controller = campaign.installed_controller(report)
+    controller = campaign.installed_controller(report, route)
     platform_build = fr01.parent_dir('qrecord-one') / fr01.IMG
     base = fr01.WORK_ROOT / campaign.BASE_NAME
     if not base.exists():
@@ -318,7 +321,7 @@ def main(argv=None):
         receipt, base_sha256=receipt['base']['sha256'],
         base_machine_sha256=receipt['base']['machine_sha256'],
         base_trial=campaign.BASE_PARENT, launcher=identity,
-        branch=branch, controller=controller)
+        branch=branch, controller=controller, route=route)
     if problems:
         raise SystemExit('the measured receipt does not satisfy its own contract:\n  '
                          + '\n  '.join(problems))
@@ -332,7 +335,8 @@ def main(argv=None):
         'ok': receipt['ok'],
         'controller': {key: controller[key] for key in
                        ('source_commit', 'identity_scheme', 'installation_digest',
-                        'module_count', 'wheel_sha256', 'origin_kind', 'verdict')},
+                        'module_count', 'wheel_sha256', 'origin_kind', 'verdict',
+                        'execution_route')},
         'base': receipt['base'],
         'driver': {key: receipt['driver'][key]
                    for key in ('name', 'file', 'startup', 'resident', 'int33_present',

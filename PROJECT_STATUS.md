@@ -63,6 +63,76 @@ reservation was taken, no emulator was launched, and requalification still needs
 a separate operator authorization. The executable procedure is
 [`docs/research/fr01b-requalification-20261213.md`](docs/research/fr01b-requalification-20261213.md).
 
+**Execution-closure correction, 2026-12-13.** Independent review of that
+six-module execution allowlist found it did not establish the identity of every
+controller dependency actually executed: the runner imports `automation.pointer`
+for `MemoryMouseOracle` and `PointerError`, and the route's transitive imports
+were unchecked. The gate now measures the executed code instead of listing it. An
+isolated subprocess imports the entry modules and reports the whole 14-module
+import closure with per-module hashes, digest `eed6d019…5b34633`, which includes
+`observer/events.py` and `observer/_private_storage.py` that no list named; the
+campaign package tree is compared file by file with the approved installation
+with only `filer_writer.py` permitted to differ, one of 304 files; and every
+module this process loaded must resolve inside the installation and match its
+bytes. The readiness receipt is version 3 and binds that route, and
+`run_trial.py` recomputes and revalidates it when it consumes the receipt. The
+branch is reconciled with `origin/main` at `fd7387f`, preserving the laboratory
+maintenance 002 and selective-CI campaigns. **Still no native work:** nothing was
+registered, no reservation was taken, no emulator was launched and no resource was
+released.
+
+## Documentation-aware and format-specific CI selection — 2026-12-10
+
+The [CI-OPT-003 campaign](docs/research/ci-opt-003-selective-testing-20261207.md)
+implements Phase 1b of the CI performance plan on a review branch. A new
+dependency inventory (`tools/ci_test_dependencies.py`) derives every portable
+test's source, helper, fixture and path-literal dependencies and marks the six
+shapes it cannot resolve as required by every selection; the classifier
+(`tools/ci_scope.py`, selection-manifest schema 2) can therefore narrow a diff to
+the documentation consumers (18 of 170 modules) or to one qualified format
+group's reverse import closure (15–47 modules) and recomputes that selection from
+the recorded changed paths before a required context runs anything. Fifteen
+replayed cases, including PR #275 and #276, agree with their reviewed
+expectations. Fixtures, deletions, shared modules, Supervisor code, packaging, CI
+infrastructure, licensing and governance files, mixed campaigns and unknown
+paths still run the whole inventory, and scheduled and manual runs never reduce
+it. The four required contexts, the nightly schedule, the manual full dispatch,
+REUSE and the repository audit are unchanged.
+
+The 2026-12-10 correction integrated `origin/main`, including the reviewed
+artifact-action migration from PR #283, without moving the upload/download pins,
+and fixed three executed-correctness findings from independent review. Import
+resolution now records the parent package initializers a leaf import executes, so
+a change confined to a package `__init__.py` reaches its consumers; the replay
+exits successfully only when every requested case replayed and agreed, and its
+`--permissive` mode is labelled diagnostic and exits 2; and mutation evidence
+decodes timed-out output and separates an assertion failure from a timeout, an
+execution error and an unavailable environment. Local selective execution is
+demonstrated through the validated runner: a Draw change selected 25 of 170
+modules (552 tests) and a changed telecom helper selected 15 (404 tests), while
+full-suite, malformed and inconsistent manifests were refused.
+
+Hosted qualification was performed on 2026-12-13 with disposable stacked pull
+requests that targeted this branch and were never merged. A documentation-prose
+change ([#286](https://github.com/smartyhall/deskmate-formats/pull/286)) ran 18 of
+172 modules and 552 tests in all four required contexts with every mandatory
+check green ([run 49059405956](https://github.com/smartyhall/deskmate-formats/actions/runs/49059405956)),
+with the activation record in force because the run's base is the gate commit; a
+Draw change ([#287](https://github.com/smartyhall/deskmate-formats/pull/287))
+ran 25 of 170 modules and 554 tests the same way. Classification alone no longer
+reduces coverage: `tools/ci_scope.py` narrows a category only when a
+`HOSTED_QUALIFIED` record cites such a run, and the manifest validator refuses a
+reduced mode without one. The Draw record was then **withdrawn**, because
+the merged head makes its 25-module closure fail `test_preservation` after
+`test_input_delivery` in one process; it is kept in `WITHDRAWN_QUALIFICATIONS`
+with the reason and its run, and the group runs the whole inventory again. Every
+other reduced category — the article tier and all nine format groups — likewise
+runs the whole inventory while recording the closure it withheld as a candidate.
+Only CPython 3.13 on Windows was available locally. The conservative fallback,
+the four required contexts, the reviewed action pins, the nightly and manual full
+runs and [the hosted procedure](docs/ci/hosted-qualification-procedure.md) are
+unchanged, and nothing is merged.
+
 ## CI artifact actions — reviewed migration — 2026-12-08
 
 The [artifact-action migration](docs/research/ci-artifact-action-migration-001-20261208.md)

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "campaign": "format-fr01b-filer-writer-expansion",
   "as_of": "2026-12-13",
-  "purpose": "Reviewed installed-controller integration, version-2 readiness contract and requalification preparation for FR-01B",
+  "purpose": "Reviewed installed-controller integration, measured execution closure, version-3 readiness contract and requalification preparation for FR-01B",
   "authorization": {
     "scope": "offline correction, verification and preparation only",
     "campaign_registered": false,
@@ -21,6 +21,7 @@
     "wheel_sha256": "be58fdc676a08cf0eea3162c32dc2d96a4c430fde5df5307509445359aaaa9b5",
     "verdict": "verified",
     "origin_kind": "installed",
+    "exit_code": 0,
     "shadows": [],
     "checks_passed": [
       "modules_present",
@@ -29,101 +30,90 @@
       "no_shadow_installation",
       "matches_expected_digest"
     ],
-    "execution_route": {
-      "automation/client.py": {
-        "executed_from_checkout": "deskmate_formats/automation/client.py",
-        "matches_installed": true
-      },
-      "lab/launch.py": {
-        "executed_from_checkout": "deskmate_formats/lab/launch.py",
-        "matches_installed": true
-      },
-      "lab/launcher.py": {
-        "executed_from_checkout": "deskmate_formats/lab/launcher.py",
-        "matches_installed": true
-      },
-      "lab/resources.py": {
-        "executed_from_checkout": "deskmate_formats/lab/resources.py",
-        "matches_installed": true
-      },
-      "observer/process_health.py": {
-        "executed_from_checkout": "deskmate_formats/observer/process_health.py",
-        "matches_installed": true
-      },
-      "supervisor/process_tree.py": {
-        "executed_from_checkout": "deskmate_formats/supervisor/process_tree.py",
-        "matches_installed": true
-      }
-    },
-    "checkout_comparison": {
-      "note": "the campaign checkout is compared module by module with the installation; only the writer module may differ",
-      "modules": [
-        {
-          "module": "automation/client.py",
-          "checkout_matches_installation": true
-        },
-        {
-          "module": "lab/launch.py",
-          "checkout_matches_installation": true
-        },
-        {
-          "module": "lab/launcher.py",
-          "checkout_matches_installation": true
-        },
-        {
-          "module": "lab/resources.py",
-          "checkout_matches_installation": true
-        },
-        {
-          "module": "observer/process_health.py",
-          "checkout_matches_installation": true
-        },
-        {
-          "module": "supervisor/process_tree.py",
-          "checkout_matches_installation": true
-        },
-        {
-          "module": "filer_writer.py",
-          "checkout_matches_installation": false
-        }
-      ],
-      "route_matches_installation": true
-    },
-    "measured_at": "2026-12-13T03:04:15+00:00",
-    "trusted_reference": "laboratory maintenance 002 (PR #288); the digest was measured again here, not copied"
+    "trusted_reference": "laboratory maintenance 002 (PR #288); the digest was measured again here, not copied",
+    "measured_at": "2026-12-13T03:04:15+00:00"
+  },
+  "execution_closure": {
+    "measurement": "a second isolated subprocess in the owning interpreter imports the entry modules with -I from a temporary directory and reports every deskmate_formats module in sys.modules with its file and SHA-256",
+    "scheme": "execution-closure-sha256-v1",
+    "entry_modules": [
+      "deskmate_formats.automation.client",
+      "deskmate_formats.automation.pointer",
+      "deskmate_formats.lab.launch",
+      "deskmate_formats.lab.launcher",
+      "deskmate_formats.lab.resources",
+      "deskmate_formats.observer.process_health",
+      "deskmate_formats.supervisor.process_tree"
+    ],
+    "modules": 14,
+    "digest": "eed6d01968f843cfb86025211d39f77bb7ca7dac1efd00c275ae252595b34633",
+    "module_files": [
+      "__init__.py",
+      "automation/__init__.py",
+      "automation/client.py",
+      "automation/pointer.py",
+      "lab/__init__.py",
+      "lab/launch.py",
+      "lab/launcher.py",
+      "lab/resources.py",
+      "observer/__init__.py",
+      "observer/_private_storage.py",
+      "observer/events.py",
+      "observer/process_health.py",
+      "supervisor/__init__.py",
+      "supervisor/process_tree.py"
+    ],
+    "review_note": "the previous six-module allowlist named neither automation/pointer.py, which run_trial.py imports for MemoryMouseOracle and PointerError, nor the transitive observer modules; the closure is measured so a later import cannot be forgotten"
+  },
+  "package_tree_comparison": {
+    "checkout": "src/deskmate_formats",
+    "installation": "the owning interpreter's site-packages/deskmate_formats",
+    "files_each": 304,
+    "identical_except": [
+      "filer_writer.py"
+    ],
+    "note": "the writer under test is this campaign's subject and the one permitted difference; every other file, including package initializers and licence sidecars, is compared byte for byte"
   },
   "implemented_corrections": [
-    "the two-module controller check was replaced by the reviewed whole-package provenance interface (package-tree-sha256-v1) with an expected digest, scheme, module count, wheel hash, verified verdict and installed origin",
-    "the six modules FR-01B executes for launch, shutdown and release must be byte-identical to the approved installation, and must resolve inside the installation or this checkout",
-    "the readiness receipt is version 2 and binds campaign, branch, controller source commit, scheme, installation digest, module count, wheel hash, verified origin, base disk and machine identity, sealed ancestor, launcher and diagnostic builds, driver residency, INT 33h evidence and per-axis pointer calibration",
+    "the two-module controller check was replaced by the reviewed whole-package provenance interface (package-tree-sha256-v1) with an expected digest, scheme, module count, wheel hash, verified verdict, installed origin and exit code 0",
+    "the six-module execution allowlist was replaced by a measured execution closure of 14 modules with a pinned digest, so transitive imports and automation.pointer are verified without being listed",
+    "the whole campaign package tree is compared with the approved installation, permitting only filer_writer.py to differ; a module only the checkout has, a module only the installation has and any other changed file are refused",
+    "every deskmate_formats module this process imported must resolve inside the installation or this checkout, must exist in the installation and must match its bytes",
+    "the readiness receipt is version 3 and binds campaign, branch, controller source commit, scheme, installation digest, module count, wheel hash, verified origin, the verified execution route, base disk and machine identity, sealed ancestor, launcher and diagnostic builds, driver residency, INT 33h evidence and per-axis pointer calibration",
     "the receipt records evidence_kind = measured, and a synthetic observation is refused",
     "preflight.py re-runs the receipt contract on its own output before writing it",
-    "run_trial.py revalidates the controller binding and every other binding when it consumes the receipt",
+    "run_trial.py recomputes the execution route and revalidates the controller identity, the route binding and every other binding when it consumes the receipt",
     "runnable trials are rq-a0-control and rq-a1 to rq-a4; evidence goes to local-results/fr01b/requalification/; the original identifiers are preserved and refused",
-    "the branch is reconciled with origin/main at a47bb6c, preserving the archival research, artifact-action migration, Telecommunications 008 and laboratory maintenance records"
+    "the branch is reconciled with origin/main at fd7387f, preserving laboratory maintenance 002 (PR #288) and selective CI testing (PR #282)"
   ],
   "refused_conditions": [
-    "stale internal controller dependency",
+    "stale automation.pointer module",
+    "stale transitive controller dependency",
+    "unexpected checkout module",
+    "unexpected imported module origin",
+    "unreadable or malformed installed-provenance report",
+    "non-zero installed-provenance exit",
+    "unreadable or failed import probe",
+    "execution closure that is not the approved one",
     "matching checkout beside a stale installation",
     "editable installation",
     "ambiguous installation",
     "incorrect expected digest",
     "inventory-only verification",
-    "incorrect controller execution origin",
     "shadow installation",
-    "receipt from another campaign, branch, controller revision, base image, base trial, boot configuration or NVRAM, launcher or diagnostic",
+    "receipt from another campaign, branch, controller revision, execution route, base image, base trial, boot configuration or NVRAM, launcher or diagnostic",
     "synthetic readiness observation",
-    "receipt bound to the previous contract version"
+    "receipt bound to a previous contract version"
   ],
   "tests": {
     "fr01b_focused": {
       "command": "PYTHONPATH=src python -m unittest tests.portable.test_filer_writer_expansion",
-      "tests": 45,
+      "tests": 60,
       "result": "passed"
     },
     "filer_portable": {
       "command": "PYTHONPATH=src python -m unittest tests.portable.test_filer_example_specimens tests.portable.test_filer_writer tests.portable.test_filer_writer_expansion",
-      "tests": 87,
+      "tests": 102,
       "result": "passed"
     },
     "laboratory_and_provenance": {
@@ -131,14 +121,14 @@
       "tests": 87,
       "result": "passed"
     },
-    "synthetic_only": "the gate controls build disposable synthetic installations and checkouts; no control reads or qualifies the shared installation"
+    "synthetic_only": "the gate controls build disposable synthetic installations and checkouts, and inject a fake subprocess result; no control reads or qualifies the shared installation, except the one assertion that the live report is either approved or refused"
   },
   "checks": {
     "fixture_manifest": "manifest check passed: 4 native specimens, totals [2, 3, 2, 2]",
     "format_readiness": "passed: 22 families, 41 profiles, 8 campaigns",
-    "repository_audit": "passed",
+    "repository_audit": "passed: 5368 source files",
     "reference_pages": "96 valid staged pages",
-    "reuse": "2657 / 2657 files",
+    "reuse": "2686 / 2686 files",
     "ruff": "passed",
     "git_diff_check": "clean"
   },
@@ -178,14 +168,14 @@
     }
   },
   "remaining_prerequisites": [
-    "independent review and merge of laboratory maintenance 002 documentation (PR #288)",
     "operator authorization for live campaign registration",
     "operator authorization for a native run",
     "a reservation and a mandatory measured mouse-readiness preflight on the approved installation",
     "independent review and merge of this campaign branch"
   ],
   "limitations": [
-    "the installation was verified offline; no emulator ran and no launch, shutdown or release was exercised",
+    "the installation and the execution closure were verified offline; no emulator ran and no launch, shutdown or release was exercised",
+    "the closure is measured on one host and one interpreter with CPython 3.13 on Windows; a platform-conditional import elsewhere could produce a different closure, which the gate would refuse rather than reconcile",
     "one host and one interpreter were qualified; a second installation would be reported as a shadow candidate, not reconciled",
     "the provenance preflight is procedural; no reserve or launch path inside the controller enforces it, so FR-01B enforces it in its own runner",
     "a successful requalification would not establish the 81-row second-page threshold, conditional Find, G22, identifiers above 255 or cross-version behaviour"
