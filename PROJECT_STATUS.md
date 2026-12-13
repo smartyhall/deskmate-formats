@@ -1,5 +1,30 @@
 # Project status — DeskMate formats
 
+## Portable test origin isolation — 2026-12-13
+
+The [CI-OPT-004 campaign](docs/research/ci-opt-004-test-isolation-20261213.md)
+removes every import-time insertion of `<checkout>/src` from the portable suite
+and from the tools it loads, so a CI run can no longer exercise checkout code
+instead of the installed wheel. The defect was wider than the two modules the
+laboratory maintenance finding named: ten portable test modules, seven tool
+modules and one packaged module added that path, and `test_input_delivery` did it
+indirectly through `tools/86box_client.py`, which is why the withdrawn Draw
+selection resolved its CLI copy from whatever had been imported first. Tool
+insertions now happen only for a direct script run, and the packaged audit module
+no longer resolves a checkout at import.
+
+A new `tools/check_test_origins.py` measures the property instead of assuming it:
+it imports the inventory by discovery identity in a fresh interpreter, records
+every added path entry and the origin of `deskmate_formats`, and reports whether
+the run was an `installed` or a `checkout` origin. The full 173-module inventory
+is qualified in inventory and reversed order against a wheel built from this
+branch in an isolated virtual environment, and it was **not** qualified before the
+fixes. The 25-module Draw closure passed 561 tests in all four orders tried, but
+Draw and every other format group still keep the full CI inventory:
+`HOSTED_QUALIFIED` is unchanged and contains `documentation-prose` alone. The
+four required contexts, action pins, manifest validation, nightly schedule, manual
+dispatch and merge governance are untouched.
+
 ## Documentation-aware and format-specific CI selection — 2026-12-10
 
 The [CI-OPT-003 campaign](docs/research/ci-opt-003-selective-testing-20261207.md)

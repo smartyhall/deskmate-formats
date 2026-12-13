@@ -13,18 +13,24 @@ They need no emulator, no guest and no private fixture. The verifier used here i
 test double: it proves the gate calls it and honours its answer, not that any frame
 exists. Passing these tests is not native protocol qualification.
 """
-import sys
+import importlib.util
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / 'src'))
-sys.path.insert(0, str(ROOT / 'tools' / 'telecom_lab'))
+# Load the checkout harness by path. Neither ``<checkout>/src`` nor the
+# ``tools/telecom_lab`` directory is added to ``sys.path``: the first would let
+# this test decide by import order whether the installed package or the checkout
+# is executed, and the second would give ``reachability`` a bare identity that
+# is not the packaged module under test.
+REACHABILITY_SPEC = importlib.util.spec_from_file_location(
+    'telecom_lab_reachability', ROOT / 'tools' / 'telecom_lab' / 'reachability.py')
+telecom = importlib.util.module_from_spec(REACHABILITY_SPEC)
+REACHABILITY_SPEC.loader.exec_module(telecom)
 
 from deskmate_formats.telecom.reachability import (  # noqa: E402
     Capture, Gate, Observation, ReachabilityError, Step,
 )
-import reachability as telecom  # noqa: E402  (tools/telecom_lab)
 
 DIGEST = 'a' * 64
 

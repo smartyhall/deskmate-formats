@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff native desktop agent",
+  "campaign_id": "CI-OPT-004",
+  "checkpoint": "completion",
+  "observed_at_utc": "2026-12-13",
+  "observed_at_note": "Host date 2026-12-13; the exact UTC instant is not exposed to agent tools.",
+  "git_revision": null,
+  "git_revision_note": "The receipt ships with the commit it describes; the branch freebuff/ci-opt-004-test-isolation and its pull request carry the exact head.",
+  "execution_mode": "native desktop agent; dedicated Git worktree; no campaign virtual environment for the source runs; one isolated virtual environment on the system temp volume for the installed-wheel qualification; no emulator, no native application, no host input injection, no MCP server, no hosted workflow dispatch",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools. No paid provider was connected, no credits purchased and no reset redeemed.",
+  "source": {
+    "kind": "agent tool transcripts and command exit statuses",
+    "version": "not machine-readable",
+    "detail": "Origin, Draw-order and full-suite results are preserved independently in docs/evidence/ci-opt-004-test-origins-20261213.json; the origin tool regenerates its own JSON."
+  },
+  "coverage": "Portable test origin isolation: import-time checkout-source removal from ten test modules, seven tool modules and one packaged module; a new origin-check tool; six regression tests including two synthetic detection controls; installed-origin and Draw-order qualification.",
+  "attribution_limits": "One host and CPython 3.13.17; the Python 3.14 and Ubuntu legs are hosted only. The empty in-process CLI capture named by the withdrawn Draw record was not reproduced here. The installed-origin run used an isolated virtual environment, not the shared laboratory controller. Hosted CI behaviour is unverified by the producing agent.",
+  "status": "campaign complete on a review branch: fixes, regression tests, origin tool, qualification evidence, report, operator-guide note and status entry; independent review pending",
+  "measurements": [
+    {"name": "portable_modules_at_revision", "value": 173, "unit": "modules",
+     "scope": "repository", "semantics": "final", "observed_at": "completion",
+     "reset_boundary": null},
+    {"name": "draw_selection_modules", "value": 25, "unit": "modules",
+     "scope": "format-isolated draw closure", "semantics": "final",
+     "observed_at": "completion", "reset_boundary": null},
+    {"name": "draw_selection_tests_per_order", "value": 561, "unit": "tests",
+     "scope": "each of four orders", "semantics": "single observation",
+     "observed_at": "completion", "reset_boundary": null},
+    {"name": "draw_orders_run", "value": 4, "unit": "orders",
+     "scope": "campaign", "semantics": "final", "observed_at": "completion",
+     "reset_boundary": null},
+    {"name": "draw_order_wall_min", "value": 83, "unit": "s",
+     "scope": "this host, four orders", "semantics": "single observation",
+     "observed_at": "completion", "reset_boundary": null},
+    {"name": "draw_order_wall_max", "value": 94, "unit": "s",
+     "scope": "this host, four orders", "semantics": "single observation",
+     "observed_at": "completion", "reset_boundary": null},
+    {"name": "installed_origin_orders", "value": 2, "unit": "orders",
+     "scope": "installed-wheel qualification", "semantics": "final",
+     "observed_at": "completion", "reset_boundary": null},
+    {"name": "installed_origin_contaminating_entries", "value": 0, "unit": "entries",
+     "scope": "installed-wheel qualification", "semantics": "final",
+     "observed_at": "completion", "reset_boundary": null},
+    {"name": "focused_ci_tests", "value": 128, "unit": "tests",
+     "scope": "selection and workflow modules", "semantics": "single observation",
+     "observed_at": "completion", "reset_boundary": null},
+    {"name": "isolation_regression_tests", "value": 6, "unit": "tests",
+     "scope": "tests/portable/test_test_isolation.py", "semantics": "single observation",
+     "observed_at": "completion", "reset_boundary": null}
+  ],
+  "measurement_note": "Provider allowance, tokens, context size, session wall time and quota remain unobservable to the agent. No figure is estimated. Hosted runner cost is not measured here.",
+  "checks": {
+    "installed_origin_qualification": "173 modules, inventory and reversed order, origin installed, qualified",
+    "source_origin_qualification": "173 modules, origin checkout, qualified",
+    "draw_selection_orders": "4 of 4 passed, 561 tests each",
+    "isolation_regression_tests": "6 tests, OK",
+    "focused_ci_tests": "128 tests, OK",
+    "ruff": "all checks passed",
+    "reuse_lint": "compliant, 2672 / 2672 files",
+    "repository_audit": "exit 0",
+    "tool_script_runs": "tools/86box_launch.py, tools/86box_client.py, tools/telecom_lab/verify_transfer.py and tools/audit_repository.py still run as scripts",
+    "full_local_portable_suite": "run on this host against the changed tree; result recorded in the research report section 5",
+    "hosted_ci": "not run by the producing agent; the integration reviewer owns it"
+  },
+  "publication": {
+    "published_here": [
+      "docs/research/ci-opt-004-test-isolation-20261213.md",
+      "docs/evidence/ci-opt-004-test-origins-20261213.json",
+      "tests/portable/test_test_isolation.py",
+      "tools/check_test_origins.py"
+    ],
+    "kept_private": [
+      "the isolated virtual environment and the built wheel on the system temp volume",
+      "the temporary export used for the installed-origin run"
+    ]
+  }
+}

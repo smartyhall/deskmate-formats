@@ -32,6 +32,21 @@ The initial supplemental receipt contract (schema version 1) includes:
 
 ## Receipts
 
+- [Portable test origin isolation](freebuff-ci-opt-004-20261213-completion.json)
+  — receipt for the [CI-OPT-004 campaign](../../research/ci-opt-004-test-isolation-20261213.md).
+  Two demonstrated portable-test infrastructure deficiencies are corrected: ten test
+  modules, seven tool modules and one packaged module put `<checkout>/src` on
+  `sys.path` at import, and `test_input_delivery` did it indirectly through
+  `tools/86box_client.py`, which made the origin of `deskmate_formats` depend on
+  import order. A new `tools/check_test_origins.py` imports the inventory by
+  discovery identity and reports the origin: the 173-module inventory is qualified
+  in inventory and reversed order against an installed wheel built from the branch
+  in an isolated virtual environment, and it was not qualified before the fixes. The
+  25-module Draw closure passed 561 tests in four orders, Draw and every other
+  format group still keep the full CI inventory, and `HOSTED_QUALIFIED` is
+  unchanged. Limitation recorded: the empty in-process CLI capture named by the
+  withdrawn Draw record did not reproduce on this host. No hosted run, no laboratory
+  controller change, no emulator and no native experiment.
 - [Laboratory maintenance 002 deployment](freebuff-lab-maintenance-002-20261213-deployment.json)
   — receipt for the [reviewed controller deployment](../../research/lab-maintenance-002.md).
   The shared installation was replaced from approved merge commit `a47bb6c`, the

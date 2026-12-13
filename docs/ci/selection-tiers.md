@@ -117,6 +117,33 @@ A reduced run also lists every selected and every omitted module in the
   [`docs/evidence/ci-opt-003-hosted-qualification-20261213.json`](../evidence/ci-opt-003-hosted-qualification-20261213.json)
   holds the hosted runs. A category without a record runs the whole suite.
 
+## Test origins: installed package versus checkout
+
+Every portable run has an origin: the copy of `deskmate_formats` the modules
+actually execute. The required contexts build and install a wheel and then run the
+suite from the checkout, so the intended origin is the **installation**. A test
+module that puts `<checkout>/src` on `sys.path` while it is loaded defeats that,
+and because `unittest` imports every module before it runs anything, the copy that
+wins then depends on import order. CI-OPT-004 removed every such insertion and
+added `tools/check_test_origins.py`:
+
+```
+python tools/check_test_origins.py                  # full inventory, one order
+python tools/check_test_origins.py --orders inventory,reversed --json-out /tmp/o.json
+```
+
+It imports the modules by their discovery identity in a fresh interpreter and
+fails on a checkout path entry, an origin change, an undeclared checkout origin or
+an import failure. It reports the origin kind, which evidence must repeat:
+`installed` (qualified), `checkout` (a source run through an inherited
+`PYTHONPATH`) or `absent`. A `checkout` run is useful and is what a source-only
+host uses, but it is not installed-package qualification.
+
+Do not add `<checkout>/src` to `sys.path` from a test module or from a tool that a
+test imports. Load a tool by file location, gate an insertion on
+`__name__ == '__main__'` so only a direct script run does it, and rely on the
+installed package or the declared `PYTHONPATH` for the package itself.
+
 ## Selected-runner import semantics
 
 The reduced step runs bare module names with `tests/portable` and the repository

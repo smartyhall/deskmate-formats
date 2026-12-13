@@ -11,7 +11,8 @@ import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "src"))
+# The package comes from the installation (or PYTHONPATH=src); only the tool
+# directory is added, so the origin cannot depend on import order.
 sys.path.insert(0, str(ROOT / "tools" / "experimental"))
 
 import home_organizer_container as container  # noqa: E402

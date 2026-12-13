@@ -1,15 +1,16 @@
-"""ROM-free launcher construction and working-profile preservation controls."""
+"""ROM-free launcher construction and working-profile preservation controls.
+
+The launcher is imported from the installed package (or from ``PYTHONPATH=src``
+in a source run). The checkout is never added to ``sys.path`` here, so the test
+cannot decide by import order whether the wheel or the checkout is executed;
+``tools/86box_launch.py`` is only a compatibility script over this module.
+"""
 import configparser
-import importlib
 from pathlib import Path
-import sys
 import tempfile
 import unittest
 
-TOOLS = str(Path(__file__).resolve().parents[2] / 'tools')
-if TOOLS not in sys.path:
-    sys.path.insert(0, TOOLS)
-launch = importlib.import_module('86box_launch')
+from deskmate_formats.lab import launcher as launch
 
 
 class LaunchTests(unittest.TestCase):

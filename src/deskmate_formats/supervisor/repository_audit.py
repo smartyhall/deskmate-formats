@@ -20,8 +20,10 @@ def repository_root():
 
 
 ROOT = repository_root()
-if (ROOT / 'src/deskmate_formats').is_dir():
-    sys.path.insert(0, str(ROOT / 'src'))
+# This module is packaged and imported, so it must not put the checkout source
+# on sys.path. Resolving a checkout from the working directory here made the
+# origin of deskmate_formats depend on where a test run started and on import
+# order: an installed run could silently execute checkout code instead.
 from deskmate_formats.supervisor import draw_comparison_audit as draw_audit
 
 ARCHIVE_EXCLUDED = {'.git', '__pycache__'}
