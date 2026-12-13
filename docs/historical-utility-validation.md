@@ -12,7 +12,9 @@ records DBrepair's healthy and damaged Filer inputs, the two Fil2dbf runtime
 modes, and one SND2WAV comparison. The [utility registry](research/historical-utility-registry.json),
 [runbook](research/historical-utility-runbook.md), and
 [prioritized backlog](research/historical-utility-backlog.json) extend the plan
-with measured results and prerequisites.
+with measured results and prerequisites. Each recorded result applies only to
+the utility build and input profile named in the report. A comparison that did
+not include a profile does not qualify the utility for it.
 
 ## Static-analysis handoff — 2026-11-27
 
