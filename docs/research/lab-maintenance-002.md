@@ -114,14 +114,28 @@ packaged `deskmate_formats/lab/launcher.py` with SHA-256 `ac3e46e0…e7949bddf3`
 reviewed launcher, and `deskmate-lab preflight --expect …` returns `verified` with
 `origins.kind: installed` and the same digest.
 
-Offline portable tests, run from the checkout root so that the interpreter imports the
-**installed** package (`deskmate_formats.__file__` confirmed inside site-packages):
+Offline portable tests, run from a disposable export of `a47bb6c` on the temp volume
+with `PYTHONPATH` unset. A separate process is not proof of origin on its own:
+`test_86box_launch` and `test_telecom_reachability` insert `<export>/src` on
+`sys.path` when they are imported. Each export was therefore made without a usable
+checkout on that path, and the imported module files were printed **after** the test
+modules loaded.
 
-| Suite | Result |
-| --- | --- |
-| `test_lab_provenance`, `test_lab_cli`, `test_lab_resources`, `test_lab_concurrency` | 87 passed |
-| `test_86box_launch` (launcher tool, separate process) | 5 passed |
-| `test_telecom_reachability` (separate process) | 42 passed |
+| Suite | Result | Imported package |
+| --- | --- | --- |
+| `test_lab_provenance`, `test_lab_cli`, `test_lab_resources`, `test_lab_concurrency` | 87 passed | site-packages `deskmate_formats` and `lab.provenance`; no `src` entry on `sys.path` |
+| `test_86box_launch` | 5 passed | site-packages `deskmate_formats`; the inserted `src` entry does not exist on disk |
+| `test_telecom_reachability` | 42 passed | site-packages `deskmate_formats`, `telecom.reachability` and `lab.provenance`; the inserted `src` entry does not exist on disk |
+
+For the laboratory suites the export kept its `src` directory, because the provenance
+tests copy fixtures from it, but no loaded module put it on `sys.path`. For the
+launcher and telecommunications suites `src` was moved aside before the run, so the
+path entry those modules insert leads nowhere and every import resolves from the
+installation. The mixed-case branch tests ran in the same export and use a synthetic
+registry.
+
+The installation digest was measured again after these runs and is unchanged:
+`d47e55d4…2144c47b` over 148 modules. Nothing was reinstalled.
 
 The mixed-case branch-attribution correction was verified by
 `test_register_records_a_mixed_case_branch_verbatim` and
@@ -135,13 +149,15 @@ so the installation is qualified offline and not by a native run.
 
 - **Discovery imports the checkout, not the installation.** In one process, two
   test modules (`test_86box_launch` and `test_telecom_reachability`) insert
-  `<checkout>/src` on `sys.path` at import time. A preflight later in that process
-  correctly reports a shadow, and `unittest discover` imports those modules early
-  enough that the rest of the suite then resolves `deskmate_formats` from the
-  checkout. That is a pre-existing test-layout weakness. It does not affect the
-  qualification above, which ran each group in its own process, but it means a
-  discovery run is not proof of the installed controller. Recorded for a separate
-  decision; nothing was changed here.
+  `<checkout>/src` on `sys.path` at import time. `unittest discover` imports those
+  modules early enough that the suite then resolves `deskmate_formats` from the
+  checkout, so a discovery run is not proof of the installed controller. The first
+  qualification in this campaign ran those suites in separate processes but left a
+  real checkout on the inserted path; separate processes alone did not establish
+  installed-package origin. They were rerun from an export without `src`, with the
+  imported module files checked, as section 5 records. The broader contamination is
+  preserved as a finding for a separate CI campaign; no production test
+  infrastructure was changed here.
 - **The preflight is still procedural.** No reserve or launch path consults it, and a
   reservation does not record the installation digest that took it.
 - **One host and one interpreter** were qualified. A second installation, if one

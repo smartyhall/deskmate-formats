@@ -17,22 +17,110 @@
     "version": "python 3.13.17; python -m build; pip; unittest; the installed controller's preflight; the lab registry listing and diagnose commands; the host process table",
     "detail": "The approved commit exported with git archive, its wheel built in an isolated environment and compared member by member with git show, the previous installation preserved with a SHA-256 manifest, the preflight run with the owning interpreter outside the checkout, and the portable laboratory tests run against the installed package."
   },
-  "coverage": "Reviewed controller deployment: maintenance-window inspection, installation-reference verification, rollback preservation, controlled reinstall, preflight qualification, portable tests against the installed package, mixed-case branch attribution through synthetic tests, and the report, sanitized evidence and this receipt.",
+  "coverage": "Reviewed controller deployment: maintenance-window inspection, installation-reference verification, rollback preservation, controlled reinstall, preflight qualification, portable tests against the installed package, mixed-case branch attribution through synthetic tests, and the report, sanitized evidence and this receipt. Origin verification: the launcher and telecommunications suites were rerun from a disposable export without src, and the imported module files were checked.",
   "attribution_limits": "One Windows 10 host and one interpreter were qualified. The preflight was run from outside the checkout with source-tree imports excluded, but no live emulator launch was performed, so currency is shown offline and not by a native run. Python 3.14 was not available locally and was not run. Token, credit and allowance figures were not observable and are absent rather than inferred.",
   "status": "deployment and offline qualification complete; documentation handed to independent review, not merged",
   "measurements": [
-    {"name": "installations_replaced", "value": 1, "unit": "installations", "scope": "host", "semantics": "delta", "observed_at": "reviewed-controller-deployment", "reset_boundary": null},
-    {"name": "modules_compared_before_installation", "value": 148, "unit": "modules", "scope": "campaign", "semantics": "absolute", "observed_at": "reviewed-controller-deployment", "reset_boundary": null},
-    {"name": "member_mismatches", "value": 0, "unit": "modules", "scope": "campaign", "semantics": "absolute", "observed_at": "reviewed-controller-deployment", "reset_boundary": null},
-    {"name": "installed_modules", "value": 148, "unit": "modules", "scope": "host", "semantics": "absolute", "observed_at": "reviewed-controller-deployment", "reset_boundary": null},
-    {"name": "rollback_manifest_files", "value": 469, "unit": "files", "scope": "campaign", "semantics": "absolute", "observed_at": "reviewed-controller-deployment", "reset_boundary": null},
-    {"name": "laboratory_tests_passing", "value": 87, "unit": "tests", "scope": "campaign", "semantics": "absolute", "observed_at": "reviewed-controller-deployment", "reset_boundary": null},
-    {"name": "launcher_tool_tests_passing", "value": 5, "unit": "tests", "scope": "campaign", "semantics": "absolute", "observed_at": "reviewed-controller-deployment", "reset_boundary": null},
-    {"name": "telecom_reachability_tests_passing", "value": 42, "unit": "tests", "scope": "campaign", "semantics": "absolute", "observed_at": "reviewed-controller-deployment", "reset_boundary": null},
-    {"name": "mixed_case_branch_tests_passing", "value": 2, "unit": "tests", "scope": "campaign", "semantics": "absolute", "observed_at": "reviewed-controller-deployment", "reset_boundary": null},
-    {"name": "emulator_launches", "value": 0, "unit": "launches", "scope": "campaign", "semantics": "delta", "observed_at": "reviewed-controller-deployment", "reset_boundary": null},
-    {"name": "laboratory_resources_reserved_or_released", "value": 0, "unit": "reservations", "scope": "host", "semantics": "delta", "observed_at": "reviewed-controller-deployment", "reset_boundary": null}
+    {
+      "name": "installations_replaced",
+      "value": 1,
+      "unit": "installations",
+      "scope": "host",
+      "semantics": "delta",
+      "observed_at": "reviewed-controller-deployment",
+      "reset_boundary": null
+    },
+    {
+      "name": "modules_compared_before_installation",
+      "value": 148,
+      "unit": "modules",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "reviewed-controller-deployment",
+      "reset_boundary": null
+    },
+    {
+      "name": "member_mismatches",
+      "value": 0,
+      "unit": "modules",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "reviewed-controller-deployment",
+      "reset_boundary": null
+    },
+    {
+      "name": "installed_modules",
+      "value": 148,
+      "unit": "modules",
+      "scope": "host",
+      "semantics": "absolute",
+      "observed_at": "reviewed-controller-deployment",
+      "reset_boundary": null
+    },
+    {
+      "name": "rollback_manifest_files",
+      "value": 469,
+      "unit": "files",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "reviewed-controller-deployment",
+      "reset_boundary": null
+    },
+    {
+      "name": "laboratory_tests_passing",
+      "value": 87,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "reviewed-controller-deployment",
+      "reset_boundary": null
+    },
+    {
+      "name": "launcher_tool_tests_passing",
+      "value": 5,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "reviewed-controller-deployment",
+      "reset_boundary": null
+    },
+    {
+      "name": "telecom_reachability_tests_passing",
+      "value": 42,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "reviewed-controller-deployment",
+      "reset_boundary": null
+    },
+    {
+      "name": "mixed_case_branch_tests_passing",
+      "value": 2,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "reviewed-controller-deployment",
+      "reset_boundary": null
+    },
+    {
+      "name": "emulator_launches",
+      "value": 0,
+      "unit": "launches",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "reviewed-controller-deployment",
+      "reset_boundary": null
+    },
+    {
+      "name": "laboratory_resources_reserved_or_released",
+      "value": 0,
+      "unit": "reservations",
+      "scope": "host",
+      "semantics": "delta",
+      "observed_at": "reviewed-controller-deployment",
+      "reset_boundary": null
+    }
   ],
-  "measurement_note": "The wheel digest is be58fdc6...5aaaa9b5 and the installed package digest is d47e55d4...2144c47b under package-tree-sha256-v1; the previous controller measured 8102324a...c9695163 over 146 modules, the value maintenance 001 recorded for 552e9dc. The 87 laboratory tests are test_lab_provenance, test_lab_cli, test_lab_resources and test_lab_concurrency run in one process that imported site-packages; the launcher and telecommunications tests ran in separate processes because their modules insert the checkout on sys.path. The preflight returned verdict verified with origins.kind installed, one matching entry point and no shadow installation.",
+  "measurement_note": "The wheel digest is be58fdc6...5aaaa9b5 and the installed package digest is d47e55d4...2144c47b under package-tree-sha256-v1; the previous controller measured 8102324a...c9695163 over 146 modules, the value maintenance 001 recorded for 552e9dc. The 87 laboratory tests are test_lab_provenance, test_lab_cli, test_lab_resources and test_lab_concurrency; the 5 launcher tests and 42 telecommunications tests were rerun from a disposable export of a47bb6c with src moved aside, and the imported package, telecom.reachability and lab.provenance files were confirmed inside site-packages. The preflight returned verdict verified with origins.kind installed, one matching entry point and no shadow installation. The installation digest was unchanged after the runs.",
   "private_evidence": "The registry contents, campaign token file, rollback copy and manifest, the built wheel and the isolated build environment remain outside Git. Published results are digests, counts and dispositions only."
 }

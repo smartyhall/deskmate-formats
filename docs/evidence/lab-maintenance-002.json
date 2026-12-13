@@ -49,14 +49,25 @@
     "recorded_wheel_sha256": "697e8e7833cd82f98f0169a916190f5e0105757d2985f96d77a2c1f02ed0bb4e",
     "identity_matches_maintenance_001_record": true,
     "versus_approved_source": {
-      "differences": ["lab/cli.py", "lab/resources.py"],
-      "missing": ["lab/provenance.py", "telecom/reachability.py"],
+      "differences": [
+        "lab/cli.py",
+        "lab/resources.py"
+      ],
+      "missing": [
+        "lab/provenance.py",
+        "telecom/reachability.py"
+      ],
       "unexpected": []
     },
     "note": "The measured digest and module count are the values maintenance 001 recorded for 552e9dc, so the installed controller was still that revision when this campaign began."
   },
   "rollback": {
-    "preserved": ["package tree", "distribution metadata", "deskmate-lab console script", "original wheel"],
+    "preserved": [
+      "package tree",
+      "distribution metadata",
+      "deskmate-lab console script",
+      "original wheel"
+    ],
     "original_wheel_sha256": "697e8e7833cd82f98f0169a916190f5e0105757d2985f96d77a2c1f02ed0bb4e",
     "manifest_files": 469,
     "manifest_verified_in_place": true,
@@ -88,20 +99,53 @@
     "invocation": "python -I -m deskmate_formats.lab.cli preflight --source <checkout at a47bb6c> --expect <digest>, run outside the checkout with PYTHONPATH unset"
   },
   "qualification": [
-    {"item": "provenance preflight from outside the checkout", "result": "passed", "detail": "verdict verified, origins.kind installed, digest matches the approved reference"},
-    {"item": "console entry point", "result": "passed", "detail": "one entry point, points at deskmate_formats.lab.cli:main; launcher command resolves the packaged launcher"},
-    {"item": "laboratory portable tests against the installed package", "result": "87 of 87 passed", "detail": "test_lab_provenance, test_lab_cli, test_lab_resources and test_lab_concurrency in one process that imported site-packages"},
-    {"item": "launcher tool tests", "result": "5 of 5 passed", "detail": "test_86box_launch in its own process"},
-    {"item": "telecommunications reachability tests", "result": "42 of 42 passed", "detail": "test_telecom_reachability in its own process"},
-    {"item": "mixed-case branch attribution", "result": "2 of 2 passed", "detail": "test_register_records_a_mixed_case_branch_verbatim and test_register_still_refuses_a_malformed_branch, both using a synthetic registry; no live reservation"},
-    {"item": "member comparison before installation", "result": "passed", "detail": "148 of 148 modules identical to the approved commit"},
-    {"item": "live emulator", "result": "not run", "detail": "the installation is qualified offline; no launch was performed to demonstrate currency"}
+    {
+      "item": "provenance preflight from outside the checkout",
+      "result": "passed",
+      "detail": "verdict verified, origins.kind installed, digest matches the approved reference"
+    },
+    {
+      "item": "console entry point",
+      "result": "passed",
+      "detail": "one entry point, points at deskmate_formats.lab.cli:main; launcher command resolves the packaged launcher"
+    },
+    {
+      "item": "laboratory portable tests against the installed package",
+      "result": "87 of 87 passed",
+      "detail": "test_lab_provenance, test_lab_cli, test_lab_resources and test_lab_concurrency from a disposable export of a47bb6c whose src stayed off sys.path; site-packages deskmate_formats and lab.provenance confirmed after the test modules loaded"
+    },
+    {
+      "item": "launcher tool tests",
+      "result": "5 of 5 passed",
+      "detail": "test_86box_launch from the same export with src moved aside, so the src entry the test module inserts does not exist; site-packages deskmate_formats confirmed after the module loaded"
+    },
+    {
+      "item": "telecommunications reachability tests",
+      "result": "42 of 42 passed",
+      "detail": "test_telecom_reachability from the same export with src moved aside; site-packages deskmate_formats, telecom.reachability and lab.provenance confirmed after the module loaded"
+    },
+    {
+      "item": "mixed-case branch attribution",
+      "result": "2 of 2 passed",
+      "detail": "test_register_records_a_mixed_case_branch_verbatim and test_register_still_refuses_a_malformed_branch in the same export, using a synthetic registry; no live reservation"
+    },
+    {
+      "item": "member comparison before installation",
+      "result": "passed",
+      "detail": "148 of 148 modules identical to the approved commit"
+    },
+    {
+      "item": "live emulator",
+      "result": "not run",
+      "detail": "the installation is qualified offline; no launch was performed to demonstrate currency"
+    }
   ],
   "finding": {
     "title": "a discovery run imports the checkout, not the installation",
     "detail": "In one process, tests/portable/test_86box_launch.py and tests/portable/test_telecom_reachability.py insert <checkout>/src on sys.path at import time. A preflight later in that process correctly reports a shadow, and python -m unittest discover imports those modules early enough that the rest of the suite resolves deskmate_formats from the checkout. A discovery run is therefore not proof of the installed controller.",
     "evidence": "A two-module process reported no_shadow_installation false naming <checkout>/src/deskmate_formats; each group run separately passed. After discovery, sys.path held <checkout>/src before site-packages.",
-    "disposition": "recorded, not changed; this campaign changed documentation only"
+    "disposition": "the two suites were rerun from an export without src and their installed origins were confirmed; the broader discovery contamination is preserved as a finding for a separate CI campaign, and no production test infrastructure was changed",
+    "earlier_claim": "The first qualification ran the launcher and telecommunications suites in separate processes but left a real checkout on the inserted path, so separate processes alone did not establish installed-package origin."
   },
   "unresolved": [
     "Nothing forces a campaign to run the preflight; adoption is procedural.",
@@ -120,5 +164,14 @@
     "required_verdict": "verified",
     "required_origin_kind": "installed"
   },
-  "private_evidence": "The rollback copy and manifest, the built wheel, the isolated build environment, the registry contents and the campaign token file remain outside Git. Published results are digests, counts and dispositions only."
+  "private_evidence": "The rollback copy and manifest, the built wheel, the isolated build environment, the registry contents and the campaign token file remain outside Git. Published results are digests, counts and dispositions only.",
+  "origin_verification": {
+    "why": "a separate process is not proof of origin: test_86box_launch and test_telecom_reachability insert <export>/src on sys.path when imported",
+    "export": "git archive a47bb6c extracted to the system temp volume, PYTHONPATH unset",
+    "laboratory": "src kept on disk for fixtures but never placed on sys.path; imported package, lab.provenance resolved inside site-packages",
+    "launcher_and_telecom": "src moved aside before the run, so the inserted path does not exist; imported package, telecom.reachability and lab.provenance resolved inside site-packages",
+    "method": "the imported module files were printed after the test modules were loaded, not inferred from the working directory",
+    "installation_digest_after_runs": "d47e55d4b0a46ce612a773eff5dbf6cf185580033b891db6accb8aa02144c47b",
+    "reinstalled": false
+  }
 }
