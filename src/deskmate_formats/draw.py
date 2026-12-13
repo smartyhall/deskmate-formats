@@ -30,7 +30,13 @@ class Drawing:
 
 
 def parse_bytes(source, *, recover_arc_length=False):
-    """Read the measured 0x14 FIG profile, retaining all serialized sections."""
+    """Read the measured 0x14 FIG profile, retaining all serialized sections.
+
+    The snapshot must be between 113 bytes and ``MAX_BYTES`` inclusive. A
+    snapshot outside that range, or one whose signature, form extent or palette
+    does not match the measured profile, raises
+    :class:`deskmate_formats.graphics.GraphicsFormatError`.
+    """
     if not isinstance(source, (bytes, bytearray, memoryview)):
         raise graphics.GraphicsFormatError('expected a byte snapshot')
     if not 113 <= memoryview(source).nbytes <= MAX_BYTES:
