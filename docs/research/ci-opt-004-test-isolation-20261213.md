@@ -179,7 +179,20 @@ CPython 3.13.17 on Windows, `PYTHONPATH=src;tests/portable` unless stated:
 
 ### 5.1 Full-suite baseline
 
-FULL_SUITE_RESULT
+`python -m unittest discover -s tests/portable -v` in one process: **2723 tests
+in 1718.8 s (28.6 min)** on the tree at `66981eb`, with five failures:
+
+| Failure | Status |
+| --- | --- |
+| `test_supervisor_editing.EditingTests.test_packaged_audit_is_existing_project_audit` | **A real regression from this campaign**, corrected at `81b1364`: the packaged audit module must stay byte-identical to `tools/audit_repository.py`, so both copies now carry the same gated insertion. The hosted full-inventory run at `66981eb` reported this failure and no other. |
+| `test_perf_harness.PackagePathOrderingTests.test_a_cached_nonstandard_finder_withholds_certainty` and `…test_a_custom_meta_path_finder_removes_certainty_without_being_called` | **Host-specific and pre-existing**: both fail identically in an `origin/main` export on this host, because this interpreter registers a non-standard finder on `sys.meta_path` that the assertions do not expect. Hosted CI at `66981eb` passed them. |
+| `test_supervisor_driver.DriverTests.test_owner_termination_leaves_permanent_fence_and_read_only_restart` | Host-specific timing failure while two suites shared the host. It passed in a quiet rerun at `origin/main` on the same host, and hosted CI at `66981eb` passed it. |
+| `test_supervisor_s2_live.LiveBridgeTests.test_live_cli_gates_and_installed_source_pin_with_synthetic_image` | Host-specific: the shared laboratory installation is older than this checkout, so the test reports "installed worker differs from reviewed Git implementation". Hosted CI builds the wheel from the head and passed it. |
+
+The Draw closure is a subset of this inventory and passed 561 tests in all four
+orders (§4.3), so the reduced scope hid no failure that this suite reports. The
+one regression the suite did find was found here first and is corrected before
+handoff.
 
 ## 6. Limitations
 
