@@ -154,6 +154,23 @@
     "native_sessions": 0,
     "emulator_requested": false,
     "reservation_held": false,
-    "requalification": "blocked, not performed"
+    "requalification": "blocked by operator authorization only; the installed controller now admits the mixed-case branch and verifies the approved installation",
+    "requalification_preparation_20261213": {
+      "evidence": "docs/evidence/fr01b-requalification-readiness-20261213.json",
+      "procedure": "docs/research/fr01b-requalification-20261213.md",
+      "installed_controller": {
+        "source_commit": "a47bb6c0489d30bd7c6a61b6f82c6ef267f6bbae",
+        "identity_scheme": "package-tree-sha256-v1",
+        "installation_digest": "d47e55d4b0a46ce612a773eff5dbf6cf185580033b891db6accb8aa02144c47b",
+        "module_count": 148,
+        "verdict": "verified",
+        "origin_kind": "installed"
+      },
+      "branch_validator": "the installed registry pattern admits the real mixed-case branch; a malformed control is still refused",
+      "status": "prepared; not authorized; not performed",
+      "campaign_registered": false,
+      "reservation_held": false,
+      "native_sessions": 0
+    }
   }
 }

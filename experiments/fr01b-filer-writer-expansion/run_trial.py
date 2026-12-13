@@ -17,15 +17,24 @@ were performed without them:
    any reservation is requested.
 2. **Controller identity.** The imported launcher must carry the
    default-registry resolution from PR #276, and the *installed* controller must
-   be byte-identical to this checkout. A stale shared installation is refused
-   rather than worked around or replaced here.
+   be the reviewed whole-package identity that laboratory maintenance 002
+   deployed (``controller_gate``): ``verdict: verified``, ``origins.kind:
+   installed`` and the approved installation digest, plus an execution route
+   whose modules are byte-identical to that installation. The approved revision
+   is the reviewed merge commit, not this writer branch. A stale, editable,
+   ambiguous or shadowed installation is refused rather than worked around or
+   replaced here.
 3. **Mouse readiness.** ``--preflight`` names a receipt written by
-   ``preflight.py`` for the exact base image a trial clones. It must bind the
-   campaign, the base trial identity, the disk, boot configuration and NVRAM
-   digests, the launcher and the diagnostic digest, and show a resident guest
-   driver, ``INT 33h`` presence, an advancing diagnostic and a completed
+   ``preflight.py`` for the exact base image a trial clones. It must bind this
+   campaign, the checked-out branch, the reviewed controller source commit,
+   identity scheme and installation digest, the verified controller origin, the
+   base trial identity, the disk, boot configuration and NVRAM digests, the
+   sealed ancestor, the launcher and the diagnostic digest, and show a resident
+   guest driver, ``INT 33h`` presence, an advancing diagnostic and a completed
    per-axis pointer calibration. Every session additionally re-proves the
    resident diagnostic is advancing *before* the application action list runs.
+   A receipt is therefore not transferable between campaigns, branches,
+   controller revisions or machines.
 4. **Ownership.** A supplied reservation must belong to this campaign,
    controller, instance, machine and port. The launched process identity is
    checked against its spawn receipt. A reservation is released only after the
@@ -42,7 +51,6 @@ from __future__ import annotations
 import argparse
 from datetime import datetime, timezone
 import hashlib
-import importlib.metadata
 import inspect
 import json
 from pathlib import Path
@@ -60,11 +68,17 @@ import draw_floppy  # noqa: E402
 
 import deskmate_formats  # noqa: E402
 from deskmate_formats import filer, filer_writer  # noqa: E402
+from deskmate_formats.automation import client as automation_client  # noqa: E402
 from deskmate_formats.automation.client import Client  # noqa: E402
 from deskmate_formats.automation.pointer import MemoryMouseOracle, PointerError  # noqa: E402
 from deskmate_formats.lab import launch as lab_launch  # noqa: E402
 from deskmate_formats.lab import launcher as lab_launcher  # noqa: E402
 from deskmate_formats.lab import resources as lab_resources  # noqa: E402
+from deskmate_formats.observer import process_health  # noqa: E402
+from deskmate_formats.supervisor import process_tree  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import controller_gate as gate  # noqa: E402
 
 PORT = 8791
 PRIVATE = ROOT / 'local-results' / 'fr01b'
@@ -75,6 +89,12 @@ fr01.WORK_ROOT = fr01.MACHINES / 'fr01b-local'
 FIXTURES = ROOT / 'tests' / 'fixtures' / 'application-generated' / 'filer'
 CAMPAIGN = 'format-fr01b-filer-writer-expansion'
 PREFLIGHT_KIND = 'fr01b-mouse-readiness'
+#: Receipt contract version. Version 2 adds branch and controller bindings.
+PREFLIGHT_VERSION = 2
+#: Only measured laboratory evidence may stand as a readiness receipt.
+EVIDENCE_KIND = 'measured'
+#: Requalification evidence never shares a location with the original trials.
+REQUALIFICATION = PRIVATE / 'requalification'
 #: Corrected base: a campaign-owned clone of the sealed one-record parent with
 #: the shipped guest mouse driver loaded at boot and MDIAG installed.
 BASE_PARENT = 'trial:fr01b-mouse-base'
@@ -83,9 +103,6 @@ BASE_NAME = 'fr01b-mouse-base'
 SEALED_PARENT = 'rsx-filer-text-20261117-f-clean-one'
 #: Published digest of the independently authored guest diagnostic.
 MDIAG_SHA256 = 'b79d1f1379cdde704c2b00c8ca51a837e836476313d0c9969794207c6bbf6066'
-#: Installed modules that must match this checkout before a native trial.
-CONTROLLER_SOURCES = ('deskmate_formats/lab/launch.py',
-                      'deskmate_formats/lab/launcher.py')
 
 
 def empty():
@@ -131,15 +148,26 @@ def open_and_close_only():
 
 TRIALS = {
     # A0: negative control on the native one-record file, no candidate.
-    'a0-control': {'parent': BASE_PARENT, 'actions': open_and_close_only()},
+    'rq-a0-control': {'parent': BASE_PARENT, 'actions': open_and_close_only()},
     # A1: writer appends a second record whose key sorts after the existing one.
-    'a1-second-after': {'parent': BASE_PARENT, 'actions': copy_and_open('QSECOND.FIL')},
+    'rq-a1-second-after': {'parent': BASE_PARENT, 'actions': copy_and_open('QSECOND.FIL')},
     # A2: writer appends a third record, built from the one-record native parent.
-    'a2-third-after': {'parent': BASE_PARENT, 'actions': copy_and_open('QTHIRD.FIL')},
+    'rq-a2-third-after': {'parent': BASE_PARENT, 'actions': copy_and_open('QTHIRD.FIL')},
     # A3: writer inserts a tuple at position 0, shifting the existing tuple.
-    'a3-first-before': {'parent': BASE_PARENT, 'actions': copy_and_open('QFIRST.FIL')},
+    'rq-a3-first-before': {'parent': BASE_PARENT, 'actions': copy_and_open('QFIRST.FIL')},
     # A4: writer appends a record whose key equals the existing one.
-    'a4-duplicate-key': {'parent': BASE_PARENT, 'actions': copy_and_open('QDUP.FIL')},
+    'rq-a4-duplicate-key': {'parent': BASE_PARENT, 'actions': copy_and_open('QDUP.FIL')},
+}
+
+#: The original preflight-deficient identifiers. Their bytes, receipts,
+#: screenshots and observations are preserved; they are never re-run under these
+#: names, so a requalification cannot overwrite or silently supersede them.
+HISTORICAL_TRIALS = {
+    'a0-control': 'rq-a0-control',
+    'a1-second-after': 'rq-a1-second-after',
+    'a2-third-after': 'rq-a2-third-after',
+    'a3-first-before': 'rq-a3-first-before',
+    'a4-duplicate-key': 'rq-a4-duplicate-key',
 }
 
 
@@ -149,15 +177,15 @@ def build_candidate(fields, parent, *, index_position):
 
 
 def candidate_set(name):
-    """Return {DOS name: bytes} for the requested trial."""
-    if name == 'a1-second-after':
+    """Return {DOS name: bytes} for the requested requalification trial."""
+    if name == 'rq-a1-second-after':
         return {'QSECOND.FIL': build_candidate(['M9K2'], one, index_position=1)}
-    if name == 'a2-third-after':
+    if name == 'rq-a2-third-after':
         two = build_candidate(['M9K2'], one, index_position=1)
         return {'QTHIRD.FIL': build_candidate(['Z9Q5'], lambda: two, index_position=2)}
-    if name == 'a3-first-before':
+    if name == 'rq-a3-first-before':
         return {'QFIRST.FIL': build_candidate(['A1B2'], one, index_position=0)}
-    if name == 'a4-duplicate-key':
+    if name == 'rq-a4-duplicate-key':
         return {'QDUP.FIL': build_candidate(['F7Q9'], one, index_position=1)}
     raise KeyError(name)
 
@@ -243,37 +271,41 @@ def registration_problems(campaign, branch, *, registry=None):
     return problems
 
 
-def installed_controller():
-    """Identity of the controller installed in site-packages, not the checkout."""
-    try:
-        distribution = importlib.metadata.distribution('deskmate-formats')
-    except importlib.metadata.PackageNotFoundError:
-        return {'installed': False, 'files': {}}
-    files = {}
-    for relative in CONTROLLER_SOURCES:
-        path = Path(distribution.locate_file(relative))
-        files[relative] = ({'path': str(path), 'sha256': sha256_file(path)}
-                           if path.is_file() else None)
-    return {'installed': True, 'version': distribution.version, 'files': files}
+def controller_route():
+    """The modules this runner will execute for launch, shutdown and release."""
+    modules = {
+        'automation/client.py': automation_client,
+        'lab/launch.py': lab_launch,
+        'lab/launcher.py': lab_launcher,
+        'lab/resources.py': lab_resources,
+        'observer/process_health.py': process_health,
+        'supervisor/process_tree.py': process_tree,
+    }
+    return {name: str(Path(module.__file__).resolve())
+            for name, module in modules.items()}
 
 
-def controller_problems(installed, *, checkout=ROOT / 'src'):
-    """Refuse a shared controller that does not match this checkout (stale)."""
-    if installed.get('installed') is not True:
-        return ['no installed deskmate-formats distribution was found; the shared '
-                'controller identity cannot be verified (see the laboratory '
-                'maintenance campaign)']
-    problems = []
-    for relative in CONTROLLER_SOURCES:
-        item = (installed.get('files') or {}).get(relative)
-        expected = Path(checkout) / relative
-        if not item or not item.get('sha256'):
-            problems.append(f'the installed {relative} is missing; refusing an '
-                            'unverified controller')
-        elif not expected.is_file() or item['sha256'] != sha256_file(expected):
-            problems.append(f'the installed {relative} differs from this checkout '
-                            '(stale controller); run the reviewed laboratory reinstall '
-                            'before a native trial')
+def controller_report():
+    """Read the installed controller's own whole-package provenance report."""
+    return gate.installed_report()
+
+
+def installed_controller(report):
+    """The reviewed identity a readiness receipt records for its controller."""
+    return gate.binding(report)
+
+
+def controller_problems(report, *, route=None, checkout=ROOT / 'src'):
+    """Refuse anything but the reviewed installation on the executed route."""
+    problems = gate.report_problems(report)
+    if not isinstance(report, dict) or report.get('error'):
+        return problems
+    installation = report.get('package')
+    if not installation:
+        problems.append('the installed controller report names no package directory')
+        return problems
+    problems.extend(gate.route_problems(route if route is not None else controller_route(),
+                                        installation=installation, checkout=checkout))
     return problems
 
 
@@ -289,24 +321,44 @@ def launcher_problems(identity):
 
 
 def preflight_problems(receipt, *, base_sha256, base_machine_sha256=None,
-                       base_trial=None, campaign=CAMPAIGN, launcher=None):
+                       base_trial=None, campaign=CAMPAIGN, launcher=None,
+                       branch=None, controller=None):
     """Validate a mouse-readiness receipt against the base a trial clones.
 
     The disk digest alone is not enough: the receipt must also name this
-    campaign, the base trial it qualifies, the sealed ancestor, the boot
-    configuration and NVRAM, the launcher build and the diagnostic build. A
-    receipt from another image, another launcher or another campaign therefore
-    cannot stand in for this one.
+    campaign, the checked-out branch, the reviewed controller source commit,
+    identity scheme and installation digest, the verified controller origin,
+    the base trial it qualifies, the sealed ancestor, the boot configuration and
+    NVRAM, the launcher build and the diagnostic build. A receipt from another
+    campaign, branch, controller revision, machine or launcher therefore cannot
+    stand in for this one.
     """
     if not isinstance(receipt, dict):
         return ['preflight receipt is not a JSON object']
     problems = []
     if receipt.get('kind') != PREFLIGHT_KIND:
         problems.append(f"preflight kind is {receipt.get('kind')!r}, expected {PREFLIGHT_KIND!r}")
-    if receipt.get('version') != 1:
-        problems.append(f"preflight version is {receipt.get('version')!r}, expected 1")
+    if receipt.get('version') != PREFLIGHT_VERSION:
+        problems.append('preflight version is '
+                        f"{receipt.get('version')!r}, expected {PREFLIGHT_VERSION}")
     if receipt.get('campaign') != campaign:
         problems.append(f"preflight campaign is {receipt.get('campaign')!r}, expected {campaign!r}")
+    if receipt.get('evidence_kind') != EVIDENCE_KIND:
+        problems.append('preflight receipt does not record measured laboratory '
+                        f"evidence (evidence_kind is {receipt.get('evidence_kind')!r}, "
+                        f'expected {EVIDENCE_KIND!r}); a synthetic observation cannot '
+                        'qualify a native trial')
+    if branch is not None and receipt.get('branch') != branch:
+        problems.append(f"preflight was measured on branch {receipt.get('branch')!r}, "
+                        f'not the checked-out branch {branch!r}')
+    recorded = receipt.get('controller')
+    problems.extend(gate.binding_problems(recorded))
+    if controller is not None and isinstance(recorded, dict):
+        for key in ('source_commit', 'installation_digest', 'origin_kind'):
+            if recorded.get(key) != controller.get(key):
+                problems.append('preflight was measured with a different controller '
+                                f'({key}: {recorded.get(key)!r} != '
+                                f'{controller.get(key)!r})')
     if receipt.get('ok') is not True:
         problems.append('preflight receipt is not marked ok')
     if receipt.get('sealed_baseline_modified') is not False:
@@ -359,7 +411,7 @@ def preflight_problems(receipt, *, base_sha256, base_machine_sha256=None,
 
 
 def load_preflight(path, *, base_sha256, base_machine_sha256=None,
-                   base_trial=None, launcher=None):
+                   base_trial=None, launcher=None, branch=None, controller=None):
     path = Path(path)
     if not path.is_file():
         raise SystemExit(f'mouse-readiness preflight receipt not found: {path}')
@@ -369,7 +421,8 @@ def load_preflight(path, *, base_sha256, base_machine_sha256=None,
         raise SystemExit(f'preflight receipt is not readable JSON: {exc}')
     problems = preflight_problems(receipt, base_sha256=base_sha256,
                                   base_machine_sha256=base_machine_sha256,
-                                  base_trial=base_trial, launcher=launcher)
+                                  base_trial=base_trial, launcher=launcher,
+                                  branch=branch, controller=controller)
     if problems:
         raise SystemExit('mouse-readiness preflight is not satisfied:\n  '
                          + '\n  '.join(problems))
@@ -551,8 +604,8 @@ def launch_registered(args):
 
 
 def _write_receipt(receipt, trial):
-    (PRIVATE / 'receipts').mkdir(parents=True, exist_ok=True)
-    out = PRIVATE / 'receipts' / f'{trial}.json'
+    (REQUALIFICATION / 'receipts').mkdir(parents=True, exist_ok=True)
+    out = REQUALIFICATION / 'receipts' / f'{trial}.json'
     out.write_text(json.dumps(receipt, indent=1), encoding='utf-8')
     return out
 
@@ -575,10 +628,15 @@ def main(argv=None):
     if args.list:
         for name, trial in TRIALS.items():
             print(f'{name:20} parent={trial["parent"]}')
+        print('historical, not re-run: ' + ', '.join(HISTORICAL_TRIALS))
         print(f'preflight required: yes ({PREFLIGHT_KIND}); base={BASE_NAME}')
         return 0
     if not args.trial:
         parser.error('a trial name is required unless --list is given')
+    if args.trial in HISTORICAL_TRIALS:
+        parser.error(f'the original {args.trial!r} session is preserved as historical '
+                     'evidence and is not re-run under its own identifier; use '
+                     f'{HISTORICAL_TRIALS[args.trial]!r} for requalification')
     if args.trial not in TRIALS:
         parser.error(f'unknown trial {args.trial!r}')
     if args.preflight is None:
@@ -599,34 +657,38 @@ def main(argv=None):
     problems = launcher_problems(identity)
     if problems:
         raise SystemExit('launcher identity check failed:\n  ' + '\n  '.join(problems))
-    installed = installed_controller()
+    installed = controller_report()
     problems = controller_problems(installed)
     if problems:
-        raise SystemExit('shared controller identity check failed:\n  '
+        raise SystemExit('installed controller identity check failed:\n  '
                          + '\n  '.join(problems))
+    controller = gate.binding(installed)
+    route = controller_route()
 
     trial = dict(TRIALS[args.trial])
     parent = fr01.parent_dir(trial['parent'])
     preflight = load_preflight(
         args.preflight, base_sha256=fr01.sha256(parent / fr01.IMG),
         base_machine_sha256=machine_sha256(parent),
-        base_trial=trial['parent'], launcher=identity)
+        base_trial=trial['parent'], launcher=identity,
+        branch=branch, controller=controller)
 
-    PRIVATE.mkdir(parents=True, exist_ok=True)
-    shots = PRIVATE / 'shots' / args.trial
+    REQUALIFICATION.mkdir(parents=True, exist_ok=True)
+    shots = REQUALIFICATION / 'shots' / args.trial
     shots.mkdir(parents=True, exist_ok=True)
     machine = fr01.clone(trial['parent'], args.trial)
     problems = preflight_problems(
         preflight, base_sha256=fr01.sha256(machine / fr01.IMG),
         base_machine_sha256=machine_sha256(machine),
-        base_trial=trial['parent'], launcher=identity)
+        base_trial=trial['parent'], launcher=identity,
+        branch=branch, controller=controller)
     if problems:
         raise SystemExit('the cloned parent does not match the readiness receipt:\n  '
                          + '\n  '.join(problems))
     candidates = {}
-    if args.trial != 'a0-control':
+    if args.trial != 'rq-a0-control':
         candidates = candidate_set(args.trial)
-        image_dir = PRIVATE / 'candidates' / args.trial
+        image_dir = REQUALIFICATION / 'candidates' / args.trial
         image_dir.mkdir(parents=True, exist_ok=True)
         for filename, data in candidates.items():
             (image_dir / filename).write_bytes(data)
@@ -637,17 +699,21 @@ def main(argv=None):
     receipt = {'trial': args.trial, 'parent': trial['parent'], 'port': args.port,
                'preflight': {'path': str(args.preflight.resolve()),
                              'kind': preflight.get('kind'),
+                             'version': preflight.get('version'),
+                             'evidence_kind': preflight.get('evidence_kind'),
+                             'branch': preflight.get('branch'),
                              'base_trial': preflight.get('base', {}).get('trial'),
                              'base_sha256': preflight.get('base', {}).get('sha256'),
                              'base_machine_sha256': preflight.get('base', {}).get('machine_sha256'),
                              'diagnostic_sha256': preflight.get('diagnostic', {}).get('sha256'),
                              'driver': preflight.get('driver')},
-               'controller': {'branch': branch, 'installed': installed},
+               'controller': {'branch': branch, 'identity': controller,
+                              'execution_route': route},
                'launcher': identity,
                'candidates': {name: {'size': len(data),
                                      'sha256': hashlib.sha256(data).hexdigest()}
                               for name, data in candidates.items()}}
-    evidence = PRIVATE / 'receipts' / f'{args.trial}-reservation.json'
+    evidence = REQUALIFICATION / 'receipts' / f'{args.trial}-reservation.json'
     evidence.parent.mkdir(parents=True, exist_ok=True)
     given_reservation = args.reservation
     if given_reservation:
@@ -717,7 +783,7 @@ def main(argv=None):
         fr01.extract(fr01.parent_dir(trial['parent']) / fr01.IMG, parent_root)
         (parent_root / 'manifest.json').write_text(
             json.dumps(fr01.manifest(parent_root), indent=1), encoding='utf-8')
-    trial_root = fr01.extract(machine / fr01.IMG, PRIVATE / 'extracts' / args.trial)
+    trial_root = fr01.extract(machine / fr01.IMG, REQUALIFICATION / 'extracts' / args.trial)
     receipt['database'] = fr01.database_changes(parent_root, trial_root)
     saved = trial_root / 'DESKMATE' / 'QRECORD.FIL'
     if saved.exists():

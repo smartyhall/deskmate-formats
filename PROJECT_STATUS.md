@@ -45,6 +45,24 @@ publisher now derives the total from the saved database and reconciles it with
 the retained native observation (2 of 2). Fixture bytes and hashes are
 unchanged. See the [correction section](docs/research/filer-writer-expansion-20261207.md#status-after-independent-review-2026-12-08).
 
+**Requalification preparation, 2026-12-13.** The reviewed controller is now
+installed: measured from the owning interpreter outside the checkout, the
+installation reports `verified` and `installed`, 148 modules, installation
+digest `d47e55d4…2144c47b` under `package-tree-sha256-v1`, wheel
+`be58fdc6…5aaaa9b5`, and no shadow installation. FR-01B replaces its two-module
+check with that whole-package provenance interface plus a byte-identical check
+of the six modules it executes, and its readiness receipt is version 2: it binds
+the campaign, the mixed-case branch, the controller source commit, scheme,
+installation digest and verified origin, the base disk and machine identity, the
+sealed ancestor, the launcher and diagnostic builds and the measured driver and
+pointer calibration, and it is marked as measured evidence. The runnable trials
+are `rq-a0-control` and `rq-a1` to `rq-a4` under
+`local-results/fr01b/requalification/`; the original identifiers are preserved
+and refused. **No native work was performed:** nothing was registered, no
+reservation was taken, no emulator was launched, and requalification still needs
+a separate operator authorization. The executable procedure is
+[`docs/research/fr01b-requalification-20261213.md`](docs/research/fr01b-requalification-20261213.md).
+
 ## CI artifact actions — reviewed migration — 2026-12-08
 
 The [artifact-action migration](docs/research/ci-artifact-action-migration-001-20261208.md)

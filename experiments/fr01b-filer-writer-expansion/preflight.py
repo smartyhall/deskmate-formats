@@ -9,8 +9,10 @@ Steps, each of which must succeed:
 
 1. rebuild the committed ``MDIAG.COM`` diagnostic and verify its published
    digest instead of copying an unverified binary;
-2. refuse a stale installed controller or a launcher without the PR #276
-   default-registry resolution; neither is replaced or bypassed here;
+2. refuse anything but the reviewed installed controller — the whole-package
+   `package-tree-sha256-v1` identity and the executed route modules — or a
+   launcher without the PR #276 default-registry resolution; neither is
+   replaced or bypassed here;
 3. clone the sealed parent into this campaign's own working directory
    (a sealed baseline is never modified);
 4. within the guest, back up ``AUTOEXEC.BAT``, append the shipped
@@ -18,9 +20,13 @@ Steps, each of which must succeed:
 5. **cold boot** the clone again and, before any application starts, prove the
    driver is resident (``INT 33h`` present, diagnostic ticks advancing) and
    measure the pointer's per-axis response with the qualified facility;
-6. write the receipt bound to the campaign, the base trial, the sealed
-   ancestor, the disk digest, the boot configuration and NVRAM, the launcher
-   and the diagnostic, so it cannot stand in for another parent.
+6. write the version-2 receipt bound to the campaign, the checked-out branch,
+   the controller source commit, scheme, installation digest and verified
+   origin, the base trial, the sealed ancestor, the disk digest, the boot
+   configuration and NVRAM, the launcher and the diagnostic, and mark it as
+   measured evidence, so it cannot stand in for another campaign, branch,
+   controller revision or parent. The script re-runs the contract on its own
+   receipt before writing it.
 
     python preflight.py --controller <name> --token-file <path>
 
@@ -57,7 +63,7 @@ from deskmate_formats.automation.pointer import (  # noqa: E402
     MemoryMouseOracle, Pointer, PointerError)
 
 MDIAG_SHA256 = 'b79d1f1379cdde704c2b00c8ca51a837e836476313d0c9969794207c6bbf6066'
-EVIDENCE = PRIVATE / 'preflight'
+EVIDENCE = campaign.REQUALIFICATION / 'preflight'
 
 
 def build_diagnostic():
@@ -252,11 +258,12 @@ def main(argv=None):
     problems = campaign.launcher_problems(identity)
     if problems:
         raise SystemExit('launcher identity check failed:\n  ' + '\n  '.join(problems))
-    installed = campaign.installed_controller()
-    problems = campaign.controller_problems(installed)
+    report = campaign.controller_report()
+    problems = campaign.controller_problems(report)
     if problems:
-        raise SystemExit('shared controller identity check failed:\n  '
+        raise SystemExit('installed controller identity check failed:\n  '
                          + '\n  '.join(problems))
+    controller = campaign.installed_controller(report)
     platform_build = fr01.parent_dir('qrecord-one') / fr01.IMG
     base = fr01.WORK_ROOT / campaign.BASE_NAME
     if not base.exists():
@@ -269,8 +276,10 @@ def main(argv=None):
     calibration = check['calibration']
     receipt = {
         'kind': campaign.PREFLIGHT_KIND,
-        'version': 1,
+        'version': campaign.PREFLIGHT_VERSION,
         'campaign': campaign.CAMPAIGN,
+        'branch': branch,
+        'evidence_kind': campaign.EVIDENCE_KIND,
         'created_at': datetime.now(timezone.utc).isoformat(timespec='seconds'),
         'ok': bool(check['ok'] and calibration['ok']),
         'base': {'trial': campaign.BASE_PARENT,
@@ -282,8 +291,7 @@ def main(argv=None):
                  'config_sha256': campaign.sha256_file(base / '86box.cfg')},
         'platform_parent_sha256': fr01.sha256(platform_build),
         'launcher': identity,
-        'controller': {'branch': campaign.current_branch(),
-                       'installed': installed},
+        'controller': controller,
         'diagnostic': {'program': program.name, 'sha256': program_sha256,
                        'source': 'tools/experimental/guest_mouse_diag'},
         'driver': {'name': 'Logitech Mouse 6.00',
@@ -306,12 +314,25 @@ def main(argv=None):
                      'verify_receipt': verify_receipt.get('session')},
         'sealed_baseline_modified': False,
     }
+    problems = campaign.preflight_problems(
+        receipt, base_sha256=receipt['base']['sha256'],
+        base_machine_sha256=receipt['base']['machine_sha256'],
+        base_trial=campaign.BASE_PARENT, launcher=identity,
+        branch=branch, controller=controller)
+    if problems:
+        raise SystemExit('the measured receipt does not satisfy its own contract:\n  '
+                         + '\n  '.join(problems))
     out = EVIDENCE / 'mouse-readiness.json'
     out.write_text(json.dumps(receipt, indent=1), encoding='utf-8')
     sanitized = {
         'kind': receipt['kind'], 'version': receipt['version'],
-        'campaign': receipt['campaign'], 'created_at': receipt['created_at'],
+        'campaign': receipt['campaign'], 'branch': receipt['branch'],
+        'evidence_kind': receipt['evidence_kind'],
+        'created_at': receipt['created_at'],
         'ok': receipt['ok'],
+        'controller': {key: controller[key] for key in
+                       ('source_commit', 'identity_scheme', 'installation_digest',
+                        'module_count', 'wheel_sha256', 'origin_kind', 'verdict')},
         'base': receipt['base'],
         'driver': {key: receipt['driver'][key]
                    for key in ('name', 'file', 'startup', 'resident', 'int33_present',

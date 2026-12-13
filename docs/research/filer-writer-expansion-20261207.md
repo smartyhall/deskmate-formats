@@ -468,10 +468,11 @@ message.
 - One discarded launch is recorded rather than silently retried: the boot step
   was too short, the disk was unchanged, and the trial was rerun from a fresh
   clone.
-- **The five trials ran without the mandatory mouse-readiness preflight**, and
-  the corrected runner could not be used because the campaign's branch cannot be
-  registered (see above). The native evidence therefore stands with that
-  deficiency; it is not requalified.
+- **The five trials ran without the mandatory mouse-readiness preflight.** The
+  native evidence therefore stands with that deficiency; it is not requalified.
+  The corrected runner and the version-2 receipt are in place, and the installed
+  controller now admits the campaign's mixed-case branch, but no requalification
+  has been authorized or performed.
 
 ## Reproduction
 
@@ -492,3 +493,57 @@ python tools/audit_repository.py
 
 The trial runner needs the private lab: the stopped FR-01 parent images, the
 86Box automation build and its own socket on port 8791.
+
+## Requalification preparation — 2026-12-13
+
+The laboratory maintenance campaigns merged (PR #284) and deployed (PR #288) the
+reviewed controller `a47bb6c`. Measured on this host from outside the checkout
+with the owning
+interpreter, `-I` and `PYTHONPATH` unset, the installation reports `verdict:
+verified`, `origins.kind: installed`, 148 modules and installation digest
+`d47e55d4b0a46ce612a773eff5dbf6cf185580033b891db6accb8aa02144c47b` under
+`package-tree-sha256-v1`, with wheel `be58fdc676a08cf0eea3162c32dc2d96a4c430fde5df5307509445359aaaa9b5`
+and no shadow installation. That is the reviewed reference, not this branch: the
+campaign checkout differs from it only in `filer_writer.py`.
+
+Three corrections replace the earlier two-module controller check and the
+version-1 receipt:
+
+- **Whole-package controller gate.** `controller_gate.py` asks the installed
+  controller's own provenance interface for the installation identity and refuses
+  anything but the approved digest, scheme, module count, wheel hash, `verified`
+  verdict and `installed` origin. It then requires the six modules FR-01B
+  executes for launch, shutdown and release to be byte-identical to that
+  installation. A stale internal dependency, a matching checkout beside a stale
+  installation, an editable or ambiguous installation, an incorrect expected
+  digest, an inventory-only run, a shadow installation and an execution route
+  outside the approved installation are each refused, and
+  `tests/portable/test_filer_writer_expansion.py` covers each case against
+  disposable synthetic trees.
+- **Version-2 readiness receipt.** `preflight.py` binds the campaign, the
+  checked-out mixed-case branch, the controller source commit, scheme,
+  installation digest, module count, wheel hash and verified origin, the base
+  disk and machine identity, the sealed ancestor, the launcher and diagnostic
+  builds, the driver residency and `INT 33h` evidence and the per-axis pointer
+  calibration. It marks the receipt `evidence_kind: measured` and re-runs the
+  contract on its own output. `run_trial.py` revalidates every binding when it
+  consumes the receipt, so a receipt cannot move between campaigns, branches,
+  controller revisions or machines, and a synthetic observation cannot qualify a
+  trial.
+- **Separate requalification evidence.** The runnable trials are now
+  `rq-a0-control` and `rq-a1` to `rq-a4`; their receipts, captures, candidates
+  and extracts go to `local-results/fr01b/requalification/`. The original
+  identifiers are preserved as historical evidence and are refused by the
+  runner, so a requalification cannot overwrite or silently supersede the
+  preflight-deficient observations.
+
+**No native work was performed.** The 2026-12-13 session registered nothing,
+took no reservation, launched no emulator and used no `--attest-stopped`. The
+executable procedure for a separate approved run — installed-controller
+verification, registration on the real branch, ownership and disposable-machine
+preparation, mandatory preflight, A0 then A1–A4, count and save verification,
+evidence capture, verified shutdown and authorized release — is
+[`fr01b-requalification-20261213.md`](fr01b-requalification-20261213.md).
+A successful run would establish policy-compliant native acceptance for the four
+append shapes; it would not establish the 81-row second-page threshold,
+conditional Find, G22, identifiers above 255 or cross-version behaviour.

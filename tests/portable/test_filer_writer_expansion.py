@@ -118,18 +118,34 @@ class PreflightGateTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.runner = load('run_trial')
+        cls.branch = 'freebuff/format-FR01B-filer-writer-expansion'
+
+    def good_controller(self):
+        return {'source_commit': 'a47bb6c0489d30bd7c6a61b6f82c6ef267f6bbae',
+                'identity_scheme': 'package-tree-sha256-v1',
+                'installation_digest':
+                    'd47e55d4b0a46ce612a773eff5dbf6cf185580033b891db6accb8aa02144c47b',
+                'module_count': 148,
+                'wheel_sha256':
+                    'be58fdc676a08cf0eea3162c32dc2d96a4c430fde5df5307509445359aaaa9b5',
+                'origin_kind': 'installed', 'verdict': 'verified'}
 
     def good_receipt(self):
         return {
             'kind': self.runner.PREFLIGHT_KIND,
-            'version': 1,
+            'version': self.runner.PREFLIGHT_VERSION,
             'campaign': self.runner.CAMPAIGN,
+            'branch': self.branch,
+            'evidence_kind': self.runner.EVIDENCE_KIND,
             'ok': True,
             'sealed_baseline_modified': False,
+            'controller': self.good_controller(),
             'base': {'trial': self.runner.BASE_PARENT,
                      'parent': self.runner.SEALED_PARENT,
                      'sha256': 'a' * 64,
                      'machine_sha256': 'c' * 64},
+            'launcher': {'launch_module_sha256': '1' * 64,
+                         'launcher_module_sha256': '2' * 64},
             'diagnostic': {'sha256': self.runner.MDIAG_SHA256},
             'driver': {'name': 'Logitech Mouse 6.00', 'resident': True,
                        'int33_present': True,
@@ -142,6 +158,61 @@ class PreflightGateTest(unittest.TestCase):
     def test_complete_receipt_is_accepted(self):
         self.assertEqual(
             self.runner.preflight_problems(self.good_receipt(), base_sha256='a' * 64), [])
+        self.assertEqual(self.runner.preflight_problems(
+            self.good_receipt(), base_sha256='a' * 64, branch=self.branch,
+            controller=self.good_controller(),
+            launcher=self.good_receipt()['launcher']), [])
+
+    def test_previous_receipt_contract_version_is_refused(self):
+        receipt = self.good_receipt()
+        receipt['version'] = 1
+        problems = self.runner.preflight_problems(receipt, base_sha256='a' * 64)
+        self.assertTrue(any('preflight version' in problem for problem in problems))
+
+    def test_synthetic_observation_cannot_qualify_a_native_trial(self):
+        receipt = self.good_receipt()
+        receipt['evidence_kind'] = 'synthetic'
+        problems = self.runner.preflight_problems(receipt, base_sha256='a' * 64)
+        self.assertTrue(any('measured laboratory evidence' in problem for problem in problems))
+        del receipt['evidence_kind']
+        problems = self.runner.preflight_problems(receipt, base_sha256='a' * 64)
+        self.assertTrue(any('measured laboratory evidence' in problem for problem in problems))
+
+    def test_receipt_from_another_branch_is_refused(self):
+        problems = self.runner.preflight_problems(
+            self.good_receipt(), base_sha256='a' * 64, branch='freebuff/another-branch')
+        self.assertTrue(any('measured on branch' in problem for problem in problems))
+
+    def test_receipt_from_another_controller_revision_is_refused(self):
+        controller = self.good_controller()
+        controller['installation_digest'] = 'f' * 64
+        problems = self.runner.preflight_problems(
+            self.good_receipt(), base_sha256='a' * 64, controller=controller)
+        self.assertTrue(any('different controller' in problem
+                            for problem in problems))
+        receipt = self.good_receipt()
+        receipt['controller'] = {}
+        problems = self.runner.preflight_problems(receipt, base_sha256='a' * 64)
+        self.assertTrue(any('controller identity' in problem for problem in problems))
+
+    def test_unverified_controller_origin_in_a_receipt_is_refused(self):
+        receipt = self.good_receipt()
+        receipt['controller']['origin_kind'] = 'checkout'
+        problems = self.runner.preflight_problems(receipt, base_sha256='a' * 64)
+        self.assertTrue(any('origin_kind' in problem for problem in problems))
+
+    def test_requalification_uses_separate_trial_identifiers(self):
+        self.assertNotIn('a1-second-after', self.runner.TRIALS)
+        self.assertIn('rq-a1-second-after', self.runner.TRIALS)
+        self.assertEqual(self.runner.HISTORICAL_TRIALS['a1-second-after'],
+                         'rq-a1-second-after')
+        self.assertEqual(self.runner.REQUALIFICATION.name, 'requalification')
+
+    def test_original_trial_identifier_is_never_re_run(self):
+        with self.assertRaises(SystemExit) as caught:
+            self.runner.main(['a1-second-after', '--controller', 'c',
+                              '--token-file', str(Path(__file__))])
+        self.assertEqual(caught.exception.code, 2)
 
     def test_missing_driver_is_refused(self):
         receipt = self.good_receipt()
@@ -191,8 +262,8 @@ class PreflightGateTest(unittest.TestCase):
     def test_different_launcher_build_is_refused(self):
         problems = self.runner.preflight_problems(
             self.good_receipt(), base_sha256='a' * 64,
-            launcher={'launch_module_sha256': '1' * 64,
-                      'launcher_module_sha256': '2' * 64})
+            launcher={'launch_module_sha256': '3' * 64,
+                      'launcher_module_sha256': '4' * 64})
         self.assertTrue(any('different launcher build' in problem for problem in problems))
 
     def test_launcher_without_default_registry_resolution_is_refused(self):
@@ -209,12 +280,13 @@ class PreflightGateTest(unittest.TestCase):
         with redirect_stdout(stream):
             self.assertEqual(self.runner.main(['--list']), 0)
         text = stream.getvalue()
-        self.assertIn('a1-second-after', text)
+        self.assertIn('rq-a1-second-after', text)
+        self.assertIn('historical, not re-run', text)
         self.assertIn('preflight required: yes', text)
 
     def test_trial_without_preflight_is_refused(self):
         with self.assertRaises(SystemExit) as caught:
-            self.runner.main(['a1-second-after', '--controller', 'c',
+            self.runner.main(['rq-a1-second-after', '--controller', 'c',
                               '--token-file', str(Path(__file__))])
         self.assertEqual(caught.exception.code, 2)
 
@@ -249,31 +321,148 @@ class RegistrationGateTest(unittest.TestCase):
 
 
 class ControllerGateTest(unittest.TestCase):
-    """A stale shared installation, a foreign reservation or an uncertain
-    process must stop the trial."""
+    """Only the reviewed installed controller may run a native trial.
+
+    Every installation and checkout used here is a disposable synthetic tree, so
+    the controls prove the gate's rules and never the shared installation.
+    """
 
     @classmethod
     def setUpClass(cls):
         cls.runner = load('run_trial')
+        cls.gate = cls.runner.gate
 
-    def current_files(self):
-        return {relative: {'sha256': self.runner.sha256_file(ROOT / 'src' / relative)}
-                for relative in self.runner.CONTROLLER_SOURCES}
+    def write_tree(self, root, overrides=None):
+        root = Path(root)
+        for relative in self.gate.EXECUTION_ROUTE:
+            path = root / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes((overrides or {}).get(relative, relative.encode('ascii')))
+        return root
 
-    def test_matching_installed_controller_is_accepted(self):
-        self.assertEqual(self.runner.controller_problems(
-            {'installed': True, 'files': self.current_files()}), [])
+    def route(self, root):
+        return {relative: str(Path(root) / relative)
+                for relative in self.gate.EXECUTION_ROUTE}
 
-    def test_stale_installed_controller_is_refused(self):
-        files = self.current_files()
-        first = self.runner.CONTROLLER_SOURCES[0]
-        files[first]['sha256'] = '0' * 64
-        problems = self.runner.controller_problems({'installed': True, 'files': files})
-        self.assertTrue(any('stale controller' in problem for problem in problems))
+    def report(self, package, **overrides):
+        report = {
+            'ok': True, 'verdict': 'verified',
+            'identity_scheme': self.gate.APPROVED_SCHEME,
+            'installation_digest': self.gate.APPROVED_INSTALLATION_DIGEST,
+            'module_count': self.gate.APPROVED_MODULES,
+            'origins': {'kind': 'installed'},
+            'checks': [{'check': name, 'ok': True}
+                       for name in self.gate.REQUIRED_CHECKS],
+            'distribution': {'metadata_kind': 'wheel', 'installed': True,
+                             'wheel_sha256': self.gate.APPROVED_WHEEL_SHA256,
+                             'entry_point_matches': True},
+            'shadows': [], 'also_installed': [],
+            'package': str(package),
+        }
+        report.update(overrides)
+        return report
 
-    def test_missing_installation_is_refused(self):
-        problems = self.runner.controller_problems({'installed': False, 'files': {}})
-        self.assertTrue(any('cannot be verified' in problem for problem in problems))
+    def test_reviewed_installation_on_matching_checkout_is_accepted(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            installation = self.write_tree(Path(temporary) / 'site-packages')
+            checkout = self.write_tree(Path(temporary) / 'checkout')
+            self.assertEqual(self.runner.controller_problems(
+                self.report(installation), route=self.route(checkout),
+                checkout=checkout), [])
+
+    def test_stale_internal_controller_dependency_is_refused(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            installation = self.write_tree(Path(temporary) / 'site-packages')
+            checkout = self.write_tree(Path(temporary) / 'checkout',
+                                      {'observer/process_health.py': b'stale'})
+            problems = self.runner.controller_problems(
+                self.report(installation), route=self.route(checkout),
+                checkout=checkout)
+            self.assertTrue(any('stale internal controller dependency' in problem
+                                for problem in problems))
+
+    def test_matching_checkout_beside_stale_installation_is_refused(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            installation = self.write_tree(Path(temporary) / 'site-packages')
+            checkout = self.write_tree(Path(temporary) / 'checkout')
+            report = self.report(installation, installation_digest='0' * 64)
+            problems = self.runner.controller_problems(
+                report, route=self.route(checkout), checkout=checkout)
+            self.assertTrue(any('is not the reviewed' in problem for problem in problems))
+
+    def test_editable_installation_is_refused(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            installation = self.write_tree(Path(temporary) / 'site-packages')
+            checkout = self.write_tree(Path(temporary) / 'checkout')
+            report = self.report(installation, origins={'kind': 'checkout'},
+                                 distribution={
+                                     'metadata_kind': 'editable',
+                                     'installed': False,
+                                     'wheel_sha256': self.gate.APPROVED_WHEEL_SHA256,
+                                     'entry_point_matches': True})
+            problems = self.runner.controller_problems(
+                report, route=self.route(checkout), checkout=checkout)
+            self.assertTrue(any('origin kind' in problem for problem in problems))
+            self.assertTrue(any('not an installed wheel' in problem for problem in problems))
+
+    def test_ambiguous_installation_is_refused(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            installation = self.write_tree(Path(temporary) / 'site-packages')
+            checkout = self.write_tree(Path(temporary) / 'checkout')
+            problems = self.runner.controller_problems(
+                self.report(installation, origins={'kind': 'ambiguous'}),
+                route=self.route(checkout), checkout=checkout)
+            self.assertTrue(any('origin kind' in problem for problem in problems))
+
+    def test_incorrect_expected_digest_is_refused(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            installation = self.write_tree(Path(temporary) / 'site-packages')
+            checkout = self.write_tree(Path(temporary) / 'checkout')
+            report = self.report(installation, installation_digest='e' * 64)
+            problems = self.runner.controller_problems(
+                report, route=self.route(checkout), checkout=checkout)
+            self.assertTrue(any('is not the reviewed' in problem for problem in problems))
+
+    def test_inventory_only_verification_is_refused(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            installation = self.write_tree(Path(temporary) / 'site-packages')
+            checkout = self.write_tree(Path(temporary) / 'checkout')
+            report = self.report(installation, verdict='inventory-only',
+                                 checks=[{'check': name, 'ok': True}
+                                         for name in self.gate.REQUIRED_CHECKS
+                                         if name != 'matches_expected_digest'])
+            problems = self.runner.controller_problems(
+                report, route=self.route(checkout), checkout=checkout)
+            self.assertTrue(any("not 'verified'" in problem for problem in problems))
+            self.assertTrue(any('matches_expected_digest' in problem for problem in problems))
+
+    def test_incorrect_controller_execution_origin_is_refused(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            installation = self.write_tree(Path(temporary) / 'site-packages')
+            checkout = self.write_tree(Path(temporary) / 'checkout')
+            elsewhere = self.write_tree(Path(temporary) / 'elsewhere')
+            problems = self.runner.controller_problems(
+                self.report(installation), route=self.route(elsewhere),
+                checkout=checkout)
+            self.assertTrue(any('incorrect controller execution origin' in problem
+                                for problem in problems))
+
+    def test_shadow_installation_is_refused(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            installation = self.write_tree(Path(temporary) / 'site-packages')
+            checkout = self.write_tree(Path(temporary) / 'checkout')
+            problems = self.runner.controller_problems(
+                self.report(installation, shadows=['/another/site-packages']),
+                route=self.route(checkout), checkout=checkout)
+            self.assertTrue(any('shadowed' in problem for problem in problems))
+
+    def test_an_unapproved_installation_is_never_reported_as_verified(self):
+        report = self.runner.controller_report()
+        problems = self.runner.controller_problems(report)
+        if report.get('installation_digest') == self.gate.APPROVED_INSTALLATION_DIGEST:
+            self.assertEqual(problems, [])
+        else:
+            self.assertTrue(problems)
 
     def test_reservation_must_match_campaign_controller_instance_and_port(self):
         with tempfile.TemporaryDirectory() as temporary:
