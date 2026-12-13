@@ -106,6 +106,8 @@ def replay(case: dict) -> dict:
                 f"{key}: expected {expected[key]!r}, got "
                 f"{(classification.get(key) if key != 'mode' else selection.get('mode'))!r}"
             )
+    qualification = selection.get("qualification") or {}
+    candidate = qualification.get("candidate") or {}
     contract = set(ci_test_dependencies.CONTRACT_TESTS)
     selected_short = {
         name.rsplit(".", 1)[-1] for name in selection["modules"]
@@ -129,6 +131,9 @@ def replay(case: dict) -> dict:
         "reason": classification["reason"],
         "mode": selection["mode"],
         "rule": selection["rule"],
+        "qualification_status": qualification.get("status"),
+        "qualification_key": qualification.get("key"),
+        "candidate_module_count": len(candidate.get("modules") or []),
         "selected_modules": selection["modules"],
         "omitted_module_count": len(selection["omitted"]),
         "mandatory_checks": {

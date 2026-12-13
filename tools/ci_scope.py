@@ -133,6 +133,72 @@ CATEGORY_RULES = {
     "format-isolated": "format-import-closure",
 }
 
+# Hosted qualification records: the evidence that one reduced category may narrow
+# a required context. A category or format group with no record here keeps the
+# whole portable suite, and the manifest records the selection it withheld.
+#
+# The record lives in the classifier on purpose. Activation is then a reviewed
+# code change that cites a hosted run in all four required contexts, not a side
+# effect of classifying a diff: a category that was never exercised hosted cannot
+# reduce coverage by being classified, and a new format group starts out on the
+# full suite until its own record exists.
+#
+# Each record names the disposable stacked pull request that produced it, the
+# head it ran, and the evidence document. Qualification never comes from a
+# scheduled, manual or local run: only the ordinary pull-request workflow of a
+# real change in all four required contexts counts.
+HOSTED_QUALIFIED = {
+    "documentation-prose": {
+        "qualified_at": "2026-12-13",
+        "category": "documentation-prose",
+        "group": None,
+        "rule": "documentation-consumers",
+        "qualification_pull_request": 286,
+        "head": "0c70c5953c2a18b5c915e36c88328b2b65958885",
+        "workflow_run": (
+            "https://github.com/smartyhall/deskmate-formats/actions/runs/"
+            "49053524685"
+        ),
+        "evidence": (
+            "docs/evidence/ci-opt-003-hosted-qualification-20261213.json"
+        ),
+    },
+}
+# Withdrawn record, kept here rather than deleted so the decision is auditable.
+#
+# `format-isolated:draw` passed its hosted qualification at 217047b on
+# 2026-12-13 (pull request #287, run 49053528731, 25 of 170 modules and 554 tests
+# in all four contexts). Integrating origin/main a47bb6c afterwards made the
+# 25-module closure fail one test deterministically: test_preservation's
+# in-process CLI capture is empty when test_input_delivery ran earlier in the
+# same process. The same set passes without test_input_delivery, and the full
+# suite is green. The reduction is therefore not safe on this revision, so the
+# record is withdrawn and the group runs the whole portable suite again. Restore
+# it only after the interaction is fixed and a hosted run of the group is green
+# at the head that carries the fix.
+WITHDRAWN_QUALIFICATIONS = {
+    "format-isolated:draw": {
+        "qualified_at": "2026-12-13",
+        "withdrawn_at": "2026-12-13",
+        "reason": (
+            "the 25-module closure fails test_preservation after "
+            "test_input_delivery in one process on origin/main a47bb6c"
+        ),
+        "qualification_pull_request": 287,
+        "head": "217047b6d0a97b276e2e5512adaf6a62ede5fa8e",
+        "workflow_run": (
+            "https://github.com/smartyhall/deskmate-formats/actions/runs/"
+            "49053528731"
+        ),
+        "evidence": (
+            "docs/evidence/ci-opt-003-hosted-qualification-20261213.json"
+        ),
+    },
+}
+QUALIFICATION_STATUSES = frozenset({
+    "hosted-qualified", "awaiting-hosted-qualification", "not-reduced",
+})
+
 # The classification each event is allowed to produce. A category that cannot
 # belong to the event is an inconsistency rather than a detail: `scheduled` or
 # `manual` on a diff event would otherwise be a way to borrow the full selection
@@ -371,6 +437,65 @@ def _selection_modules(
     return dependencies.selection_dotted(required)
 
 
+def qualification_key(category: str, group: str | None) -> str:
+    """Return the hosted-qualification key a classification is recorded under."""
+    return f"{category}:{group}" if category == "format-isolated" else category
+
+
+def hosted_qualification(category: str, group: str | None) -> dict | None:
+    """Return the hosted qualification recorded for a reduced classification."""
+    if category not in REDUCED_CATEGORIES:
+        return None
+    return HOSTED_QUALIFIED.get(qualification_key(category, group))
+
+
+def _qualification_block(
+    category: str, group: str | None, selected: list[str], modules: list[str],
+) -> dict:
+    """Return the qualification state of one derived selection.
+
+    A reduced category that has no hosted record is withheld rather than
+    activated: the block keeps the candidate selection it would have run, so a
+    reader sees the reduction the classifier proposed and the full suite the
+    required context actually ran.
+    """
+    not_reduced = {
+        "status": "not-reduced", "key": None, "evidence": None,
+        "candidate": None,
+    }
+    if category not in REDUCED_CATEGORIES:
+        return not_reduced
+    if not selected or set(selected) >= set(modules):
+        # Nothing narrower than the whole suite was derived, so there is no
+        # reduction to qualify.
+        return not_reduced
+    key = qualification_key(category, group)
+    evidence = hosted_qualification(category, group)
+    if evidence is None:
+        return {
+            "status": "awaiting-hosted-qualification",
+            "key": key,
+            "evidence": None,
+            "candidate": {
+                "mode": SELECTED_SELECTION,
+                "rule": CATEGORY_RULES[category],
+                "modules": list(selected),
+                "omitted": sorted(set(modules) - set(selected)),
+                "reason": (
+                    f"no hosted qualification is recorded for {key!r}, so the "
+                    "whole portable suite runs; the candidate closure is "
+                    "recorded and not executed"
+                ),
+            },
+        }
+    return {
+        "status": "hosted-qualified",
+        "key": key,
+        "evidence": dict(evidence),
+        "candidate": None,
+    }
+
+
 def _as_bool(value: object) -> bool | None:
     if isinstance(value, bool):
         return value
@@ -437,8 +562,15 @@ def derive_selection(
     This is the single source of truth: the classifier writes it, and the
     validator recomputes it from the recorded changed paths, so a manifest that
     claims a different selection than its own classification is refused.
+
+    A reduced classification is only narrowed when it carries a hosted
+    qualification record. Until then the whole suite runs and the block records
+    the candidate selection that was withheld. A new format group is therefore
+    conservative on the day it is added.
     """
+    paths = set(paths)
     modules = portable_modules(root)
+    group = graph_for(root).group_for(paths) if category == "format-isolated" else None
     if category == "site-only":
         return {
             "mode": SITE_ONLY_SELECTION,
@@ -447,13 +579,18 @@ def derive_selection(
             "omitted": list(modules),
             "command": None,
             "discovery": None,
+            "qualification": _qualification_block(
+                category, group, [], modules,
+            ),
         }
     selected: list[str] = []
     if category in REDUCED_CATEGORIES:
         selected = _selection_modules(category, paths, root)
-    if category not in REDUCED_CATEGORIES or not selected or set(selected) >= set(modules):
+    qualification = _qualification_block(category, group, selected, modules)
+    if qualification["status"] != "hosted-qualified":
         # The whole suite stays the answer when the classification requires it,
-        # or when the closure happens to be every module anyway.
+        # when the closure is every module anyway, or when this category has not
+        # passed its hosted qualification.
         return {
             "mode": FULL_SELECTION,
             "rule": "full-suite",
@@ -461,6 +598,7 @@ def derive_selection(
             "omitted": [],
             "command": PORTABLE_DISCOVERY,
             "discovery": PORTABLE_DIRECTORY,
+            "qualification": qualification,
         }
     omitted = sorted(set(modules) - set(selected))
     return {
@@ -470,6 +608,7 @@ def derive_selection(
         "omitted": omitted,
         "command": SELECTION_RUNNER,
         "discovery": None,
+        "qualification": qualification,
     }
 
 
@@ -560,6 +699,7 @@ def build_manifest(
             "command": selection["command"],
             "modules": selection["modules"],
             "omitted": selection["omitted"],
+            "qualification": selection["qualification"],
             "basis": (
                 "tools/ci_test_dependencies.py reverse import closure plus the "
                 "contract tests; recomputed on validation"
@@ -890,6 +1030,56 @@ def validate_manifest(
         if rule != "site-licensing":
             fail("a site-only selection must record the 'site-licensing' rule")
 
+    # A reduced selection is only legitimate when it carries the hosted
+    # qualification record that activated it. Without this check, any edit to
+    # the classifier could narrow a required context that no hosted run has
+    # exercised, which is exactly what the record exists to prevent.
+    qualification = selection.get("qualification")
+    if not isinstance(qualification, dict):
+        fail("selection.qualification is missing or not an object")
+        qualification = {}
+    status = qualification.get("status")
+    if status not in QUALIFICATION_STATUSES:
+        fail(f"selection.qualification.status {status!r} is not a known state")
+    if mode == SELECTED_SELECTION and status != "hosted-qualified":
+        fail(
+            "a selected selection requires a hosted qualification record; its "
+            f"status is {status!r}. An unqualified category must run the whole "
+            "portable suite."
+        )
+    if status == "hosted-qualified" and mode != SELECTED_SELECTION:
+        fail("a hosted qualification may only be recorded for a selected selection")
+    if status == "awaiting-hosted-qualification":
+        if mode != FULL_SELECTION:
+            fail("a category awaiting hosted qualification must run the full matrix")
+        candidate = qualification.get("candidate")
+        if not isinstance(candidate, dict):
+            fail("an unqualified category must record the candidate selection "
+                 "it withheld")
+        elif candidate.get("mode") != SELECTED_SELECTION:
+            fail("the withheld candidate must be a selected-portable-modules "
+                 "selection")
+    if status == "hosted-qualified":
+        evidence = qualification.get("evidence")
+        if not isinstance(evidence, dict):
+            fail("a hosted qualification must record its evidence")
+        else:
+            for field in (
+                "qualified_at", "category", "rule", "qualification_pull_request",
+                "head", "workflow_run", "evidence",
+            ):
+                if not evidence.get(field):
+                    fail(f"a hosted qualification must record {field!r}")
+            if not SHA.fullmatch(str(evidence.get("head") or "")):
+                fail("a hosted qualification must record the head revision it ran")
+            if not str(evidence.get("workflow_run") or "").startswith(
+                "https://github.com/"
+            ):
+                fail("a hosted qualification must record the workflow run that "
+                     "produced it")
+            if evidence.get("category") != category:
+                fail("a hosted qualification must match the classification category")
+
     # Nothing unresolved and nothing that fell back may reduce coverage, and a
     # reduced classification may not be served by the full suite either: the
     # manifest must describe the selection its own classification implies.
@@ -946,6 +1136,9 @@ def validate_manifest(
         if expected["rule"] != rule:
             fail(f"selection.rule {rule!r} disagrees with the rule this "
                  f"classification uses ({expected['rule']!r})")
+        if expected["qualification"] != qualification:
+            fail("selection.qualification disagrees with the hosted qualification "
+                 "record this classification carries")
 
     if event in ("schedule", "workflow_dispatch"):
         if mode != FULL_SELECTION or full is not True:
@@ -1028,6 +1221,8 @@ def _summary(manifest: dict) -> str:
     modules = selection.get("modules") or []
     omitted = selection.get("omitted") or []
     mode = selection.get("mode")
+    qualification = selection.get("qualification") or {}
+    candidate = qualification.get("candidate") or {}
     if mode == FULL_SELECTION:
         executed = f"all {len(modules)} portable modules (whole-suite discovery)"
     elif mode == SELECTED_SELECTION:
@@ -1048,6 +1243,13 @@ def _summary(manifest: dict) -> str:
         + ")",
         f"- Reason: {classification.get('reason')}",
         f"- Selection: `{mode}` via rule `{selection.get('rule')}`",
+        f"- Hosted qualification: `{qualification.get('status')}`"
+        + (f" (`{qualification.get('key')}`)" if qualification.get("key") else "")
+        + (
+            f"; withheld candidate: {len(candidate.get('modules') or [])} "
+            "module(s), none executed"
+            if candidate else ""
+        ),
         f"- Executed: {executed}",
         f"- Intentionally omitted: {len(omitted)} portable module(s)"
         + (f" — e.g. {', '.join(omitted[:5])}" if omitted else ""),

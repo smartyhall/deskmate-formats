@@ -445,6 +445,15 @@ The initial supplemental receipt contract (schema version 1) includes:
   than inferred. Hosted artifact upload, download and manifest validation are
   unverified by construction and stay with the integration reviewer; no hosted
   workflow was dispatched.
+- [CI-OPT-003 hosted qualification and activation gate](freebuff-ci-opt-003-20261213-hosted-qualification.json)
+  — receipt for the round that resolved the activation-before-qualification
+  finding on [CI-OPT-003](../../research/ci-opt-003-selective-testing-20261207.md#15-hosted-qualification-and-the-activation-gate--2026-12-13).
+  Records two disposable stacked qualification pull requests (#286 documentation
+  prose, #287 Draw) whose ordinary pull-request workflows ran 18 of 170 modules
+  (545 tests) and 25 of 170 (554 tests) in all four required contexts, the
+  classifier gate that activates a reduction only when such a run is recorded,
+  138 focused tests, a 15/15 complete replay and seven local scenarios; token,
+  credit and allowance figures remain unknown and absent rather than inferred.
 - [CI-OPT-003 review correction and selective-execution qualification](freebuff-ci-opt-003-20261210-correction.json)
   — receipt for the round that integrated `main` `c2be275` and closed the
   parent-initializer, replay-availability and mutation-timeout findings on

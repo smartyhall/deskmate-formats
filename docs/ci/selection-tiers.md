@@ -25,10 +25,11 @@ two operating systems and both interpreters.
 | Your diff touches | Category | What runs |
 | --- | --- | --- |
 | only `website/`, `docs/site/` or the two reference workflows | `site-only` | no portable module; REUSE runs in all four contexts |
-| only `docs/**/*.md` that the site does not publish | `documentation-prose` | 16 documentation-consumer and contract modules |
-| only `docs/**/*.md` that the site publishes (`docs/site/page-map.json` `source`) | `documentation-article` | the same 16 modules; the summary records that a published page changed |
-| only one qualified format group's modules, or that group's own tests | `format-isolated` | that group's reverse import closure plus contract tests (13–43 modules) |
-| anything else | `mixed` / `non-site` | the whole 165-module inventory |
+| only `docs/**/*.md` that the site does not publish | `documentation-prose` | 18 documentation-consumer and contract modules (hosted-qualified) |
+| only `docs/**/*.md` that the site publishes (`docs/site/page-map.json` `source`) | `documentation-article` | the whole 172-module inventory; the same 18-module closure is recorded and withheld, because the article tier is not yet hosted-qualified |
+| only one format group's modules, or that group's own tests | `format-isolated` | the group's closure plus contract tests, **only for a group with a live hosted record**; no group has one today |
+| only a format group's modules | `format-isolated` | the whole 172-module inventory; the group's closure is recorded and withheld |
+| anything else | `mixed` / `non-site` | the whole 172-module inventory |
 
 The qualified groups are `calendar`, `addressbook`, `telecom`, `draw`, `filer`,
 `worksheet`, `text`, `corkboard` and `print-companion`, with their source prefixes in
@@ -36,14 +37,33 @@ The qualified groups are `calendar`, `addressbook`, `telecom`, `draw`, `filer`,
 listed: adding an import of a format module to any test automatically adds that test
 to the group's selection.
 
+## A category runs less only after hosted qualification
+
+Classification is not activation. `tools/ci_scope.py` narrows a category only
+when `HOSTED_QUALIFIED` holds a record for it, and each record cites the
+qualification pull request, the head it ran and its evidence document. A reduced
+category without a record runs the whole inventory and records the closure it
+would have run in `selection.qualification.candidate`. The manifest validator
+refuses a reduced mode whose qualification status is not `hosted-qualified`.
+
+As of 2026-12-13 that set is `documentation-prose` alone. The `draw` group passed
+the procedure and then failed its closure at the merged head, so its record moved
+to `WITHDRAWN_QUALIFICATIONS` with the reason and the run that once qualified it.
+The other documentation tier and all nine format groups derive their closure but
+run everything until each has its own live record; the
+[procedure](hosted-qualification-procedure.md) says how one is added and
+[the evidence](../evidence/ci-opt-003-hosted-qualification-20261213.json) holds
+the runs that exist.
+
 ## What is never reduced
 
 Fixtures (`tests/fixtures/**`), deleted or renamed-away modules, shared modules
 (`database.py`, `interchange.py`, `graphics.py`, …), Supervisor code, packaging
 (`pyproject.toml`, `MANIFEST.in`), CI infrastructure, licensing and governance files,
 published structured data (`docs/evidence/**`, `format-readiness-matrix.json`), mixed
-campaigns, unknown paths and every classification failure. These run the full suite
-by design. Seeing "full suite" for one of them is correct, not a misclassification.
+campaigns, unknown paths, every classification failure and every category without a
+hosted qualification record. These run the full suite by design. Seeing "full suite"
+for one of them is correct, not a misclassification.
 
 ## Reading the job summary
 
@@ -51,6 +71,8 @@ The **changes** job and each required context print:
 
 - category, tier and group, with a one-sentence reason;
 - the mode and the rule that produced it;
+- the hosted qualification status, and the withheld candidate when a reduction
+  was not activated;
 - how many modules run, and how many were intentionally omitted (with examples);
 - which mandatory checks run (REUSE, repository audit, packaging/install);
 - whether the observer and MCP suites run;
@@ -73,9 +95,9 @@ A reduced run also lists every selected and every omitted module in the
 
 ## For producing agents
 
-- If your campaign changes one format group and its tests, expect a reduced run. If
-  you also change documentation, a fixture or a shared module, expect the full
-  suite — that is the intended outcome and not something to work around.
+- If your campaign changes documentation prose, expect a reduced run. Any format
+  group, a documentation article, a fixture or a shared module runs the full suite —
+  that is the intended outcome and not something to work around.
 - Do not add a test that reaches code through a computed import or a computed path
   and assume it will be selected. `tools/ci_test_dependencies.py` marks such tests as
   required by every selection; if it cannot see the dependency, the inventory will
@@ -91,7 +113,9 @@ A reduced run also lists every selected and every omitted module in the
 - Never describe a reduced run as "the full suite passed". The job summary says
   which modules ran; reuse that wording.
 - `docs/research/ci-opt-003-selective-testing-20261207.md` records what is qualified
-  and what is not. Hosted behaviour remains the integration reviewer's check.
+  and what is not, and
+  [`docs/evidence/ci-opt-003-hosted-qualification-20261213.json`](../evidence/ci-opt-003-hosted-qualification-20261213.json)
+  holds the hosted runs. A category without a record runs the whole suite.
 
 ## Selected-runner import semantics
 

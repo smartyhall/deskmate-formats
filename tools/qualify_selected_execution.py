@@ -72,22 +72,24 @@ def scenarios() -> list[dict]:
         {
             "name": "documentation-article",
             "paths": [article_source()],
-            "expect": "selected",
+            "expect": "hosted-unqualified",
         },
         {
             "name": "calendar-format",
             "paths": [CALENDAR_SOURCE],
-            "expect": "selected",
+            "expect": "hosted-unqualified",
         },
         {
+            # Draw passed a hosted qualification at 217047b and was withdrawn
+            # again when origin/main a47bb6c made its closure fail one test.
             "name": "draw-format",
             "paths": [DRAW_SOURCE],
-            "expect": "selected",
+            "expect": "hosted-unqualified",
         },
         {
             "name": "changed-test-reverse-dependency",
             "paths": [TELECOM_TEST],
-            "expect": "selected",
+            "expect": "hosted-unqualified",
             "required_modules": [
                 "tests.portable.test_telecom_fatdisk",
                 "tests.portable.test_telecom_verify_transfer",
@@ -104,8 +106,11 @@ def scenarios() -> list[dict]:
             "expect": "refused",
         },
         {
+            # A qualified category whose manifest drops the omitted list no
+            # longer accounts for every portable module, so validation refuses it
+            # before the runner starts.
             "name": "inconsistent-manifest",
-            "paths": [CALENDAR_SOURCE],
+            "paths": [DRAW_SOURCE],
             "override": {"selection": {"omitted": []}},
             "expect": "validate-refused",
         },
@@ -253,6 +258,20 @@ def main(argv: list[str] | None = None) -> int:
         if scenario["expect"] != "validate-refused" and record["exit_code"] != expected_exit:
             problems.append(
                 f"exit {record['exit_code']}, expected {expected_exit}")
+        if scenario["expect"] == "hosted-unqualified":
+            # The reduction is withheld, not activated: the required context runs
+            # the whole suite and the manifest records the candidate closure.
+            if record["mode"] != ci_scope.FULL_SELECTION:
+                problems.append(
+                    f"expected the full suite, got {record['mode']!r}")
+            withheld = (
+                (manifest["selection"].get("qualification") or {})
+                .get("candidate") or {}
+            )
+            if not withheld.get("modules"):
+                problems.append("no withheld candidate selection was recorded")
+            record["withheld_candidate_modules"] = len(
+                withheld.get("modules") or [])
         if scenario["expect"] == "selected":
             if record["selected_lines"] != record["selected_modules"]:
                 problems.append("selected module count does not match the manifest")

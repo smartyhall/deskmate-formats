@@ -29,13 +29,27 @@ decodes timed-out output and separates an assertion failure from a timeout, an
 execution error and an unavailable environment. Local selective execution is
 demonstrated through the validated runner: a Draw change selected 25 of 170
 modules (552 tests) and a changed telecom helper selected 15 (404 tests), while
-full-suite, malformed and inconsistent manifests were refused. Only CPython 3.13
-on Windows was exercised, `test_supervisor_s2_live` still blocks documentation
-and Calendar selections on this host, and hosted reduced execution is **not**
-qualified; [the hosted procedure](docs/ci/hosted-qualification-procedure.md) must
-pass in all four required contexts before reduced routing is described as
-qualified, and the conservative full-suite fallback stays in force. Nothing is
-merged.
+full-suite, malformed and inconsistent manifests were refused.
+
+Hosted qualification was performed on 2026-12-13 with disposable stacked pull
+requests that targeted this branch and were never merged. A documentation-prose
+change ([#286](https://github.com/smartyhall/deskmate-formats/pull/286)) ran 18 of
+170 modules and 545 tests in all four required contexts with every mandatory
+check green ([run 49053524685](https://github.com/smartyhall/deskmate-formats/actions/runs/49053524685));
+a Draw change ([#287](https://github.com/smartyhall/deskmate-formats/pull/287))
+ran 25 of 170 modules and 554 tests the same way. Classification alone no longer
+reduces coverage: `tools/ci_scope.py` narrows a category only when a
+`HOSTED_QUALIFIED` record cites such a run, and the manifest validator refuses a
+reduced mode without one. The Draw record was then **withdrawn**, because
+the merged head makes its 25-module closure fail `test_preservation` after
+`test_input_delivery` in one process; it is kept in `WITHDRAWN_QUALIFICATIONS`
+with the reason and its run, and the group runs the whole inventory again. Every
+other reduced category — the article tier and all nine format groups — likewise
+runs the whole inventory while recording the closure it withheld as a candidate.
+Only CPython 3.13 on Windows was available locally. The conservative fallback,
+the four required contexts, the reviewed action pins, the nightly and manual full
+runs and [the hosted procedure](docs/ci/hosted-qualification-procedure.md) are
+unchanged, and nothing is merged.
 
 ## CI artifact actions — reviewed migration — 2026-12-08
 

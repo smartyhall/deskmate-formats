@@ -677,3 +677,129 @@ CPython 3.13.17 on Windows, `PYTHONPATH=src`, campaign virtual environment:
 Only CPython 3.13 was available on this host, so the Python 3.14 matrix legs and
 the Ubuntu legs were not exercised locally. That limitation is unchanged from the
 earlier revision and is not a claim about those contexts.
+
+## 15. Hosted qualification and the activation gate — 2026-12-13
+
+Section 14.6 is superseded by this section. It described hosted qualification as
+pending while the workflow already ran reduced selections, which the 2026-12-12
+independent review held as activation before qualification.
+
+### 15.1 The defect
+
+`.github/workflows/ci.yml` gated the full-inventory step off whenever the
+classifier returned `selected-portable-modules`. A green full run of the pull
+request proved nothing about that path, and nine reduced categories — both
+documentation tiers and eight format groups — would have activated on merge with
+no hosted evidence for any of them. The review asked for either hosted
+qualification first, or full required-context execution for every unqualified
+category.
+
+### 15.2 Both remedies
+
+Both were done, because either alone leaves a gap.
+
+**Hosted qualification.** Two disposable stacked pull requests were opened
+against `freebuff/ci-opt-003-selective-testing` (not `main`), marked draft, and
+never merged. Each carries one genuine change confined to one category, so the
+ordinary pull-request workflow classifies a reduced selection and runs it on all
+four required contexts. No workflow was dispatched, no override input was used,
+and the workflow definition is the one reviewed at `e218cd0`.
+
+| Category | Qualification PR | Head | Workflow run | Classification | Selected / omitted | Tests per context | Four contexts |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `documentation-prose` | [#286](https://github.com/smartyhall/deskmate-formats/pull/286) | `0c70c59` | [49053524685](https://github.com/smartyhall/deskmate-formats/actions/runs/49053524685) | `documentation-consumers`, `selected-portable-modules` | 18 / 152 of 170 | 545 | all success |
+| `format-isolated` group `draw` | [#287](https://github.com/smartyhall/deskmate-formats/pull/287) | `217047b` | [49053528731](https://github.com/smartyhall/deskmate-formats/actions/runs/49053528731) | `format-import-closure`, `selected-portable-modules` | 25 / 145 of 170 | 554 | all success |
+
+In both runs, in every one of the four contexts, the log shows the manifest
+validation line, the `Selected scope: N of M portable modules` line, every
+`selected:` and `omitted:` path, and `OK`. The full-inventory step is `skipped`,
+which is the reduction under test. REUSE, build, install, import and CLI check,
+deployment-script tests (31), static analysis and the repository audit are
+`success` in all eight contexts. Full detail, including the module inventories
+and each step conclusion, is in
+[`docs/evidence/ci-opt-003-hosted-qualification-20261213.json`](../evidence/ci-opt-003-hosted-qualification-20261213.json).
+
+**The Draw qualification was withdrawn the same day.** Passing the procedure is
+necessary but not sufficient: the reduction must also be safe at the head that
+would carry it. Integrating `origin/main` `a47bb6c` (PR #284) made the 25-module
+Draw closure fail one test deterministically:
+`test_preservation.DetectionTest.test_plain_text_requires_explicit_selection`
+finds its in-process CLI capture empty when `test_input_delivery` ran earlier in
+the same process. The other 24 modules pass without that one, and the whole
+inventory is green in CI, so the defect is an interaction inside the reduced
+scope, not a failure of the module itself. `HOSTED_QUALIFIED` therefore has no
+`format-isolated:draw` entry. `WITHDRAWN_QUALIFICATIONS` keeps the run, the head
+and the reason, and the group runs the whole inventory again until the
+interaction is fixed and a hosted run of the group is green at that fix.
+
+**Activation gate.** Classification alone no longer narrows a required context.
+`tools/ci_scope.py` holds a `HOSTED_QUALIFIED` record keyed by category (and by
+group for a format), and `derive_selection` narrows only when that record exists.
+Every other reduced category runs the whole inventory and records the closure it
+withheld in `selection.qualification.candidate`. The manifest validator refuses a
+`selected-portable-modules` mode whose status is not `hosted-qualified`, refuses
+a hosted record that does not cite its head and run, and refuses a withheld
+candidate that was dropped. A category therefore cannot be activated by
+classifying a diff: it is activated by a reviewed record that cites a hosted run.
+
+### 15.3 What the runs prove, and what they do not
+
+Demonstrated: reduced execution on `ubuntu-latest` and `windows-latest` with
+Python 3.13 and 3.14, through the real workflow, with the same four required
+context names, the same artifact contract, the same mandatory checks, and the
+full-suite fallback still in force for everything else. Also demonstrated, by
+withdrawing Draw: the gate is not ceremonial, and a qualification that stops
+holding at a later head stops reducing coverage. Not demonstrated: the article
+tier and all nine format groups, which keep the full suite.
+
+### 15.4 Categories that remain unqualified
+
+| Category | What a diff runs now | Why |
+| --- | --- | --- |
+| `documentation-article` | whole inventory; the 18-module closure is recorded as a withheld candidate | no hosted run of a published-article diff; its closure is already qualified through prose, but a separate record is required |
+| `format-isolated`: `calendar`, `addressbook`, `telecom`, `filer`, `worksheet`, `text`, `corkboard`, `print-companion`, `draw` | whole inventory; each closure (16–49 modules) is recorded as a withheld candidate | no hosted run for these groups, and the Draw record was withdrawn after the merged head broke its closure |
+| `site-only`, `mixed`, `non-site`, `unknown`, `scheduled`, `manual` | unchanged | site-only runs licensing only; the rest run the whole suite by design |
+
+A withheld candidate is data, never execution. It shows the closure the
+classifier derived and what a future qualification would run.
+
+### 15.5 Enforced and covered
+
+The gate is enforced in `derive_selection` and `validate_manifest`, so it holds
+for the classifier job, for each of the four required contexts, and for the local
+harness. Regression coverage in
+`tests/portable/test_ci_selection_manifest.py`:
+
+- a format group with a hosted record selects its closure;
+- a format group without one runs the full suite and records the candidate;
+- a qualified category records the head and the workflow run it cites;
+- a selected mode without a hosted record is refused;
+- a hosted record without its run or head is refused;
+- a withheld candidate cannot be dropped;
+- the article tier keeps the full suite while recording the prose tier's closure.
+
+### 15.6 Verification record (2026-12-13)
+
+Integrated `origin/main` at `a47bb6c` (PR #281 and #284) before these numbers.
+The hosted runs used the 170-module inventory at `e218cd0`; the merged branch now
+has 172 portable modules.
+
+| Check | Result |
+| --- | --- |
+| focused CI tests (`test_ci_scope`, `test_ci_test_dependencies`, `test_ci_selection_replay`, `test_ci_selection_mutation_check`, `test_ci_selection_manifest`, `test_ci_workflows`, `test_ci_selected_runner`) | **140 tests, OK** |
+| `ruff check src tests/portable tools` | **all checks passed** |
+| `tools/audit_repository.py` | **exit 0** |
+| `reuse lint` | **compliant** |
+| replay | **15 of 15 pass**, `complete` and `qualified` true |
+| local selected-execution harness | every requested scenario meets its expectation; no reduced scope executes locally on this head, because the only qualified category's 18 modules include `test_supervisor_s2_live`, which blocks on this host |
+| draw mutation control | re-run before the withdrawal: baseline passed, mutated run `assertion-failure` → **detected** |
+| hosted reduced execution | **qualified for `documentation-prose` only**; Draw was qualified and withdrawn |
+| full portable suite locally | not run; the hosted matrix runs it |
+
+Only CPython 3.13 was available locally, so the 3.14 and Ubuntu legs remain
+hosted-only. The Article tier and all nine format groups are unqualified by every
+measure in this section, and the conservative fallback covers them.
+
+Nothing is merged. Branch protection, required check configuration and merge
+authority are unchanged, and the integration decision stays with the independent
+reviewer.
