@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff coding agent (desktop client, local filesystem and shell tools)",
+  "campaign_id": "lab-maintenance-001",
+  "checkpoint": "build-tree-review-correction",
+  "observed_at_utc": "2026-12-12",
+  "observed_at_note": "Host date 2026-12-12; the exact UTC instant is not exposed to the agent tools.",
+  "git_revision": "b12add21b0dbb2d3b68d200680ba1e628093fe32",
+  "git_revision_note": "The reviewed head this checkpoint corrects. Its own commits are made on top of it, so a receipt cannot contain the commit it is committed in.",
+  "execution_mode": "dedicated provider worktree on one Windows 10 laboratory host; local shell tools; a disposable built wheel installed into a temporary target directory; focused portable tests in three import layouts; no emulator launched, no reservation taken or released, no sealed baseline modified, no module installed into the shared controller, no hosted CI polled, nothing merged",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools; recorded as unknown rather than inferred.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "python 3.13.17; python -m build; pip; unittest; ruff; REUSE 6.3.0; repository audit",
+    "detail": "The reviewed head exported with git archive, its wheel built in place so src/deskmate_formats.egg-info exists, the wheel installed into a temporary target, the synthetic installation and checkout fixtures in the portable tests, the reviewed installed tree (read only) and the campaign report and sanitized evidence."
+  },
+  "coverage": "Reconciliation with the 2026-12-12 review: reproduction of the four hosted failures in the built-checkout and installed-wheel layouts; reproduction of checkout-generated egg-info answering for the installation; metadata enumeration and classification (wheel, editable, source-tree); a non-qualifying checkout for build-tree and editable claims; fail-closed ambiguous identities; report, sanitized evidence and this receipt.",
+  "attribution_limits": "One Windows 10 host and one interpreter were qualified. The built wheel was installed only into a temporary target directory, never into the shared controller. The four hosted failures were reproduced from the repository's own build and install procedure, not from the hosted log itself; Python 3.14 was not available locally and was not run. Token, credit and allowance figures were not observable and are absent rather than inferred.",
+  "status": "corrections complete for local verification; handed to independent review, not merged",
+  "measurements": [
+    {"name": "hosted_failing_tests_reproduced", "value": 4, "unit": "tests", "scope": "campaign", "semantics": "absolute", "observed_at": "build-tree-review-correction", "reset_boundary": null},
+    {"name": "metadata_kind_regressions_added", "value": 4, "unit": "tests", "scope": "campaign", "semantics": "delta", "observed_at": "build-tree-review-correction", "reset_boundary": null},
+    {"name": "provenance_tests_passing", "value": 27, "unit": "tests", "scope": "campaign", "semantics": "absolute", "observed_at": "build-tree-review-correction", "reset_boundary": null},
+    {"name": "focused_laboratory_tests_passing", "value": 49, "unit": "tests", "scope": "campaign", "semantics": "absolute", "observed_at": "build-tree-review-correction", "reset_boundary": null},
+    {"name": "import_layouts_exercised", "value": 3, "unit": "layouts", "scope": "campaign", "semantics": "absolute", "observed_at": "build-tree-review-correction", "reset_boundary": null},
+    {"name": "installed_controller_reinstalled", "value": 0, "unit": "installations", "scope": "host", "semantics": "delta", "observed_at": "build-tree-review-correction", "reset_boundary": null},
+    {"name": "emulator_launches", "value": 0, "unit": "launches", "scope": "campaign", "semantics": "delta", "observed_at": "build-tree-review-correction", "reset_boundary": null},
+    {"name": "laboratory_resources_reserved_or_released", "value": 0, "unit": "reservations", "scope": "host", "semantics": "delta", "observed_at": "build-tree-review-correction", "reset_boundary": null}
+  ],
+  "measurement_note": "The 49 passing tests are tests.portable.test_lab_cli, tests.portable.test_lab_provenance and tests.portable.test_86box_launch; 27 are the provenance module, run in an unbuilt checkout, a built checkout containing src/deskmate_formats.egg-info, and the built wheel installed with no src on the path. Ruff, reuse lint and tools/audit_repository.py also passed. Before the correction, the built checkout reported verdict verified with origins.kind installed; after it, the same tree reports checkout with distribution.metadata_kind source-tree. No installation was replaced.",
+  "private_evidence": "The private registry contents, controller token file, rollback copy and the detached build tree remain outside Git. Published results are digests, counts and dispositions only."
+}

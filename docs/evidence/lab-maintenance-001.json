@@ -96,7 +96,7 @@
     "qualifying_verdicts": ["verified"],
     "checks": ["modules_present", "entry_point", "origins_consistent", "no_shadow_installation", "matches_source", "matches_expected_digest"],
     "exit_codes": {"0": "every check passed", "3": "the installation is the problem", "2": "ordinary CLI refusal"},
-    "tests": 23,
+    "tests": 27,
     "installed_controller_invocation": "run the installed interpreter from outside a checkout with PYTHONPATH unset; python -I -m deskmate_formats.lab.cli preflight --source <reviewed checkout>; require verdict: verified and origins.kind: installed",
     "review_revision": {
       "finding": "Codex P2 at provenance.py:40: the six-module digest omitted observer.process_health and supervisor.process_tree, so a current lab package with a stale dependency reported a match; independent review held the change on the same point",
@@ -122,6 +122,39 @@
       "branch_versus_installed": {"differences": ["lab/cli.py", "lab/resources.py"], "missing": ["lab/provenance.py"], "unexpected": []},
       "installed_for_the_comparison": false,
       "notes": "the whole-package identity, stale, missing and unexpected module detection and empty sys.path handling are unchanged; the branch digest changed from 9f872fbd because lab/provenance.py changed again"
+    },
+    "build_tree_revision": {
+      "review_dated": "2026-12-12",
+      "reviewed_head": "b12add21b0dbb2d3b68d200680ba1e628093fe32",
+      "hosted_failure": "all four required matrix contexts failed the same four tests: test_a_built_checkout_cannot_verify_the_installation, test_report_matches_a_built_checkout_but_does_not_qualify_the_installation, test_expected_digest_is_compared_and_mismatch_is_reported and test_a_matching_checkout_cannot_qualify_a_stale_installation",
+      "hosted_layout_reproduced": "git archive of the reviewed head, python -m build --wheel (which wrote src/deskmate_formats.egg-info), pip install --no-deps --target, then python -m unittest tests.portable.test_lab_provenance from the repository root: the four tests failed as reported, three with verdict verified and one with inventory-only",
+      "root_cause": "the hosted suite imports the installed wheel, not the checkout, so the four tests asserted a checkout they did not control; independently, a checkout import selects src/deskmate_formats.egg-info, whose package location is the imported package, and the origin check read that agreement as an installed controller",
+      "measured_before_correction": "PYTHONPATH=src preflight in the built tree reported verdict verified, origins.kind installed and same_installation true",
+      "correction": "every reachable metadata unit is enumerated and classified as wheel, editable or source-tree; only a wheel unit that records the imported package yields installed; a build-tree or editable unit that names the imported package yields checkout; competing kinds fail closed as ambiguous; the stale-installation comparison uses a wheel unit only",
+      "origin_kinds": ["installed", "checkout", "ambiguous", "inconsistent"],
+      "qualifying_origin": "installed",
+      "regressions": [
+        "metadata units are classified apart",
+        "a build-tree claim cannot make a checkout installed",
+        "an editable installation cannot qualify the controller",
+        "competing wheel and build-tree claims for one package fail closed",
+        "a genuine installed wheel still verifies",
+        "a build-tree checkout with a stale installed wheel reports checkout and names the stale module"
+      ],
+      "layouts_exercised": [
+        "unbuilt checkout on PYTHONPATH",
+        "built checkout containing src/deskmate_formats.egg-info on PYTHONPATH",
+        "built wheel installed, with no src directory on the path"
+      ],
+      "tests_run": 49,
+      "provenance_tests": 27,
+      "checks": ["focused portable tests", "ruff", "reuse lint", "tools/audit_repository.py"],
+      "branch_identity_measured": {"modules": 147, "installation_digest": "e39042c59f71c5ae1f9a865f07414666cc79720f9c8072b88cc2c0a840d032c5"},
+      "installed_identity_measured": {"modules": 146, "installation_digest": "8102324a59e944f4f05a0d81b126a63566b022e2bd5562b7f6af0751c9695163"},
+      "branch_versus_installed": {"differences": ["lab/cli.py", "lab/resources.py"], "missing": ["lab/provenance.py"], "unexpected": []},
+      "installed_into_shared_controller": false,
+      "native_work": false,
+      "notes": "the whole-package identity, stale, missing and unexpected module detection, empty sys.path handling, mixed-case branch rule and private-location protections are unchanged; the branch digest changed from 63e3cb9f because lab/provenance.py and the tests changed again"
     }
   },
   "unresolved": [

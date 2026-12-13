@@ -58,6 +58,20 @@ The initial supplemental receipt contract (schema version 1) includes:
   provenance), ruff, `reuse lint` over 2,627 files and the repository audit; zero
   installations, emulator launches or reservations. Token, credit and allowance
   figures remain unknown and absent rather than inferred.
+- [Laboratory maintenance 001 build-tree correction](freebuff-lab-maintenance-001-20261212-review.json)
+  — receipt for the second review-correction checkpoint on
+  [installed controller reconciliation](../../research/lab-maintenance-001.md#13-second-review-revision--build-tree-metadata-is-not-an-installation).
+  The four hosted failures were reproduced with the repository's own build-and-install
+  procedure: the required suite imports the installed wheel, not the checkout, and a
+  built checkout selected its own `src/deskmate_formats.egg-info`, which reported
+  `verified` while naming only the source tree. Metadata units are now enumerated and
+  classified as wheel, editable or source-tree; only a wheel unit that records the
+  imported package can qualify the controller, competing claims fail closed, and the
+  stale-installation comparison uses a wheel unit only. Measurements are the 49
+  focused tests (27 provenance) in three import layouts, ruff, `reuse lint` and the
+  repository audit; zero installations, emulator launches or reservations. Python
+  3.14 was not available locally and was not run. Token, credit and allowance figures
+  remain unknown and absent rather than inferred.
 - [Concurrent emulator laboratory 004 second review corrections](freebuff-concurrent-lab-004-20261204-review-corrections.json)
   — receipt for the second independent-review round on the
   [report 004](../../research/concurrent-emulator-laboratory-004.md#12-second-review-correction-2026-12-04)

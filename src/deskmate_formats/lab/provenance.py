@@ -19,6 +19,15 @@ process-tree state. A list of six laboratory modules reported a matching
 controller while a stale copy of either dependency was installed. Walking the
 package cannot forget a module that a later change adds.
 
+Metadata is part of the identity, and metadata is easy to get wrong. ``python -m
+build`` writes ``src/deskmate_formats.egg-info`` beside the source, and that unit
+names the checkout, so comparing it with the imported checkout agrees with itself
+while proving nothing about the installation a launch would run. Every reachable
+metadata unit is therefore enumerated and classified: only a wheel installation
+can qualify the controller; build-tree and editable metadata are named and kept
+non-qualifying, and two units that claim the imported package and disagree fail
+closed.
+
 It reads files only. It opens no registry, takes no reservation, starts no
 emulator and uses no network, so a campaign can run it before it reserves
 anything. Version strings are not evidence: two installations with one version can
@@ -202,23 +211,142 @@ def module_origins(package):
     return origins
 
 
-def installed_package(distribution, imported=None):
-    """The package directory the distribution metadata records, when it exists.
-
-    This is the controller a launch would run. It is reported apart from the
-    imported package so a source-tree run can show that it checked nothing but
-    itself, and so a stale installation beside the checkout is named.
-    """
-    recorded = distribution.get("package_location")
-    if not recorded:
-        return None
-    path = Path(recorded)
+def _same(left, right):
+    """Whether two recorded locations name one directory."""
+    if left is None or right is None:
+        return False
     try:
-        if imported is not None and path.resolve() == Path(imported).resolve():
-            return None
+        return Path(left).resolve() == Path(right).resolve()
     except OSError:
-        return None
-    return path if (path / "__init__.py").is_file() else None
+        return False
+
+
+def metadata_kind(distribution):
+    """What one metadata unit describes: a wheel, an editable install or a build tree.
+
+    A wheel installation is the only kind that proves what a launch runs. An editable
+    installation runs the source tree through a path hook, and ``python -m build``
+    writes a ``.egg-info`` directory beside the source; both name the checkout the
+    interpreter imported, so either would let a checkout agree with itself. The
+    kind is read from the metadata itself: an editable marker in ``direct_url.json``,
+    then the metadata directory suffix, with a ``RECORD`` member as a last signal.
+    """
+    raw = distribution.read_text("direct_url.json")
+    if raw:
+        try:
+            parsed = json.loads(raw)
+        except ValueError:
+            parsed = {}
+        info = parsed.get("dir_info") if isinstance(parsed, dict) else None
+        if isinstance(info, dict) and info.get("editable") is True:
+            return "editable"
+    path = getattr(distribution, "_path", None)
+    name = "" if path is None else Path(path).name
+    if name.endswith(".egg-info"):
+        return "source-tree"
+    try:
+        files = distribution.files or ()
+    except (OSError, ValueError):
+        files = ()
+    if name.endswith(".dist-info") or any(item.name == "RECORD" for item in files):
+        return "wheel"
+    # Unrecognised metadata cannot prove an installation, so it fails closed by
+    # being treated as a build tree.
+    return "source-tree"
+
+
+def _metadata(distribution):
+    """The directories one metadata unit names, without reading the package."""
+    try:
+        location = Path(distribution.locate_file("")).resolve()
+    except (OSError, TypeError):
+        location = None
+    try:
+        recorded = Path(distribution.locate_file(PACKAGE)).resolve()
+    except (OSError, TypeError):
+        recorded = None
+    return {
+        "version": distribution.version,
+        "metadata_kind": metadata_kind(distribution),
+        "location": None if location is None else str(location),
+        "package_location": None if recorded is None else str(recorded),
+    }
+
+
+def _units(name=DISTRIBUTION):
+    """Every metadata unit this interpreter can reach, once, in path order."""
+    found, seen = [], set()
+    for distribution in importlib.metadata.distributions(name=name):
+        try:
+            item = _metadata(distribution)
+        except (OSError, ValueError):
+            continue
+        key = (item["version"], item["metadata_kind"], item["location"],
+               item["package_location"])
+        if key in seen:
+            continue
+        seen.add(key)
+        found.append((distribution, item))
+    return found
+
+
+def distribution_candidates(name=DISTRIBUTION):
+    """Every reachable metadata unit, as reportable dictionaries.
+
+    ``importlib.metadata.distribution`` returns only the first unit on the path. A
+    built checkout puts its own metadata first, so the installation would be hidden
+    by the source tree it is supposed to be compared with.
+    """
+    return [item for _, item in _units(name)]
+
+
+def _select(units, package):
+    """The metadata unit that best describes the imported package.
+
+    A unit that records the imported package describes what was imported, whatever
+    its kind, so it is reported first. Otherwise an editable installation names the
+    source tree, then a wheel installation names the controller a launch would run.
+    """
+    for distribution, item in units:
+        if _same(item["package_location"], package):
+            return distribution, item
+    for kind in ("editable", "wheel"):
+        for distribution, item in units:
+            if item["metadata_kind"] == kind:
+                return distribution, item
+    return units[0]
+
+
+def _claims(distribution, package):
+    """Metadata units that record the imported package directory."""
+    items = distribution.get("candidates") or []
+    if not items and distribution.get("metadata_kind"):
+        items = [distribution]
+    return [item for item in items
+            if _same(item.get("package_location"), package)]
+
+
+def installed_package(distribution, imported=None):
+    """The package directory of the wheel installation beside the imported tree.
+
+    Only wheel metadata is considered. Build-tree and editable metadata name the
+    source tree, so using them would compare a checkout with itself. The first wheel
+    on the path is the controller a launch would run, and it is reported apart from
+    the imported package so a stale installation stays visible.
+    """
+    items = distribution.get("candidates") or []
+    if not items and distribution.get("metadata_kind"):
+        items = [distribution]
+    for item in items:
+        recorded = item.get("package_location")
+        if item.get("metadata_kind") != "wheel" or not recorded:
+            continue
+        if _same(recorded, imported):
+            continue
+        path = Path(recorded)
+        if (path / "__init__.py").is_file():
+            return path
+    return None
 
 
 def _describe(result):
@@ -241,10 +369,13 @@ def _inside(path, root):
 def origin_consistency(package, distribution):
     """Whether imported modules and distribution metadata describe one installation.
 
-    Three outcomes, named rather than folded into a boolean. ``installed``: the
-    metadata records this package directory. ``checkout``: the imported package sits
-    outside the metadata's installation, as a ``PYTHONPATH`` checkout does; that is
+    Four outcomes, named rather than folded into a boolean. ``installed``: genuine
+    wheel metadata records this package directory, and it is the only outcome that
+    can qualify the controller. ``checkout``: the imported package is a source tree,
+    either outside the installation or described by build-tree or editable metadata;
     reported, not failed, because it cannot shadow the installed controller.
+    ``ambiguous``: more than one metadata unit claims the imported package and they
+    do not agree on its kind, so no single identity can be named; fails.
     ``inconsistent``: the package is inside the installation but not where its
     metadata says, which is a mixed installation and fails.
     """
@@ -256,14 +387,27 @@ def origin_consistency(package, distribution):
     recorded = distribution.get("package_location")
     recorded = None if recorded is None else Path(recorded).resolve()
     inside_location = location is not None and _inside(package, Path(location))
+    claims = _claims(distribution, package)
+    kinds = sorted({item.get("metadata_kind") or "unclassified" for item in claims})
+    claimed = kinds[0] if len(kinds) == 1 else None
     same = recorded is not None and recorded == package
     if outside:
         kind, ok = "inconsistent", False
         detail = ("these anchor modules do not come from the imported package: "
                   + ", ".join(outside))
-    elif same:
+    elif len(kinds) > 1:
+        kind, ok = "ambiguous", False
+        detail = ("more than one kind of distribution metadata claims the imported "
+                  "package (" + ", ".join(kinds) + "), so no single installation "
+                  "identity can be named")
+    elif claimed == "wheel":
         kind, ok = "installed", True
-        detail = "the imported package is the package the distribution metadata records"
+        detail = "the imported package is the package the wheel metadata records"
+    elif claimed is not None:
+        kind, ok = "checkout", True
+        detail = ("the metadata that describes the imported package is " + claimed
+                  + ", not an installed wheel: it describes a source tree, not the "
+                  "controller a launch would run")
     elif inside_location:
         kind, ok = "inconsistent", False
         detail = ("the imported package is inside the installation but the metadata "
@@ -278,8 +422,11 @@ def origin_consistency(package, distribution):
         "detail": detail,
         "origins": origins,
         "outside_package": outside,
+        "claims": [{"metadata_kind": item.get("metadata_kind"),
+                    "package_location": item.get("package_location")}
+                   for item in claims],
         "distribution_package": None if recorded is None else str(recorded),
-        "same_installation": same,
+        "same_installation": kind == "installed",
     }
 
 
@@ -310,31 +457,35 @@ def _wheel_hash(distribution):
 
 
 def distribution_identity(package=None):
-    """What the installed metadata claims, and whether its console script agrees."""
-    try:
-        distribution = importlib.metadata.distribution(DISTRIBUTION)
-    except importlib.metadata.PackageNotFoundError:
-        return {"installed": False,
+    """What the reachable metadata claims, and whether its console script agrees.
+
+    ``installed`` is True only for genuine wheel metadata. ``metadata_found`` says
+    that some metadata was read, which a built checkout also provides. Every unit is
+    listed in ``candidates`` so a build tree and an installation are both visible.
+    """
+    units = _units()
+    if not units:
+        return {"metadata_found": False, "installed": False, "candidates": [],
                 "detail": "no installed distribution metadata for this interpreter"}
+    distribution, selected = _select(units, package)
     entry_points = [item for item in distribution.entry_points
                     if item.name == ENTRY_POINT]
     wheel_sha256, wheel_note = _wheel_hash(distribution)
     result = {
-        "installed": True,
-        "version": distribution.version,
-        "location": str(Path(distribution.locate_file("")).resolve()),
+        "metadata_found": True,
+        "installed": selected["metadata_kind"] == "wheel",
+        "version": selected["version"],
+        "metadata_kind": selected["metadata_kind"],
+        "location": selected["location"],
         "entry_points": [f"{item.name} = {item.value}" for item in entry_points],
         "entry_point_matches": (len(entry_points) == 1
                                 and entry_points[0].value == ENTRY_TARGET),
         "wheel_sha256": wheel_sha256,
         "wheel_note": wheel_note,
+        "candidates": [item for _, item in units],
     }
     if package is not None:
-        try:
-            recorded = Path(distribution.locate_file(PACKAGE)).resolve()
-        except (OSError, TypeError):
-            recorded = None
-        result["package_location"] = None if recorded is None else str(recorded)
+        result["package_location"] = selected["package_location"]
     return result
 
 
@@ -346,14 +497,15 @@ def report(source=None, expect=None):
     every check passed, so an unreadable or surprising installation fails instead
     of passing quietly.
 
-    ``verdict`` keeps the kinds of success apart. ``verified`` means the imported
-    package is the installed controller and a caller-supplied source revision or
-    digest was compared and matched. ``inventory-only`` means the installed
-    controller was read and compared with nothing, so it shows what is installed
-    and not which revision it is. ``checkout`` means the interpreter imported a
-    source tree: that tree can match itself, but the result says nothing about the
-    installation a launch would run, so it never reads as ``verified``.
-    ``failed`` means a check failed.
+    ``verdict`` keeps the kinds of success apart. ``verified`` means genuine wheel
+    metadata records the imported package — the installed controller — and a
+    caller-supplied source revision or digest was compared and matched.
+    ``inventory-only`` means the installed controller was read and compared with
+    nothing, so it shows what is installed and not which revision it is.
+    ``checkout`` means the interpreter imported a source tree: that tree can match
+    itself, but the result says nothing about the installation a launch would run.
+    Build-tree and editable metadata name the source tree too, so neither can
+    receive ``verified``. ``failed`` means a check failed.
     """
     package = package_directory()
     digests = module_digests(package)

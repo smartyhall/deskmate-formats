@@ -212,12 +212,15 @@ The other checks:
 - `modules_present` — every anchor module is installed, including the internal
 dependencies a launch reaches.
 - `entry_point` — `deskmate-lab` points at `deskmate_formats.lab.cli:main`.
-- `origins_consistent` — each anchor module resolves inside the imported package, and
-the distribution metadata records that same package directory. Three outcomes:
-`installed` (they agree), `checkout` (the imported package is outside the
-distribution's location, as a `PYTHONPATH` checkout is; reported, not failed,
-because it cannot shadow the installed controller) and `inconsistent` (the package
-is inside the installation but not where its metadata says; fails).
+- `origins_consistent` — each anchor module resolves inside the imported package,
+and genuine wheel metadata records that same package directory. Four outcomes:
+`installed` (they agree), `checkout` (the imported package is a source tree, either
+outside the installation or described by build-tree or editable metadata; reported,
+not failed, because it cannot shadow the installed controller), `ambiguous` (more
+than one kind of metadata claims the imported package, so no single identity can be
+named; fails) and `inconsistent` (the package is inside the installation but not
+where its metadata says; fails). Section 13 records why metadata is classified
+rather than trusted by first match.
 - `no_shadow_installation` — no other installation precedes this one on the path,
 including through an empty `sys.path` entry, which means the current directory.
 
@@ -305,7 +308,9 @@ check, and recommendations are recorded in section 9.
 ## 10. Evidence
 
 Sanitized evidence: [`docs/evidence/lab-maintenance-001.json`](../evidence/lab-maintenance-001.json).
-Use receipts: [completion](../evidence/agent-usage/freebuff-lab-maintenance-001-20261208-completion.json).
+Use receipts: [completion](../evidence/agent-usage/freebuff-lab-maintenance-001-20261208-completion.json),
+[checkout-verdict correction](../evidence/agent-usage/freebuff-lab-maintenance-001-20261210-review.json) and
+[build-tree correction](../evidence/agent-usage/freebuff-lab-maintenance-001-20261212-review.json).
 
 Private and outside Git: the rollback copy with its manifest, the built wheel, the
 qualification trees, the controller token file and the registry contents.
@@ -470,3 +475,93 @@ The installed tree differs in `lab/cli.py` and `lab/resources.py` and lacks
 `lab/provenance.py`; nothing else differs. The branch digest changed from `9f872fbd…`
 because `lab/provenance.py` changed again; the scheme value is unchanged, so the two
 are comparable and the difference is the correction itself.
+
+## 13. Second review revision — build-tree metadata is not an installation
+
+Independent review of `b12add2` on 2026-12-12 reported that all four required hosted
+matrix contexts fail the same four checkout-verdict tests, and named the mechanism:
+`python -m build` creates `src/deskmate_formats.egg-info` before the portable suite
+runs, so checkout-generated metadata can answer for the installation. Both the hosted
+layout and that metadata defect were reproduced locally, and both are corrected here.
+
+### 13.1 The hosted layout imports the installed wheel, not the checkout
+
+The hosted job builds the wheel, installs it with `tools/install_wheel.py`, and runs
+`python -m unittest discover -s tests/portable` from the repository root with no
+`PYTHONPATH`. The suite therefore imports the installed wheel, and the four tests
+still asserted `verdict: checkout`. Rebuilt here as `git archive` → `python -m build`
+→ `pip install --target` → the same unittest command, they fail identically: three
+report `verified` and one `inventory-only`. The tests were written for a checkout
+they did not control.
+
+### 13.2 A built checkout could answer for the installation
+
+With `PYTHONPATH=src` in that built tree, `src/deskmate_formats.egg-info` comes first
+on the path. On the pre-correction code, `importlib.metadata.distribution` returned
+it, `locate_file("deskmate_formats")` was the imported package, and the report said
+`verified` with `origins.kind: installed` — measured, not inferred. A local build
+could therefore qualify the controller while the installed wheel was stale, which is
+the defect the review predicted. The same built tree now reports `checkout`, with
+`distribution.metadata_kind: source-tree`, `distribution.installed: false` and both
+units listed: `source-tree` for the checkout and `wheel` for the installation behind
+it.
+
+### 13.3 Correction
+
+Metadata is no longer a single first match:
+
+- **Every reachable unit is enumerated** (`distribution.candidates`), because
+  `importlib.metadata.distribution` returns only the first one on the path.
+- **Each unit is classified**: `wheel` (a `.dist-info`, or a `RECORD` member),
+  `editable` (`dir_info.editable` in `direct_url.json`) or `source-tree` (a
+  `.egg-info`, or anything unclassified, which fails closed).
+- **Only a wheel unit that records the imported package yields `installed`.** A
+  build-tree or editable unit that names the imported package yields `checkout` and
+  says which kind it read. `distribution.installed` is true only for a wheel unit.
+- **Competing claims fail closed.** If more than one kind of unit claims the imported
+  package, the origin is `ambiguous`, `origins_consistent` is false and the exit code
+  is `3`, rather than one identity being preferred.
+- **The stale-installation comparison uses a wheel unit only**, so a build tree can
+  never be compared with itself and a stale installed wheel stays visible beside a
+  matching checkout.
+
+Origin kinds are now `installed`, `checkout`, `ambiguous` and `inconsistent`. The
+whole-package identity, the stale/missing/unexpected module detection, the empty
+`sys.path` handling, the mixed-case branch rule and the private-location protections
+are unchanged.
+
+### 13.4 Regressions
+
+`tests/portable/test_lab_provenance.py` has 27 tests. New controls: metadata units
+are classified apart; a build-tree claim cannot make a checkout installed; an
+editable installation cannot qualify the controller; competing wheel and build-tree
+claims for one package fail closed; and a genuine installed wheel still verifies.
+The checkout tests no longer inherit whatever the test runner imported. Each runs the
+command in a subprocess over a disposable built tree that contains `egg-info`, so the
+same suite passes when the package comes from a checkout and when it comes from the
+installed wheel.
+
+### 13.5 Verification
+
+The provenance module passes 27 tests in three layouts: an unbuilt checkout on
+`PYTHONPATH`, a built checkout with `src/deskmate_formats.egg-info`, and the built
+wheel installed with no `src` on the path. The focused three-module suite passes 49
+tests. Ruff passes, `reuse lint` passes, and `tools/audit_repository.py` passes. No
+emulator ran, no reservation was taken or released, and no module was installed into
+the shared controller.
+
+Measured by reading both trees with this revision's code, without installing anything:
+
+| Tree | Modules | Installation digest |
+| --- | --- | --- |
+| Installed `552e9dc` | 146 | `8102324a59e944f4f05a0d81b126a63566b022e2bd5562b7f6af0751c9695163` |
+| This branch | 147 | `e39042c59f71c5ae1f9a865f07414666cc79720f9c8072b88cc2c0a840d032c5` |
+
+The installed tree differs in `lab/cli.py` and `lab/resources.py` and lacks
+`lab/provenance.py`; nothing else differs. The branch digest changed from `63e3cb9f…`
+because `lab/provenance.py` and the tests changed again; the scheme value is
+unchanged, so the two are comparable.
+
+The next controlled reinstall is unchanged from section 12.4, and the reviewed
+installation digest is the one measured *after* that reinstall, from the installed
+interpreter, with verdict `verified`.

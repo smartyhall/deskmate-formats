@@ -3,18 +3,20 @@
 No registry is opened, no reservation is taken and no 86Box executable is needed:
 the preflight reads files, so these tests are ordinary portable tests. The controls
 that matter are the stale-dependency one, because a launch also runs code outside
-``lab``, and the inventory-versus-verified one, because a green inventory must not
-read as proof of currency. A third control keeps a checkout from qualifying the
-installed controller: a source tree can match itself while the installation beside
-it is stale.
+``lab``, the inventory-versus-verified one, because a green inventory must not read
+as proof of currency, and the metadata one, because a built checkout writes metadata
+that names itself.
 
-The command-line tests run against a synthetic installation: a copy of the package
-plus distribution metadata for it. That makes the metadata and the imported package
-one installation, as they are on the shared controller, and it lets a source tree
-be altered without touching the installed one.
+The suite runs in two layouts: a source checkout on ``PYTHONPATH``, and the
+hosted layout, where ``python -m build`` has left ``src/deskmate_formats.egg-info``
+behind and the built wheel is installed in ``site-packages``. A test must therefore
+not assume which package it imported. Tests that need a checkout run the command in
+a subprocess whose path reaches a disposable built tree, and tests that need a
+genuine installation build one and name it on the path.
 """
 
 from contextlib import contextmanager
+import importlib.metadata
 import json
 import os
 from pathlib import Path
@@ -55,8 +57,26 @@ class PreflightCase(unittest.TestCase):
         shutil.copytree(PACKAGE, tree / "src" / "deskmate_formats")
         return tree
 
+    def built_checkout(self):
+        """A disposable checkout plus the metadata ``python -m build`` writes there.
+
+        ``setuptools`` writes ``src/deskmate_formats.egg-info`` into the working tree
+        before it builds the wheel. The directory names the copied package, so it
+        must not be able to answer for an installation.
+        """
+        tree = self.source_tree()
+        metadata = tree / "src" / "deskmate_formats.egg-info"
+        metadata.mkdir()
+        (metadata / "PKG-INFO").write_text(
+            "Metadata-Version: 2.1\nName: deskmate-formats\nVersion: 0.1.0.dev0\n",
+            encoding="utf-8")
+        (metadata / "entry_points.txt").write_text(
+            "[console_scripts]\ndeskmate-lab = deskmate_formats.lab.cli:main\n",
+            encoding="utf-8")
+        return tree
+
     def installation(self, direct_url=None):
-        """A package tree plus distribution metadata that describes that tree."""
+        """A package tree plus wheel metadata that describes that tree."""
         install = self.root / "install"
         shutil.copytree(PACKAGE, install / "deskmate_formats")
         metadata = install / "deskmate_formats-0.1.0.dev0.dist-info"
@@ -67,12 +87,57 @@ class PreflightCase(unittest.TestCase):
         (metadata / "entry_points.txt").write_text(
             "[console_scripts]\ndeskmate-lab = deskmate_formats.lab.cli:main\n",
             encoding="utf-8")
+        # A wheel installation records its files, which is what tells it apart from a
+        # build tree.
+        (metadata / "RECORD").write_text(
+            "deskmate_formats-0.1.0.dev0.dist-info/METADATA,,\n"
+            "deskmate_formats-0.1.0.dev0.dist-info/RECORD,,\n",
+            encoding="utf-8")
         if direct_url is not None:
             (metadata / "direct_url.json").write_text(json.dumps({
                 "url": direct_url,
                 "archive_info": {"hash": "sha256=" + "ab" * 32},
             }), encoding="utf-8")
         return install
+
+    def metadata_unit(self, kind):
+        """One real metadata directory of the named kind."""
+        root = self.root / ("unit-" + kind)
+        root.mkdir()
+        suffix = ".egg-info" if kind == "source-tree" else ".dist-info"
+        metadata = root / ("deskmate_formats-0.1.0.dev0" + suffix)
+        metadata.mkdir()
+        (metadata / "METADATA").write_text(
+            "Metadata-Version: 2.1\nName: deskmate-formats\nVersion: 0.1.0.dev0\n",
+            encoding="utf-8")
+        if kind != "source-tree":
+            (metadata / "RECORD").write_text(
+                "deskmate_formats-0.1.0.dev0.dist-info/RECORD,,\n", encoding="utf-8")
+        if kind == "editable":
+            (metadata / "direct_url.json").write_text(json.dumps({
+                "url": "file:///private-lab/checkout",
+                "dir_info": {"editable": True},
+            }), encoding="utf-8")
+        return importlib.metadata.PathDistribution(metadata)
+
+    def distribution(self, kind, package, location=None, package_location=None,
+                     candidates=None):
+        """A distribution report shaped like ``distribution_identity`` returns."""
+        unit = {
+            "version": "0.1.0.dev0",
+            "metadata_kind": kind,
+            "location": str(Path(location or Path(package).parent)),
+            "package_location": str(Path(package_location or package)),
+        }
+        return {
+            "metadata_found": True,
+            "installed": kind == "wheel",
+            "version": unit["version"],
+            "metadata_kind": kind,
+            "location": unit["location"],
+            "package_location": unit["package_location"],
+            "candidates": list(candidates if candidates is not None else [unit]),
+        }
 
     def preflight(self, *arguments, install=None, path=None):
         environment = dict(os.environ)
@@ -98,16 +163,31 @@ class PreflightCase(unittest.TestCase):
                            "the identity must cover the package, not six modules")
         self.assertTrue(report["ok"], report["checks"])
 
-    def test_a_bare_checkout_report_cannot_verify_the_installation(self):
-        # These tests import the source checkout, so the report speaks about the
-        # checkout. It must not read as an inventory of the installed controller.
-        report = provenance.report()
+    def test_a_built_checkout_cannot_verify_the_installation(self):
+        # `python -m build` leaves egg-info beside the source. That metadata names
+        # the checkout, so agreeing with the checkout proves nothing about the
+        # installed controller: hosted CI failed exactly here.
+        tree = self.built_checkout()
+        completed = self.preflight(path=str(tree / "src"))
+        self.assertEqual(completed.returncode, 0, completed.stderr + completed.stdout)
+        report = json.loads(completed.stdout)
         self.assertFalse(report["verified_against"])
         self.assertEqual(report["verdict"], "checkout")
+        self.assertEqual(report["origins"]["kind"], "checkout")
+        self.assertFalse(report["origins"]["same_installation"])
+        self.assertEqual([item["metadata_kind"] for item in report["origins"]["claims"]],
+                         ["source-tree"])
+        self.assertIn("source-tree", [item["metadata_kind"]
+                                      for item in report["distribution"]["candidates"]])
+        self.assertEqual(report["distribution"]["metadata_kind"], "source-tree")
+        self.assertFalse(report["distribution"]["installed"])
         self.assertIn("not the installed controller", report["note"])
 
-    def test_report_matches_the_source_tree_but_does_not_qualify_the_installation(self):
-        report = provenance.report(source=SRC.parent)
+    def test_report_matches_a_built_checkout_but_does_not_qualify_the_installation(self):
+        tree = self.built_checkout()
+        completed = self.preflight("--source", str(tree), path=str(tree / "src"))
+        self.assertEqual(completed.returncode, 0, completed.stderr + completed.stdout)
+        report = json.loads(completed.stdout)
         self.assertTrue(report["verified_against"])
         self.assertEqual(report["verdict"], "checkout")
         self.assertEqual(report["source"]["differences"], [])
@@ -188,17 +268,23 @@ class PreflightCase(unittest.TestCase):
                          provenance.installation_digest(reference))
 
     def test_expected_digest_is_compared_and_mismatch_is_reported(self):
-        identity = provenance.report()["installation_digest"]
-        matched = provenance.report(expect=identity)
-        self.assertTrue(matched["ok"])
-        # The digest belongs to the checkout these tests import, so even a match
-        # cannot identify the installed controller.
-        self.assertEqual(matched["verdict"], "checkout")
-        mismatch = provenance.report(expect="0" * 64)
-        self.assertFalse(mismatch["ok"])
-        self.assertEqual(mismatch["verdict"], "failed")
+        tree = self.built_checkout()
+        first = json.loads(self.preflight(path=str(tree / "src")).stdout)
+        matched = self.preflight("--expect", first["installation_digest"],
+                                 path=str(tree / "src"))
+        self.assertEqual(matched.returncode, 0, matched.stderr + matched.stdout)
+        payload = json.loads(matched.stdout)
+        self.assertTrue(payload["ok"], payload["checks"])
+        # The digest belongs to a source tree, so even a match cannot identify the
+        # installed controller.
+        self.assertEqual(payload["verdict"], "checkout")
+        mismatch = self.preflight("--expect", "0" * 64, path=str(tree / "src"))
+        self.assertEqual(mismatch.returncode, 3, mismatch.stderr)
+        failed = json.loads(mismatch.stdout)
+        self.assertFalse(failed["ok"])
+        self.assertEqual(failed["verdict"], "failed")
         self.assertIn("matches_expected_digest",
-                      [item["check"] for item in mismatch["checks"]])
+                      [item["check"] for item in failed["checks"]])
 
     # Path precedence and shadowing -----------------------------------------
 
@@ -244,15 +330,69 @@ class PreflightCase(unittest.TestCase):
         self.assertLess(provenance.package_position(first, entries),
                         provenance.package_position(second, entries))
 
-    # Origins and distribution metadata --------------------------------------
+    # Metadata kinds ---------------------------------------------------------
+
+    def test_metadata_units_are_classified_apart(self):
+        self.assertEqual(provenance.metadata_kind(self.metadata_unit("wheel")), "wheel")
+        self.assertEqual(provenance.metadata_kind(self.metadata_unit("editable")),
+                         "editable")
+        self.assertEqual(provenance.metadata_kind(self.metadata_unit("source-tree")),
+                         "source-tree")
+
+    def test_build_tree_metadata_cannot_make_a_checkout_installed(self):
+        tree = self.built_checkout()
+        package = (tree / "src" / "deskmate_formats").resolve()
+        distribution = self.distribution("source-tree", package,
+                                         location=tree / "src")
+        state = provenance.origin_consistency(package, distribution)
+        self.assertTrue(state["ok"], state["detail"])
+        self.assertEqual(state["kind"], "checkout")
+        self.assertFalse(state["same_installation"])
+        self.assertEqual([item["metadata_kind"] for item in state["claims"]],
+                         ["source-tree"])
+        self.assertIsNone(provenance.installed_package(distribution, package))
+
+    def test_an_editable_installation_cannot_qualify_the_controller(self):
+        tree = self.source_tree()
+        package = (tree / "src" / "deskmate_formats").resolve()
+        site = self.root / "site-packages"
+        distribution = self.distribution("editable", package, location=site,
+                                         package_location=site / "deskmate_formats")
+        state = provenance.origin_consistency(package, distribution)
+        self.assertTrue(state["ok"], state["detail"])
+        self.assertEqual(state["kind"], "checkout")
+        self.assertFalse(state["same_installation"])
+        self.assertEqual(state["claims"], [])
+
+    def test_competing_metadata_candidates_for_one_package_fail_closed(self):
+        # A wheel unit and a build-tree unit both name the imported package and do
+        # not agree on what it is, so no single identity can be reported.
+        tree = self.built_checkout()
+        package = (tree / "src" / "deskmate_formats").resolve()
+        wheel = self.distribution("wheel", package, location=package.parent)["candidates"][0]
+        source = self.distribution("source-tree", package,
+                                   location=tree / "src")["candidates"][0]
+        distribution = self.distribution("wheel", package, location=package.parent,
+                                         candidates=[wheel, source])
+        state = provenance.origin_consistency(package, distribution)
+        self.assertFalse(state["ok"])
+        self.assertEqual(state["kind"], "ambiguous")
+        self.assertIn("more than one kind", state["detail"])
+        self.assertFalse(state["same_installation"])
 
     def test_distribution_identity_reports_an_entry_point_verdict(self):
         identity = provenance.distribution_identity()
-        if not identity["installed"]:
-            self.assertFalse(identity["installed"])
+        self.assertIn(identity["metadata_found"], (True, False))
+        self.assertEqual(identity["installed"],
+                         identity.get("metadata_kind") == "wheel")
+        if not identity["metadata_found"]:
             return
+        self.assertIn(identity["metadata_kind"], ("wheel", "editable", "source-tree"))
         self.assertIn(identity["entry_point_matches"], (True, False))
         self.assertNotIn("url", identity, "a report must not publish the wheel's location")
+        for item in identity["candidates"]:
+            self.assertIn(item["metadata_kind"], ("wheel", "editable", "source-tree"))
+            self.assertNotIn("url", item)
 
     def test_imported_modules_come_from_the_imported_package(self):
         package = provenance.package_directory()
@@ -268,14 +408,12 @@ class PreflightCase(unittest.TestCase):
 
     def test_an_inconsistent_installation_identity_fails(self):
         package = provenance.package_directory()
-        distribution = provenance.distribution_identity(package)
-        if not distribution["installed"]:
-            self.skipTest("no installed distribution metadata for this interpreter")
         # Metadata that places the package inside the installation, but not at the
-        # directory that was imported: the two are different installations.
-        mismatched = dict(distribution, location=str(package.parent),
-                          package_location=str(self.root / "elsewhere"))
-        state = provenance.origin_consistency(package, mismatched)
+        # directory that was imported, and no unit claims it: two installations.
+        distribution = self.distribution(
+            "wheel", package, location=package.parent,
+            package_location=self.root / "elsewhere")
+        state = provenance.origin_consistency(package, distribution)
         self.assertFalse(state["ok"])
         self.assertEqual(state["kind"], "inconsistent")
         self.assertTrue(state["distribution_package"])
@@ -317,6 +455,7 @@ class PreflightCase(unittest.TestCase):
         self.assertTrue(payload["verified_against"])
         self.assertEqual(payload["origins"]["kind"], "installed")
         self.assertTrue(payload["origins"]["same_installation"])
+        self.assertEqual(payload["distribution"]["metadata_kind"], "wheel")
 
     def test_preflight_cli_detects_a_changed_dependency(self):
         tree = self.source_tree()
@@ -332,12 +471,13 @@ class PreflightCase(unittest.TestCase):
         # The checkout matches its own source. Beside it, the installation that a
         # launch would run has a stale process-health module. The result may not be
         # `verified`, and it must name the stale installation.
+        tree = self.built_checkout()
         install = self.installation()
         stale = install / "deskmate_formats" / "observer" / "process_health.py"
         stale.write_text(stale.read_text(encoding="utf-8") + "\n# stale installed copy\n",
                          encoding="utf-8")
-        completed = self.preflight("--source", str(SRC.parent),
-                                    path=os.pathsep.join([str(SRC), str(install)]))
+        completed = self.preflight("--source", str(tree),
+                                   path=os.pathsep.join([str(tree / "src"), str(install)]))
         self.assertEqual(completed.returncode, 0, completed.stderr + completed.stdout)
         payload = json.loads(completed.stdout)
         self.assertTrue(payload["ok"], payload["checks"])
