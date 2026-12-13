@@ -443,3 +443,57 @@ listener, that the machine directory looks untouched, that the controller exited
 that a timeout elapsed. A dead listener is not a dead process, and the synthetic
 control is not an example to follow — it exists so the recording path cannot regress,
 not so an agent can use it.
+
+### 13.2 Installation provenance is checked before a launch
+
+A correction is in force only when the code that runs contains it. PRs #279 and #281
+each met the `registry_dir` defect that #276 fixed on a base commit that already
+contained the fix, because the **installed** controller was byte-identical to the
+revision before it. `lab-maintenance-001` confirmed that and found the installation
+matched no single commit at all: two modules one merge behind, a third at a different
+revision. A version string cannot show this and neither can one file.
+
+`deskmate-lab preflight` reports one digest for every Python module in the installed
+package, one installation digest over them (`package-tree-sha256-v1`), the
+distribution's version, entry-point target and recorded wheel hash, and any
+installation that precedes this one on the path. The whole package is the identity:
+a launch also runs `observer.process_health` and `supervisor.process_tree`, and a
+hand-kept list of laboratory modules reported a match while either was stale. With
+`--source` it compares against a checkout; with `--expect` it compares against a named
+digest. It also checks that the imported modules and the distribution metadata are one
+installation, and treats an empty `sys.path` entry as the current directory when it
+looks for a shadow.
+
+An inventory alone is not a verification, and the report says so. `verdict` is
+`verified` only when the imported package is the installed controller and a source tree
+or expected digest was compared and matched. A run that imports a source tree gets
+`checkout`: the tree can match itself while the installed controller beside it is
+stale, so that verdict never qualifies the installation, and the report names the
+installation the distribution metadata records alongside. `inventory-only` means the
+installed controller was read and compared with nothing; `failed` means a check failed.
+Exit `0` means every check passed, `3` that the installation is the problem, `2` an
+ordinary refusal. Run the verification with the installed interpreter, from outside
+the checkout and with `PYTHONPATH` unset (`python -I` ignores it), then require
+`verdict: verified` and `origins.kind: installed`. It reads files only: no registry, no
+reservation, no emulator, no network, so it can run before a campaign reserves
+anything.
+
+It is a check, not a gate. No reserve or launch path consults it, and making one refuse
+a mismatched installation is a behaviour and authority change that needs its own
+review. Run it before reserving, and record its `installation_digest` in the campaign
+notes so a later reader can tell which controller took a reservation. The wheel hash is
+recorded for provenance but is not the identity: the build is not bit-reproducible.
+
+### 13.3 A campaign branch is attribution, so its case is not an identity
+
+The registry refuses a branch that is not lowercase. That is right for an identifier
+that becomes a path or is compared as an identity, and wrong for a branch: it is
+stored as attribution text and printed by the sanitized listing. The real branch
+`freebuff/format-FR01B-filer-writer-expansion` was refused as `invalid campaign
+branch`, so PR #279 could not register a campaign, and the campaign's options were to
+misreport its branch or invent an alias.
+
+Mixed case is now admitted in the branch pattern only. Every other constraint is
+unchanged, and the campaign, controller, instance-name and label patterns still refuse
+uppercase, because two spellings of one identifier are a collision risk and a branch is
+not an identifier. No historical or active branch is renamed to satisfy the rule.
