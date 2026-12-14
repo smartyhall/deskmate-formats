@@ -1,0 +1,333 @@
+{
+  "schema_version": 1,
+  "campaign": "format-fr01b-filer-writer-expansion",
+  "as_of": "2026-12-13",
+  "purpose": "Authorized native requalification of the FR-01B Filer writer trials after the 2026-12-01 mouse-readiness policy correction",
+  "authorization": {
+    "source": "operator, 2026-12-13",
+    "scope": "live campaign registration, campaign-owned disposable machines, resource reservation, emulator operation, mouse-driver installation, diagnostic execution, native Filer experiments, evidence collection, verified shutdown and resource release",
+    "campaign_registered": true,
+    "reservation_taken": true,
+    "emulator_launched": true,
+    "attest_stopped_used": false,
+    "native_experiment_run": true,
+    "native_trials_completed": 5,
+    "native_preflight_sessions": 2,
+    "refused_preflight_launches": 1
+  },
+  "registration": {
+    "campaign": "format-fr01b-filer-writer-expansion",
+    "branch": "freebuff/format-FR01B-filer-writer-expansion",
+    "branch_recorded_verbatim": true,
+    "base_commit": "9e5ae60015bbc1081a33ed1a9b9e1cd6b7f5d893",
+    "base_commit_note": "the merge that already contains PR #279, so the executed writer is the independently reviewed revision; no unrelated package change was substituted",
+    "controller": "ctl-0bf5152b256b",
+    "controller_token_location": "private file outside the checkout; never printed and not committed",
+    "worktree": "dedicated provider worktree; private path withheld"
+  },
+  "installed_controller": {
+    "measurement": "installed interpreter, outside every checkout, -I, PYTHONPATH removed, provenance preflight --expect",
+    "source_commit": "a47bb6c0489d30bd7c6a61b6f82c6ef267f6bbae",
+    "identity_scheme": "package-tree-sha256-v1",
+    "installation_digest": "d47e55d4b0a46ce612a773eff5dbf6cf185580033b891db6accb8aa02144c47b",
+    "module_count": 148,
+    "wheel_sha256": "be58fdc676a08cf0eea3162c32dc2d96a4c430fde5df5307509445359aaaa9b5",
+    "verdict": "verified",
+    "origin_kind": "installed",
+    "shadows": []
+  },
+  "execution_route": {
+    "scheme": "execution-closure-sha256-v1",
+    "entry_modules": [
+      "deskmate_formats.automation.client",
+      "deskmate_formats.automation.pointer",
+      "deskmate_formats.lab.launch",
+      "deskmate_formats.lab.launcher",
+      "deskmate_formats.lab.resources",
+      "deskmate_formats.observer.process_health",
+      "deskmate_formats.supervisor.process_tree"
+    ],
+    "closure_modules": 14,
+    "closure_digest": "eed6d01968f843cfb86025211d39f77bb7ca7dac1efd00c275ae252595b34633",
+    "package_files": 304,
+    "permitted_differences": [
+      "filer_writer.py"
+    ],
+    "revalidated_when_consumed": true
+  },
+  "readiness_preflight": {
+    "kind": "fr01b-mouse-readiness",
+    "version": 3,
+    "evidence_kind": "measured",
+    "created_at": "2026-12-13T23:57:41+00:00",
+    "ok": true,
+    "base": {
+      "name": "fr01b-mouse-base",
+      "sealed_ancestor": "rsx-filer-text-20261117-f-clean-one",
+      "image": "rsx-dos5-working.img",
+      "sha256": "ca557599bb0b6b7ef9169d378bab65f8d52c0dcb54f9f797ca49b1f3b31aefa9",
+      "machine_sha256": "15c7b76dd4054b7e84ddf10ba68e8492645dfe37b9fab32b7ad64495afb86f49",
+      "config_sha256": "2934ac8ff16cedd201850384785176a2f25bfc50f567123a4046ab2bd8009b37",
+      "sealed_baseline_modified": false
+    },
+    "driver": {
+      "name": "Logitech Mouse 6.00",
+      "file": "C:\\DOS\\MOUSE.COM",
+      "resident": true,
+      "int33_present": true,
+      "int33_evidence": "MDIAG.COM refuses to install its record unless INT 33h function 0 returns FFFFh, and the record was found and advanced"
+    },
+    "diagnostic": {
+      "program": "MDIAG.COM",
+      "sha256": "b79d1f1379cdde704c2b00c8ca51a837e836476313d0c9969794207c6bbf6066",
+      "source": "tools/experimental/guest_mouse_diag"
+    },
+    "pointer": {
+      "advancing": true,
+      "ticks_delta": 2,
+      "calibration_completed": true,
+      "x_ratio": 1.798611111111111,
+      "y_ratio": 0.9236111111111112,
+      "spread": 1.3333333333333335
+    },
+    "sessions": {
+      "patch_reservation": "res-2a4992c90682",
+      "verify_reservation": "res-1cd569c7e7cd",
+      "both_released_after_verified_stop": true
+    }
+  },
+  "campaign_local_correction": {
+    "trigger": "86Box persists an attached floppy path (fdd_01_fn) in 86box.cfg",
+    "observed_failure": "the second preflight session was refused before spawn: the machine configuration references a writable path the reservation did not declare",
+    "process_created": false,
+    "reservation": "res-a26521333c66",
+    "disposition": "released after the registry reported no process and a recorded stop; --attest-stopped was not used",
+    "fix": "the patch action list ejects drive 0 before the session ends, so the ready base carries no floppy path",
+    "preserved_at": "local-results/fr01b/requalification/attempts/preflight-01/"
+  },
+  "trials": [
+    {
+      "trial": "rq-a0-control",
+      "purpose": "negative control on the base one-record file",
+      "reservation": "res-7f537bddcaf0",
+      "native_count": {
+        "selected": 1,
+        "total": 1
+      },
+      "saved": {
+        "size": 8192,
+        "sha256": "8d9ed82cf8526fb833f4df8689184905905d40cd8b8c3c5925cbf10336ff1476"
+      },
+      "equals_candidate": null,
+      "record_ids": [
+        16
+      ],
+      "values_in_index_order": [
+        [
+          "F7Q9"
+        ]
+      ],
+      "database_changed": [],
+      "emulated_ms": 40787,
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      }
+    },
+    {
+      "trial": "rq-a1-second-after",
+      "purpose": "append a second record whose key sorts after the existing one",
+      "reservation": "res-54bb3d89eb83",
+      "native_count": {
+        "selected": 2,
+        "total": 2
+      },
+      "saved": {
+        "size": 8192,
+        "sha256": "53141732b04fdfe7ef5b9a1f8684ce0c97d6b8441b58a0dc3d731dc9e5f52fb5",
+        "equals_candidate": true
+      },
+      "record_ids": [
+        16,
+        17
+      ],
+      "values_in_index_order": [
+        [
+          "F7Q9"
+        ],
+        [
+          "M9K2"
+        ]
+      ],
+      "database_changed": [
+        "DESKMATE/QRECORD.FIL"
+      ],
+      "emulated_ms": 48529,
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      }
+    },
+    {
+      "trial": "rq-a2-third-after",
+      "purpose": "append a third record",
+      "reservation": "res-66073c37b46d",
+      "native_count": {
+        "selected": 3,
+        "total": 3
+      },
+      "saved": {
+        "size": 8192,
+        "sha256": "c402122c9207d4897a4fd5c520497f501b7ec6a0e51c10c6c289fb3a303bb2b5",
+        "equals_candidate": true
+      },
+      "record_ids": [
+        16,
+        17,
+        18
+      ],
+      "values_in_index_order": [
+        [
+          "F7Q9"
+        ],
+        [
+          "M9K2"
+        ],
+        [
+          "Z9Q5"
+        ]
+      ],
+      "database_changed": [
+        "DESKMATE/QRECORD.FIL"
+      ],
+      "emulated_ms": 48436,
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      }
+    },
+    {
+      "trial": "rq-a3-first-before",
+      "purpose": "insert at index position 0 so the inserted key sorts before the existing one",
+      "reservation": "res-987748d5ebf8",
+      "native_count": {
+        "selected": 2,
+        "total": 2
+      },
+      "saved": {
+        "size": 8192,
+        "sha256": "9f390236c06bf7fb5b3f803aade7212371481ff46d18d45f61a65ac8745d6d2a",
+        "equals_candidate": true
+      },
+      "record_ids": [
+        17,
+        16
+      ],
+      "values_in_index_order": [
+        [
+          "A1B2"
+        ],
+        [
+          "F7Q9"
+        ]
+      ],
+      "database_changed": [
+        "DESKMATE/QRECORD.FIL"
+      ],
+      "emulated_ms": 48436,
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      }
+    },
+    {
+      "trial": "rq-a4-duplicate-key",
+      "purpose": "append a record whose key equals the existing one",
+      "reservation": "res-97cdecb44757",
+      "native_count": {
+        "selected": 2,
+        "total": 2
+      },
+      "saved": {
+        "size": 8192,
+        "sha256": "5d485cbc97d8d12718c1c0d5d585f31ef0906215ea321fe23df258ed0e908add",
+        "equals_candidate": true
+      },
+      "record_ids": [
+        16,
+        17
+      ],
+      "values_in_index_order": [
+        [
+          "F7Q9"
+        ],
+        [
+          "F7Q9"
+        ]
+      ],
+      "database_changed": [
+        "DESKMATE/QRECORD.FIL"
+      ],
+      "emulated_ms": 48250,
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      }
+    }
+  ],
+  "emulated_guest_time_ms": 234438,
+  "agreement_with_published_specimens": {
+    "all_saved_bytes_equal_published_fixture": true,
+    "fixtures": {
+      "rq-a0-control": "filer/qrecord-one.fil",
+      "rq-a1-second-after": "filer/qrecord-native-append-second-20261207.fil",
+      "rq-a2-third-after": "filer/qrecord-native-append-third-20261207.fil",
+      "rq-a3-first-before": "filer/qrecord-native-prepend-first-20261207.fil",
+      "rq-a4-duplicate-key": "filer/qrecord-native-duplicate-key-20261207.fil"
+    },
+    "published_digests_changed": 0,
+    "new_specimen_bytes_published": 0,
+    "interpretation": "the correction added the missing readiness gate and reproduced the same native output; it did not change a result"
+  },
+  "preserved_original_evidence": {
+    "trial_identifiers": [
+      "a0-control",
+      "a1-second-after",
+      "a2-third-after",
+      "a3-first-before",
+      "a4-duplicate-key"
+    ],
+    "specimen_bytes_unchanged": true,
+    "limitation_recorded": "the four append sessions did not complete the mandatory mouse-readiness preflight; they remain observed native behavior and offline structural verification, not policy-compliant native qualification",
+    "locations": "local-results/fr01b/ (private, unchanged); fixture manifest entries now also name the requalification run"
+  },
+  "visual_evidence_published": [
+    "ui.filer.fr01b-requalified-three-record-count",
+    "ui.filer.fr01b-requalified-prepend-order"
+  ],
+  "checks": {
+    "fr01b_focused": "60 tests passed",
+    "filer_portable": "102 tests passed",
+    "fixture_manifest": "manifest check passed: 4 native specimens, totals [2, 3, 2, 2]",
+    "format_readiness": "passed",
+    "reference_pages": "passed",
+    "repository_audit": "passed",
+    "ruff": "passed",
+    "reuse": "passed"
+  },
+  "remaining_unmeasured": [
+    "conditional Find operator reachability and its selected/total counts",
+    "second DATA index page written by the writer and the 81-row threshold",
+    "the 20-tuple index rebuild rule beyond the measured specimens",
+    "record identifiers above 255 live rows",
+    "G22 numeric schema",
+    "cross-version behaviour",
+    "pointer reachability of every dialog control; this run qualified the pointer facility, not each control"
+  ],
+  "limitations": [
+    "one host, one interpreter, one automation harness and one controller installation were used; the second native round is not an independent reproduction by another party",
+    "the requalification consumed a keyboard action list for the Filer steps; the measured pointer facility was qualified in the preflight, not exercised in every Filer dialog",
+    "the ready base descends from one sealed parent, so a parent-specific byte layout cannot be excluded by this run",
+    "private receipts, candidates, extractions and captures stay outside Git; published results are digests, counts, disposition and two reviewed captures"
+  ]
+}

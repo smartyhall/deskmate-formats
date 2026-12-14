@@ -14,9 +14,11 @@ Matrix campaign `fr01b-filer-writer-expansion`; readiness rows
 
 **Read the [status after independent review](#status-after-independent-review-2026-12-08)
 before quoting a native result from this report.** The five original trials did
-not complete the mandatory mouse-readiness preflight, and their requalification
-is blocked; the fixture metadata that described three of them was also wrong
-and has been corrected.
+not complete the mandatory mouse-readiness preflight; the fixture metadata that
+described three of them was also wrong and has been corrected. The operator
+authorized a corrected native run on 2026-12-13, and
+[native requalification](#native-requalification-2026-12-13) then reproduced every
+save byte for byte with a measured mouse-ready base and a verified controller.
 
 ## Answer in one paragraph
 
@@ -28,8 +30,10 @@ places a key which sorts **before** the existing key, and one whose key is a
 Escape and extracted — and every saved file was **byte-identical** to the
 candidate. **None of those five sessions (A0–A4) completed the mandatory
 mouse-readiness preflight, so they are observed native behavior and offline
-structural corroboration, not policy-compliant native qualification;
-requalification is blocked (see below).** The writer therefore gains one
+structural corroboration, not policy-compliant native qualification. The same
+five shapes were requalified on 2026-12-13 with the required preflight and
+reproduced the same bytes (see
+[Native requalification](#native-requalification-2026-12-13)).** The writer therefore gains one
 generalisation: the caller asserts any tuple position inside the
 populated index group, and tuples after it shift up by one six-byte slot. The
 two-index-page specimen is now explained without new native work: an index page
@@ -39,6 +43,71 @@ group's **last** tuple, the last group of the last page is the sentinel-routed
 open group, and no record appears on both pages. The exact live-row count at
 which a second index page appears is still not bracketed. Conditional Find,
 G22 and a cross-version comparison remain unperformed, recorded as such.
+
+## Native requalification (2026-12-13)
+
+The operator authorized live campaign registration, a resource reservation,
+emulator operation and five native trials. The campaign registered its real
+mixed-case branch at `9e5ae60015bbc1081a33ed1a9b9e1cd6b7f5d893` — this branch
+fast-forwarded onto the merge that already contains PR #279, so the writer under
+test is the reviewed one — created controller `ctl-0bf5152b256b`, and built a
+campaign-owned mouse-ready base `fr01b-mouse-base` from the sealed one-record
+parent `rsx-filer-text-20261117-f-clean-one`.
+
+The mandatory readiness preflight passed before any trial: the shipped
+`C:\DOS\MOUSE.COM` driver was resident, `INT 33h` was present,
+`MDIAG.COM` (`b79d1f13…bf6066`) had installed and advanced its record, and
+per-axis pointer calibration completed (x ratio 1.798611, y ratio 0.923611).
+The version-3 receipt binds campaign, branch, controller source commit
+`a47bb6c`, scheme `package-tree-sha256-v1`, installation digest
+`d47e55d4…2144c47b`, 148 modules, wheel `be58fdc6…5aaaa9b5`, origin `installed`,
+the measured 14-module execution closure `eed6d019…5b34633`, the base image
+`ca557599…b31aefa9`, its machine digest `15c7b76d…afb86f49`, and the launcher and
+diagnostic builds. Every trial revalidated it and re-proved the diagnostic was
+advancing before Filer started.
+
+The full procedure and the measured table are in
+[the requalification record](fr01b-requalification-20261213.md#13-native-requalification-results-2026-12-13).
+Each trial ended with a verified shutdown and a released reservation; no
+reservation stayed held and `--attest-stopped` was not used.
+
+| Trial | Records → Count | Saved SHA-256 | Equals candidate | Index order |
+| --- | --- | --- | --- | --- |
+| `rq-a0-control` | 1 of 1 | `8d9ed82c…6ff1476` (unchanged disk) | not applicable | F7Q9 |
+| `rq-a1-second-after` | 2 of 2 | `53141732…9e5f52fb5` | yes | F7Q9, M9K2 |
+| `rq-a2-third-after` | 3 of 3 | `c402122c…3bb2b5` | yes | F7Q9, M9K2, Z9Q5 |
+| `rq-a3-first-before` | 2 of 2 | `9f390236…8745d6d2a` | yes | A1B2, F7Q9 |
+| `rq-a4-duplicate-key` | 2 of 2 | `5d485cbc…0e908add` | yes | F7Q9, F7Q9 |
+
+Every saved file is byte-identical to the specimen already published from the
+pre-preflight session: `qrecord-one.fil` for the control, and the append-second,
+append-third, prepend-first and duplicate-key fixtures for A1–A4. The
+requalification therefore changed no byte and no published digest; it supplied
+the missing readiness evidence and an independent second native save of the same
+output.
+
+One campaign-local correction was needed and is recorded, not hidden. The first
+preflight patch session succeeded, but 86Box persists an attached floppy path in
+`86box.cfg`, so the cold-boot verify session was refused **before spawn** because
+the configuration referenced a writable image outside the reserved machine. The
+reservation was released after the stop was verified, the attempt is preserved
+under `local-results/fr01b/requalification/attempts/preflight-01/`, and the patch
+action list now ejects the floppy before it ends.
+
+![Native Filer reports three records](../../website/src/assets/reference/format-fr01b/ui.filer.fr01b-requalified-three-record-count.png)
+
+*Native Filer 3.05, `rq-a2-third-after`, 2026-12-13. The message reads "3 records
+are selected out of the 3 in the file" for the writer's three-record candidate
+after the mandatory mouse-readiness preflight. This capture is from the
+preflight-qualified session; the earlier exemplar is from the pre-preflight A1
+session and is captioned that way.*
+
+![Native Filer shows the prepended record first](../../website/src/assets/reference/format-fr01b/ui.filer.fr01b-requalified-prepend-order.png)
+
+*Native Filer 3.05, `rq-a3-first-before`, 2026-12-13. The inserted value `A1B2`
+sits above the parent value `F7Q9`, so the writer's asserted index position 0 is
+visible in native order. Record identifiers stayed `17` and `16`; the file was
+byte-identical to the candidate after Escape saved it.*
 
 ## Status after independent review (2026-12-08)
 

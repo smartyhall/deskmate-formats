@@ -94,6 +94,10 @@ def patch_actions(image):
         ('type', 'ECHO MOUSE>>C:\\AUTOEXEC.BAT\n'), ('step', 700),
         ('type', 'TYPE C:\\AUTOEXEC.BAT\n'), ('step', 900), ('shot', 'autoexec'),
         ('type', 'VER\n'), ('step', 400), ('shot', 'patched'),
+        # 86Box persists an attached floppy path in 86box.cfg. Eject before the
+        # session ends, or the next launch is refused because the configuration
+        # references a writable image outside this reservation's machine.
+        ('eject', 0), ('step', 600), ('shot', 'ejected'),
     ]
 
 
@@ -159,6 +163,8 @@ def replay(machine, actions, shots):
                 client.tap(action[1])
             elif kind == 'floppy':
                 client.floppy(action[1], action[2])
+            elif kind == 'eject':
+                client.floppy(action[1])
             elif kind == 'shot':
                 label = action[1]
                 observation, png = client.observe(framebuffer=True)

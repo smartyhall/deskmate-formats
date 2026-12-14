@@ -64,6 +64,28 @@ SPECIMENS = [
      'observation': 'Records -> Count showed 2 selected of 2'},
 ]
 
+#: The 2026-12-13 preflight-qualified requalification reproduced every saved file
+#: byte for byte from a mouse-ready base. It is recorded beside the original
+#: observation so a published specimen carries both facts.
+REQUALIFICATION = {
+    'campaign': 'format-fr01b-filer-writer-expansion',
+    'date': '2026-12-13',
+    'procedure': 'docs/research/fr01b-requalification-20261213.md',
+    'native_count': None,
+    'same_bytes': True,
+    'preflight': ('version-3 measured receipt: resident C:\\DOS\\MOUSE.COM driver, '
+                  'INT 33h present, advancing MDIAG.COM record and a completed '
+                  'per-axis pointer calibration'),
+    'controller': 'reviewed a47bb6c installation, verified and installed, 14-module execution closure',
+}
+#: The requalification trial that reproduced each original trial's saved bytes.
+REQUALIFIED_BY = {
+    'a1-second-after': ('rq-a1-second-after', {'selected': 2, 'total': 2}),
+    'a2-third-after': ('rq-a2-third-after', {'selected': 3, 'total': 3}),
+    'a3-first-before': ('rq-a3-first-before', {'selected': 2, 'total': 2}),
+    'a4-duplicate-key': ('rq-a4-duplicate-key', {'selected': 2, 'total': 2}),
+}
+
 ORIGIN = ('Tool-generated QRECORD-schema database written by '
           'deskmate_formats.filer_writer.append_record, delivered on a virtual '
           'floppy and opened in native Filer 3.05. {observation}; Escape saved '
@@ -161,7 +183,15 @@ def build_entry(specimen, *, saved, counts, parent_bytes):
         'records_total': counts['records_total'],
         'native_count_observation': specimen['observation'],
         'index_tuples': counts['index_tuples'],
+        'requalification': requalification(specimen),
     }
+
+
+def requalification(specimen):
+    """The preflight-qualified run that reproduced this specimen's bytes."""
+    trial, observed = REQUALIFIED_BY[specimen['trial']]
+    return dict(REQUALIFICATION, trial=trial, native_count=observed,
+                same_sha256=True)
 
 
 def _parent_bytes(specimen, *, fixtures=FIXTURES):
@@ -193,6 +223,9 @@ def entry_problems(entry, specimen, *, saved, parent):
                         f"{len(specimen['appended'])}")
     if entry.get('origin') != ORIGIN.format(observation=specimen['observation']):
         problems.append(f"{specimen['published']}: origin does not match the retained observation")
+    if entry.get('requalification') != requalification(specimen):
+        problems.append(f"{specimen['published']}: requalification record does not match the "
+                        'preflight-qualified run that reproduced these bytes')
     return problems
 
 
