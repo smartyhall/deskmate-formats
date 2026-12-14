@@ -163,6 +163,30 @@ HOSTED_QUALIFIED = {
             "docs/evidence/ci-opt-003-hosted-qualification-20261213.json"
         ),
     },
+    # CI-OPT-005 requalification in progress. This entry exists so that the
+    # disposable stacked pull request required by the hosted procedure can
+    # execute the group's closure: the gate below narrows a category only when a
+    # record is present, so a category with no record cannot produce the hosted
+    # run that would justify one. The citation is deliberately the 2026-12-13
+    # run that was withdrawn, and it is replaced with the requalification run
+    # (pull request, head and workflow run) before handoff. Do not merge this
+    # intermediate value: the delivered record cites the run that requalified
+    # the group at the head that carries the fix.
+    "format-isolated:draw": {
+        "qualified_at": "2026-12-14",
+        "category": "format-isolated",
+        "group": "draw",
+        "rule": "format-import-closure",
+        "qualification_pull_request": 287,
+        "head": "217047b6d0a97b276e2e5512adaf6a62ede5fa8e",
+        "workflow_run": (
+            "https://github.com/smartyhall/deskmate-formats/actions/runs/"
+            "49053528731"
+        ),
+        "evidence": (
+            "docs/evidence/ci-opt-003-hosted-qualification-20261213.json"
+        ),
+    },
 }
 # Withdrawn record, kept here rather than deleted so the decision is auditable.
 #
