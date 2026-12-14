@@ -12,7 +12,12 @@ import json
 from pathlib import Path
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'tools'))
+# The client wrapper no longer inserts the checkout source at import, so a direct
+# script run bootstraps it here instead.
+if __name__ == '__main__':
+    sys.path.insert(0, str(ROOT / 'src'))
 Client = importlib.import_module('86box_client').Client
 fixture = importlib.import_module('guest_canary')
 

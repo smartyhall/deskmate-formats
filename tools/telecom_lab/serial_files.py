@@ -39,7 +39,11 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / 'src'))
+# Imported as a module this file must not change sys.path: an import-time
+# insertion of the checkout source would make the origin of deskmate_formats
+# depend on import order. A direct script run still resolves the checkout.
+if __name__ == '__main__':
+    sys.path.insert(0, str(ROOT / 'src'))
 
 from deskmate_formats.automation.client import Client  # noqa: E402
 from deskmate_formats.telecom.link import LinkError, NullModem, SerialPort  # noqa: E402

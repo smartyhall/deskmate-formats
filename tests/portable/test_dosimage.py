@@ -17,7 +17,8 @@ ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location(
     'inspect_dosimage', ROOT / 'tools/inspect_dosimage.py')
 probe = importlib.util.module_from_spec(spec)
-sys.path.insert(0, str(ROOT / 'src'))
+# The package comes from the installation (or PYTHONPATH=src) and the checkout
+# is never put on sys.path, so the origin cannot depend on import order.
 spec.loader.exec_module(probe)
 
 fixtures_spec = importlib.util.spec_from_file_location(

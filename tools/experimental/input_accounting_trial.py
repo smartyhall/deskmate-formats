@@ -8,11 +8,18 @@ import hashlib
 import io
 import json
 from pathlib import Path
+import sys
 
 from PIL import Image
 
-from accounted_input import AccountingClient
-from input_delivery_qualification import Session, box, inp, profiles
+# A direct script run needs the package, and a checkout may not install it. The
+# imported qualification module no longer inserts the checkout source, so this
+# standalone caller bootstraps it before that import.
+if __name__ == '__main__':
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'src'))
+
+from accounted_input import AccountingClient  # noqa: E402
+from input_delivery_qualification import Session, box, inp, profiles  # noqa: E402
 
 
 LINES = ('FF INPUT 01', 'ALPHA BRAVO CHARLIE')

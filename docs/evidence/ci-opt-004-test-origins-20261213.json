@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "campaign": "CI-OPT-004",
+  "subject": "Portable test origin isolation",
+  "observed_at_utc": "2026-12-13",
+  "observed_at_note": "Host date 2026-12-13; the exact UTC instant is not exposed to agent tools.",
+  "revision_note": "This file ships with the commit it describes; the branch freebuff/ci-opt-004-test-isolation and its pull request carry the exact head.",
+  "scope": "Offline and synthetic only. Portable tests, tool import-time path handling, one packaged supervisor module and the origin-check tool. No emulator, no laboratory controller change, no native experiment, no live resource, no hosted workflow dispatch.",
+  "tool": "tools/check_test_origins.py",
+  "method": "The tool imports the portable inventory by its discovery identity (bare module name, tests/portable and the repository root on the path, exactly as tools/run_ci_selection.py does) in a fresh interpreter, records every path entry an import adds with repeats counted and the origin of deskmate_formats after each import, and fails on a checkout path entry, a checkout-root or portable-directory package shadow, an external copy that is not the installed distribution, an origin change, an undeclared checkout origin or an import failure. Import-time output from a module is sent to stderr so the JSON report stays machine readable.",
+  "origin_kinds": {
+    "installed": "the file importlib.metadata reports for deskmate-formats, in a site-packages directory of the probe interpreter",
+    "checkout": "inside <root>/src through an inherited declared path entry; a source run",
+    "checkout-shadow": "inside the checkout but outside <root>/src; a failed order",
+    "external": "outside the checkout and not the installed file; a failed order",
+    "absent": "did not resolve"
+  },
+  "installed_origin_verified_rule": "true only when every order is qualified and reports the installed kind, so a failed qualification cannot set it",
+  "before_fix": {
+    "installed_origin_run": "not qualified",
+    "offenders_found_successively": [
+      {"module": "test_dosimage", "entry": "<checkout>/src"},
+      {"module": "test_draw_comparison_audit", "entry": "<checkout>/src", "cause": "the packaged supervisor.repository_audit resolved a checkout from the working directory at import"},
+      {"module": "test_telecom_serial_files", "entry": "<checkout>/src"}
+    ],
+    "order_dependence_observation": "With a wheel installed, 'import test_input_delivery' put <checkout>/src on sys.path through tools/86box_client.py, and deskmate_formats then resolved from the checkout instead of the installation. The same import order is what a reduced Draw selection establishes before test_preservation runs.",
+    "checkout_path_insertions_removed": {
+      "portable_tests": ["test_86box_launch", "test_telecom_reachability", "test_dosimage",
+                         "test_ghidra_driver", "test_ghidra_report", "test_ghidra_toolchain",
+                         "test_home_organizer_container", "test_telecom_pair_control",
+                         "test_telecom_serial_files", "test_telecom_verify_transfer"],
+      "tools": ["tools/86box_client.py", "tools/86box_launch.py", "tools/audit_repository.py",
+                "tools/telecom_lab/bridge.py", "tools/telecom_lab/pair_modems.py",
+                "tools/telecom_lab/serial_files.py", "tools/telecom_lab/verify_transfer.py"],
+      "packaged": ["src/deskmate_formats/supervisor/repository_audit.py"]
+    }
+  },
+  "installed_origin_qualification": {
+    "method": "Wheel built from an export of this branch in an isolated virtual environment on the system temp volume; installed with --no-deps; the origin tool run from the export with PYTHONPATH=tests/portable and no checkout source entry.",
+    "python": "3.13.17",
+    "wheel_sha256": "57e7bd00b2e0305438e0506a8fd1063a19f71df51535e6ce1653b3e6ffe3ae33",
+    "origin_kind": "installed",
+    "installed_package_file": "<venv>/Lib/site-packages/deskmate_formats/__init__.py",
+    "installed_origin_verified": true,
+    "origin_consistent_across_orders": true,
+    "qualified": true,
+    "environment_note": "The environment must carry the optional extras that portable modules import. A first attempt in a bare environment failed only test_prepare_history_figures on ModuleNotFoundError: PIL (the observer extra), which is an environment gap, not an origin defect.",
+    "orders": [
+      {"order": "inventory", "modules": 174, "qualified": true,
+       "contaminating_path_entries": 0, "package_shadows": 0, "origin_changes": 0, "import_failures": 0},
+      {"order": "reversed", "modules": 174, "qualified": true,
+       "contaminating_path_entries": 0, "package_shadows": 0, "origin_changes": 0, "import_failures": 0}
+    ]
+  },
+  "source_origin_qualification": {
+    "method": "PYTHONPATH=src;tests/portable on this host, where the wheel build is not part of a source run.",
+    "origin_kind": "checkout",
+    "modules": 174,
+    "orders": ["inventory", "reversed"],
+    "qualified": true,
+    "installed_origin_verified": false,
+    "note": "A checkout origin is a declared source run. It is recorded so it cannot be read as installed-package qualification."
+  },
+  "review_corrections": {
+    "reviewers": ["chatgpt-codex-connector", "coderabbitai"],
+    "findings_received": 8,
+    "findings_accepted": 8,
+    "findings_rejected": 0,
+    "corrections": [
+      "standalone checkout bootstrap added to 86box_award_setup.py, 86box_frame_sequence.py, experimental/input_delivery_qualification.py and experimental/run_guest_canary.py; the client and launcher wrappers keep their __main__ gate",
+      "two path-loaded controls restore coverage of the tools/86box_launch.py compatibility wrapper re-exports",
+      "the origin tool compares normalized path entry counts, so a repeated source insertion is reported",
+      "checkout-root and portable-directory shadows are classified checkout-shadow and fail the order; an arbitrary external copy is classified external and fails",
+      "installed_origin_verified requires a qualified run whose kind is installed, verified against importlib.metadata and a site-packages location",
+      "import-time module output is redirected to stderr, with a synthetic control that prints during import",
+      "the campaign sidecars declare GPL-3.0-or-later OR CC-BY-SA-4.0",
+      "test_filer_writer_expansion.load restores sys.path after executing an FR-01B runner, so the checkout source no longer precedes the installed controller for the rest of the process (found by hosted CI on the corrected head; reproduced as a shadow-installation failure and fixed)",
+      "the installed-file identity is tested before any checkout path is rejected, so the documented .venv inside a checkout is accepted while a checkout-root or portable-directory copy stays a shadow; two controls cover both",
+      "input_delivery_qualification.py inserts the checkout source only for a direct run; its callers input_accounting_trial.py and draw_oracle.py bootstrap the checkout themselves"
+    ],
+    "separate_housekeeping": "three Laboratory Maintenance 002 sidecars merged in PR #288 corrected in a metadata-only commit"
+  },
+  "clean_checkout_script_checks": {
+    "method": "git archive HEAD exported to the system temp volume; virtual environment with no deskmate_formats installed; PYTHONPATH removed; each script run with --help",
+    "results": {
+      "tools/86box_client.py": "exit 0",
+      "tools/86box_launch.py": "exit 0",
+      "tools/86box_award_setup.py": "exit 0",
+      "tools/86box_frame_sequence.py": "exit 0 with an empty synthetic PIL stub, because Pillow is the optional observer extra and the host is offline",
+      "tools/experimental/input_delivery_qualification.py": "exit 0",
+      "tools/experimental/input_accounting_trial.py": "exit 0",
+      "tools/experimental/run_guest_canary.py": "exit 0",
+      "tools/experimental/draw_oracle.py": "exit 0"
+    }
+  },
+  "installed_wheel_full_suite": {
+    "command": "python -m unittest discover -s tests/portable -v, run from the export with the wheel installed and PYTHONPATH=tests/portable",
+    "result": "2801 tests in 1261.8 s; 27 errors, every one 'No package metadata was found for jsonschema'",
+    "disposition": "the minimal environment lacks the supervisor extra that CI installs; no assertion failed, and test_lab_provenance PreflightCase test_identity_covers_the_whole_package_including_dependencies passed on this head",
+    "shadow_failure_before_fix": "87 tests, one failure: no_shadow_installation named the checkout src before the installation"
+  },
+  "draw_selection": {
+    "group": "format-isolated:draw",
+    "closure_modules": 25,
+    "tests_per_order": 561,
+    "orders": [
+      {"order": "inventory", "exit": 0, "wall_s": 84, "result": "561 tests, OK (skipped=1)"},
+      {"order": "reversed", "exit": 0, "wall_s": 90, "result": "561 tests, OK (skipped=1)"},
+      {"order": "test_input_delivery first, everything else after", "exit": 0, "wall_s": 83,
+       "result": "561 tests, OK (skipped=1)"},
+      {"order": "test_preservation first, everything else after", "exit": 0, "wall_s": 94,
+       "result": "561 tests, OK (skipped=1)"}
+    ],
+    "full_suite_baseline": {
+      "command": "python -m unittest discover -s tests/portable -v",
+      "result": "see docs/research/ci-opt-004-test-isolation-20261213.md section 5; the whole inventory includes this closure"
+    }
+  },
+  "selection_policy_after_campaign": {
+    "required_contexts": ["ubuntu-latest / Python 3.13", "ubuntu-latest / Python 3.14",
+                          "windows-latest / Python 3.13", "windows-latest / Python 3.14"],
+    "hosted_qualified_categories": ["documentation-prose"],
+    "withdrawn_qualifications": ["format-isolated:draw"],
+    "format_groups_reduced": [],
+    "note": "No hosted qualification was attempted or implied. Draw and every other format group keep the full portable inventory, and the manifest records each withheld candidate."
+  },
+  "limitations": [
+    "The empty in-process CLI capture named by the withdrawn Draw record was not reproduced at origin/main on this host, in any order tried. The origin order dependence that permits it is reproduced, measured and fixed.",
+    "One host and one interpreter (CPython 3.13.17, Windows). The Python 3.14 and Ubuntu legs are hosted only.",
+    "The installed-origin run used an isolated virtual environment, not the shared laboratory controller install.",
+    "The dependency inventory and selection tiers are unchanged; the new test module and tool join the existing graph."
+  ],
+  "excluded": "No commercial software, private data, laboratory media, credentials or raw logs. No hosted workflow run, dispatch or pull request was created for qualification."
+}

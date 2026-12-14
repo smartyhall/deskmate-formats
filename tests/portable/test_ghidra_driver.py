@@ -21,7 +21,8 @@ spec = importlib.util.spec_from_file_location(
     'ghidra_dos_import', ROOT / 'tools/ghidra/ghidra_dos_import.py'
 )
 driver = importlib.util.module_from_spec(spec)
-sys.path.insert(0, str(ROOT / 'src'))
+# The package comes from the installation (or PYTHONPATH=src) and the checkout
+# is never put on sys.path, so the origin cannot depend on import order.
 spec.loader.exec_module(driver)
 
 SHA = 'a' * 64

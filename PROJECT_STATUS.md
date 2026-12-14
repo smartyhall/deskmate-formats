@@ -1,5 +1,65 @@
 # Project status — DeskMate formats
 
+## Portable test origin isolation — 2026-12-13
+
+The [CI-OPT-004 campaign](docs/research/ci-opt-004-test-isolation-20261213.md)
+removes every import-time insertion of `<checkout>/src` from the portable suite
+and from the tools it loads, so a CI run can no longer exercise checkout code
+instead of the installed wheel. The defect was wider than the two modules the
+laboratory maintenance finding named: ten portable test modules, seven tool
+modules and one packaged module added that path, and `test_input_delivery` did it
+indirectly through `tools/86box_client.py`, which is why the withdrawn Draw
+selection resolved its CLI copy from whatever had been imported first. Tool
+insertions now happen only for a direct script run, and the packaged audit module
+no longer resolves a checkout at import.
+
+A new `tools/check_test_origins.py` measures the property instead of assuming it:
+it imports the inventory by discovery identity in a fresh interpreter, records
+every added path entry and the origin of `deskmate_formats`, and reports whether
+the run was an `installed`, `checkout`, `checkout-shadow` or `external` origin.
+The full 174-module inventory
+is qualified in inventory and reversed order against a wheel built from this
+branch in an isolated virtual environment, and it was **not** qualified before the
+fixes. The 25-module Draw closure passed 561 tests in all four orders tried, but
+Draw and every other format group still keep the full CI inventory:
+`HOSTED_QUALIFIED` is unchanged and contains `documentation-prose` alone. The
+four required contexts, action pins, manifest validation, nightly schedule, manual
+dispatch and merge governance are untouched.
+
+**Review corrections, 2026-12-13.** Independent review found eight defects, all
+confirmed and corrected. The standalone scripts that load `tools/86box_client.py`
+(`86box_award_setup`, `86box_frame_sequence`, `experimental/input_delivery_qualification`
+and `experimental/run_guest_canary`) now bootstrap the checkout themselves, so a
+checkout command still runs without an installed package or `PYTHONPATH=src`, while
+an imported wrapper stays free of insertion side effects. `test_86box_launch` again
+covers the legacy `tools/86box_launch.py` wrapper by loading it by path. The origin
+tool now counts repeated path entries, rejects checkout-root and portable-directory
+shadows and an arbitrary external copy as an installation, sets
+`installed_origin_verified` only for a qualified installed run, and keeps module
+output off its JSON report. Seven synthetic controls cover those cases; the
+installed-wheel qualification was re-run on the corrected head (174 modules, both
+orders, origin `installed`), as were the four required contexts. Hosted CI then
+found one further defect of the same class in a test from PR #279:
+`test_filer_writer_expansion` loaded the FR-01B runner by path and kept the
+checkout `src` entry it inserts, which made `test_lab_provenance` report a shadow
+installation. The test's loader now restores `sys.path`, with a control. A second
+review round added three corrections: a genuine installation inside a
+checkout-local `.venv` now counts as installed while a checkout-root copy stays a
+shadow, `input_delivery_qualification.py` inserts the checkout source only for a
+direct run, and its callers `input_accounting_trial.py` and `draw_oracle.py`
+bootstrap the checkout themselves. The installed-wheel full suite at the final
+head passed the provenance identity test; all four required contexts pass.
+
+The branch is reconciled with `origin/main` `fb7c508`, the merge of PR #290: the
+FR-01B native requalification records and both campaign sections are kept, and
+the only conflict was the usage ledger, resolved by listing both receipts. On
+the merged tree `ruff check`, `reuse lint` (2696 of 2696 files) and the repository
+audit pass. One focused test fails on this host and failed identically before the
+merge: the FR-01B controller gate compares the checkout with the laboratory
+installation at `a47bb6c`, and this branch's import-time correction to
+`supervisor/repository_audit.py` makes that comparison report a modified
+dependency until the controller is reinstalled. No assertion was weakened.
+
 ## Filer writer expansion — 2026-12-07
 
 The [FR-01B campaign](docs/research/filer-writer-expansion-20261207.md) recorded
