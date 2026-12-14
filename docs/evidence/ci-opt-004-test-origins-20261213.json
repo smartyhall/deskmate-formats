@@ -38,7 +38,7 @@
   "installed_origin_qualification": {
     "method": "Wheel built from an export of this branch in an isolated virtual environment on the system temp volume; installed with --no-deps; the origin tool run from the export with PYTHONPATH=tests/portable and no checkout source entry.",
     "python": "3.13.17",
-    "wheel_sha256": "2431733ea86110db48afafabb85a555349a01bc4735d3ba9e7d6ae346f99f71c",
+    "wheel_sha256": "57e7bd00b2e0305438e0506a8fd1063a19f71df51535e6ce1653b3e6ffe3ae33",
     "origin_kind": "installed",
     "installed_package_file": "<venv>/Lib/site-packages/deskmate_formats/__init__.py",
     "installed_origin_verified": true,
@@ -74,7 +74,9 @@
       "installed_origin_verified requires a qualified run whose kind is installed, verified against importlib.metadata and a site-packages location",
       "import-time module output is redirected to stderr, with a synthetic control that prints during import",
       "the campaign sidecars declare GPL-3.0-or-later OR CC-BY-SA-4.0",
-      "test_filer_writer_expansion.load restores sys.path after executing an FR-01B runner, so the checkout source no longer precedes the installed controller for the rest of the process (found by hosted CI on the corrected head; reproduced as a shadow-installation failure and fixed)"
+      "test_filer_writer_expansion.load restores sys.path after executing an FR-01B runner, so the checkout source no longer precedes the installed controller for the rest of the process (found by hosted CI on the corrected head; reproduced as a shadow-installation failure and fixed)",
+      "the installed-file identity is tested before any checkout path is rejected, so the documented .venv inside a checkout is accepted while a checkout-root or portable-directory copy stays a shadow; two controls cover both",
+      "input_delivery_qualification.py inserts the checkout source only for a direct run; its callers input_accounting_trial.py and draw_oracle.py bootstrap the checkout themselves"
     ],
     "separate_housekeeping": "three Laboratory Maintenance 002 sidecars merged in PR #288 corrected in a metadata-only commit"
   },
@@ -86,8 +88,16 @@
       "tools/86box_award_setup.py": "exit 0",
       "tools/86box_frame_sequence.py": "exit 0 with an empty synthetic PIL stub, because Pillow is the optional observer extra and the host is offline",
       "tools/experimental/input_delivery_qualification.py": "exit 0",
-      "tools/experimental/run_guest_canary.py": "exit 0"
+      "tools/experimental/input_accounting_trial.py": "exit 0",
+      "tools/experimental/run_guest_canary.py": "exit 0",
+      "tools/experimental/draw_oracle.py": "exit 0"
     }
+  },
+  "installed_wheel_full_suite": {
+    "command": "python -m unittest discover -s tests/portable -v, run from the export with the wheel installed and PYTHONPATH=tests/portable",
+    "result": "2801 tests in 1261.8 s; 27 errors, every one 'No package metadata was found for jsonschema'",
+    "disposition": "the minimal environment lacks the supervisor extra that CI installs; no assertion failed, and test_lab_provenance PreflightCase test_identity_covers_the_whole_package_including_dependencies passed on this head",
+    "shadow_failure_before_fix": "87 tests, one failure: no_shadow_installation named the checkout src before the installation"
   },
   "draw_selection": {
     "group": "format-isolated:draw",

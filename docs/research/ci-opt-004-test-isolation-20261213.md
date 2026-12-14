@@ -106,13 +106,16 @@ must say so:
 | --- | --- | --- |
 | `installed` | it resolved to the `deskmate_formats/__init__.py` that `importlib.metadata` reports for this interpreter, in a `site-packages` directory | yes |
 | `checkout` | it resolved from `<checkout>/src`, which was already on the inherited `PYTHONPATH` | no: this is a source run |
-| `checkout-shadow` | it resolved inside the checkout but outside `<checkout>/src`: a checkout-root or portable-directory copy won the import | no: the order is not qualified |
+| `checkout-shadow` | it resolved inside the checkout but outside `<checkout>/src`, and it is not the installed file: a checkout-root or portable-directory copy won the import | no: the order is not qualified |
 | `external` | it resolved outside the checkout to a file that is not the installed distribution | no: the order is not qualified |
 | `absent` | it did not resolve | no |
 
 An arbitrary copy outside `<checkout>/src` is therefore never read as a verified
 installation: the `installed` kind additionally requires the file the
-distribution itself reports and a `site-packages` location. The tool's
+distribution itself reports and a `site-packages` location. That test runs
+before the checkout-shadow test, because the documented setup creates `.venv`
+inside the checkout (README): that installation is genuine, while a
+checkout-root or portable-directory copy is still a shadow. The tool's
 `installed_origin_verified` flag is true only when every order is qualified with
 that kind, so a failed qualification cannot set it. A `PYTHONPATH=src` run is
 useful and is what this host uses for the portable suite, but it is not
@@ -171,7 +174,7 @@ CPython 3.13.17 on Windows, `PYTHONPATH=src;tests/portable` unless stated:
 | --- | --- |
 | `tools/check_test_origins.py --orders inventory,reversed` against an installed wheel | **174 modules, both orders qualified, origin `installed`, `installed_origin_verified` true** |
 | `tools/check_test_origins.py --orders inventory,reversed` from source | **174 modules, both orders qualified, origin `checkout`** |
-| `test_test_isolation` | **11 tests, OK** |
+| `test_test_isolation` | **13 tests, OK** |
 | `test_86box_launch` | **7 tests, OK**, including the two compatibility-wrapper controls |
 | Draw selection, four orders | **561 tests each, all passed** (§4.3) |
 | `test_test_isolation`, `test_86box_launch`, `test_input_delivery`, `test_ci_scope` in one run | **112 tests, OK** |
@@ -181,7 +184,9 @@ CPython 3.13.17 on Windows, `PYTHONPATH=src;tests/portable` unless stated:
 | six standalone scripts in a clean export, in a virtual environment with no `deskmate_formats` installed and no `PYTHONPATH` | **`tools/86box_client.py`, `tools/86box_launch.py`, `tools/86box_award_setup.py`, `tools/86box_frame_sequence.py`, `tools/experimental/input_delivery_qualification.py` and `tools/experimental/run_guest_canary.py` all exit 0 for `--help`** (§5.2) |
 | full portable suite, `python -m unittest discover -s tests/portable -v` | **run on the changed tree; result in the pull request checklist and §5.1** |
 | hosted CI at `a2bc360`, before the review corrections | **all four required contexts passed** |
-| hosted CI at `35a654a`, the review-correction head | Ubuntu 3.13 and 3.14 failed one test, `test_lab_provenance…test_identity_covers_the_whole_package_including_dependencies`; the cause and fix are in §8. The corrected head is re-run by the pull request |
+| hosted CI at `35a654a`, the review-correction head | Ubuntu 3.13 and 3.14 failed one test, `test_lab_provenance…test_identity_covers_the_whole_package_including_dependencies`; the cause and fix are in §8 |
+| hosted CI at `869ea51`, the final head | **all four required contexts pass** (Ubuntu and Windows, Python 3.13 and 3.14) |
+| full portable suite in the installed-wheel environment, `869ea51` | **2801 tests in 1261.8 s; 27 errors, every one `No package metadata was found for jsonschema`** because that environment lacks the `supervisor` extra; no assertion failure, and `test_lab_provenance…test_identity_covers_the_whole_package_including_dependencies` **passed** |
 
 ### 5.1 Full-suite baseline
 
@@ -253,7 +258,9 @@ no `deskmate_formats` installed (`import deskmate_formats` raises
 | `tools/86box_award_setup.py` | exit 0 |
 | `tools/86box_frame_sequence.py` | exit 0, after an empty synthetic `PIL` stub was placed in that environment: Pillow is the optional `observer` extra and this host is offline |
 | `tools/experimental/input_delivery_qualification.py` | exit 0 |
+| `tools/experimental/input_accounting_trial.py` | exit 0 |
 | `tools/experimental/run_guest_canary.py` | exit 0 |
+| `tools/experimental/draw_oracle.py` | exit 0 |
 
 This is the check the review asked for. Before the correction the scripts that
 import the client wrapper failed with
@@ -281,7 +288,15 @@ corrected head, and it is the same class as the campaign's subject:
 
 | Finding | Correction |
 | --- | --- |
-| `test_filer_writer_expansion` loaded `experiments/fr01b-filer-writer-expansion/run_trial.py` by file location. That runner inserts `<checkout>/src` when it executes, so the checkout then preceded the installed controller for the rest of the process and `test_lab_provenance` reported a shadow installation. The runner is correct for a script; the test leaked its path setup. | `load()` in `test_filer_writer_expansion` restores `sys.path` after executing a script, and a control asserts the restore. Reproduced in an installed-wheel environment (`test_filer_writer_expansion` then `test_lab_provenance`: 87 tests, one failure) and fixed (88 tests, OK). |
+| `test_filer_writer_expansion` loaded `experiments/fr01b-filer-writer-expansion/run_trial.py` by file location. That runner inserts `<checkout>/src` when it executes, so the checkout then preceded the installed controller for the rest of the process and `test_lab_provenance` reported a shadow installation. The runner is correct for a script; the test leaked its path setup. | `load()` in `test_filer_writer_expansion` restores `sys.path` after executing a script, and a control asserts the restore. Reproduced in an installed-wheel environment (`test_filer_writer_expansion` then `test_lab_provenance`: 87 tests, one failure) and fixed (88 tests, OK). The installed-wheel **full suite** at `869ea51` then passed that provenance test, which is the check the module-order run could not give. |
+
+A second review round added three findings, all confirmed and corrected:
+
+| Finding | Correction |
+| --- | --- |
+| A genuine installation inside a checkout-local `.venv` was classified `checkout-shadow`, so the documented setup failed the check | The verified installed-file identity is tested before any checkout path is rejected. Two controls cover it: an installation under `<checkout>/.venv/Lib/site-packages` is accepted, and a checkout-root copy is still rejected when an installation is declared elsewhere |
+| `input_delivery_qualification.py` inserted the checkout source when it was imported | The insertion is gated on `__main__`. Its caller `input_accounting_trial.py` bootstraps the checkout itself, and `draw_oracle.py` does the same before it imports `run_guest_canary` |
+| `draw_oracle.py` lost its standalone bootstrap after the canary change | `draw_oracle.py` inserts `<checkout>/src` for a direct run; it exits 0 for `--help` in a clean export with no installed package and no `PYTHONPATH` (§5.2) |
 
 A separate metadata-only commit corrects the three Laboratory Maintenance 002
 sidecars merged in PR #288, which also omitted the CC-BY-SA-4.0 alternative. It

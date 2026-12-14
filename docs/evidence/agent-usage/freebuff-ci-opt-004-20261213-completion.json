@@ -49,13 +49,13 @@
      "scope": "test_test_isolation, test_86box_launch, test_input_delivery, test_ci_scope",
      "semantics": "single observation", "observed_at": "completion",
      "reset_boundary": null},
-    {"name": "isolation_regression_tests", "value": 11, "unit": "tests",
+    {"name": "isolation_regression_tests", "value": 13, "unit": "tests",
      "scope": "tests/portable/test_test_isolation.py", "semantics": "single observation",
      "observed_at": "completion", "reset_boundary": null},
     {"name": "compatibility_wrapper_tests", "value": 2, "unit": "tests",
      "scope": "tests/portable/test_86box_launch.py", "semantics": "single observation",
      "observed_at": "completion", "reset_boundary": null},
-    {"name": "clean_checkout_standalone_scripts", "value": 6, "unit": "scripts",
+    {"name": "clean_checkout_standalone_scripts", "value": 8, "unit": "scripts",
      "scope": "no installed package, no PYTHONPATH", "semantics": "single observation",
      "observed_at": "completion", "reset_boundary": null}
   ],
@@ -64,16 +64,17 @@
     "installed_origin_qualification": "174 modules, inventory and reversed order, origin installed, installed_origin_verified true",
     "source_origin_qualification": "174 modules, inventory and reversed order, origin checkout, qualified",
     "draw_selection_orders": "4 of 4 passed, 561 tests each",
-    "isolation_regression_tests": "11 tests, OK",
+    "isolation_regression_tests": "13 tests, OK",
     "compatibility_wrapper_tests": "2 tests, OK",
     "focused_tests": "112 tests, OK",
     "ruff": "all checks passed",
     "reuse_lint": "compliant, 2672 / 2672 files",
     "repository_audit": "exit 0",
-    "clean_checkout_script_runs": "six standalone scripts exit 0 for --help in a clean export with no installed package and no PYTHONPATH",
+    "clean_checkout_script_runs": "eight standalone scripts exit 0 for --help in a clean export with no installed package and no PYTHONPATH",
+    "installed_wheel_full_suite": "2801 tests in 1261.8 s; 27 errors, all 'No package metadata was found for jsonschema' (supervisor extra absent); no assertion failure; the provenance identity test passed",
     "tool_script_runs": "tools/86box_launch.py, tools/86box_client.py, tools/telecom_lab/verify_transfer.py and tools/audit_repository.py still run as scripts",
     "full_local_portable_suite": "run on this host against the changed tree; result recorded in the research report section 5",
-    "hosted_ci": "all four required contexts passed at a2bc360 before the review corrections; the corrected head is pending and the integration reviewer owns it"
+    "hosted_ci": "a2bc360 passed; 35a654a failed the provenance identity test on Ubuntu; 869ea51 passes all four required contexts"
   },
   "publication": {
     "published_here": [

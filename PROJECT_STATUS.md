@@ -42,7 +42,13 @@ orders, origin `installed`), as were the four required contexts. Hosted CI then
 found one further defect of the same class in a test from PR #279:
 `test_filer_writer_expansion` loaded the FR-01B runner by path and kept the
 checkout `src` entry it inserts, which made `test_lab_provenance` report a shadow
-installation. The test's loader now restores `sys.path`, with a control.
+installation. The test's loader now restores `sys.path`, with a control. A second
+review round added three corrections: a genuine installation inside a
+checkout-local `.venv` now counts as installed while a checkout-root copy stays a
+shadow, `input_delivery_qualification.py` inserts the checkout source only for a
+direct run, and its callers `input_accounting_trial.py` and `draw_oracle.py`
+bootstrap the checkout themselves. The installed-wheel full suite at the final
+head passed the provenance identity test; all four required contexts pass.
 
 ## Filer writer expansion — 2026-12-07
 
