@@ -351,6 +351,7 @@ five trials. The campaign was registered on the real mixed-case branch at
 | Pointer calibration | completed, x ratio 1.798611, y ratio 0.923611, spread 1.3333 |
 | Receipt | version 3, `evidence_kind: measured`, written `2026-12-13T23:57:41+00:00` |
 | Sessions | patch `res-2a4992c90682`, verify `res-1cd569c7e7cd`, both released after verified shutdown |
+| Reservations | 9 created and 9 released, 0 held: 8 launched (2 preflight sessions of the successful attempt plus the first attempt's patch session, and 5 trials) and 1 refused before spawn |
 
 ### Trials
 
@@ -359,16 +360,20 @@ Filer started, and ended with a verified shutdown and a released reservation.
 
 | Trial | Native Records → Count | Saved bytes | SHA-256 | Equals candidate | IDs | Values in index order | Disk |
 | --- | --- | ---: | --- | --- | --- | --- | --- |
-| `rq-a0-control` | 1 of 1 | 8,192 | `8d9ed82c…6ff1476` | not applicable | 16 | F7Q9 | unchanged |
+| `rq-a0-control` | 1 of 1 | 8,192 | `8d9ed82c…6ff1476` | none: no writer candidate | 16 | F7Q9 | unchanged |
 | `rq-a1-second-after` | 2 of 2 | 8,192 | `53141732…9e5f52fb5` | yes | 16, 17 | F7Q9, M9K2 | `DESKMATE/QRECORD.FIL` |
 | `rq-a2-third-after` | 3 of 3 | 8,192 | `c402122c…3bb2b5` | yes | 16, 17, 18 | F7Q9, M9K2, Z9Q5 | `DESKMATE/QRECORD.FIL` |
 | `rq-a3-first-before` | 2 of 2 | 8,192 | `9f390236…8745d6d2a` | yes | 17, 16 | A1B2, F7Q9 | `DESKMATE/QRECORD.FIL` |
 | `rq-a4-duplicate-key` | 2 of 2 | 8,192 | `5d485cbc…0e908add` | yes | 16, 17 | F7Q9, F7Q9 | `DESKMATE/QRECORD.FIL` |
 
-The five sessions used 234,438 ms of emulated guest time. `A0` left every file
-unchanged and still read its own one record. `A3` put `A1B2` before `F7Q9` in the
-index while both record identifiers stayed as written, so the asserted position 0
-is visible in native order.
+The five sessions used 234,438 ms of emulated guest time. `A0` is an unchanged
+control: it opened the base's own one-record file and closed it, no writer-built
+file was copied into the guest, and every extracted file matched the parent.
+`A3` put `A1B2` before `F7Q9` in the index while both record identifiers stayed as
+written (`17`, `16`), so the asserted position 0 appears in the order read from
+the saved file. The retained A3 screenshot shows only the `A1B2` record form; it
+corroborates that native Filer opened and displayed the inserted record, not the
+two-record ordering.
 
 ### Agreement with the original evidence
 
@@ -377,7 +382,7 @@ from the pre-preflight session:
 
 | Trial | Published fixture | Same bytes |
 | --- | --- | --- |
-| `rq-a0-control` | `filer/qrecord-one.fil` | yes |
+| `rq-a0-control` (no writer candidate) | `filer/qrecord-one.fil` | yes |
 | `rq-a1-second-after` | `filer/qrecord-native-append-second-20261207.fil` | yes |
 | `rq-a2-third-after` | `filer/qrecord-native-append-third-20261207.fil` | yes |
 | `rq-a3-first-before` | `filer/qrecord-native-prepend-first-20261207.fil` | yes |

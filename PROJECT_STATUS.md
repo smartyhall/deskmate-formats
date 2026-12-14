@@ -98,7 +98,8 @@ byte or digest. One campaign-local correction was needed: 86Box persists an
 attached floppy path in `86box.cfg`, so the first cold-boot preflight session was
 refused before spawn; the patch action list now ejects the drive and the refused
 attempt is preserved. Every reservation was released after a verified stop and
-`--attest-stopped` was not used. Results are in
+`--attest-stopped` was not used: the registry records 9 created and 9 released,
+8 launched and 1 refused before spawn. Results are in
 [`docs/research/fr01b-requalification-20261213.md`](docs/research/fr01b-requalification-20261213.md#13-native-requalification-results-2026-12-13)
 and `docs/evidence/fr01b-native-requalification-20261213.json`. Conditional Find,
 the second index page, identifiers above 255 and cross-version behaviour remain

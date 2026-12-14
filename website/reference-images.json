@@ -3279,8 +3279,8 @@
       "height": 480,
       "origin": "documentary-software-ui-capture",
       "source_id": "deskmate-visual-fr01b-requalified-prepend-20261213",
-      "caption": "Native Filer shows the prepended value A1B2 above the parent value F7Q9 in a QRECORD database the project writer built by asserting index position 0. Captured in the 2026-12-13 requalification session after the mandatory mouse-readiness preflight.",
-      "alt": "Filer record view listing A1B2 above F7Q9 under the Records menu, with the Filer title bar naming C:\\DESKMATE\\QRECORD.FIL.",
+      "caption": "Native Filer 3.05 shows the record form for the value A1B2 in a QRECORD database that the project writer saved from a two-record candidate built by asserting index position 0. This view displays one record only; the stored order A1B2 then F7Q9 was established by reading the saved file, not from this screen. Captured in the 2026-12-13 requalification session after the mandatory mouse-readiness preflight.",
+      "alt": "Filer record form showing the single value A1B2 under the Records menu, with the title bar naming C:\\DESKMATE\\QRECORD.FIL and a pointer resting in the empty form area.",
       "rights_note": "Historical UI documentation under the operator's 2026-11-21 documentary-image authorization. Original interface: Tandy Corporation. Original vendor rights are retained. Captured in the campaign's own emulated guest with synthetic test data after the mandatory mouse-readiness preflight.",
       "page_id": "research.filer-lifecycle",
       "section_heading": "Native acceptance of a generated record"

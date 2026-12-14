@@ -12,8 +12,13 @@
     "attest_stopped_used": false,
     "native_experiment_run": true,
     "native_trials_completed": 5,
-    "native_preflight_sessions": 2,
-    "refused_preflight_launches": 1
+    "native_preflight_sessions": 4,
+    "emulator_launches": 8,
+    "reservations_created": 9,
+    "reservations_released": 9,
+    "reservations_held": 0,
+    "refused_preflight_launches": 1,
+    "reservation_note": "The registry records 9 releases for this campaign. Eight launched: the first attempt's patch session, the second attempt's patch and verify sessions, and five trials. The ninth, res-a26521333c66, was refused before spawn, so it has no process. The first attempt's verify session never ran; that is why there are four preflight sessions launched and not the two the receipt records for the successful attempt."
   },
   "registration": {
     "campaign": "format-fr01b-filer-writer-expansion",
@@ -108,7 +113,7 @@
   "trials": [
     {
       "trial": "rq-a0-control",
-      "purpose": "negative control on the base one-record file",
+      "purpose": "unchanged negative control: opens the base's own one-record file with no writer-generated candidate in the guest",
       "reservation": "res-7f537bddcaf0",
       "native_count": {
         "selected": 1,
@@ -305,6 +310,7 @@
     "ui.filer.fr01b-requalified-three-record-count",
     "ui.filer.fr01b-requalified-prepend-order"
   ],
+  "visual_evidence_note": "The count capture shows native Filer reporting 3 of 3. The prepend capture shows one record form, A1B2, and does not show F7Q9 or two rows; the stored order A1B2 then F7Q9 is established by reading the saved file, not by that screenshot.",
   "checks": {
     "fr01b_focused": "60 tests passed",
     "filer_portable": "102 tests passed",

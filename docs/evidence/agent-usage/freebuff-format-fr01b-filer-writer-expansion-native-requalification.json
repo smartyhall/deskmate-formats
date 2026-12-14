@@ -50,7 +50,7 @@
     },
     {
       "name": "emulator_launches",
-      "value": 7,
+      "value": 8,
       "unit": "launches",
       "scope": "campaign",
       "semantics": "delta",
@@ -58,8 +58,17 @@
       "reset_boundary": null
     },
     {
+      "name": "reservations_created",
+      "value": 9,
+      "unit": "reservations",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "native-requalification",
+      "reset_boundary": null
+    },
+    {
       "name": "reservations_released",
-      "value": 7,
+      "value": 9,
       "unit": "reservations",
       "scope": "campaign",
       "semantics": "delta",
@@ -130,6 +139,6 @@
       "reset_boundary": null
     }
   ],
-  "measurement_note": "Native Records -> Count reported 1 of 1, 2 of 2, 3 of 3, 2 of 2 and 2 of 2. Every saved file is byte-identical to its candidate and to the specimen already published from the pre-preflight session, so no published digest changed. One preflight launch was refused before spawn because 86Box persists an attached floppy path in 86box.cfg; that reservation was released after the registry recorded no process, and the patch action list now ejects the drive. The seven launches are two preflight sessions plus five trials; the refused attempt created no process.",
+  "measurement_note": "Native Records -> Count reported 1 of 1, 2 of 2, 3 of 3, 2 of 2 and 2 of 2. Every saved file is byte-identical to its candidate and to the specimen already published from the pre-preflight session, so no published digest changed. The registry records 9 reservations for this campaign, all released and none held: 8 launched (the first attempt's patch session, the second attempt's patch and verify sessions, and five trials) and 1 was refused before spawn because 86Box persists an attached floppy path in 86box.cfg. The first attempt's verify session never ran, so the readiness receipt's two sessions name the successful attempt only. A0 is an unchanged control with no writer-generated candidate.",
   "private_evidence": "Registry contents, the campaign token file and laboratory paths remain outside Git. Published results are digests, counts, dispositions and two reviewed captures."
 }

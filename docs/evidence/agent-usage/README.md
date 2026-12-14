@@ -43,8 +43,10 @@ The initial supplemental receipt contract (schema version 1) includes:
   closure. Five trials then ran under registry reservations: native Records → Count
   reported 1 of 1, 2 of 2, 3 of 3, 2 of 2 and 2 of 2, every saved file was
   byte-identical to its candidate and to the specimen published from the earlier
-  session, and A0 left the disk unchanged. Measurements are 7 launches and 7
-  released reservations with none held, 234,438 ms of emulated guest time, 0
+  session, and A0 left the disk unchanged as a control with no writer candidate.
+  Measurements are 8 launches and 9 released reservations with none held (nine
+  created: eight launched and one refused before spawn), 234,438 ms of emulated
+  guest time, 0
   published digests changed, 60 focused tests, 102 Filer portable tests and 87
   laboratory and provenance tests. Recorded limits: one host, one harness and one
   installation; the second native round is not an independent reproduction by

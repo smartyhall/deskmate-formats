@@ -68,18 +68,23 @@ advancing before Filer started.
 
 The full procedure and the measured table are in
 [the requalification record](fr01b-requalification-20261213.md#13-native-requalification-results-2026-12-13).
-Each trial ended with a verified shutdown and a released reservation; no
-reservation stayed held and `--attest-stopped` was not used.
+Every session ended with a verified shutdown and a released reservation; no
+reservation stayed held and `--attest-stopped` was not used. The registry records
+9 reservations created and 9 released: 8 launched and 1 refused before spawn. The
+first attempt's patch session is the extra launch; its verify session never ran.
 
 | Trial | Records → Count | Saved SHA-256 | Equals candidate | Index order |
 | --- | --- | --- | --- | --- |
-| `rq-a0-control` | 1 of 1 | `8d9ed82c…6ff1476` (unchanged disk) | not applicable | F7Q9 |
+| `rq-a0-control` | 1 of 1 | `8d9ed82c…6ff1476` (unchanged disk) | none: the control has no writer candidate | F7Q9 |
 | `rq-a1-second-after` | 2 of 2 | `53141732…9e5f52fb5` | yes | F7Q9, M9K2 |
 | `rq-a2-third-after` | 3 of 3 | `c402122c…3bb2b5` | yes | F7Q9, M9K2, Z9Q5 |
-| `rq-a3-first-before` | 2 of 2 | `9f390236…8745d6d2a` | yes | A1B2, F7Q9 |
+| `rq-a3-first-before` | 2 of 2 | `9f390236…8745d6d2a` | yes | A1B2, F7Q9 (read from the saved file) |
 | `rq-a4-duplicate-key` | 2 of 2 | `5d485cbc…0e908add` | yes | F7Q9, F7Q9 |
 
-Every saved file is byte-identical to the specimen already published from the
+`rq-a0-control` is the unchanged control: it opened the base's own one-record
+file, counted it and closed it, with no writer-generated candidate in the guest,
+and the extracted disk matched the parent. Every other saved file is
+byte-identical to the specimen already published from the
 pre-preflight session: `qrecord-one.fil` for the control, and the append-second,
 append-third, prepend-first and duplicate-key fixtures for A1–A4. The
 requalification therefore changed no byte and no published digest; it supplied
@@ -102,12 +107,15 @@ after the mandatory mouse-readiness preflight. This capture is from the
 preflight-qualified session; the earlier exemplar is from the pre-preflight A1
 session and is captioned that way.*
 
-![Native Filer shows the prepended record first](../../website/src/assets/reference/format-fr01b/ui.filer.fr01b-requalified-prepend-order.png)
+![Native Filer shows the A1B2 record form](../../website/src/assets/reference/format-fr01b/ui.filer.fr01b-requalified-prepend-order.png)
 
-*Native Filer 3.05, `rq-a3-first-before`, 2026-12-13. The inserted value `A1B2`
-sits above the parent value `F7Q9`, so the writer's asserted index position 0 is
-visible in native order. Record identifiers stayed `17` and `16`; the file was
-byte-identical to the candidate after Escape saved it.*
+*Native Filer 3.05, `rq-a3-first-before`, 2026-12-13. The screen shows one record
+form, the inserted value `A1B2`, in the file Filer opened. It does **not** show the
+parent value `F7Q9` or two rows at once. The two-record content and the stored
+order `A1B2` then `F7Q9` come from reading the saved database after Escape: two
+index tuples with identifiers `17` and `16`, and bytes identical to the
+candidate. The screenshot is evidence that native Filer opened and displayed the
+inserted record; the ordering is structural evidence, not a visual claim.*
 
 ## Status after independent review (2026-12-08)
 
