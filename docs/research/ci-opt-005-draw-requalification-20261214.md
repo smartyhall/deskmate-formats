@@ -135,7 +135,10 @@ it does not replace the hosted run, which is the qualification.
 
 `origin/main` was fetched before handoff and had not moved: it is still
 `02637a7` (the merge of PR #289, CI-OPT-004), which the campaign branch contains.
-No merge was needed, so no closure changed after the qualification. If `main` moves
+No merge was needed, so no closure changed after the qualification. The 27-module
+closure was run once more at the handoff head `b1f9298` against a wheel built from
+that head (629 tests, OK, skipped=1) and the origin check still reported
+`installed`. If `main` moves
 before integration, re-run the 27-module closure with
 `python -m unittest <bare names>` against an installed wheel, or reopen the
 qualification pull request against the updated base; the procedure's re-qualification
@@ -153,7 +156,8 @@ installed-wheel checks.
 | `python -m ruff check src tests/portable tools` | **all checks passed** |
 | `python -m reuse lint` | **compliant** |
 | Draw selection at campaign head | `selected-portable-modules`, 27 selected, 147 omitted of 174 |
-| Installed-wheel closure, 27 modules | **629 tests in 99.753 s, OK (skipped=1)** |
+| Installed-wheel closure, 27 modules (campaign head `9a93213`) | **629 tests in 99.753 s, OK (skipped=1)** |
+| Installed-wheel closure repeated at the handoff head `b1f9298` | **629 tests in 81.313 s, OK (skipped=1)**; origin still `installed` for all 174 modules and for the reported pair |
 | `tools/check_test_origins.py` against that installation | **174 modules, origin `installed`, qualified**; reported pair `installed` |
 | Hosted qualification run 49225094455 | **four required contexts green**, 629 tests each |
 | Hosted revalidation run 49225997911 | **four required contexts green**, 629 tests each |

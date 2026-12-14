@@ -345,7 +345,7 @@
   },
   "local_measurement": "tools/check_test_origins.py run in an isolated virtual environment holding a wheel built from the campaign head: 174-module inventory origin 'installed', qualified; the reported pair (test_input_delivery then test_preservation) also 'installed', qualified.",
   "local_wheel": "deskmate_formats-0.1.0.dev0-py3-none-any.whl built from freebuff/draw-ci-requalification-campaign at 9a9321325d5341f8dd2cdf974c5c9f79e72c4d62",
-  "local_closure": "The 27 selected modules ran against that installation: 629 tests in 99.753 s, OK (skipped=1)."
+  "local_closure": "The 27 selected modules ran against that installation: 629 tests in 99.753 s, OK (skipped=1) at the campaign head 9a93213, and again at the handoff head b1f9298 with 629 tests in 81.313 s, OK (skipped=1); the origin check still reported 'installed' for all 174 modules and for the reported pair."
  },
  "prior_withdrawal_preserved": {
   "key": "format-isolated:draw",
