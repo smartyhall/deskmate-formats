@@ -73,7 +73,8 @@
       "checkout-root and portable-directory shadows are classified checkout-shadow and fail the order; an arbitrary external copy is classified external and fails",
       "installed_origin_verified requires a qualified run whose kind is installed, verified against importlib.metadata and a site-packages location",
       "import-time module output is redirected to stderr, with a synthetic control that prints during import",
-      "the campaign sidecars declare GPL-3.0-or-later OR CC-BY-SA-4.0"
+      "the campaign sidecars declare GPL-3.0-or-later OR CC-BY-SA-4.0",
+      "test_filer_writer_expansion.load restores sys.path after executing an FR-01B runner, so the checkout source no longer precedes the installed controller for the rest of the process (found by hosted CI on the corrected head; reproduced as a shadow-installation failure and fixed)"
     ],
     "separate_housekeeping": "three Laboratory Maintenance 002 sidecars merged in PR #288 corrected in a metadata-only commit"
   },

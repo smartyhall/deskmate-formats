@@ -38,7 +38,11 @@ shadows and an arbitrary external copy as an installation, sets
 `installed_origin_verified` only for a qualified installed run, and keeps module
 output off its JSON report. Seven synthetic controls cover those cases; the
 installed-wheel qualification was re-run on the corrected head (174 modules, both
-orders, origin `installed`), as were the four required contexts.
+orders, origin `installed`), as were the four required contexts. Hosted CI then
+found one further defect of the same class in a test from PR #279:
+`test_filer_writer_expansion` loaded the FR-01B runner by path and kept the
+checkout `src` entry it inserts, which made `test_lab_provenance` report a shadow
+installation. The test's loader now restores `sys.path`, with a control.
 
 ## Filer writer expansion — 2026-12-07
 

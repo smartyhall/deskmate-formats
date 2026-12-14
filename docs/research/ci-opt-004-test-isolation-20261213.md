@@ -180,8 +180,8 @@ CPython 3.13.17 on Windows, `PYTHONPATH=src;tests/portable` unless stated:
 | `tools/audit_repository.py` | **exit 0** |
 | six standalone scripts in a clean export, in a virtual environment with no `deskmate_formats` installed and no `PYTHONPATH` | **`tools/86box_client.py`, `tools/86box_launch.py`, `tools/86box_award_setup.py`, `tools/86box_frame_sequence.py`, `tools/experimental/input_delivery_qualification.py` and `tools/experimental/run_guest_canary.py` all exit 0 for `--help`** (§5.2) |
 | full portable suite, `python -m unittest discover -s tests/portable -v` | **run on the changed tree; result in the pull request checklist and §5.1** |
-| hosted CI at `a2bc360`, before the review corrections | **all four required contexts passed**; the review-correction head is pending |
-| hosted CI at the review-correction head | see the pull request; the producing agent does not merge |
+| hosted CI at `a2bc360`, before the review corrections | **all four required contexts passed** |
+| hosted CI at `35a654a`, the review-correction head | Ubuntu 3.13 and 3.14 failed one test, `test_lab_provenance…test_identity_covers_the_whole_package_including_dependencies`; the cause and fix are in §8. The corrected head is re-run by the pull request |
 
 ### 5.1 Full-suite baseline
 
@@ -275,6 +275,13 @@ assertion was removed or weakened, and every correction has a regression control
 | A module that printed during import corrupted the JSON report | The probe redirects import-time `stdout` to `stderr`; a control parses the probe's `stdout` as JSON and finds the module's text on `stderr` |
 | Three campaign licence sidecars were GPL-only | The report, the origin evidence and the usage receipt declare `GPL-3.0-or-later OR CC-BY-SA-4.0` as LICENSING.md requires for general documentation and evidence metadata |
 | The branch conflicted with `origin/main` after PRs #279 and #285 merged | The branch is reconciled with `origin/main` `9e5ae60`; the documentation conflicts keep both entries. The four required contexts passed at the pre-correction head `a2bc360` and were re-run on the corrected head |
+
+One further defect surfaced after those corrections, from hosted CI on the
+corrected head, and it is the same class as the campaign's subject:
+
+| Finding | Correction |
+| --- | --- |
+| `test_filer_writer_expansion` loaded `experiments/fr01b-filer-writer-expansion/run_trial.py` by file location. That runner inserts `<checkout>/src` when it executes, so the checkout then preceded the installed controller for the rest of the process and `test_lab_provenance` reported a shadow installation. The runner is correct for a script; the test leaked its path setup. | `load()` in `test_filer_writer_expansion` restores `sys.path` after executing a script, and a control asserts the restore. Reproduced in an installed-wheel environment (`test_filer_writer_expansion` then `test_lab_provenance`: 87 tests, one failure) and fixed (88 tests, OK). |
 
 A separate metadata-only commit corrects the three Laboratory Maintenance 002
 sidecars merged in PR #288, which also omitted the CC-BY-SA-4.0 alternative. It
