@@ -47,6 +47,26 @@ The initial supplemental receipt contract (schema version 1) includes:
   unchanged. Limitation recorded: the empty in-process CLI capture named by the
   withdrawn Draw record did not reproduce on this host. No hosted run, no laboratory
   controller change, no emulator and no native experiment.
+- [FR-01B native requalification](freebuff-format-fr01b-filer-writer-expansion-native-requalification.json)
+  — receipt for the authorized native run of the
+  [Filer writer campaign](../../research/fr01b-requalification-20261213.md#13-native-requalification-results-2026-12-13).
+  The campaign registered its real mixed-case branch at `9e5ae60`, built a
+  campaign-owned mouse-ready base from the sealed one-record parent, and passed the
+  mandatory preflight — resident `C:\DOS\MOUSE.COM` driver, `INT 33h`, advancing
+  `MDIAG.COM` record and per-axis pointer calibration — under a version-3 measured
+  receipt bound to the verified `a47bb6c` installation and its 14-module execution
+  closure. Five trials then ran under registry reservations: native Records → Count
+  reported 1 of 1, 2 of 2, 3 of 3, 2 of 2 and 2 of 2, every saved file was
+  byte-identical to its candidate and to the specimen published from the earlier
+  session, and A0 left the disk unchanged as a control with no writer candidate.
+  Measurements are 8 launches and 9 released reservations with none held (nine
+  created: eight launched and one refused before spawn), 234,438 ms of emulated
+  guest time, 0
+  published digests changed, 60 focused tests, 102 Filer portable tests and 87
+  laboratory and provenance tests. Recorded limits: one host, one harness and one
+  installation; the second native round is not an independent reproduction by
+  another party, and the Filer steps used a keyboard action list. Token, credit and
+  allowance figures remain unknown and absent rather than inferred.
 - [FR-01B execution-closure correction](freebuff-format-fr01b-filer-writer-expansion-execution-closure.json)
   — receipt for the correction of the
   [Filer writer campaign's](../../research/filer-writer-expansion-20261207.md#requalification-preparation--2026-12-13)

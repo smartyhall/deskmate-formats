@@ -302,3 +302,28 @@ A second review round added three findings, all confirmed and corrected:
 A separate metadata-only commit corrects the three Laboratory Maintenance 002
 sidecars merged in PR #288, which also omitted the CC-BY-SA-4.0 alternative. It
 changes no code and no result.
+
+## 9. Integration reconciliation
+
+The branch is reconciled with `origin/main` `fb7c508`, the merge of PR #290 (the
+FR-01B native requalification). The merge changes no code and no result of this
+campaign. One addendum conflict was resolved by keeping both sides: the
+supplementary usage ledger lists this campaign's receipt and the FR-01B native
+requalification receipt, and `PROJECT_STATUS.md` keeps both campaign sections.
+The FR-01B research records, readiness and native evidence, published
+reference images and manifest changes arrive unmodified from `origin/main`.
+
+Checks on the merged tree: `ruff check` over `src`, `tests/portable` and `tools`
+passes, `reuse lint` reports 2696 of 2696 files compliant, and
+`tools/audit_repository.py` reports `status: passed`. The focused suite of eight
+portable modules ran 232 tests with one failure,
+`test_filer_writer_expansion.ControllerGateTest.test_an_unapproved_installation_is_never_reported_as_verified`.
+That failure is a recorded local condition, not a merge defect: the FR-01B
+gate compares the checkout package with the laboratory installation at
+`a47bb6c`, and this branch changes the packaged
+`supervisor/repository_audit.py` so its import no longer inserts the checkout
+source. The gate therefore reports the checkout as a modified controller
+dependency, which is its intended answer for an unmerged branch. The same test
+fails at the pre-merge head `2dcd440` on this host and passes in the four hosted
+contexts, which have no installation. No assertion was weakened to accommodate
+it.
