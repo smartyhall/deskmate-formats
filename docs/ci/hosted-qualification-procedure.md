@@ -40,11 +40,22 @@ not by a dispatched job:
 4. Never merge it. It is evidence, not a deliverable.
 
 The categories and groups are named in `tools/ci_test_dependencies.py`
-(`ISOLATED_GROUPS`) and in `tools/ci_scope.py`. As of 2026-12-13 the qualified
-set is `documentation-prose` alone; `draw` passed and was withdrawn when the
-merged head broke its closure, and its record is kept in
-`WITHDRAWN_QUALIFICATIONS` with the reason. See
-[the evidence](../evidence/ci-opt-003-hosted-qualification-20261213.json).
+(`ISOLATED_GROUPS`) and in `tools/ci_scope.py`. As of 2026-12-14 the qualified
+set is `documentation-prose` and `format-isolated:draw`; `draw` passed on
+2026-12-13, was withdrawn when the merged head broke its closure, and was
+requalified by CI-OPT-005 after the import-origin defect behind that failure was
+corrected. Its withdrawn record is kept in `WITHDRAWN_QUALIFICATIONS` as history.
+See [the CI-OPT-005 evidence](../evidence/ci-opt-005-draw-requalification-20261214.json)
+and [the earlier runs](../evidence/ci-opt-003-hosted-qualification-20261213.json).
+
+**Qualifying a category that has no record yet.** The gate narrows only a
+category that already carries a record, so the record must exist in the pull
+request's base before the run that qualifies it can execute anything narrower
+than the whole suite. Add the record on the campaign branch citing the previous
+run for that category (or the withdrawn record it replaces), open the
+qualification pull request, and replace the citation with the run that
+requalified the group before handoff. Say plainly in the report which value was
+intermediate; the delivered record cites the run it earned.
 
 Passing the procedure is necessary but not sufficient. The reduction must also be
 safe at the head that carries it. Re-qualify a category when `main` is integrated

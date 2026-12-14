@@ -27,7 +27,7 @@ two operating systems and both interpreters.
 | only `website/`, `docs/site/` or the two reference workflows | `site-only` | no portable module; REUSE runs in all four contexts |
 | only `docs/**/*.md` that the site does not publish | `documentation-prose` | 18 documentation-consumer and contract modules (hosted-qualified) |
 | only `docs/**/*.md` that the site publishes (`docs/site/page-map.json` `source`) | `documentation-article` | the whole 172-module inventory; the same 18-module closure is recorded and withheld, because the article tier is not yet hosted-qualified |
-| only one format group's modules, or that group's own tests | `format-isolated` | the group's closure plus contract tests, **only for a group with a live hosted record**; no group has one today |
+| only one format group's modules, or that group's own tests | `format-isolated` | the group's closure plus contract tests, **only for a group with a live hosted record**; `draw` has one today |
 | only a format group's modules | `format-isolated` | the whole 172-module inventory; the group's closure is recorded and withheld |
 | anything else | `mixed` / `non-site` | the whole 172-module inventory |
 
@@ -46,14 +46,19 @@ category without a record runs the whole inventory and records the closure it
 would have run in `selection.qualification.candidate`. The manifest validator
 refuses a reduced mode whose qualification status is not `hosted-qualified`.
 
-As of 2026-12-13 that set is `documentation-prose` alone. The `draw` group passed
-the procedure and then failed its closure at the merged head, so its record moved
-to `WITHDRAWN_QUALIFICATIONS` with the reason and the run that once qualified it.
-The other documentation tier and all nine format groups derive their closure but
-run everything until each has its own live record; the
+As of 2026-12-14 that set is `documentation-prose` and `format-isolated:draw`.
+The `draw` group passed the procedure on 2026-12-13 and then failed its closure at
+the merged head, so its record moved to `WITHDRAWN_QUALIFICATIONS` with the reason
+and the run that once qualified it. CI-OPT-004 corrected the import-origin defect
+behind that failure, and CI-OPT-005 requalified the group hosted on 2026-12-14; the
+withdrawn record stays as the history of the decision rather than a live state.
+The other documentation tier and the other eight format groups derive their closure
+but run everything until each has its own live record; the
 [procedure](hosted-qualification-procedure.md) says how one is added and
-[the evidence](../evidence/ci-opt-003-hosted-qualification-20261213.json) holds
-the runs that exist.
+[the CI-OPT-005 evidence](../evidence/ci-opt-005-draw-requalification-20261214.json)
+records the requalification run, while
+[the 2026-12-13 evidence](../evidence/ci-opt-003-hosted-qualification-20261213.json)
+holds the earlier runs.
 
 ## What is never reduced
 

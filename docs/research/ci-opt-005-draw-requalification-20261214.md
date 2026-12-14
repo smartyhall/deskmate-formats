@@ -1,0 +1,209 @@
+# Draw CI selection requalification (CI-OPT-005)
+
+**Status:** requalified hosted; activation change on a review branch, not merged.
+**Campaign:** `CI-OPT-005` (Freebuff)
+**Branch:** `freebuff/draw-ci-requalification-campaign`
+**Base:** `origin/main` `02637a75e8e64e148ee560278f8709fac48a943c` (the merge of PR
+#289, CI-OPT-004)
+**Assignment:** 2026-12-14.
+**Visual exemplars: not applicable.** The work is a CI selection record, its
+hosted evidence and the documents that describe them. It has no visual state.
+
+Companion material: the
+[CI-OPT-003 report](ci-opt-003-selective-testing-20261207.md) (§15 holds the
+2026-12-13 qualification and the Draw withdrawal), the
+[CI-OPT-004 report](ci-opt-004-test-isolation-20261213.md) (the import-origin
+defect that the withdrawal depended on),
+[the operator guide](../ci/selection-tiers.md), the
+[hosted procedure](../ci/hosted-qualification-procedure.md),
+[the evidence](../evidence/ci-opt-005-draw-requalification-20261214.json) and the
+[usage receipt](../evidence/agent-usage/freebuff-ci-opt-005-20261214-requalification.json).
+
+## 1. What this campaign establishes
+
+The `format-isolated` `draw` selection may narrow the four required CI contexts.
+It was qualified hosted on 2026-12-13, withdrawn the same day when the merged head
+broke its 25-module closure, and is requalified here on the fixed head:
+
+| Fact | Value |
+| --- | --- |
+| Qualification pull request | [#292](https://github.com/smartyhall/deskmate-formats/pull/292), draft, never merged |
+| Qualification head / base | `87087de` / `9a93213` (campaign branch, not `main`) |
+| Workflow | `.github/workflows/ci.yml` (`Portable tests and packaging`), ordinary `pull_request` event |
+| Run | [49225094455](https://github.com/smartyhall/deskmate-formats/actions/runs/49225094455) |
+| Classification | `format-isolated` / group `draw`, rule `format-import-closure` |
+| Mode | `selected-portable-modules` |
+| Selected / omitted | 27 / 147 of 174 portable modules |
+| Portable tests | 629 in each of the four required contexts |
+| Deployment-script tests | 31 in each context |
+| Full-inventory step | `skipped` in all four contexts |
+| Result | all four contexts `success`; every mandatory step `success` |
+
+The selected inventory is recorded in full in the evidence file, with the 147
+omitted modules, because a reduction is only reviewable as a named list.
+
+Revalidated after the record was finalised: head `89257d6` on base `62d7db5`
+([run 49225997911](https://github.com/smartyhall/deskmate-formats/actions/runs/49225997911))
+produced the same 27 / 147 inventory and 629 tests in each context, all green.
+
+## 2. Why Draw was withdrawn, and what actually failed
+
+`test_preservation.DetectionTest.test_plain_text_requires_explicit_selection`
+reported an empty in-process CLI capture when `test_input_delivery` had been
+imported earlier in the same process. CI-OPT-004 established the mechanism rather
+than the symptom: `test_input_delivery` loaded `tools/86box_client.py` by file
+location, that module inserted `<checkout>/src` into `sys.path` at import time, and
+`unittest` imports every module before running any test. In a 25-module reduced
+scope the order was therefore fixed and adverse, while the whole inventory imported
+the modules in an order that happened to be safe.
+
+CI-OPT-004 removed the insertion from ten test modules, seven tool modules and the
+packaged audit module, and added `tools/check_test_origins.py` to measure the
+origin. That is the correction this requalification relies on. It did **not**
+reproduce the exact empty capture on its host, and this campaign does not claim to
+have reproduced it either (§7).
+
+## 3. The ordering problem the procedure had
+
+Activation is gated: `tools/ci_scope.py` narrows a category only when
+`HOSTED_QUALIFIED` holds a record for it, and the manifest validator refuses a
+`selected-portable-modules` mode without one. A record must therefore exist in the
+qualification pull request's base before that pull request can run anything
+narrower than the whole suite — but the record is supposed to cite the run the
+pull request produces. From a clean withdrawal the two requirements are circular.
+
+The 2026-12-13 prose qualification escaped this because an earlier run had executed
+the reduced path before the gate existed. Draw had no such run available: its only
+reduced hosted run was the withdrawn one. This campaign resolves it in the open:
+
+1. commit `9a93213` added the record citing the withdrawn run, with a comment that
+   said so and said it would be replaced;
+2. the qualification pull request ran and produced the reduced evidence above;
+3. commit `62d7db5` replaced the citation with that run and the new evidence
+   document, and kept the withdrawn record with a `restored_at` marker;
+4. the same tree was pushed again on top of `62d7db5`, so the delivered record was
+   itself in force while a reduced scope executed.
+
+The delivered record therefore cites the run that requalified the group, and the
+[procedure](../ci/hosted-qualification-procedure.md) now states this step for the
+next category that has no record.
+
+## 4. What the four contexts did
+
+In every context the log contains, in this order:
+
+1. `Selection manifest valid: selected-portable-modules (format-import-closure); 27
+   selected module(s), 147 omitted module(s).`
+2. 27 `selected:` lines and 147 `omitted:` lines from
+   `Portable tests (validated selected scope)`.
+3. `Selected scope: 27 of 174 portable modules (rule format-import-closure;
+   category format-isolated)`.
+4. `Ran 629 tests in …s` with no failure, and `Ran 31 tests` for the deployment
+   scripts.
+
+The classifier job reported `Changed paths: 1; category: format-isolated; portable
+selection: selected-portable-modules`, with the single path
+`src/deskmate_formats/draw.py`, and uploaded the `ci-selection-manifest` artifact
+(schema 2). Every mandatory step — download and validate the manifest, REUSE, build
+wheel and source archive, install the built wheel, import and CLI check, the
+selected-scope step, the deployment-script tests, Ruff and the repository audit —
+is `success` in all four contexts. The observer and MCP steps are skipped because
+the validated selection names neither, which is the existing rule and not part of
+this reduction.
+
+## 5. The installed wheel is the executed package
+
+Two independent observations:
+
+- **Hosted.** Each required context runs `Build wheel and source archive`, then
+  `Install built wheel` (`python tools/install_wheel.py`), and only then the
+  selected-scope step. The workflow sets no `PYTHONPATH`, and the runner does not
+  add `src`, so the package a selected module imports is the installation.
+- **Local.** A wheel was built from the campaign head and installed
+  (`--no-deps`) into an isolated virtual environment on the system temp volume
+  together with `Pillow`, `jsonschema` and `fonttools`. `python
+  tools/check_test_origins.py` then reported `inventory: 174 modules, origin
+  installed, qualified` and the reported pair `explicit: 2 modules, origin
+  installed, qualified` for `test_input_delivery` then `test_preservation`. The 27
+  selected modules ran against that installation: **629 tests in 99.753 s, OK
+  (skipped=1)**.
+
+The local run is a single host and CPython 3.13.17. It supports the hosted claim;
+it does not replace the hosted run, which is the qualification.
+
+## 6. Main reconciliation
+
+`origin/main` was fetched before handoff and had not moved: it is still
+`02637a7` (the merge of PR #289, CI-OPT-004), which the campaign branch contains.
+No merge was needed, so no closure changed after the qualification. If `main` moves
+before integration, re-run the 27-module closure with
+`python -m unittest <bare names>` against an installed wheel, or reopen the
+qualification pull request against the updated base; the procedure's re-qualification
+rule applies.
+
+## 7. Verification record
+
+CPython 3.13.17 on Windows; campaign worktree; isolated virtual environment for the
+installed-wheel checks.
+
+| Check | Result |
+| --- | --- |
+| `python -m unittest tests.portable.test_ci_selection_manifest tests.portable.test_ci_scope` | **54 tests, OK** |
+| `python -m ruff check tools` | **all checks passed** |
+| `python -m ruff check src tests/portable tools` | **all checks passed** |
+| `python -m reuse lint` | **compliant** |
+| Draw selection at campaign head | `selected-portable-modules`, 27 selected, 147 omitted of 174 |
+| Installed-wheel closure, 27 modules | **629 tests in 99.753 s, OK (skipped=1)** |
+| `tools/check_test_origins.py` against that installation | **174 modules, origin `installed`, qualified**; reported pair `installed` |
+| Hosted qualification run 49225094455 | **four required contexts green**, 629 tests each |
+| Hosted revalidation run 49225997911 | **four required contexts green**, 629 tests each |
+| Full portable suite locally | not run; the hosted matrix owns it, and this diff would run it at `main` |
+
+## 8. What changed in the repository
+
+| Path | Change |
+| --- | --- |
+| `tools/ci_scope.py` | `HOSTED_QUALIFIED["format-isolated:draw"]` cites pull request #292, head `87087de` and run 49225094455; `WITHDRAWN_QUALIFICATIONS` keeps the 2026-12-13 record with `restored_at`, `restored_by` and a note |
+| `tests/portable/test_ci_selection_manifest.py` | the governance test asserts that the record, not a comment, decides the mode, and the withdrawal stays auditable in either state |
+| `docs/ci/selection-tiers.md` | the qualified set is `documentation-prose` and `format-isolated:draw`, with the withdrawal and requalification history |
+| `docs/ci/hosted-qualification-procedure.md` | the qualified set, and the documented step for qualifying a category that has no record yet |
+| `docs/evidence/ci-opt-005-draw-requalification-20261214.json` | new hosted evidence: inventories, per-context counts, step conclusions, origin verification, revalidation, declined categories |
+| `docs/evidence/agent-usage/freebuff-ci-opt-005-20261214-requalification.json` | usage receipt for this campaign |
+| `PROJECT_STATUS.md` | this campaign's status entry |
+
+Nothing else moved: the four required context names, the action pins, fail-closed
+manifest validation, the nightly schedule, the manual full dispatch, branch
+protection and merge authority are unchanged, and no unqualified category was
+touched.
+
+## 9. Limitations
+
+- **The exact 2026-12-13 assertion was not reproduced here.** The mechanism it
+  depended on is gone and the closure passes hosted at the fixed head; the campaign
+  records the difference between "the defect is fixed" and "the symptom was seen
+  again" rather than merging them.
+- **One local host and interpreter.** Python 3.14 and the Ubuntu legs are hosted
+  only. Both were green in both runs.
+- **An intermediate citation existed.** Commit `9a93213` cited the withdrawn run so
+  that the qualification pull request could execute at all. It is replaced in
+  `62d7db5`, and the report and the procedure state it; a reviewer should not read
+  the campaign history as two qualifications.
+- **A reduced selection changes test-process composition.** 27 modules in one
+  process instead of 174. The Draw closure covers the Draw modules, their importers
+  and the contract tests, but an interaction between an omitted module and a
+  selected one would not be seen. This is inherited from the CI-OPT-003 design and
+  is unchanged by this campaign.
+- **Equal test counts are not a parity check.** 629 in all four contexts is
+  consistent with the same selection running everywhere; it is not a per-test
+  comparison across operating systems.
+- **The qualification pull request stays open.** It is evidence, not a deliverable,
+  and is not merged.
+
+## 10. Handoff
+
+The activation change is ready for independent review on
+`freebuff/draw-ci-requalification-campaign`. The reviewer should confirm the
+record's citation against run 49225094455, the revalidation run, the four context
+conclusions, the 27 / 147 inventory and the unchanged guarantees in §8. This
+campaign does not merge its own work, does not merge the qualification draft, and
+does not change branch protection, required checks or merge authority.

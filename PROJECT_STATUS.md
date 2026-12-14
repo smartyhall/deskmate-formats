@@ -1,5 +1,49 @@
 # Project status — DeskMate formats
 
+## Draw CI selection requalified — 2026-12-14
+
+The [CI-OPT-005 campaign](docs/research/ci-opt-005-draw-requalification-20261214.md)
+requalified the `draw` format group's reduced CI selection on hosted runners after
+the 2026-12-13 withdrawal. A disposable stacked draft pull request
+([#292](https://github.com/smartyhall/deskmate-formats/pull/292)) carries one
+comment-only change to `src/deskmate_formats/draw.py` against the campaign branch,
+so the ordinary pull-request workflow classified a `format-isolated` `draw` diff:
+27 of 174 portable modules selected, 147 omitted, `629` tests in each of the four
+required contexts (Ubuntu and Windows, Python 3.13 and 3.14), 31 deployment-script
+tests, and REUSE, build, wheel install, import/CLI, Ruff and the repository audit
+green in all four. The full-inventory step was skipped in every context, which is
+the reduction under test.
+
+The failed 2026-12-13 qualification was withdrawn because the closure broke at the
+merged head, not because a Draw test was wrong. CI-OPT-004 removed the import-time
+insertion of `<checkout>/src`, which had made the copy of `deskmate_formats` a test
+imports depend on which module was imported first. This campaign measured the origin
+instead of assuming it: `tools/check_test_origins.py` reports `installed` for the
+174-module inventory and for the reported `test_input_delivery` then
+`test_preservation` order against a wheel built from the campaign head, and the
+27-module closure ran against that installation with 629 tests. The exact empty
+in-process CLI capture named by the withdrawal was not reproduced on this host, and
+the report does not claim it was.
+
+The activation change is the reviewed `HOSTED_QUALIFIED` record for
+`format-isolated:draw` in `tools/ci_scope.py`, citing pull request #292 at
+`87087de` and [run
+49225094455](https://github.com/smartyhall/deskmate-formats/actions/runs/49225094455).
+The record's first value cited the withdrawn run so that the qualification pull
+request could execute a reduced scope at all, because the gate narrows only a
+category that already has a record; the delivered record cites the run it earned,
+and the procedure document now states that step. The withdrawn record stays in
+`WITHDRAWN_QUALIFICATIONS` with its reason, its run and a restored marker, so the
+2026-12-13 decision remains auditable.
+
+Everything else is unchanged: the article tier and the other eight format groups
+still run the whole 174-module inventory and record their closures as withheld
+candidates, `documentation-prose` keeps its record, and the nightly schedule, the
+manual full dispatch, the four required context names, the action pins,
+fail-closed manifest validation and merge governance are untouched. The
+qualification pull request is not merged and this campaign does not merge its own
+work.
+
 ## Portable test origin isolation — 2026-12-13
 
 The [CI-OPT-004 campaign](docs/research/ci-opt-004-test-isolation-20261213.md)
