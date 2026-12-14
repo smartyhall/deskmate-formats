@@ -1,0 +1,607 @@
+{
+  "schema_version": 1,
+  "campaign": "format-fr01c-filer-index-boundaries",
+  "as_of": "2026-12-14",
+  "purpose": "Measure native Filer index allocation and rebuild at group and page boundaries, then extend the project writer only as far as that measurement supports",
+  "authorization": {
+    "source": "operator, FR-01C campaign instruction, 2026-12-14",
+    "scope": "campaign registration, disposable campaign-owned machines, resource reservation, emulator operation, readiness preflight, diagnosis, repairs, repeated experiments and verified resource release",
+    "campaign_registered": true,
+    "reservation_taken": true,
+    "emulator_launched": true,
+    "attest_stopped_used": false,
+    "released_only_after_verified_stop": true,
+    "preflight_launches": 2,
+    "native_trials_completed": 16,
+    "candidate_acceptance_trials": 2,
+    "reservations_held": 0
+  },
+  "registration": {
+    "campaign": "format-fr01c-filer-index-boundaries",
+    "branch": "freebuff/format-FR01C-filer-index-boundaries",
+    "branch_recorded_verbatim": true,
+    "base_commit": "fb7c5080cd4182ef989534334879134a4d660588",
+    "base_commit_note": "the merge of PR #290, the completed FR-01B requalification",
+    "controller": "ctl-0239cf90088c",
+    "controller_token_location": "private file outside every checkout; never printed and not committed"
+  },
+  "controller": {
+    "source_commit": "a47bb6c0489d30bd7c6a61b6f82c6ef267f6bbae",
+    "identity_scheme": "package-tree-sha256-v1",
+    "verdict": "verified",
+    "origin_kind": "installed",
+    "installation_digest": "d47e55d4b0a46ce612a773eff5dbf6cf185580033b891db6accb8aa02144c47b",
+    "module_count": 148,
+    "execution_closure_scheme": "execution-closure-sha256-v1",
+    "execution_closure_modules": 14,
+    "execution_closure_digest": "eed6d01968f843cfb86025211d39f77bb7ca7dac1efd00c275ae252595b34633",
+    "permitted_checkout_difference": "filer_writer.py"
+  },
+  "environment": {
+    "machine": "Tandy 1000 RSX, i386SX 25 MHz, 4096 KiB, 86Box automation build",
+    "automation": "authenticated loopback socket, port 8793, held machine, headless launch",
+    "base_trial": "fr01c-mouse-base",
+    "base_parent": "rsx-filer-text-20261117-f-clean-one",
+    "base_image_sha256": "ca557599bb0b6b7ef9169d378bab65f8d52c0dcb54f9f797ca49b1f3b31aefa9",
+    "base_machine_sha256": "b0d05bd0ddac505d1c7d771c184d4ef7ab8e06c311d7b09e74f045438eb72145",
+    "sealed_baseline_modified": false
+  },
+  "readiness": {
+    "kind": "fr01c-mouse-readiness",
+    "version": 1,
+    "evidence_kind": "measured",
+    "ok": true,
+    "driver": "Logitech Mouse 6.00 at C:\\DOS\\MOUSE.COM",
+    "driver_resident": true,
+    "int33_present": true,
+    "diagnostic_sha256": "b79d1f1379cdde704c2b00c8ca51a837e836476313d0c9969794207c6bbf6066",
+    "diagnostic_record_advancing": true,
+    "pointer_calibration_completed": true,
+    "in_session_recheck_before_each_trial": true
+  },
+  "schema": {
+    "profile": "QRECORD",
+    "tables": [
+      "DBCOLS",
+      "LAYOUTS",
+      "DATA"
+    ],
+    "data_columns": [
+      {
+        "name": "FTXT_A",
+        "kind": "K",
+        "width": 22
+      }
+    ],
+    "data_sort_ordinals": [],
+    "row_framing": "0x80, one ID byte, fields joined by 0x01, then 0x01 0x02",
+    "first_record_id": 16,
+    "next_id_policy": "16 + live row count"
+  },
+  "trials": [
+    {
+      "trial": "n-t002",
+      "kind": "native-growth",
+      "records": 2,
+      "size": 8192,
+      "sha256": "9c9f27e5a9ae76ce6a651e7bcf6778d6e78f5f760f44acc25350d7c83d1b8edc",
+      "index_pages": [
+        7
+      ],
+      "group_occupancy": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "data_pages": [
+        6
+      ],
+      "routing_keys": "sentinel",
+      "next_id_token": 18,
+      "native_count_observation": "2 selected out of 2 in the file",
+      "note": "one native insert after the base row"
+    },
+    {
+      "trial": "n-t019",
+      "kind": "native-growth",
+      "records": 19,
+      "size": 8192,
+      "sha256": "2090faf2c72679c354cfdf0cc66a30d9f2166de84726865af131c3faf4caff64",
+      "index_pages": [
+        7
+      ],
+      "group_occupancy": [
+        19,
+        0,
+        0,
+        0
+      ],
+      "data_pages": [
+        6
+      ],
+      "routing_keys": "sentinel",
+      "next_id_token": 35,
+      "note": "count capture retained; the saved structure carries the total"
+    },
+    {
+      "trial": "n-t020",
+      "kind": "native-growth",
+      "records": 20,
+      "size": 8192,
+      "sha256": "28ce515e9c2249f6b2296a07db1b79c0c57b63fc6437ae46a871958a238b070f",
+      "index_pages": [
+        7
+      ],
+      "group_occupancy": [
+        20,
+        0,
+        0,
+        0
+      ],
+      "data_pages": [
+        6
+      ],
+      "routing_keys": "sentinel",
+      "next_id_token": 36,
+      "note": "no redistribution at 20 tuples"
+    },
+    {
+      "trial": "n-t021",
+      "kind": "native-growth",
+      "records": 21,
+      "size": 8192,
+      "sha256": "cf6c6bb627353566c0df74638c4848614564cfca234260e6a264d90ff57a3942",
+      "index_pages": [
+        7
+      ],
+      "group_occupancy": [
+        21,
+        0,
+        0,
+        0
+      ],
+      "data_pages": [
+        6
+      ],
+      "routing_keys": "sentinel",
+      "next_id_token": 37,
+      "native_count_observation": "21 selected out of 21 in the file",
+      "note": "refutes the 20-tuple group chunking for this profile"
+    },
+    {
+      "trial": "n-t040",
+      "kind": "native-growth",
+      "records": 40,
+      "size": 8192,
+      "sha256": "c6db6ae7898e1782d1bf163c22efcbf17a4398c674634e43782c443e9177101d",
+      "index_pages": [
+        7
+      ],
+      "group_occupancy": [
+        40,
+        0,
+        0,
+        0
+      ],
+      "data_pages": [
+        6
+      ],
+      "routing_keys": "sentinel",
+      "next_id_token": 56,
+      "note": "count capture retained; the saved structure carries the total"
+    },
+    {
+      "trial": "n-t041",
+      "kind": "native-growth",
+      "records": 41,
+      "size": 8192,
+      "sha256": "38363d67613eafb97f48beafac6e0bb5258d8fc2e5b5a7feefd728722e1db5fc",
+      "index_pages": [
+        7
+      ],
+      "group_occupancy": [
+        41,
+        0,
+        0,
+        0
+      ],
+      "data_pages": [
+        6
+      ],
+      "routing_keys": "sentinel",
+      "next_id_token": 57,
+      "note": "the first group is full at its 41-slot capacity"
+    },
+    {
+      "trial": "n-t042",
+      "kind": "native-growth",
+      "records": 42,
+      "size": 8192,
+      "sha256": "3e4f75afec6933f806da9b8e04e4ee5a416b2cea76546d8d86f546412d4441d3",
+      "index_pages": [
+        7
+      ],
+      "group_occupancy": [
+        41,
+        1,
+        0,
+        0
+      ],
+      "data_pages": [
+        6
+      ],
+      "routing_keys": "sentinel",
+      "next_id_token": 58,
+      "native_count_observation": "42 selected out of 42 in the file",
+      "note": "the 42nd tuple opens group 1"
+    },
+    {
+      "trial": "n-t042-desc",
+      "kind": "native-growth",
+      "records": 42,
+      "size": 8192,
+      "sha256": "da5a12943edaecfd48c4cac287173a0f9eb0affa364f02d882cde0891330f6f3",
+      "index_pages": [
+        7
+      ],
+      "group_occupancy": [
+        41,
+        1,
+        0,
+        0
+      ],
+      "data_pages": [
+        6
+      ],
+      "routing_keys": "sentinel",
+      "next_id_token": 58,
+      "native_count_observation": "42 selected out of 42 in the file",
+      "note": "the same keys inserted in descending order; same groups and the same stored tuple order"
+    },
+    {
+      "trial": "n-t079",
+      "kind": "native-growth",
+      "records": 79,
+      "size": 8192,
+      "sha256": "6954abf49abfe8a5367391a936fc38c324e03841f716c5caa69372722ba4663a",
+      "index_pages": [
+        7
+      ],
+      "group_occupancy": [
+        41,
+        38,
+        0,
+        0
+      ],
+      "data_pages": [
+        6
+      ],
+      "routing_keys": "sentinel",
+      "next_id_token": 95,
+      "note": "one index page"
+    },
+    {
+      "trial": "n-t080",
+      "kind": "native-growth",
+      "records": 80,
+      "size": 8192,
+      "sha256": "aa77ade9998d7b19db18548648bfc5381e0fcf24cd7a7bcb9e6b96aa563cbf9b",
+      "index_pages": [
+        7
+      ],
+      "group_occupancy": [
+        41,
+        39,
+        0,
+        0
+      ],
+      "data_pages": [
+        6
+      ],
+      "routing_keys": "sentinel",
+      "next_id_token": 96,
+      "native_count_observation": "80 selected out of 80 in the file",
+      "note": "one index page: the 81st-record prediction is not reached here"
+    },
+    {
+      "trial": "n-t081",
+      "kind": "native-growth",
+      "records": 81,
+      "size": 8192,
+      "sha256": "8c76d55c2572ea90f01a3891585e8d614951721fd01688ee9919f84132cc564c",
+      "index_pages": [
+        7
+      ],
+      "group_occupancy": [
+        41,
+        40,
+        0,
+        0
+      ],
+      "data_pages": [
+        6
+      ],
+      "routing_keys": "sentinel",
+      "next_id_token": 97,
+      "note": "one index page, groups 41 and 40"
+    },
+    {
+      "trial": "n-t082",
+      "kind": "native-growth",
+      "records": 82,
+      "size": 8192,
+      "sha256": "7aeb2c13483d56e43f0ce3e449754c72d864b55e4d642732e0e4df3fca8434d7",
+      "index_pages": [
+        7
+      ],
+      "group_occupancy": [
+        41,
+        41,
+        0,
+        0
+      ],
+      "data_pages": [
+        6
+      ],
+      "routing_keys": "sentinel",
+      "next_id_token": 98,
+      "note": "one index page, groups 41 and 41"
+    },
+    {
+      "trial": "n-t164",
+      "kind": "native-growth",
+      "records": 164,
+      "size": 9216,
+      "sha256": "7d61c823d006a443697e0e693fe0a60e990369af22e8204e5be5146713e4393d",
+      "index_pages": [
+        7
+      ],
+      "group_occupancy": [
+        41,
+        41,
+        41,
+        41
+      ],
+      "data_pages": [
+        6,
+        8
+      ],
+      "routing_keys": "sentinel",
+      "next_id_token": 180,
+      "native_count_observation": "164 selected out of 164 in the file",
+      "note": "four full groups on one index page; a second DATA page is allocated"
+    },
+    {
+      "trial": "n-t165",
+      "kind": "native-growth",
+      "records": 165,
+      "size": 10240,
+      "sha256": "d82da16991cfbb22f23921f3e7168a48e68104d456e99f2df525d9a10ad21a30",
+      "index_pages": [
+        7,
+        9
+      ],
+      "group_occupancy": [
+        41,
+        41,
+        41,
+        41,
+        1,
+        0,
+        0,
+        0
+      ],
+      "data_pages": [
+        6,
+        8
+      ],
+      "routing_keys": "sentinel",
+      "next_id_token": 181,
+      "native_count_observation": "165 selected out of 165 in the file",
+      "note": "the second index page is allocated at the 165th tuple"
+    },
+    {
+      "trial": "n-t165-w6",
+      "kind": "native-growth",
+      "records": 165,
+      "size": 10240,
+      "sha256": "f7b055a80246e9e3b98e612c42584764267504229b78ca3b18f44b7d00a1720d",
+      "index_pages": [
+        7,
+        9
+      ],
+      "group_occupancy": [
+        41,
+        41,
+        41,
+        41,
+        1,
+        0,
+        0,
+        0
+      ],
+      "data_pages": [
+        6,
+        8
+      ],
+      "routing_keys": "sentinel",
+      "next_id_token": 181,
+      "native_count_observation": "165 selected out of 165 in the file",
+      "note": "six-character keys reach the same boundaries"
+    },
+    {
+      "trial": "n-t040-w22",
+      "kind": "native-growth",
+      "records": 40,
+      "size": 8192,
+      "sha256": "6a7e36d52ab1bd2c0e39163dd8fe37ef5d5f1051517c8886c7e7a130e1458590",
+      "index_pages": [
+        7
+      ],
+      "group_occupancy": [
+        40,
+        0,
+        0,
+        0
+      ],
+      "data_pages": [
+        6
+      ],
+      "routing_keys": "sentinel",
+      "next_id_token": 56,
+      "note": "the guest form accepted 18 of 22 characters per entry, so 40 wide rows still fit one DATA page"
+    }
+  ],
+  "candidate_acceptance": [
+    {
+      "trial": "w-t042",
+      "kind": "writer-candidate-accepted",
+      "records": 42,
+      "size": 8192,
+      "sha256": "3e4f75afec6933f806da9b8e04e4ee5a416b2cea76546d8d86f546412d4441d3",
+      "index_pages": [
+        7
+      ],
+      "group_occupancy": [
+        41,
+        1,
+        0,
+        0
+      ],
+      "data_pages": [
+        6
+      ],
+      "routing_keys": "sentinel",
+      "next_id_token": 58,
+      "native_count_observation": "42 selected out of 42 in the file",
+      "note": "writer candidate accepted, counted and re-saved byte-identically"
+    },
+    {
+      "trial": "w-t165",
+      "kind": "writer-candidate-accepted",
+      "records": 165,
+      "size": 10240,
+      "sha256": "d82da16991cfbb22f23921f3e7168a48e68104d456e99f2df525d9a10ad21a30",
+      "index_pages": [
+        7,
+        9
+      ],
+      "group_occupancy": [
+        41,
+        41,
+        41,
+        41,
+        1,
+        0,
+        0,
+        0
+      ],
+      "data_pages": [
+        6,
+        8
+      ],
+      "routing_keys": "sentinel",
+      "next_id_token": 181,
+      "native_count_observation": "165 selected out of 165 in the file",
+      "note": "writer candidate with two DATA pages and two index pages accepted and re-saved byte-identically"
+    }
+  ],
+  "writer_reproduction": {
+    "trials_compared": 15,
+    "byte_identical": 15,
+    "command": "experiments/fr01c-filer-index-boundaries/candidates.py"
+  },
+  "boundaries": {
+    "group_capacity_tuples": 41,
+    "groups_per_index_page": 4,
+    "second_index_page_threshold_tuples": 165,
+    "refuted": [
+      {
+        "hypothesis": "native Filer rebuilds index groups in chunks of 20 tuples",
+        "measured": "groups hold 19, 20 and 21 tuples unchanged; the first new group appears at the 42nd tuple",
+        "trials": [
+          "n-t019",
+          "n-t020",
+          "n-t021",
+          "n-t040",
+          "n-t041",
+          "n-t042"
+        ]
+      },
+      {
+        "hypothesis": "a second DATA index page appears at the 81st record",
+        "measured": "81 and 82 records remain on one index page; the second page appears at 165",
+        "trials": [
+          "n-t079",
+          "n-t080",
+          "n-t081",
+          "n-t082",
+          "n-t164",
+          "n-t165"
+        ]
+      }
+    ],
+    "supported": [
+      {
+        "observation": "a page holds at most four groups of 41 tuples",
+        "evidence": "164 tuples on one page against 165 over two"
+      },
+      {
+        "observation": "routing keys stay the sentinel when the DATA descriptor declares no sort ordinal",
+        "evidence": "all saved files in this campaign"
+      },
+      {
+        "observation": "insertion order survives the save",
+        "evidence": "n-t042-desc"
+      },
+      {
+        "observation": "key width does not move the boundary",
+        "evidence": "n-t165-w6"
+      },
+      {
+        "observation": "a full DATA page continues on an appended page",
+        "evidence": "n-t164"
+      }
+    ]
+  },
+  "chain_and_extent": {
+    "index_chain_164": "[7], page_link(7) = 0xFF8",
+    "index_chain_165": "[7, 9], page_link(7) = 9, page_link(9) = 0xFF8",
+    "extent_marker_164": "header word 9 = 0xFFF",
+    "extent_marker_165": "header word 10 = 0xFFF, word 9 = 0xFF8",
+    "new_index_page_content": "40 sentinel routing bytes, then the first tuple at in-page offset 40",
+    "new_data_page_content": "rows from offset 0, ending with the 0x03 row-list terminator and a zero tail",
+    "new_tuple_target": "page 8, in-page offset 296 (the last row of the second DATA page), record ID 180",
+    "directory_index_token_unchanged": true
+  },
+  "findings": [
+    "The measured group boundary is the 41-slot capacity, not a 20-tuple chunk size.",
+    "The second index page appears at the 165th tuple, when four groups of 41 are full.",
+    "A finite routing key needs a declared sort ordinal, which this profile does not have; every routing key stays the sentinel.",
+    "The 20-tuple chunking in the 175-record CARMAINT specimen is that table's routed rebuild, not a rule of the Filer allocator.",
+    "Native Filer appends tuples in insertion order and does not collate on close.",
+    "The project writer reproduces every measured native save byte for byte, and native Filer accepted two of its candidates."
+  ],
+  "hypotheses_remaining": [
+    "That a table with sort ordinals is rebuilt into 20-tuple routed chunks because its index is routed.",
+    "That other schemas or Filer releases use the same 41-slot groups.",
+    "Wide-row DATA growth in native Filer: the form truncated keyboard entry to 18 characters, so 22-byte values were not delivered."
+  ],
+  "limitations": [
+    "One installation and one one-column K schema without sort ordinals.",
+    "Growth trials insert through the form only; no Sort, delete or in-place index update is measured.",
+    "Fourteen growth trials were verified by byte comparison, not by opening the writer file in the guest.",
+    "The CARMAINT 20-tuple chunking is cited from the committed 2026-11-29 specimen.",
+    "The shared strict parser refuses a chained index and identifiers above 127, so the published structure comes from this campaign's bounded reader."
+  ],
+  "publication": {
+    "fixtures": "tests/fixtures/application-generated/filer/qrecord-native-*-20261214.fil",
+    "manifest": "tests/fixtures/application-generated/manifest.json",
+    "captures": [
+      "website/src/assets/reference/format-fr01c/ui.filer.fr01c-165-record-count.png",
+      "website/src/assets/reference/format-fr01c/ui.filer.fr01c-42-record-count.png"
+    ],
+    "grant": "standing synthetic-research and documentary-image permissions; no commercial media and no personal data"
+  }
+}

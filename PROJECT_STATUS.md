@@ -98,12 +98,41 @@ byte or digest. One campaign-local correction was needed: 86Box persists an
 attached floppy path in `86box.cfg`, so the first cold-boot preflight session was
 refused before spawn; the patch action list now ejects the drive and the refused
 attempt is preserved. Every reservation was released after a verified stop and
-`--attest-stopped` was not used: the registry records 9 created and 9 released,
-8 launched and 1 refused before spawn. Results are in
+`--attest-stopped` was not used: the registry records 9 created and 9 released —
+five trial launches, three preflight launches (the first attempt's patch session and
+the second attempt's patch and verify sessions) and one refused preflight attempt —
+with none held. Results are in
 [`docs/research/fr01b-requalification-20261213.md`](docs/research/fr01b-requalification-20261213.md#13-native-requalification-results-2026-12-13)
 and `docs/evidence/fr01b-native-requalification-20261213.json`. Conditional Find,
 the second index page, identifiers above 255 and cross-version behaviour remain
 unmeasured.
+
+## Filer index allocation and rebuild — FR-01C — 2026-12-14
+
+The [FR-01C campaign](docs/research/filer-index-boundaries-20261214.md) replaced an
+inferred rule with a bracketed one. The prior hypothesis — 20 tuples per index
+group, four groups per page and therefore a second index page at the 81st record —
+was **refuted** for the measured profile. Eighteen native trials on a mouse-ready
+base built from the sealed parent show that a group fills to its **41-slot**
+capacity, that 19, 20 and 21 tuples all stay in one group, and that the second
+index page is allocated at the **165th** record, when four groups of 41 are full;
+79, 80, 81 and 82 records all remain on one index page. The new page is appended
+at the end of the file with a chain word on the first index page, four sentinel
+routing keys and the extent marker moved with it. A descending-insertion control
+keeps insertion order and a six-character-key control moves no boundary, so the
+measured rule needs neither collation nor a fixed key width; every routing key
+stays at the sentinel because this profile declares no sort ordinal.
+
+The [writer](src/deskmate_formats/filer_writer.py) now appends across groups and
+pages as far as that evidence supports, with a bounded internal reader for the
+chained index and identifiers above 127 the shared parser still refuses. It
+reproduces **fifteen of sixteen** native control saves byte for byte (the wide-row
+control is excluded because the guest form truncated its values), and two of its
+candidates were opened, counted as 42 of 42 and 165 of 165 and re-saved with no
+byte changed in native Filer 3.05. Six specimens, thirteen new portable tests, the
+report, sanitized evidence and two count captures are published. Still open: native
+wide-row growth, a table that declares sort ordinals into its DATA index, and
+whether any path beyond 255 live rows behaves differently.
 
 ## Documentation-aware and format-specific CI selection — 2026-12-10
 

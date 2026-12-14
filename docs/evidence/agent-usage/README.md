@@ -32,6 +32,21 @@ The initial supplemental receipt contract (schema version 1) includes:
 
 ## Receipts
 
+- [FR-01C index boundaries startup](freebuff-format-fr01c-filer-index-boundaries-20261214-startup.json)
+  and [completion](freebuff-format-fr01c-filer-index-boundaries-20261214-completion.json)
+  — receipts for the [measured Filer index boundaries](../../research/filer-index-boundaries-20261214.md).
+  The campaign refuted the inferred 20-tuple/81-record rule with eighteen native
+  trials on a mouse-ready base: a group fills to 41 tuples and the second index
+  page appears at the 165th record. Measurements are sixteen native control trials
+  and two writer-candidate trials, two preflight sessions, twenty launches and
+  twenty released reservations with none held, 2,202,426 ms of emulated guest
+  time, fifteen byte-identical reproductions of sixteen native control saves, two
+  natively accepted writer candidates, six fixtures, two captures, 33 writer tests,
+  13 boundary tests and 120 Filer portable tests. The startup timestamp is null
+  because no clock reading was taken then. Recorded limits: one host, one harness
+  and one installation; no independent reproduction by another party; native
+  wide-row growth not measured because the guest form truncated its values. Token,
+  credit and allowance figures remain unknown and absent rather than inferred.
 - [FR-01B native requalification](freebuff-format-fr01b-filer-writer-expansion-native-requalification.json)
   — receipt for the authorized native run of the
   [Filer writer campaign](../../research/fr01b-requalification-20261213.md#13-native-requalification-results-2026-12-13).
@@ -45,7 +60,8 @@ The initial supplemental receipt contract (schema version 1) includes:
   byte-identical to its candidate and to the specimen published from the earlier
   session, and A0 left the disk unchanged as a control with no writer candidate.
   Measurements are 8 launches and 9 released reservations with none held (nine
-  created: eight launched and one refused before spawn), 234,438 ms of emulated
+  created: five trial launches, three preflight launches and one refused preflight
+  attempt), 234,438 ms of emulated
   guest time, 0
   published digests changed, 60 focused tests, 102 Filer portable tests and 87
   laboratory and provenance tests. Recorded limits: one host, one harness and one

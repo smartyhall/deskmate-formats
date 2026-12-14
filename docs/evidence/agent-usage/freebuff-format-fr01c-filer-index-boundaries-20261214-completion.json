@@ -1,0 +1,153 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff coding agent (desktop client, local filesystem and shell tools)",
+  "campaign_id": "format-fr01c-filer-index-boundaries",
+  "checkpoint": "completion",
+  "observed_at_utc": "2026-12-14",
+  "observed_at_note": "Host date 2026-12-14; the exact UTC instant is not exposed to the agent tools.",
+  "git_revision": "fb7c5080cd4182ef989534334879134a4d660588",
+  "git_revision_note": "The branch was created from this revision and has not been rebased. The receipt is committed on the branch it describes, so it cannot contain its own commit.",
+  "execution_mode": "dedicated provider worktree; live campaign registration on the provider-namespaced branch; one readiness preflight of two sessions and eighteen native Filer trials under registry reservations; 86Box launched through the reviewed default-registry launcher on loopback port 8793; authenticated automation only; verified shutdown and release after every session; no host input injected, no attestation used and nothing merged",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools; recorded as unknown rather than inferred.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "python 3.13.17; the installed controller's provenance preflight; the campaign registry; 86Box automation socket and its quit receipts; 7-Zip whole-tree extraction; unittest; the format-readiness validator; the repository audit",
+    "detail": "Session counts and emulated guest time come from the twenty launched sessions' own quit receipts. File comparisons are SHA-256 over the saved database and over the whole extracted DOS tree compared with its parent. Structural claims are read back from the saved bytes by the campaign's structure reader and by the writer's own bounded reader."
+  },
+  "coverage": "Authorized FR-01C campaign: controller ctl-0239cf90088c at branch freebuff/format-FR01C-filer-index-boundaries, a campaign-owned mouse-ready base cloned from the sealed one-record parent, the mandatory readiness preflight with resident driver, INT 33h, advancing diagnostic and per-axis pointer calibration, sixteen native control trials bracketing the group and page boundaries, two writer-candidate acceptance trials, the writer extension the measurements supported, six published fixtures with manifest entries and sidecars, thirteen new portable tests, the research report, sanitized evidence, two published captures, reference-document and readiness-matrix updates, and this receipt.",
+  "attribution_limits": "One host, one interpreter, one automation harness and one controller installation. This is not an independent reproduction by another party. The Filer steps were driven by a keyboard action list; the measured pointer facility was qualified in the preflight rather than exercised in every dialog. Native wide-row growth was not measured because the guest form accepted 18 of the intended 22 characters. Token, credit and allowance figures were not observable and are absent rather than inferred.",
+  "status": "campaign complete and handed to independent review on its branch; not merged",
+  "measurements": [
+    {
+      "name": "native_trials_completed",
+      "value": 18,
+      "unit": "trials",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "native_preflight_sessions",
+      "value": 2,
+      "unit": "sessions",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "emulated_guest_time",
+      "value": 2202426,
+      "unit": "ms",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "emulator_launches",
+      "value": 20,
+      "unit": "launches",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "reservations_created",
+      "value": 20,
+      "unit": "reservations",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "reservations_released",
+      "value": 20,
+      "unit": "reservations",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "reservations_held",
+      "value": 0,
+      "unit": "reservations",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "native_saves_reproduced_byte_for_byte",
+      "value": 15,
+      "unit": "files",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "writer_candidates_accepted_natively",
+      "value": 2,
+      "unit": "trials",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "fixtures_published",
+      "value": 6,
+      "unit": "files",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "visual_exemplars_published",
+      "value": 2,
+      "unit": "images",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "boundary_tests_added",
+      "value": 13,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "filer_writer_tests_passing",
+      "value": 33,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "filer_portable_tests_passing",
+      "value": 120,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "completion",
+      "reset_boundary": null
+    }
+  ],
+  "measurement_note": "Twenty sessions were launched, each with its own registry reservation, and all twenty reservations were released with none held; every session's shutdown was verified. Sixteen of the eighteen trials were native controls and two opened a writer-generated candidate. Emulated guest time is the sum of the twenty quit receipts' final status times, which is guest time and not wall-clock duration. Fifteen of the sixteen native control saves are byte-identical to the writer's output; the wide-row control is excluded because the guest form accepted 18 of the intended 22 characters, so its values are not the ones the campaign meant to write. Both writer candidates were opened, counted and re-saved with no byte changed. Six fixtures were published, of which four bracket the group and page boundaries and two are controls for ordering and key width. The writer, boundary, readiness and repository-audit checks were run on this tree.",
+  "private_evidence": "Registry contents, the campaign token file, captures that were not published and laboratory paths remain outside Git. Published results are digests, counts, dispositions and two reviewed captures."
+}

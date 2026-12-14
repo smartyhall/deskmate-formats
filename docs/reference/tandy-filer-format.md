@@ -79,6 +79,29 @@ The guide describes a maximum of 22 user-defined DATA columns, each linked to a 
 
 A controlled *new* form with one field, then two fields (including different field types), provides a better schema baseline than extrapolation from the shipped car/inventory examples.
 
+### Index allocation, as measured
+
+The DATA index is a chain of 1,024-byte pages. Each page carries four subdivisions of 246
+bytes, and each subdivision holds up to 41 six-byte tuples: a page number, an in-page row
+offset and a record identifier, each two bytes little-endian. The first ten bytes of each
+subdivision are its routing key. A table whose DATA descriptor declares no sort ordinal
+keeps every routing key at the sentinel `FF…FF 00` and fills each subdivision to its
+41-slot capacity before opening the next one.
+
+On the one-column QRECORD profile, native Filer 3.05 measured in December 2026 fills the
+first subdivision to 41 tuples, opens the second at the 42nd tuple and allocates a
+**second index page at the 165th tuple**, appending that page at the end of the file and
+chaining it from the first index page. Record counts of 80, 81 and 82 remain on one index
+page. A full DATA page continues on a newly appended page, and each page keeps its own
+`0x03` row-stream terminator. The published boundary specimens and their digests are in
+[the FR-01C report](../research/filer-index-boundaries-20261214.md).
+
+The 175-record CARMAINT specimen, whose DATA descriptor declares sort ordinals, instead
+shows 20 tuples per subdivision with a finite routing key on every closed subdivision.
+Both shapes fit the same page layout, so a page holds at most four subdivisions and the
+number of tuples per page follows the subdivision-fill policy. **Do not assume one fill
+policy for every Filer table.**
+
 ## GRAPHICS encoding reference
 
 The [native graphics study](../research/graphics-native-20261117.md)

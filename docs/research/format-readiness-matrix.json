@@ -524,7 +524,8 @@
         "G17-G20 fit-in-page allocation and a second index page across 175 records",
         "G18-G19 delete-then-insert with no reuse of the freed span",
         "G21 native acceptance of a tool-built record",
-        "rq-a0 to rq-a4 preflight-qualified requalification: same native saves byte for byte, proxy-free mouse-ready base"
+        "rq-a0 to rq-a4 preflight-qualified requalification: same native saves byte for byte, proxy-free mouse-ready base",
+        "FR-01C group and page brackets on a mouse-ready base: 19/20/21 and 40/41/42 tuples fill one group to its 41-slot capacity; 79/80/81/82 stay on one index page; 164 tuples fill four groups and 165 allocates a second index page, with a descending-insertion control and a six-character-key control"
       ],
       "known_tools": {
         "readers": [
@@ -548,7 +549,7 @@
         "DMMDSERI/DMMDB resources"
       ],
       "independent_reader": "yes: bounded DMDB schema, rows, indexes and GRAPHICS; accepts QRECORD and the measured page-growth profile, rejects the native shorter sort descriptor",
-      "independent_writer": "bounded: opt-in record appender pinned to the measured QRECORD K-column profile (one DATA page, one index page); appends a row and places its tuple at the caller-asserted position inside the populated group, shifting later tuples; its output matches five native files byte-for-byte (empty-to-one and four nonempty appends), re-reads and verifies its own output, and refuses unmeasured schemas, page counts, retired rows, ordinal and counter states, index routing and populated groups, field types and its own claimed collation. The byte comparisons are offline structural checks; the native sessions that produced those files did not complete the mouse-readiness preflight",
+      "independent_writer": "bounded: opt-in record appender pinned to the measured QRECORD K-column profile; appends a row and places its tuple at the caller-asserted position, shifts later tuples inside the group, opens the next group when one is full, appends a second DATA page when the row stream fills a page and a second index page when all four 41-tuple groups are full, always leaving every routing key at the sentinel; its output matches fifteen native files byte-for-byte from 2 to 165 records, two of its candidates were opened, counted and re-saved unchanged in native Filer 3.05, and it re-reads and verifies its own output. It refuses unmeasured schemas, declared sort ordinals, key-routed groups, short non-last groups, a position in an earlier group, field types and its own claimed collation. The reader that can read a chained index and identifiers above 127 is this writer's bounded internal reader, not the shared parser",
       "known_regions": [
         "LAYOUTS 13-column semantics",
         "DATA records",
@@ -559,7 +560,7 @@
         "LAYOUTS TYPE code placement",
         "GRAPHICS ASCII encoding algorithm",
         "conditional Find operator has no qualified input path (blocked 2026-11-29; the 2026-11-28 pointer facility is the route)",
-        "second DATA index page is unmeasured for writing; its 20-tuple routing rule is inferred from two specimens",
+        "whether a table that declares DATA sort ordinals keeps the 20-tuple routed groups seen in the 175-record CARMAINT specimen, and why, is a hypothesis from two specimens",
         "record identifiers above 255 live rows are unmeasured in Filer; the container's two-byte typed ID is established by FR-03",
         "PRINT record/report enablement (#54)"
       ],
@@ -567,11 +568,11 @@
       "native_acceptance": "qualified native acceptance: five tool-generated QRECORD databases were opened in native Filer 3.05 and saved with no byte changed (the empty-to-one file from 2026-11-29 and four nonempty appends from 2026-12-07: second record, third record, leading sort key and duplicate sort key). The original four append sessions did not complete the mandatory mouse-readiness preflight and remain observed native behavior. On 2026-12-13 the operator authorized a corrected run: the campaign registered its real mixed-case branch, built a mouse-ready base from the sealed one-record parent, passed the mandatory preflight (resident C:\\DOS\\MOUSE.COM driver, INT 33h present, advancing MDIAG.COM record and a completed per-axis pointer calibration) under a version-3 receipt bound to the reviewed a47bb6c installation (digest d47e55d4b0a46ce612a773eff5dbf6cf185580033b891db6accb8aa02144c47b, 148 modules, origin installed) and its measured 14-module execution closure (eed6d01968f843cfb86025211d39f77bb7ca7dac1efd00c275ae252595b34633), and reran rq-a0-control and rq-a1 to rq-a4. Native Records -> Count reported 1 of 1, 2 of 2, 3 of 3, 2 of 2 and 2 of 2; every saved file was byte-identical to both its candidate and the specimen published from the earlier session, and the A0 control, which has no writer-generated candidate, left the disk unchanged. The earlier native session is therefore corroborated rather than replaced, and this profile now rests on a policy-compliant native save/reopen record",
       "blockers": [
         "conditional Find operator has no qualified input path",
-        "second DATA index page unmeasured for writing",
-        "the 20-tuple index rebuild rule and the 81-row second-page threshold are inferred, not bracketed by a control",
+        "native wide-row DATA growth: the guest form accepted 18 of 22 characters per entry, so 22-byte values were not delivered",
+        "the shared reader still refuses a chained index and record identifiers above 127, which this writer carries its own bounded reader for",
         "native acceptance rests on one host, one campaign and one harness: the 2026-12-13 requalification repeated the 2026-12-07 saves byte for byte but is not an independent reproduction by another party"
       ],
-      "next_experiment": "drive the Find operator with the qualified pointer facility and record selected/total counts, and bracket the second index page with 80- and 81-record controls",
+      "next_experiment": "drive the Find operator with the qualified pointer facility and record selected/total counts, and compare a table that declares DATA sort ordinals at 20, 21, 41, 42, 80 and 81 tuples against the 41-slot groups measured here",
       "resources": [
         "exclusive 86Box guest",
         "private F00 baseline and CARMAINT sample"

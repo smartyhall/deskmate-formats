@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff coding agent (desktop client, local filesystem and shell tools)",
+  "campaign_id": "format-fr01c-filer-index-boundaries",
+  "checkpoint": "startup",
+  "observed_at_utc": null,
+  "observed_at_note": "Reconstructed: no clock reading was taken when the campaign began, so the timestamp is null rather than inferred. The host date was 2026-12-14.",
+  "git_revision": "fb7c5080cd4182ef989534334879134a4d660588",
+  "git_revision_note": "The base is the main-branch merge of PR #290 (FR-01B native requalification). The campaign worktree and its provider-namespaced branch were created from it before any experiment ran.",
+  "execution_mode": "dedicated provider worktree on one Windows 10 laboratory host; branch freebuff/format-FR01C-filer-index-boundaries; campaign registered with a private token outside Git; no emulator launched at this checkpoint",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools; recorded as unknown rather than inferred.",
+  "source": {
+    "kind": "manual UI observation",
+    "version": "the Freebuff desktop client's chat and status display",
+    "detail": "Only the workspace status and the operator's campaign brief were read. No usage meter, token counter or allowance figure is displayed."
+  },
+  "coverage": "Campaign startup: the brief was read, the base revision was confirmed, the dedicated worktree and branch were created, and the campaign was registered. No trial, no reservation and no guest launch had happened at this checkpoint.",
+  "attribution_limits": "One host, one agent session and one operator. Usage meters are not exposed to the agent tools, so no token, credit or allowance figure is recorded; nothing is estimated from a shared account meter.",
+  "status": "started; experiments not yet run",
+  "measurements": [],
+  "measurement_note": "No usage measurement was observable at startup. The list is empty and the reason is this note, not a measured zero.",
+  "private_evidence": "The campaign token, machine directories and registry contents stay outside Git."
+}
