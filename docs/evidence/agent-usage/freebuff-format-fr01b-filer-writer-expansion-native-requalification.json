@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff coding agent (desktop client, local filesystem and shell tools)",
+  "campaign_id": "format-fr01b-filer-writer-expansion",
+  "checkpoint": "native-requalification",
+  "observed_at_utc": "2026-12-13",
+  "observed_at_note": "Host date 2026-12-13; the exact UTC instant is not exposed to the agent tools.",
+  "git_revision": "9e5ae60",
+  "git_revision_note": "The branch was fast-forwarded onto origin/main so the executed writer is the revision merged as PR #279. The requalification evidence is committed on the same branch, so a receipt cannot contain the commit it is committed in.",
+  "execution_mode": "dedicated provider worktree on one Windows 10 laboratory host; live campaign registration on the mixed-case branch; two preflight sessions and five native Filer trials under registry reservations; headless 86Box launched through the corrected default-registry launcher; authenticated loopback automation only; verified shutdown and release after each session; no host input injected, no attestation used and nothing merged",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools; recorded as unknown rather than inferred.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "python 3.13.17; the installed controller's provenance preflight; an isolated import probe; the campaign registry; 86Box automation socket; 7-Zip whole-tree extraction; unittest; ruff; reuse; the repository audit; the readiness and reference-page validators",
+    "detail": "The controller identity and execution closure were measured by subprocesses of the owning interpreter with -I, PYTHONPATH removed and a temporary working directory. Trial evidence is the native Records -> Count capture, the saved database bytes and the whole extracted DOS tree compared with its parent by SHA-256."
+  },
+  "coverage": "Authorized native requalification of FR-01B: live campaign registration at 9e5ae60 on freebuff/format-FR01B-filer-writer-expansion, controller ctl-0bf5152b256b, a campaign-owned mouse-ready base cloned from rsx-filer-text-20261117-f-clean-one, the mandatory mouse-readiness preflight with resident driver, INT 33h, advancing diagnostic and per-axis pointer calibration under a version-3 measured receipt, and the five trials rq-a0-control and rq-a1 to rq-a4, followed by documentation, matrix, fixture-provenance, evidence, visual-exemplar and receipt updates.",
+  "attribution_limits": "One host, one interpreter, one automation harness and one controller installation were used. The second native round is not an independent reproduction by another party. The Filer steps were driven by a keyboard action list; the measured pointer facility was qualified in the preflight rather than exercised in every dialog. Token, credit and allowance figures were not observable and are absent rather than inferred.",
+  "status": "native requalification completed and handed to independent review on a new branch; not merged",
+  "measurements": [
+    {
+      "name": "native_trials_completed",
+      "value": 5,
+      "unit": "trials",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "native-requalification",
+      "reset_boundary": null
+    },
+    {
+      "name": "native_preflight_sessions",
+      "value": 2,
+      "unit": "sessions",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "native-requalification",
+      "reset_boundary": null
+    },
+    {
+      "name": "emulated_guest_time",
+      "value": 234438,
+      "unit": "ms",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "native-requalification",
+      "reset_boundary": null
+    },
+    {
+      "name": "emulator_launches",
+      "value": 8,
+      "unit": "launches",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "native-requalification",
+      "reset_boundary": null
+    },
+    {
+      "name": "reservations_created",
+      "value": 9,
+      "unit": "reservations",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "native-requalification",
+      "reset_boundary": null
+    },
+    {
+      "name": "reservations_released",
+      "value": 9,
+      "unit": "reservations",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "native-requalification",
+      "reset_boundary": null
+    },
+    {
+      "name": "reservations_held",
+      "value": 0,
+      "unit": "reservations",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "native-requalification",
+      "reset_boundary": null
+    },
+    {
+      "name": "saved_files_equal_to_candidate",
+      "value": 4,
+      "unit": "files",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "native-requalification",
+      "reset_boundary": null
+    },
+    {
+      "name": "published_digests_changed",
+      "value": 0,
+      "unit": "files",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "native-requalification",
+      "reset_boundary": null
+    },
+    {
+      "name": "visual_exemplars_published",
+      "value": 2,
+      "unit": "images",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "native-requalification",
+      "reset_boundary": null
+    },
+    {
+      "name": "fr01b_focused_tests_passing",
+      "value": 60,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "native-requalification",
+      "reset_boundary": null
+    },
+    {
+      "name": "filer_portable_tests_passing",
+      "value": 102,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "native-requalification",
+      "reset_boundary": null
+    },
+    {
+      "name": "laboratory_and_provenance_tests_passing",
+      "value": 87,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "native-requalification",
+      "reset_boundary": null
+    }
+  ],
+  "measurement_note": "Native Records -> Count reported 1 of 1, 2 of 2, 3 of 3, 2 of 2 and 2 of 2. Every saved file is byte-identical to its candidate and to the specimen already published from the pre-preflight session, so no published digest changed. The registry records 9 reservations for this campaign, all released and none held: 8 launched (the first attempt's patch session, the second attempt's patch and verify sessions, and five trials) and 1 was refused before spawn because 86Box persists an attached floppy path in 86box.cfg. The first attempt's verify session never ran, so the readiness receipt's two sessions name the successful attempt only. A0 is an unchanged control with no writer-generated candidate.",
+  "private_evidence": "Registry contents, the campaign token file and laboratory paths remain outside Git. Published results are digests, counts, dispositions and two reviewed captures."
+}

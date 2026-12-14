@@ -77,9 +77,33 @@ module this process loaded must resolve inside the installation and match its
 bytes. The readiness receipt is version 3 and binds that route, and
 `run_trial.py` recomputes and revalidates it when it consumes the receipt. The
 branch is reconciled with `origin/main` at `fd7387f`, preserving the laboratory
-maintenance 002 and selective-CI campaigns. **Still no native work:** nothing was
-registered, no reservation was taken, no emulator was launched and no resource was
-released.
+maintenance 002 and selective-CI campaigns. **Still no native work at that
+checkpoint:** nothing was registered, no reservation was taken, no emulator was
+launched and no resource was released.
+
+**Native requalification, 2026-12-13.** The operator authorized live registration,
+reservation, emulator operation and the five trials. The campaign registered its
+real mixed-case branch at `9e5ae60` (the merge that contains PR #279) under
+controller `ctl-0bf5152b256b`, built a campaign-owned mouse-ready base from
+`rsx-filer-text-20261117-f-clean-one`, and passed the mandatory preflight: resident
+`C:\DOS\MOUSE.COM` driver, `INT 33h` present, advancing `MDIAG.COM` record and a
+completed per-axis pointer calibration, bound into a version-3 receipt that also
+names the verified `a47bb6c` installation and its 14-module execution closure. All
+five trials then ran. Native Filer reported 1 of 1, 2 of 2, 3 of 3, 2 of 2 and 2 of
+2 records; every saved file was **byte-identical** to its candidate and to the
+specimen already published from the earlier, pre-preflight session, and the A0
+control left the disk unchanged. So the correction supplied the missing readiness
+evidence and a second native save of the same output, and changed no published
+byte or digest. One campaign-local correction was needed: 86Box persists an
+attached floppy path in `86box.cfg`, so the first cold-boot preflight session was
+refused before spawn; the patch action list now ejects the drive and the refused
+attempt is preserved. Every reservation was released after a verified stop and
+`--attest-stopped` was not used: the registry records 9 created and 9 released,
+8 launched and 1 refused before spawn. Results are in
+[`docs/research/fr01b-requalification-20261213.md`](docs/research/fr01b-requalification-20261213.md#13-native-requalification-results-2026-12-13)
+and `docs/evidence/fr01b-native-requalification-20261213.json`. Conditional Find,
+the second index page, identifiers above 255 and cross-version behaviour remain
+unmeasured.
 
 ## Documentation-aware and format-specific CI selection — 2026-12-10
 

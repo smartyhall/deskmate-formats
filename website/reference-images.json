@@ -3252,6 +3252,38 @@
       "caption": "DeskMate Telecom 03.05 on disposable station B at the first capture after the intended Alt+C, F5, T, Enter sequence in session r1: the application is still on its online terminal, having shown RING and CONNECT 300 from the campaign's own virtual modem, with Commands Alt+C and On Line in the status bar. No Transfer File dialog opened and no protocol-selection gesture was applied.",
       "alt": "Blue terminal screen with the yellow words RING and CONNECT 300 at the upper left, an otherwise empty terminal area, and a yellow status bar reading Commands Alt+C on the left and On Line on the right.",
       "rights_note": "Native DeskMate Telecom framebuffer capture, unaltered, showing this campaign's own synthetic station input and its virtual modem's result text. Published under the operator's 2026-11-21 documentary-image authorization. Original interface: Tandy Corporation. Original vendor rights are retained and are not covered by the project's GPL or Creative Commons offers."
+    },
+    {
+      "id": "ui.filer.fr01b-requalified-three-record-count",
+      "path": "format-fr01b/ui.filer.fr01b-requalified-three-record-count.png",
+      "sha256": "c968f5bdd4b6df5634205cc8a96796b623a086b6ea6d52ad1a2a0436548050d5",
+      "source_sha256": "c968f5bdd4b6df5634205cc8a96796b623a086b6ea6d52ad1a2a0436548050d5",
+      "size": 12648,
+      "width": 640,
+      "height": 480,
+      "origin": "documentary-software-ui-capture",
+      "source_id": "deskmate-visual-fr01b-requalified-count-20261213",
+      "caption": "Native Filer reports 3 records selected out of the 3 in a QRECORD database that the project writer appended two records to, re-saved with no byte changed. Captured in the 2026-12-13 requalification session after the mandatory mouse-readiness preflight.",
+      "alt": "Filer message box reading: 3 records are selected out of the 3 in the file, with OK highlighted, over the program Records menu and the single visible value F7Q9.",
+      "rights_note": "Historical UI documentation under the operator's 2026-11-21 documentary-image authorization. Original interface: Tandy Corporation. Original vendor rights are retained. Captured in the campaign's own emulated guest with synthetic test data after the mandatory mouse-readiness preflight.",
+      "page_id": "research.filer-lifecycle",
+      "section_heading": "Native acceptance of a generated record"
+    },
+    {
+      "id": "ui.filer.fr01b-requalified-prepend-order",
+      "path": "format-fr01b/ui.filer.fr01b-requalified-prepend-order.png",
+      "sha256": "0adf57f5e59f0f68392cecf900ea7c466f9f5dd1dd1324ea9d5e9cf111ec5c75",
+      "source_sha256": "0adf57f5e59f0f68392cecf900ea7c466f9f5dd1dd1324ea9d5e9cf111ec5c75",
+      "size": 10068,
+      "width": 640,
+      "height": 480,
+      "origin": "documentary-software-ui-capture",
+      "source_id": "deskmate-visual-fr01b-requalified-prepend-20261213",
+      "caption": "Native Filer 3.05 shows the record form for the value A1B2 in a QRECORD database that the project writer saved from a two-record candidate built by asserting index position 0. This view displays one record only; the stored order A1B2 then F7Q9 was established by reading the saved file, not from this screen. Captured in the 2026-12-13 requalification session after the mandatory mouse-readiness preflight.",
+      "alt": "Filer record form showing the single value A1B2 under the Records menu, with the title bar naming C:\\DESKMATE\\QRECORD.FIL and a pointer resting in the empty form area.",
+      "rights_note": "Historical UI documentation under the operator's 2026-11-21 documentary-image authorization. Original interface: Tandy Corporation. Original vendor rights are retained. Captured in the campaign's own emulated guest with synthetic test data after the mandatory mouse-readiness preflight.",
+      "page_id": "research.filer-lifecycle",
+      "section_heading": "Native acceptance of a generated record"
     }
   ]
 }

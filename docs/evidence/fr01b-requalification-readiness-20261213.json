@@ -167,6 +167,11 @@
       "synthetic_registry_tests_passed": true
     }
   },
+  "followup": {
+    "native_requalification": "executed 2026-12-13 under operator authorization; the five rq- trials and the readiness preflight passed and reproduced every published specimen byte for byte",
+    "evidence": "docs/evidence/fr01b-native-requalification-20261213.json",
+    "note": "this file records the offline preparation session only and is not rewritten to look like a native result; the prerequisites below were satisfied before the run"
+  },
   "remaining_prerequisites": [
     "operator authorization for live campaign registration",
     "operator authorization for a native run",

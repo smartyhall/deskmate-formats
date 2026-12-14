@@ -5962,7 +5962,21 @@
       "records_selected": 2,
       "records_total": 2,
       "native_count_observation": "Records -> Count showed 2 selected of 2",
-      "index_tuples": 2
+      "index_tuples": 2,
+      "requalification": {
+        "campaign": "format-fr01b-filer-writer-expansion",
+        "date": "2026-12-13",
+        "procedure": "docs/research/fr01b-requalification-20261213.md",
+        "native_count": {
+          "selected": 2,
+          "total": 2
+        },
+        "same_bytes": true,
+        "preflight": "version-3 measured receipt: resident C:\\DOS\\MOUSE.COM driver, INT 33h present, advancing MDIAG.COM record and a completed per-axis pointer calibration",
+        "controller": "reviewed a47bb6c installation, verified and installed, 14-module execution closure",
+        "trial": "rq-a1-second-after",
+        "same_sha256": true
+      }
     },
     {
       "path": "filer/qrecord-native-append-third-20261207.fil",
@@ -5983,7 +5997,21 @@
       "records_selected": 3,
       "records_total": 3,
       "native_count_observation": "Records -> Count showed 3 selected of 3",
-      "index_tuples": 3
+      "index_tuples": 3,
+      "requalification": {
+        "campaign": "format-fr01b-filer-writer-expansion",
+        "date": "2026-12-13",
+        "procedure": "docs/research/fr01b-requalification-20261213.md",
+        "native_count": {
+          "selected": 3,
+          "total": 3
+        },
+        "same_bytes": true,
+        "preflight": "version-3 measured receipt: resident C:\\DOS\\MOUSE.COM driver, INT 33h present, advancing MDIAG.COM record and a completed per-axis pointer calibration",
+        "controller": "reviewed a47bb6c installation, verified and installed, 14-module execution closure",
+        "trial": "rq-a2-third-after",
+        "same_sha256": true
+      }
     },
     {
       "path": "filer/qrecord-native-prepend-first-20261207.fil",
@@ -6004,7 +6032,21 @@
       "records_selected": 2,
       "records_total": 2,
       "native_count_observation": "Records -> Count showed 2 selected of 2",
-      "index_tuples": 2
+      "index_tuples": 2,
+      "requalification": {
+        "campaign": "format-fr01b-filer-writer-expansion",
+        "date": "2026-12-13",
+        "procedure": "docs/research/fr01b-requalification-20261213.md",
+        "native_count": {
+          "selected": 2,
+          "total": 2
+        },
+        "same_bytes": true,
+        "preflight": "version-3 measured receipt: resident C:\\DOS\\MOUSE.COM driver, INT 33h present, advancing MDIAG.COM record and a completed per-axis pointer calibration",
+        "controller": "reviewed a47bb6c installation, verified and installed, 14-module execution closure",
+        "trial": "rq-a3-first-before",
+        "same_sha256": true
+      }
     },
     {
       "path": "filer/qrecord-native-duplicate-key-20261207.fil",
@@ -6025,7 +6067,21 @@
       "records_selected": 2,
       "records_total": 2,
       "native_count_observation": "Records -> Count showed 2 selected of 2",
-      "index_tuples": 2
+      "index_tuples": 2,
+      "requalification": {
+        "campaign": "format-fr01b-filer-writer-expansion",
+        "date": "2026-12-13",
+        "procedure": "docs/research/fr01b-requalification-20261213.md",
+        "native_count": {
+          "selected": 2,
+          "total": 2
+        },
+        "same_bytes": true,
+        "preflight": "version-3 measured receipt: resident C:\\DOS\\MOUSE.COM driver, INT 33h present, advancing MDIAG.COM record and a completed per-axis pointer calibration",
+        "controller": "reviewed a47bb6c installation, verified and installed, 14-module execution closure",
+        "trial": "rq-a4-duplicate-key",
+        "same_sha256": true
+      }
     }
   ]
 }
