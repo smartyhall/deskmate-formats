@@ -6082,6 +6082,267 @@
         "trial": "rq-a4-duplicate-key",
         "same_sha256": true
       }
+    },
+    {
+      "path": "filer/qrecord-native-group-21-20261214.fil",
+      "size": 8192,
+      "sha256": "cf6c6bb627353566c0df74638c4848614564cfca234260e6a264d90ff57a3942",
+      "application": "Tandy DeskMate Filer / Form Setup",
+      "version": "DeskMate 3.05.00",
+      "experiment": "2026-12-14 FR-01C native index group and page boundary measurement",
+      "origin": "Native Filer 3.05 save of a QRECORD-schema database grown one record at a time through the form, on a disposable campaign-owned clone of the sealed one-record parent. 21 tuples occupy one group, so the 20-tuple group chunking seen in the sorted CARMAINT index is not this profile's rule. Records -> Count showed 21 selected out of 21 in the file.",
+      "expected_content": "One index page, group 0 holds all 21 tuples, every routing key is the sentinel",
+      "generation_method": "experiments/fr01c-filer-index-boundaries/run_trial.py n-t021 with the mouse-readiness receipt consumed; values R016.. inserted in insertion order at key width 4. The committed bytes are the extracted DESKMATE/QRECORD.FIL, unmodified.",
+      "evidence_class": "Native Filer save of synthetic test records",
+      "synthetic_data": true,
+      "native_saved": true,
+      "preflight": "version-1 measured receipt read by this campaign: resident C:\\DOS\\MOUSE.COM driver, INT 33h present, advancing MDIAG.COM record and a completed per-axis pointer calibration",
+      "campaign": "format-fr01c-filer-index-boundaries",
+      "source_path": "filer/qrecord-one.fil",
+      "source_sha256": "8d9ed82cf8526fb833f4df8689184905905d40cd8b8c3c5925cbf10336ff1476",
+      "records_total": 21,
+      "records_selected": 21,
+      "native_count_observation": "Records -> Count showed 21 selected out of 21",
+      "index_tuples": 21,
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        21,
+        0,
+        0,
+        0
+      ],
+      "routing_keys": [
+        "sentinel",
+        "sentinel",
+        "sentinel",
+        "sentinel"
+      ]
+    },
+    {
+      "path": "filer/qrecord-native-group-42-20261214.fil",
+      "size": 8192,
+      "sha256": "3e4f75afec6933f806da9b8e04e4ee5a416b2cea76546d8d86f546412d4441d3",
+      "application": "Tandy DeskMate Filer / Form Setup",
+      "version": "DeskMate 3.05.00",
+      "experiment": "2026-12-14 FR-01C native index group and page boundary measurement",
+      "origin": "Native Filer 3.05 save of a QRECORD-schema database grown one record at a time through the form, on a disposable campaign-owned clone of the sealed one-record parent. the 42nd tuple opens group 1 after group 0 fills its 41 slots. Records -> Count showed 42 selected out of 42 in the file.",
+      "expected_content": "One index page, groups 41 and 1, every routing key sentinel",
+      "generation_method": "experiments/fr01c-filer-index-boundaries/run_trial.py n-t042 with the mouse-readiness receipt consumed; values R016.. inserted in insertion order at key width 4. The committed bytes are the extracted DESKMATE/QRECORD.FIL, unmodified.",
+      "evidence_class": "Native Filer save of synthetic test records",
+      "synthetic_data": true,
+      "native_saved": true,
+      "preflight": "version-1 measured receipt read by this campaign: resident C:\\DOS\\MOUSE.COM driver, INT 33h present, advancing MDIAG.COM record and a completed per-axis pointer calibration",
+      "campaign": "format-fr01c-filer-index-boundaries",
+      "source_path": "filer/qrecord-one.fil",
+      "source_sha256": "8d9ed82cf8526fb833f4df8689184905905d40cd8b8c3c5925cbf10336ff1476",
+      "records_total": 42,
+      "records_selected": 42,
+      "native_count_observation": "Records -> Count showed 42 selected out of 42",
+      "index_tuples": 42,
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        41,
+        1,
+        0,
+        0
+      ],
+      "routing_keys": [
+        "sentinel",
+        "sentinel",
+        "sentinel",
+        "sentinel"
+      ]
+    },
+    {
+      "path": "filer/qrecord-native-group-42-desc-20261214.fil",
+      "size": 8192,
+      "sha256": "da5a12943edaecfd48c4cac287173a0f9eb0affa364f02d882cde0891330f6f3",
+      "application": "Tandy DeskMate Filer / Form Setup",
+      "version": "DeskMate 3.05.00",
+      "experiment": "2026-12-14 FR-01C native index group and page boundary measurement",
+      "origin": "Native Filer 3.05 save of a QRECORD-schema database grown one record at a time through the form, on a disposable campaign-owned clone of the sealed one-record parent. inserting the same keys in descending order leaves the group boundary and the tuple order unchanged: Filer appends tuples in insertion order and does not collate them on close. Records -> Count showed 42 selected out of 42 in the file.",
+      "expected_content": "One index page, groups 41 and 1, index order F7Q9 then R056 down to R016, physical order the same insertion order",
+      "generation_method": "experiments/fr01c-filer-index-boundaries/run_trial.py n-t042-desc with the mouse-readiness receipt consumed; values R016.. inserted in descending order at key width 4. The committed bytes are the extracted DESKMATE/QRECORD.FIL, unmodified.",
+      "evidence_class": "Native Filer save of synthetic test records",
+      "synthetic_data": true,
+      "native_saved": true,
+      "preflight": "version-1 measured receipt read by this campaign: resident C:\\DOS\\MOUSE.COM driver, INT 33h present, advancing MDIAG.COM record and a completed per-axis pointer calibration",
+      "campaign": "format-fr01c-filer-index-boundaries",
+      "source_path": "filer/qrecord-one.fil",
+      "source_sha256": "8d9ed82cf8526fb833f4df8689184905905d40cd8b8c3c5925cbf10336ff1476",
+      "records_total": 42,
+      "records_selected": 42,
+      "native_count_observation": "Records -> Count showed 42 selected out of 42",
+      "index_tuples": 42,
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        41,
+        1,
+        0,
+        0
+      ],
+      "routing_keys": [
+        "sentinel",
+        "sentinel",
+        "sentinel",
+        "sentinel"
+      ]
+    },
+    {
+      "path": "filer/qrecord-native-page-164-20261214.fil",
+      "size": 9216,
+      "sha256": "7d61c823d006a443697e0e693fe0a60e990369af22e8204e5be5146713e4393d",
+      "application": "Tandy DeskMate Filer / Form Setup",
+      "version": "DeskMate 3.05.00",
+      "experiment": "2026-12-14 FR-01C native index group and page boundary measurement",
+      "origin": "Native Filer 3.05 save of a QRECORD-schema database grown one record at a time through the form, on a disposable campaign-owned clone of the sealed one-record parent. 164 tuples fill four groups on one index page, and the row stream continues on a second DATA page. Records -> Count showed 164 selected out of 164 in the file.",
+      "expected_content": "Index pages [7], groups 41/41/41/41; DATA pages [6, 8]; 9216 bytes",
+      "generation_method": "experiments/fr01c-filer-index-boundaries/run_trial.py n-t164 with the mouse-readiness receipt consumed; values R016.. inserted in insertion order at key width 4. The committed bytes are the extracted DESKMATE/QRECORD.FIL, unmodified.",
+      "evidence_class": "Native Filer save of synthetic test records",
+      "synthetic_data": true,
+      "native_saved": true,
+      "preflight": "version-1 measured receipt read by this campaign: resident C:\\DOS\\MOUSE.COM driver, INT 33h present, advancing MDIAG.COM record and a completed per-axis pointer calibration",
+      "campaign": "format-fr01c-filer-index-boundaries",
+      "source_path": "filer/qrecord-one.fil",
+      "source_sha256": "8d9ed82cf8526fb833f4df8689184905905d40cd8b8c3c5925cbf10336ff1476",
+      "records_total": 164,
+      "records_selected": 164,
+      "native_count_observation": "Records -> Count showed 164 selected out of 164",
+      "index_tuples": 164,
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6,
+        8
+      ],
+      "group_occupancy": [
+        41,
+        41,
+        41,
+        41
+      ],
+      "routing_keys": [
+        "sentinel",
+        "sentinel",
+        "sentinel",
+        "sentinel"
+      ]
+    },
+    {
+      "path": "filer/qrecord-native-page-165-20261214.fil",
+      "size": 10240,
+      "sha256": "d82da16991cfbb22f23921f3e7168a48e68104d456e99f2df525d9a10ad21a30",
+      "application": "Tandy DeskMate Filer / Form Setup",
+      "version": "DeskMate 3.05.00",
+      "experiment": "2026-12-14 FR-01C native index group and page boundary measurement",
+      "origin": "Native Filer 3.05 save of a QRECORD-schema database grown one record at a time through the form, on a disposable campaign-owned clone of the sealed one-record parent. the 165th tuple allocates a second index page, not the 81st. Records -> Count showed 165 selected out of 165 in the file.",
+      "expected_content": "Index pages [7, 9], groups 41/41/41/41 then 1; DATA pages [6, 8]; 10240 bytes",
+      "generation_method": "experiments/fr01c-filer-index-boundaries/run_trial.py n-t165 with the mouse-readiness receipt consumed; values R016.. inserted in insertion order at key width 4. The committed bytes are the extracted DESKMATE/QRECORD.FIL, unmodified.",
+      "evidence_class": "Native Filer save of synthetic test records",
+      "synthetic_data": true,
+      "native_saved": true,
+      "preflight": "version-1 measured receipt read by this campaign: resident C:\\DOS\\MOUSE.COM driver, INT 33h present, advancing MDIAG.COM record and a completed per-axis pointer calibration",
+      "campaign": "format-fr01c-filer-index-boundaries",
+      "source_path": "filer/qrecord-one.fil",
+      "source_sha256": "8d9ed82cf8526fb833f4df8689184905905d40cd8b8c3c5925cbf10336ff1476",
+      "records_total": 165,
+      "records_selected": 165,
+      "native_count_observation": "Records -> Count showed 165 selected out of 165",
+      "index_tuples": 165,
+      "index_pages": [
+        7,
+        9
+      ],
+      "data_pages": [
+        6,
+        8
+      ],
+      "group_occupancy": [
+        41,
+        41,
+        41,
+        41,
+        1,
+        0,
+        0,
+        0
+      ],
+      "routing_keys": [
+        "sentinel",
+        "sentinel",
+        "sentinel",
+        "sentinel",
+        "sentinel",
+        "sentinel",
+        "sentinel",
+        "sentinel"
+      ]
+    },
+    {
+      "path": "filer/qrecord-native-page-165-w6-20261214.fil",
+      "size": 10240,
+      "sha256": "f7b055a80246e9e3b98e612c42584764267504229b78ca3b18f44b7d00a1720d",
+      "application": "Tandy DeskMate Filer / Form Setup",
+      "version": "DeskMate 3.05.00",
+      "experiment": "2026-12-14 FR-01C native index group and page boundary measurement",
+      "origin": "Native Filer 3.05 save of a QRECORD-schema database grown one record at a time through the form, on a disposable campaign-owned clone of the sealed one-record parent. six-character keys reach the same boundaries, so key length does not move the group or page threshold. Records -> Count showed 165 selected out of 165 in the file.",
+      "expected_content": "Index pages [7, 9], groups 41/41/41/41 then 1; DATA pages [6, 8]",
+      "generation_method": "experiments/fr01c-filer-index-boundaries/run_trial.py n-t165-w6 with the mouse-readiness receipt consumed; values R016.. inserted in insertion order at key width 6. The committed bytes are the extracted DESKMATE/QRECORD.FIL, unmodified.",
+      "evidence_class": "Native Filer save of synthetic test records",
+      "synthetic_data": true,
+      "native_saved": true,
+      "preflight": "version-1 measured receipt read by this campaign: resident C:\\DOS\\MOUSE.COM driver, INT 33h present, advancing MDIAG.COM record and a completed per-axis pointer calibration",
+      "campaign": "format-fr01c-filer-index-boundaries",
+      "source_path": "filer/qrecord-one.fil",
+      "source_sha256": "8d9ed82cf8526fb833f4df8689184905905d40cd8b8c3c5925cbf10336ff1476",
+      "records_total": 165,
+      "records_selected": 165,
+      "native_count_observation": "Records -> Count showed 165 selected out of 165",
+      "index_tuples": 165,
+      "index_pages": [
+        7,
+        9
+      ],
+      "data_pages": [
+        6,
+        8
+      ],
+      "group_occupancy": [
+        41,
+        41,
+        41,
+        41,
+        1,
+        0,
+        0,
+        0
+      ],
+      "routing_keys": [
+        "sentinel",
+        "sentinel",
+        "sentinel",
+        "sentinel",
+        "sentinel",
+        "sentinel",
+        "sentinel",
+        "sentinel"
+      ]
     }
   ]
 }

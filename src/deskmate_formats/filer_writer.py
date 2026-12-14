@@ -1,45 +1,65 @@
 """Bounded, opt-in record appender for one measured DeskMate 3.05 Filer profile.
 
-The writer implements one measured operation only: append a single record to a
-database whose DATA table holds exactly one ``K`` column, whose DATA area is one
-page, and whose index fits on the first page. It rewrites the DATA stream
-terminator, the directory record count and next-ID token, and the six-byte
-tuples from the asserted insertion position to the end of the populated index
-group (one new tuple plus any tuples shifted by it). It never invents pages,
-never renumbers existing rows and never rewrites schema, LAYOUTS or GRAPHICS
-bytes.
+The writer implements one operation: append a single record to a database whose
+DATA table holds exactly one ``K`` column of the measured 22-byte width. It
+rewrites the DATA stream terminator, the directory record count and next-ID
+token, and the six-byte index tuples from the asserted insertion position to the
+end of the populated index group. It never renumbers existing rows and never
+rewrites schema, LAYOUTS or GRAPHICS bytes.
 
-Measured basis (docs/research/filer-lifecycle-20261129.md):
+Measured basis, FR-01 (``filer-lifecycle-20261129.md``) and FR-01C
+(``filer-index-boundaries-20261214.md``):
 
 - A record is ``0x80``, one ID byte, the fields joined by ``0x01``, then
-  ``0x01 0x02``; the live row stream ends with a single ``0x03``.
+  ``0x01 0x02``; the live row stream ends with one ``0x03`` in each DATA page.
 - Every measured Filer database numbers its first record ``16`` and its
-  ``next-ID`` token is ``16 + live row count``. The token is not a free-list
-  high-water mark.
-- An insert appends the row physically and places its tuple in collation order.
-  This module cannot compare application collation, so for a nonempty table the
-  caller asserts the tuple's final position. Any position in the populated
-  group is accepted, and tuples after it shift up by one slot; the writer only
-  checks that the shift stays inside that group's six-byte-slot capacity. A
-  position in an earlier populated group is refused, and so is a missing
-  assertion. Placement is a structural extrapolation, not a native-accepted
-  result: FR-01B measured native acceptance for appending after the last tuple
-  and for a key that sorts first, and the empty-to-one QRECORD file (G21) for
-the empty table.
+  ``next-ID`` token is ``16 + live row count``.
+- An insert appends the row physically and places its tuple at the position the
+  caller asserts. This module cannot compare application collation, so for a
+  nonempty table the caller asserts the final position. Native Filer appends a
+  new tuple at the end of the open group even when a later key sorts earlier, so
+  the assertion is the stored order, not the collated order.
+- **Groups fill to their 41-slot capacity, not to 20 tuples.** FR-01C measured
+  group occupancy 19, 20 and 21 (one group, all 21 tuples) and 40, 41 and 42
+  (41 in the first group, then a second group). The 20-tuple chunking in the
+  175-record CARMAINT specimen is that table's sorted-index rebuild, and it is
+  not a rule this profile follows.
+- **The second index page appears at the 165th tuple, not the 81st.** A page
+  holds four groups of 41 tuples; FR-01C measured 164 tuples on one index page
+  and 165 tuples over two pages, with the new page appended at the end of the
+  file and chained from the first index page.
+- **Every routing key stays the sentinel** ``FF…FF 00`` in this profile. A
+  finite route needs a declared sort ordinal, which the measured DATA
+  descriptor does not have, so the writer never writes one.
+- **A full DATA page continues on a new page.** FR-01C measured 127 eight-byte
+  rows on the first DATA page and the 128th row at offset 0 of a page appended
+  at the end of the file; each page keeps its own ``0x03`` terminator.
 
-The measured profile is pinned rather than inferred. Every source state is
-checked before any byte is constructed, and the finished result is re-read and
-compared with the source outside the bytes the operation owns.
+The file grows by appended pages only, never by moving existing ones, and the
+header's packed-12 chain words and extent marker are rewritten exactly as the
+native saves show them. The appended pages, the chain words and the extent
+position are derived from the planned layout, not copied from the output, and
+the finished result is compared with them and re-read against the source
+outside the bytes the operation owns.
+
+The source is validated before any byte is written: each measured table is
+declared once, the two 5-digit directory tokens keep their fixed width, the
+header carries exactly one extent marker at the file end, populated index
+groups are contiguous from the first group and full except the last, and every
+tuple names a row that starts inside a page of the DATA chain. A source that
+fails any of these is refused with a named code, never repaired.
+
+The row framing carries the record identifier in one byte, so a table holds at
+most 240 live records with IDs 16-255. The 241st append is refused as
+`unsupported_record_id`; the limit is the ID byte, not a live-row count of 255.
 
 `fields` is the value of the single measured column: either the `str` or
 `bytes` value itself, or a one-element `list`/`tuple` of it. Any other object
 — a mapping, set, `bytearray`, generator, number or `None` — is refused as
 `unsupported_field_type`, and so is a non-string element inside a sequence.
 The declared `FTXT_A` width is pinned to the measured 22 bytes as well: a
-source that declares any other width is refused with `unsupported_schema`, so
-this is one measured profile rather than a range of widths. A value may fill its
-column exactly (`len(value) == column.width`); one byte more is
-`field_too_wide`.
+source that declares any other width is refused with `unsupported_schema`. A
+value may fill its column exactly; one byte more is `field_too_wide`.
 
 This is not a general Filer writer and it is not a supported profile of the
 shared reader. Every refusal is a named code.
@@ -53,12 +73,20 @@ ROW_MARKER = 0x80
 ROW_TERMINATOR = b'\x01\x02'
 ROW_LIST_END = 0x03
 INDEX_ENTRY_SIZE = 6
+PAGE = database.PAGE_SIZE
+INDEX_HEADER_SIZE = database.INDEX_HEADER_SIZE
+GROUP_BYTES = database.INDEX_GROUP_BYTES
+GROUP_CAPACITY = database.INDEX_GROUP_CAPACITY
+GROUPS_PER_PAGE = 4
+ROUTING_SENTINEL = database.INDEX_SENTINEL
 MEASURED_COLUMN = 'FTXT_A'
 MEASURED_COLUMN_KIND = 'K'
 MEASURED_COLUMN_WIDTH = 22
 MEASURED_TABLES = frozenset({'DBCOLS', 'LAYOUTS', 'DATA'})
 COUNT_TOKEN = 4
 NEXT_ID_TOKEN = 6
+END_OF_CHAIN = 0xFF8
+EXTENT_MARKER = 0xFFF
 
 
 class FilerWriteError(ValueError):
@@ -122,157 +150,391 @@ def encode_row(record_id, fields, columns):
     return bytes([ROW_MARKER, record_id]) + b'\x01'.join(encoded) + ROW_TERMINATOR, encoded
 
 
-def _scan_rows(data, table):
-    """Read the one-page DATA stream physically, without trusting the index."""
-    page = table.data_pages[0]
-    cursor, limit, rows = page * database.PAGE_SIZE, (page + 1) * database.PAGE_SIZE, []
-    while cursor < limit:
-        marker = data[cursor]
-        if marker == ROW_LIST_END:
-            return rows, cursor
-        _refuse(marker == ROW_MARKER, 'unsupported_data_stream',
-                f'unexpected byte 0x{marker:02x} in the DATA stream at {cursor}')
-        end = data.find(ROW_TERMINATOR, cursor + 2, limit)
-        _refuse(end >= 0, 'unsupported_data_stream', 'row without a terminator')
-        body = data[cursor + 2:end]
-        rows.append({'offset': cursor, 'end': end + 2,
-                     'record_id': data[cursor + 1],
-                     'fields': tuple(body.split(b'\x01')) if body else ()})
+# ------------------------------------------------------------------ reading
+def _decimal(token, offset):
+    _refuse(bool(token) and all(48 <= byte <= 57 for byte in token), 'invalid_metadata',
+            f'expected ASCII decimal at {offset:#06x}')
+    return int(token)
+
+
+def _descriptors(data):
+    """Read the three measured table descriptors, refusing anything else."""
+    cursor, limit, found = PAGE, 2 * PAGE, []
+    while cursor < limit and data[cursor] != ROW_LIST_END:
+        end = data.find(ROW_TERMINATOR, cursor, limit)
+        _refuse(end > 0, 'unsupported_layout', 'missing table descriptor terminator')
+        tokens = tuple(data[cursor:end].split(b'\x01'))
+        _refuse(len(tokens) >= 8 and tokens[0] == b'T', 'unsupported_layout',
+                'unknown table descriptor')
+        try:
+            name = tokens[1].decode('ascii')
+        except UnicodeDecodeError as error:
+            raise FilerWriteError('unsupported_layout', 'non-ASCII table name') from error
+        for index in (COUNT_TOKEN, NEXT_ID_TOKEN):
+            token = tokens[index]
+            _refuse(len(token) == 5 and all(48 <= byte <= 57 for byte in token),
+                    'invalid_metadata_width',
+                    f'directory token {index} is {token!r}; the measured descriptor '
+                    'writes exactly five ASCII digits')
+        found.append({'name': name, 'offset': cursor, 'tokens': tokens,
+                      'data_page': _decimal(tokens[2], cursor),
+                      'columns': _decimal(tokens[3], cursor),
+                      'count': _decimal(tokens[4], cursor),
+                      'next_id': _decimal(tokens[6], cursor),
+                      'index_page': _decimal(tokens[7], cursor),
+                      'sort_ordinals': tokens[8:],
+                      'token_offsets': {index: cursor + sum(len(token) + 1
+                                                            for token in tokens[:index])
+                                        for index in (COUNT_TOKEN, NEXT_ID_TOKEN)}})
         cursor = end + 2
-    raise FilerWriteError('unsupported_data_stream', 'DATA stream has no list terminator')
+    _refuse(found and cursor < limit and data[cursor] == ROW_LIST_END, 'unsupported_layout',
+            'missing directory marker')
+    return found
 
 
-def _check_profile(snapshot):
-    """Refuse every source state outside the measured profile, before writing."""
-    _refuse({other.name for other in snapshot.tables} == MEASURED_TABLES,
-            'unsupported_schema', 'expected exactly the DBCOLS, LAYOUTS and DATA tables')
-    table = snapshot.table('DATA')
-    _refuse(len(table.columns) == 1
-            and table.columns[0].name == MEASURED_COLUMN
-            and table.columns[0].kind == MEASURED_COLUMN_KIND
-            and table.columns[0].width == MEASURED_COLUMN_WIDTH,
+def _links(data):
+    """Every packed-12 header link word, including the extent position."""
+    pages = len(data) // PAGE
+    return {page: database.page_link(data, page) for page in range(pages + 1)}
+
+
+def _extent_problems(data):
+    """Refuse a header whose extent marker is absent, moved or duplicated.
+
+    The measured header writes ``FF8`` (end of chain) for every page that is not
+    linked onward, one ``FFF`` extent word at the index of the page past the last
+    page, and nothing else in the link region. A free marker (``FFE``) or a
+    second extent word is a state no native save produced.
+    """
+    pages = len(data) // PAGE
+    links = _links(data)
+    if links[pages] != EXTENT_MARKER:
+        return f'the extent marker is not the header word for page {pages}'
+    for page, value in links.items():
+        if page == pages:
+            continue
+        if value == EXTENT_MARKER:
+            return f'header word {page} also carries the extent marker'
+        if value != END_OF_CHAIN and not 2 <= value < pages:
+            return f'header word {page} is {value:#05x}, not end-of-chain or a file page'
+    return None
+
+
+def _chain(data, start):
+    pages, page = [], start
+    while True:
+        _refuse(2 <= page < len(data) // PAGE and page not in pages, 'invalid_chain',
+                'cyclic or out-of-file page chain')
+        pages.append(page)
+        link = database.page_link(data, page)
+        if link == END_OF_CHAIN:
+            return pages
+        _refuse(2 <= link < len(data) // PAGE, 'invalid_chain',
+                'unsupported/free/extent marker inside a page chain')
+        page = link
+
+
+def _page_rows(data, page, field_count):
+    """Read one page's row stream; it ends with one 0x03 and zero tail bytes."""
+    cursor, limit, rows = page * PAGE, (page + 1) * PAGE, []
+    while cursor < limit and data[cursor] != ROW_LIST_END:
+        _refuse(data[cursor] == ROW_MARKER, 'unsupported_data_stream',
+                f'unexpected byte 0x{data[cursor]:02x} in the DATA stream at {cursor:#06x}')
+        end = data.find(ROW_TERMINATOR, cursor + 2, limit)
+        _refuse(end >= 0, 'unsupported_data_stream', f'row without a terminator at {cursor:#06x}')
+        body = data[cursor + 2:end]
+        fields = tuple(body.split(b'\x01')) if body else ()
+        _refuse(len(fields) == field_count, 'unsupported_layout',
+                f'row at {cursor:#06x} has {len(fields)} fields, not {field_count}')
+        rows.append({'offset': cursor, 'id': data[cursor + 1], 'fields': fields,
+                     'end': end + 2})
+        cursor = end + 2
+    _refuse(cursor < limit and data[cursor] == ROW_LIST_END, 'unsupported_data_stream',
+            f'DATA page {page} has no list terminator')
+    _refuse(not any(data[cursor + 1:limit]), 'unsupported_layout',
+            f'DATA page {page} has a nonzero tail after its terminator')
+    return rows, cursor
+
+
+def _groups(data, index_pages):
+    groups = []
+    for ordinal, page in enumerate(index_pages):
+        for index in range(GROUPS_PER_PAGE):
+            routing_offset = page * PAGE + 10 * index
+            base = page * PAGE + INDEX_HEADER_SIZE + GROUP_BYTES * index
+            entries = []
+            for slot in range(GROUP_CAPACITY):
+                at = base + INDEX_ENTRY_SIZE * slot
+                target, offset, ident = (int.from_bytes(data[at + position:at + position + 2],
+                                                       'little')
+                                        for position in (0, 2, 4))
+                if (target, offset, ident) == (0, 0, 0):
+                    _refuse(not any(data[at:base + GROUP_BYTES]), 'unsupported_index_state',
+                            f'index tuples are not packed from {base:#06x}')
+                    break
+                entries.append({'tuple_at': at, 'page': target, 'offset': offset,
+                                'id': ident})
+            groups.append({'page_ordinal': ordinal, 'page': page, 'group': index,
+                           'base': base, 'routing_offset': routing_offset,
+                           'routing': data[routing_offset:routing_offset + 10],
+                           'entries': entries})
+    return groups
+
+
+def _columns(data, table):
+    """Read the measured DBCOLS definitions for one table, by declared position."""
+    rows = []
+    for page in _chain(data, table['data_page']):
+        page_rows, _ = _page_rows(data, page, table['columns'])
+        rows.extend(page_rows)
+    positions = {}
+    for row in rows:
+        values = row['fields']
+        name, owner, position, width, kind = (values[0].decode('ascii', 'replace'),
+                                              values[1].decode('ascii', 'replace'),
+                                              _decimal(values[2], row['offset']),
+                                              _decimal(values[3], row['offset']),
+                                              values[4].decode('ascii', 'replace'))
+        _refuse(position not in positions.setdefault(owner, {}), 'unsupported_schema',
+                f'duplicate column position {position} for {owner}')
+        positions[owner][position] = database.Column(name, width, kind, tuple(values))
+    return positions
+
+
+def _profile(data):
+    """Describe the measured structure without accepting anything unmeasured."""
+    _refuse(len(data) >= 2 * PAGE and len(data) % PAGE == 0 and data[:4] == b'\x03FIL',
+            'unsupported_schema', 'expected a Filer database: whole pages and the FIL header')
+    tables = _descriptors(data)
+    names = [table['name'] for table in tables]
+    _refuse(set(names) == MEASURED_TABLES, 'unsupported_schema',
+            'expected exactly the DBCOLS, LAYOUTS and DATA tables')
+    _refuse(len(names) == len(MEASURED_TABLES), 'duplicate_table_descriptor',
+            'a measured table is declared more than once')
+    by_name = {table['name']: table for table in tables}
+    columns = _columns(data, by_name['DBCOLS'])
+    _refuse(set(columns) == set(MEASURED_TABLES), 'unsupported_schema',
+            'DBCOLS does not define every measured table')
+    data_table = by_name['DATA']
+    _refuse(len(data_table['tokens']) == 8 and data_table['tokens'][5] == b'000',
+            'unsupported_layout', 'expected the measured eight-token DATA descriptor')
+    _refuse(not data_table['sort_ordinals'], 'unsupported_layout',
+            'a declared sort ordinal implies native routing keys, which are unmeasured '
+            'for writing')
+    _refuse(data_table['columns'] == 1, 'unsupported_schema',
+            'expected exactly one DATA column')
+    column = columns['DATA'].get(1)
+    _refuse(column is not None and column.name == MEASURED_COLUMN
+            and column.kind == MEASURED_COLUMN_KIND and column.width == MEASURED_COLUMN_WIDTH,
             'unsupported_schema',
             f'expected the measured single {MEASURED_COLUMN} K column of '
             f'{MEASURED_COLUMN_WIDTH} bytes')
-    _refuse(len(table.tokens) == 8 and table.tokens[5] == b'000',
-            'unsupported_layout', 'expected the measured eight-token DATA descriptor')
-    _refuse(len(table.data_pages) == 1, 'unsupported_data_pages',
-            'only a single-page DATA chain is measured')
-    _refuse(not table.retired_rows, 'unsupported_retired_rows',
-            'retained 0x44 rows are outside the measured profile')
-    rows, end = _scan_rows(snapshot.data, table)
-    _refuse(len(rows) == table.record_count == len(table.entries), 'unsupported_counters',
+    data_pages = _chain(data, data_table['data_page'])
+    index_pages = _chain(data, data_table['index_page'])
+    metadata = {0, 1}
+    for name in ('DBCOLS', 'LAYOUTS'):
+        metadata.update(_chain(data, by_name[name]['data_page']))
+        metadata.update(_chain(data, by_name[name]['index_page']))
+    _refuse(metadata.isdisjoint(data_pages) and metadata.isdisjoint(index_pages),
+            'invalid_chain', 'a DATA page is shared with another table or the metadata')
+    _refuse(not (set(data_pages) & set(index_pages)), 'invalid_chain',
+            'a DATA page is also an index page')
+    extent = _extent_problems(data)
+    _refuse(extent is None, 'invalid_extent_marker', extent or '')
+    rows = []
+    terminators = {}
+    for page in data_pages:
+        page_rows, end = _page_rows(data, page, data_table['columns'])
+        terminators[page] = end
+        rows.extend(page_rows)
+    _refuse(not any(row['fields'] and len(row['fields'][0]) > MEASURED_COLUMN_WIDTH
+                    for row in rows), 'unsupported_schema', 'a row exceeds the column width')
+    groups = _groups(data, index_pages)
+    populated = [group for group in groups if group['entries']]
+    _refuse(populated == groups[:len(populated)], 'noncontiguous_index_groups',
+            'populated index groups are not contiguous from the first group')
+    for group in groups:
+        _refuse(len(group['entries']) <= GROUP_CAPACITY, 'unsupported_index_state',
+                f'index group {group["group"]} of page {group["page"]} exceeds '
+                f'{GROUP_CAPACITY} tuples')
+        _refuse(group['routing'] == ROUTING_SENTINEL, 'unsupported_index_state',
+                'key-routed index groups are not the measured profile of this table')
+    for group in populated[:-1]:
+        _refuse(len(group['entries']) == GROUP_CAPACITY, 'unsupported_index_state',
+                'a group other than the last populated one is not full')
+    entries = [entry for group in groups for entry in group['entries']]
+    _refuse(len(entries) == data_table['count'] == len(rows), 'unsupported_counters',
             'directory count, physical rows and index tuples disagree')
-    _refuse([row['record_id'] for row in rows] ==
-            [FIRST_RECORD_ID + ordinal for ordinal in range(len(rows))],
+    _refuse([row['id'] for row in rows] == [FIRST_RECORD_ID + ordinal
+                                            for ordinal in range(len(rows))],
             'unsupported_record_ordinals', 'record IDs are not 16 + physical ordinal')
-    _refuse(all(rows[index]['end'] == rows[index + 1]['offset']
-                for index in range(len(rows) - 1)),
-            'unsupported_data_stream', 'physical rows are not contiguous')
-    _refuse(table.next_id_candidate == FIRST_RECORD_ID + len(rows), 'unsupported_counters',
+    _refuse(data_table['next_id'] == FIRST_RECORD_ID + len(rows), 'unsupported_counters',
             'next-ID token is not 16 + live row count')
-    _refuse(len(table.index_groups) == 4, 'unsupported_index_state',
-            'expected four measured index groups')
-    _refuse(all(group.routing_key == database.INDEX_SENTINEL for group in table.index_groups),
-            'unsupported_index_state',
-            'key-routed index groups are unmeasured for writing')
-    populated = [group for group in table.index_groups if group.entries]
-    _refuse(len(populated) <= 1, 'unsupported_index_state',
-            'only one populated index group is measured')
-    if populated:
-        expected = populated[0].entries[0].index_offset
-        for entry in populated[0].entries:
-            _refuse(entry.index_offset == expected, 'unsupported_index_state',
-                    'index tuples are not contiguous from the group base')
-            expected += INDEX_ENTRY_SIZE
     by_address = {row['offset']: row for row in rows}
-    _refuse({entry.address for entry in table.entries} == set(by_address),
-            'unsupported_index_state',
-            'index entries and physical rows do not correspond one to one')
-    _refuse(all(by_address[entry.address]['record_id'] == entry.record_id
-                for entry in table.entries), 'unsupported_index_state',
+    data_page_set = set(data_pages)
+    for entry in entries:
+        _refuse(entry['page'] in data_page_set, 'invalid_index_target',
+                f'a tuple names page {entry["page"]}, which is not in the DATA chain')
+        _refuse(0 <= entry['offset'] < PAGE, 'invalid_index_target',
+                f'a tuple names in-page offset {entry["offset"]}, outside the page')
+        _refuse(entry['page'] * PAGE + entry['offset'] in by_address,
+                'invalid_index_target', 'a tuple does not name the start of a row')
+    _refuse({entry['page'] * PAGE + entry['offset'] for entry in entries} == set(by_address),
+            'unsupported_index_state', 'index entries and physical rows do not correspond '
+            'one to one')
+    _refuse(all(by_address[entry['page'] * PAGE + entry['offset']]['id'] == entry['id']
+                for entry in entries), 'unsupported_index_state',
             'index tuple identifier disagrees with its row')
-    return table, rows, end
+    return {'data': data_table, 'columns': (column,), 'rows': rows, 'groups': groups,
+            'populated': populated, 'entries': entries, 'data_pages': data_pages,
+            'index_pages': index_pages, 'terminators': terminators}
 
 
-def _index_slot(table, position):
-    """Absolute offset of the tuple slot at `position`, and its group's free room.
+def _check_profile(snapshot):
+    """Refuse every source state outside the measured profile, before writing.
 
-    `position` counts tuples in the table's own order; the slot is inside the
-    group that already holds that ordinal, so a shift never crosses groups.
+    Kept as the public entry point the earlier campaign's tests call; it now
+    accepts a byte string or an already-read profile.
     """
-    populated = [group for group in table.index_groups if group.entries]
+    if isinstance(snapshot, (bytes, bytearray, memoryview)):
+        return _profile(bytes(snapshot))
+    return _profile(snapshot.data)
+
+
+# ------------------------------------------------------------------ planning
+def _index_target(profile, index_position):
+    """Where the new tuple goes: (group, tuple offset, tuples to shift, grows page)."""
+    groups = profile['groups']
+    populated = profile['populated']
     if not populated:
-        return (table.index_page * database.PAGE_SIZE + database.INDEX_HEADER_SIZE,
-                database.INDEX_GROUP_CAPACITY, 0)
-    seen = 0
-    for group in populated:
-        if position < seen + len(group.entries):
-            base = group.entries[0].index_offset
-            return (base + INDEX_ENTRY_SIZE * (position - seen),
-                    database.INDEX_GROUP_CAPACITY - len(group.entries),
-                    len(group.entries))
-        seen += len(group.entries)
-    group = populated[-1]
-    base = group.entries[0].index_offset
-    return (base + INDEX_ENTRY_SIZE * len(group.entries),
-            database.INDEX_GROUP_CAPACITY - len(group.entries), len(group.entries))
+        _refuse(index_position == 0, 'unsupported_index_position',
+                'an empty table has exactly one measured tuple position')
+        return groups[0], groups[0]['base'], 0, False
+    last = populated[-1]
+    seen = sum(len(group['entries']) for group in groups[:groups.index(last)])
+    _refuse(index_position <= len(profile['entries']), 'unsupported_index_position',
+            'a new tuple cannot be placed beyond the last populated tuple')
+    if len(last['entries']) < GROUP_CAPACITY:
+        _refuse(seen <= index_position <= seen + len(last['entries']),
+                'unsupported_index_position',
+                'a position in an earlier populated group is unmeasured; only the group '
+                'that holds the last tuple may be shifted')
+        offset = last['base'] + INDEX_ENTRY_SIZE * (index_position - seen)
+        return last, offset, len(last['entries']) - (index_position - seen), False
+    # The last populated group is full: the measured rebuild opens the next group,
+    # and only an append at the end of the table reaches it.
+    _refuse(index_position == len(profile['entries']), 'unsupported_index_position',
+            'the populated index group is full; only the append position is measured '
+            'when a new group must be opened')
+    if last['group'] < GROUPS_PER_PAGE - 1:
+        target = groups[groups.index(last) + 1]
+        return target, target['base'], 0, False
+    # Every group on the last index page is full: the measured rebuild appends a
+    # new index page and puts the tuple in its first group.
+    return {'group': 0, 'base': None}, None, 0, True
 
 
-def _verify(source, result, *, table, end, row, fields, record_id, tuple_offset, entry,
-            index_position, group_tail):
+def _set_page_link(data, page, value):
+    """Write one MSB-first packed-12 link, preserving the shared neighbour half."""
+    at = 0x20 + page + page // 2
+    _refuse(0 <= page and at + 2 <= PAGE, 'unsupported_layout',
+            'link word outside the header page')
+    word = int.from_bytes(data[at:at + 2], 'big')
+    if page % 2:
+        word = (word & 0xF000) | (value & 0xFFF)
+    else:
+        word = (word & 0x000F) | ((value & 0xFFF) << 4)
+    data[at:at + 2] = word.to_bytes(2, 'big')
+    return at, at + 2
+
+
+def _verify(source, result, *, profile, row, encoded, record_id, data_page, row_offset,
+            tuple_offset, shifted, index_position, appended, expected_appended,
+            expected_links):
     """Re-read the output; it may differ from the source only in owned bytes."""
-    owned = sorted([(end, end + len(row) + 1),
-                    (tuple_offset, group_tail),
-                    (table.token_offset(COUNT_TOKEN), table.token_offset(COUNT_TOKEN) + 5),
-                    (table.token_offset(NEXT_ID_TOKEN), table.token_offset(NEXT_ID_TOKEN) + 5)])
-    _refuse(len(source) == len(result), 'writer_verification_failed', 'file length changed')
+    page_base = data_page * PAGE
+    owned = [(row_offset, row_offset + len(row) + 1),
+             (tuple_offset, tuple_offset + INDEX_ENTRY_SIZE * (shifted + 1)),
+             (profile['data']['token_offsets'][COUNT_TOKEN],
+              profile['data']['token_offsets'][COUNT_TOKEN] + 5),
+             (profile['data']['token_offsets'][NEXT_ID_TOKEN],
+              profile['data']['token_offsets'][NEXT_ID_TOKEN] + 5)]
+    for start, stop in appended['spans']:
+        owned.append((start, stop))
     last = 0
-    for start, stop in owned:
-        _refuse(source[last:start] == result[last:start], 'writer_verification_failed',
-                f'unrelated bytes {last:#x}-{start:#x} changed')
+    limit = len(source)
+    for start, stop in sorted(owned):
+        start, stop = min(start, limit), min(stop, limit)
+        if start > last:
+            _refuse(source[last:start] == result[last:start], 'writer_verification_failed',
+                    f'unrelated bytes {last:#06x}-{start:#06x} changed')
         last = max(last, stop)
-    _refuse(source[last:] == result[last:], 'writer_verification_failed',
-            'unrelated bytes after the last owned span changed')
+    if last < limit:
+        _refuse(source[last:limit] == result[last:limit], 'writer_verification_failed',
+                'unrelated bytes after the last owned span changed')
+    _refuse(result[len(source):] == expected_appended, 'writer_verification_failed',
+            'the appended pages are not the planned bytes')
+    for page, value in sorted(expected_links.items()):
+        _refuse(database.page_link(result, page) == value, 'writer_verification_failed',
+                f'header link word {page} is not the planned {value:#05x}')
 
-    written = filer.parse_bytes(result)
-    _refuse({other.name for other in written.tables} == MEASURED_TABLES,
-            'writer_verification_failed', 'table set changed')
-    after = written.table('DATA')
-    _refuse(after.record_count == len(table.rows) + 1
-            and after.next_id_candidate == FIRST_RECORD_ID + len(table.rows) + 1,
+    written = _profile(result)
+    _refuse(written['data']['count'] == len(profile['rows']) + 1
+            and written['data']['next_id'] == FIRST_RECORD_ID + len(profile['rows']) + 1,
             'writer_verification_failed', 'record counters did not advance')
-    _refuse(len(after.rows) == len(table.rows) + 1
-            and len(after.entries) == len(table.entries) + 1,
+    _refuse(len(written['rows']) == len(profile['rows']) + 1
+            and len(written['entries']) == len(profile['entries']) + 1,
             'writer_verification_failed', 'row or tuple count did not advance')
-    kept = {item.offset: (item.record_id, item.raw) for item in after.rows}
-    _refuse(kept.get(end) == (record_id, row), 'writer_verification_failed',
-            'appended row is not at the written offset')
-    for item in table.rows:
-        _refuse(kept.get(item.offset) == (item.record_id, item.raw),
+    kept = {item['offset']: (item['id'], item['fields']) for item in written['rows']}
+    _refuse(kept.get(row_offset) == (record_id, encoded), 'writer_verification_failed',
+            'the appended row is not at the written offset')
+    for item in profile['rows']:
+        _refuse(kept.get(item['offset']) == (item['id'], item['fields']),
                 'writer_verification_failed', 'an existing row changed or moved')
-    _refuse([entry.fields for entry in after.rows if entry.offset == end] == [fields],
-            'writer_verification_failed', 'appended fields do not re-read as written')
-    expected = list(table.entries)
+    expected = list(profile['entries'])
     expected.insert(index_position, None)
-    _refuse(len(expected) == len(after.entries), 'writer_verification_failed',
+    _refuse(len(expected) == len(written['entries']), 'writer_verification_failed',
             'tuple count differs from the assertion')
-    for position, (before, current) in enumerate(zip(expected, after.entries)):
+    for position, (before, current) in enumerate(zip(expected, written['entries'])):
         if position == index_position:
             continue
         moved = INDEX_ENTRY_SIZE if position > index_position else 0
-        _refuse((before.index_offset + moved, before.page, before.in_page_offset,
-                 before.record_id)
-                == (current.index_offset, current.page, current.in_page_offset,
-                    current.record_id),
+        _refuse((before['tuple_at'] + moved, before['page'], before['offset'], before['id'])
+                == (current['tuple_at'], current['page'], current['offset'], current['id']),
                 'writer_verification_failed', 'an existing tuple changed or moved unexpectedly')
-    created = after.entries[index_position]
-    _refuse((created.index_offset, created.page, created.in_page_offset, created.record_id)
-            == (tuple_offset, table.data_pages[0], end - table.data_pages[0] * database.PAGE_SIZE,
-                record_id),
-            'writer_verification_failed', 'appended tuple is not where asserted')
-    _refuse(result[tuple_offset:tuple_offset + INDEX_ENTRY_SIZE] == entry,
-            'writer_verification_failed', 'appended tuple bytes differ')
+    created = written['entries'][index_position]
+    _refuse((created['tuple_at'], created['page'], created['offset'], created['id'])
+            == (tuple_offset, data_page, row_offset - page_base, record_id),
+            'writer_verification_failed', 'the appended tuple is not where asserted')
+    ordinal = 0
+    for spec in written['groups']:
+        if ordinal <= index_position < ordinal + len(spec['entries']):
+            _refuse(spec['entries'][index_position - ordinal]['tuple_at'] == tuple_offset,
+                    'writer_verification_failed',
+                    'the appended tuple is not in the planned group and slot')
+            break
+        ordinal += len(spec['entries'])
+    _refuse([entry['fields'] for entry in written['rows']
+             if entry['offset'] == row_offset] == [encoded], 'writer_verification_failed',
+            'the appended fields do not re-read as written')
+    expected_data = profile['data_pages'] + ([appended['data_page']]
+                                            if appended['data_pages'] else [])
+    expected_index = profile['index_pages'] + ([appended['index_page']]
+                                              if appended['index_pages'] else [])
+    _refuse(written['data_pages'] == expected_data, 'writer_verification_failed',
+            'the DATA chain did not grow as planned')
+    _refuse(written['index_pages'] == expected_index, 'writer_verification_failed',
+            'the index chain did not grow as planned')
+    _refuse(database.page_link(result, len(result) // PAGE) == EXTENT_MARKER,
+            'writer_verification_failed', 'the extent marker is not at the new file end')
+    # Cross-check the established parser where its bounded profile applies: one
+    # index page, one DATA page and record IDs inside its 0x10..<0x80 window.
+    if (len(written['index_pages']) == 1 and len(written['data_pages']) == 1
+            and record_id < 0x80):
+        table = filer.parse_bytes(result).table('DATA')
+        _refuse((table.record_count, len(table.rows), len(table.entries))
+                == (len(written['rows']), len(written['rows']), len(written['entries'])),
+                'writer_verification_failed', 'the shared parser disagrees with the result')
 
 
 def append_record(source, fields, *, index_position=None):
@@ -282,54 +544,103 @@ def append_record(source, fields, *, index_position=None):
     one-element list/tuple of one. `index_position` is the ordinal the new
     tuple takes in the table's own order. For a nonempty table the caller must
     pass it explicitly because this module cannot establish the application's
-    collation; any position in the populated group is accepted, and tuples
-    after it shift up one six-byte slot. An empty table needs no assertion and
-    has exactly one position.
+    collation; it may name any position in the group that holds the last tuple,
+    and tuples after it shift up one six-byte slot. When that group is full the
+    measured rebuild opens the next group, and only the append position is
+    accepted. An empty table needs no assertion and has exactly one position.
     """
     original = bytes(source)
-    table, rows, end = _check_profile(filer.parse_bytes(original))
+    profile = _profile(original)
+    rows = profile['rows']
     if rows:
         _refuse(index_position is not None, 'index_position_required',
                 'a nonempty table needs an explicit caller-owned index position')
-        _refuse(type(index_position) is int and 0 <= index_position <= len(table.entries),
+        _refuse(type(index_position) is int and 0 <= index_position <= len(rows),
                 'unsupported_index_position',
-                f'index position {index_position!r} is outside 0..{len(table.entries)}')
+                f'index position {index_position!r} is outside 0..{len(rows)}')
     else:
         _refuse(index_position in (None, 0), 'unsupported_index_position',
                 'an empty table has exactly one measured position')
         index_position = 0
-    _refuse(index_position <= len(table.entries), 'unsupported_index_position',
-            'a new tuple cannot be placed beyond the last populated tuple')
     record_id = FIRST_RECORD_ID + len(rows)
-    row, encoded = encode_row(record_id, fields, table.columns)
-    page = table.data_pages[0]
-    page_limit = (page + 1) * database.PAGE_SIZE
-    _refuse(end + len(row) + 1 <= page_limit, 'data_page_full',
-            f'the row needs {len(row)} bytes and only {page_limit - end - 1} remain on the page')
-    tuple_offset, room, occupied = _index_slot(table, index_position)
-    _refuse(room >= 1, 'index_group_full',
-            'the measured index group is full; a second group is unmeasured for this writer')
-    group_end = tuple_offset + INDEX_ENTRY_SIZE * (occupied - index_position)
-    _refuse(not any(original[group_end:group_end + INDEX_ENTRY_SIZE]),
-            'unsupported_index_state', 'the slot after the shifted tuples is not clear')
+    row, encoded = encode_row(record_id, fields, profile['columns'])
+    group, tuple_offset, shifted, grows_index = _index_target(profile, index_position)
+
+    pages = len(original) // PAGE
+    next_page = pages
+    data_page = profile['data_pages'][-1]
+    terminator = profile['terminators'][data_page]
+    grows_data = terminator + len(row) + 1 > (data_page + 1) * PAGE
+    if grows_data:
+        data_page = next_page
+        next_page += 1
+    new_index_page = None
+    if grows_index:
+        new_index_page = next_page
+        next_page += 1
+    row_offset = data_page * PAGE if grows_data else terminator
+    if grows_index:
+        tuple_offset = new_index_page * PAGE + INDEX_HEADER_SIZE
 
     data = bytearray(original)
-    data[end:end + len(row)] = row
-    data[end + len(row)] = ROW_LIST_END
+    if next_page > pages:
+        data.extend(bytes(next_page * PAGE - len(data)))
+    if grows_index:
+        # A fresh index page carries the measured four sentinel routing keys.
+        base = new_index_page * PAGE
+        data[base:base + INDEX_HEADER_SIZE] = database.INDEX_HEADER
+    data[row_offset:row_offset + len(row)] = row
+    data[row_offset + len(row)] = ROW_LIST_END
     count = len(rows) + 1
     for index, value in ((COUNT_TOKEN, count), (NEXT_ID_TOKEN, FIRST_RECORD_ID + count)):
-        token = f'{value:05d}'.encode('ascii')
-        at = table.token_offset(index)
+        at = profile['data']['token_offsets'][index]
         _refuse(at + 5 <= len(data), 'unsupported_layout', 'directory token outside the file')
-        data[at:at + 5] = token
-    entry = (page.to_bytes(2, 'little')
-             + (end - page * database.PAGE_SIZE).to_bytes(2, 'little')
+        data[at:at + 5] = f'{value:05d}'.encode('ascii')
+    entry = (data_page.to_bytes(2, 'little')
+             + (row_offset - data_page * PAGE).to_bytes(2, 'little')
              + record_id.to_bytes(2, 'little'))
-    shifted = bytes(data[tuple_offset:group_end])
-    data[tuple_offset:group_end + INDEX_ENTRY_SIZE] = entry + shifted
+    moved = bytes(data[tuple_offset:tuple_offset + INDEX_ENTRY_SIZE * shifted])
+    data[tuple_offset:tuple_offset + INDEX_ENTRY_SIZE * (shifted + 1)] = entry + moved
 
+    spans = []
+    if grows_data:
+        at, stop = _set_page_link(data, profile['data_pages'][-1], data_page)
+        spans.append((at, stop))
+    if grows_index:
+        at, stop = _set_page_link(data, profile['index_pages'][-1], new_index_page)
+        spans.append((at, stop))
+    for page in range(pages, next_page):
+        at, stop = _set_page_link(data, page, END_OF_CHAIN)
+        spans.append((at, stop))
+    at, stop = _set_page_link(data, next_page, EXTENT_MARKER)
+    spans.append((at, stop))
+
+    # The expected append is built from the planned layout, never copied from the
+    # bytes just written: a wrong routing header, terminator, chain word or extent
+    # position cannot agree with itself here.
+    planned = {}
+    if grows_data:
+        planned[data_page] = row + bytes([ROW_LIST_END]) + bytes(PAGE - len(row) - 1)
+    if grows_index:
+        planned[new_index_page] = (database.INDEX_HEADER + entry
+                                   + bytes(PAGE - INDEX_HEADER_SIZE - INDEX_ENTRY_SIZE))
+    appended = {'pages': next_page - pages, 'index_pages': 1 if grows_index else 0,
+                'data_pages': 1 if grows_data else 0, 'spans': spans,
+                'data_page': data_page if grows_data else None,
+                'index_page': new_index_page}
+    expected_appended = b''.join(planned[page] for page in sorted(planned))
+    expected_links = {page: database.page_link(original, page) for page in range(pages)}
+    if grows_data:
+        expected_links[profile['data_pages'][-1]] = data_page
+    if grows_index:
+        expected_links[profile['index_pages'][-1]] = new_index_page
+    for page in range(pages, next_page):
+        expected_links[page] = END_OF_CHAIN
+    expected_links[next_page] = EXTENT_MARKER
     result = bytes(data)
-    _verify(original, result, table=table, end=end, row=row, fields=encoded,
-            record_id=record_id, tuple_offset=tuple_offset, entry=entry,
-            index_position=index_position, group_tail=group_end + INDEX_ENTRY_SIZE)
+    _verify(original, result, profile=profile, row=row, encoded=encoded,
+            record_id=record_id, data_page=data_page, row_offset=row_offset,
+            tuple_offset=tuple_offset, shifted=shifted,
+            index_position=index_position, appended=appended,
+            expected_appended=expected_appended, expected_links=expected_links)
     return result

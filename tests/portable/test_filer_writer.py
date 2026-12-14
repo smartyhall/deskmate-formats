@@ -105,6 +105,7 @@ class FilerWriterIndexPositionTest(unittest.TestCase):
         self.assertEqual(result[0x1C2E:0x1C34], b'\x06\x00\x08\x00\x11\x00')
 
     def test_a_shift_cannot_overflow_the_measured_group(self):
+        """Inside a full group only the append position is measured (FR-01C)."""
         source = load('empty')
         for number in range(41):
             source = filer_writer.append_record(
@@ -112,7 +113,12 @@ class FilerWriterIndexPositionTest(unittest.TestCase):
         self.assertEqual(filer.parse_bytes(source).table('DATA').record_count, 41)
         with self.assertRaises(filer_writer.FilerWriteError) as caught:
             filer_writer.append_record(source, ['ZZZ'], index_position=0)
-        self.assertEqual(caught.exception.code, 'index_group_full')
+        self.assertEqual(caught.exception.code, 'unsupported_index_position')
+        # The measured rebuild opens the next group for an append at the end.
+        grown = filer_writer.append_record(source, ['ZZZ'], index_position=41)
+        table = filer.parse_bytes(grown).table('DATA')
+        self.assertEqual([len(group.entries) for group in table.index_groups],
+                         [41, 1, 0, 0])
 
     def test_a_shift_leaves_no_other_byte_changed(self):
         source = load('one')
@@ -215,23 +221,29 @@ class FilerWriterRefusalTest(unittest.TestCase):
         self.assert_refused('unsupported_schema', ['X'], source=calendar)
 
     def test_unmeasured_index_states_are_refused(self):
-        """Key routing and multiple populated groups are refused before writing."""
-        from dataclasses import replace
+        """A finite route and a short non-last group are refused before writing.
 
-        snapshot = filer.parse_bytes(load('one'))
-        table = snapshot.table('DATA')
-        groups = list(table.index_groups)
-        groups[1] = replace(groups[1], entries=groups[0].entries)
-        for label, broken in (
-                ('routed', replace(table, index_groups=tuple(
-                    [replace(groups[0], routing_key=b'Z' * 9 + b'\x00')] + groups[1:]))),
-                ('two groups', replace(table, index_groups=tuple(groups)))):
-            with self.subTest(label):
-                changed = replace(snapshot, tables=tuple(
-                    broken if other.name == 'DATA' else other for other in snapshot.tables))
-                with self.assertRaises(filer_writer.FilerWriteError) as caught:
-                    filer_writer._check_profile(changed)
-                self.assertEqual(caught.exception.code, 'unsupported_index_state')
+        The measured profile keeps every routing key at the sentinel and fills
+        every group but the last to its 41-slot capacity; a file that does
+        either differently is a state this writer has not reproduced.
+        """
+        routed = bytearray(load('one'))
+        routed[0x1C00:0x1C0A] = b'Z' * 9 + b'\x00'
+        with self.assertRaises(filer_writer.FilerWriteError) as caught:
+            filer_writer.append_record(bytes(routed), ['ZZZ'], index_position=1)
+        self.assertEqual(caught.exception.code, 'unsupported_index_state')
+
+        source = load('empty')
+        for number in range(42):
+            source = filer_writer.append_record(
+                source, [f'R{number:03d}'], index_position=number)
+        uneven = bytearray(source)
+        group0, group1 = 0x1C28, 0x1C28 + 246
+        uneven[group1 + 6:group1 + 12] = uneven[group0 + 6 * 40:group0 + 6 * 41]
+        uneven[group0 + 6 * 40:group0 + 6 * 41] = bytes(6)
+        with self.assertRaises(filer_writer.FilerWriteError) as caught:
+            filer_writer.append_record(bytes(uneven), ['ZZZ'], index_position=42)
+        self.assertEqual(caught.exception.code, 'unsupported_index_state')
 
     def test_inconsistent_next_id_token_is_refused(self):
         source = bytearray(load('one'))
@@ -241,40 +253,55 @@ class FilerWriterRefusalTest(unittest.TestCase):
         self.assert_refused('unsupported_counters', ['F7Q9'], source=bytes(source),
                             index_position=1)
 
-    def test_index_capacity_refusal_stops_before_an_uneven_profile(self):
-        source, code = load('empty'), None
-        for number in range(300):
-            try:
-                written = filer_writer.append_record(
-                    source, [f'R{number:03d}'], index_position=filer.parse_bytes(source).table(
-                        'DATA').record_count)
-            except filer_writer.FilerWriteError as error:
-                code = error.code
-                break
-            source = written
-        self.assertEqual(code, 'index_group_full')
-        self.assertEqual(filer.parse_bytes(source).table('DATA').record_count, 41)
+    def test_growth_reaches_the_measured_page_boundaries(self):
+        """41-slot groups, then a second DATA page, then a second index page.
 
-    def test_data_page_capacity_refusal(self):
-        source, code = load('empty'), None
-        for number in range(60):
-            try:
-                written = filer_writer.append_record(
-                    source, [f'{number:03d}' + 'X' * 19], index_position=filer.parse_bytes(
-                        source).table('DATA').record_count)
-            except filer_writer.FilerWriteError as error:
-                code = error.code
-                break
-            source = written
-        self.assertEqual(code, 'data_page_full')
+        FR-01C measured 41 and 42 tuples in one and two groups, 127 rows on the
+        first DATA page, and 164 on one index page against 165 on two.
+        """
+        source, marks = load('empty'), {}
+        for number in range(165):
+            source = filer_writer.append_record(
+                source, [f'R{number:03d}'], index_position=number)
+            if number + 1 in (41, 42, 127, 128, 164, 165):
+                marks[number + 1] = filer_writer._profile(source)
+        self.assertEqual([len(group['entries']) for group in marks[41]['groups']],
+                         [41, 0, 0, 0])
+        self.assertEqual([len(group['entries']) for group in marks[42]['groups']],
+                         [41, 1, 0, 0])
+        self.assertEqual(len(marks[127]['data_pages']), 1)
+        self.assertEqual(len(marks[128]['data_pages']), 2)
+        self.assertEqual(len(marks[164]['index_pages']), 1)
+        self.assertEqual(len(marks[165]['index_pages']), 2)
+        self.assertEqual(marks[165]['data_pages'], [6, 8])
+        self.assertEqual(marks[165]['index_pages'], [7, 9])
+        self.assertEqual(len(source), 10240)
+        self.assertEqual(database.page_link(source, 10), 0xFFF)
+
+    def test_record_identifiers_stop_at_the_one_byte_framing(self):
+        source = load('empty')
+        for number in range(240):
+            source = filer_writer.append_record(
+                source, [f'{number:03d}'], index_position=number)
+        with self.assertRaises(filer_writer.FilerWriteError) as caught:
+            filer_writer.append_record(source, ['ZZZ'], index_position=240)
+        self.assertEqual(caught.exception.code, 'unsupported_record_id')
 
 
 class FilerFixtureRegressionTest(unittest.TestCase):
     """Every committed Filer fixture is classified, never silently accepted."""
 
-    #: The only committed application-generated Filer specimen the default
-    #: profile refuses, by name.
-    REFUSED = {'qrecord-index-defect-20261127.fil': 'unsupported_layout'}
+    #: The committed application-generated Filer specimens the default profile
+    #: refuses, by name. The index defect is the malformed page chain; the three
+    #: page specimens are measured native files whose record stream outgrows one
+    #: DATA page, which this strict profile does not read. Their structure is
+    #: asserted by test_filer_index_boundaries instead.
+    REFUSED = {
+        'qrecord-index-defect-20261127.fil': 'unsupported_layout',
+        'qrecord-native-page-164-20261214.fil': 'unsupported_layout',
+        'qrecord-native-page-165-20261214.fil': 'unsupported_layout',
+        'qrecord-native-page-165-w6-20261214.fil': 'unsupported_layout',
+    }
 
     def test_committed_fixtures_are_each_classified(self):
         seen = {}

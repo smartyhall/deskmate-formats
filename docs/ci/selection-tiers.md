@@ -26,16 +26,19 @@ two operating systems and both interpreters.
 | --- | --- | --- |
 | only `website/`, `docs/site/` or the two reference workflows | `site-only` | no portable module; REUSE runs in all four contexts |
 | only `docs/**/*.md` that the site does not publish | `documentation-prose` | 18 documentation-consumer and contract modules (hosted-qualified) |
-| only `docs/**/*.md` that the site publishes (`docs/site/page-map.json` `source`) | `documentation-article` | the whole 172-module inventory; the same 18-module closure is recorded and withheld, because the article tier is not yet hosted-qualified |
-| only one format group's modules, or that group's own tests | `format-isolated` | the group's closure plus contract tests, **only for a group with a live hosted record**; `draw` has one today |
-| only a format group's modules | `format-isolated` | the whole 172-module inventory; the group's closure is recorded and withheld |
-| anything else | `mixed` / `non-site` | the whole 172-module inventory |
+| only `docs/**/*.md` that the site publishes (`docs/site/page-map.json` `source`) | `documentation-article` | the whole 176-module inventory; the same 18-module closure is recorded and withheld, because the article tier is not yet hosted-qualified |
+| only one format group's modules or its own tests, and that group has a **live hosted record** | `format-isolated` | the group's closure plus contract tests — today only `draw` |
+| only one format group's modules or its own tests, and that group has **no live hosted record** | `format-isolated` | the whole 176-module inventory; that group's closure is recorded and withheld |
+| anything else | `mixed` / `non-site` | the whole 176-module inventory |
 
-The qualified groups are `calendar`, `addressbook`, `telecom`, `draw`, `filer`,
-`worksheet`, `text`, `corkboard` and `print-companion`, with their source prefixes in
-`ISOLATED_GROUPS` in `tools/ci_test_dependencies.py`. The test set is derived, never
-listed: adding an import of a format module to any test automatically adds that test
-to the group's selection.
+A format group can be reduced only after it has a live hosted record, and today
+`draw` is the only one. The groups whose closure *can be derived* are `calendar`,
+`addressbook`, `telecom`, `draw`, `filer`, `worksheet`, `text`, `corkboard` and
+`print-companion`, with their source prefixes in `ISOLATED_GROUPS` in
+`tools/ci_test_dependencies.py`. The other eight are not qualified: a diff confined
+to one of them runs the whole inventory and the manifest records the closure it
+withheld. The test set is derived, never listed: adding an import of a format module
+to any test automatically adds that test to the group's selection.
 
 ## A category runs less only after hosted qualification
 
@@ -100,9 +103,10 @@ A reduced run also lists every selected and every omitted module in the
 
 ## For producing agents
 
-- If your campaign changes documentation prose, expect a reduced run. Any format
-  group, a documentation article, a fixture or a shared module runs the full suite —
-  that is the intended outcome and not something to work around.
+- If your campaign changes documentation prose, expect a reduced run. A change
+  confined to `draw` expects one too, because `draw` has a live hosted record. Any
+  other format group, a documentation article, a fixture or a shared module runs the
+  full suite — that is the intended outcome and not something to work around.
 - Do not add a test that reaches code through a computed import or a computed path
   and assume it will be selected. `tools/ci_test_dependencies.py` marks such tests as
   required by every selection; if it cannot see the dependency, the inventory will

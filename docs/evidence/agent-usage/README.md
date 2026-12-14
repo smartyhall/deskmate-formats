@@ -46,6 +46,44 @@ The initial supplemental receipt contract (schema version 1) includes:
   with a restored marker. Limitation recorded: the exact empty in-process CLI
   capture named by the withdrawal was not reproduced on this host. No laboratory
   work, no emulator, no workflow dispatch and no paid review.
+- [FR-01C index boundaries startup](freebuff-format-fr01c-filer-index-boundaries-20261214-startup.json)
+  and [completion](freebuff-format-fr01c-filer-index-boundaries-20261214-completion.json)
+  — receipts for the [measured Filer index boundaries](../../research/filer-index-boundaries-20261214.md).
+  The campaign refuted the inferred 20-tuple/81-record rule with twenty-one native
+  trial launches on a mouse-ready base: a group fills to 41 tuples and the second
+  index page appears at the 165th record. Measurements are sixteen growth
+  controls, four writer candidates and one Records-menu contract probe, two
+  preflight sessions, twenty-three launches and twenty-three released reservations
+  with none held, 2,385,740 ms of emulated guest time, fifteen byte-identical
+  reproductions of sixteen native control saves, four natively accepted writer
+  candidates (two of them navigated across the boundaries, saved, reopened and
+  counted unchanged), six fixtures, two captures, 33 writer tests, 16 writer-bound
+  tests and 16 boundary tests. The five December 2026 acceptance and probe sessions
+  ran with a visible emulator window; the earlier trials ran headless and say so. The startup timestamp is null
+  because no clock reading was taken then. Recorded limits: one host, one harness
+  and one installation; no independent reproduction by another party; native
+  wide-row growth not measured because the guest form truncated its values;
+  navigation limited to the Records menu's First, Next, Previous and Last. Token,
+  credit and allowance figures remain unknown and absent rather than inferred.
+- [FR-01C review corrections](freebuff-format-fr01c-filer-index-boundaries-20261214-review-corrections.json)
+  — receipt for the correction round on [the measured index boundaries](../../research/filer-index-boundaries-20261214.md)
+  after independent review of PR #291. `origin/main` is integrated (CI-OPT-004), the
+  Codex findings are corrected (visible window default with explicit `--headless`,
+  the selected automation port in both replay implementations, and the reference's
+  separate 40-byte routing header), experiment helpers no longer put the checkout on
+  `sys.path` at import, the writer validates group occupancy, page and offset
+  references, extent markers, descriptor uniqueness and token widths before writing
+  and verifies independently derived page, chain and extent bytes, and executable
+  sidecars are GPL-3.0-or-later. Measurements are five visible-window native sessions
+  (one Records-menu contract probe and four acceptance attempts, of which two were
+  corrected reruns), five launches and five released reservations with none held,
+  304,060 ms of emulated guest time, and four natively accepted candidates, the 42-
+  and 165-record ones now navigated across their boundaries, saved, reopened and
+  counted unchanged. Recorded limits: the reviewed `a47bb6c` installation stays the
+  executed controller, its one post-installation reviewed module is accepted only at
+  its exact digest, navigation used the Records menu only, and the first pair of
+  acceptance receipts is retained privately. Token, credit and allowance figures
+  remain unknown and absent rather than inferred.
 - [Portable test origin isolation](freebuff-ci-opt-004-20261213-completion.json)
   — receipt for the [CI-OPT-004 campaign](../../research/ci-opt-004-test-isolation-20261213.md).
   Two demonstrated portable-test infrastructure deficiencies are corrected: ten test
@@ -69,12 +107,15 @@ The initial supplemental receipt contract (schema version 1) includes:
   mandatory preflight — resident `C:\DOS\MOUSE.COM` driver, `INT 33h`, advancing
   `MDIAG.COM` record and per-axis pointer calibration — under a version-3 measured
   receipt bound to the verified `a47bb6c` installation and its 14-module execution
-  closure. Five trials then ran under registry reservations: native Records → Count
+  closure. The preflight needed two attempts: three sessions launched, and the first
+  attempt's cold-boot session was refused before spawn. Five trials then ran under
+  registry reservations: native Records → Count
   reported 1 of 1, 2 of 2, 3 of 3, 2 of 2 and 2 of 2, every saved file was
   byte-identical to its candidate and to the specimen published from the earlier
   session, and A0 left the disk unchanged as a control with no writer candidate.
   Measurements are 8 launches and 9 released reservations with none held (nine
-  created: eight launched and one refused before spawn), 234,438 ms of emulated
+  created: five trial launches, three preflight launches and one refused preflight
+  attempt), 234,438 ms of emulated
   guest time, 0
   published digests changed, 60 focused tests, 102 Filer portable tests and 87
   laboratory and provenance tests. Recorded limits: one host, one harness and one

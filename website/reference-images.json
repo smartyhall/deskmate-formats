@@ -3284,6 +3284,38 @@
       "rights_note": "Historical UI documentation under the operator's 2026-11-21 documentary-image authorization. Original interface: Tandy Corporation. Original vendor rights are retained. Captured in the campaign's own emulated guest with synthetic test data after the mandatory mouse-readiness preflight.",
       "page_id": "research.filer-lifecycle",
       "section_heading": "Native acceptance of a generated record"
+    },
+    {
+      "id": "ui.filer.fr01c-165-record-count",
+      "path": "format-fr01c/ui.filer.fr01c-165-record-count.png",
+      "source_id": "deskmate-visual-fr01c-165-record-20261214",
+      "caption": "Native Filer 3.05 reports \"165 records are selected out of the 165 in the file\" for a QRECORD database grown one record at a time in a policy-compliant session. The saved file holds four full 41-tuple index groups on one page and a single tuple on a second index page, which places the measured second-page boundary at 165 records rather than at 81. Captured 2026-12-14 after the mandatory mouse-readiness preflight.",
+      "alt": "Filer message box reading 165 records are selected out of the 165 in the file, with the title bar naming C:\\DESKMATE\\QRECORD.FIL and an OK button.",
+      "page_id": "research.filer-index-boundaries",
+      "section_heading": "The second index page appears at the 165th tuple",
+      "sha256": "187bb0cbb20579f8b1d18f6677c323a6d01ce6ae9d4120781dcaec9e187c7e5b",
+      "source_sha256": "187bb0cbb20579f8b1d18f6677c323a6d01ce6ae9d4120781dcaec9e187c7e5b",
+      "size": 12801,
+      "width": 640,
+      "height": 480,
+      "origin": "documentary-software-ui-capture",
+      "rights_note": "Historical UI documentation under the operator's 2026-11-21 documentary-image authorization. Original interface: Tandy Corporation. Original vendor rights are retained. Captured in the campaign's own emulated guest with synthetic test records after the mandatory mouse-readiness preflight."
+    },
+    {
+      "id": "ui.filer.fr01c-42-record-count",
+      "path": "format-fr01c/ui.filer.fr01c-42-record-count.png",
+      "source_id": "deskmate-visual-fr01c-42-record-20261214",
+      "caption": "Native Filer 3.05 reports \"42 records are selected out of the 42 in the file\". The saved database holds 41 index tuples in the first group and one in the second, which is where the measured group boundary falls: a group fills to its 41-slot capacity and no redistribution happens at 20 tuples. Captured 2026-12-14 after the mandatory mouse-readiness preflight.",
+      "alt": "Filer message box reading 42 records are selected out of the 42 in the file, with the title bar naming C:\\DESKMATE\\QRECORD.FIL and an OK button.",
+      "page_id": "research.filer-index-boundaries",
+      "section_heading": "The group boundary is 41 tuples, not 20",
+      "sha256": "9524de72d7c0b231157d1ed7ccfa577e73683f90b5a957128db96f07034d548b",
+      "source_sha256": "9524de72d7c0b231157d1ed7ccfa577e73683f90b5a957128db96f07034d548b",
+      "size": 12803,
+      "width": 640,
+      "height": 480,
+      "origin": "documentary-software-ui-capture",
+      "rights_note": "Historical UI documentation under the operator's 2026-11-21 documentary-image authorization. Original interface: Tandy Corporation. Original vendor rights are retained. Captured in the campaign's own emulated guest with synthetic test records after the mandatory mouse-readiness preflight."
     }
   ]
 }
