@@ -187,6 +187,7 @@ CPython 3.13.17 on Windows, `PYTHONPATH=src;tests/portable` unless stated:
 | hosted CI at `35a654a`, the review-correction head | Ubuntu 3.13 and 3.14 failed one test, `test_lab_provenance…test_identity_covers_the_whole_package_including_dependencies`; the cause and fix are in §8 |
 | hosted CI at `869ea51`, the final head | **all four required contexts pass** (Ubuntu and Windows, Python 3.13 and 3.14) |
 | full portable suite in the installed-wheel environment, `869ea51` | **2801 tests in 1261.8 s; 27 errors, every one `No package metadata was found for jsonschema`** because that environment lacks the `supervisor` extra; no assertion failure, and `test_lab_provenance…test_identity_covers_the_whole_package_including_dependencies` **passed** |
+| re-run of the three affected modules with that extra present | 25 tests in 485.8 s, four failures in `test_supervisor_editing` validation outcome (`blocked`, reason `validation failed`). They pass on all four hosted contexts at `869ea51`; the re-run environment is a minimal synthetic campaign venv, so this is recorded as an environment limitation of the re-run, not a campaign result |
 
 ### 5.1 Full-suite baseline
 
