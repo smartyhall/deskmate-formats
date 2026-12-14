@@ -9,6 +9,9 @@ import sys
 from . import font_resources, graphics
 
 
+# Measured 0x14 FIG layout: a 22-byte page-setup block, the shared graphics
+# form, a 16-entry four-byte RGBA palette and a 3-byte trailer. Every offset
+# below is derived from these lengths, not read from a per-file index.
 PAGE_SETUP_SIZE = 22
 PALETTE_SIZE = 64
 MAX_BYTES = PAGE_SETUP_SIZE + graphics.MAX_BYTES + PALETTE_SIZE + 3
