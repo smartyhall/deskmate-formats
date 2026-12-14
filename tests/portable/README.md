@@ -6,5 +6,6 @@ The package under test comes from the installation (or from a declared
 `<checkout>/src` to `sys.path`: that would let import order decide whether the
 wheel or the checkout is executed. Check the property with
 `python tools/check_test_origins.py`, and record whether it reported an
-`installed` or a `checkout` origin. See
+`installed` or a `checkout` origin. A `checkout-shadow` or `external` origin is a
+failed run, not an installation. See
 [docs/ci/selection-tiers.md](../../docs/ci/selection-tiers.md#test-origins-installed-package-versus-checkout).

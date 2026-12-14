@@ -16,7 +16,8 @@ no longer resolves a checkout at import.
 A new `tools/check_test_origins.py` measures the property instead of assuming it:
 it imports the inventory by discovery identity in a fresh interpreter, records
 every added path entry and the origin of `deskmate_formats`, and reports whether
-the run was an `installed` or a `checkout` origin. The full 173-module inventory
+the run was an `installed`, `checkout`, `checkout-shadow` or `external` origin.
+The full 174-module inventory
 is qualified in inventory and reversed order against a wheel built from this
 branch in an isolated virtual environment, and it was **not** qualified before the
 fixes. The 25-module Draw closure passed 561 tests in all four orders tried, but
@@ -24,6 +25,20 @@ Draw and every other format group still keep the full CI inventory:
 `HOSTED_QUALIFIED` is unchanged and contains `documentation-prose` alone. The
 four required contexts, action pins, manifest validation, nightly schedule, manual
 dispatch and merge governance are untouched.
+
+**Review corrections, 2026-12-13.** Independent review found eight defects, all
+confirmed and corrected. The standalone scripts that load `tools/86box_client.py`
+(`86box_award_setup`, `86box_frame_sequence`, `experimental/input_delivery_qualification`
+and `experimental/run_guest_canary`) now bootstrap the checkout themselves, so a
+checkout command still runs without an installed package or `PYTHONPATH=src`, while
+an imported wrapper stays free of insertion side effects. `test_86box_launch` again
+covers the legacy `tools/86box_launch.py` wrapper by loading it by path. The origin
+tool now counts repeated path entries, rejects checkout-root and portable-directory
+shadows and an arbitrary external copy as an installation, sets
+`installed_origin_verified` only for a qualified installed run, and keeps module
+output off its JSON report. Seven synthetic controls cover those cases; the
+installed-wheel qualification was re-run on the corrected head (174 modules, both
+orders, origin `installed`), as were the four required contexts.
 
 ## Filer writer expansion — 2026-12-07
 

@@ -7,7 +7,15 @@
   "revision_note": "This file ships with the commit it describes; the branch freebuff/ci-opt-004-test-isolation and its pull request carry the exact head.",
   "scope": "Offline and synthetic only. Portable tests, tool import-time path handling, one packaged supervisor module and the origin-check tool. No emulator, no laboratory controller change, no native experiment, no live resource, no hosted workflow dispatch.",
   "tool": "tools/check_test_origins.py",
-  "method": "The tool imports the portable inventory by its discovery identity (bare module name, tests/portable and the repository root on the path, exactly as tools/run_ci_selection.py does) in a fresh interpreter, records every path entry an import adds and the origin of deskmate_formats after each import, and fails on a checkout path entry, an origin change, an undeclared checkout origin or an import failure.",
+  "method": "The tool imports the portable inventory by its discovery identity (bare module name, tests/portable and the repository root on the path, exactly as tools/run_ci_selection.py does) in a fresh interpreter, records every path entry an import adds with repeats counted and the origin of deskmate_formats after each import, and fails on a checkout path entry, a checkout-root or portable-directory package shadow, an external copy that is not the installed distribution, an origin change, an undeclared checkout origin or an import failure. Import-time output from a module is sent to stderr so the JSON report stays machine readable.",
+  "origin_kinds": {
+    "installed": "the file importlib.metadata reports for deskmate-formats, in a site-packages directory of the probe interpreter",
+    "checkout": "inside <root>/src through an inherited declared path entry; a source run",
+    "checkout-shadow": "inside the checkout but outside <root>/src; a failed order",
+    "external": "outside the checkout and not the installed file; a failed order",
+    "absent": "did not resolve"
+  },
+  "installed_origin_verified_rule": "true only when every order is qualified and reports the installed kind, so a failed qualification cannot set it",
   "before_fix": {
     "installed_origin_run": "not qualified",
     "offenders_found_successively": [
@@ -30,24 +38,55 @@
   "installed_origin_qualification": {
     "method": "Wheel built from an export of this branch in an isolated virtual environment on the system temp volume; installed with --no-deps; the origin tool run from the export with PYTHONPATH=tests/portable and no checkout source entry.",
     "python": "3.13.17",
-    "wheel_sha256": "3fbbe43afc93039dd43c28f8587115d520bcdffff6f6f8eb9009e4ff49092383",
+    "wheel_sha256": "2431733ea86110db48afafabb85a555349a01bc4735d3ba9e7d6ae346f99f71c",
     "origin_kind": "installed",
+    "installed_package_file": "<venv>/Lib/site-packages/deskmate_formats/__init__.py",
     "installed_origin_verified": true,
     "origin_consistent_across_orders": true,
     "qualified": true,
+    "environment_note": "The environment must carry the optional extras that portable modules import. A first attempt in a bare environment failed only test_prepare_history_figures on ModuleNotFoundError: PIL (the observer extra), which is an environment gap, not an origin defect.",
     "orders": [
-      {"order": "inventory", "modules": 173, "qualified": true,
-       "contaminating_path_entries": 0, "origin_changes": 0, "import_failures": 0},
-      {"order": "reversed", "modules": 173, "qualified": true,
-       "contaminating_path_entries": 0, "origin_changes": 0, "import_failures": 0}
+      {"order": "inventory", "modules": 174, "qualified": true,
+       "contaminating_path_entries": 0, "package_shadows": 0, "origin_changes": 0, "import_failures": 0},
+      {"order": "reversed", "modules": 174, "qualified": true,
+       "contaminating_path_entries": 0, "package_shadows": 0, "origin_changes": 0, "import_failures": 0}
     ]
   },
   "source_origin_qualification": {
     "method": "PYTHONPATH=src;tests/portable on this host, where the wheel build is not part of a source run.",
     "origin_kind": "checkout",
+    "modules": 174,
+    "orders": ["inventory", "reversed"],
     "qualified": true,
     "installed_origin_verified": false,
     "note": "A checkout origin is a declared source run. It is recorded so it cannot be read as installed-package qualification."
+  },
+  "review_corrections": {
+    "reviewers": ["chatgpt-codex-connector", "coderabbitai"],
+    "findings_received": 8,
+    "findings_accepted": 8,
+    "findings_rejected": 0,
+    "corrections": [
+      "standalone checkout bootstrap added to 86box_award_setup.py, 86box_frame_sequence.py, experimental/input_delivery_qualification.py and experimental/run_guest_canary.py; the client and launcher wrappers keep their __main__ gate",
+      "two path-loaded controls restore coverage of the tools/86box_launch.py compatibility wrapper re-exports",
+      "the origin tool compares normalized path entry counts, so a repeated source insertion is reported",
+      "checkout-root and portable-directory shadows are classified checkout-shadow and fail the order; an arbitrary external copy is classified external and fails",
+      "installed_origin_verified requires a qualified run whose kind is installed, verified against importlib.metadata and a site-packages location",
+      "import-time module output is redirected to stderr, with a synthetic control that prints during import",
+      "the campaign sidecars declare GPL-3.0-or-later OR CC-BY-SA-4.0"
+    ],
+    "separate_housekeeping": "three Laboratory Maintenance 002 sidecars merged in PR #288 corrected in a metadata-only commit"
+  },
+  "clean_checkout_script_checks": {
+    "method": "git archive HEAD exported to the system temp volume; virtual environment with no deskmate_formats installed; PYTHONPATH removed; each script run with --help",
+    "results": {
+      "tools/86box_client.py": "exit 0",
+      "tools/86box_launch.py": "exit 0",
+      "tools/86box_award_setup.py": "exit 0",
+      "tools/86box_frame_sequence.py": "exit 0 with an empty synthetic PIL stub, because Pillow is the optional observer extra and the host is offline",
+      "tools/experimental/input_delivery_qualification.py": "exit 0",
+      "tools/experimental/run_guest_canary.py": "exit 0"
+    }
   },
   "draw_selection": {
     "group": "format-isolated:draw",

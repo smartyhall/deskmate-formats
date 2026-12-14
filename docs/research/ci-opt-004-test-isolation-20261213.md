@@ -1,7 +1,7 @@
 # Portable test origin isolation (CI-OPT-004)
 
-**Status:** implemented on a review branch, qualified locally and against an
-installed wheel. Not merged.
+**Status:** implemented on a review branch, corrected after review, qualified
+locally and against an installed wheel. Not merged.
 **Campaign:** `CI-OPT-004` (Freebuff)
 **Branch:** `freebuff/ci-opt-004-test-isolation`
 **Base:** `origin/main` `fd7387f` (merges of PR #282 and #288)
@@ -84,12 +84,13 @@ import.
 
 | Change | Purpose |
 | --- | --- |
-| `tools/check_test_origins.py` | Measures the origin instead of assuming it: imports portable modules by their discovery identity in a fresh interpreter, records every added path entry and the origin of `deskmate_formats` after each import, and fails on a checkout path entry, an origin change, an undeclared checkout origin or an import failure |
-| `tests/portable/test_test_isolation.py` | Six regression tests: full-inventory origin, the two Draw orders, the reported `test_input_delivery` → `test_preservation` pair, a static scan for source insertions, and two synthetic controls that prove the check fails on a shadow module |
+| `tools/check_test_origins.py` | Measures the origin instead of assuming it: imports portable modules by their discovery identity in a fresh interpreter, records every added path entry with repeats counted and the origin of `deskmate_formats` after each import, and fails on a checkout path entry, a checkout or external package shadow, an origin change, an undeclared checkout origin or an import failure |
+| `tests/portable/test_test_isolation.py` | Eleven regression tests: full-inventory origin, the two Draw orders, the reported `test_input_delivery` → `test_preservation` pair, a static scan for source insertions, and seven synthetic controls. They prove the check rejects a shadow insertion, a repeated insertion of a path already present, a checkout-root package shadow and an external copy, and that a module printing during import cannot corrupt the report |
+| Standalone scripts | `tools/86box_award_setup.py`, `tools/86box_frame_sequence.py`, `tools/experimental/input_delivery_qualification.py` and `tools/experimental/run_guest_canary.py` bootstrap the checkout themselves before they load the client wrapper, so each still runs from a checkout without an installed package or `PYTHONPATH=src` |
 | Ten portable modules | The checkout is no longer put on `sys.path`; tools are loaded by file location where a bare import would have needed a path entry |
 | Seven tool modules | The insertion now happens only on a direct script run (`__name__ == '__main__'`), so importing a tool cannot change the origin |
 | `repository_audit.py` | The checkout is resolved only for a direct script run; the packaged mirror stays byte-identical to the tool |
-| `test_86box_launch` | Imports `deskmate_formats.lab.launcher`, the qualified implementation, instead of the `tools/` compatibility script |
+| `test_86box_launch` | Imports `deskmate_formats.lab.launcher`, the qualified implementation, and loads `tools/86box_launch.py` by path in two further tests, so removing one of the wrapper's re-exports fails |
 
 Nothing was weakened: no assertion was removed, no test was skipped and no
 module was dropped from the inventory. The static scan and the behavioural probe
@@ -103,13 +104,19 @@ must say so:
 
 | Origin kind | Meaning | Qualifies an installation? |
 | --- | --- | --- |
-| `installed` | `deskmate_formats` resolved from outside the checkout (site-packages) | yes |
+| `installed` | it resolved to the `deskmate_formats/__init__.py` that `importlib.metadata` reports for this interpreter, in a `site-packages` directory | yes |
 | `checkout` | it resolved from `<checkout>/src`, which was already on the inherited `PYTHONPATH` | no: this is a source run |
+| `checkout-shadow` | it resolved inside the checkout but outside `<checkout>/src`: a checkout-root or portable-directory copy won the import | no: the order is not qualified |
+| `external` | it resolved outside the checkout to a file that is not the installed distribution | no: the order is not qualified |
 | `absent` | it did not resolve | no |
 
-The tool's `installed_origin_verified` flag is true only for the first kind. A
-`PYTHONPATH=src` run is useful and is what this host uses for the portable suite,
-but it is not installed-package qualification, and the record says so.
+An arbitrary copy outside `<checkout>/src` is therefore never read as a verified
+installation: the `installed` kind additionally requires the file the
+distribution itself reports and a `site-packages` location. The tool's
+`installed_origin_verified` flag is true only when every order is qualified with
+that kind, so a failed qualification cannot set it. A `PYTHONPATH=src` run is
+useful and is what this host uses for the portable suite, but it is not
+installed-package qualification, and the record says so.
 
 Usage:
 
@@ -125,12 +132,9 @@ python tools/check_test_origins.py --module test_input_delivery --module test_pr
 
 An isolated virtual environment on the system temp volume (CPython 3.13.17), a
 wheel built from an export of this branch, installed with `--no-deps`, run from
-the export with `PYTHONPATH=tests/portable` and no checkout source entry:
-
-| Run | Modules | Origin kind | Result |
-| --- | --- | --- | --- |
-| inventory order | 173 | `installed` | qualified |
-| reversed order | 173 | `installed` | qualified |
+the export with `PYTHONPATH=tests/portable` and no checkout source entry. The
+wheel built from the review head has SHA-256
+`2431733ea86110db48afafabb85a555349a01bc4735d3ba9e7d6ae346f99f71c`:
 
 Before the fixes the same installed run was **not** qualified: it named
 `test_dosimage`, then `test_draw_comparison_audit` (through
@@ -141,8 +145,8 @@ names none.
 ### 4.2 Source origin, on this host
 
 `PYTHONPATH=src;tests/portable`, the configuration this host uses because the
-wheel build is not part of a source run: 173 modules, origin `checkout`,
-qualified in inventory order.
+wheel build is not part of a source run: 174 modules, origin `checkout`,
+qualified in inventory and reversed order.
 
 ### 4.3 The Draw selection in several orders
 
@@ -165,17 +169,19 @@ CPython 3.13.17 on Windows, `PYTHONPATH=src;tests/portable` unless stated:
 
 | Check | Result |
 | --- | --- |
-| `tools/check_test_origins.py --orders inventory,reversed` against an installed wheel | **173 modules, both orders qualified, origin `installed`** |
-| `tools/check_test_origins.py --orders inventory` from source | **173 modules, qualified, origin `checkout`** |
-| `test_test_isolation` | **6 tests, OK** |
+| `tools/check_test_origins.py --orders inventory,reversed` against an installed wheel | **174 modules, both orders qualified, origin `installed`, `installed_origin_verified` true** |
+| `tools/check_test_origins.py --orders inventory,reversed` from source | **174 modules, both orders qualified, origin `checkout`** |
+| `test_test_isolation` | **11 tests, OK** |
+| `test_86box_launch` | **7 tests, OK**, including the two compatibility-wrapper controls |
 | Draw selection, four orders | **561 tests each, all passed** (§4.3) |
-| `test_ci_scope`, `test_ci_test_dependencies`, `test_ci_selection_manifest`, `test_ci_workflows`, `test_ci_selected_runner`, `test_ci_selection_replay` | **128 tests, OK** |
+| `test_test_isolation`, `test_86box_launch`, `test_input_delivery`, `test_ci_scope` in one run | **112 tests, OK** |
 | `ruff check src tests/portable tools` | **all checks passed** |
 | `reuse lint` | **compliant, 2672 / 2672 files** |
 | `tools/audit_repository.py` | **exit 0** |
-| `python tools/86box_launch.py --help`, `tools/86box_client.py --help`, `tools/telecom_lab/verify_transfer.py --help`, `tools/audit_repository.py` | **still run as scripts after the gating change** |
+| six standalone scripts in a clean export, in a virtual environment with no `deskmate_formats` installed and no `PYTHONPATH` | **`tools/86box_client.py`, `tools/86box_launch.py`, `tools/86box_award_setup.py`, `tools/86box_frame_sequence.py`, `tools/experimental/input_delivery_qualification.py` and `tools/experimental/run_guest_canary.py` all exit 0 for `--help`** (§5.2) |
 | full portable suite, `python -m unittest discover -s tests/portable -v` | **run on the changed tree; result in the pull request checklist and §5.1** |
-| hosted CI | **not run by the producing agent**; the integration reviewer owns it |
+| hosted CI at `a2bc360`, before the review corrections | **all four required contexts passed**; the review-correction head is pending |
+| hosted CI at the review-correction head | see the pull request; the producing agent does not merge |
 
 ### 5.1 Full-suite baseline
 
@@ -208,6 +214,11 @@ handoff.
   is unchanged and unverified here.
 - **The dependency inventory is unchanged.** The new test module and tool join the
   graph automatically; the report does not claim a new selection tier.
+- **The installed-origin environment carries the optional extras that portable
+  modules import.** A first attempt in a bare environment failed only
+  `test_prepare_history_figures` on `No module named 'PIL'`, which is the
+  `observer` extra, not an origin defect; the qualified run used an environment
+  with it present, as the CI leg does.
 - **Draw stays unqualified.** No hosted qualification was attempted, so
   `HOSTED_QUALIFIED` is untouched and every format group, including Draw, keeps
   the full CI inventory.
@@ -227,3 +238,44 @@ Unchanged and asserted by the existing tests:
 
 This campaign does not request, perform or imply a hosted qualification, and it
 does not self-merge.
+
+### 5.2 Clean-checkout script checks
+
+`git archive HEAD` exported to the system temp volume, a virtual environment with
+no `deskmate_formats` installed (`import deskmate_formats` raises
+`ModuleNotFoundError`), `PYTHONPATH` removed, each script run as
+`python <script> --help`:
+
+| Script | Result |
+| --- | --- |
+| `tools/86box_client.py` | exit 0 |
+| `tools/86box_launch.py` | exit 0 |
+| `tools/86box_award_setup.py` | exit 0 |
+| `tools/86box_frame_sequence.py` | exit 0, after an empty synthetic `PIL` stub was placed in that environment: Pillow is the optional `observer` extra and this host is offline |
+| `tools/experimental/input_delivery_qualification.py` | exit 0 |
+| `tools/experimental/run_guest_canary.py` | exit 0 |
+
+This is the check the review asked for. Before the correction the scripts that
+import the client wrapper failed with
+`ModuleNotFoundError: No module named 'deskmate_formats'`.
+
+## 8. Review corrections
+
+Independent review (Codex and CodeRabbit) reported eight findings. All were
+checked against the code, all were valid, and all are corrected here. No
+assertion was removed or weakened, and every correction has a regression control.
+
+| Finding | Correction |
+| --- | --- |
+| Standalone callers of `tools/86box_client.py` lost their checkout bootstrap | `86box_award_setup.py`, `86box_frame_sequence.py`, `experimental/input_delivery_qualification.py` and `experimental/run_guest_canary.py` insert `<checkout>/src` for a direct script run, before they load the wrapper. The wrapper keeps its `__main__` gate, so an imported wrapper has no insertion side effect (§5.2) |
+| The legacy `tools/86box_launch.py` wrapper lost regression coverage | Two controls load it by path and require its re-exports to be the package objects, and require that loading it does not change `sys.path` |
+| A repeated insertion of a path the run already had was invisible | `added_entries` compares entry counts, so a second copy is reported; a control inserts `src` again while `PYTHONPATH=src`, and a second control shows an inherited path with no insertion stays qualified |
+| A checkout-root or portable-directory shadow was labelled `installed` | Origins are classified before any fallback: `checkout`, `checkout-shadow` (inside the checkout, outside `src`), `installed`, `external`, `absent`. A shadow control fails the run |
+| `installed_origin_verified` could be true for an unverified origin | It now requires every order to be qualified **and** to report an `installed` kind, which itself requires the file `importlib.metadata` reports in a `site-packages` directory. An external-copy control asserts the flag is false |
+| A module that printed during import corrupted the JSON report | The probe redirects import-time `stdout` to `stderr`; a control parses the probe's `stdout` as JSON and finds the module's text on `stderr` |
+| Three campaign licence sidecars were GPL-only | The report, the origin evidence and the usage receipt declare `GPL-3.0-or-later OR CC-BY-SA-4.0` as LICENSING.md requires for general documentation and evidence metadata |
+| The branch conflicted with `origin/main` after PRs #279 and #285 merged | The branch is reconciled with `origin/main` `9e5ae60`; the documentation conflicts keep both entries. The four required contexts passed at the pre-correction head `a2bc360` and were re-run on the corrected head |
+
+A separate metadata-only commit corrects the three Laboratory Maintenance 002
+sidecars merged in PR #288, which also omitted the CC-BY-SA-4.0 alternative. It
+changes no code and no result.

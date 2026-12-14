@@ -133,11 +133,18 @@ python tools/check_test_origins.py --orders inventory,reversed --json-out /tmp/o
 ```
 
 It imports the modules by their discovery identity in a fresh interpreter and
-fails on a checkout path entry, an origin change, an undeclared checkout origin or
-an import failure. It reports the origin kind, which evidence must repeat:
-`installed` (qualified), `checkout` (a source run through an inherited
-`PYTHONPATH`) or `absent`. A `checkout` run is useful and is what a source-only
-host uses, but it is not installed-package qualification.
+fails on a checkout path entry (repeats counted, so re-inserting a directory the
+run already has is reported), a checkout-root or portable-directory package
+shadow, an external copy that is not the installed distribution, an origin
+change, an undeclared checkout origin or an import failure. Output a module prints
+while it is imported goes to stderr, so the JSON report stays readable.
+
+It reports the origin kind, which evidence must repeat: `installed` (qualified),
+`checkout` (a source run through an inherited `PYTHONPATH`), `checkout-shadow` or
+`external` (both failed) or `absent`. `installed_origin_verified` is true only
+when every order is qualified with an `installed` origin, so a failed run cannot
+claim one. A `checkout` run is useful and is what a source-only host uses, but it
+is not installed-package qualification.
 
 Do not add `<checkout>/src` to `sys.path` from a test module or from a tool that a
 test imports. Load a tool by file location, gate an insertion on
