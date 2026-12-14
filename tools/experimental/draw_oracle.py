@@ -5,8 +5,15 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import re
+import sys
 
-from run_guest_canary import Client, advance, save, wait_for_exit
+# A direct script run needs the package, and a checkout may not install it. The
+# canary module no longer inserts the checkout source when it is imported, so this
+# standalone caller bootstraps it before that import.
+if __name__ == '__main__':
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'src'))
+
+from run_guest_canary import Client, advance, save, wait_for_exit  # noqa: E402
 
 
 def action(client, operation, evidence):

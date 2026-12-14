@@ -212,22 +212,33 @@ def probe(root: Path, directory: str, modules: list[str]) -> dict:
 
 
 def classify_origin(root: Path, origin: str | None, package_file: str | None) -> str:
-    """Name where the package came from, and refuse to guess the installation."""
+    """Name where the package came from, and refuse to guess the installation.
+
+    The verified installation is checked first, because the documented setup puts
+    a virtual environment inside the checkout (``.venv``): that installation is
+    genuine even though it sits under the checkout root. A checkout-root or
+    portable-directory copy is still a shadow, because it is not the file the
+    distribution reports.
+    """
     if origin is None:
         return "absent"
-    if inside(origin, root / SOURCE_DIRECTORY):
-        return "checkout"
-    if inside(origin, root):
-        return "checkout-shadow"
     if (package_file is not None
             and normalized(origin) == normalized(package_file)
             and in_site_packages(origin)):
         return "installed"
+    if inside(origin, root / SOURCE_DIRECTORY):
+        return "checkout"
+    if inside(origin, root):
+        return "checkout-shadow"
     return "external"
 
 
-def evaluate(root: Path, result: dict) -> dict:
-    """Decide whether one probe order kept a single, declared test origin."""
+def evaluate(root: Path, result: dict, declared_installation: Path | None = None) -> dict:
+    """Decide whether one probe order kept a single, declared test origin.
+
+    ``declared_installation`` lets a test name the installed file it built; a real
+    run reads it from this interpreter's distribution metadata.
+    """
     source = root / SOURCE_DIRECTORY
     declared = {normalized(entry) for entry in result["start_path"]}
     contaminating = []
@@ -248,7 +259,8 @@ def evaluate(root: Path, result: dict) -> dict:
                 "origin": record["deskmate_formats_origin"],
             })
     origin = result["end_origin"]
-    package_file = installed_package_file()
+    package_file = (str(declared_installation) if declared_installation is not None
+                    else installed_package_file())
     origin_kind = classify_origin(root, origin, package_file)
     package_shadows = [] if origin_kind != "checkout-shadow" else [{"origin": origin}]
     unattributed = [] if origin_kind != "external" else [
@@ -306,6 +318,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json-out", type=Path)
     parser.add_argument("--timeout", type=int, default=900)
     parser.add_argument("--probe", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--installed-file", type=Path, help=argparse.SUPPRESS)
     arguments = parser.parse_args(argv)
 
     root = arguments.root.resolve()
@@ -333,7 +346,7 @@ def main(argv: list[str] | None = None) -> int:
     reports = []
     for label, modules in orders:
         raw = run_probe(root, directory, modules, arguments.timeout)
-        verdict = evaluate(root, raw)
+        verdict = evaluate(root, raw, arguments.installed_file)
         reports.append({"order": label, "verdict": verdict,
                         "start_origin": raw["start_origin"],
                         "installation_absent_reason": raw["installation_absent_reason"]})

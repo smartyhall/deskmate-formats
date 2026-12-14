@@ -20,10 +20,12 @@ import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
-# The client wrapper no longer inserts the checkout source at import, because an
-# imported module must not decide the origin of deskmate_formats. This script
-# needs that source, so it bootstraps the checkout before loading the wrapper.
-sys.path.insert(0, str(ROOT / 'src'))
+# A direct script run needs the checkout source, because a checkout may not install
+# the package. Importing this module must not insert it: a caller that loads it
+# before deskmate_formats would then let the checkout override an installed wheel.
+# Standalone callers bootstrap the checkout themselves.
+if __name__ == '__main__':
+    sys.path.insert(0, str(ROOT / 'src'))
 BOX_SPEC = importlib.util.spec_from_file_location('box_client', ROOT / 'tools/86box_client.py')
 box = importlib.util.module_from_spec(BOX_SPEC)
 BOX_SPEC.loader.exec_module(box)

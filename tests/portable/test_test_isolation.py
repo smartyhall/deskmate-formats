@@ -222,6 +222,31 @@ class OriginDetectionTests(unittest.TestCase):
         self.assertIn('package shadow inside the checkout', completed.stdout)
         self.assertIn('NOT qualified', completed.stdout)
 
+    def test_an_installation_inside_the_checkout_venv_is_accepted(self):
+        """The documented setup puts ``.venv`` inside the checkout (README)."""
+        with tempfile.TemporaryDirectory() as directory:
+            checkout = self.checkout(directory, CLEAN_MODULE, package_at=None)
+            site = checkout / '.venv' / 'Lib' / 'site-packages'
+            installed = site / 'deskmate_formats' / '__init__.py'
+            installed.parent.mkdir(parents=True)
+            installed.write_text('', encoding='utf-8')
+            completed = run_tool(checkout, '--orders', 'inventory',
+                                 '--installed-file', str(installed), source_path=site)
+        self.assertEqual(completed.returncode, 0, completed.stdout + completed.stderr)
+        self.assertIn('origin installed', completed.stdout)
+
+    def test_a_checkout_root_shadow_is_rejected_with_a_declared_installation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            checkout = self.checkout(directory, CLEAN_MODULE, package_at='')
+            site = Path(directory) / 'venv' / 'Lib' / 'site-packages'
+            installed = site / 'deskmate_formats' / '__init__.py'
+            installed.parent.mkdir(parents=True)
+            installed.write_text('', encoding='utf-8')
+            completed = run_tool(checkout, '--orders', 'inventory',
+                                 '--installed-file', str(installed), inherited_path=False)
+        self.assertEqual(completed.returncode, 1, completed.stdout + completed.stderr)
+        self.assertIn('package shadow inside the checkout', completed.stdout)
+
     def test_an_external_copy_is_not_a_verified_installation(self):
         with tempfile.TemporaryDirectory() as directory:
             checkout = self.checkout(directory, CLEAN_MODULE)
