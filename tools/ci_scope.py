@@ -163,28 +163,26 @@ HOSTED_QUALIFIED = {
             "docs/evidence/ci-opt-003-hosted-qualification-20261213.json"
         ),
     },
-    # CI-OPT-005 requalification in progress. This entry exists so that the
-    # disposable stacked pull request required by the hosted procedure can
-    # execute the group's closure: the gate below narrows a category only when a
-    # record is present, so a category with no record cannot produce the hosted
-    # run that would justify one. The citation is deliberately the 2026-12-13
-    # run that was withdrawn, and it is replaced with the requalification run
-    # (pull request, head and workflow run) before handoff. Do not merge this
-    # intermediate value: the delivered record cites the run that requalified
-    # the group at the head that carries the fix.
+    # Requalified by CI-OPT-005 after the 2026-12-13 withdrawal. The withdrawal
+    # was not a property of the Draw tests: CI-OPT-004 removed every import-time
+    # insertion of <checkout>/src, so the copy of deskmate_formats a selected
+    # module imports no longer depends on which module was imported first. The
+    # requalification run executed the group's 27-module closure in all four
+    # required contexts (629 tests each) with this record in force, which is the
+    # only reason the validator accepted a reduced mode.
     "format-isolated:draw": {
         "qualified_at": "2026-12-14",
         "category": "format-isolated",
         "group": "draw",
         "rule": "format-import-closure",
-        "qualification_pull_request": 287,
-        "head": "217047b6d0a97b276e2e5512adaf6a62ede5fa8e",
+        "qualification_pull_request": 292,
+        "head": "87087de0fdcd649f24d9234c628feeccc53e5188",
         "workflow_run": (
             "https://github.com/smartyhall/deskmate-formats/actions/runs/"
-            "49053528731"
+            "49225094455"
         ),
         "evidence": (
-            "docs/evidence/ci-opt-003-hosted-qualification-20261213.json"
+            "docs/evidence/ci-opt-005-draw-requalification-20261214.json"
         ),
     },
 }
@@ -196,10 +194,13 @@ HOSTED_QUALIFIED = {
 # 25-module closure fail one test deterministically: test_preservation's
 # in-process CLI capture is empty when test_input_delivery ran earlier in the
 # same process. The same set passes without test_input_delivery, and the full
-# suite is green. The reduction is therefore not safe on this revision, so the
-# record is withdrawn and the group runs the whole portable suite again. Restore
-# it only after the interaction is fixed and a hosted run of the group is green
-# at the head that carries the fix.
+# suite is green. The reduction was therefore not safe on that revision, the
+# record was withdrawn and the group ran the whole portable suite again.
+#
+# CI-OPT-005 restored it on 2026-12-14 under the rule this comment always
+# stated: the interaction was fixed (in origin, by CI-OPT-004) and a hosted run
+# of the group was green at the head that carries the fix. The entry stays as
+# the history of the withdrawal, not as a live state.
 WITHDRAWN_QUALIFICATIONS = {
     "format-isolated:draw": {
         "qualified_at": "2026-12-13",
@@ -216,6 +217,13 @@ WITHDRAWN_QUALIFICATIONS = {
         ),
         "evidence": (
             "docs/evidence/ci-opt-003-hosted-qualification-20261213.json"
+        ),
+        "restored_at": "2026-12-14",
+        "restored_by": "CI-OPT-005",
+        "restored_note": (
+            "requalified hosted at 87087de on 2026-12-14 after CI-OPT-004 "
+            "removed the import-time checkout insertion; the entry above is the "
+            "live record and this one stays as the auditable history"
         ),
     },
 }
