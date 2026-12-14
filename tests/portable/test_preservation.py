@@ -240,8 +240,19 @@ class GraphicsPreservationTest(unittest.TestCase):
 
     def test_filer_native_records_and_card_graphics(self):
         # The controlled dangling locator is covered by a strict rejection test.
-        negative = FIXTURES / 'filer/qrecord-index-defect-20261127.fil'
-        for path in sorted(set((FIXTURES / 'filer').glob('*.fil')) - {negative}):
+        # The three page specimens are authentic native files whose record stream
+        # outgrows one DATA page, which this strict intake refuses on purpose; the
+        # FR-01C boundary tests assert their measured structure instead.
+        refused = {'qrecord-index-defect-20261127.fil',
+                   'qrecord-native-page-164-20261214.fil',
+                   'qrecord-native-page-165-20261214.fil',
+                   'qrecord-native-page-165-w6-20261214.fil'}
+        for name in sorted(refused):
+            with self.subTest(refused=name):
+                with self.assertRaises(PreservationError):
+                    bundle.prepare(FIXTURES / 'filer' / name)
+        for path in sorted(set((FIXTURES / 'filer').glob('*.fil'))
+                           - {FIXTURES / 'filer' / name for name in refused}):
             if path.name in HU002_FILER_RECORDS:
                 continue
             with self.subTest(path=path.name):
