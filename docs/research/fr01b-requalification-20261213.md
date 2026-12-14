@@ -297,7 +297,8 @@ synthetic-data grant; requalification does not overwrite
 It establishes policy-compliant native acceptance for the four append shapes,
 with a measured mouse-ready base and a verified controller, because every gate
 above passed. It does not establish the 81-row second-page threshold, conditional
-Find, the G22 numeric schema, identifiers above 255 or cross-version behaviour;
+Find, the G22 numeric schema, Filer record identifiers beyond the one-byte row
+framing or cross-version behaviour;
 those remain unmeasured, as recorded in
 [the readiness matrix](format-readiness-matrix.json).
 
@@ -406,7 +407,8 @@ they were.
 
 ### What remains unmeasured
 
-Conditional Find, the G22 numeric schema, record identifiers above 255, the
+Conditional Find, the G22 numeric schema, Filer record identifiers beyond the
+one-byte row framing (which caps the measured profile at 240 live records), the
 81-row second-page threshold and cross-version behaviour stay unmeasured. A
 keyboard-driven trial still cannot show that a pointer can reach every control;
 this run qualified the pointer facility, not each dialog.

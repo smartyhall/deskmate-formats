@@ -81,11 +81,16 @@ A controlled *new* form with one field, then two fields (including different fie
 
 ### Index allocation, as measured
 
-The DATA index is a chain of 1,024-byte pages. Each page carries four subdivisions of 246
-bytes, and each subdivision holds up to 41 six-byte tuples: a page number, an in-page row
-offset and a record identifier, each two bytes little-endian. The first ten bytes of each
-subdivision are its routing key. A table whose DATA descriptor declares no sort ordinal
-keeps every routing key at the sentinel `FF…FF 00` and fills each subdivision to its
+The DATA index is a chain of 1,024-byte pages. Each page starts with a **separate 40-byte
+routing header** that holds four ten-byte routing keys, one for each of the page's four
+subdivisions. The four **246-byte tuple regions** follow that header: region *n* begins at
+byte offset `40 + 246 × n` from the start of the page and holds up to 41 six-byte tuples,
+each a page number, an in-page row offset and a record identifier, all three two bytes
+little-endian. A routing key is therefore **not** the first ten bytes of a tuple region.
+Region 0 starts at offset 40, and a reader that takes those ten bytes as a route would
+misreport every route and shift every tuple offset after it. A table whose DATA descriptor
+declares no sort ordinal keeps all four routing keys at the sentinel — nine `FF` bytes
+followed by `00`, sixteen bytes of the page in total — and fills each tuple region to its
 41-slot capacity before opening the next one.
 
 On the one-column QRECORD profile, native Filer 3.05 measured in December 2026 fills the
@@ -95,6 +100,12 @@ chaining it from the first index page. Record counts of 80, 81 and 82 remain on 
 page. A full DATA page continues on a newly appended page, and each page keeps its own
 `0x03` row-stream terminator. The published boundary specimens and their digests are in
 [the FR-01C report](../research/filer-index-boundaries-20261214.md).
+
+A tuple names its row with a two-byte record identifier, but the row framing itself carries
+that identifier in **one byte**. The measured profile numbers its first record 16, so it
+can hold at most 240 live records (identifiers 16 to 255); a 241st record would need
+identifier 256, which the row framing cannot store. That is a limit of the identifier
+width, not a limit of 255 live rows.
 
 The 175-record CARMAINT specimen, whose DATA descriptor declares sort ordinals, instead
 shows 20 tuples per subdivision with a finite routing key on every closed subdivision.

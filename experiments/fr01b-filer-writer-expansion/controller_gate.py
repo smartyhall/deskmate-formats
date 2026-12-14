@@ -90,6 +90,17 @@ APPROVED_CLOSURE_DIGEST = (
 #: The Filer writer under test is the campaign's own subject; nothing else is.
 PERMITTED_DIFFERENCES = ('filer_writer.py',)
 
+#: A reviewed merge that landed after the approved installation was built.
+#: CI-OPT-004 (PR #289) stopped a packaged module from inserting the checkout on
+#: ``sys.path`` at import. The module is not part of this route's execution
+#: closure, so it cannot change what a launch runs, but its bytes differ from the
+#: installation. It may differ only at exactly this digest, so an arbitrary edit
+#: is still refused; the Filer writer remains the only campaign difference.
+REVIEWED_POST_INSTALLATION_MERGES = {
+    'supervisor/repository_audit.py':
+        '827b2ed3c7d282db999a257a2ba005748d6a10f5d85fbfc226dd382304d6ea77',
+}
+
 #: Checks the provenance report must have passed, by name.
 REQUIRED_CHECKS = ('modules_present', 'entry_point', 'origins_consistent',
                    'no_shadow_installation', 'matches_expected_digest')
@@ -362,6 +373,22 @@ def package_digests(directory):
     return found
 
 
+def reviewed_merge_problems(checkout_digests):
+    """Refuse a reviewed post-installation module whose bytes are not its own.
+
+    The allowance is one exact digest per path: a stale copy, a different
+    revision or any other module that happens to sit at that path is refused by
+    name rather than accepted because the path is listed.
+    """
+    problems = []
+    for relative, expected in sorted(REVIEWED_POST_INSTALLATION_MERGES.items()):
+        actual = checkout_digests.get(relative)
+        if actual is not None and actual != expected:
+            problems.append(f'the checkout {relative} has digest {actual}, not the '
+                            f'reviewed post-installation {expected}')
+    return problems
+
+
 def package_tree_problems(checkout, installation, *, permitted=PERMITTED_DIFFERENCES):
     """Compare the whole campaign package tree with the approved installation.
 
@@ -378,8 +405,12 @@ def package_tree_problems(checkout, installation, *, permitted=PERMITTED_DIFFERE
     ours, theirs = package_digests(checkout), package_digests(installation)
     permitted = set(permitted)
     problems = []
+    problems.extend(reviewed_merge_problems(ours))
     for relative in sorted(set(ours) | set(theirs)):
         if relative in permitted:
+            continue
+        if (relative in REVIEWED_POST_INSTALLATION_MERGES
+                and ours.get(relative) == REVIEWED_POST_INSTALLATION_MERGES[relative]):
             continue
         if relative not in ours:
             problems.append(f'the approved installation has {relative}, which this '
@@ -437,6 +468,9 @@ def imported_problems(loaded, *, installation, checkout, permitted=PERMITTED_DIF
                             'unexpected controller execution origin')
             continue
         if relative in permitted:
+            continue
+        if (relative in REVIEWED_POST_INSTALLATION_MERGES
+                and sha256_file(path) == REVIEWED_POST_INSTALLATION_MERGES[relative]):
             continue
         installed = installation / relative
         if not installed.is_file():

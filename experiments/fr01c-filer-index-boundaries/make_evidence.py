@@ -9,16 +9,24 @@ files it describes. Private paths, tokens and host details are not included.
 from __future__ import annotations
 
 import hashlib
+import importlib.util
 import json
 from pathlib import Path
 import sys
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-sys.path.insert(0, str(ROOT / 'src'))
-sys.path.insert(0, str(HERE))
 
-import structure  # noqa: E402
+# Loading this module must not change where ``deskmate_formats`` comes from: a
+# portable test imports it by path, and in CI the installed wheel is the intended
+# origin. A direct script run still resolves the checkout source.
+if __name__ == '__main__':
+    sys.path.insert(0, str(ROOT / 'src'))
+
+# The sibling reader is loaded by file path so the import adds no path entry.
+_spec = importlib.util.spec_from_file_location('fr01c_structure', HERE / 'structure.py')
+structure = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(structure)
 
 SAVED = ROOT / 'local-results' / 'fr01c' / 'native' / 'saved'
 OUT = ROOT / 'docs' / 'evidence' / 'fr01c-index-boundaries-20261214.json'
@@ -50,6 +58,21 @@ CANDIDATES = [
     ('w-t042', 42, 'writer candidate accepted, counted and re-saved byte-identically'),
     ('w-t165', 165, 'writer candidate with two DATA pages and two index pages accepted '
                      'and re-saved byte-identically'),
+    ('w-t042-nav', 42, 'opened, counted, navigated Last (R056, the only tuple in group 1) '
+                       'and Previous (R055, the last tuple of group 0), saved, reopened, '
+                       'counted again and re-saved byte-identically'),
+    ('w-t165-nav', 165, 'opened, counted, navigated Last (R179, the tuple on index page 9) '
+                        'and Previous (R178, the last tuple on index page 7), saved, '
+                        'reopened, counted again and re-saved byte-identically'),
+]
+
+#: Evidence that the Records-menu accelerators used by the acceptance trials are
+#: the ones the application offers. The probe opens a 165-record candidate and
+#: captures the open Records menu; no measurement depends on it.
+CONTRACT_PROBES = [
+    ('w-probe-menu', 165, 'captured the open Records menu: Add, Delete, Copy, First, '
+                         'Next, Previous, Last, Find, Sort and Count, with the '
+                         'accelerators the acceptance trials then used'),
 ]
 
 
@@ -75,9 +98,34 @@ def row(trial, native_count, note):
     return item
 
 
+def sessions():
+    """Launch, reservation and emulated-time totals from the private receipts."""
+    receipts = [json.loads(path.read_text(encoding='utf-8'))
+                for path in sorted((SAVED.parent / 'receipts').glob('*.json'))
+                if not path.name.endswith('-reservation.json')]
+    preflights = [json.loads(path.read_text(encoding='utf-8'))
+                  for path in sorted((SAVED.parent / 'preflight').glob('*-session.json'))]
+    total_ms = 0
+    for receipt in receipts + preflights:
+        total_ms += receipt.get('replay', {}).get('final_status_ms') or 0
+    released = sum(1 for receipt in receipts + preflights
+                   if (receipt.get('ownership') or {}).get('release') == 'released')
+    return {
+        'native_trial_launches': len(receipts),
+        'preflight_launches': len(preflights),
+        'reservations_released': released,
+        'reservations_held': len(receipts) + len(preflights) - released,
+        'emulated_guest_ms': total_ms,
+        'verification': 'every receipt records a verified shutdown and a released '
+                        'reservation; the totals are read from those receipts',
+    }
+
+
 def evidence():
     trials = [row(*item) for item in ROWS]
     candidates = [row(*item) for item in CANDIDATES]
+    probes = [row(*item) for item in CONTRACT_PROBES]
+    measured = sessions()
     return {
         'schema_version': 1,
         'campaign': 'format-fr01c-filer-index-boundaries',
@@ -95,11 +143,13 @@ def evidence():
             'emulator_launched': True,
             'attest_stopped_used': False,
             'released_only_after_verified_stop': True,
-            'preflight_launches': 2,
+            'preflight_launches': measured['preflight_launches'],
             'native_trials_completed': len(trials),
             'candidate_acceptance_trials': len(candidates),
-            'reservations_held': 0,
+            'contract_probe_trials': len(probes),
+            'reservations_held': measured['reservations_held'],
         },
+        'sessions': measured,
         'registration': {
             'campaign': 'format-fr01c-filer-index-boundaries',
             'branch': 'freebuff/format-FR01C-filer-index-boundaries',
@@ -126,8 +176,12 @@ def evidence():
         },
         'environment': {
             'machine': 'Tandy 1000 RSX, i386SX 25 MHz, 4096 KiB, 86Box automation build',
-            'automation': 'authenticated loopback socket, port 8793, held machine, '
-                          'headless launch',
+            'automation': 'authenticated loopback socket, port 8793, held machine; the '
+                          'visible emulator window is the launcher default and '
+                          '--headless is an explicit caller choice. The sixteen growth '
+                          'and two first-round candidate trials ran headless as '
+                          'recorded; the five 2026-12-14 acceptance and probe '
+                          'sessions ran with a visible window',
             'base_trial': 'fr01c-mouse-base',
             'base_parent': 'rsx-filer-text-20261117-f-clean-one',
             'base_image_sha256':
@@ -161,9 +215,30 @@ def evidence():
         },
         'trials': trials,
         'candidate_acceptance': candidates,
+        'contract_probes': probes,
+        'acceptance_navigation': {
+            'menu_capture': 'w-probe-menu records-menu shot',
+            'accelerators': {'first': 'Ctrl+F', 'next': 'Ctrl+N',
+                             'previous': 'Ctrl+P', 'last': 'Ctrl+L'},
+            'group_boundary_42': 'Last reached R056 (record 42, the only tuple in group 1); '
+                                 'Previous reached R055 (record 41, the last tuple in '
+                                 'group 0)',
+            'page_boundary_165': 'Last reached R179 (record 165, on index page 9); '
+                                 'Previous reached R178 (record 164, the last tuple on '
+                                 'index page 7)',
+            'after_reopen': 'the reopened file counted the same total and its bytes '
+                            'equalled the candidate that was delivered',
+            'first_attempt': 'the first two acceptance sessions could not reopen the '
+                             'file because Escape exits Filer to the DOS prompt; those '
+                             'receipts are retained privately and the reopen step now '
+                             'restarts Filer',
+        },
         'writer_reproduction': {
-            'trials_compared': 15,
+            'controls_compared': 16,
             'byte_identical': 15,
+            'not_reproduced': ['n-t040-w22'],
+            'not_reproduced_reason': 'the guest form accepted 18 of 22 typed characters, '
+                                     'so that control is not the measured wide-row shape',
             'command': 'experiments/fr01c-filer-index-boundaries/candidates.py',
         },
         'boundaries': {
@@ -215,8 +290,9 @@ def evidence():
             'The 20-tuple chunking in the 175-record CARMAINT specimen is that table\'s '
             'routed rebuild, not a rule of the Filer allocator.',
             'Native Filer appends tuples in insertion order and does not collate on close.',
-            'The project writer reproduces every measured native save byte for byte, and '
-            'native Filer accepted two of its candidates.',
+            'The project writer reproduces fifteen of the sixteen native control saves '
+            'byte for byte, and native Filer accepted its 42- and 165-record candidates, '
+            'including after navigation, save and reopen.',
         ],
         'hypotheses_remaining': [
             'That a table with sort ordinals is rebuilt into 20-tuple routed chunks because '
@@ -229,8 +305,10 @@ def evidence():
             'One installation and one one-column K schema without sort ordinals.',
             'Growth trials insert through the form only; no Sort, delete or in-place index '
             'update is measured.',
-            'Fourteen growth trials were verified by byte comparison, not by opening the '
-            'writer file in the guest.',
+            'Fifteen of the sixteen native control saves were verified by byte '
+            'comparison against the writer output. Two candidates were also opened, '
+            'navigated, saved and reopened in the guest; the wide-row control was not '
+            'compared because the form truncated its entry.',
             'The CARMAINT 20-tuple chunking is cited from the committed 2026-11-29 specimen.',
             'The shared strict parser refuses a chained index and identifiers above 127, so '
             'the published structure comes from this campaign\'s bounded reader.',

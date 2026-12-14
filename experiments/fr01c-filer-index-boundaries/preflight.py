@@ -123,10 +123,10 @@ def verify_pointer(client):
     return result
 
 
-def replay(machine, actions, shots):
+def replay(machine, actions, shots, port):
     token = machine / 'automation.token'
     records = []
-    with Client(token, port=campaign.PORT, timeout=60) as client:
+    with Client(token, port=port, timeout=60) as client:
         client.hold()
         for action in actions:
             kind = action[0]
@@ -173,7 +173,8 @@ def run_session(machine, actions, shots, args, *, purpose):
     evidence = EVIDENCE / f'{purpose}-reservation.json'
     args.reservation = campaign.reserve(machine, args, evidence)
     reservation = args.reservation
-    receipt = {'purpose': purpose, 'reservation': reservation}
+    receipt = {'purpose': purpose, 'reservation': reservation,
+               'window': campaign.launch_mode(args)}
     receipt['launcher'] = campaign.launcher_identity()
     try:
         launched = campaign.launch_registered(args)
@@ -183,7 +184,7 @@ def run_session(machine, actions, shots, args, *, purpose):
             raise RuntimeError('the launched process identity is uncertain:\n  '
                                + '\n  '.join(problems))
         receipt['launch'] = launched
-        receipt['replay'] = replay(machine, actions, shots)
+        receipt['replay'] = replay(machine, actions, shots, args.port)
     except BaseException as exc:
         receipt['ownership'] = {'shutdown': 'not attempted', 'release': 'held',
                                 'error': f'{type(exc).__name__}: {exc}'}
@@ -230,6 +231,8 @@ def main(argv=None):
     parser.add_argument('--instance', default='fr01c-preflight')
     parser.add_argument('--ttl', type=float, default=1800)
     parser.add_argument('--port', type=int, default=campaign.PORT)
+    parser.add_argument('--headless', action='store_true',
+                        help='run the emulator without a visible window (default: visible)')
     args = parser.parse_args(argv)
     args.reservation = None
     branch = campaign.current_branch()

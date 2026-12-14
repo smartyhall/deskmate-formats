@@ -82,7 +82,8 @@ tuples, the routing key is the ten-byte sort-key prefix of the group's last
 tuple, the final group is sentinel-routed, and no record appears on both pages.
 The exact row count that opens a second page is still only bounded (3 and 175
 rows are measured; the 20-tuple rule predicts 81). Conditional Find, the G22
-numeric schema, Filer IDs above 255 and a cross-version comparison remain
+numeric schema, Filer record identifiers beyond the one-byte row framing (the
+241st record would need identifier 256) and a cross-version comparison remain
 unperformed and are recorded as such. Four synthetic native-saved fixtures are
 published with exact hashes and provenance.
 
@@ -164,16 +165,17 @@ the second attempt's patch and verify sessions) and one refused preflight attemp
 with none held. Results are in
 [`docs/research/fr01b-requalification-20261213.md`](docs/research/fr01b-requalification-20261213.md#13-native-requalification-results-2026-12-13)
 and `docs/evidence/fr01b-native-requalification-20261213.json`. Conditional Find,
-the second index page, identifiers above 255 and cross-version behaviour remain
-unmeasured.
+the second index page, record identifiers beyond the one-byte row framing (the
+241st record) and cross-version behaviour remain unmeasured.
 
 ## Filer index allocation and rebuild — FR-01C — 2026-12-14
 
 The [FR-01C campaign](docs/research/filer-index-boundaries-20261214.md) replaced an
 inferred rule with a bracketed one. The prior hypothesis — 20 tuples per index
 group, four groups per page and therefore a second index page at the 81st record —
-was **refuted** for the measured profile. Eighteen native trials on a mouse-ready
-base built from the sealed parent show that a group fills to its **41-slot**
+was **refuted** for the measured profile. Twenty-one native trial launches —
+sixteen growth controls, four writer candidates and one contract probe — on a
+mouse-ready base built from the sealed parent show that a group fills to its **41-slot**
 capacity, that 19, 20 and 21 tuples all stay in one group, and that the second
 index page is allocated at the **165th** record, when four groups of 41 are full;
 79, 80, 81 and 82 records all remain on one index page. The new page is appended
@@ -187,12 +189,18 @@ The [writer](src/deskmate_formats/filer_writer.py) now appends across groups and
 pages as far as that evidence supports, with a bounded internal reader for the
 chained index and identifiers above 127 the shared parser still refuses. It
 reproduces **fifteen of sixteen** native control saves byte for byte (the wide-row
-control is excluded because the guest form truncated its values), and two of its
-candidates were opened, counted as 42 of 42 and 165 of 165 and re-saved with no
-byte changed in native Filer 3.05. Six specimens, thirteen new portable tests, the
-report, sanitized evidence and two count captures are published. Still open: native
+control is excluded because the guest form truncated its values), and four of its
+candidates were accepted in native Filer 3.05. The 42- and 165-record candidates
+were also navigated across the group and index-page boundaries, saved, reopened
+and counted as 42 of 42 and 165 of 165, with no byte changed. Six specimens,
+sixteen boundary tests and sixteen writer-bound tests, the report, sanitized
+evidence and two count captures are published. Still open: native
 wide-row growth, a table that declares sort ordinals into its DATA index, and
-whether any path beyond 255 live rows behaves differently.
+whether a table beyond 240 live records behaves differently — the row framing
+carries the identifier in one byte, so the 240th record holds identifier 255 and
+a 241st record would need identifier 256. The launcher now shows a visible
+emulator window by default (`--headless` is an explicit choice), and both replay
+implementations connect to the selected automation port rather than a constant.
 
 ## Documentation-aware and format-specific CI selection — 2026-12-10
 

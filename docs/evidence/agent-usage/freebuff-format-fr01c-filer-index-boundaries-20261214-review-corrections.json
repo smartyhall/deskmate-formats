@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff coding agent (desktop client, local filesystem and shell tools)",
+  "campaign_id": "format-fr01c-filer-index-boundaries",
+  "checkpoint": "review-corrections",
+  "observed_at_utc": "2026-12-14",
+  "observed_at_note": "Host date 2026-12-14; the exact UTC instant is not exposed to the agent tools.",
+  "git_revision": "5678fe1",
+  "git_revision_note": "The first commit of the correction round: it merges origin/main 02637a7, the CI-OPT-004 test-isolation merge, and keeps both campaigns' usage-ledger entries. The receipt is committed on the branch it describes, so it cannot contain its own commit.",
+  "execution_mode": "dedicated provider worktree on the existing campaign branch; origin/main integrated; five native acceptance and contract-probe sessions with a visible emulator window under registry reservations through the reviewed launcher on loopback port 8793; authenticated automation only; verified shutdown and release after every session; no host input injected, no attestation used and nothing merged",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools; recorded as unknown rather than inferred.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "python 3.13.17; the installed controller's provenance preflight; the campaign registry; 86Box automation socket and its quit receipts; unittest; tools/check_test_origins.py; the format-readiness validator; the repository audit; reuse lint",
+    "detail": "Session counts and emulated guest time come from the five sessions' own quit receipts. The navigated records are read from the native captures, and the post-reopen bytes are compared with the candidate that was delivered."
+  },
+  "coverage": "FR-01C correction round on PR #291: origin/main integrated (CI-OPT-004, PR #289); Codex findings corrected (visible window by default with an explicit --headless choice, the selected automation port passed to both replay implementations, and the reference's separate 40-byte routing header with four 246-byte tuple regions); experiment helpers no longer insert the checkout on sys.path at import and the boundary test restores it; the writer validates contiguous group occupancy, page and offset references, extent markers, descriptor uniqueness and token widths before writing and verifies its output against independently derived page, chain and extent bytes; executable-code sidecars corrected to GPL-3.0-or-later; trial, FR-01B preflight and one-byte identifier accounting reconciled; and targeted native acceptance of the 42- and 165-record candidates.",
+  "attribution_limits": "One host, one interpreter, one automation harness and one controller installation; this is not an independent reproduction by another party. The reviewed installation is a47bb6c and stays the executed controller: CI-OPT-004 changed one packaged module after that installation was built, and the gate accepts it only at its exact reviewed digest because it is outside the execution closure. Navigation used the Records menu's First, Next, Previous and Last items only; scrolling, Find and Sort were not exercised. The first pair of acceptance sessions could not reopen the file and their receipts are retained privately; the two reported sessions are the corrected runs. Token, credit and allowance figures were not observable and are absent rather than inferred.",
+  "status": "correction round complete and handed to independent review on the same branch; not merged",
+  "measurements": [
+    {
+      "name": "native_sessions_this_round",
+      "value": 5,
+      "unit": "launches",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "correction round",
+      "reset_boundary": null
+    },
+    {
+      "name": "emulated_guest_time_this_round",
+      "value": 304060,
+      "unit": "ms",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "correction round",
+      "reset_boundary": null
+    },
+    {
+      "name": "reservations_created_this_round",
+      "value": 5,
+      "unit": "reservations",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "correction round",
+      "reset_boundary": null
+    },
+    {
+      "name": "reservations_released_this_round",
+      "value": 5,
+      "unit": "reservations",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "correction round",
+      "reset_boundary": null
+    },
+    {
+      "name": "reservations_held",
+      "value": 0,
+      "unit": "reservations",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "correction round",
+      "reset_boundary": null
+    },
+    {
+      "name": "candidate_acceptance_trials_cumulative",
+      "value": 4,
+      "unit": "trials",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "correction round",
+      "reset_boundary": null
+    },
+    {
+      "name": "writer_bound_tests_added",
+      "value": 16,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "correction round",
+      "reset_boundary": null
+    },
+    {
+      "name": "boundary_tests_passing",
+      "value": 16,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "correction round",
+      "reset_boundary": null
+    }
+  ],
+  "measurement_note": "Five sessions were launched with a visible window, each with its own registry reservation, and all five were released with none held; every shutdown was verified. One session captured the open Records menu so the navigation accelerators are read from a native capture rather than guessed. Four sessions attempted the navigation acceptance: the first two could not reopen the file because Escape exits Filer to the DOS prompt, and their receipts are retained privately under local-results/fr01c/native/attempt1; the two corrected sessions restarted Filer before reopening. Emulated guest time is the sum of the five quit receipts' final status times, which is guest time and not wall-clock duration. A sixth launch was refused before any session by the campaign's own clone guard after the machine directory already existed; it created no reservation and launched nothing.",
+  "private_evidence": "Registry contents, the campaign token file, the superseded attempt receipts and machine directories, unpublised captures and laboratory paths remain outside Git. Published results are digests, counts, dispositions and two reviewed captures."
+}

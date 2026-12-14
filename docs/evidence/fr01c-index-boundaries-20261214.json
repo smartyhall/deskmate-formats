@@ -13,8 +13,17 @@
     "released_only_after_verified_stop": true,
     "preflight_launches": 2,
     "native_trials_completed": 16,
-    "candidate_acceptance_trials": 2,
+    "candidate_acceptance_trials": 4,
+    "contract_probe_trials": 1,
     "reservations_held": 0
+  },
+  "sessions": {
+    "native_trial_launches": 21,
+    "preflight_launches": 2,
+    "reservations_released": 23,
+    "reservations_held": 0,
+    "emulated_guest_ms": 2385740,
+    "verification": "every receipt records a verified shutdown and a released reservation; the totals are read from those receipts"
   },
   "registration": {
     "campaign": "format-fr01c-filer-index-boundaries",
@@ -39,7 +48,7 @@
   },
   "environment": {
     "machine": "Tandy 1000 RSX, i386SX 25 MHz, 4096 KiB, 86Box automation build",
-    "automation": "authenticated loopback socket, port 8793, held machine, headless launch",
+    "automation": "authenticated loopback socket, port 8793, held machine; the visible emulator window is the launcher default and --headless is an explicit caller choice. The sixteen growth and two first-round candidate trials ran headless as recorded; the five 2026-12-14 acceptance and probe sessions ran with a visible window",
     "base_trial": "fr01c-mouse-base",
     "base_parent": "rsx-filer-text-20261117-f-clean-one",
     "base_image_sha256": "ca557599bb0b6b7ef9169d378bab65f8d52c0dcb54f9f797ca49b1f3b31aefa9",
@@ -505,11 +514,111 @@
       "next_id_token": 181,
       "native_count_observation": "165 selected out of 165 in the file",
       "note": "writer candidate with two DATA pages and two index pages accepted and re-saved byte-identically"
+    },
+    {
+      "trial": "w-t042-nav",
+      "kind": "writer-candidate-accepted",
+      "records": 42,
+      "size": 8192,
+      "sha256": "3e4f75afec6933f806da9b8e04e4ee5a416b2cea76546d8d86f546412d4441d3",
+      "index_pages": [
+        7
+      ],
+      "group_occupancy": [
+        41,
+        1,
+        0,
+        0
+      ],
+      "data_pages": [
+        6
+      ],
+      "routing_keys": "sentinel",
+      "next_id_token": 58,
+      "native_count_observation": "42 selected out of 42 in the file",
+      "note": "opened, counted, navigated Last (R056, the only tuple in group 1) and Previous (R055, the last tuple of group 0), saved, reopened, counted again and re-saved byte-identically"
+    },
+    {
+      "trial": "w-t165-nav",
+      "kind": "writer-candidate-accepted",
+      "records": 165,
+      "size": 10240,
+      "sha256": "d82da16991cfbb22f23921f3e7168a48e68104d456e99f2df525d9a10ad21a30",
+      "index_pages": [
+        7,
+        9
+      ],
+      "group_occupancy": [
+        41,
+        41,
+        41,
+        41,
+        1,
+        0,
+        0,
+        0
+      ],
+      "data_pages": [
+        6,
+        8
+      ],
+      "routing_keys": "sentinel",
+      "next_id_token": 181,
+      "native_count_observation": "165 selected out of 165 in the file",
+      "note": "opened, counted, navigated Last (R179, the tuple on index page 9) and Previous (R178, the last tuple on index page 7), saved, reopened, counted again and re-saved byte-identically"
     }
   ],
+  "contract_probes": [
+    {
+      "trial": "w-probe-menu",
+      "kind": "writer-candidate-accepted",
+      "records": 165,
+      "size": 10240,
+      "sha256": "d82da16991cfbb22f23921f3e7168a48e68104d456e99f2df525d9a10ad21a30",
+      "index_pages": [
+        7,
+        9
+      ],
+      "group_occupancy": [
+        41,
+        41,
+        41,
+        41,
+        1,
+        0,
+        0,
+        0
+      ],
+      "data_pages": [
+        6,
+        8
+      ],
+      "routing_keys": "sentinel",
+      "next_id_token": 181,
+      "native_count_observation": "165 selected out of 165 in the file",
+      "note": "captured the open Records menu: Add, Delete, Copy, First, Next, Previous, Last, Find, Sort and Count, with the accelerators the acceptance trials then used"
+    }
+  ],
+  "acceptance_navigation": {
+    "menu_capture": "w-probe-menu records-menu shot",
+    "accelerators": {
+      "first": "Ctrl+F",
+      "next": "Ctrl+N",
+      "previous": "Ctrl+P",
+      "last": "Ctrl+L"
+    },
+    "group_boundary_42": "Last reached R056 (record 42, the only tuple in group 1); Previous reached R055 (record 41, the last tuple in group 0)",
+    "page_boundary_165": "Last reached R179 (record 165, on index page 9); Previous reached R178 (record 164, the last tuple on index page 7)",
+    "after_reopen": "the reopened file counted the same total and its bytes equalled the candidate that was delivered",
+    "first_attempt": "the first two acceptance sessions could not reopen the file because Escape exits Filer to the DOS prompt; those receipts are retained privately and the reopen step now restarts Filer"
+  },
   "writer_reproduction": {
-    "trials_compared": 15,
+    "controls_compared": 16,
     "byte_identical": 15,
+    "not_reproduced": [
+      "n-t040-w22"
+    ],
+    "not_reproduced_reason": "the guest form accepted 18 of 22 typed characters, so that control is not the measured wide-row shape",
     "command": "experiments/fr01c-filer-index-boundaries/candidates.py"
   },
   "boundaries": {
@@ -581,7 +690,7 @@
     "A finite routing key needs a declared sort ordinal, which this profile does not have; every routing key stays the sentinel.",
     "The 20-tuple chunking in the 175-record CARMAINT specimen is that table's routed rebuild, not a rule of the Filer allocator.",
     "Native Filer appends tuples in insertion order and does not collate on close.",
-    "The project writer reproduces every measured native save byte for byte, and native Filer accepted two of its candidates."
+    "The project writer reproduces fifteen of the sixteen native control saves byte for byte, and native Filer accepted its 42- and 165-record candidates, including after navigation, save and reopen."
   ],
   "hypotheses_remaining": [
     "That a table with sort ordinals is rebuilt into 20-tuple routed chunks because its index is routed.",
@@ -591,7 +700,7 @@
   "limitations": [
     "One installation and one one-column K schema without sort ordinals.",
     "Growth trials insert through the form only; no Sort, delete or in-place index update is measured.",
-    "Fourteen growth trials were verified by byte comparison, not by opening the writer file in the guest.",
+    "Fifteen of the sixteen native control saves were verified by byte comparison against the writer output. Two candidates were also opened, navigated, saved and reopened in the guest; the wide-row control was not compared because the form truncated its entry.",
     "The CARMAINT 20-tuple chunking is cited from the committed 2026-11-29 specimen.",
     "The shared strict parser refuses a chained index and identifiers above 127, so the published structure comes from this campaign's bounded reader."
   ],

@@ -21,16 +21,25 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
 import json
 from pathlib import Path
 import sys
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-sys.path.insert(0, str(ROOT / 'src'))
-sys.path.insert(0, str(HERE))
 
-import structure  # noqa: E402
+# Loading this module must not change where ``deskmate_formats`` comes from: a
+# portable test imports it by path, and in CI the installed wheel is the intended
+# origin. A direct script run still resolves the checkout source.
+if __name__ == '__main__':
+    sys.path.insert(0, str(ROOT / 'src'))
+
+# The sibling reader is loaded by file path for the same reason: no import-time
+# path entry, and the campaign's own reader is what runs.
+_spec = importlib.util.spec_from_file_location('fr01c_structure', HERE / 'structure.py')
+structure = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(structure)
 
 FIXTURES = ROOT / 'tests' / 'fixtures' / 'application-generated'
 FILER = FIXTURES / 'filer'

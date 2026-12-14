@@ -37,8 +37,21 @@ Measured basis, FR-01 (``filer-lifecycle-20261129.md``) and FR-01C
 
 The file grows by appended pages only, never by moving existing ones, and the
 header's packed-12 chain words and extent marker are rewritten exactly as the
-native saves show them. The finished result is re-read and compared with the
-source outside the bytes the operation owns.
+native saves show them. The appended pages, the chain words and the extent
+position are derived from the planned layout, not copied from the output, and
+the finished result is compared with them and re-read against the source
+outside the bytes the operation owns.
+
+The source is validated before any byte is written: each measured table is
+declared once, the two 5-digit directory tokens keep their fixed width, the
+header carries exactly one extent marker at the file end, populated index
+groups are contiguous from the first group and full except the last, and every
+tuple names a row that starts inside a page of the DATA chain. A source that
+fails any of these is refused with a named code, never repaired.
+
+The row framing carries the record identifier in one byte, so a table holds at
+most 240 live records with IDs 16-255. The 241st append is refused as
+`unsupported_record_id`; the limit is the ID byte, not a live-row count of 255.
 
 `fields` is the value of the single measured column: either the `str` or
 `bytes` value itself, or a one-element `list`/`tuple` of it. Any other object
@@ -157,6 +170,12 @@ def _descriptors(data):
             name = tokens[1].decode('ascii')
         except UnicodeDecodeError as error:
             raise FilerWriteError('unsupported_layout', 'non-ASCII table name') from error
+        for index in (COUNT_TOKEN, NEXT_ID_TOKEN):
+            token = tokens[index]
+            _refuse(len(token) == 5 and all(48 <= byte <= 57 for byte in token),
+                    'invalid_metadata_width',
+                    f'directory token {index} is {token!r}; the measured descriptor '
+                    'writes exactly five ASCII digits')
         found.append({'name': name, 'offset': cursor, 'tokens': tokens,
                       'data_page': _decimal(tokens[2], cursor),
                       'columns': _decimal(tokens[3], cursor),
@@ -171,6 +190,34 @@ def _descriptors(data):
     _refuse(found and cursor < limit and data[cursor] == ROW_LIST_END, 'unsupported_layout',
             'missing directory marker')
     return found
+
+
+def _links(data):
+    """Every packed-12 header link word, including the extent position."""
+    pages = len(data) // PAGE
+    return {page: database.page_link(data, page) for page in range(pages + 1)}
+
+
+def _extent_problems(data):
+    """Refuse a header whose extent marker is absent, moved or duplicated.
+
+    The measured header writes ``FF8`` (end of chain) for every page that is not
+    linked onward, one ``FFF`` extent word at the index of the page past the last
+    page, and nothing else in the link region. A free marker (``FFE``) or a
+    second extent word is a state no native save produced.
+    """
+    pages = len(data) // PAGE
+    links = _links(data)
+    if links[pages] != EXTENT_MARKER:
+        return f'the extent marker is not the header word for page {pages}'
+    for page, value in links.items():
+        if page == pages:
+            continue
+        if value == EXTENT_MARKER:
+            return f'header word {page} also carries the extent marker'
+        if value != END_OF_CHAIN and not 2 <= value < pages:
+            return f'header word {page} is {value:#05x}, not end-of-chain or a file page'
+    return None
 
 
 def _chain(data, start):
@@ -259,8 +306,11 @@ def _profile(data):
     _refuse(len(data) >= 2 * PAGE and len(data) % PAGE == 0 and data[:4] == b'\x03FIL',
             'unsupported_schema', 'expected a Filer database: whole pages and the FIL header')
     tables = _descriptors(data)
-    _refuse({table['name'] for table in tables} == MEASURED_TABLES, 'unsupported_schema',
+    names = [table['name'] for table in tables]
+    _refuse(set(names) == MEASURED_TABLES, 'unsupported_schema',
             'expected exactly the DBCOLS, LAYOUTS and DATA tables')
+    _refuse(len(names) == len(MEASURED_TABLES), 'duplicate_table_descriptor',
+            'a measured table is declared more than once')
     by_name = {table['name']: table for table in tables}
     columns = _columns(data, by_name['DBCOLS'])
     _refuse(set(columns) == set(MEASURED_TABLES), 'unsupported_schema',
@@ -289,6 +339,8 @@ def _profile(data):
             'invalid_chain', 'a DATA page is shared with another table or the metadata')
     _refuse(not (set(data_pages) & set(index_pages)), 'invalid_chain',
             'a DATA page is also an index page')
+    extent = _extent_problems(data)
+    _refuse(extent is None, 'invalid_extent_marker', extent or '')
     rows = []
     terminators = {}
     for page in data_pages:
@@ -299,6 +351,8 @@ def _profile(data):
                     for row in rows), 'unsupported_schema', 'a row exceeds the column width')
     groups = _groups(data, index_pages)
     populated = [group for group in groups if group['entries']]
+    _refuse(populated == groups[:len(populated)], 'noncontiguous_index_groups',
+            'populated index groups are not contiguous from the first group')
     for group in groups:
         _refuse(len(group['entries']) <= GROUP_CAPACITY, 'unsupported_index_state',
                 f'index group {group["group"]} of page {group["page"]} exceeds '
@@ -317,6 +371,14 @@ def _profile(data):
     _refuse(data_table['next_id'] == FIRST_RECORD_ID + len(rows), 'unsupported_counters',
             'next-ID token is not 16 + live row count')
     by_address = {row['offset']: row for row in rows}
+    data_page_set = set(data_pages)
+    for entry in entries:
+        _refuse(entry['page'] in data_page_set, 'invalid_index_target',
+                f'a tuple names page {entry["page"]}, which is not in the DATA chain')
+        _refuse(0 <= entry['offset'] < PAGE, 'invalid_index_target',
+                f'a tuple names in-page offset {entry["offset"]}, outside the page')
+        _refuse(entry['page'] * PAGE + entry['offset'] in by_address,
+                'invalid_index_target', 'a tuple does not name the start of a row')
     _refuse({entry['page'] * PAGE + entry['offset'] for entry in entries} == set(by_address),
             'unsupported_index_state', 'index entries and physical rows do not correspond '
             'one to one')
@@ -387,7 +449,8 @@ def _set_page_link(data, page, value):
 
 
 def _verify(source, result, *, profile, row, encoded, record_id, data_page, row_offset,
-            tuple_offset, shifted, index_position, appended, expected_appended):
+            tuple_offset, shifted, index_position, appended, expected_appended,
+            expected_links):
     """Re-read the output; it may differ from the source only in owned bytes."""
     page_base = data_page * PAGE
     owned = [(row_offset, row_offset + len(row) + 1),
@@ -410,7 +473,10 @@ def _verify(source, result, *, profile, row, encoded, record_id, data_page, row_
         _refuse(source[last:limit] == result[last:limit], 'writer_verification_failed',
                 'unrelated bytes after the last owned span changed')
     _refuse(result[len(source):] == expected_appended, 'writer_verification_failed',
-            'the appended pages are not the measured shape')
+            'the appended pages are not the planned bytes')
+    for page, value in sorted(expected_links.items()):
+        _refuse(database.page_link(result, page) == value, 'writer_verification_failed',
+                f'header link word {page} is not the planned {value:#05x}')
 
     written = _profile(result)
     _refuse(written['data']['count'] == len(profile['rows']) + 1
@@ -451,8 +517,14 @@ def _verify(source, result, *, profile, row, encoded, record_id, data_page, row_
     _refuse([entry['fields'] for entry in written['rows']
              if entry['offset'] == row_offset] == [encoded], 'writer_verification_failed',
             'the appended fields do not re-read as written')
-    _refuse(len(written['index_pages']) == len(profile['index_pages']) + appended['index_pages'],
-            'writer_verification_failed', 'the index chain did not grow as measured')
+    expected_data = profile['data_pages'] + ([appended['data_page']]
+                                            if appended['data_pages'] else [])
+    expected_index = profile['index_pages'] + ([appended['index_page']]
+                                              if appended['index_pages'] else [])
+    _refuse(written['data_pages'] == expected_data, 'writer_verification_failed',
+            'the DATA chain did not grow as planned')
+    _refuse(written['index_pages'] == expected_index, 'writer_verification_failed',
+            'the index chain did not grow as planned')
     _refuse(database.page_link(result, len(result) // PAGE) == EXTENT_MARKER,
             'writer_verification_failed', 'the extent marker is not at the new file end')
     # Cross-check the established parser where its bounded profile applies: one
@@ -543,13 +615,32 @@ def append_record(source, fields, *, index_position=None):
     at, stop = _set_page_link(data, next_page, EXTENT_MARKER)
     spans.append((at, stop))
 
-    expected = bytes(data[len(original):])
+    # The expected append is built from the planned layout, never copied from the
+    # bytes just written: a wrong routing header, terminator, chain word or extent
+    # position cannot agree with itself here.
+    planned = {}
+    if grows_data:
+        planned[data_page] = row + bytes([ROW_LIST_END]) + bytes(PAGE - len(row) - 1)
+    if grows_index:
+        planned[new_index_page] = (database.INDEX_HEADER + entry
+                                   + bytes(PAGE - INDEX_HEADER_SIZE - INDEX_ENTRY_SIZE))
     appended = {'pages': next_page - pages, 'index_pages': 1 if grows_index else 0,
-                'data_pages': 1 if grows_data else 0, 'spans': spans}
+                'data_pages': 1 if grows_data else 0, 'spans': spans,
+                'data_page': data_page if grows_data else None,
+                'index_page': new_index_page}
+    expected_appended = b''.join(planned[page] for page in sorted(planned))
+    expected_links = {page: database.page_link(original, page) for page in range(pages)}
+    if grows_data:
+        expected_links[profile['data_pages'][-1]] = data_page
+    if grows_index:
+        expected_links[profile['index_pages'][-1]] = new_index_page
+    for page in range(pages, next_page):
+        expected_links[page] = END_OF_CHAIN
+    expected_links[next_page] = EXTENT_MARKER
     result = bytes(data)
     _verify(original, result, profile=profile, row=row, encoded=encoded,
             record_id=record_id, data_page=data_page, row_offset=row_offset,
             tuple_offset=tuple_offset, shifted=shifted,
             index_position=index_position, appended=appended,
-            expected_appended=expected)
+            expected_appended=expected_appended, expected_links=expected_links)
     return result

@@ -16,7 +16,12 @@ from pathlib import Path
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / 'src'))
+
+# Importing this module must not change where ``deskmate_formats`` comes from: a
+# portable test loads it by path, and the run's own origin must answer. A direct
+# script run still resolves the checkout source.
+if __name__ == '__main__':
+    sys.path.insert(0, str(ROOT / 'src'))
 
 from deskmate_formats import database  # noqa: E402
 

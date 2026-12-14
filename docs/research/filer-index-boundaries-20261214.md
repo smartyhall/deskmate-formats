@@ -42,9 +42,10 @@ candidates (42 and 165 records) unchanged.
 | Driver | Logitech Mouse 6.00 at `C:\DOS\MOUSE.COM`, resident, `INT 33h` present |
 | Diagnostic | `MDIAG.COM` `b79d1f13…bf6066`, record advancing before every Filer session |
 | Pointer calibration | completed, per axis, in the readiness session |
-| Controller | `ctl-0239cf90088c`; reviewed installation `a47bb6c`, verified, installed, 14-module closure, `filer_writer.py` the only permitted difference |
+| Controller | `ctl-0239cf90088c`; reviewed installation `a47bb6c`, verified, installed, 14-module closure, `filer_writer.py` the only campaign-permitted difference. CI-OPT-004 changed one packaged module after that installation was built (`supervisor/repository_audit.py`, outside the execution closure); the gate accepts it only at its exact reviewed digest, and the reviewed installation stays the executed controller, so no redeployment was needed. |
 | Schema | QRECORD: DBCOLS, LAYOUTS, DATA; one `FTXT_A` column, kind `K`, 22 bytes; no DATA sort ordinals |
-| Sessions | 2 preflight launches, 18 native trials, 0 held reservations, `--attest-stopped` not used |
+| Sessions | 2 preflight launches, 21 native trial launches (16 growth controls, 4 writer candidates, 1 contract probe), 0 held reservations, `--attest-stopped` not used |
+| Window | Visible emulator window is the launcher default and `--headless` is an explicit caller choice. The sixteen growth trials and the two first-round candidate trials ran headless, as their receipts record; the five 2026-12-14 acceptance and probe sessions ran with a visible window. |
 
 Every trial cloned the same mouse-ready base, re-proved the resident diagnostic
 inside the guest before Filer started, and ended with a verified shutdown and a
@@ -163,7 +164,13 @@ eight-byte rows only.
 shared reader refuses it as `unsupported_layout`. That is a bounded-profile
 limit of the reader, not a defect in the saved files: native Filer reopens and
 counts them, and the writer's own verification reads the same structure with the
-measured grammar. Widening the shared reader would change a module outside this
+measured grammar.
+
+The writer's row framing carries the record identifier in **one byte**, so the
+last record it can number is the 240th (identifier 255). A 241st record would
+need identifier 256 and is refused as `unsupported_record_id`. The limit is the
+identifier width, not a count of 255 live rows: the measured 165-record file
+already numbers records above 127, which is why the shared reader refuses it. Widening the shared reader would change a module outside this
 campaign's permitted writer difference and is left to a separate campaign.
 
 ## Writer change
@@ -226,6 +233,33 @@ Filer on a virtual floppy, opened from the file list, counted and closed:
 | `w-t042` | 42 records, two groups | 42 of 42 | **yes** | 41, 1 |
 | `w-t165` | 165 records, two DATA pages and two index pages | 165 of 165 | **yes** | 41, 41, 41, 41, 1 |
 
+### Targeted acceptance: navigate, save and reopen
+
+Independent review asked for more than open/count/close at the two boundaries.
+Two further candidates were delivered the same way, then navigated, saved,
+reopened, counted again and saved again. Navigation uses the Records menu's own
+accelerators, which the contract probe trial `w-probe-menu` captured from the
+open menu: `Ctrl+F` First, `Ctrl+N` Next, `Ctrl+P` Previous and `Ctrl+L` Last.
+A bare Down key did not move the record in this form and is not used.
+
+| Trial | Candidate | Navigated to | Reopen count | Saved bytes | Groups |
+| --- | --- | --- | --- | --- | --- |
+| `w-t042-nav` | 42 records | `Ctrl+L` reached `R056` (record 42, the only tuple in group 1); `Ctrl+P` reached `R055` (record 41, the last tuple in group 0) | 42 of 42 | equal to the candidate, 8,192 bytes | 41, 1 |
+| `w-t165-nav` | 165 records | `Ctrl+L` reached `R179` (record 165, on index page 9); `Ctrl+P` reached `R178` (record 164, the last tuple on index page 7) | 165 of 165 | equal to the candidate, 10,240 bytes | 41, 41, 41, 41, 1 |
+
+The reopened `w-t165-nav` save is SHA-256
+`d82da16991cfbb22f23921f3e7168a48e68104d456e99f2df525d9a10ad21a30`, the same
+bytes as the native `n-t165` growth save and the candidate. Both acceptance
+sessions ran with a visible emulator window, recorded a verified shutdown and
+released their reservation.
+
+**Correction during the campaign.** The first pair of acceptance sessions could
+not reopen the file: Escape saves and exits Filer to the DOS prompt, so the
+reopen action list typed a file name at DOS. Those two receipts are retained
+privately as `local-results/fr01c/native/attempt1/` and are not used as evidence.
+The reopen step now starts Filer again before opening the database, and the two
+sessions reported above are the corrected runs. No other step changed.
+
 ![Native Filer reports 165 records](/assets/reference/format-fr01c/ui.filer.fr01c-165-record-count.png)
 
 *Native Filer 3.05, trial `n-t165`, 2026-12-14. The message reads "165 records
@@ -250,7 +284,7 @@ and one in group 1, which is where the measured group boundary falls.*
 | Key length does not move either boundary | measured at 4 and 6 characters |
 | Insertion order survives a save; Filer does not collate on close | measured (`n-t042`, `n-t042-desc`) |
 | A full DATA page continues on an appended page | measured at eight-byte rows |
-| The writer reproduces native saves at every measured boundary | measured (15 of 15 byte-identical) |
+| The writer reproduces native saves at every measured boundary | measured (fifteen of sixteen controls byte-identical; the wide-row control is excluded) |
 | Native Filer accepts a writer-built multi-group and multi-page index | measured (`w-t042`, `w-t165`) |
 | A table with sort ordinals is rebuilt into 20-tuple routed chunks because it is routed | hypothesis from two specimens |
 | Other schemas or Filer releases use the same 41-slot groups | unmeasured |
@@ -264,9 +298,14 @@ and one in group 1, which is where the measured group boundary falls.*
 - Growth trials insert through the form; they do not exercise Sort, delete, or
   an in-place index update. Every measurement is of a rebuild on close after
   inserts.
-- Two writer candidates were accepted natively. The fourteen growth trials were
-  verified by byte comparison against the writer's output, not by opening the
-  writer's file in the guest.
+- Twenty-one native trial launches ran: sixteen growth controls, four writer
+  candidates and one contract probe. All four candidates were accepted
+  natively, and the last two were also navigated, saved and reopened. The
+  fifteen matching controls were verified by byte comparison against the
+  writer's output, not by opening the writer's file in the guest; the sixteenth
+  control (wide rows) is excluded because the guest form truncated its values.
+- Navigation was exercised through the Records menu only, at the first, next,
+  previous and last record. Scrolling, Find and Sort were not exercised.
 - The 20-tuple CARMAINT chunking is cited from the earlier committed specimen,
   not re-measured here.
 - The guest form accepted 18 of 22 characters for a typed value, so wide rows
@@ -305,6 +344,7 @@ python tools/audit_repository.py
 #   python experiments/fr01c-filer-index-boundaries/run_trial.py n-t165 \
 #       --preflight local-results/fr01c/native/preflight/mouse-readiness.json \
 #       --controller <id> --token-file <path>
+#   # The launcher shows a visible window by default; add --headless to hide it.
 ```
 
 `candidates.py` rebuilds any measured trial's file from the committed

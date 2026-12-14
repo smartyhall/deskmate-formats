@@ -8,6 +8,7 @@ without needing an emulator: every assertion reads a committed file.
 import importlib.util
 import json
 from pathlib import Path
+import sys
 import unittest
 
 from deskmate_formats import database, filer_writer
@@ -19,14 +20,92 @@ GROUP_CAPACITY = database.INDEX_GROUP_CAPACITY
 
 
 def load(name):
+    """Import one campaign helper by path without changing the run's origin.
+
+    CI installs a wheel and runs this suite from the checkout, so the origin of
+    ``deskmate_formats`` is the installation. A helper that inserted
+    ``<checkout>/src`` would silently replace it, and whether that happened would
+    depend on import order. The path is therefore restored on every exit, so even
+    a helper that fails cannot leak an entry into the run.
+    """
+    saved = list(sys.path)
     spec = importlib.util.spec_from_file_location(f'fr01c_{name}', EXPERIMENT / f'{name}.py')
     module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    try:
+        spec.loader.exec_module(module)
+    finally:
+        sys.path[:] = saved
+    return module
+
+
+def load_path(path, name):
+    """Import one campaign module by path, restoring the path on every exit."""
+    saved = list(sys.path)
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    try:
+        spec.loader.exec_module(module)
+    finally:
+        sys.path[:] = saved
     return module
 
 
 def fixture(name):
     return (FIXTURES / name).read_bytes()
+
+
+class ControllerAllowanceTest(unittest.TestCase):
+    """The approved installation stays the executed controller after #289.
+
+    CI-OPT-004 changed one packaged module after the reviewed installation was
+    built. That module is not in the execution closure, so it cannot change what
+    a launch runs, but its bytes differ from the installation. The gate may
+    accept it only at the exact reviewed digest, and the campaign's writer stays
+    the only permitted difference.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        cls.gate = load_path(
+            ROOT / 'experiments/fr01b-filer-writer-expansion/controller_gate.py',
+            'fr01c_controller_gate')
+
+    def test_the_reviewed_merge_module_is_pinned_to_its_digest(self):
+        relative = 'supervisor/repository_audit.py'
+        pinned = self.gate.REVIEWED_POST_INSTALLATION_MERGES[relative]
+        self.assertEqual(self.gate.sha256_file(ROOT / 'src/deskmate_formats' / relative),
+                         pinned)
+        self.assertEqual(self.gate.reviewed_merge_problems({relative: pinned}), [])
+        self.assertTrue(self.gate.reviewed_merge_problems({relative: '0' * 64}))
+        self.assertEqual(self.gate.reviewed_merge_problems({}), [])
+        self.assertEqual(self.gate.PERMITTED_DIFFERENCES, ('filer_writer.py',))
+
+
+class HelperImportTest(unittest.TestCase):
+    """Loading a campaign helper cannot move the run's package origin.
+
+    The helpers are standalone scripts, so they bootstrap the checkout only for a
+    direct ``python path/to/helper.py`` run. Importing them, which this suite
+    does, must leave ``sys.path`` and the resolved package exactly as they were.
+    """
+
+    def test_every_helper_import_keeps_the_path_and_the_package_origin(self):
+        origin = sys.modules['deskmate_formats'].__file__
+        for name in ('structure', 'candidates', 'make_manifest', 'make_evidence',
+                     'register_images'):
+            with self.subTest(helper=name):
+                before = list(sys.path)
+                module = load(name)
+                self.assertIsNotNone(module)
+                self.assertEqual(sys.path, before,
+                                 f'{name}.py changed sys.path when it was imported')
+                self.assertEqual(sys.modules['deskmate_formats'].__file__, origin)
+
+    def test_each_helper_reads_the_same_bounded_reader_or_writer(self):
+        self.assertIs(load('structure').database, database)
+        self.assertIs(load('candidates').filer_writer, filer_writer)
+        self.assertIs(load('make_manifest').structure.database, database)
+        self.assertIs(load('make_evidence').structure.database, database)
 
 
 class StructureReaderTest(unittest.TestCase):
@@ -183,5 +262,11 @@ class EvidenceTest(unittest.TestCase):
         self.assertEqual(evidence['boundaries']['group_capacity_tuples'], 41)
         self.assertEqual(evidence['boundaries']['second_index_page_threshold_tuples'], 165)
         self.assertEqual(evidence['writer_reproduction']['byte_identical'], 15)
-        self.assertEqual(len(evidence['candidate_acceptance']), 2)
+        self.assertEqual(evidence['writer_reproduction']['controls_compared'], 16)
+        self.assertEqual([entry['trial'] for entry in evidence['candidate_acceptance']],
+                         ['w-t042', 'w-t165', 'w-t042-nav', 'w-t165-nav'])
+        self.assertEqual([entry['trial'] for entry in evidence['contract_probes']],
+                         ['w-probe-menu'])
+        self.assertEqual(evidence['sessions']['reservations_held'], 0)
+        self.assertEqual(evidence['acceptance_navigation']['accelerators']['last'], 'Ctrl+L')
         self.assertIn('not a rule of the Filer allocator', ' '.join(evidence['findings']))

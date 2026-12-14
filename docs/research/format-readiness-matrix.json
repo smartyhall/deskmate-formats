@@ -525,7 +525,8 @@
         "G18-G19 delete-then-insert with no reuse of the freed span",
         "G21 native acceptance of a tool-built record",
         "rq-a0 to rq-a4 preflight-qualified requalification: same native saves byte for byte, proxy-free mouse-ready base",
-        "FR-01C group and page brackets on a mouse-ready base: 19/20/21 and 40/41/42 tuples fill one group to its 41-slot capacity; 79/80/81/82 stay on one index page; 164 tuples fill four groups and 165 allocates a second index page, with a descending-insertion control and a six-character-key control"
+        "FR-01C group and page brackets on a mouse-ready base: 19/20/21 and 40/41/42 tuples fill one group to its 41-slot capacity; 79/80/81/82 stay on one index page; 164 tuples fill four groups and 165 allocates a second index page, with a descending-insertion control and a six-character-key control",
+        "FR-01C targeted writer acceptance: the 42- and 165-record candidates were navigated through the Records menu (Ctrl+L Last, Ctrl+P Previous) across the group and index-page boundaries, saved, reopened and counted unchanged in native Filer 3.05"
       ],
       "known_tools": {
         "readers": [
@@ -549,7 +550,7 @@
         "DMMDSERI/DMMDB resources"
       ],
       "independent_reader": "yes: bounded DMDB schema, rows, indexes and GRAPHICS; accepts QRECORD and the measured page-growth profile, rejects the native shorter sort descriptor",
-      "independent_writer": "bounded: opt-in record appender pinned to the measured QRECORD K-column profile; appends a row and places its tuple at the caller-asserted position, shifts later tuples inside the group, opens the next group when one is full, appends a second DATA page when the row stream fills a page and a second index page when all four 41-tuple groups are full, always leaving every routing key at the sentinel; its output matches fifteen native files byte-for-byte from 2 to 165 records, two of its candidates were opened, counted and re-saved unchanged in native Filer 3.05, and it re-reads and verifies its own output. It refuses unmeasured schemas, declared sort ordinals, key-routed groups, short non-last groups, a position in an earlier group, field types and its own claimed collation. The reader that can read a chained index and identifiers above 127 is this writer's bounded internal reader, not the shared parser",
+      "independent_writer": "bounded: opt-in record appender pinned to the measured QRECORD K-column profile; appends a row and places its tuple at the caller-asserted position, shifts later tuples inside the group, opens the next group when one is full, appends a second DATA page when the row stream fills a page and a second index page when all four 41-tuple groups are full, always leaving every routing key at the sentinel; its output matches fifteen native files byte-for-byte from 2 to 165 records, four of its candidates were opened, counted and re-saved unchanged in native Filer 3.05 and the 42- and 165-record candidates were also navigated across their boundaries, saved and reopened, and it re-reads and verifies its own output against independently derived page, chain and extent bytes. It refuses unmeasured schemas, declared sort ordinals, key-routed groups, short non-last groups, a position in an earlier group, field types and its own claimed collation. The reader that can read a chained index and identifiers above 127 is this writer's bounded internal reader, not the shared parser",
       "known_regions": [
         "LAYOUTS 13-column semantics",
         "DATA records",

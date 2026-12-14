@@ -20,8 +20,12 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-sys.path.insert(0, str(ROOT / 'src'))
-sys.path.insert(0, str(HERE))
+
+# Loading this module must not change where ``deskmate_formats`` comes from: a
+# portable test imports it by path, and in CI the installed wheel is the intended
+# origin. A direct script run still resolves the checkout source.
+if __name__ == '__main__':
+    sys.path.insert(0, str(ROOT / 'src'))
 
 from deskmate_formats import filer_writer  # noqa: E402
 

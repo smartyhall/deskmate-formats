@@ -111,22 +111,44 @@ def boot():
             ('type', 'DESK FILER\n'), ('step', 6000)]
 
 
-def open_database():
+def open_database(*, suffix=''):
     """Start the form editor's file list and open QRECORD.FIL."""
     return [('type', 'QRECORD.FIL'), ('step', 300), ('tap', fr01.DOWN),
-            ('step', 200), ('tap', fr01.ENTER), ('step', 2200), ('shot', 'opened')]
+            ('step', 200), ('tap', fr01.ENTER), ('step', 2200),
+            ('shot', f'opened{suffix}')]
 
 
-def count_records():
+#: Records-menu navigation accelerators, read from the native capture the
+#: contract probe trial `w-probe-menu` saved on 2026-12-14: Ctrl+F First,
+#: Ctrl+N Next, Ctrl+P Previous, Ctrl+L Last. Count has no accelerator, so it
+#: keeps the measured F4 + ten Down + Enter path the growth trials used.
+CTRL = 0x1d
+RECORD_KEYS = {'first': 0x21, 'next': 0x31, 'previous': 0x19, 'last': 0x26}
+
+
+def goto(item, *, settle_ms=900):
+    """Move the open form to a named record through its menu accelerator."""
+    return [('mod', CTRL, RECORD_KEYS[item]), ('step', settle_ms)]
+
+
+def count_records(*, suffix=''):
     """Records -> Count, capture the message, dismiss it."""
     return [('tap', fr01.F4), ('step', 250)] + [('tap', fr01.DOWN)] * 10 + [
-        ('step', 200), ('tap', fr01.ENTER), ('step', 1500), ('shot', 'count'),
+        ('step', 200), ('tap', fr01.ENTER), ('step', 1500), ('shot', f'count{suffix}'),
         ('tap', fr01.ENTER), ('step', 800)]
 
 
-def close_and_save():
+def close_and_save(*, suffix=''):
     """Escape out of the form, which is what makes native Filer rebuild."""
-    return [('tap', fr01.ESC), ('step', 2500), ('shot', 'saved')]
+    return [('tap', fr01.ESC), ('step', 2500), ('shot', f'saved{suffix}')]
+
+
+def navigate(*steps):
+    """Walk the open form to named records and capture each position."""
+    actions = []
+    for item, label in steps:
+        actions += goto(item) + [('shot', label)]
+    return actions
 
 
 def values_for(total, *, width=4, order='ascending'):
@@ -160,17 +182,38 @@ def growth_actions(total, *, width=4, order='ascending'):
     return actions
 
 
-def candidate_actions(name):
-    """Overwrite QRECORD.FIL from A: with a writer candidate, then open it."""
-    return [('step', 22000), ('type', 'VER\n'), ('step', 600), ('shot', 'dos'),
-            ('floppy', 0, 'PENDING'), ('step', 600),
-            (f'type', f'COPY A:\\{name} C:\\DESKMATE\\QRECORD.FIL\n'), ('step', 900),
-            ('type', 'Y\n'), ('step', 1800), ('shot', 'copied'),
-            ('type', 'CD \\DESKMATE\n'), ('step', 300),
-            ('type', 'MDIAG\n'), ('step', 900),
-            ('mousecheck', 'session-preflight'),
-            ('type', 'DESK FILER\n'), ('step', 6000)] + open_database() + \
-           count_records() + close_and_save()
+def candidate_actions(name, *, navigation=None, reopen=False, probe=False):
+    """Deliver a writer candidate to the guest, then exercise it natively.
+
+    The acceptance form opens the candidate, counts it, walks the records the
+    caller names, saves, reopens, counts again and saves. `probe` only opens the
+    candidate and captures the Records menu, so the accelerators above are read
+    from a native capture instead of guessed.
+    """
+    actions = [('step', 22000), ('type', 'VER\n'), ('step', 600), ('shot', 'dos'),
+               ('floppy', 0, 'PENDING'), ('step', 600),
+               (f'type', f'COPY A:\\{name} C:\\DESKMATE\\QRECORD.FIL\n'), ('step', 900),
+               ('type', 'Y\n'), ('step', 1800), ('shot', 'copied'),
+               ('type', 'CD \\DESKMATE\n'), ('step', 300),
+               ('type', 'MDIAG\n'), ('step', 900),
+               ('mousecheck', 'session-preflight'),
+               ('type', 'DESK FILER\n'), ('step', 6000)] + open_database()
+    if probe:
+        return actions + [('tap', fr01.DOWN), ('step', 300), ('tap', fr01.DOWN),
+                          ('step', 500), ('shot', 'down-key'),
+                          ('tap', fr01.F4), ('step', 400), ('shot', 'records-menu'),
+                          ('tap', fr01.ESC), ('step', 600)] + close_and_save()
+    actions += count_records()
+    if navigation:
+        actions += navigate(*navigation)
+    actions += close_and_save()
+    if reopen:
+        # Escape from the form saves the file and exits Filer to the DOS prompt,
+        # so reopening means starting Filer again from C:\DESKMATE.
+        actions += [('type', 'DESK FILER\n'), ('step', 6000)] \
+            + open_database(suffix='-reopened') + count_records(suffix='-reopened') \
+            + close_and_save(suffix='-reopened')
+    return actions
 
 
 TRIALS = {
@@ -203,9 +246,23 @@ def _candidate(total, *, width=4, order='ascending'):
 
 CANDIDATES = {
     # Two groups on one index page: the group boundary the writer now opens.
-    'w-t042': ('QW042.FIL', lambda: _candidate(42)),
+    'w-t042': {'filename': 'QW042.FIL', 'build': lambda: _candidate(42)},
     # Two DATA pages and two index pages: the page boundary the writer now opens.
-    'w-t165': ('QW165.FIL', lambda: _candidate(165)),
+    'w-t165': {'filename': 'QW165.FIL', 'build': lambda: _candidate(165)},
+    # Targeted acceptance: navigate across the group boundary, save and reopen.
+    'w-t042-nav': {'filename': 'QW042N.FIL', 'build': lambda: _candidate(42),
+                   'navigation': (('last', 'navigated-last'),
+                                  ('previous', 'navigated-previous')),
+                   'reopen': True},
+    # Targeted acceptance: navigate across the index and DATA page boundaries.
+    'w-t165-nav': {'filename': 'QW165N.FIL', 'build': lambda: _candidate(165),
+                   'navigation': (('last', 'navigated-last'),
+                                  ('previous', 'navigated-previous')),
+                   'reopen': True},
+    # Contract probe: capture the open Records menu so its item indexes are read
+    # from a native capture. No measurement depends on this trial.
+    'w-probe-menu': {'filename': 'QW165P.FIL', 'build': lambda: _candidate(165),
+                     'probe': True},
 }
 
 
@@ -406,10 +463,10 @@ def mouse_session(client):
 
 
 # ---------------------------------------------------------------- replay
-def replay(machine, actions, shots):
+def replay(machine, actions, shots, port):
     token = machine / 'automation.token'
     records = []
-    with Client(token, port=PORT, timeout=60) as client:
+    with Client(token, port=port, timeout=60) as client:
         client.hold()
         for action in actions:
             kind = action[0]
@@ -542,11 +599,16 @@ def release(reservation, args, reason):
                          controller=args.controller, token=token, reason=reason)
 
 
+def launch_mode(args):
+    """Visible windows are the default; headless is an explicit caller choice."""
+    return 'headless' if getattr(args, 'headless', False) else 'visible'
+
+
 def launch_registered(args):
     return lab_launch.launch(
         None, campaign=args.campaign, controller=args.controller,
         token_file=Path(args.token_file), reservation=args.reservation,
-        instance=args.instance, mode='headless', seed=fr01.SEED, timeout=180)
+        instance=args.instance, mode=launch_mode(args), seed=fr01.SEED, timeout=180)
 
 
 # ---------------------------------------------------------------- analysis
@@ -580,9 +642,12 @@ def write_receipt(receipt, trial):
 def build_trial(name, trial):
     """Resolve the action list and any candidate bytes for a trial."""
     if name in CANDIDATES:
-        filename, builder = CANDIDATES[name]
-        candidate = builder()
-        actions = candidate_actions(filename)
+        entry = CANDIDATES[name]
+        filename = entry['filename']
+        candidate = entry['build']()
+        actions = candidate_actions(filename, navigation=entry.get('navigation'),
+                                    reopen=entry.get('reopen', False),
+                                    probe=entry.get('probe', False))
         return actions, {filename: candidate}
     return growth_actions(trial['total'], width=trial.get('width', 4),
                           order=trial.get('order', 'ascending')), {}
@@ -601,13 +666,16 @@ def main(argv=None):
     parser.add_argument('--instance', default='fr01c-trial')
     parser.add_argument('--port', type=int, default=PORT)
     parser.add_argument('--ttl', type=float, default=1800)
+    parser.add_argument('--headless', action='store_true',
+                        help='run the emulator without a visible window (default: visible)')
     args = parser.parse_args(argv)
+    fr01.PORT = args.port
     if args.list:
         for name, trial in TRIALS.items():
             print(f"{name:12} native growth to {trial['total']} records"
                   f" (width {trial.get('width', 4)})")
-        for name, (filename, _) in CANDIDATES.items():
-            print(f'{name:12} writer candidate {filename}')
+        for name, entry in CANDIDATES.items():
+            print(f"{name:12} writer candidate {entry['filename']}")
         print(f'base={BASE_PARENT}; preflight required: {PREFLIGHT_KIND}')
         return 0
     if not args.trial:
@@ -658,7 +726,7 @@ def main(argv=None):
                          + '\n  '.join(problems))
     actions, candidates = build_trial(args.trial, trial)
     receipt = {'trial': args.trial, 'kind': 'native' if not candidates else 'candidate',
-               'port': args.port, 'branch': branch,
+               'port': args.port, 'window': launch_mode(args), 'branch': branch,
                'preflight': {'path': str(args.preflight.resolve()),
                              'kind': preflight.get('kind'),
                              'version': preflight.get('version'),
@@ -715,7 +783,7 @@ def main(argv=None):
             raise RuntimeError('the launched process identity is uncertain:\n  '
                                + '\n  '.join(problems))
         receipt['launch'] = launched
-        receipt['replay'] = replay(machine, actions, shots)
+        receipt['replay'] = replay(machine, actions, shots, args.port)
     except BaseException as exc:
         receipt['ownership'] = {'shutdown': 'not attempted', 'release': 'held',
                                 'error': f'{type(exc).__name__}: {exc}'}
