@@ -20,7 +20,10 @@ def repository_root():
 
 
 ROOT = repository_root()
-if (ROOT / 'src/deskmate_formats').is_dir():
+# Imported as a module this file must not change sys.path: an import-time
+# insertion of the checkout source would make the origin of deskmate_formats
+# depend on import order. A direct script run still resolves the checkout.
+if __name__ == '__main__' and (ROOT / 'src/deskmate_formats').is_dir():
     sys.path.insert(0, str(ROOT / 'src'))
 from deskmate_formats.supervisor import draw_comparison_audit as draw_audit
 

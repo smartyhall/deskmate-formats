@@ -15,7 +15,8 @@ from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / 'src'))
+# The package comes from the installation (or PYTHONPATH=src); only the tool
+# directory is added, so the origin cannot depend on import order.
 sys.path.insert(0, str(ROOT / 'tools' / 'telecom_lab'))
 
 import pair_modems  # noqa: E402

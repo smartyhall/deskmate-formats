@@ -11,6 +11,7 @@ import importlib.util
 import json
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import types
 import unittest
@@ -25,15 +26,36 @@ FIXTURES = ROOT / 'tests/fixtures/application-generated/filer'
 
 
 def load(name):
-    spec = importlib.util.spec_from_file_location(f'fr01b_{name}', EXPERIMENT / f'{name}.py')
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+    """Load an experiment script without leaking its path setup to other tests.
+
+    These runners put their own directories, and the checkout's ``src``, on
+    ``sys.path`` when they execute. That is right for a script, but a portable
+    test process shares its path with every other module: leaving the checkout
+    first made ``test_lab_provenance`` report a shadow installation, because a
+    checkout copy then preceded the installed controller.
+    """
+    original = list(sys.path)
+    try:
+        spec = importlib.util.spec_from_file_location(f'fr01b_{name}', EXPERIMENT / f'{name}.py')
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+    finally:
+        sys.path[:] = original
 
 
 def two_record_database():
     source = (FIXTURES / 'qrecord-one.fil').read_bytes()
     return filer_writer.append_record(source, ['M9K2'], index_position=1)
+
+
+class ImportPathTest(unittest.TestCase):
+    """A loaded runner must not leave the checkout on the shared import path."""
+
+    def test_loading_a_runner_restores_the_import_path(self):
+        before = list(sys.path)
+        load('run_trial')
+        self.assertEqual(sys.path, before)
 
 
 class ManifestCountTest(unittest.TestCase):

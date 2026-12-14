@@ -17,8 +17,11 @@ performed.
 from pathlib import Path
 import sys
 
+# Imported as a module this file must not change sys.path: an import-time
+# insertion of the checkout source would make the origin of deskmate_formats
+# depend on import order. A direct script run still resolves the checkout.
 _SOURCE = Path(__file__).resolve().parents[1] / 'src'
-if _SOURCE.is_dir() and str(_SOURCE) not in sys.path:
+if __name__ == '__main__' and _SOURCE.is_dir() and str(_SOURCE) not in sys.path:
     sys.path.insert(0, str(_SOURCE))
 
 from deskmate_formats.lab.launcher import *  # noqa: E402,F401,F403

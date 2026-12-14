@@ -47,6 +47,21 @@ The initial supplemental receipt contract (schema version 1) includes:
   and one installation; no independent reproduction by another party; native
   wide-row growth not measured because the guest form truncated its values. Token,
   credit and allowance figures remain unknown and absent rather than inferred.
+- [Portable test origin isolation](freebuff-ci-opt-004-20261213-completion.json)
+  — receipt for the [CI-OPT-004 campaign](../../research/ci-opt-004-test-isolation-20261213.md).
+  Two demonstrated portable-test infrastructure deficiencies are corrected: ten test
+  modules, seven tool modules and one packaged module put `<checkout>/src` on
+  `sys.path` at import, and `test_input_delivery` did it indirectly through
+  `tools/86box_client.py`, which made the origin of `deskmate_formats` depend on
+  import order. A new `tools/check_test_origins.py` imports the inventory by
+  discovery identity and reports the origin: the 173-module inventory is qualified
+  in inventory and reversed order against an installed wheel built from the branch
+  in an isolated virtual environment, and it was not qualified before the fixes. The
+  25-module Draw closure passed 561 tests in four orders, Draw and every other
+  format group still keep the full CI inventory, and `HOSTED_QUALIFIED` is
+  unchanged. Limitation recorded: the empty in-process CLI capture named by the
+  withdrawn Draw record did not reproduce on this host. No hosted run, no laboratory
+  controller change, no emulator and no native experiment.
 - [FR-01B native requalification](freebuff-format-fr01b-filer-writer-expansion-native-requalification.json)
   — receipt for the authorized native run of the
   [Filer writer campaign](../../research/fr01b-requalification-20261213.md#13-native-requalification-results-2026-12-13).

@@ -13,7 +13,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'src'))
+# The package comes from the installation (or PYTHONPATH=src); only the tool
+# directory is added, so the origin cannot depend on import order.
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'tools' / 'telecom_lab'))
 
 import serial_files  # noqa: E402
