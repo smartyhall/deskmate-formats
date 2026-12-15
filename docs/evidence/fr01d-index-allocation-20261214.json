@@ -1,0 +1,1183 @@
+{
+ "schema_version": 1,
+ "campaign": "format-fr01d-filer-index-allocation",
+ "as_of": "2026-12-14",
+ "purpose": "Measure whether a declared DATA sort ordinal changes native Filer index grouping and routing, and exercise conditional Find",
+ "authorization": {
+  "source": "operator, FR-01D campaign instruction, 2026-12-14",
+  "scope": "campaign registration, reservations, the existing mouse-ready baseline, native experimentation, troubleshooting, retries, verified release",
+  "campaign_registered": true,
+  "controller_not_redeployed": true,
+  "reservations_held": 0
+ },
+ "registration": {
+  "campaign": "format-fr01d-filer-index-allocation",
+  "branch": "freebuff/format-FR01D-filer-index-allocation",
+  "base_commit": "8b49faeca62042e351156cc8c3181b7d96f394b9",
+  "base_commit_note": "merge of PR #291, the completed FR-01C campaign",
+  "controller": "ctl-c755bca72229",
+  "controller_token_location": "private file outside every checkout; never printed and not committed"
+ },
+ "environment": {
+  "machine": "Tandy 1000 RSX, i386SX 25 MHz, 4096 KiB, 86Box automation build",
+  "automation": "authenticated loopback socket, port 8794; visible emulator windows by default",
+  "base_trial": "fr01d-mouse-base",
+  "base_parent": "fr01c-mouse-base",
+  "sealed_parent": "rsx-filer-text-20261117-f-clean-one",
+  "base_image_sha256": "ca557599bb0b6b7ef9169d378bab65f8d52c0dcb54f9f797ca49b1f3b31aefa9",
+  "base_machine_sha256": "9fedc830ce2c2e819f36533a92d5bcc729fee15d864c096efad1a0b43c550a54",
+  "sealed_baseline_modified": false
+ },
+ "readiness": {
+  "kind": "fr01d-mouse-readiness",
+  "ok": true,
+  "driver": "Logitech Mouse 6.00",
+  "driver_resident": true,
+  "int33_present": true,
+  "diagnostic_sha256": "b79d1f1379cdde704c2b00c8ca51a837e836476313d0c9969794207c6bbf6066",
+  "pointer_calibration_completed": true,
+  "reused_established_base": true
+ },
+ "profile": {
+  "name": "QRECORD",
+  "tables": [
+   "DBCOLS",
+   "LAYOUTS",
+   "DATA"
+  ],
+  "data_columns": [
+   {
+    "name": "FTXT_A",
+    "kind": "K",
+    "width": 22
+   }
+  ],
+  "control_sort_ordinals": [],
+  "measured_sort_ordinals": [
+   1
+  ],
+  "derivation": "the committed one-record fixture with the token 1 inserted in the DATA descriptor before its 0x01 0x02 terminator and two zero bytes removed from the end of the directory page",
+  "size": 8192,
+  "sha256": "1cd917d9d416defb1e814cac178d9ea51625c2b326cb25985a421ace85001640"
+ },
+ "bracket": [
+  {
+   "trial": "s-t002",
+   "kind": "sequence",
+   "records": 2,
+   "data_sort_ordinals": [
+    1
+   ],
+   "index_pages": [
+    7
+   ],
+   "group_occupancy": [
+    2,
+    0,
+    0,
+    0
+   ],
+   "routes": {
+    "p0g0": "sentinel"
+   },
+   "routes_match_terminal_prefix": {},
+   "data_pages": [
+    6
+   ],
+   "size": 8192,
+   "sha256": "9166f59601beedef09f7876dca4fbc84c3b0502a182046aa2952955e1ff6cb4a",
+   "next_id_token": 18,
+   "window": "visible",
+   "ownership": {
+    "shutdown": "verified",
+    "release": "released"
+   },
+   "emulated_guest_ms": 51017
+  },
+  {
+   "trial": "s-t019",
+   "kind": "sequence",
+   "records": 19,
+   "data_sort_ordinals": [
+    1
+   ],
+   "index_pages": [
+    7
+   ],
+   "group_occupancy": [
+    19,
+    0,
+    0,
+    0
+   ],
+   "routes": {
+    "p0g0": "sentinel"
+   },
+   "routes_match_terminal_prefix": {},
+   "data_pages": [
+    6
+   ],
+   "size": 8192,
+   "sha256": "ec015d932e0973a34e46ae20075a00365759299e6b49da176e2898aeb34ee74a",
+   "next_id_token": 35,
+   "window": "visible",
+   "ownership": {
+    "shutdown": "verified",
+    "release": "released"
+   },
+   "emulated_guest_ms": 71043
+  },
+  {
+   "trial": "s-t020",
+   "kind": "sequence",
+   "records": 20,
+   "data_sort_ordinals": [
+    1
+   ],
+   "index_pages": [
+    7
+   ],
+   "group_occupancy": [
+    20,
+    0,
+    0,
+    0
+   ],
+   "routes": {
+    "p0g0": "sentinel"
+   },
+   "routes_match_terminal_prefix": {},
+   "data_pages": [
+    6
+   ],
+   "size": 8192,
+   "sha256": "089407ac19cf64a63e07efe2ed91f7ee3c61f06eb601e4e2ddfcaecdd7ef5bd7",
+   "next_id_token": 36,
+   "window": "visible",
+   "ownership": {
+    "shutdown": "verified",
+    "release": "released"
+   },
+   "emulated_guest_ms": 72221
+  },
+  {
+   "trial": "s-t021",
+   "kind": "sequence",
+   "records": 21,
+   "data_sort_ordinals": [
+    1
+   ],
+   "index_pages": [
+    7
+   ],
+   "group_occupancy": [
+    21,
+    0,
+    0,
+    0
+   ],
+   "routes": {
+    "p0g0": "sentinel"
+   },
+   "routes_match_terminal_prefix": {},
+   "data_pages": [
+    6
+   ],
+   "size": 8192,
+   "sha256": "fe0363458db131a55fe117a2e5dd38c203325a440467462a65a8bd0eba1a9c9a",
+   "next_id_token": 37,
+   "window": "visible",
+   "ownership": {
+    "shutdown": "verified",
+    "release": "released"
+   },
+   "emulated_guest_ms": 73399
+  },
+  {
+   "trial": "s-t040",
+   "kind": "sequence",
+   "records": 40,
+   "data_sort_ordinals": [
+    1
+   ],
+   "index_pages": [
+    7
+   ],
+   "group_occupancy": [
+    40,
+    0,
+    0,
+    0
+   ],
+   "routes": {
+    "p0g0": "sentinel"
+   },
+   "routes_match_terminal_prefix": {},
+   "data_pages": [
+    6
+   ],
+   "size": 8192,
+   "sha256": "2245eab2e59daf22929c4b6d8b4c996a4a67ddb15c35a2d7da78a8957206ae6c",
+   "next_id_token": 56,
+   "window": "visible",
+   "ownership": {
+    "shutdown": "verified",
+    "release": "released"
+   },
+   "emulated_guest_ms": 95781
+  },
+  {
+   "trial": "s-t041",
+   "kind": "sequence",
+   "records": 41,
+   "data_sort_ordinals": [
+    1
+   ],
+   "index_pages": [
+    7
+   ],
+   "group_occupancy": [
+    41,
+    0,
+    0,
+    0
+   ],
+   "routes": {
+    "p0g0": "sentinel"
+   },
+   "routes_match_terminal_prefix": {},
+   "data_pages": [
+    6
+   ],
+   "size": 8192,
+   "sha256": "44a0a8081b5ad338161a4e303b3d2f450b1480ccc40105b16d0020f5b9ec42fd",
+   "next_id_token": 57,
+   "window": "visible",
+   "ownership": {
+    "shutdown": "verified",
+    "release": "released"
+   },
+   "emulated_guest_ms": 96959
+  },
+  {
+   "trial": "s-t042",
+   "kind": "sequence",
+   "records": 42,
+   "data_sort_ordinals": [
+    1
+   ],
+   "index_pages": [
+    7
+   ],
+   "group_occupancy": [
+    20,
+    22,
+    0,
+    0
+   ],
+   "routes": {
+    "p0g0": "52303334010000000000",
+    "p0g1": "sentinel"
+   },
+   "routes_match_terminal_prefix": {
+    "p0g0": true
+   },
+   "data_pages": [
+    6
+   ],
+   "size": 8192,
+   "sha256": "72b8b81b7d97620106fb5db0330e1a247b2a261b42c03deb945d1d0bf26e2533",
+   "next_id_token": 58,
+   "window": "visible",
+   "ownership": {
+    "shutdown": "verified",
+    "release": "released"
+   },
+   "emulated_guest_ms": 98137
+  },
+  {
+   "trial": "s-t061",
+   "kind": "sequence",
+   "records": 61,
+   "data_sort_ordinals": [
+    1
+   ],
+   "index_pages": [
+    7
+   ],
+   "group_occupancy": [
+    20,
+    41,
+    0,
+    0
+   ],
+   "routes": {
+    "p0g0": "52303334010000000000",
+    "p0g1": "sentinel"
+   },
+   "routes_match_terminal_prefix": {
+    "p0g0": true
+   },
+   "data_pages": [
+    6
+   ],
+   "size": 8192,
+   "sha256": "a48e464fc6980a4874eff3c410ceba15a3fd9fdfa37c261f40927bd917cd8d3b",
+   "next_id_token": 77,
+   "window": "visible",
+   "ownership": {
+    "shutdown": "verified",
+    "release": "released"
+   },
+   "emulated_guest_ms": 120519
+  },
+  {
+   "trial": "s-t062",
+   "kind": "sequence",
+   "records": 62,
+   "data_sort_ordinals": [
+    1
+   ],
+   "index_pages": [
+    7
+   ],
+   "group_occupancy": [
+    20,
+    20,
+    22,
+    0
+   ],
+   "routes": {
+    "p0g0": "52303334010000000000",
+    "p0g1": "52303534010000000000",
+    "p0g2": "sentinel"
+   },
+   "routes_match_terminal_prefix": {
+    "p0g0": true,
+    "p0g1": true
+   },
+   "data_pages": [
+    6
+   ],
+   "size": 8192,
+   "sha256": "ef121f9f54fe765e4f8c3abd55fbd44007ebf957635b16877ff0acb1dc886a79",
+   "next_id_token": 78,
+   "window": "visible",
+   "ownership": {
+    "shutdown": "verified",
+    "release": "released"
+   },
+   "emulated_guest_ms": 121697
+  },
+  {
+   "trial": "s-t079",
+   "kind": "sequence",
+   "records": 79,
+   "data_sort_ordinals": [
+    1
+   ],
+   "index_pages": [
+    7
+   ],
+   "group_occupancy": [
+    20,
+    20,
+    39,
+    0
+   ],
+   "routes": {
+    "p0g0": "52303334010000000000",
+    "p0g1": "52303534010000000000",
+    "p0g2": "sentinel"
+   },
+   "routes_match_terminal_prefix": {
+    "p0g0": true,
+    "p0g1": true
+   },
+   "data_pages": [
+    6
+   ],
+   "size": 8192,
+   "sha256": "d7cf11143ee77ba002c160765bde78e6cb351010809d70009beb3d990724feae",
+   "next_id_token": 95,
+   "window": "visible",
+   "ownership": {
+    "shutdown": "verified",
+    "release": "released"
+   },
+   "emulated_guest_ms": 141723
+  },
+  {
+   "trial": "s-t080",
+   "kind": "sequence",
+   "records": 80,
+   "data_sort_ordinals": [
+    1
+   ],
+   "index_pages": [
+    7
+   ],
+   "group_occupancy": [
+    20,
+    20,
+    40,
+    0
+   ],
+   "routes": {
+    "p0g0": "52303334010000000000",
+    "p0g1": "52303534010000000000",
+    "p0g2": "sentinel"
+   },
+   "routes_match_terminal_prefix": {
+    "p0g0": true,
+    "p0g1": true
+   },
+   "data_pages": [
+    6
+   ],
+   "size": 8192,
+   "sha256": "d4b41640879aba559a45259272e389072dec1cd2537283b5564e9e2587aed333",
+   "next_id_token": 96,
+   "window": "visible",
+   "ownership": {
+    "shutdown": "verified",
+    "release": "released"
+   },
+   "emulated_guest_ms": 142901
+  },
+  {
+   "trial": "s-t081",
+   "kind": "sequence",
+   "records": 81,
+   "data_sort_ordinals": [
+    1
+   ],
+   "index_pages": [
+    7
+   ],
+   "group_occupancy": [
+    20,
+    20,
+    41,
+    0
+   ],
+   "routes": {
+    "p0g0": "52303334010000000000",
+    "p0g1": "52303534010000000000",
+    "p0g2": "sentinel"
+   },
+   "routes_match_terminal_prefix": {
+    "p0g0": true,
+    "p0g1": true
+   },
+   "data_pages": [
+    6
+   ],
+   "size": 8192,
+   "sha256": "997d0c5dcf29512548878d2132eb5ba9514c90cf734c426aa536f7230f2a98e2",
+   "next_id_token": 97,
+   "window": "visible",
+   "ownership": {
+    "shutdown": "verified",
+    "release": "released"
+   },
+   "emulated_guest_ms": 144079
+  },
+  {
+   "trial": "s-t082",
+   "kind": "sequence",
+   "records": 82,
+   "data_sort_ordinals": [
+    1
+   ],
+   "index_pages": [
+    7
+   ],
+   "group_occupancy": [
+    20,
+    20,
+    20,
+    22
+   ],
+   "routes": {
+    "p0g0": "52303334010000000000",
+    "p0g1": "52303534010000000000",
+    "p0g2": "52303734010000000000",
+    "p0g3": "sentinel"
+   },
+   "routes_match_terminal_prefix": {
+    "p0g0": true,
+    "p0g1": true,
+    "p0g2": true
+   },
+   "data_pages": [
+    6
+   ],
+   "size": 8192,
+   "sha256": "0f1f0f7d4872a5d493cb395b83c0c32c0a362629509096ccde983b962d6da752",
+   "next_id_token": 98,
+   "window": "visible",
+   "ownership": {
+    "shutdown": "verified",
+    "release": "released"
+   },
+   "emulated_guest_ms": 145257
+  },
+  {
+   "trial": "s-t101",
+   "kind": "sequence",
+   "records": 101,
+   "data_sort_ordinals": [
+    1
+   ],
+   "index_pages": [
+    7
+   ],
+   "group_occupancy": [
+    20,
+    20,
+    20,
+    41
+   ],
+   "routes": {
+    "p0g0": "52303334010000000000",
+    "p0g1": "52303534010000000000",
+    "p0g2": "52303734010000000000",
+    "p0g3": "sentinel"
+   },
+   "routes_match_terminal_prefix": {
+    "p0g0": true,
+    "p0g1": true,
+    "p0g2": true
+   },
+   "data_pages": [
+    6
+   ],
+   "size": 8192,
+   "sha256": "3700981c20333e10bc7596e5c3033cf41c5ba993f079ccdc55571d0c5df05d4d",
+   "next_id_token": 117,
+   "window": "visible",
+   "ownership": {
+    "shutdown": "verified",
+    "release": "released"
+   },
+   "emulated_guest_ms": 167639
+  },
+  {
+   "trial": "s-t102",
+   "kind": "sequence",
+   "records": 102,
+   "data_sort_ordinals": [
+    1
+   ],
+   "index_pages": [
+    7,
+    8
+   ],
+   "group_occupancy": [
+    20,
+    20,
+    20,
+    20,
+    22,
+    0,
+    0,
+    0
+   ],
+   "routes": {
+    "p0g0": "52303334010000000000",
+    "p0g1": "52303534010000000000",
+    "p0g2": "52303734010000000000",
+    "p0g3": "52303934010000000000",
+    "p1g0": "sentinel"
+   },
+   "routes_match_terminal_prefix": {
+    "p0g0": true,
+    "p0g1": true,
+    "p0g2": true,
+    "p0g3": true
+   },
+   "data_pages": [
+    6
+   ],
+   "size": 9216,
+   "sha256": "e53294066526eb59ccde74d5612d574db95683af1ff0cd4f2614a0a3176bfe08",
+   "next_id_token": 118,
+   "window": "visible",
+   "ownership": {
+    "shutdown": "verified",
+    "release": "released"
+   },
+   "emulated_guest_ms": 168817
+  }
+ ],
+ "key_controls": [
+  {
+   "trial": "s-t021-dup",
+   "kind": "duplicate",
+   "records": 21,
+   "data_sort_ordinals": [
+    1
+   ],
+   "index_pages": [
+    7
+   ],
+   "group_occupancy": [
+    21,
+    0,
+    0,
+    0
+   ],
+   "routes": {
+    "p0g0": "sentinel"
+   },
+   "routes_match_terminal_prefix": {},
+   "data_pages": [
+    6
+   ],
+   "size": 8192,
+   "sha256": "c4bf533f5014c2eda1d58671c538a70176581988f6bbf77aa31d697ffca3208f",
+   "next_id_token": 37,
+   "window": "visible",
+   "ownership": {
+    "shutdown": "verified",
+    "release": "released"
+   },
+   "emulated_guest_ms": 73639
+  },
+  {
+   "trial": "s-t042-dup",
+   "kind": "duplicate",
+   "records": 42,
+   "data_sort_ordinals": [
+    1
+   ],
+   "index_pages": [
+    7
+   ],
+   "group_occupancy": [
+    21,
+    21,
+    0,
+    0
+   ],
+   "routes": {
+    "p0g0": "4455504c010000000000",
+    "p0g1": "sentinel"
+   },
+   "routes_match_terminal_prefix": {
+    "p0g0": true
+   },
+   "data_pages": [
+    6
+   ],
+   "size": 8192,
+   "sha256": "649a300353a414252369c2d4228b82526ab5923a2d68b25c3a7bfc589b49c311",
+   "next_id_token": 58,
+   "window": "visible",
+   "ownership": {
+    "shutdown": "verified",
+    "release": "released"
+   },
+   "emulated_guest_ms": 98629
+  },
+  {
+   "trial": "s-t021-prefix",
+   "kind": "prefix",
+   "records": 21,
+   "data_sort_ordinals": [
+    1
+   ],
+   "index_pages": [
+    7
+   ],
+   "group_occupancy": [
+    21,
+    0,
+    0,
+    0
+   ],
+   "routes": {
+    "p0g0": "sentinel"
+   },
+   "routes_match_terminal_prefix": {},
+   "data_pages": [
+    6
+   ],
+   "size": 8192,
+   "sha256": "aeedea0b3f086d0abf1ff5506d55e9ec1c5df12262b47060c24f5f2b3fb73f58",
+   "next_id_token": 37,
+   "window": "visible",
+   "ownership": {
+    "shutdown": "verified",
+    "release": "released"
+   },
+   "emulated_guest_ms": 75339
+  },
+  {
+   "trial": "s-t042-prefix",
+   "kind": "prefix",
+   "records": 42,
+   "data_sort_ordinals": [
+    1
+   ],
+   "index_pages": [
+    7
+   ],
+   "group_occupancy": [
+    20,
+    22,
+    0,
+    0
+   ],
+   "routes": {
+    "p0g0": "50524531380100000000",
+    "p0g1": "sentinel"
+   },
+   "routes_match_terminal_prefix": {
+    "p0g0": true
+   },
+   "data_pages": [
+    6
+   ],
+   "size": 8192,
+   "sha256": "a71860965e7c7a88cb8d62881067685e49279b97aea08c77ab8bb6ba0248d638",
+   "next_id_token": 58,
+   "window": "visible",
+   "ownership": {
+    "shutdown": "verified",
+    "release": "released"
+   },
+   "emulated_guest_ms": 102114
+  }
+ ],
+ "attempts": [
+  {
+   "trial": "p-sort-dialog",
+   "kind": "sequence",
+   "records": 21,
+   "data_sort_ordinals": [],
+   "index_pages": [
+    7
+   ],
+   "group_occupancy": [
+    21,
+    0,
+    0,
+    0
+   ],
+   "routes": {
+    "p0g0": "sentinel"
+   },
+   "routes_match_terminal_prefix": {},
+   "data_pages": [
+    6
+   ],
+   "size": 8192,
+   "sha256": "cf6c6bb627353566c0df74638c4848614564cfca234260e6a264d90ff57a3942",
+   "next_id_token": 37,
+   "window": "visible",
+   "ownership": {
+    "shutdown": "verified",
+    "release": "released"
+   },
+   "emulated_guest_ms": 68345
+  },
+  {
+   "trial": "u-t021-sorted",
+   "kind": "sequence",
+   "records": 21,
+   "data_sort_ordinals": [],
+   "index_pages": [
+    7
+   ],
+   "group_occupancy": [
+    21,
+    0,
+    0,
+    0
+   ],
+   "routes": {
+    "p0g0": "sentinel"
+   },
+   "routes_match_terminal_prefix": {},
+   "data_pages": [
+    6
+   ],
+   "size": 8192,
+   "sha256": "cf6c6bb627353566c0df74638c4848614564cfca234260e6a264d90ff57a3942",
+   "next_id_token": 37,
+   "window": "visible",
+   "ownership": {
+    "shutdown": "verified",
+    "release": "released"
+   },
+   "emulated_guest_ms": 75581
+  },
+  {
+   "trial": "u-t042-sorted",
+   "kind": "sequence",
+   "records": 42,
+   "data_sort_ordinals": [],
+   "index_pages": [
+    7
+   ],
+   "group_occupancy": [
+    41,
+    1,
+    0,
+    0
+   ],
+   "routes": {
+    "p0g0": "sentinel",
+    "p0g1": "sentinel"
+   },
+   "routes_match_terminal_prefix": {},
+   "data_pages": [
+    6
+   ],
+   "size": 8192,
+   "sha256": "3e4f75afec6933f806da9b8e04e4ee5a416b2cea76546d8d86f546412d4441d3",
+   "next_id_token": 58,
+   "window": "visible",
+   "ownership": {
+    "shutdown": "verified",
+    "release": "released"
+   },
+   "emulated_guest_ms": 100319
+  },
+  {
+   "trial": "u-t042-sorted2",
+   "kind": "sequence",
+   "records": 42,
+   "data_sort_ordinals": [],
+   "index_pages": [
+    7
+   ],
+   "group_occupancy": [
+    41,
+    1,
+    0,
+    0
+   ],
+   "routes": {
+    "p0g0": "sentinel",
+    "p0g1": "sentinel"
+   },
+   "routes_match_terminal_prefix": {},
+   "data_pages": [
+    6
+   ],
+   "size": 8192,
+   "sha256": "3e4f75afec6933f806da9b8e04e4ee5a416b2cea76546d8d86f546412d4441d3",
+   "next_id_token": 58,
+   "window": "visible",
+   "ownership": {
+    "shutdown": "verified",
+    "release": "released"
+   },
+   "emulated_guest_ms": 103639
+  },
+  {
+   "trial": "u-t042-sorted3",
+   "kind": "sequence",
+   "records": 42,
+   "data_sort_ordinals": [],
+   "index_pages": [
+    7
+   ],
+   "group_occupancy": [
+    41,
+    1,
+    0,
+    0
+   ],
+   "routes": {
+    "p0g0": "sentinel",
+    "p0g1": "sentinel"
+   },
+   "routes_match_terminal_prefix": {},
+   "data_pages": [
+    6
+   ],
+   "size": 8192,
+   "sha256": "3e4f75afec6933f806da9b8e04e4ee5a416b2cea76546d8d86f546412d4441d3",
+   "next_id_token": 58,
+   "window": "visible",
+   "ownership": {
+    "shutdown": "verified",
+    "release": "released"
+   },
+   "emulated_guest_ms": 103403
+  },
+  {
+   "trial": "p-sort-right",
+   "kind": "sequence",
+   "records": 42,
+   "data_sort_ordinals": [],
+   "index_pages": [
+    7
+   ],
+   "group_occupancy": [
+    41,
+    1,
+    0,
+    0
+   ],
+   "routes": {
+    "p0g0": "sentinel",
+    "p0g1": "sentinel"
+   },
+   "routes_match_terminal_prefix": {},
+   "data_pages": [
+    6
+   ],
+   "size": 8192,
+   "sha256": "3e4f75afec6933f806da9b8e04e4ee5a416b2cea76546d8d86f546412d4441d3",
+   "next_id_token": 58,
+   "window": "visible",
+   "ownership": {
+    "shutdown": "verified",
+    "release": "released"
+   },
+   "emulated_guest_ms": 100763
+  },
+  {
+   "trial": "u-t021-sort",
+   "kind": "sequence",
+   "records": 21,
+   "data_sort_ordinals": [],
+   "index_pages": [
+    7
+   ],
+   "group_occupancy": [
+    21,
+    0,
+    0,
+    0
+   ],
+   "routes": {
+    "p0g0": "sentinel"
+   },
+   "routes_match_terminal_prefix": {},
+   "data_pages": [
+    6
+   ],
+   "size": 8192,
+   "sha256": "cf6c6bb627353566c0df74638c4848614564cfca234260e6a264d90ff57a3942",
+   "next_id_token": 37,
+   "window": "visible",
+   "ownership": {
+    "shutdown": "verified",
+    "release": "released"
+   },
+   "emulated_guest_ms": 68341
+  },
+  {
+   "trial": "u-t042-sort",
+   "kind": "sequence",
+   "records": 42,
+   "data_sort_ordinals": [],
+   "index_pages": [
+    7
+   ],
+   "group_occupancy": [
+    41,
+    1,
+    0,
+    0
+   ],
+   "routes": {
+    "p0g0": "sentinel",
+    "p0g1": "sentinel"
+   },
+   "routes_match_terminal_prefix": {},
+   "data_pages": [
+    6
+   ],
+   "size": 8192,
+   "sha256": "3e4f75afec6933f806da9b8e04e4ee5a416b2cea76546d8d86f546412d4441d3",
+   "next_id_token": 58,
+   "window": "visible",
+   "ownership": {
+    "shutdown": "verified",
+    "release": "released"
+   },
+   "emulated_guest_ms": 93079
+  },
+  {
+   "trial": "f-equal",
+   "kind": "conditional-find",
+   "records": 21,
+   "data_sort_ordinals": [
+    1
+   ],
+   "index_pages": [
+    7
+   ],
+   "group_occupancy": [
+    21,
+    0,
+    0,
+    0
+   ],
+   "routes": {
+    "p0g0": "sentinel"
+   },
+   "routes_match_terminal_prefix": {},
+   "data_pages": [
+    6
+   ],
+   "size": 8192,
+   "sha256": "fe0363458db131a55fe117a2e5dd38c203325a440467462a65a8bd0eba1a9c9a",
+   "next_id_token": 37,
+   "window": "visible",
+   "ownership": {
+    "shutdown": "verified",
+    "release": "released"
+   },
+   "emulated_guest_ms": 62006
+  },
+  {
+   "trial": "p-find-tab",
+   "kind": "conditional-find",
+   "records": 21,
+   "data_sort_ordinals": [
+    1
+   ],
+   "index_pages": [
+    7
+   ],
+   "group_occupancy": [
+    21,
+    0,
+    0,
+    0
+   ],
+   "routes": {
+    "p0g0": "sentinel"
+   },
+   "routes_match_terminal_prefix": {},
+   "data_pages": [
+    6
+   ],
+   "size": 8192,
+   "sha256": "fe0363458db131a55fe117a2e5dd38c203325a440467462a65a8bd0eba1a9c9a",
+   "next_id_token": 37,
+   "window": "visible",
+   "ownership": {
+    "shutdown": "verified",
+    "release": "released"
+   },
+   "emulated_guest_ms": 63262
+  },
+  {
+   "trial": "p-find-edit",
+   "kind": "conditional-find",
+   "records": 21,
+   "data_sort_ordinals": [
+    1
+   ],
+   "index_pages": [
+    7
+   ],
+   "group_occupancy": [
+    21,
+    0,
+    0,
+    0
+   ],
+   "routes": {
+    "p0g0": "sentinel"
+   },
+   "routes_match_terminal_prefix": {},
+   "data_pages": [
+    6
+   ],
+   "size": 8192,
+   "sha256": "fe0363458db131a55fe117a2e5dd38c203325a440467462a65a8bd0eba1a9c9a",
+   "next_id_token": 37,
+   "window": "visible",
+   "ownership": {
+    "shutdown": "verified",
+    "release": "released"
+   },
+   "emulated_guest_ms": 62376
+  }
+ ],
+ "sort_invocation": {
+  "dialog": "Records -> Sort opened natively at 640x480",
+  "measured": "opening Sort and confirming with an empty Sort Order adds no ordinal and does not re-chunk a 42-record table",
+  "blocked": "no tested pointer or keyboard path added a key to Sort Order; Enter activates the default OK",
+  "attempts": [
+   "p-sort-dialog",
+   "u-t021-sorted",
+   "u-t042-sorted",
+   "u-t042-sorted2",
+   "u-t042-sorted3",
+   "p-sort-right"
+  ],
+  "not_measured": "the effect of a completed Sort on a key"
+ },
+ "conditional_find": {
+  "dialog": "Records -> Find opened; operator list readable",
+  "pointer_operator_selection": "measured: a first click focuses a radio and a second click selects it",
+  "expected": [
+   {
+    "predicate": "FTXT_A Equal R020",
+    "expected_matches": 1,
+    "total": 21
+   }
+  ],
+  "actual_selected": null,
+  "actual_note": "the predicate was not executed because no tested path entered text into the value field",
+  "attempts": [
+   "f-equal",
+   "p-find-tab",
+   "p-find-edit"
+  ],
+  "blocker": "text entry into the Find value fields has no qualified path"
+ },
+ "boundaries": {
+  "group_capacity_tuples": 41,
+  "split_group_tuples": 20,
+  "split_rule": "a full routed group splits 20 / 21 when a new tuple must open the next group; the new tuple joins the moved 21",
+  "second_index_page_tuples_sorted": 102,
+  "second_index_page_tuples_control": 165,
+  "route_rule": "the ten-byte native prefix of the group terminal tuple key, including the 0x01 separator and zero padding; the last populated group stays sentinel"
+ },
+ "accounting": {
+  "launches": 33,
+  "measured_sessions": 30,
+  "measured_sessions_ms": 2962024,
+  "preflight_sessions": 1,
+  "preflight_ms": 31759,
+  "recorded_total_ms": 2993783,
+  "failures": 2,
+  "note": "The two harness-failure sessions stopped before their action lists completed, so their guest time is not recorded. The launch count includes the readiness session, every measured session and both failures. The registry holds no reservation after the campaign."
+ },
+ "findings": [
+  "Declaring a DATA sort ordinal alone does not cause 20-tuple grouping.",
+  "The 20-tuple groups appear when a full 41-slot routed group splits, not at a chunk boundary.",
+  "Equal keys split at the median of the equal run (21/21 at 42 records).",
+  "A finite route is the terminal tuple key prefix, not a shorter shared prefix.",
+  "The sorted profile allocates its second index page at 102 tuples; the control allocates it at 165.",
+  "A declared ordinal collates inserts; equal keys are ordered newest first.",
+  "Conditional Find remains blocked at predicate text entry.",
+  "A completed Sort on a key was not measured; the empty-order confirmation changes nothing."
+ ],
+ "limitations": [
+  "One installation, one one-column K schema, one declared ordinal.",
+  "The split is measured on a rebuild at close after form inserts.",
+  "The sorted profile is a tool-derived synthetic specimen.",
+  "No deletion, numeric schema, wide row or multi-level sort ordinal was exercised.",
+  "Conditional Find and a completed Sort are blocked; their counts and effects are not claimed.",
+  "Two harness-failure sessions did not complete their action lists; their guest time is not recorded."
+ ],
+ "publication": {
+  "fixtures": "tests/fixtures/application-generated/filer/qrecord-sorted-*-20261214.fil",
+  "manifest": "tests/fixtures/application-generated/manifest.json",
+  "captures": "website/src/assets/reference/format-fr01d/",
+  "grant": "standing synthetic-research and documentary-image permissions; no commercial media and no personal data"
+ }
+}

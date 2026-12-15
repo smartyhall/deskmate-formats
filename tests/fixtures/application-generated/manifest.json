@@ -6343,6 +6343,194 @@
         "sentinel",
         "sentinel"
       ]
+    },
+    {
+      "path": "filer/qrecord-sorted-42-20261214.fil",
+      "size": 8192,
+      "sha256": "72b8b81b7d97620106fb5db0330e1a247b2a261b42c03deb945d1d0bf26e2533",
+      "application": "Tandy DeskMate Filer / Form Setup",
+      "version": "DeskMate 3.05.00",
+      "experiment": "2026-12-14 FR-01D sorted routed-index allocation measurement",
+      "origin": "Native Filer 3.05 save of a QRECORD-schema database whose DATA descriptor declares sort ordinal 1, grown one record at a time through the form on a disposable campaign-owned clone of the FR-01C mouse-ready base. the 42nd tuple makes the full 41-slot routed group split at 20 tuples, leaving 22 in the open group, and the first finite route R034 is the terminal tuple prefix. Records -> Count showed 42 selected out of 42 in the file.",
+      "expected_content": "One index page, groups 20 and 22, route R034 then the sentinel",
+      "generation_method": "experiments/fr01d-filer-index-allocation/run_trial.py s-t042 with the mouse-readiness receipt consumed; the delivered one-record profile was profiles.build_one() and the values were typed in insertion order. The committed bytes are the extracted DESKMATE/QRECORD.FIL, unmodified.",
+      "evidence_class": "Native Filer save of synthetic test records",
+      "synthetic_data": true,
+      "native_saved": true,
+      "preflight": "version-1 measured receipt read by this campaign: resident C:\\DOS\\MOUSE.COM driver, INT 33h present, advancing MDIAG.COM record and a completed per-axis pointer calibration",
+      "campaign": "format-fr01d-filer-index-allocation",
+      "source_path": "filer/qrecord-one.fil",
+      "source_sha256": "8d9ed82cf8526fb833f4df8689184905905d40cd8b8c3c5925cbf10336ff1476",
+      "delivered_profile": {
+        "derivation": "qrecord-one.fil with the token 1 added to the DATA descriptor and two zero bytes removed from the directory page end",
+        "sha256": "1cd917d9d416defb1e814cac178d9ea51625c2b326cb25985a421ace85001640"
+      },
+      "records_total": 42,
+      "records_selected": 42,
+      "native_count_observation": "Records -> Count showed 42 selected out of 42",
+      "data_sort_ordinals": [
+        1
+      ],
+      "index_tuples": 42,
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        20,
+        22,
+        0,
+        0
+      ],
+      "routing_keys": [
+        "52303334010000000000",
+        "sentinel",
+        "sentinel",
+        "sentinel"
+      ]
+    },
+    {
+      "path": "filer/qrecord-sorted-82-20261214.fil",
+      "size": 8192,
+      "sha256": "0f1f0f7d4872a5d493cb395b83c0c32c0a362629509096ccde983b962d6da752",
+      "application": "Tandy DeskMate Filer / Form Setup",
+      "version": "DeskMate 3.05.00",
+      "experiment": "2026-12-14 FR-01D sorted routed-index allocation measurement",
+      "origin": "Native Filer 3.05 save of a QRECORD-schema database whose DATA descriptor declares sort ordinal 1, grown one record at a time through the form on a disposable campaign-owned clone of the FR-01C mouse-ready base. a fourth routed group opens at 82 tuples after three splits, so four groups of 20 to 22 fit one page. Records -> Count showed 82 selected out of 82 in the file.",
+      "expected_content": "One index page, groups 20/20/20/22, routes R034, R054, R074 then the sentinel",
+      "generation_method": "experiments/fr01d-filer-index-allocation/run_trial.py s-t082 with the mouse-readiness receipt consumed; the delivered one-record profile was profiles.build_one() and the values were typed in insertion order. The committed bytes are the extracted DESKMATE/QRECORD.FIL, unmodified.",
+      "evidence_class": "Native Filer save of synthetic test records",
+      "synthetic_data": true,
+      "native_saved": true,
+      "preflight": "version-1 measured receipt read by this campaign: resident C:\\DOS\\MOUSE.COM driver, INT 33h present, advancing MDIAG.COM record and a completed per-axis pointer calibration",
+      "campaign": "format-fr01d-filer-index-allocation",
+      "source_path": "filer/qrecord-one.fil",
+      "source_sha256": "8d9ed82cf8526fb833f4df8689184905905d40cd8b8c3c5925cbf10336ff1476",
+      "delivered_profile": {
+        "derivation": "qrecord-one.fil with the token 1 added to the DATA descriptor and two zero bytes removed from the directory page end",
+        "sha256": "1cd917d9d416defb1e814cac178d9ea51625c2b326cb25985a421ace85001640"
+      },
+      "records_total": 82,
+      "records_selected": 82,
+      "native_count_observation": "Records -> Count showed 82 selected out of 82",
+      "data_sort_ordinals": [
+        1
+      ],
+      "index_tuples": 82,
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        20,
+        20,
+        20,
+        22
+      ],
+      "routing_keys": [
+        "52303334010000000000",
+        "52303534010000000000",
+        "52303734010000000000",
+        "sentinel"
+      ]
+    },
+    {
+      "path": "filer/qrecord-sorted-42-dup-20261214.fil",
+      "size": 8192,
+      "sha256": "649a300353a414252369c2d4228b82526ab5923a2d68b25c3a7bfc589b49c311",
+      "application": "Tandy DeskMate Filer / Form Setup",
+      "version": "DeskMate 3.05.00",
+      "experiment": "2026-12-14 FR-01D sorted routed-index allocation measurement",
+      "origin": "Native Filer 3.05 save of a QRECORD-schema database whose DATA descriptor declares sort ordinal 1, grown one record at a time through the form on a disposable campaign-owned clone of the FR-01C mouse-ready base. 42 identical keys split at 21 and 21, so the split follows the equal run rather than a fixed 20-tuple count. Records -> Count showed 42 selected out of 42 in the file.",
+      "expected_content": "One index page, groups 21 and 21, route DUPL then the sentinel",
+      "generation_method": "experiments/fr01d-filer-index-allocation/run_trial.py s-t042-dup with the mouse-readiness receipt consumed; the delivered one-record profile was profiles.build_one() and the values were typed in insertion order. The committed bytes are the extracted DESKMATE/QRECORD.FIL, unmodified.",
+      "evidence_class": "Native Filer save of synthetic test records",
+      "synthetic_data": true,
+      "native_saved": true,
+      "preflight": "version-1 measured receipt read by this campaign: resident C:\\DOS\\MOUSE.COM driver, INT 33h present, advancing MDIAG.COM record and a completed per-axis pointer calibration",
+      "campaign": "format-fr01d-filer-index-allocation",
+      "source_path": "filer/qrecord-one.fil",
+      "source_sha256": "8d9ed82cf8526fb833f4df8689184905905d40cd8b8c3c5925cbf10336ff1476",
+      "delivered_profile": {
+        "derivation": "qrecord-one.fil with the token 1 added to the DATA descriptor and two zero bytes removed from the directory page end",
+        "sha256": "1cd917d9d416defb1e814cac178d9ea51625c2b326cb25985a421ace85001640"
+      },
+      "records_total": 42,
+      "records_selected": 42,
+      "native_count_observation": "Records -> Count showed 42 selected out of 42",
+      "data_sort_ordinals": [
+        1
+      ],
+      "index_tuples": 42,
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        21,
+        21,
+        0,
+        0
+      ],
+      "routing_keys": [
+        "4455504c010000000000",
+        "sentinel",
+        "sentinel",
+        "sentinel"
+      ]
+    },
+    {
+      "path": "filer/qrecord-sorted-42-prefix-20261214.fil",
+      "size": 8192,
+      "sha256": "a71860965e7c7a88cb8d62881067685e49279b97aea08c77ab8bb6ba0248d638",
+      "application": "Tandy DeskMate Filer / Form Setup",
+      "version": "DeskMate 3.05.00",
+      "experiment": "2026-12-14 FR-01D sorted routed-index allocation measurement",
+      "origin": "Native Filer 3.05 save of a QRECORD-schema database whose DATA descriptor declares sort ordinal 1, grown one record at a time through the form on a disposable campaign-owned clone of the FR-01C mouse-ready base. 20 keys sharing the PRE prefix keep the whole terminal key PRE18 in the route, not the shorter shared prefix. Records -> Count showed 42 selected out of 42 in the file.",
+      "expected_content": "One index page, groups 20 and 22, route PRE18 then the sentinel",
+      "generation_method": "experiments/fr01d-filer-index-allocation/run_trial.py s-t042-prefix with the mouse-readiness receipt consumed; the delivered one-record profile was profiles.build_one() and the values were typed in insertion order. The committed bytes are the extracted DESKMATE/QRECORD.FIL, unmodified.",
+      "evidence_class": "Native Filer save of synthetic test records",
+      "synthetic_data": true,
+      "native_saved": true,
+      "preflight": "version-1 measured receipt read by this campaign: resident C:\\DOS\\MOUSE.COM driver, INT 33h present, advancing MDIAG.COM record and a completed per-axis pointer calibration",
+      "campaign": "format-fr01d-filer-index-allocation",
+      "source_path": "filer/qrecord-one.fil",
+      "source_sha256": "8d9ed82cf8526fb833f4df8689184905905d40cd8b8c3c5925cbf10336ff1476",
+      "delivered_profile": {
+        "derivation": "qrecord-one.fil with the token 1 added to the DATA descriptor and two zero bytes removed from the directory page end",
+        "sha256": "1cd917d9d416defb1e814cac178d9ea51625c2b326cb25985a421ace85001640"
+      },
+      "records_total": 42,
+      "records_selected": 42,
+      "native_count_observation": "Records -> Count showed 42 selected out of 42",
+      "data_sort_ordinals": [
+        1
+      ],
+      "index_tuples": 42,
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        20,
+        22,
+        0,
+        0
+      ],
+      "routing_keys": [
+        "50524531380100000000",
+        "sentinel",
+        "sentinel",
+        "sentinel"
+      ]
     }
   ]
 }

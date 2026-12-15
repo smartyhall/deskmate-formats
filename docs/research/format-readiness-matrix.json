@@ -526,7 +526,11 @@
         "G21 native acceptance of a tool-built record",
         "rq-a0 to rq-a4 preflight-qualified requalification: same native saves byte for byte, proxy-free mouse-ready base",
         "FR-01C group and page brackets on a mouse-ready base: 19/20/21 and 40/41/42 tuples fill one group to its 41-slot capacity; 79/80/81/82 stay on one index page; 164 tuples fill four groups and 165 allocates a second index page, with a descending-insertion control and a six-character-key control",
-        "FR-01C targeted writer acceptance: the 42- and 165-record candidates were navigated through the Records menu (Ctrl+L Last, Ctrl+P Previous) across the group and index-page boundaries, saved, reopened and counted unchanged in native Filer 3.05"
+        "FR-01C targeted writer acceptance: the 42- and 165-record candidates were navigated through the Records menu (Ctrl+L Last, Ctrl+P Previous) across the group and index-page boundaries, saved, reopened and counted unchanged in native Filer 3.05",
+        "FR-01D declared-ordinal bracket on a tool-derived sorted profile (DATA descriptor carries sort ordinal 1): 2, 19, 20, 21, 40 and 41 records stay one group; 42 splits 20/22, 61 splits 20/41, 62 splits 20/20/22, 79 splits 20/20/39, 82 splits 20/20/20/22, 101 splits 20/20/20/41 and 102 adds a second index page",
+        "FR-01D route controls: 42 duplicate keys split 21/21 with route DUPL; 42 keys sharing a PRE prefix split 20/22 with route PRE18; every finite route equals the ten-byte native prefix of the group's terminal tuple key and the last populated group stays sentinel",
+        "FR-01D explicit Sort: opening Sort and confirming an empty Sort Order on a 42-record sorted profile and on the unsorted control added no ordinal and did not re-chunk the index",
+        "FR-01D conditional Find: the dialog opens and a radio needs a focus click plus a selection click; no tested pointer or keyboard path entered predicate text into a value field, so no selected or total count was measured"
       ],
       "known_tools": {
         "readers": [
@@ -561,7 +565,9 @@
         "LAYOUTS TYPE code placement",
         "GRAPHICS ASCII encoding algorithm",
         "conditional Find operator has no qualified input path (blocked 2026-11-29; the 2026-11-28 pointer facility is the route)",
-        "whether a table that declares DATA sort ordinals keeps the 20-tuple routed groups seen in the 175-record CARMAINT specimen, and why, is a hypothesis from two specimens",
+        "what a filled-group split does on a later deletion or insertion into a routed group (the FR-01D split is measured on the rebuild at close)",
+        "completed Sort with an explicit key has no qualified input path (blocked 2026-12-14)",
+        "the FR-01D 102-record trial's Count dialog rendered an empty message box, so its 102-record total is structural only",
         "record identifiers above 255 live rows are unmeasured in Filer; the container's two-byte typed ID is established by FR-03",
         "PRINT record/report enablement (#54)"
       ],
@@ -573,7 +579,7 @@
         "the shared reader still refuses a chained index and record identifiers above 127, which this writer carries its own bounded reader for",
         "native acceptance rests on one host, one campaign and one harness: the 2026-12-13 requalification repeated the 2026-12-07 saves byte for byte but is not an independent reproduction by another party"
       ],
-      "next_experiment": "drive the Find operator with the qualified pointer facility and record selected/total counts, and compare a table that declares DATA sort ordinals at 20, 21, 41, 42, 80 and 81 tuples against the 41-slot groups measured here",
+      "next_experiment": "enter a Find predicate value with the qualified pointer facility and record the selected and total counts, add a key to Sort Order and measure the re-chunk, and delete from a routed group to see whether the 20-tuple split persists",
       "resources": [
         "exclusive 86Box guest",
         "private F00 baseline and CARMAINT sample"
@@ -592,9 +598,14 @@
         "docs/research/filer-f00-f02.md",
         "docs/research/filer-native-runbook.md",
         "docs/research/graphics-native-20261117.md",
-        "docs/research/filer-native-20261117.md"
+        "docs/research/filer-native-20261117.md",
+        "docs/research/filer-index-boundaries-20261214.md",
+        "docs/evidence/fr01c-index-boundaries-20261214.json",
+        "docs/research/filer-index-allocation-20261214.md",
+        "docs/evidence/fr01d-index-allocation-20261214.json",
+        "tests/fixtures/application-generated/manifest.json"
       ],
-      "uncertainty": "low for the measured single-page lifecycle, allocator and the qualified append shapes; moderate for the index routing rule, conditional Find and record counts above 255",
+      "uncertainty": "low for the measured single-page lifecycle, allocator, the qualified append shapes and the measured 20/21 split of a full routed group with its terminal-key route; moderate for conditional Find, a completed Sort and record counts above 255",
       "readiness": {
         "historical_identification": "repeatable",
         "native_environment": "repeatable",
