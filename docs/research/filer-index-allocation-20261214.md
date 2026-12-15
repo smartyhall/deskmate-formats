@@ -11,6 +11,15 @@ does not repeat its measurements.
 
 Matrix campaign `fr01d-filer-index-allocation`; readiness row `filer.030500`.
 
+> **Superseding note (2026-12-15).** DIALOG-INPUT-001 established the
+> keyboard-only Find and Sort sequences and executed the predicates this
+> campaign recorded as blocked. The blocked claims below are retained as the
+> FR-01D record; see [the dialog-input report](dialog-input-001-20261215.md)
+> for the corrected interaction model. In short: a field and a non-`None`
+> operator are prerequisites, arrow keys move operator focus but Space selects,
+> and the Records menu opens with no item selected (Find is eight Downs, Sort
+> nine, Count ten).
+
 ## Answer in one paragraph
 
 Declaring a DATA sort ordinal does **not**, by itself, cause the 20-tuple

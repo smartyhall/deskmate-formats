@@ -1,0 +1,318 @@
+{
+  "schema_version": 1,
+  "campaign": "dialog-input-001",
+  "as_of": "2026-12-15",
+  "purpose": "Establish keyboard-only Filer Find and Sort sequences, distinguish disabled controls and prerequisite selection from input-delivery failure, map field-dependent Value controls, and classify the mouse-wheel observation.",
+  "authorization": {
+    "source": "operator, DIALOG-INPUT-001 campaign instruction, 2026-12-15",
+    "scope": "campaign registration, reservations, the existing mouse-ready baseline, native experimentation, troubleshooting, retries, verified release",
+    "campaign_registered": true,
+    "controller_not_redeployed": true,
+    "reservations_held": 1
+  },
+  "registration": {
+    "campaign": "dialog-input-001",
+    "branch": "freebuff/native-dialog-input-and-control-activation",
+    "base_commit": "6782245",
+    "base_commit_note": "merge of PR #295 and the FR-01D research",
+    "controller": "ctl-2b1dbae7c72b",
+    "controller_installation_digest": "d47e55d4b0a46ce612a773eff5dbf6cf185580033b891db6accb8aa02144c47b",
+    "controller_token_location": "private file outside every checkout; never printed and not committed"
+  },
+  "environment": {
+    "machine": "Tandy 1000 RSX, i386SX 25 MHz, 4096 KiB, 86Box automation build",
+    "automation": "authenticated loopback socket, port 8797; visible emulator windows by default",
+    "base_trial": "fr01d-mouse-base",
+    "base_image_sha256": "ca557599bb0b6b7ef9169d378bab65f8d52c0dcb54f9f797ca49b1f3b31aefa9",
+    "mouse_driver": "Logitech Mouse Driver V6.00, 1991-07-18, C:\\DOS\\MOUSE.COM",
+    "mouse_type": "ps2",
+    "sealed_baseline_modified": false
+  },
+  "keyboard_map": {
+    "records_menu": {
+      "open": "F4",
+      "initial_selection": "none",
+      "down_positions": {
+        "1": "Add",
+        "2": "Delete...",
+        "8": "Find...",
+        "9": "Sort...",
+        "10": "Count"
+      },
+      "caution": "F4, Down twice, Enter is Delete, not Count. Verify the highlight before Enter."
+    },
+    "find": {
+      "open": "F4, Down x8, Enter",
+      "fields": "Down selects the first field and each further Down selects the next; the list scrolls with arrows",
+      "operators": "Tab or Right moves focus to the group; Up/Down move focus without changing the selected dot; Space selects",
+      "operator_order_from_none_up": [
+        "From... to...",
+        "Greater or equal",
+        "Less or equal",
+        "Not equal",
+        "Equal"
+      ],
+      "value": "Tab reaches the first enabled Value control; a second Value is enabled only for From... to...",
+      "execute": "Enter; wait at least 3000 ms",
+      "count": "F4, Down x10, Enter"
+    },
+    "sort": {
+      "open": "F4, Down x9, Enter",
+      "initial_focus": "Fields list",
+      "tab_order": [
+        "Add to Sort",
+        "OK",
+        "CLEAR"
+      ],
+      "clear": "Tab to CLEAR, Enter",
+      "add": "Down selects a field; Tab to Add to Sort; Enter adds it; focus returns to Fields",
+      "confirm": "Tab to Add to Sort, Tab to OK, Space activates OK",
+      "save": "Escape closes Filer and saves"
+    }
+  },
+  "trials": [
+    {
+      "trial": "verify-find-equal-kbd",
+      "attempt": "verify-find-equal-kbd-20261215T070204Z-3157f6",
+      "reservation": "res-13ea285b2168",
+      "predicate": "FTXT_A Equal R020",
+      "result": "1 records are selected out of the 21 in the file",
+      "saved_sha256": "cf6c6bb627353566c0df74638c4848614564cfca234260e6a264d90ff57a3942",
+      "saved_unchanged": true,
+      "emulated_guest_ms": 61619,
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      }
+    },
+    {
+      "trial": "verify-find-range-kbd",
+      "attempt": "verify-find-range-kbd-20261215T070243Z-76c235",
+      "reservation": "res-b6aec02e4b9a",
+      "predicate": "FTXT_A From R020 to R025",
+      "result": "6 records are selected out of the 21 in the file",
+      "saved_sha256": "cf6c6bb627353566c0df74638c4848614564cfca234260e6a264d90ff57a3942",
+      "saved_unchanged": true,
+      "emulated_guest_ms": 61867,
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      }
+    },
+    {
+      "trial": "verify-carmaint-find",
+      "attempt": "verify-carmaint-find-20261215T072220Z-fe1b93",
+      "reservation": "res-29977f02bd96",
+      "predicate": "Car Equal ZULU7Q9",
+      "result": "1 records are selected out of the 3 in the file",
+      "saved_sha256": "66f8e28b82631ba2211db27665bde0c447e73e99d63b555c854311577ff8c340",
+      "saved_unchanged": true,
+      "emulated_guest_ms": 60602,
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      }
+    },
+    {
+      "trial": "verify-sort-kbd2",
+      "attempt": "verify-sort-kbd2-20261215T072057Z-a4a940",
+      "reservation": "res-1e9e6abeceea",
+      "action": "Sort on FTXT_A",
+      "result": {
+        "records": 42,
+        "sort_ordinals": [
+          1
+        ],
+        "groups": {
+          "p0g0": 21,
+          "p0g1": 21,
+          "p0g2": 0,
+          "p0g3": 0
+        },
+        "keys": [
+          "F7Q9",
+          "R016",
+          "R017",
+          "R018",
+          "R019",
+          "R020",
+          "R021",
+          "R022",
+          "R023",
+          "R024",
+          "R025",
+          "R026",
+          "R027",
+          "R028",
+          "R029",
+          "R030",
+          "R031",
+          "R032",
+          "R033",
+          "R034",
+          "R035",
+          "R036",
+          "R037",
+          "R038",
+          "R039",
+          "R040",
+          "R041",
+          "R042",
+          "R043",
+          "R044",
+          "R045",
+          "R046",
+          "R047",
+          "R048",
+          "R049",
+          "R050",
+          "R051",
+          "R052",
+          "R053",
+          "R054",
+          "R055",
+          "R056"
+        ]
+      },
+      "saved_sha256": "47d25e6c1398053de1b732dd5acad571e61551399cbdf7fa450de7903c2e543e",
+      "emulated_guest_ms": 54661,
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      }
+    },
+    {
+      "trial": "probe-carmaint-types",
+      "attempt": "probe-carmaint-types-20261215T071635Z-98d563",
+      "reservation": "res-9a6988d9c496",
+      "observations": [
+        "Fields list order: Car, Date, Serviced by:, Next Scheduled :, Mileage, Cost, Comments",
+        "Car (K, width 22) showed a wide Value box",
+        "Date (K, width 10) showed a narrow Value box and inserted slashes: 20261105 appeared as 20/26/1105",
+        "Comments (K, width 229) showed a wide Value box",
+        "Next Scheduled : (N, width 10) showed a narrow Value box and accepted AB then 12, displaying AB12"
+      ],
+      "emulated_guest_ms": 75395,
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      }
+    },
+    {
+      "trial": "probe-wheel-mechanism",
+      "attempt": "probe-wheel-mechanism-20261215T072314Z-79c88f",
+      "reservation": "res-0a2730d21b2d",
+      "observations": [
+        "Down x7 moved the Fields selection from Car to Comments and scrolled the list",
+        "PageUp and PageDown did not scroll the Fields list in this test"
+      ],
+      "emulated_guest_ms": 49689,
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      }
+    }
+  ],
+  "failed_attempts": [
+    {
+      "trial": "verify-find-equal-kbd (first attempt)",
+      "attempt": "verify-find-equal-kbd-20261215T070042Z-1222f0",
+      "reservation": "res-b83ebba3fb31",
+      "reason": "F4, Down x2, Enter selected Delete; R020 was removed and the disposable fixture saved with 20 records",
+      "saved_sha256": "8f061c103cfe1ac393f6d44d1b0563890e9715ff9d47f39925630ff6d190259e",
+      "emulated_guest_ms": 59987,
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      }
+    },
+    {
+      "trial": "probe-sort-keyboard",
+      "attempt": "probe-sort-keyboard-20261215T071744Z-0bdf4b",
+      "reservation": "res-28b9f9384a0c",
+      "reason": "one Tab after Add landed on Add, not OK; no sort",
+      "saved_sha256": "da5a12943edaecfd48c4cac287173a0f9eb0affa364f02d882cde0891330f6f3",
+      "saved_unchanged": true,
+      "emulated_guest_ms": 53757,
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      }
+    },
+    {
+      "trial": "verify-sort-kbd",
+      "attempt": "verify-sort-kbd-20261215T071846Z-e61945",
+      "reservation": "res-c9df06ea5e5a",
+      "reason": "same one-Tab error; no sort",
+      "saved_sha256": "da5a12943edaecfd48c4cac287173a0f9eb0affa364f02d882cde0891330f6f3",
+      "saved_unchanged": true,
+      "emulated_guest_ms": 54407,
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      }
+    }
+  ],
+  "mouse_wheel": {
+    "operator_observation": "Fields selector scrolls with the mouse wheel in DOSBox-X on macOS with the installed DOS mouse driver",
+    "laboratory_result": "no wheel event can be injected through the supported 86Box automation socket; the Fields selector scrolls with arrow keys",
+    "driver": "Logitech Mouse Driver V6.00, 1991-07-18; PS/2 and serial strings; no wheel or IntelliMouse support",
+    "device": "86Box mouse_type = ps2; standard three-byte PS/2 protocol, no Z-axis",
+    "protocol": "mouse dx dy buttons only; buttons 1 left, 2 right, 4 middle; no wheel command",
+    "dosbox_x": "mouse_wheel_key converts host wheel movement to arrow, PgUp/PgDn or Ctrl-key presses; true IntelliMouse wheel support is disabled by default",
+    "classification": "most likely DOSBox-X host wheel-to-key conversion plus DeskMate arrow-key handling; not the 1991 driver and not a DeskMate wheel API",
+    "configuration_difference": "DOSBox-X wheel-to-key conversion versus 86Box standard PS/2 plus a wheel-less automation protocol"
+  },
+  "launcher_fix": {
+    "defect": "launch.py passed --lab-ticket and a random ticket as separate argv; a ticket beginning with '-' was parsed as an option by the launcher's argparse before a receipt was written",
+    "source_change": "src/deskmate_formats/lab/launch.py now passes one --lab-ticket=<value> argument",
+    "regression_test": "tests/portable/test_lab_review_corrections.py::AbandonedProcessTests::test_ticket_starting_with_a_dash_is_one_argument",
+    "installed_controller": "not redeployed; reviewed digest d47e55d4...c47b remains the executed controller",
+    "uncertain_reservation": {
+      "reservation": "res-73065ac7db79",
+      "state": "uncertain",
+      "cause": "launch ticket began with '-' and was passed as a separate argument",
+      "disposition": "retained; no attestation or recovery used; port 8796 remains reserved",
+      "guest_time": null,
+      "guest_time_note": "unknown, not zero"
+    }
+  },
+  "fr01d_reconciliation": {
+    "recorded_launches": 33,
+    "recorded_releases": 33,
+    "release_log_entries": 35,
+    "releases_without_surviving_timing_receipts": 3,
+    "unknown_timing_reservations": [
+      "res-4808fb980be9",
+      "res-b71394722bc5",
+      "res-fe19af772e2f"
+    ],
+    "recorded_guest_ms": 2993783,
+    "note": "FR-01D's 33 recorded launches and releases are distinct from the 35 append-only release entries. The three earlier releases have no surviving timing receipt; their guest time is unknown, not zero. This campaign does not overwrite those records."
+  },
+  "findings": [
+    "Find and Sort are keyboard-operable; the earlier failures were disabled controls, missing field/operator prerequisites, and menu or focus navigation errors.",
+    "A field and a non-None operator are required before the Value control accepts text.",
+    "Arrow keys move operator focus but do not change the selected radio; Space selects the focused operator.",
+    "The Records menu opens with no selection; Down x8 is Find, Down x9 is Sort, Down x10 is Count, and Down x2 is Delete.",
+    "The Value control is field-specific in width and edit mask; the CARMAINT N field accepted letters in this dialog.",
+    "The Fields selector scrolls with arrow keys; PageUp/PageDown did not scroll it in this test.",
+    "The mouse-wheel observation is best explained by DOSBox-X wheel-to-key conversion, not by the 1991 driver or DeskMate wheel support.",
+    "The launcher ticket argument bug is fixed in source with a regression test; the installed controller remains at its reviewed digest."
+  ],
+  "limitations": [
+    "One host, one 86Box automation build, one installed controller and one mouse-ready base.",
+    "The operator's DOSBox-X observation was not reproduced on macOS; the configuration difference is recorded.",
+    "The CARMAINT N field did not reject letters; no numeric-only behavior is claimed.",
+    "PageUp and PageDown did not scroll the Fields selector in this test.",
+    "The installed controller was not redeployed; the source fix was not exercised against the installed build.",
+    "One reservation remains uncertain and is retained without attestation or recovery.",
+    "No independent reproduction by another party; no full test suite was run."
+  ],
+  "publication": {
+    "captures": "website/src/assets/reference/dialog-input-001/",
+    "manifest": "website/reference-images.json",
+    "fixtures": "tests/fixtures/application-generated/filer/qrecord-native-group-21-20261214.fil and qrecord-native-group-42-desc-20261214.fil; tests/fixtures/example-derived/filer/carmaint-three-row-20261129.fil",
+    "grant": "standing synthetic-research and example-derived research permissions; no commercial media and no personal data"
+  }
+}

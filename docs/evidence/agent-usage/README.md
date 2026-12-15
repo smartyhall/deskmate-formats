@@ -32,6 +32,18 @@ The initial supplemental receipt contract (schema version 1) includes:
 
 ## Receipts
 
+- [DIALOG-INPUT-001 completion](freebuff-dialog-input-001-20261215-completion.json)
+  — receipt for the [native dialog input campaign](../../research/dialog-input-001-20261215.md).
+  Keyboard-only Filer Find equality and range and a completed Sort are verified;
+  the earlier blocked claims were disabled controls, missing field/operator
+  prerequisites, and menu or focus navigation errors. Measurements are nine
+  cited native sessions (six successful verification/observation sessions and
+  three retained failed attempts) totaling 531,984 ms of recorded guest time,
+  eight published captures, and 58 focused laboratory tests. The launcher ticket
+  argument bug is fixed in source with a regression test; the installed
+  controller was not redeployed. One reservation remains uncertain and is
+  retained without attestation or recovery. Token, credit and allowance figures
+  remain unknown and absent rather than inferred.
 - [Draw CI selection requalification](freebuff-ci-opt-005-20261214-requalification.json)
   — receipt for the [CI-OPT-005 campaign](../../research/ci-opt-005-draw-requalification-20261214.md).
   A disposable stacked draft pull request carries one comment-only Draw change
