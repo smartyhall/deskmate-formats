@@ -48,10 +48,15 @@ The initial supplemental receipt contract (schema version 1) includes:
   changed (adding `test_archival_research_009`) and those three were revalidated
   hosted (PRs #311–#313: 23/156 article, 23/156 metadata, 24/155 prose; 691, 691
   and 698 tests per context; all four contexts green). The metadata consumer scan
-  was hardened for concatenated paths, dynamic templates, directory scans,
-  computed filenames and executable/ambiguous fallbacks. Local installed-wheel
-  origin check qualified 179 modules in both orders; 120 focused CI tests and 19
-  replay cases passed. Zero emulator or native sessions; no paid review.
+  was hardened for concatenated paths, dynamic templates, wildcard patterns
+  without an explicit JSON extension, repository-root directory enumeration,
+  directory scans, computed filenames and executable/ambiguous fallbacks. A
+  disposable metadata-only revalidation PR #315 on frozen base at `c5649c2` (run
+  49637344484) was green in all four contexts with 23 selected and 156 omitted
+  modules, 692 tests per context and the full-inventory step skipped. Local
+  installed-wheel origin check qualified 179 modules in both orders; 121 focused
+  CI tests and 19 replay cases passed. 36 successful hosted evidence runs are
+  recorded. Zero emulator or native sessions; no paid review.
 
 - [Archival research 009 startup](freebuff-archival-research-009-20261215-startup.json)
   and [completion](freebuff-archival-research-009-20261215-completion.json)

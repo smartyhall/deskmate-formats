@@ -43,12 +43,21 @@ closures kept the same selected modules. Only the three affected categories were
 revalidated hosted on frozen base `freebuff/ci-opt-006-qual-base-main308` at
 `ddd5084` (PRs #311–#313, runs 49629733716, 49629741145 and 49629750220): 691,
 691 and 698 portable tests per context, 31 deployment-script tests, all four
-contexts green, manifests valid and the full-inventory step skipped. Final local
-checks passed: installed-wheel origin verification for 179 modules in inventory
-and reversed order, 54 selection-manifest tests, 80 manifest and workflow tests,
-120 focused CI tests, and 19 of 19 replay cases. Disposable qualification and
-revalidation pull requests #297–#306, #309–#310 and #311–#313 remain open drafts
-for the integration reviewer to close and are not merged; the activation,
+contexts green, manifests valid and the full-inventory step skipped. A final
+scanner hardening addressed wildcard filename patterns without an explicit
+`.json` extension (`report-*`, `archival-*`) and repository-root directory
+enumeration through `os.walk`, `os.listdir`, `os.scandir` and `Path.iterdir`;
+focused regression cases cover both. The metadata-only revalidation PR #315 on
+frozen base `freebuff/ci-opt-006-qual-base-metadata-edges` at `c5649c2` (run
+49637344484) was green in all four contexts with 23 selected and 156 omitted
+modules, 692 tests per context, 31 deployment-script tests, valid manifests and
+the full-inventory step skipped (11.6 runner minutes, 5.3 elapsed minutes); the
+nine format closures stayed unchanged and were not repeated. Final local checks
+passed: installed-wheel origin verification for 179 modules in inventory and
+reversed order, 55 selection-manifest tests, 81 manifest and workflow tests,
+121 focused CI tests, and 19 of 19 replay cases. Disposable qualification and
+revalidation pull requests #297–#306, #309–#310, #311–#313 and #315 remain open
+drafts for the integration reviewer to close and are not merged; the activation,
 reconciliation and evidence are on
 `freebuff/expanded-selective-ci-qualification-campaign` for independent review.
 The four required context names, branch protection, required checks, action pins,
