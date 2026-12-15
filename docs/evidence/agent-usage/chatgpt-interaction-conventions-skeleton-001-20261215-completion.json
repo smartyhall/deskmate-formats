@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "provider": "ChatGPT",
+  "agent": "ChatGPT repository documentation campaign",
+  "campaign_id": "interaction-conventions-skeleton-001",
+  "checkpoint": "completion",
+  "observed_at_utc": null,
+  "observed_at_note": "Campaign date 2026-12-15; exact UTC checkpoint not recorded.",
+  "git_revision": "9cb236676f0e489b60ad458d737943bb681518c1",
+  "git_revision_note": "Base revision recorded; final Git head identified in producer PR handoff, not self-referenced in this receipt.",
+  "execution_mode": "GitHub connector, isolated branch; no shared lab worktree, guest, emulator, or private evidence access.",
+  "model": null,
+  "reasoning_effort": null,
+  "source": {
+    "kind": "unavailable",
+    "version": null,
+    "detail": "Provider usage counters not exposed."
+  },
+  "coverage": "Authored workstream index, provisional register and procedure templates; linked root README; no native tests or site changes.",
+  "attribution_limits": "No token, credit, allowance, or account usage measurements available; operator observations not re-attributed to this campaign.",
+  "status": "Documentation checkpoint prepared for independent review; hosted checks not yet evaluated.",
+  "measurements": [
+    {
+      "name": "emulator_sessions_started",
+      "value": 0,
+      "unit": "sessions",
+      "scope": "campaign",
+      "semantics": "cumulative",
+      "observed_at": "completion",
+      "reset_boundary": null
+    }
+  ],
+  "measurement_note": "Zero emulator sessions directly known from campaign actions; provider usage unknown."
+}

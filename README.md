@@ -238,6 +238,9 @@ event edit or explicit save.
   per-campaign `venv`, isolated-child launch and a fail-closed preflight receipt,
   with the [isolation campaign findings](docs/research/campaign-python-environment-isolation-20261127.md)
 * [Format inventory](docs/inventory.md) and [architecture](docs/architecture.md)
+* [DeskMate interaction conventions](docs/interaction/README.md) — provisional
+  research workstream for shared controls, reusable interaction procedures,
+  application differences, and alternative runtimes
 * [Observed container structures](docs/containers/README.md)
 * [Cross-application architecture and comparison matrix](docs/research/cross-application-db.md),
   [component findings](docs/research/database-components.md),

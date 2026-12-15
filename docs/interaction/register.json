@@ -1,0 +1,273 @@
+{
+  "schema_version": 1,
+  "status": "provisional-research-scaffold",
+  "updated": "2026-12-15",
+  "sources": {
+    "operator": {
+      "kind": "operator-reported",
+      "locator": "Project operator firsthand report, 2026-12-15, Filer exploration in DOSBox-X on macOS; summarized here with operator authorization.",
+      "limitations": "Application release, DeskMate version, emulator version, and mouse driver were not supplied; no raw trace or independent reproduction."
+    },
+    "aol": {
+      "kind": "operator-reported",
+      "locator": "Project operator identification, 2026-12-15: an AOL version contains an entire GEOS runtime.",
+      "limitations": "Exact product edition, artifact, and runtime version not yet identified or independently inspected."
+    },
+    "fr": {
+      "kind": "native-observed",
+      "locator": "../research/filer-index-allocation-20261214.md",
+      "limitations": "Prior campaign's bounded unsuccessful Find/Sort trials; does not establish a generic inability to operate these dialogs."
+    }
+  },
+  "profiles": [
+    {
+      "id": "filer-dosbox-x-operator-20261215",
+      "application": "Filer",
+      "edition": null,
+      "deskmate_version": null,
+      "runtime_assessment": {
+        "family": "DeskMate",
+        "status": "operator-reported",
+        "source": "operator"
+      },
+      "environment": {
+        "emulator": "DOSBox-X",
+        "emulator_version": null,
+        "host_os": "macOS",
+        "guest_os": null,
+        "mouse_driver": null,
+        "display_mode": null
+      },
+      "ecosystem_id": null
+    },
+    {
+      "id": "filer-fr01d-305",
+      "application": "Filer",
+      "edition": "3.05",
+      "deskmate_version": null,
+      "runtime_assessment": {
+        "family": "DeskMate",
+        "status": "campaign-context",
+        "source": "fr"
+      },
+      "environment": null,
+      "ecosystem_id": null
+    },
+    {
+      "id": "worksheet-candidate",
+      "application": "Worksheet",
+      "edition": null,
+      "deskmate_version": null,
+      "runtime_assessment": {
+        "family": null,
+        "status": "unassessed",
+        "source": null
+      },
+      "environment": null,
+      "ecosystem_id": null
+    },
+    {
+      "id": "draw-candidate",
+      "application": "Draw",
+      "edition": null,
+      "deskmate_version": null,
+      "runtime_assessment": {
+        "family": null,
+        "status": "unassessed",
+        "source": null
+      },
+      "environment": null,
+      "ecosystem_id": null
+    },
+    {
+      "id": "third-party-candidate",
+      "application": "Third-party DeskMate application",
+      "edition": null,
+      "deskmate_version": null,
+      "runtime_assessment": {
+        "family": null,
+        "status": "unassessed",
+        "source": null
+      },
+      "environment": null,
+      "ecosystem_id": null
+    },
+    {
+      "id": "aol-geos-reported-candidate",
+      "application": "AOL (exact edition not identified)",
+      "edition": null,
+      "deskmate_version": null,
+      "runtime_assessment": {
+        "family": "GEOS",
+        "status": "operator-reported",
+        "source": "aol"
+      },
+      "environment": null,
+      "ecosystem_id": null
+    }
+  ],
+  "conventions": [
+    {
+      "id": "ENV-KEYBOARD-DIALOG",
+      "layer": "environment",
+      "description": "Complete keyboard navigation of modal dialogs is a candidate shared convention.",
+      "observations": [
+        {
+          "id": "OBS-001",
+          "profile": "filer-dosbox-x-operator-20261215",
+          "statement": "The operator reports that Find Records can be navigated entirely by keyboard.",
+          "source": "operator",
+          "limits": "Application release, DeskMate version, emulator version, and mouse driver were not supplied; no raw trace or independent reproduction."
+        }
+      ]
+    },
+    {
+      "id": "ENV-MENU-FOCUS",
+      "layer": "environment",
+      "description": "Compare menus, accelerators, focus traversal, default acceptance, cancellation, and modal state.",
+      "observations": []
+    },
+    {
+      "id": "CTRL-SELECTOR-WHEEL",
+      "layer": "control",
+      "description": "Wheel navigation in selectors may depend on emulator, driver, runtime, or application.",
+      "observations": [
+        {
+          "id": "OBS-002",
+          "profile": "filer-dosbox-x-operator-20261215",
+          "statement": "The operator reports that the Fields selector responds to mouse-wheel navigation and that similar selectors encountered elsewhere also respond; those other applications are not identified.",
+          "source": "operator",
+          "limits": "Application release, DeskMate version, emulator version, and mouse driver were not supplied; no raw trace or independent reproduction."
+        }
+      ]
+    },
+    {
+      "id": "CTRL-CONDITIONAL-ENABLE",
+      "layer": "control",
+      "description": "Input eligibility may depend on other controls and selections.",
+      "observations": [
+        {
+          "id": "OBS-003",
+          "profile": "filer-dosbox-x-operator-20261215",
+          "statement": "The operator reports that a field and an operator other than None must be selected before entering a Find value.",
+          "source": "operator",
+          "limits": "Application release, DeskMate version, emulator version, and mouse driver were not supplied; no raw trace or independent reproduction."
+        }
+      ]
+    },
+    {
+      "id": "CTRL-TYPED-VALUE",
+      "layer": "control",
+      "description": "Editors may adapt to context or data type.",
+      "observations": [
+        {
+          "id": "OBS-004",
+          "profile": "filer-dosbox-x-operator-20261215",
+          "statement": "The operator reports that the Value input changes to match the selected field type.",
+          "source": "operator",
+          "limits": "Application release, DeskMate version, emulator version, and mouse driver were not supplied; no raw trace or independent reproduction."
+        }
+      ]
+    },
+    {
+      "id": "CTRL-RANGE-SECOND-VALUE",
+      "layer": "control",
+      "description": "Range operators may conditionally enable an additional input.",
+      "observations": [
+        {
+          "id": "OBS-005",
+          "profile": "filer-dosbox-x-operator-20261215",
+          "statement": "The operator reports that the second Value input is available only when From… to… is selected.",
+          "source": "operator",
+          "limits": "Application release, DeskMate version, emulator version, and mouse driver were not supplied; no raw trace or independent reproduction."
+        }
+      ]
+    },
+    {
+      "id": "APP-FILER-FIND",
+      "layer": "application",
+      "description": "Find Records should produce independently verified predicate results, not just dialog activation.",
+      "observations": [
+        {
+          "id": "OBS-006",
+          "profile": "filer-fr01d-305",
+          "statement": "FR-01D did not demonstrate successful native Find operation.",
+          "source": "fr",
+          "limits": "Prior campaign's bounded unsuccessful Find/Sort trials; does not establish a generic inability to operate these dialogs."
+        }
+      ]
+    },
+    {
+      "id": "APP-FILER-SORT",
+      "layer": "application",
+      "description": "Sort should produce measured order and saved index evidence.",
+      "observations": [
+        {
+          "id": "OBS-007",
+          "profile": "filer-fr01d-305",
+          "statement": "FR-01D did not demonstrate successful native Sort dialog operation.",
+          "source": "fr",
+          "limits": "Prior campaign's bounded unsuccessful Find/Sort trials; does not establish a generic inability to operate these dialogs."
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "profile": "filer-dosbox-x-operator-20261215",
+      "convention": "ENV-KEYBOARD-DIALOG",
+      "disposition": "reported-match",
+      "observations": [
+        "OBS-001"
+      ]
+    },
+    {
+      "profile": "filer-dosbox-x-operator-20261215",
+      "convention": "CTRL-SELECTOR-WHEEL",
+      "disposition": "reported-match",
+      "observations": [
+        "OBS-002"
+      ]
+    },
+    {
+      "profile": "filer-dosbox-x-operator-20261215",
+      "convention": "CTRL-CONDITIONAL-ENABLE",
+      "disposition": "reported-match",
+      "observations": [
+        "OBS-003"
+      ]
+    },
+    {
+      "profile": "filer-dosbox-x-operator-20261215",
+      "convention": "CTRL-TYPED-VALUE",
+      "disposition": "reported-match",
+      "observations": [
+        "OBS-004"
+      ]
+    },
+    {
+      "profile": "filer-dosbox-x-operator-20261215",
+      "convention": "CTRL-RANGE-SECOND-VALUE",
+      "disposition": "reported-match",
+      "observations": [
+        "OBS-005"
+      ]
+    },
+    {
+      "profile": "filer-fr01d-305",
+      "convention": "APP-FILER-FIND",
+      "disposition": "inconclusive",
+      "observations": [
+        "OBS-006"
+      ]
+    },
+    {
+      "profile": "filer-fr01d-305",
+      "convention": "APP-FILER-SORT",
+      "disposition": "inconclusive",
+      "observations": [
+        "OBS-007"
+      ]
+    }
+  ]
+}
