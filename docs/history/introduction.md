@@ -86,3 +86,5 @@ The broad historical account above draws on contemporary reporting and the proje
 - [Tandy DeskMate Development System 03.05.00, Appendix A — project evidence crosswalk](../reference/tandy-format-crosswalk.md) — manufacturer-defined file-format descriptions, distinguished from independent native verification.
 
 All screenshots used on this page are already published in **Collection 01**. They show our controlled DeskMate 3.05 installation; they are documentary illustrations, not reconstructions of earlier releases. Software, interface, and artwork rights remain with their respective owners.
+
+Pull-request checks follow the documented [CI selection tiers](../ci/selection-tiers.md); a change confined to documentation runs the documentation consumers while the nightly suite still covers the repository.
