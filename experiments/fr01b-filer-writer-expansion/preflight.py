@@ -64,6 +64,7 @@ fr01 = campaign.fr01
 from deskmate_formats.automation.client import Client  # noqa: E402
 from deskmate_formats.automation.pointer import (  # noqa: E402
     MemoryMouseOracle, Pointer, PointerError)
+import dos_copy  # noqa: E402
 
 MDIAG_SHA256 = 'b79d1f1379cdde704c2b00c8ca51a837e836476313d0c9969794207c6bbf6066'
 EVIDENCE = campaign.REQUALIFICATION / 'preflight'
@@ -89,8 +90,10 @@ def patch_actions(image):
     return [
         ('step', 22000), ('type', 'VER\n'), ('step', 600), ('shot', 'dos'),
         ('floppy', 0, str(image)), ('step', 600),
-        ('type', 'COPY A:\\MDIAG.COM C:\\DOS\\MDIAG.COM\n'), ('step', 900),
-        ('type', 'COPY C:\\AUTOEXEC.BAT C:\\AUTOEXEC.ORI\n'), ('step', 700),
+    ] + dos_copy.replace_actions(
+        r'A:\MDIAG.COM', r'C:\DOS\MDIAG.COM', tag='MDIAG') \
+      + dos_copy.replace_actions(
+        r'C:\AUTOEXEC.BAT', r'C:\AUTOEXEC.ORI', tag='AUTOEXEC') + [
         ('type', 'ECHO MOUSE>>C:\\AUTOEXEC.BAT\n'), ('step', 700),
         ('type', 'TYPE C:\\AUTOEXEC.BAT\n'), ('step', 900), ('shot', 'autoexec'),
         ('type', 'VER\n'), ('step', 400), ('shot', 'patched'),
@@ -177,6 +180,9 @@ def replay(machine, actions, shots):
                 records.append({'label': action[1], 'check': check})
                 if not check['ok']:
                     raise RuntimeError(f'mouse readiness failed: {check}')
+            elif kind == 'copycheck':
+                records.append(dos_copy.verify_copy(
+                    client, tag=action[1], label=action[2]))
             else:
                 raise ValueError(f'unknown action {kind}')
         status = client.status()

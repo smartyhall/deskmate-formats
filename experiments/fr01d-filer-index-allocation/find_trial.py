@@ -29,7 +29,9 @@ _spec = importlib.util.spec_from_file_location(
 run = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(run)
 
+sys.path.insert(0, str(ROOT / 'tools' / 'experimental'))
 import draw_floppy  # noqa: E402
+import dos_copy  # noqa: E402
 from deskmate_formats.automation.client import Client  # noqa: E402
 from deskmate_formats.automation.pointer import MemoryMouseOracle, Pointer  # noqa: E402
 from deskmate_formats.lab import resources as lab_resources  # noqa: E402
@@ -72,9 +74,10 @@ def trial_probe(value):
 def find_actions(source, operator, value):
     filename = 'FIND.FIL'
     actions = [('step', 22000), ('type', 'VER\n'), ('step', 600), ('shot', 'dos'),
-               ('floppy', 0, 'PENDING'), ('step', 600),
-               ('type', f'COPY A:\\{filename} C:\\DESKMATE\\QRECORD.FIL\n'), ('step', 900),
-               ('type', 'Y\n'), ('step', 1800), ('shot', 'copied'),
+               ('floppy', 0, 'PENDING'), ('step', 600)] \
+        + dos_copy.replace_actions(
+            f'A:\\{filename}', r'C:\DESKMATE\QRECORD.FIL', tag='FIND', shot='copied') \
+        + [
                ('type', 'CD \\DESKMATE\n'), ('step', 300),
                ('type', 'MDIAG\n'), ('step', 900),
                ('mousecheck', 'session-preflight'),
@@ -146,6 +149,9 @@ def replay(machine, actions, shots, port):
                 records.append({'label': action[1], 'mouse': check})
                 if not check['ok']:
                     raise RuntimeError(f'in-session mouse readiness failed: {check}')
+            elif kind == 'copycheck':
+                records.append(dos_copy.verify_copy(
+                    client, tag=action[1], label=action[2]))
             elif kind == 'pointer-double':
                 if pointer is None:
                     oracle = MemoryMouseOracle.discover(client)

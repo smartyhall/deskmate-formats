@@ -5,6 +5,7 @@ ordinal. The builder tests pin that the delivered profile changes nothing else.
 The specimen tests read the four committed native saves directly and reconcile
 their structure with the strict Filer reader and the Preservation Workbench.
 """
+import hashlib
 import importlib.util
 import json
 from pathlib import Path
@@ -130,6 +131,65 @@ class CommittedSpecimenTest(unittest.TestCase):
                 csv_lines = result.files['records.csv'].decode('utf-8').splitlines()
                 self.assertEqual(csv_lines[0], 'FTXT_A')
                 self.assertEqual(tuple(csv_lines[1:]), expected['keys'])
+
+
+class KeyboardSortSpecimenTest(unittest.TestCase):
+    """The native keyboard-only Sort output from DIALOG-INPUT-001."""
+
+    NAME = 'qrecord-native-sort-42-20261215.fil'
+    SHA256 = '47d25e6c1398053de1b732dd5acad571e61551399cbdf7fa450de7903c2e543e'
+
+    def path(self):
+        return FIXTURES / self.NAME
+
+    def test_published_bytes_manifest_and_source_provenance(self):
+        data = self.path().read_bytes()
+        self.assertEqual(len(data), 8192)
+        self.assertEqual(hashlib.sha256(data).hexdigest(), self.SHA256)
+        manifest = json.loads(
+            (FIXTURES.parent / 'manifest.json').read_text(encoding='utf-8'))
+        entry = next(item for item in manifest['fixtures']
+                     if item['path'] == f'filer/{self.NAME}')
+        self.assertEqual(entry['size'], len(data))
+        self.assertEqual(entry['sha256'], self.SHA256)
+        self.assertEqual(entry['campaign'], 'dialog-input-001')
+        self.assertEqual(entry['source_path'],
+                         'filer/qrecord-native-group-42-desc-20261214.fil')
+        self.assertTrue(entry['synthetic_data'])
+        self.assertTrue(entry['native_saved'])
+        source = (FIXTURES / 'qrecord-native-group-42-desc-20261214.fil').read_bytes()
+        self.assertEqual(hashlib.sha256(source).hexdigest(), entry['source_sha256'])
+        self.assertEqual(entry['data_sort_ordinals'], [1])
+        self.assertEqual(entry['group_occupancy'], [21, 21, 0, 0])
+        self.assertEqual(entry['routing_keys'][0], '52303335010000000000')
+        self.assertEqual(entry['routing_keys'][1:], ['sentinel'] * 3)
+
+    def test_structure_index_order_and_reopen_oracles(self):
+        path = self.path()
+        snapshot = filer.parse_bytes(path.read_bytes())
+        table = snapshot.table('DATA')
+        expected_keys = ('F7Q9',) + tuple(f'R{index:03d}' for index in range(16, 57))
+        expected_ids = (16,) + tuple(range(57, 16, -1))
+        self.assertEqual(table.tokens[8:], (b'1',))
+        self.assertEqual(table.record_count, 42)
+        self.assertEqual(table.data_pages, (6,))
+        groups = table.index_groups
+        self.assertEqual(tuple(len(group.entries) for group in groups),
+                         (21, 21, 0, 0))
+        self.assertEqual(groups[0].routing_key,
+                         bytes.fromhex('52303335010000000000'))
+        self.assertEqual(groups[1].routing_key, SENTINEL)
+        self.assertEqual(tuple(row.fields[0].decode('ascii') for row in table.rows),
+                         expected_keys)
+        self.assertEqual(tuple(row.record_id for row in table.rows), expected_ids)
+        # Reopen through the independent Preservation Workbench path too.
+        result = bundle.prepare(path)
+        self.assertEqual(result.manifest['profile'], 'filer-3.05-bounded-dmdb')
+        content = json.loads(result.files['content.json'])
+        self.assertEqual(tuple(row['values'][0] for row in content['data_records']),
+                         expected_keys)
+        self.assertEqual(tuple(row['storage_record_id']
+                               for row in content['data_records']), expected_ids)
 
 
 if __name__ == '__main__':

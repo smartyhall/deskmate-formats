@@ -236,6 +236,14 @@ Two independent facts follow.
 
 ### 8. Conditional Find is blocked on this control set
 
+> **Correction (2026-12-15).** DIALOG-INPUT-001 reached the operator radios
+> and executed equality and range Finds. The earlier statement that the
+> radios are not in the keyboard focus order was incomplete: Tab or Right
+> reaches the group, Up and Down move an internal focus without changing the
+> selected dot, and Space selects the focused operator. The blocked record
+> below is retained as the FR-01 measurement; see
+> [the dialog-input report](dialog-input-001-20261215.md).
+
 G13 and G14 did not run. The constraint is recorded rather than guessed:
 
 - The Find dialog's operator radios are not in the keyboard focus order.

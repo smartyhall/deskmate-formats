@@ -1118,14 +1118,17 @@
    "reason": "harness ValueError: unknown action pointer-double",
    "ownership": "process force-terminated after late exit; verified gone; reservation released in the registry",
    "guest_time_ms": null,
-   "guest_time_note": "unknown, not zero"
+   "guest_time_note": "unknown, not zero",
+   "reservation": "res-9e8167f67197"
   },
   {
    "trial": "superseded first Find attempt",
    "kind": "conditional-find",
    "reason": "superseded by corrected rerun; per-session receipt overwritten",
    "guest_time_ms": null,
-   "guest_time_note": "unknown, not zero"
+   "guest_time_note": "unknown, not zero",
+   "reservation": "res-4808fb980be9",
+   "registry_release_reason": "f-equal: harness IndexError after launch; verified shutdown"
   }
  ],
  "sort_invocation": {
@@ -1193,10 +1196,38 @@
   "combined": {
    "recorded_launches": 58,
    "recorded_guest_ms": 5500269,
-   "verification": "Verified against the private FR-01C and FR-01D quit receipts on 2026-12-15: FR-01C is 25 launches and 2,506,486 ms; FR-01D is 33 recorded launches/releases and 2,993,783 ms recorded guest time (2,962,024 ms over 30 measured sessions plus 31,759 ms readiness). Combined: 58 recorded launches and 5,500,269 ms recorded guest time. Failed sessions and overwritten attempts have unknown guest time, not zero."
+   "verification": "Verified against the private FR-01C and FR-01D quit receipts on 2026-12-15: FR-01C is 25 launches and 2,506,486 ms; FR-01D is 33 recorded launches/releases (32 receipt-backed IDs plus res-4808fb980be9) and 2,993,783 ms recorded guest time (2,962,024 ms over 30 measured sessions plus 31,759 ms readiness). Combined: 58 recorded launches and 5,500,269 ms recorded guest time. Failed sessions and the release IDs with no surviving timing receipt have unknown guest time, not zero; the two extra registry releases outside the recorded 33 are not counted in the combined figures."
   },
-  "registry_verification": "The private registry append-only release log also contains three earlier FR-01D release entries for overwritten f-equal/u-t042-sorted2 launches (35 FR-01D release entries in total). Those launches have no surviving timing receipt; their guest time is unknown, not zero, and they are not part of the 33 recorded campaign launches.",
-  "note": "The launch count includes the readiness session, every measured session and both harness-failure launches in the campaign record. All 33 recorded reservations were released and none is held. Recorded guest time includes the readiness preflight and excludes sessions whose guest time is unknown, not zero."
+  "registry_verification": "The private registry FR-01D release log has 35 unique reservation release IDs. Of the 33 recorded campaign launches/releases, 32 have surviving receipts (30 measured, 1 readiness and the unmeasured p-sort-field receipt res-9e8167f67197) and 1 does not (res-4808fb980be9, the failed first Find attempt whose registry release reason is \"f-equal: harness IndexError after launch; verified shutdown\"). The other two release IDs, res-b71394722bc5 (f-equal) and res-fe19af772e2f (u-t042-sorted2), are earlier overwritten launches outside the recorded 33 and have no surviving timing receipt. The overlap between the 33 recorded releases and the three IDs without a surviving timing receipt is 1 (res-4808fb980be9), so the union is 33 + 2 = 35 unique IDs. Guest time for res-4808fb980be9, res-b71394722bc5, res-fe19af772e2f and the unmeasured p-sort-field failure is unknown, not zero.",
+  "note": "The launch count includes the readiness session, every measured session and both harness-failure launches in the campaign record. All 33 recorded reservations and all 35 unique registry release IDs were released; no FR-01D reservation is held. Recorded guest time includes the readiness preflight and excludes sessions and earlier overwritten launches whose guest time is unknown, not zero.",
+  "registry_release_identities": {
+   "unique_release_ids": 35,
+   "surviving_session_receipts": 32,
+   "measured_session_receipts": 30,
+   "readiness_receipts": 1,
+   "unmeasured_failure_receipt_ids": [
+    "res-9e8167f67197"
+   ],
+   "recorded_releases": 33,
+   "recorded_receipt_backed_ids": 32,
+   "recorded_ids_without_surviving_timing_receipt": [
+    "res-4808fb980be9"
+   ],
+   "extra_ids_not_in_recorded_33": [
+    "res-b71394722bc5",
+    "res-fe19af772e2f"
+   ],
+   "ids_without_surviving_timing_receipt": [
+    "res-4808fb980be9",
+    "res-b71394722bc5",
+    "res-fe19af772e2f"
+   ],
+   "overlap_recorded_and_without_timing_receipt": [
+    "res-4808fb980be9"
+   ],
+   "union_of_recorded_and_extra": 35,
+   "note": "The 33 recorded launches/releases are 32 receipt-backed IDs (30 measured, 1 readiness and the unmeasured p-sort-field receipt res-9e8167f67197) plus res-4808fb980be9, whose timing receipt did not survive. res-b71394722bc5 (f-equal) and res-fe19af772e2f (u-t042-sorted2) are two earlier overwritten launches outside the recorded 33. The overlap with the three no-timing IDs is one (res-4808fb980be9), so the union is 33 + 2 = 35 unique IDs."
+  }
  },
  "findings": [
   "Declaring a DATA sort ordinal alone does not cause 20-tuple grouping.",
@@ -1218,7 +1249,8 @@
   "The s-t042-prefix finite group contains F7Q9 as well as PRE00-PRE18, so route shortening for a group whose keys all share a prefix is unmeasured.",
   "The 102-record trial Count message box rendered empty, so its total is structural only and its two-page index is outside the shared one-page reader.",
   "Conditional Find and a completed Sort are blocked; their counts and effects are not claimed.",
-  "Two harness-failure sessions did not complete their action lists; their guest time is unknown, not zero."
+  "Two harness-failure sessions did not complete their action lists; their guest time is unknown, not zero.",
+  "The registry has 35 unique FR-01D release IDs: the 33 recorded releases plus two earlier overwritten launches. Three IDs have no surviving timing receipt (res-4808fb980be9, res-b71394722bc5 and res-fe19af772e2f); their guest time and the unmeasured p-sort-field failure guest time are unknown, not zero."
  ],
  "publication": {
   "fixtures": "tests/fixtures/application-generated/filer/qrecord-sorted-*-20261214.fil",

@@ -1,5 +1,52 @@
 # Project status — DeskMate formats
 
+## Native dialog input — DIALOG-INPUT-001 — 2026-12-15
+
+The [DIALOG-INPUT-001 campaign](docs/research/dialog-input-001-20261215.md)
+established keyboard-only Filer Find and Sort sequences and showed that the
+FR-01D blocked claims were disabled controls, missing field/operator
+prerequisites, and menu or focus navigation errors, not input-delivery
+failures. Equality (`FTXT_A` Equal `R020`) reported 1 of 21; range (`FTXT_A`
+From `R020` to `R025`) reported 6 of 21; `Car` Equal `ZULU7Q9` on the
+three-record CARMAINT specimen reported 1 of 3. A keyboard-only Sort produced
+the expected 42-record saved file with sort ordinal `[1]` and two groups of 21
+tuples. Its actual native bytes are published unchanged as
+`tests/fixtures/application-generated/filer/qrecord-native-sort-42-20261215.fil`
+(SHA-256 `47d25e6c1398053de1b732dd5acad571e61551399cbdf7fa450de7903c2e543e`)
+with manifest provenance, a license sidecar and structural regression tests.
+The Value control is field-specific in width and edit mask; the CARMAINT `N`
+field accepted letters in this dialog, so no numeric-only rule is claimed. The
+operator's mouse-wheel observation remains operator-reported; the probable
+mechanism is DOSBox-X host wheel-to-key conversion, not a verified native wheel
+event, the 1991 Logitech driver or a DeskMate wheel API. The 86Box base uses a
+standard PS/2 mouse and the automation protocol has no wheel command. The
+launcher ticket argument bug is fixed in source with a regression test, but the
+installed controller was not redeployed. The uncertain reservation
+`res-73065ac7db79` was diagnosed (no observed process or listener, missing
+launch receipt, descendants not provably stopped) and is retained without
+attestation, recovery or release. A follow-up correction replaced the
+unconditional `Y` after `COPY` in all floppy-copy harnesses with a shared
+guarded helper that requires unique tags, checks missing sources, delete and
+copy failures, `FC.EXE /B` byte comparison and stale markers through a compact
+status file, and retains independent SHA-256 verification. On MS-DOS 5.00 the
+guarded sequence produced its tagged status block and left the candidate SHA-256
+unchanged; older FR-01D evidence is unchanged. The shared action builder now
+appends an immediate tagged `copycheck` action, and every migrated replay loop
+verifies it through `verify_copy` before later guest actions, so failed copies
+or comparisons stop the session (including FR-01B preflight before modifying
+`AUTOEXEC.BAT`). Writable candidate floppy images
+are now written inside the leased machine directory before mounting. FR-01D
+release counts reconcile by unique reservation identity to 35 release IDs (33
+recorded launches/releases plus two earlier overwritten launches without
+surviving timing receipts); recorded guest time remains 2,993,783 ms and
+unknown timings are not invented. The
+[interaction register](docs/interaction/register.json) and
+[recipes](docs/interaction/recipes.md) now record the native Find/Sort
+conventions and cite the [archival dialog and event API reference](docs/research/archival-dialog-event-api-009.md)
+while preserving the operator wheel distinction. See the
+[reusable keyboard procedure](docs/research/deskmate-dialog-keyboard-procedure.md)
+and the [copy procedure](docs/research/graphical-automation-runbook.md#11-dos-file-copies-and-confirmation-prompts).
+
 ## Archival research 009 — 2026-12-15
 
 The [archival research 009 campaign](docs/research/archival-research-009-20261215.md)
@@ -1259,7 +1306,7 @@ the [README](README.md) for commands.
 | Address Book `PERSONAL.ADR` | [Reader](docs/research/addressbook-codec.md) preserves the ten-page/four-table layout, 16 raw contact fields and opaque tables. Empty-to-one writer reproduces **all four** A01–A04 application-produced whole-file SHA-256 hashes using a pinned source template. | 25 fictional contacts were generated in **25 separate one-contact files**, not one populated book. A second insertion, sort/collation rules, additional pages and broad optional field semantics are unverified. |
 | Shared DMDB database structures | [Common structural reader](src/deskmate_formats/database.py) and [cross-application evidence](docs/research/cross-application-db.md) cover page framing, schemas, records and indexes. [Call study](docs/research/database-call-review.md) finds code-backed DMDB binding/call thunks in Calendar, Address Book and Filer. | No universal allocation writer or proven runtime DMDB export binding. Shared call interfaces do not establish identical application policies. |
 | Interchange | [Version-1 semantic Python/JSON contract](docs/interoperability.md), explicit loss reports, source-snapshot IDs and example files are implemented. | No general native edit/delete, lossless reconstruction, stable external UID mapping or CalDAV/CardDAV network synchronization. |
-| Filer | [Native campaign](docs/research/filer-native-20261117.md) covers empty-to-two records, menu changes, editing, deletion, sort configuration and page growth. A new Form Setup schema and its populated version exercise the [bounded inspector](src/deskmate_formats/filer.py). | Conditional Find remains open. Legacy five-field DBCOLS rows and a stale directory tail after Sort fall outside the reader's profile. |
+| Filer | [Native campaign](docs/research/filer-native-20261117.md) covers empty-to-two records, menu changes, editing, deletion, sort configuration and page growth. A new Form Setup schema and its populated version exercise the [bounded inspector](src/deskmate_formats/filer.py). [DIALOG-INPUT-001](docs/research/dialog-input-001-20261215.md) adds keyboard-only Find equality/range and a completed Sort. | Legacy five-field DBCOLS rows and a stale directory tail after Sort fall outside the reader's profile. The CARMAINT `N` field did not reject letters in Find, so numeric-only input is not claimed. |
 | Text | [Native corpus and extractor](docs/research/text-native-20261117.md) cover plain and default-header formatted streams, mixed bold/underline, centering, soft wrap and a multi-cluster document. | Pictures, other layout controls and alternate headers remain open. |
 | 86Box and Observatory | Native authenticated loopback client, held DOS guest evidence, and [Observatory M0/M1](docs/research/observatory-v2-m0-m1.md) read-only publication with [M2](docs/research/observatory-v2-m2.md) opt-in Codex telemetry. Scoped held-canary verification recorded 0 ms guest advance. | No proven unattended service/old-browser acceptance; launcher startup timeout still warrants safe reconciliation [#35](https://github.com/smartyhall/deskmate-formats/issues/35). |
 | Supervisor | [S0](docs/research/codex-supervisor-s0.md) owned protocol/receipts and [installable driver](docs/research/codex-supervisor-operator-driver.md); [real single-turn S0 canary passed](docs/research/codex-supervisor-s0-second-live-result-20261116.md); [S1](docs/research/codex-supervisor-s1.md) trusted Git intake; synthetic-only S2 bridge. Deterministic procedures now bind plan, source, interpreter, modules, resources and recovery, with [process-tree observation semantics](docs/research/process-tree-observation-20261127.md), an [observation/termination-authority boundary](docs/research/termination-authority-20261127.md) (identity-bound members, `pidfd`/process-handle signalling, no tree-wide walks) and a qualified Windows [Job Object experiment](src/deskmate_formats/supervisor/job_object.py). | Native restart/resume and real S2 dispatch remain unverified. A queued task is not execution authority; further live operations require separate authorization. Custody is cooperating-owner only: no OS sandbox, no job-object execution path yet, and a descendant that leaves the recorded session or breaks away is outside the observation. Only an identity-bound member of a kernel-held scope may be signalled, so Windows descendant custody stays `unknown` and its recovery/reclamation require explicit confirmation. A session counts only while its leader record still carries the recorded identity, so a recycled session number grants nothing; a group signal additionally requires custody of the unreaped direct child, and live processes that cannot be bound to the attempt are recorded as `custody: "uncertain"` rather than as cleanup. A candidate's membership is revalidated after its own record is read and against the recorded boot, and the numeric group signal takes the live unreaped child rather than any stored custody value. |

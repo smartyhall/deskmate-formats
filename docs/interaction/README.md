@@ -16,8 +16,9 @@ while keeping genuine application, release, and runtime differences visible.
 - [Convention and conformance register](register.json): machine-readable
   questions, scoped observations, runtime candidates, and per-application
   coverage. It is a descriptive research register, not executable automation.
-- [Interaction procedure library](recipes.md): state-aware procedure templates,
-  starting with a provisional Filer Find Records workflow.
+- [Interaction procedure library](recipes.md): qualified native procedures for
+  DeskMate dialog keyboard conventions, Filer Find Records and Filer Sort
+  Records, plus the operator-reported and native selector-scroll comparison.
 - Future human-readable interface reference: independently authored descriptions,
   keyboard/mouse equivalents, representative verified visual evidence, and
   application-specific exceptions. Publish to the reference site after evidence
@@ -27,9 +28,15 @@ Reuse the existing [graphical automation runbook](../research/graphical-automati
 and its [qualification evidence](../research/graphical-input-qualification-001.md)
 rather than copying controller commands here. Cross-reference the
 [ecosystem catalog](../ecosystem/README.md) for exact product editions and
-the [archival research 008 report](../research/archival-research-008-20261215.md)
-for documentary leads. The [FR-01D report](../research/filer-index-allocation-20261214.md)
-explains the previously unresolved Find/Sort interactions.
+the [archival research 009 report](../research/archival-research-009-20261215.md)
+for documentary leads. The native [DIALOG-INPUT-001 report](../research/dialog-input-001-20261215.md)
+establishes the keyboard Find and Sort sequences and their evidence limits;
+the [archival dialog, component and event API reference](../research/archival-dialog-event-api-009.md)
+supplies documentary context for tab order, component actions and the Mouse
+Manager. The [FR-01D report](../research/filer-index-allocation-20261214.md)
+retains the earlier blocked attempts as history. The operator-reported
+DOSBox-X wheel behavior and the probable DOSBox-X wheel-to-key mechanism are
+kept distinct from verified native keyboard behavior.
 
 ## Taxonomy and evidence
 
@@ -96,10 +103,12 @@ source locators when available; do not duplicate package inventories here.
 
 ## Initial research priorities
 
-1. DIALOG-INPUT-001: validate Find/Sort prerequisites and focus; extract
-   transferable recipes, not a second emulator campaign.
-2. Archival Research 009: correlate form, event, selector, and dialog API
-   documentation with observed states; link page-verified references.
+1. DIALOG-INPUT-001: validated Find/Sort prerequisites and focus; its native
+   observations and qualified recipes are incorporated here (`OBS-008` to
+   `OBS-015`), and no second dialog campaign is needed for those results.
+2. Archival Research 009: its dialog, component and event API reference is
+   linked as documentary context beside the native evidence; its two
+   provisional items still need a targeted native test if they matter.
 3. Interaction Conventions 001 (future campaign): establish a comparison
    baseline across identified DeskMate releases and a small representative
    set of first- and third-party applications; characterize meaningful
