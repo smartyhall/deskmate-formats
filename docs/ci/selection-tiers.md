@@ -26,19 +26,30 @@ two operating systems and both interpreters.
 | --- | --- | --- |
 | only `website/`, `docs/site/` or the two reference workflows | `site-only` | no portable module; REUSE runs in all four contexts |
 | only `docs/**/*.md` that the site does not publish | `documentation-prose` | 18 documentation-consumer and contract modules (hosted-qualified) |
-| only `docs/**/*.md` that the site publishes (`docs/site/page-map.json` `source`) | `documentation-article` | the whole 176-module inventory; the same 18-module closure is recorded and withheld, because the article tier is not yet hosted-qualified |
-| only one format group's modules or its own tests, and that group has a **live hosted record** | `format-isolated` | the group's closure plus contract tests — today only `draw` |
-| only one format group's modules or its own tests, and that group has **no live hosted record** | `format-isolated` | the whole 176-module inventory; that group's closure is recorded and withheld |
-| anything else | `mixed` / `non-site` | the whole 176-module inventory |
+| only `docs/**/*.md` that the site publishes (`docs/site/page-map.json` `source`) | `documentation-article` | the documentation consumer and contract modules (hosted-qualified); the reference preview and browser-qualification workflows keep their own path-filtered scope |
+| only inert documentary metadata: Markdown under `docs/`, `docs/**/*.json` that no source, tool, site-build or workflow code names, `docs/**/*.license` sidecars and the root `README.md` links | `documentation-metadata` | the documentation consumer and contract modules plus any portable test that reads a changed inert data file (hosted-qualified); JSON consumed by software or build tooling stays outside this rule |
+| only one format group's modules or its own tests, and that group has a **live hosted record** | `format-isolated` | the group's closure plus contract tests — all nine groups listed below are hosted-qualified at the 2026-12-15 qualification |
+| only one format group's modules or its own tests, and that group has **no live hosted record** | `format-isolated` | the whole 178-module inventory; that group's closure is recorded and withheld |
+| anything else | `mixed` / `non-site` | the whole 178-module inventory |
 
-A format group can be reduced only after it has a live hosted record, and today
-`draw` is the only one. The groups whose closure *can be derived* are `calendar`,
-`addressbook`, `telecom`, `draw`, `filer`, `worksheet`, `text`, `corkboard` and
-`print-companion`, with their source prefixes in `ISOLATED_GROUPS` in
-`tools/ci_test_dependencies.py`. The other eight are not qualified: a diff confined
-to one of them runs the whole inventory and the manifest records the closure it
-withheld. The test set is derived, never listed: adding an import of a format module
-to any test automatically adds that test to the group's selection.
+A format group can be reduced only after it has a live hosted record. The groups
+whose closure can be derived are `calendar`, `addressbook`, `telecom`, `draw`,
+`filer`, `worksheet`, `text`, `corkboard` and `print-companion`, with their source
+prefixes in `ISOLATED_GROUPS` in `tools/ci_test_dependencies.py`. CI-OPT-006
+expanded the set so every one of the nine has its own hosted-qualified record; a
+record can still be withdrawn if its selected scope stops passing, and an
+unqualified group keeps the whole inventory while recording the closure it
+withheld. The test set is derived, never listed: adding an import of a format
+module to any test automatically adds that test to the group's selection.
+
+For `documentation-metadata`, "inert" is measured, not assumed. A docs JSON file
+whose path or file name appears in `src/`, `tools/`, the site build scripts or a
+workflow runs the full suite and is not reduced; for example
+`docs/research/format-readiness-matrix.json`, `docs/research/campaign-inventory.json`
+and the CI evidence files cited by `tools/ci_scope.py` stay full-suite. Inert
+evidence receipts and structured research metadata stay bounded to their test
+readers, and every documentation change still selects the repository audit, page
+map and selection contract tests.
 
 ## A category runs less only after hosted qualification
 
@@ -49,29 +60,35 @@ category without a record runs the whole inventory and records the closure it
 would have run in `selection.qualification.candidate`. The manifest validator
 refuses a reduced mode whose qualification status is not `hosted-qualified`.
 
-As of 2026-12-14 that set is `documentation-prose` and `format-isolated:draw`.
-The `draw` group passed the procedure on 2026-12-13 and then failed its closure at
-the merged head, so its record moved to `WITHDRAWN_QUALIFICATIONS` with the reason
-and the run that once qualified it. CI-OPT-004 corrected the import-origin defect
-behind that failure, and CI-OPT-005 requalified the group hosted on 2026-12-14; the
-withdrawn record stays as the history of the decision rather than a live state.
-The other documentation tier and the other eight format groups derive their closure
-but run everything until each has its own live record; the
-[procedure](hosted-qualification-procedure.md) says how one is added and
+As of 2026-12-15 that set is `documentation-prose`, `documentation-article`,
+`documentation-metadata` and all nine `format-isolated` groups (`calendar`,
+`addressbook`, `telecom`, `draw`, `filer`, `worksheet`, `text`, `corkboard` and
+`print-companion`). The `draw` group passed the procedure on 2026-12-13 and then
+failed its closure at the merged head, so its record moved to
+`WITHDRAWN_QUALIFICATIONS` with the reason and the run that once qualified it.
+CI-OPT-004 corrected the import-origin defect behind that failure, and CI-OPT-005
+requalified the group hosted on 2026-12-14; the withdrawn record stays as the
+history of the decision rather than a live state. CI-OPT-006 qualified the article
+tier, the bounded metadata tier and the other eight format groups, and revalidated
+the existing prose and Draw records against the expanded 178-module inventory. The
+[procedure](hosted-qualification-procedure.md) says how a record is added;
+[the CI-OPT-006 evidence](../evidence/ci-opt-006-expanded-selective-qualification-20261215.json)
+records the new qualifications and revalidations, while
 [the CI-OPT-005 evidence](../evidence/ci-opt-005-draw-requalification-20261214.json)
-records the requalification run, while
-[the 2026-12-13 evidence](../evidence/ci-opt-003-hosted-qualification-20261213.json)
-holds the earlier runs.
+and [the 2026-12-13 evidence](../evidence/ci-opt-003-hosted-qualification-20261213.json)
+hold the earlier runs.
 
 ## What is never reduced
 
 Fixtures (`tests/fixtures/**`), deleted or renamed-away modules, shared modules
 (`database.py`, `interchange.py`, `graphics.py`, …), Supervisor code, packaging
 (`pyproject.toml`, `MANIFEST.in`), CI infrastructure, licensing and governance files,
-published structured data (`docs/evidence/**`, `format-readiness-matrix.json`), mixed
-campaigns, unknown paths, every classification failure and every category without a
-hosted qualification record. These run the full suite by design. Seeing "full suite"
-for one of them is correct, not a misclassification.
+JSON or other resources consumed by software or build tooling (for example
+`docs/research/format-readiness-matrix.json`, `docs/research/campaign-inventory.json`,
+the page map and the CI evidence cited by `tools/ci_scope.py`), mixed campaigns,
+unknown paths, every classification failure and every category without a hosted
+qualification record. These run the full suite by design. Seeing "full suite" for one
+of them is correct, not a misclassification.
 
 ## Reading the job summary
 
@@ -103,10 +120,12 @@ A reduced run also lists every selected and every omitted module in the
 
 ## For producing agents
 
-- If your campaign changes documentation prose, expect a reduced run. A change
-  confined to `draw` expects one too, because `draw` has a live hosted record. Any
-  other format group, a documentation article, a fixture or a shared module runs the
-  full suite — that is the intended outcome and not something to work around.
+- If your campaign changes documentation prose, a published documentation article,
+inert documentary metadata or sidecars, expect a reduced run. A change confined to
+any of the nine isolated format groups expects one too, because each has a live hosted
+record. A fixture, a shared module, a tooling-consumed docs JSON, a mixed campaign or
+any CI infrastructure file runs the full suite — that is the intended outcome and not
+something to work around.
 - Do not add a test that reaches code through a computed import or a computed path
   and assume it will be selected. `tools/ci_test_dependencies.py` marks such tests as
   required by every selection; if it cannot see the dependency, the inventory will

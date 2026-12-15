@@ -168,6 +168,52 @@ HOSTED_QUALIFIED = {
             "docs/evidence/ci-opt-003-hosted-qualification-20261213.json"
         ),
     },
+    # CI-OPT-006 provisional records. Each one cites the wave-1 full-suite
+    # bootstrap run of its disposable qualification pull request, which proves
+    # the closure is green on the current inventory and lets wave 2 execute the
+    # reduced selection with this record in force. Wave 2 replaces these with
+    # records that cite the reduced run, and wave 3 revalidates the delivered
+    # record. The provisional field is removed when the earned record lands.
+    "documentation-article": {
+        "qualified_at": "2026-12-15",
+        "category": "documentation-article",
+        "group": None,
+        "rule": "documentation-consumers",
+        "qualification_pull_request": 297,
+        "head": "223f443e0db2996f96dd34c74206ff94ca9fb074",
+        "workflow_run": (
+            "https://github.com/smartyhall/deskmate-formats/actions/runs/"
+            "49487580594"
+        ),
+        "evidence": (
+            "docs/evidence/"
+            "ci-opt-006-expanded-selective-qualification-20261215.json"
+        ),
+        "provisional": True,
+        "provisional_basis": (
+            "wave 1 full-suite bootstrap run; wave 2 reduced run pending"
+        ),
+    },
+    "documentation-metadata": {
+        "qualified_at": "2026-12-15",
+        "category": "documentation-metadata",
+        "group": None,
+        "rule": "documentation-consumers",
+        "qualification_pull_request": 298,
+        "head": "95f9eab50149d9993f02f720a75087bcfbf61ea9",
+        "workflow_run": (
+            "https://github.com/smartyhall/deskmate-formats/actions/runs/"
+            "49487583802"
+        ),
+        "evidence": (
+            "docs/evidence/"
+            "ci-opt-006-expanded-selective-qualification-20261215.json"
+        ),
+        "provisional": True,
+        "provisional_basis": (
+            "wave 1 full-suite bootstrap run; wave 2 reduced run pending"
+        ),
+    },
     # Requalified by CI-OPT-005 after the 2026-12-13 withdrawal. The withdrawal
     # was not a property of the Draw tests: CI-OPT-004 removed every import-time
     # insertion of <checkout>/src, so the copy of deskmate_formats a selected
@@ -191,6 +237,168 @@ HOSTED_QUALIFIED = {
         ),
         "evidence": (
             "docs/evidence/ci-opt-005-draw-requalification-20261214.json"
+        ),
+    },
+    # CI-OPT-006 provisional format-group records, citing the wave-1 full-suite
+    # bootstrap run of each disposable qualification pull request.
+    "format-isolated:calendar": {
+        "qualified_at": "2026-12-15",
+        "category": "format-isolated",
+        "group": "calendar",
+        "rule": "format-import-closure",
+        "qualification_pull_request": 299,
+        "head": "ee3a61ce691804a8332f23b94985bfbd145b814a",
+        "workflow_run": (
+            "https://github.com/smartyhall/deskmate-formats/actions/runs/"
+            "49487590387"
+        ),
+        "evidence": (
+            "docs/evidence/"
+            "ci-opt-006-expanded-selective-qualification-20261215.json"
+        ),
+        "provisional": True,
+        "provisional_basis": (
+            "wave 1 full-suite bootstrap run; wave 2 reduced run pending"
+        ),
+    },
+    "format-isolated:addressbook": {
+        "qualified_at": "2026-12-15",
+        "category": "format-isolated",
+        "group": "addressbook",
+        "rule": "format-import-closure",
+        "qualification_pull_request": 300,
+        "head": "4bdaa96edc45500c23f0c1997d7e1e9960b167af",
+        "workflow_run": (
+            "https://github.com/smartyhall/deskmate-formats/actions/runs/"
+            "49487596183"
+        ),
+        "evidence": (
+            "docs/evidence/"
+            "ci-opt-006-expanded-selective-qualification-20261215.json"
+        ),
+        "provisional": True,
+        "provisional_basis": (
+            "wave 1 full-suite bootstrap run; wave 2 reduced run pending"
+        ),
+    },
+    "format-isolated:telecom": {
+        "qualified_at": "2026-12-15",
+        "category": "format-isolated",
+        "group": "telecom",
+        "rule": "format-import-closure",
+        "qualification_pull_request": 301,
+        "head": "eddfa177f8bcfc20dca5f4b69ecefb454c27e91c",
+        "workflow_run": (
+            "https://github.com/smartyhall/deskmate-formats/actions/runs/"
+            "49487603361"
+        ),
+        "evidence": (
+            "docs/evidence/"
+            "ci-opt-006-expanded-selective-qualification-20261215.json"
+        ),
+        "provisional": True,
+        "provisional_basis": (
+            "wave 1 full-suite bootstrap run; wave 2 reduced run pending"
+        ),
+    },
+    "format-isolated:filer": {
+        "qualified_at": "2026-12-15",
+        "category": "format-isolated",
+        "group": "filer",
+        "rule": "format-import-closure",
+        "qualification_pull_request": 302,
+        "head": "1546a807928cdea13280236582323e20b985a5b6",
+        "workflow_run": (
+            "https://github.com/smartyhall/deskmate-formats/actions/runs/"
+            "49487608158"
+        ),
+        "evidence": (
+            "docs/evidence/"
+            "ci-opt-006-expanded-selective-qualification-20261215.json"
+        ),
+        "provisional": True,
+        "provisional_basis": (
+            "wave 1 full-suite bootstrap run; wave 2 reduced run pending"
+        ),
+    },
+    "format-isolated:worksheet": {
+        "qualified_at": "2026-12-15",
+        "category": "format-isolated",
+        "group": "worksheet",
+        "rule": "format-import-closure",
+        "qualification_pull_request": 303,
+        "head": "e022db21d4dcfa87f2267961bb41737f0f1d619e",
+        "workflow_run": (
+            "https://github.com/smartyhall/deskmate-formats/actions/runs/"
+            "49487613704"
+        ),
+        "evidence": (
+            "docs/evidence/"
+            "ci-opt-006-expanded-selective-qualification-20261215.json"
+        ),
+        "provisional": True,
+        "provisional_basis": (
+            "wave 1 full-suite bootstrap run; wave 2 reduced run pending"
+        ),
+    },
+    "format-isolated:text": {
+        "qualified_at": "2026-12-15",
+        "category": "format-isolated",
+        "group": "text",
+        "rule": "format-import-closure",
+        "qualification_pull_request": 304,
+        "head": "3166f6c2efb041060a31c72902fadee7ec43520b",
+        "workflow_run": (
+            "https://github.com/smartyhall/deskmate-formats/actions/runs/"
+            "49487620659"
+        ),
+        "evidence": (
+            "docs/evidence/"
+            "ci-opt-006-expanded-selective-qualification-20261215.json"
+        ),
+        "provisional": True,
+        "provisional_basis": (
+            "wave 1 full-suite bootstrap run; wave 2 reduced run pending"
+        ),
+    },
+    "format-isolated:corkboard": {
+        "qualified_at": "2026-12-15",
+        "category": "format-isolated",
+        "group": "corkboard",
+        "rule": "format-import-closure",
+        "qualification_pull_request": 305,
+        "head": "d7cd1c722f59aad0a4f3cc5d405f858a0d1421f0",
+        "workflow_run": (
+            "https://github.com/smartyhall/deskmate-formats/actions/runs/"
+            "49487627276"
+        ),
+        "evidence": (
+            "docs/evidence/"
+            "ci-opt-006-expanded-selective-qualification-20261215.json"
+        ),
+        "provisional": True,
+        "provisional_basis": (
+            "wave 1 full-suite bootstrap run; wave 2 reduced run pending"
+        ),
+    },
+    "format-isolated:print-companion": {
+        "qualified_at": "2026-12-15",
+        "category": "format-isolated",
+        "group": "print-companion",
+        "rule": "format-import-closure",
+        "qualification_pull_request": 306,
+        "head": "2f0199acc25c7142ff402ce16f03aab44b8e117a",
+        "workflow_run": (
+            "https://github.com/smartyhall/deskmate-formats/actions/runs/"
+            "49487633095"
+        ),
+        "evidence": (
+            "docs/evidence/"
+            "ci-opt-006-expanded-selective-qualification-20261215.json"
+        ),
+        "provisional": True,
+        "provisional_basis": (
+            "wave 1 full-suite bootstrap run; wave 2 reduced run pending"
         ),
     },
 }

@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-12-15T08:05:00Z",
+  "generator": "CI-OPT-006 evidence extractor over downloaded ci-selection-manifest artifacts and workflow logs",
+  "description": "Expanded selective CI qualification for documentation-article, documentation-metadata and the eight format groups that had no hosted record before CI-OPT-006.",
+  "campaign": {
+    "campaign_id": "CI-OPT-006",
+    "provider": "Freebuff",
+    "status": "in-progress: provisional records cite the wave-1 full-suite bootstrap runs; reduced and revalidation waves pending"
+  },
+  "evidence": []
+}

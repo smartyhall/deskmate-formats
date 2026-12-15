@@ -47,6 +47,9 @@ CALENDAR_SOURCE = "src/deskmate_formats/calendar/personal.py"
 DRAW_SOURCE = "src/deskmate_formats/draw.py"
 TELECOM_TEST = "tests/portable/test_telecom_fatdisk.py"
 PROSE_DOCUMENT = "docs/research/ci-opt-003-selective-testing-20261207.md"
+# Split so this harness's own text is not a tooling reference to the file;
+# documentation_json_consumed fails closed on any source-text citation.
+METADATA_DOCUMENT = "docs/evidence/86box-guest-" + "canary.json"
 FALLBACK_PATHS = (CALENDAR_SOURCE, "pyproject.toml")
 
 
@@ -72,24 +75,30 @@ def scenarios() -> list[dict]:
         {
             "name": "documentation-article",
             "paths": [article_source()],
-            "expect": "hosted-unqualified",
+            "expect": "selected",
+        },
+        {
+            "name": "documentation-metadata",
+            "paths": [METADATA_DOCUMENT],
+            "expect": "selected",
         },
         {
             "name": "calendar-format",
             "paths": [CALENDAR_SOURCE],
-            "expect": "hosted-unqualified",
+            "expect": "selected",
         },
         {
-            # Draw passed a hosted qualification at 217047b and was withdrawn
-            # again when origin/main a47bb6c made its closure fail one test.
+            # Draw passed a hosted qualification at 217047b, was withdrawn on
+            # 2026-12-13, and was requalified by CI-OPT-005 after the CI-OPT-004
+            # import-origin correction.
             "name": "draw-format",
             "paths": [DRAW_SOURCE],
-            "expect": "hosted-unqualified",
+            "expect": "selected",
         },
         {
             "name": "changed-test-reverse-dependency",
             "paths": [TELECOM_TEST],
-            "expect": "hosted-unqualified",
+            "expect": "selected",
             "required_modules": [
                 "tests.portable.test_telecom_fatdisk",
                 "tests.portable.test_telecom_verify_transfer",

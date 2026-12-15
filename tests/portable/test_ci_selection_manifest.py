@@ -594,9 +594,13 @@ class RejectionTests(unittest.TestCase):
         self.assert_rejected(manifest, "not a known state")
 
     def test_withheld_candidate_must_stay_recorded(self):
-        manifest = clone(build({CODE_PATH}))
-        manifest["selection"]["qualification"]["candidate"] = None
-        self.assert_rejected(manifest, "candidate")
+        # Patch out the hosted records so Calendar is withheld regardless of
+        # which groups have already been qualified; the withheld candidate must
+        # remain recorded rather than disappear into a selected mode.
+        with mock.patch.dict(ci_scope.HOSTED_QUALIFIED, clear=True):
+            manifest = clone(build({CODE_PATH}))
+            manifest["selection"]["qualification"]["candidate"] = None
+            self.assert_rejected(manifest, "candidate")
 
     def test_mandatory_checks_cannot_be_switched_off(self):
         manifest = clone(build({PROSE_PATH}))

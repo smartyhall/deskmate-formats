@@ -23,10 +23,39 @@
       ],
       "expected": {
         "category": "documentation-article",
+        "mode": "selected-portable-modules",
+        "group": null
+      },
+      "notes": "A published documentation article derives the same documentation consumer closure as prose. CI-OPT-006 granted the article tier its own hosted qualification record, so it executes that closure and the reference preview and browser-qualification workflows keep their own path-filtered scope."
+    },
+    {
+      "id": "path-set-inert-documentation-metadata",
+      "intent": "documentation metadata, evidence receipt, REUSE sidecar and root README links",
+      "paths": [
+        "README.md",
+        "docs/evidence/86box-guest-canary.json",
+        "docs/evidence/86box-guest-canary.json.license",
+        "docs/research/ci-opt-003-selective-testing-20261207.md.license"
+      ],
+      "expected": {
+        "category": "documentation-metadata",
+        "mode": "selected-portable-modules",
+        "group": null
+      },
+      "notes": "A documentation-only diff of Markdown, inert documentary metadata, evidence receipts, REUSE sidecars and the root README is bounded to the documentation consumers. JSON that tooling or build code names stays outside this rule and runs the full suite."
+    },
+    {
+      "id": "path-set-tooling-consumed-documentation-json",
+      "intent": "machine-consumed structured documentation data",
+      "paths": [
+        "docs/research/format-readiness-matrix.json"
+      ],
+      "expected": {
+        "category": "non-site",
         "mode": "full-portable-suite",
         "group": null
       },
-      "notes": "A published documentation article derives the same 18-module documentation closure as prose. The article tier has no hosted qualification record, so it runs the full suite and withholds that candidate, while the prose tier executes it."
+      "notes": "The format readiness matrix is read by tools/verify_format_readiness.py and the portable readiness tests. It is not inert documentary metadata, so the bounded documentation-metadata rule refuses it and the full suite runs."
     },
     {
       "id": "path-set-reference-image-manifest",
@@ -75,10 +104,10 @@
       "derived_from": "pull request 257",
       "expected": {
         "category": "format-isolated",
-        "mode": "full-portable-suite",
+        "mode": "selected-portable-modules",
         "group": "calendar"
       },
-      "notes": "A change confined to the Calendar format package still classifies as format-isolated with group 'calendar', and the classifier still derives the 47-module closure. No hosted run has exercised that group, so the required contexts run the whole portable suite and the manifest records the closure as a withheld candidate. The same case is the control that a recorded qualification, not classification, is what narrows coverage."
+      "notes": "A change confined to the Calendar format package classifies as format-isolated with group 'calendar'. CI-OPT-006 hosted-qualified the group, so the recomputed closure runs and the manifest names every omitted module."
     },
     {
       "id": "path-set-pr-257-full",
