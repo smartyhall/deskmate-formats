@@ -42,9 +42,13 @@ class TextDispatchTests(unittest.TestCase):
         with open_queue(self.queue) as queue:
             queue.decide(self.commit, TASK_PATH, self.candidate.review_token, decision, "Reviewed synthetic source")
 
-    def prepare(self, **kwargs):
+    def prepare(self, deadline=5, **kwargs):
+        # Happy-path grants use the sibling driver suite's five-second observation
+        # budget. Durable event writes on hosted Windows runners can consume a
+        # 0.3 s window even when the terminal notification is already queued
+        # (issue #221). Deliberate short-deadline cases pass 0.3 explicitly.
         return grant(self.queue, self.state, "sample", 1, self.candidate.review_token,
-                     timeout=5, deadline=0.3, **kwargs)
+                     timeout=5, deadline=deadline, **kwargs)
 
     def send(self, granted, **kwargs):
         return dispatch(self.queue, self.state, granted["claim"], granted["dispatch_token"], **kwargs)
@@ -134,7 +138,8 @@ class TextDispatchTests(unittest.TestCase):
         with self.assertRaisesRegex(driver.DriverError, "no completed S2"):
             prepare_dependent()
         dependency = self.prepare()
-        self.assertEqual(self.send(dependency)["state"], "completed")
+        outcome = self.send(dependency)
+        self.assertEqual(outcome["state"], "completed", outcome)
         granted = prepare_dependent()
         path = self.state / dependency["claim"] / "outcome.json"
         outcome = driver.read_record(path)
@@ -181,7 +186,7 @@ class TextDispatchTests(unittest.TestCase):
                      "empty-answer", "oversize-answer"):
             with self.subTest(mode=mode):
                 self.state = self.root / mode
-                granted = self.prepare(mode=mode)
+                granted = self.prepare(mode=mode, deadline=0.3)
                 outcome = self.send(granted)
                 self.assertEqual(outcome["state"], "blocked", outcome)
                 self.assertIn(outcome["child_status"], ("stopped", "not-found"))
@@ -190,6 +195,21 @@ class TextDispatchTests(unittest.TestCase):
                     self.send(granted)
                 with self.assertRaises(driver.DriverError):
                     self.prepare()
+
+    def test_happy_path_survives_slow_durable_event_writes(self):
+        from time import sleep
+        save = driver.Evidence.save
+
+        def slow_save(evidence, kind, value):
+            if kind == "event":
+                sleep(0.2)
+            return save(evidence, kind, value)
+
+        self.accept()
+        granted = self.prepare()
+        with patch.object(driver.Evidence, "save", slow_save):
+            outcome = self.send(granted)
+        self.assertEqual(outcome["state"], "completed", outcome)
 
     def test_terminal_notification_can_omit_items_when_full_history_matches(self):
         self.accept()

@@ -1,0 +1,407 @@
+{
+ "schema": "deskmate-runtime-services-crosswalk/1",
+ "campaign": "archival-research-008",
+ "generated_utc": "2026-12-14T00:00:00Z",
+ "basis": "Campaign 008 documentary findings F43-F60 and prior_finding_updates for F15-F31, read beside existing project format, sound, print and ecosystem research.",
+ "caution": "Entries are proposals for discriminating work, not results. No native application, emulator or third-party format test was run in this campaign. Documented findings are limited to the cited versions and pages.",
+ "relations": {
+  "resolves": "The document answers the cited project question or corrects its locator.",
+  "supports": "The document independently supports an existing project position.",
+  "refines": "The document narrows or extends an existing project position without closing it.",
+  "contradicts": "The document conflicts with another cited source or project claim.",
+  "unresolved": "The document supplies a lead or a conflict that is still open."
+ },
+ "entries": [
+  {
+   "id": "X17",
+   "area": "printing",
+   "question": "How is per-file page setup stored in a database file, and does the Form Manager resource model explain the Form Finisher .FFD format?",
+   "project_reference": [
+    {
+     "path": "docs/research/dmdb-page-allocator.md",
+     "what": "measured page-chain allocation in database files"
+    },
+    {
+     "path": "docs/ecosystem/application-library-form-finisher.md",
+     "what": ".FFD form fixture and open question about .RES form resources"
+    }
+   ],
+   "documented_findings": [
+    "F43",
+    "F44"
+   ],
+   "relation": "refines",
+   "documented_position": "PGSetup/PGOpt/PGMode describe page setup. GET_PAGE_SETUP and SAVE_PAGE_SETUP are documented in the 03.03.0x Update Resource and examples store page setup with a database file. The Form Manager resource uses a form header, tag list, element definitions and stroke list in a 32K by 32K space.",
+   "interpretation": "The documents establish separate structures for page setup and for form resources. They do not establish where page setup bytes live inside a .DB file, and they do not show that the Form Finisher .FFD format is a Form Manager resource. The .FFD fixture remains an application-native format whose layout must be compared with the documented resource grammar rather than identified with it.",
+   "discriminating_experiment": {
+    "design": "Inspect a synthetic saved database file and the retained .FFD fixture byte by byte. Search for the documented page-setup field patterns and for the Form Manager header/tag/stroke grammar. If page setup bytes are found, record the offsets and compare with PGSetup; if the .FFD bytes do not contain a form resource header, keep the two formats separate.",
+    "requires": "static inspection or native application; no emulator is needed for byte inspection",
+    "if_supported": "The documented PGSetup layout appears in per-file storage, or .FFD follows the documented form-resource grammar.",
+    "if_refuted": "Page setup is encoded differently or in another location; .FFD is an independent format."
+   },
+   "limits": "No saved database file or .FFD file was inspected in this campaign."
+  },
+  {
+   "id": "X18",
+   "area": "printing",
+   "question": "Should a caller trust the printed ptd_preload bug note or the handwritten prt_get_printer note?",
+   "project_reference": [
+    {
+     "path": "docs/research/print-companion-20261123.md",
+     "what": "print companion behavior and printer setup notes"
+    }
+   ],
+   "documented_findings": [
+    "F45"
+   ],
+   "relation": "unresolved",
+   "documented_position": "The printed Bugs note says ptd_preload with a NULL driver selection crashes CSR on 03.00-03.02 and shows a misleading version message on 03.03-03.05; the printed prt_get_printer page says it returns CSR_ERROR when no printer is selected. A handwritten annotation says to ignore that return.",
+   "interpretation": "The printed bug and workaround text is publisher documentation. The handwritten note conflicts with the printed return value and is not treated as specification. A defensive caller checks cfg_get_prt_data before ptd_preload, as the Bugs note recommends. Runtime error handling around prt_get_printer needs code or native evidence before deciding whether a non-error value can accompany CSR_ERROR.",
+   "discriminating_experiment": {
+    "design": "Start from a runtime with no printer selected, call cfg_get_prt_data, ptd_preload and prt_get_printer in the documented order, and record return values. Separately inspect the installed Print Manager code for the return path when no printer is selected.",
+    "requires": "native DeskMate or emulator; static analysis alone suffices for the code path",
+    "if_supported": "The printed CSR_ERROR value is returned and ptd_preload workaround prevents failure.",
+    "if_refuted": "A different return convention is measured; the handwritten note is not evidence until then."
+   },
+   "limits": "No native or emulator test was run in this campaign."
+  },
+  {
+   "id": "X19",
+   "area": "fonts",
+   "question": "Which installed driver, RFD and FF1 files belong together, and does the R89 origin contradiction affect font or printer driver selection?",
+   "project_reference": [
+    {
+     "path": "docs/research/express-publisher-font-registration-20261201.md",
+     "what": "font registration and installed font files"
+    },
+    {
+     "path": "docs/research/archival-findings-006.json",
+     "what": "F22 and F24 document the earlier runtime font conflict"
+    }
+   ],
+   "documented_findings": [
+    "F22",
+    "F30",
+    "F46",
+    "F47"
+   ],
+   "relation": "refines",
+   "documented_position": "The runtime file list gives DMDB.R89 as the database control resource, three DMDB*.RES service resources, printer drivers DMPD* and DMPE*, resident RFD font definition files and FF1 face files. The 03.05 addendum requires a single font directory and says the mouse COM setting supersedes Communications. Page 10 and page 50 disagree on whether DeskMate 3.3 or 3.05 introduced R89.",
+   "interpretation": "The file list establishes the installed names and the single-directory rule, but a filename list does not prove which driver loads which RFD or face file. The R89 origin contradiction remains open and affects release attribution, not the observed file names.",
+   "discriminating_experiment": {
+    "design": "For one retained runtime tree, list DMFONT.RES, DMPD*/DMPE* drivers, RFD and FF1 files and match each driver to its referenced font files by static string or resource inspection. Check dated release media for the first appearance of an R89 sample.",
+    "requires": "retained runtime files and static inspection; dated media needed for release dating",
+    "if_supported": "A one-to-one driver and font mapping is recovered, or a dated release resolves the R89 page conflict.",
+    "if_refuted": "The mapping depends on runtime selection or no dated media is available; the contradiction stays open."
+   },
+   "limits": "No runtime file matching or release dating was performed here."
+  },
+  {
+   "id": "X20",
+   "area": "sound",
+   "question": "Does the documented PSSJ .SND layout describe the native Sound files and linked containers the project already parses?",
+   "project_reference": [
+    {
+     "path": "docs/research/sound-corpus-20261120.md",
+     "what": "native Sound parser and linked-container measurements"
+    },
+    {
+     "path": "docs/research/audio-historical-corpus-20261118.md",
+     "what": "historical sound corpus and file identities"
+    },
+    {
+     "path": "docs/research/pssj-dac-capture-20261118.md",
+     "what": "PSSJ DAC capture behavior"
+    }
+   ],
+   "documented_findings": [
+    "F49"
+   ],
+   "relation": "unresolved",
+   "documented_position": "DISKFMT.N documents a .SND header with hd_name, hd_format byte 0x80, hd_count, hd_compress, hd_rate and hd_bias plus per-sound blocks, and says 1988-1989 DeskMate files are incompatible with the 1990 format. COMPRESS.N documents DESKMATE88 compression types, precision and thresholds.",
+   "interpretation": "The project has measured earlier 44-byte-header Sound files and later linked containers. The toolkit document describes a later format and conversion path. It is not yet established which observed header corresponds to hd_format 0x80 or whether the linked container is the toolkit format. Treat the document as a historical lead for the parser.",
+   "discriminating_experiment": {
+    "design": "Take a retained PSSJ toolkit example or generated .SND and parse its header fields using DISKFMT.N. Compare field offsets, 0x80 format byte and hd_compress values with existing native Sound fixtures. Keep commercial audio private.",
+    "requires": "retained toolkit example and static inspection; no emulator needed",
+    "if_supported": "A header variant and compression mode are identified that the existing parser can test.",
+    "if_refuted": "The documented layout does not match retained examples, or only an unrelated toolkit variant exists."
+   },
+   "limits": "No historical audio bytes were published or newly decoded in this campaign."
+  },
+  {
+   "id": "X21",
+   "area": "sound",
+   "question": "Which PSSJ sound function prototype matches the shipped library?",
+   "project_reference": [
+    {
+     "path": "docs/research/sound-corpus-20261120.md",
+     "what": "existing sound format and parser work"
+    }
+   ],
+   "documented_findings": [
+    "F50"
+   ],
+   "relation": "unresolved",
+   "documented_position": "SOUND.H v3(39) disagrees with the .N manual syntax for snd_compress_part, snd_file_play and snd_record; COMPRESS.N prose mixes header and manual parameter names.",
+   "interpretation": "A caller compiling against the header and a caller following the manual pass different numbers of arguments. The contradiction is recorded without choosing a winner. The C header is the compile-time interface; whether the binary library expects the same stack layout is unverified.",
+   "discriminating_experiment": {
+    "design": "Compare the shipped library import symbols and calling convention, or assemble small calls using each prototype and inspect argument cleanup. Do this statically if possible.",
+    "requires": "shipped toolkit library or a native test; no emulator needed for static calling-convention inspection",
+    "if_supported": "One prototype matches the library ABI and the other is a documentation or header error.",
+    "if_refuted": "Neither prototype matches, or the library is unavailable; record the mismatch as unresolved."
+   },
+   "limits": "No toolkit library call or disassembly was performed in this campaign."
+  },
+  {
+   "id": "X22",
+   "area": "sound",
+   "question": "Do the documented PSSJ rate ratios, DMA boundary rules and buffer counts match observed playback behavior?",
+   "project_reference": [
+    {
+     "path": "docs/research/sound-corpus-20261120.md",
+     "what": "native Sound playback and end-of-file measurements"
+    },
+    {
+     "path": "docs/research/music-playback-trace-20261118.md",
+     "what": "playback trace measurements"
+    },
+    {
+     "path": "docs/research/pssj-dac-capture-20261118.md",
+     "what": "PSSJ DAC output observations"
+    }
+   ],
+   "documented_findings": [
+    "F51",
+    "F52"
+   ],
+   "relation": "supports",
+   "documented_position": "BIOS.N gives Int 1Ah services 81h-85h, distinct input/output DX ratios on 1000SL and TL2/SL2, 64 KiB buffers that must not cross a 64 KiB DMA boundary, and Int 15h AH=91h completion. FILEPLAY.N and RECORD.N give buffer counts, memory-placement restrictions and byte-per-millisecond rates.",
+   "interpretation": "These documentary constraints support the project view that PSSJ playback is buffer- and timing-sensitive and not a single rate table. They are toolkit notes, not a hardware datasheet. Existing emulator captures can test rate and DMA behavior without new hardware.",
+   "discriminating_experiment": {
+    "design": "Choose one retained buffer setup and compare observed emulator playback rate and completion timing with the documented DX ratio and buffer arithmetic. Change buffer count around the documented threshold and observe underruns.",
+    "requires": "emulator or native hardware; not authorized or run in this campaign",
+    "if_supported": "Observed timing follows the documented ratio and buffer threshold.",
+    "if_refuted": "Observed timing disagrees; record machine and configuration differences."
+   },
+   "limits": "No emulator or hardware session was run."
+  },
+  {
+   "id": "X23",
+   "area": "files",
+   "question": "Do native files carry the documented File I/O Manager type IDs and return the documented errors?",
+   "project_reference": [
+    {
+     "path": "docs/research/format-readiness-matrix.json",
+     "what": "per-format application/file readiness"
+    },
+    {
+     "path": "docs/research/archival-findings-006.json",
+     "what": "F14-F18 database and file structures"
+    }
+   ],
+   "documented_findings": [
+    "F53"
+   ],
+   "relation": "supports",
+   "documented_position": "File type IDs range from 0 default and 1 ASCII through application categories to 100-109 product-specific IDs; error codes include 28, 32, 101/102, 103, 105 and DM_ERROR. DMGUF.H defines matching constants.",
+   "interpretation": "The IDs classify files for File I/O Manager calls and are not filename extensions. The constants are useful for static call inspection and error-path fixtures.",
+   "discriminating_experiment": {
+    "design": "Inspect retained application save/open call sites for file-type constants, then trigger an invalid-type or locked-file error with synthetic fixtures and record the return code.",
+    "requires": "static inspection for call sites; native or emulator for error injection",
+    "if_supported": "Call sites and returned values match DMGUF.H.",
+    "if_refuted": "The manual constants are incomplete or an error path differs; record per application."
+   },
+   "limits": "No error injection was performed."
+  },
+  {
+   "id": "X24",
+   "area": "database",
+   "question": "Are the 006 database interface claims ready to cite with corrected page locators?",
+   "project_reference": [
+    {
+     "path": "docs/research/cross-application-db.md",
+     "what": "shared database index and record behavior"
+    },
+    {
+     "path": "docs/research/dmdb-page-allocator.md",
+     "what": "measured database page allocation"
+    },
+    {
+     "path": "docs/research/database-call-review.md",
+     "what": "record lookup and selector semantics"
+    }
+   ],
+   "documented_findings": [
+    "F15",
+    "F16",
+    "F17",
+    "F18",
+    "F54"
+   ],
+   "relation": "resolves",
+   "documented_position": "Rendered pages confirm DELETE_ROW, PACK_TABLE, GET_RECORD_LOCATION and DEFINE_INDEX rules. DB_NO_PACK is printed 6-61 (PDF 225) and DB_TABLE_FULL 6-62 (PDF 226); page 176 shows db_index, not db_location; cnvrt_to_julian is printed 16-5 (PDF 552) with buffer form YYYYDDD0 and a two-digit 19xx rule.",
+   "interpretation": "The locator errors in 006 are corrected and its core database rules are page-confirmed. The db_location structure was not found on page 176; its definition remains a lead. The five-field DEFINE_INDEX cap remains header- and text-layer-supported, not re-read on the page image.",
+   "discriminating_experiment": {
+    "design": "Search the 03.02 manual set and headers for a db_location definition. Before relying on the five-field cap, re-read the rendered DEFINE_INDEX page or test all six field positions.",
+    "requires": "static documentary inspection; native test only for the cap",
+    "if_supported": "A db_location structure is located or explicitly shown absent from the manual set.",
+    "if_refuted": "The definition remains unfound; keep the locator withdrawn."
+   },
+   "limits": "No page beyond those listed in F54 was re-inspected."
+  },
+  {
+   "id": "X25",
+   "area": "release-history",
+   "question": "Which release claims in the project release matrix depend on 03.03.00/03.03.01 runtime notes?",
+   "project_reference": [
+    {
+     "path": "docs/ecosystem/deskmate-evolution-releases.json",
+     "what": "release identity and media matrix"
+    },
+    {
+     "path": "docs/ecosystem/acquisition-gaps.md",
+     "what": "acquisition gaps for dated media"
+    }
+   ],
+   "documented_findings": [
+    "F55"
+   ],
+   "relation": "refines",
+   "documented_position": "The February 2, 1989 runtime notes list 03.03.01 retail/runtime differences, 40-column video drivers, link-order fixes, an EVENT unsigned-int change, MERGE broken on 03.03.00, and printed manual errata.",
+   "interpretation": "These notes give a contemporaneous checklist for distinguishing 03.03.00 and 03.03.01 trees. They do not prove what any particular preserved tree contains; compare each claim against the media manifest.",
+   "discriminating_experiment": {
+    "design": "Compare retained 03.03.00 and 03.03.01 trees for the named files (DMHELP88.ACC, DMHLPENG.RES, 40-column drivers, DMGUF.LIB link order, EVENT declaration) and record the exact differences.",
+    "requires": "retained release trees and static inspection",
+    "if_supported": "The notes align with the retained trees and refine release attribution.",
+    "if_refuted": "A retained tree differs; record file-level evidence rather than generalizing the notes."
+   },
+   "limits": "No release-tree comparison was performed."
+  },
+  {
+   "id": "X26",
+   "area": "runtime",
+   "question": "Does the shipped DESK link map corroborate the loader and resource entry points analysed in 007?",
+   "project_reference": [
+    {
+     "path": "docs/research/archival-implementation-findings-007.json",
+     "what": "F32-F35 loader and resource implementation findings"
+    },
+    {
+     "path": "docs/research/archival-research-007-20261207.md",
+     "what": "implementation report and synthetic addressing"
+    }
+   ],
+   "documented_findings": [
+    "F56"
+   ],
+   "relation": "supports",
+   "documented_position": "The link map lists public symbols EXEC_LOADER, EXEC_RESOURCE, EXEC_RELOC, RES_LOADRES, LOADRESOURCE, FREERESOURCE, RES_GETBIND, RES_STOREBIND, RES_ISLOADED, RES_CLEARALL, AUTOTABLE, ACC_EXECACC and ACC_HELP with segment and group layout.",
+   "interpretation": "The map corroborates the presence and naming of loader, resource and accessory entry points in the linked DESK image. A linker address is not a synthetic Ghidra address or an executed guest address; do not substitute one coordinate system for another without a mapping.",
+   "discriminating_experiment": {
+    "design": "Map the linked symbol offsets to the retained DESK.EXE layout and check the corresponding entry points against 007 decoded windows. Record the re-basing rule before comparing addresses.",
+    "requires": "retained DESK.EXE and the link map; static analysis only",
+    "if_supported": "The named entry points match the 007 loader/resource windows at a documented offset.",
+    "if_refuted": "The retained build differs or symbols are relocatable; record the build mismatch."
+   },
+   "limits": "No address mapping was attempted in this campaign."
+  },
+  {
+   "id": "X27",
+   "area": "ecosystem",
+   "question": "Do period launch announcements agree with the project ecosystem catalog for DeskMate 3.0 and PC-Link?",
+   "project_reference": [
+    {
+     "path": "docs/ecosystem/catalog.json",
+     "what": "ecosystem catalog"
+    },
+    {
+     "path": "docs/ecosystem/deskmate-evolution-releases.json",
+     "what": "release matrix"
+    },
+    {
+     "path": "docs/ecosystem/acquisition-gaps.md",
+     "what": "missing packaging and media"
+    }
+   ],
+   "documented_findings": [
+    "F57"
+   ],
+   "relation": "supports",
+   "documented_position": "DeskMate began in 1984; DeskMate 3.0 was announced 27 July 1988 at $99.95 standalone (25-1250). PC-Link was $9.95/month for evening/weekend access, $29.95 standalone including DeskMate 3.0 (25-1255), provided by Quantum Computer Services and bundled with 1000SL/TL.",
+   "interpretation": "The period announcements support catalog pricing and packaging notes and show that PC-Link was a service, not a local file format. Announcement prices are not proof of actual retail sales or of the exact runtime shipped on every disk.",
+   "discriminating_experiment": {
+    "design": "Compare preserved 3.0 and PC-Link packaging or catalog pages with the announced SKUs, prices and bundled runtime contents. No runtime experiment is needed.",
+    "requires": "preserved packaging or catalog scans",
+    "if_supported": "Catalog fields match the announcements, with edition and date recorded.",
+    "if_refuted": "Catalog differences are documented as release or channel variants."
+   },
+   "limits": "No preserved packaging was newly examined."
+  },
+  {
+   "id": "X28",
+   "area": "ecosystem",
+   "question": "How should the 1000 RL Home Organizer announcement and the DeskMate book bibliographic details enter the ecosystem catalogue?",
+   "project_reference": [
+    {
+     "path": "docs/ecosystem/application-catalog.md",
+     "what": "application catalogue"
+    },
+    {
+     "path": "docs/ecosystem/demonstrator-purchase-facts.json",
+     "what": "purchase facts and product metadata"
+    },
+    {
+     "path": "docs/ecosystem/application-library-registry.json",
+     "what": "application library registry"
+    }
+   ],
+   "documented_findings": [
+    "F58",
+    "F59"
+   ],
+   "relation": "supports",
+   "documented_position": "The 1000 RL text lists 15 Home Organizer and nine other applications, prices and accessories. The book release describes the second edition of \"Getting the Most Out of DeskMate 3\" by Michael A. Banks covering 3.02, 3.03 and 3.5, catalog 25-1254 at $21.95.",
+   "interpretation": "The announcement supports the application and hardware metadata only as vendor claims. The book release is a bibliographic source, not a software format source. Version labels in the two book promotions differ by edition and should be kept separate.",
+   "discriminating_experiment": {
+    "design": "Compare the announced 15 Home Organizer names with media-labelled RL application sets and catalogue the book editions with their printed version coverage.",
+    "requires": "preserved RL media or manual, and book scans",
+    "if_supported": "Application list and edition coverage are recorded with display-date caveats.",
+    "if_refuted": "The announced list differs from the shipped set; record the difference by edition."
+   },
+   "limits": "No RL media or book scan was inspected beyond the announcements."
+  },
+  {
+   "id": "X29",
+   "area": "third-party",
+   "question": "Which third-party format leads from the new corpus should become active format research?",
+   "project_reference": [
+    {
+     "path": "docs/ecosystem/application-library-form-finisher.md",
+     "what": ".FFD form format and native workflow"
+    },
+    {
+     "path": "docs/ecosystem/application-library.md",
+     "what": "application library overview"
+    },
+    {
+     "path": "docs/research/format-readiness-matrix.json",
+     "what": "format readiness matrix"
+    }
+   ],
+   "documented_findings": [
+    "F60"
+   ],
+   "relation": "unresolved",
+   "documented_position": "Embedded text alone suggests FilePro imports ASCII/dBase/Lotus Spreadsheet, Form Finisher has field limits, Music Studio 3 uses MSTUDIO.PDM/.CFG/.SND/.MSS with MIDI and digitized sound, and QuickLink II Fax lists eight transfer protocols.",
+   "interpretation": "None of these clauses is page-verified. The Form Finisher .FFD work and the Sound parser are existing project entry points; the other products should stay catalogue leads until their manuals are checked.",
+   "discriminating_experiment": {
+    "design": "Render and read the cited pages for each third-party manual. Save only cited locators and reviewed findings, then test one interoperability claim per product with a synthetic fixture.",
+    "requires": "rendered manual pages; native applications for format tests",
+    "if_supported": "The manual claims are established and can be added to the format matrix.",
+    "if_refuted": "The machine text was misleading; record the rejection and drop the lead."
+   },
+   "limits": "No third-party page image was inspected in this campaign."
+  }
+ ],
+ "limits": "Locators and findings only; no extracted document text or private paths are included."
+}
