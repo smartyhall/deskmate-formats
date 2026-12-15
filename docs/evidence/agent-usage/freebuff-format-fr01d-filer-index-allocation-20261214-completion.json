@@ -1,0 +1,171 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff coding agent (desktop client, local filesystem and shell tools)",
+  "campaign_id": "format-fr01d-filer-index-allocation",
+  "checkpoint": "completion",
+  "observed_at_utc": "2026-12-14",
+  "observed_at_note": "Host date 2026-12-14 when the native work finished; the exact UTC instant is not exposed to the agent tools.",
+  "git_revision": "8b49faeca62042e351156cc8c3181b7d96f394b9",
+  "git_revision_note": "The branch was created from this revision and has not been rebased. The receipt is committed on the branch it describes, so it cannot contain its own commit.",
+  "execution_mode": "dedicated provider worktree; live campaign registration on the provider-namespaced branch; one readiness preflight plus thirty native Filer sessions and two harness-failure sessions under registry reservations; 86Box launched through the reviewed default-registry launcher on loopback port 8794; authenticated automation only; 33 recorded launches and releases, 32 sessions with verified shutdown and one harness-failure session force-terminated after a late exit and verified gone; no host input injected, no attestation used and nothing merged",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools; recorded as unknown rather than inferred.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "python 3.13.17; the installed controller's provenance preflight; the campaign registry; 86Box automation socket and its quit receipts; 7-Zip whole-tree extraction; unittest; the format-readiness validator; the repository audit",
+    "detail": "Session counts and emulated guest time come from the launched sessions' own quit receipts. File comparisons are SHA-256. Structural claims are read back from the saved bytes by the campaign's own structure reader and by the writer's bounded reader."
+  },
+  "coverage": "Authorized FR-01D campaign: controller ctl-c755bca72229 at branch freebuff/format-FR01D-filer-index-allocation, a campaign-owned clone of the FR-01C mouse-ready base, the mandatory readiness preflight with resident driver, INT 33h, advancing diagnostic and per-axis pointer calibration, a tool-derived QRECORD profile that declares DATA sort ordinal 1, nineteen bracket and key-control trials from 2 to 102 records, eight Sort attempts, three Find attempts, four published fixtures with manifest entries and sidecars, two published captures, one writer schema guard with its regression test, four sorted-profile tests, the research report, sanitized evidence, readiness-matrix updates, reconciled FR-01C accounting and these receipts.",
+  "attribution_limits": "One host, one interpreter, one automation harness and one controller installation. This is not an independent reproduction by another party. The sorted profile is a tool-derived synthetic specimen rather than a Form Setup-created schema. Conditional Find and a completed Sort are blocked at input, so no match count and no sort effect is claimed. Token, credit and allowance figures were not observable and are absent rather than inferred.",
+  "status": "campaign complete and handed to independent review on its branch; not merged",
+  "measurements": [
+    {
+      "name": "native_trials_completed",
+      "value": 19,
+      "unit": "trials",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "native_preflight_sessions",
+      "value": 1,
+      "unit": "sessions",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "native_measured_sessions",
+      "value": 30,
+      "unit": "sessions",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "emulated_guest_time",
+      "value": 2993783,
+      "unit": "ms",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "measured_sessions_guest_time",
+      "value": 2962024,
+      "unit": "ms",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "readiness_preflight_guest_time",
+      "value": 31759,
+      "unit": "ms",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "emulator_launches",
+      "value": 33,
+      "unit": "launches",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "reservations_created",
+      "value": 33,
+      "unit": "reservations",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "reservations_released",
+      "value": 33,
+      "unit": "reservations",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "reservations_held",
+      "value": 0,
+      "unit": "reservations",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "harness_failure_sessions",
+      "value": 2,
+      "unit": "sessions",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "fixtures_published",
+      "value": 4,
+      "unit": "files",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "visual_exemplars_published",
+      "value": 2,
+      "unit": "images",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "boundary_tests_added",
+      "value": 5,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "filer_writer_tests_passing",
+      "value": 34,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "filer_sorted_profile_tests_passing",
+      "value": 4,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "completion",
+      "reset_boundary": null
+    }
+  ],
+  "measurement_note": "Thirty-three sessions were recorded, each with its own registry reservation, and all thirty-three recorded reservations were released with none held. Thirty-two sessions ended with verified shutdown; one harness-failure session was force-terminated after a late exit and verified gone. Thirty sessions completed their action lists; two harness failures have guest time unknown, not zero. Recorded emulated guest time is 2,993,783 ms: 2,962,024 ms from the thirty measured sessions' quit receipts plus 31,759 ms from the readiness session, which is guest time and not wall-clock duration. The private registry append-only release log also contains three earlier FR-01D release entries for overwritten f-equal/u-t042-sorted2 launches (35 entries in total); their guest time is unknown, not zero, and they are not part of the 33 recorded campaign launches. Four native saves are published: the 42-record split, the 82-record four-group bracket, the 42-duplicate-key split and the 42-prefix-key route control. The 102-record trial is not published because its Count message box rendered empty, leaving its native total unverified. Five tests were added initially: one writer schema guard and four sorted-profile tests. The writer, readiness and repository-audit checks were run on this tree.",
+  "private_evidence": "Registry contents, the campaign token file, captures that were not published and laboratory paths remain outside Git. Published results are digests, counts, dispositions and two reviewed captures."
+}

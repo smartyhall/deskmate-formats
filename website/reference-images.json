@@ -3316,6 +3316,38 @@
       "height": 480,
       "origin": "documentary-software-ui-capture",
       "rights_note": "Historical UI documentation under the operator's 2026-11-21 documentary-image authorization. Original interface: Tandy Corporation. Original vendor rights are retained. Captured in the campaign's own emulated guest with synthetic test records after the mandatory mouse-readiness preflight."
+    },
+    {
+      "id": "ui.filer.fr01d-42-record-count",
+      "path": "format-fr01d/ui.filer.fr01d-42-record-count.png",
+      "source_id": "deskmate-visual-fr01d-42-record-20261214",
+      "caption": "Native Filer 3.05 reports \"42 records are selected out of the 42 in the file\" for a QRECORD database whose DATA descriptor declares sort ordinal 1. The saved file has groups of 20 and 22 tuples, consistent with a full-group split, and group 0 carries the finite route R034. Captured 2026-12-14 after the mouse-readiness recheck.",
+      "alt": "Filer message box reading 42 records are selected out of the 42 in the file, title bar C:\\DESKMATE\\QRECORD.FIL, OK button.",
+      "page_id": "research.filer-index-allocation",
+      "section_heading": "The split, not a chunk size, produces 20",
+      "sha256": "284ac3359de512a13b16fec747894226d0f8321ed30ba48b6fccaaf6f9abcb29",
+      "source_sha256": "284ac3359de512a13b16fec747894226d0f8321ed30ba48b6fccaaf6f9abcb29",
+      "size": 12809,
+      "width": 640,
+      "height": 480,
+      "origin": "documentary-software-ui-capture",
+      "rights_note": "Historical UI documentation under the operator's 2026-11-21 documentary-image authorization. Original interface: Tandy Corporation. Original vendor rights are retained. Captured in the campaign's own emulated guest with synthetic test records after the mandatory mouse-readiness preflight."
+    },
+    {
+      "id": "ui.filer.fr01d-82-record-count",
+      "path": "format-fr01d/ui.filer.fr01d-82-record-count.png",
+      "source_id": "deskmate-visual-fr01d-82-record-20261214",
+      "caption": "Native Filer 3.05 reports \"82 records are selected out of the 82 in the file\" for the sorted QRECORD profile. The saved file has groups of 20, 20, 20 and 22 on one index page, each non-last group carrying its terminal key prefix as route. Captured 2026-12-14 after the mouse-readiness recheck.",
+      "alt": "Filer message box reading 82 records are selected out of the 82 in the file, title bar C:\\DESKMATE\\QRECORD.FIL, OK button.",
+      "page_id": "research.filer-index-allocation",
+      "section_heading": "Group occupancy at the requested brackets",
+      "sha256": "b86cf0e46a94a91c8a545e3021ba18517dcb077e1d6e3deb1d7a9c988489c98b",
+      "source_sha256": "b86cf0e46a94a91c8a545e3021ba18517dcb077e1d6e3deb1d7a9c988489c98b",
+      "size": 12816,
+      "width": 640,
+      "height": 480,
+      "origin": "documentary-software-ui-capture",
+      "rights_note": "Historical UI documentation under the operator's 2026-11-21 documentary-image authorization. Original interface: Tandy Corporation. Original vendor rights are retained. Captured in the campaign's own emulated guest with synthetic test records after the mandatory mouse-readiness preflight."
     }
   ]
 }

@@ -44,7 +44,7 @@ candidates (42 and 165 records) unchanged.
 | Pointer calibration | completed, per axis, in the readiness session |
 | Controller | `ctl-0239cf90088c`; reviewed installation `a47bb6c`, verified, installed, 14-module closure, `filer_writer.py` the only campaign-permitted difference. CI-OPT-004 changed one packaged module after that installation was built (`supervisor/repository_audit.py`, outside the execution closure); the gate accepts it only at its exact reviewed digest, and the reviewed installation stays the executed controller, so no redeployment was needed. |
 | Schema | QRECORD: DBCOLS, LAYOUTS, DATA; one `FTXT_A` column, kind `K`, 22 bytes; no DATA sort ordinals |
-| Sessions | 2 preflight launches, 21 native trial launches (16 growth controls, 4 writer candidates, 1 contract probe), 0 held reservations, `--attest-stopped` not used |
+| Sessions | 2 preflight launches, 21 native trial launches (16 growth controls, 4 writer candidates, 1 contract probe), 2 unsuccessful reopening attempts, 0 held reservations, `--attest-stopped` not used. That is 25 launches and releases and 2,506,486 ms of emulated guest time; the 23 sessions used as evidence account for 2,385,740 ms and the two attempts for 120,746 ms. |
 | Window | Visible emulator window is the launcher default and `--headless` is an explicit caller choice. The sixteen growth trials and the two first-round candidate trials ran headless, as their receipts record; the five 2026-12-14 acceptance and probe sessions ran with a visible window. |
 
 Every trial cloned the same mouse-ready base, re-proved the resident diagnostic
@@ -255,10 +255,17 @@ released their reservation.
 
 **Correction during the campaign.** The first pair of acceptance sessions could
 not reopen the file: Escape saves and exits Filer to the DOS prompt, so the
-reopen action list typed a file name at DOS. Those two receipts are retained
-privately as `local-results/fr01c/native/attempt1/` and are not used as evidence.
+reopen action list typed a file name at DOS. Those two receipts are retained privately as `local-results/fr01c/native/attempt1/` and are not used as evidence.
 The reopen step now starts Filer again before opening the database, and the two
 sessions reported above are the corrected runs. No other step changed.
+
+**Cumulative accounting.** The campaign's receipts record 25 launches and 25
+releases: 2 preflight sessions, 21 native trial launches and the 2 unsuccessful
+reopening attempts, at 60,373 ms each. Readding the receipts gives 2,385,740 ms
+for the 23 sessions used as evidence plus 120,746 ms for the attempts, which is
+2,506,486 ms of emulated guest time in total. The attempts contribute to
+resource usage only; no claim in this report depends on them and their receipts
+stay private.
 
 ![Native Filer reports 165 records](/assets/reference/format-fr01c/ui.filer.fr01c-165-record-count.png)
 
@@ -298,8 +305,11 @@ and one in group 1, which is where the measured group boundary falls.*
 - Growth trials insert through the form; they do not exercise Sort, delete, or
   an in-place index update. Every measurement is of a rebuild on close after
   inserts.
-- Twenty-one native trial launches ran: sixteen growth controls, four writer
-  candidates and one contract probe. All four candidates were accepted
+- Twenty-five launches ran: two preflight sessions, twenty-one native trial
+  launches (sixteen growth controls, four writer candidates and one contract
+  probe) and two unsuccessful reopening attempts. The attempts produced no
+  evidence and are excluded from every measured result; they are counted only
+  in the 2,506,486 ms total resource figure. All four candidates were accepted
   natively, and the last two were also navigated, saved and reopened. The
   fifteen matching controls were verified by byte comparison against the
   writer's output, not by opening the writer's file in the guest; the sixteenth

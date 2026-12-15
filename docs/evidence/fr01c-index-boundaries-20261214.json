@@ -20,10 +20,24 @@
   "sessions": {
     "native_trial_launches": 21,
     "preflight_launches": 2,
-    "reservations_released": 23,
+    "unsuccessful_reopen_attempts": 2,
+    "reservations_released": 25,
     "reservations_held": 0,
+    "measured_experimental_sessions": 23,
+    "measured_experimental_ms": 2385740,
+    "total_emulated_guest_ms": 2506486,
     "emulated_guest_ms": 2385740,
-    "verification": "every receipt records a verified shutdown and a released reservation; the totals are read from those receipts"
+    "verification": "every receipt records a verified shutdown and a released reservation; the totals are read from those receipts",
+    "reconciliation": "The 25 launches are 2 preflight sessions, 21 native trial launches and the 2 unsuccessful reopening attempts retained privately as local-results/fr01c/native/attempt1/. The attempts ran 60,373 ms each: 2,385,740 + 120,746 = 2,506,486 ms. Only the 23 sessions whose receipts are used as evidence contribute the 2,385,740 ms measured-experimental figure; the attempts produced no accepted evidence and are counted as resource usage only."
+  },
+  "accounting": {
+    "successful_evidence_launches": 23,
+    "unsuccessful_attempts": 2,
+    "total_launches": 25,
+    "measured_experimental_ms": 2385740,
+    "unsuccessful_attempts_ms": 120746,
+    "total_emulated_guest_ms": 2506486,
+    "note": "The unsuccessful attempts are not experimental evidence and are not used for any claim; they are included in the laboratory resource total because they consumed a launch, a reservation and emulated guest time."
   },
   "registration": {
     "campaign": "format-fr01c-filer-index-boundaries",

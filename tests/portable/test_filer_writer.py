@@ -205,6 +205,22 @@ class FilerWriterRefusalTest(unittest.TestCase):
     def test_measured_schema_is_pinned(self):
         self.assert_refused('unsupported_schema', ['X'], source=carmaint())
 
+    def test_dbcols_with_too_few_schema_fields_is_refused_before_indexing(self):
+        """A DBCOLS descriptor must declare all five fields the reader indexes.
+
+        The descriptor token is shortened to four columns. The reader must raise
+        its named refusal before it reads name, owner, position, width and kind,
+        not raise IndexError or fall through to an incidental row mismatch.
+        """
+        source = bytearray(load('empty'))
+        at = source.index(b'T\x01DBCOLS\x01')
+        token = source.index(b'\x0106\x01', at) + 1
+        self.assertEqual(source[token:token + 2], b'06')
+        source[token:token + 2] = b'04'
+        with self.assertRaises(filer_writer.FilerWriteError) as caught:
+            filer_writer.append_record(bytes(source), ['F7Q9'])
+        self.assertEqual(caught.exception.code, 'unsupported_schema')
+
     def test_index_position_beyond_the_populated_group_is_refused(self):
         self.assert_refused('unsupported_index_position', ['F7Q9'], source=load('one'),
                             index_position=2)
