@@ -633,7 +633,8 @@
       "ubuntu-latest / Python 3.14": "success",
       "windows-latest / Python 3.13": "success",
       "windows-latest / Python 3.14": "success"
-    }
+    },
+    "campaign_branch_afterwards": "The campaign branch received documentation-only commits after this run: the report, the status entry, this evidence document and the usage receipt. The HOSTED_QUALIFIED record and every other file on the executed path are unchanged since c0670cb, so the scope this run executed is the scope the activation change ships."
   },
   "unqualified_categories": [
     {
