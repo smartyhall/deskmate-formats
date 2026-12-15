@@ -50,7 +50,7 @@ import zipfile
 from pathlib import Path
 
 TOOL_NAME = 'document_mining.py'
-TOOL_VERSION = '1.2.0'
+TOOL_VERSION = '1.2.1'
 
 MANIFEST_SCHEMA = 'deskmate-document-mining-manifest/1'
 STORE_SCHEMA = 'deskmate-document-text/1'
@@ -614,8 +614,12 @@ def stretch_grayscale(samples):
 
 
 def binarize_grayscale(samples, threshold):
-    """Map grayscale bytes to black and white at a threshold."""
-    table = bytes(0 if value < threshold else 255 for value in range(256))
+    """Map grayscale bytes to black and white at a threshold.
+
+    The Otsu threshold is the darkest intensity of the lighter class boundary:
+    values equal to the threshold belong to the darker class and map to black.
+    """
+    table = bytes(0 if value <= threshold else 255 for value in range(256))
     return samples.translate(table)
 
 

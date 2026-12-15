@@ -44,6 +44,18 @@ The initial supplemental receipt contract (schema version 1) includes:
   tests passing. The campaign ran zero emulator and zero native application
   sessions; OCR was limited to document extraction and the bounded recovery
   attempt. Token, credit and allowance figures remain unknown and absent rather than inferred.
+- [Archival research 008 review corrections](freebuff-archival-research-008-20261215-review-corrections.json)
+  — receipt for the [review-correction round](../../research/archival-research-008-20261215.md#8-review-corrections--2026-12-15).
+  `origin/main` including CI-OPT-005 is integrated with both campaigns' status
+  and usage entries preserved; the Otsu binarization threshold is inclusive and
+  covered by two-tone controls; the bounded 22-page recovery rerun kept 1
+  recovered, 9 blank-scan and 12 no-usable-text, with four binary attempt
+  strings changed and no usable change; the evidence index was rebuilt for tool
+  1.2.1 and verified; and the intermittent Windows S2 test (issue #221) uses a
+  five-second happy-path observation budget, keeps 0.3 s fault cases, records
+  the outcome in the failing assertion and adds a slow durable-event-write
+  regression. Focused portable tests: 180 (24 new + 156 predecessor) plus 14
+  supervisor module tests. Zero emulator or native sessions; no paid review.
 - [Draw CI selection requalification](freebuff-ci-opt-005-20261214-requalification.json)
   — receipt for the [CI-OPT-005 campaign](../../research/ci-opt-005-draw-requalification-20261214.md).
   A disposable stacked draft pull request carries one comment-only Draw change

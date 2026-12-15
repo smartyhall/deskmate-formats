@@ -50,7 +50,7 @@ has **6,026 pages with text and 115 without text**, against 2,776 with text and
 subjected to a separate recovery pass in this campaign.
 
 **Tooling.** [`tools/archive/document_mining.py`](../../tools/archive/document_mining.py)
-is now version 1.2.0. It adds three technical-content flags (`technical:api-declaration`,
+is now version 1.2.1. It adds three technical-content flags (`technical:api-declaration`,
 `technical:assembly-listing`, `technical:table-likely`), content-identity reuse
 from a previous store (`--reuse-store`) and the bounded `recover` subcommand.
 The merged store carries 65 assembly-listing flags, 12 API-declaration flags,
@@ -258,9 +258,12 @@ redistribution status and triage of the 629 unselected candidate entries.
 
 ## 6. Limits and evidence ledger
 
-- **No emulator, no guest, no native application and no hosted CI** were used.
-  Every runtime statement is documentary. Existing project measurements cited
-  in the crosswalk belong to earlier campaigns.
+- **No emulator, no guest and no native application** were used. The producing
+  campaign ran no hosted CI; the review-correction round read existing hosted
+  failure logs to diagnose the intermittent test and pushed fresh hosted checks
+  for the integration reviewer. Every runtime statement is documentary.
+  Existing project measurements cited in the crosswalk belong to earlier
+  campaigns.
 - **Evidence classes are separate.** `page-image-inspected` means the rendered
   page was read; `exact-source-text` means a shipped plain-text header or manual
   source was read exactly; `machine-text-only` means not page-checked. Claims
@@ -286,8 +289,57 @@ redistribution status and triage of the 629 unselected candidate entries.
 - Backlog: [archival-research-008-backlog.json](archival-research-008-backlog.json)
 - Tool change: [`tools/archive/document_mining.py`](../../tools/archive/document_mining.py)
 - Portable tests: [`tests/portable/test_archival_research_008.py`](../../tests/portable/test_archival_research_008.py)
-- Usage receipts: [startup](../evidence/agent-usage/freebuff-archival-research-008-20261215-startup.json)
-  and [completion](../evidence/agent-usage/freebuff-archival-research-008-20261215-completion.json)
+- Usage receipts: [startup](../evidence/agent-usage/freebuff-archival-research-008-20261215-startup.json),
+  [completion](../evidence/agent-usage/freebuff-archival-research-008-20261215-completion.json)
+  and [review corrections](../evidence/agent-usage/freebuff-archival-research-008-20261215-review-corrections.json)
 
-This campaign is ready for independent review. It does not merge itself. Hosted
-CI is handed off to the integration reviewer and was not polled.
+## 8. Review corrections — 2026-12-15
+
+**Integration.** `origin/main` was merged at `0fe1aad`, including the merged
+CI-OPT-005 campaign (#293). The 008 and Draw requalification status sections and
+both campaigns' usage receipt entries remain side by side.
+
+**Otsu binarization.** `binarize_grayscale` now maps pixels at or below the
+threshold to the dark class (`value <= threshold`), so the threshold returned by
+`otsu_threshold` is never discarded into the light class. Two two-tone controls
+cover black/white (`0`/`255`) and intermediate grayscale (`40`/`220`) pairs in
+`tests/portable/test_document_mining.py`. The tool version is 1.2.1.
+
+**Recovery rerun.** The bounded recovery was repeated on the same 22 unresolved
+006 pages at the same 2,400-pixel render setting as the first pass, without
+reprocessing the other pages or documents. It again considered 22 pages, tried
+78 variants, recorded 0 failures and classified **1 recovered, 9 blank-scan and
+12 no-usable-text**. Only four binary-OCR attempt strings changed; none became
+usable. The recovered page (`guide-to-tandy1000` PDF page 30) and its heading
+are unchanged. Corpus counts therefore remain **6,026 pages with text and 115
+without**, with methods 5,813 embedded-text, 146 source-text, 67 OCR and 115
+empty. The 11 reused rows in the private store were replaced with the rerun
+rows and the 49 new-document rows were left untouched. The reconciliation
+summary is unchanged; the evidence index was rebuilt from the updated store
+with tool 1.2.1 (the store digest changed because of the four attempt strings),
+and `verify-index` reports no problems. All documentary findings are unchanged.
+
+**Intermittent Windows S2 test (issue #221).** The hosted Windows Python 3.13
+run on `ff5304f` failed
+`test_supervisor_s2_live.TextDispatchTests.test_dependency_requires_completed_outcome_then_freezes_that_outcome`
+at the dependency-state assertion with `'blocked' != 'completed'`. The assertion
+then did not include the outcome record, so that run's exact reason is not in
+the log. The prior hosted failure of the sibling test in
+[run 46127649517, job 140925733702](https://github.com/smartyhall/deskmate-formats/actions/runs/46127649517)
+(issue #221) prints the same signature and records `reason: 'observation
+deadline; execution outcome remains unresolved'` with `turn/start` at
+`needs-reconciliation` / `connection-lost`. A local diagnostic that slows only
+the durable event-evidence writes reproduces that exact outcome at the test's
+old 0.3 s observation budget, and completes when the budget is 5 s. The test
+fixture now gives happy-path grants a 5 s observation budget (matching the
+sibling driver suite, per issue #147), passes 0.3 s explicitly only to the
+fault-injection loop, includes the outcome dict in the failing assertion, and
+has the regression `test_happy_path_survives_slow_durable_event_writes`. The
+production driver limits and fail-closed branches are unchanged; no assertion
+was relaxed. Forty-eight local dependency-dispatch runs (light and 10-way
+concurrent load) all completed, and all 14 tests in the supervisor S2 live
+module pass.
+
+This campaign is ready for independent review. It does not merge itself. The
+updated head triggers fresh hosted checks, which are handed off to the
+integration reviewer and were not polled.

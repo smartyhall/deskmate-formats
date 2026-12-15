@@ -9,7 +9,7 @@ Tandy hardware, printer, third-party and period documents are added. The merged
 store has 6,026 pages with text and 115 without. A bounded recovery pass on the
 22 unresolved 006 pages classifies 9 as blank scans and 12 as having no usable
 text, and recovers one visually confirmed heading. `tools/archive/document_mining.py`
-is now 1.2.0 with technical-content flags, content-identity reuse and the
+is now 1.2.1 with technical-content flags, content-identity reuse and the
 bounded `recover` subcommand.
 
 The campaign publishes 18 findings, `F43`–`F60` (15 newly established, 1
@@ -24,10 +24,25 @@ prototype mismatches, BIOS timing rules, runtime release notes, the DESK linker
 map, DeskMate 3.0/PC-Link/1000 RL announcements and book releases. The new
 evidence index is locator-only and verified; third-party claims remain
 provisional. Thirteen crosswalk entries `X17`–`X29` and a 13-item prioritized
-backlog record the remaining work. No emulator, native application or hosted CI
-was used. Focused portable tests (24 new plus 154 predecessor tests), ruff, REUSE
-(2,729 of 2,729 files) and the repository audit passed before handoff; the PR
-carries the exact head and CI handoff.
+backlog record the remaining work. No emulator or native application was used.
+Focused portable tests (24 new plus 156 predecessor tests), ruff, REUSE and the
+repository audit passed before handoff.
+
+The independent and Codex review corrections are recorded in the
+[review-correction round](docs/research/archival-research-008-20261215.md#8-review-corrections--2026-12-15):
+`origin/main` including CI-OPT-005 (#293) is integrated while both campaigns'
+status and usage records are kept; `binarize_grayscale` keeps pixels equal to
+the Otsu threshold in the dark class with two-tone controls; the bounded
+recovery of the 22 unresolved 006 pages was repeated with the corrected tool at
+the same render setting and kept the same 1 recovered / 9 blank-scan / 12
+no-usable-text outcome (only four binary-OCR attempt strings changed, none
+usable), with the store, reconciliation and verified evidence index rebuilt for
+tool 1.2.1. The intermittent Windows S2 dependency test (issue #221) now gives
+happy-path grants a five-second observation budget while keeping the 0.3 s
+fault-injection cases, includes the outcome in the failing assertion and adds a
+slow durable-event-write regression; production limits and fail-closed branches
+are unchanged. The updated head triggers fresh hosted checks for the
+integration reviewer.
 
 ## Draw CI selection requalified — 2026-12-14
 

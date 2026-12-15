@@ -1,6 +1,6 @@
 {
  "schema": "deskmate-document-evidence-index/2",
- "generated_utc": "2026-12-15T00:35:03Z",
+ "generated_utc": "2026-12-15T02:38:44Z",
  "locators_only": true,
  "corpus": {
   "documents": 60,
@@ -18,7 +18,7 @@
  "provenance": {
   "tool": {
    "name": "document_mining.py",
-   "version": "1.2.0",
+   "version": "1.2.1",
    "manifest_schema": "deskmate-document-mining-manifest/1",
    "store_schema": "deskmate-document-text/1"
   },
@@ -31,7 +31,7 @@
   },
   "store": {
    "schema": "deskmate-document-text/1",
-   "digest": "d69f049484bdfa1af843e8f519357043694daab4dc86988e3b8baa2b11149f5f",
+   "digest": "261344ddc6882468b22f393efba0bfa771d3be4f6254243fb995687640652058",
    "records": 60,
    "manifest_binding": "content-identities"
   },

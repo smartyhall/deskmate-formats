@@ -323,7 +323,7 @@ class CrosswalkAndBacklogAgreement(unittest.TestCase):
 
 class ToolHelperTests(unittest.TestCase):
     def test_tool_version_and_technical_flags(self):
-        self.assertEqual(TOOL_VERSION, '1.2.0')
+        self.assertEqual(TOOL_VERSION, '1.2.1')
         declaration = ('int db_open_table(DB far *pDb, UNSIGNED rec_num, '
                        'char *table_name);')
         flags = page_flags(declaration)
