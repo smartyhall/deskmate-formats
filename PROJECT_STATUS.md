@@ -10,20 +10,39 @@ failures. Equality (`FTXT_A` Equal `R020`) reported 1 of 21; range (`FTXT_A`
 From `R020` to `R025`) reported 6 of 21; `Car` Equal `ZULU7Q9` on the
 three-record CARMAINT specimen reported 1 of 3. A keyboard-only Sort produced
 the expected 42-record saved file with sort ordinal `[1]` and two groups of 21
-tuples. The Value control is field-specific in width and edit mask; the
-CARMAINT `N` field accepted letters in this dialog, so no numeric-only rule is
-claimed. The operator's mouse-wheel observation is best explained by
-DOSBox-X's host wheel-to-key conversion, not by the 1991 Logitech driver or a
-DeskMate wheel API; the 86Box base uses a standard PS/2 mouse and the
-automation protocol has no wheel command. The launcher ticket argument bug is
-fixed in source with a regression test, but the installed controller was not
-redeployed. One reservation remains uncertain and is retained without
-attestation or recovery. A follow-up correction replaced the unconditional
-`Y` after `COPY` in all floppy-copy harnesses with a shared delete-then-copy
-helper. On MS-DOS 5.00 the cleaned copy sequence produced `DESKMATE-COPY-OK`,
-showed 8,192 bytes in `DIR`, and left the candidate SHA-256 unchanged; older
-FR-01D evidence is unchanged. See the [reusable keyboard procedure](docs/research/deskmate-dialog-keyboard-procedure.md)
+tuples. Its actual native bytes are published unchanged as
+`tests/fixtures/application-generated/filer/qrecord-native-sort-42-20261215.fil`
+(SHA-256 `47d25e6c1398053de1b732dd5acad571e61551399cbdf7fa450de7903c2e543e`)
+with manifest provenance, a license sidecar and structural regression tests.
+The Value control is field-specific in width and edit mask; the CARMAINT `N`
+field accepted letters in this dialog, so no numeric-only rule is claimed. The
+operator's mouse-wheel observation remains operator-reported; the probable
+mechanism is DOSBox-X host wheel-to-key conversion, not a verified native wheel
+event, the 1991 Logitech driver or a DeskMate wheel API. The 86Box base uses a
+standard PS/2 mouse and the automation protocol has no wheel command. The
+launcher ticket argument bug is fixed in source with a regression test, but the
+installed controller was not redeployed. The uncertain reservation
+`res-73065ac7db79` was diagnosed (no observed process or listener, missing
+launch receipt, descendants not provably stopped) and is retained without
+attestation, recovery or release. A follow-up correction replaced the
+unconditional `Y` after `COPY` in all floppy-copy harnesses with a shared
+guarded helper that requires unique tags, checks missing sources, delete and
+copy failures, `FC.EXE /B` byte comparison and stale markers through a compact
+status file, and retains independent SHA-256 verification. On MS-DOS 5.00 the
+guarded sequence produced its tagged status block and left the candidate SHA-256
+unchanged; older FR-01D evidence is unchanged. Writable candidate floppy images
+are now written inside the leased machine directory before mounting. FR-01D
+release counts reconcile by unique reservation identity to 35 release IDs (33
+recorded launches/releases plus two earlier overwritten launches without
+surviving timing receipts); recorded guest time remains 2,993,783 ms and
+unknown timings are not invented. The
+[interaction register](docs/interaction/register.json) and
+[recipes](docs/interaction/recipes.md) now record the native Find/Sort
+conventions and cite the [archival dialog and event API reference](docs/research/archival-dialog-event-api-009.md)
+while preserving the operator wheel distinction. See the
+[reusable keyboard procedure](docs/research/deskmate-dialog-keyboard-procedure.md)
 and the [copy procedure](docs/research/graphical-automation-runbook.md#11-dos-file-copies-and-confirmation-prompts).
+
 ## Archival research 009 — 2026-12-15
 
 The [archival research 009 campaign](docs/research/archival-research-009-20261215.md)

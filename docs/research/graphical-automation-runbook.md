@@ -453,42 +453,67 @@ prompt. Later DOS versions may prompt before overwriting, where a blind ``Y``
 could answer the wrong prompt.
 
 Use the shared helper ``tools/experimental/dos_copy.py`` instead of writing a
-new ``COPY`` action list. It uses only built-in DOS commands and is not tied to
-a version-specific switch such as ``/Y``:
+new ``COPY`` action list. Every copy attempt requires a unique ``tag``. The
+procedure uses only built-in DOS commands plus the standard ``C:\DOS\FC.EXE``,
+with no version-specific switch such as ``/Y``, and writes tagged markers to a
+compact status file so command echoes cannot scroll the BEGIN marker off the
+25-line text screen:
 
 ```text
-IF EXIST dest DEL dest
-IF EXIST dest ECHO DESKMATE-COPY-DELETE-FAILED
-IF NOT EXIST dest COPY source dest
-IF NOT EXIST dest ECHO DESKMATE-COPY-MISSING
-IF EXIST dest ECHO DESKMATE-COPY-OK
+ECHO DESKMATE-COPY-<TAG>-BEGIN > C:\D.TXT
+IF NOT EXIST source ECHO DESKMATE-COPY-<TAG>-SOURCE-MISSING >> C:\D.TXT
+IF EXIST source IF EXIST dest DEL dest
+IF EXIST dest ECHO DESKMATE-COPY-<TAG>-DELETE-FAILED >> C:\D.TXT
+IF EXIST source IF NOT EXIST dest COPY source dest
+IF EXIST source IF NOT EXIST dest ECHO DESKMATE-COPY-<TAG>-COPY-FAILED >> C:\D.TXT
+IF NOT EXIST C:\DOS\FC.EXE ECHO DESKMATE-COPY-<TAG>-COMPARE-UNAVAILABLE >> C:\D.TXT
+C:\DOS\FC.EXE /B source dest > NUL
+IF ERRORLEVEL 1 ECHO DESKMATE-COPY-<TAG>-COMPARE-FAILED >> C:\D.TXT
+IF NOT ERRORLEVEL 1 ECHO DESKMATE-COPY-<TAG>-OK >> C:\D.TXT
+ECHO DESKMATE-COPY-<TAG>-END >> C:\D.TXT
+CLS
+TYPE C:\D.TXT
 ```
 
+The source check runs before any delete. A missing source records
+``SOURCE-MISSING`` and leaves the destination in place. The conditional
+``COPY`` cannot block on an overwrite prompt because it runs only after the
+destination is gone. ``DELETE-FAILED`` and ``COPY-FAILED`` record unsuccessful
+or incomplete copies. ``FC.EXE /B`` compares the bytes; ``IF NOT ERRORLEVEL 1``
+writes ``OK`` only when the comparison succeeds. If ``FC.EXE`` is absent,
+``COMPARE-UNAVAILABLE`` fails the attempt. The base provides
+``C:\DOS\FC.EXE``; another base must provide it or fail closed.
+
 ``replace_commands`` returns those lines; ``replace_actions`` wraps them as
-``type`` and ``step`` actions for the existing replay loops, with an optional
-``shot``. Always verify the copy: require the exact success marker line from
-``Client.text()['lines']`` with ``copy_check`` or ``copy_succeeded``, reject
-``DESKMATE-COPY-MISSING``, ``DESKMATE-COPY-DELETE-FAILED`` and
-``Bad command or file name``, and compare the extracted file's SHA-256 with the
-source after the guest stops. The DIALOG-INPUT harness uses the ``copycheck``
-action for the in-session check.
+``type`` and ``step`` actions for existing replay loops, with an optional
+``shot``. Always verify the copy: require the exact tagged BEGIN-to-END block
+from ``Client.text()['lines']`` with ``copy_check`` or ``copy_succeeded``.
+Markers outside that block are stale and ignored; missing or duplicate blocks,
+every failure marker, a missing success marker and DOS error text such as
+``Bad command or file name`` or ``File not found`` are rejected. The
+DIALOG-INPUT harness uses the ``copycheck`` action for the in-session check,
+then extracts the stopped image and compares the file SHA-256 with the
+candidate. An echoed command line alone is not success.
 
-The conditional ``COPY`` cannot block on an overwrite prompt because it runs
-only when the destination is absent. If the destination cannot be deleted, the
-marker records that failure and ``COPY`` is skipped. A successful copy also
-sets ``DESKMATE-COPY-OK``; an echoed command line alone is not success.
+Wait after any command that touches the source floppy, not only after
+``COPY``. A short gap overflowed the guest BIOS keyboard buffer in two
+calibration trials: the first lost characters from the line after ``COPY``
+and displayed ``IF NOT EXIST C:-COPY-MISSING`` and ``Bad command or file
+name``; the second, with the new A: source check, lost characters from the
+delete guard and printed ``DELETE-FAILED``. The earlier twelve echoed commands
+also scrolled ``BEGIN`` off the 25-line text screen. ``replace_actions`` now
+waits ``copy_step_ms`` (default 5,000 ms) after every command containing the
+source path, ``COPY`` or ``FC.EXE /B``, and the status file keeps the checked
+block compact. Keep those waits or use longer ones when the floppy is slow.
 
-Do not type the next command while floppy I/O from ``COPY`` is still busy. A
-short delay overflowed the guest BIOS keyboard buffer in a DIALOG-INPUT trial:
-the middle of the next line was lost and DOS displayed ``IF NOT EXIST
-C:-COPY-MISSING`` and ``Bad command or file name``. ``replace_actions`` waits
-5,000 ms after the ``COPY`` line by default (``copy_step_ms``); keep that wait
-or use a longer one when the floppy is slow. The first broken trial copied the
-right bytes but showed the corrupted line; the marker check now rejects
-`Bad command or file name`.
+Writable candidate floppy images must stay inside the machine directory leased
+by the registry reservation. Put candidate images in that directory before
+mounting them and record their hash in the receipt; do not mount a writable
+image from a private candidates directory outside the machine lease.
 
-Historical FR-01D evidence is unchanged. The FR-01 and FR-01B/C/D harnesses and
-the DIALOG-INPUT probes now call the shared helper for future replays. The
-earlier unconditional Y pattern was found only in those copy sequences; the
-serial file transfer tool uses device ``COPY`` with a read-only preflight and an
+Historical FR-01D evidence is unchanged except the requested count
+reconciliation. The FR-01 and FR-01B/C/D harnesses and the DIALOG-INPUT probes
+now call the shared helper with explicit tags for future replays. The earlier
+unconditional Y pattern was found only in those copy sequences; the serial
+file transfer tool uses device ``COPY`` with a read-only preflight and an
 explicit recovery option, not a blind confirmation.

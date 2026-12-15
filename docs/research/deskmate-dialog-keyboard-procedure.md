@@ -3,7 +3,11 @@
 A reusable laboratory procedure for keyboard-only interaction with DeskMate
 3.05 dialogs. It was measured on Filer 3.05 Find Records and Sort Records,
 with a cross-check on Calendar Find Date. It describes observed behavior, not
-a universal DeskMate API.
+a universal DeskMate API. The scoped register observations and qualified
+recipes are in [the interaction register](../interaction/register.json) and
+[recipe library](../interaction/recipes.md); the
+[archival dialog and event API reference](archival-dialog-event-api-009.md)
+supplies documentary context only, not native proof.
 
 ## Before the dialog
 

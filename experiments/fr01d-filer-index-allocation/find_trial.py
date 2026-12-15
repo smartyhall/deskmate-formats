@@ -76,7 +76,7 @@ def find_actions(source, operator, value):
     actions = [('step', 22000), ('type', 'VER\n'), ('step', 600), ('shot', 'dos'),
                ('floppy', 0, 'PENDING'), ('step', 600)] \
         + dos_copy.replace_actions(
-            f'A:\\{filename}', r'C:\DESKMATE\QRECORD.FIL', shot='copied') \
+            f'A:\\{filename}', r'C:\DESKMATE\QRECORD.FIL', tag='FIND', shot='copied') \
         + [
                ('type', 'CD \\DESKMATE\n'), ('step', 300),
                ('type', 'MDIAG\n'), ('step', 900),

@@ -57,6 +57,21 @@ The initial supplemental receipt contract (schema version 1) includes:
   receipts, screenshots and reports are unchanged. The procedure was tested on
   MS-DOS 5.00 only. Token, credit and allowance figures remain unknown and
   absent rather than inferred.
+- [DIALOG-INPUT-001 PR #307 integration and review corrections](freebuff-dialog-input-001-20261215-review-corrections.json)
+  — correction receipt for the [same campaign](../../research/dialog-input-001-20261215.md).
+  Integrates main including PR #308, publishes the native keyboard Sort fixture
+  (SHA-256 `47d25e6c…e543e`) with manifest provenance, license and structural
+  tests, puts writable candidate floppy images inside the leased machine
+  directory, replaces the copy helper with a tagged guarded `FC.EXE`/status-file
+  procedure, diagnoses the uncertain reservation without reclaiming it,
+  reconciles FR-01D's 35 unique release IDs, and links the native and archival
+  dialog API evidence in the interaction register and recipes. Measurements are
+  two cited new native sessions (one successful guarded copy and one retained
+  calibration failure; the failed session's guest time is unknown, not zero),
+  134,643 ms of timed guest time, 30 focused tests, and one published native
+  fixture. Ruff, the repository audit, reference-page check and REUSE lint
+  passed. FR-01D recorded guest time remains 2,993,783 ms. Token, credit and
+  allowance figures remain unknown and absent rather than inferred.
 - [Archival research 009 startup](freebuff-archival-research-009-20261215-startup.json)
   and [completion](freebuff-archival-research-009-20261215-completion.json)
   — receipts for the [targeted documentary campaign](../../research/archival-research-009-20261215.md).

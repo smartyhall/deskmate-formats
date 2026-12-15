@@ -360,20 +360,28 @@ def run(trial, actions, *, candidates=None, extract_saved=False, headless=False,
         'shots_dir': str(shots),
     }
     if candidates:
-        image_dir = PRIVATE / 'candidates' / attempt
-        image_dir.mkdir(parents=True, exist_ok=True)
         digest = {}
         for name, data in candidates.items():
-            (image_dir / name).write_bytes(data)
             digest[name] = {'size': len(data),
                             'sha256': hashlib.sha256(data).hexdigest()}
-        image = image_dir / 'candidate.img'
-        image.write_bytes(draw_floppy.data_floppy(candidates))
+        # The candidate floppy is writable guest media. Keep it inside the
+        # machine directory that the reservation leases before it is mounted.
+        image = machine / 'candidate.img'
+        image_data = draw_floppy.data_floppy(candidates)
+        image.write_bytes(image_data)
         actions = [(a[0], a[1], str(image)) if a[0] == 'floppy' else a
                    for a in actions]
         receipt['candidates'] = digest
+        receipt['candidate_image'] = {
+            'path': str(image),
+            'size': len(image_data),
+            'sha256': hashlib.sha256(image_data).hexdigest(),
+            'owned_by_machine_lease': True,
+        }
     reservation = reserve(machine, attempt, evidence)
-    receipt['reservation'] = {'id': reservation, 'created_by_runner': True}
+    receipt['reservation'] = {'id': reservation, 'created_by_runner': True,
+                              'machine': str(machine),
+                              'candidate_media_inside_machine': bool(candidates)}
     try:
         args = argparse.Namespace(
             campaign=CAMPAIGN, controller=CONTROLLER, token_file=TOKEN,

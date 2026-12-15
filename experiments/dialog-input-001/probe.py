@@ -44,8 +44,8 @@ def boot_and_open(candidate):
         ('step', 22000), ('type', 'VER\n'), ('step', 600), ('shot', 'dos'),
         ('floppy', 0, None), ('step', 600),
     ] + dos_copy.replace_actions(
-        r'A:\QRECORD.FIL', r'C:\DESKMATE\QRECORD.FIL', shot='copied') + [
-        ('copycheck', None, 'copy-verified'),
+        r'A:\QRECORD.FIL', r'C:\DESKMATE\QRECORD.FIL', tag='BOOT', shot='copied') + [
+        ('copycheck', 'BOOT', 'copy-verified'),
         ('type', 'CD \\DESKMATE\n'), ('step', 300),
         ('type', 'MDIAG\n'), ('step', 900), ('mousecheck', 'session-preflight'),
         ('type', 'DESK FILER\n'), ('step', 6000),
@@ -74,8 +74,8 @@ def boot_existing(name):
     return [
         ('step', 22000), ('type', 'VER\n'), ('step', 600), ('shot', 'dos'),
         ('type', 'CD \\DESKMATE\n'), ('step', 300),
-    ] + dos_copy.replace_actions(name, 'QRECORD.FIL', shot='copied') + [
-        ('copycheck', None, 'copy-verified'),
+    ] + dos_copy.replace_actions(name, 'QRECORD.FIL', tag='BOOT', shot='copied') + [
+        ('copycheck', 'BOOT', 'copy-verified'),
         ('type', 'MDIAG\n'), ('step', 900), ('mousecheck', 'session-preflight'),
         ('type', 'DESK FILER\n'), ('step', 6000),
         ('tap', session.DOWN), ('step', 200), ('tap', session.ENTER),
@@ -116,8 +116,8 @@ TRIALS = {
             ('step', 22000), ('type', 'VER\n'), ('step', 600), ('shot', 'dos'),
             ('floppy', 0, None), ('step', 600),
         ] + dos_copy.replace_actions(
-            r'A:\QRECORD.FIL', r'C:\DESKMATE\QRECORD.FIL', shot='copied') + [
-            ('copycheck', None, 'copy-verified'),
+            r'A:\QRECORD.FIL', r'C:\DESKMATE\QRECORD.FIL', tag='COPY', shot='copied') + [
+            ('copycheck', 'COPY', 'copy-verified'),
             ('type', 'DIR C:\\DESKMATE\\QRECORD.FIL\n'), ('step', 900),
             ('shot', 'dir'),
         ],

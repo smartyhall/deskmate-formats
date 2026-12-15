@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff desktop agent",
+  "campaign_id": "dialog-input-001",
+  "checkpoint": "pr-307-integration-and-review-corrections",
+  "observed_at_utc": "2026-12-15T19:58:28Z",
+  "git_revision": null,
+  "git_revision_note": "This receipt ships with the commit it describes, so it cannot contain that commit's own identity. The campaign branch and pull request #307 carry it.",
+  "execution_mode": "local desktop agent in one dedicated worktree on the shared laboratory host; only this checkout, its own temporary directories, its own private evidence directory and the private registry entries for its own released reservations were written; no other campaign worktree, branch, interpreter or process was modified",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools. No paid provider was connected, no credits purchased, no additional AI worker launched, and no runtime was reinstalled globally.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "deskmate_formats.lab receipts and campaign evidence schema 1",
+    "detail": "Two new DIALOG-INPUT receipts (one failed and one successful guarded copy trial), the native Sort fixture, shared helper tests and repository validation outputs."
+  },
+  "coverage": "PR #307 integration of main including PR #308, publication of the native keyboard Sort fixture, candidate floppy ownership, tagged guarded DOS copy with FC.EXE and a compact status file, uncertain reservation diagnosis, FR-01D unique-ID release reconciliation, and interaction register/recipes with documentary reference links. Two cited new native sessions: one successful guarded copy and one retained calibration failure.",
+  "attribution_limits": "One host, one 86Box automation build, one installed controller, one mouse-ready MS-DOS 5.00 base and one DeskMate 3.05.00/Filer 3.05 profile. A prompt-enabled DOS version and direct 86Box wheel input were not available. The operator DOSBox-X observation remains separate. FR-01D historical evidence was not rerun; its release counts were reconciled read-only by unique reservation identity.",
+  "status": "completed locally: focused copy and fixture tests, ruff, repository audit, reference-page check and REUSE lint passed; corrections recorded for independent review and hosted CI not yet evaluated at receipt creation",
+  "measurements": [
+    {
+      "name": "cited_native_sessions",
+      "value": 2,
+      "unit": "sessions",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "cited_emulated_guest_time",
+      "value": 134643,
+      "unit": "milliseconds",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "successful_verification_sessions",
+      "value": 1,
+      "unit": "sessions",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "retained_calibration_failures",
+      "value": 1,
+      "unit": "sessions",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "focused_laboratory_tests",
+      "value": 30,
+      "unit": "tests",
+      "scope": "checkpoint",
+      "semantics": "delta",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "published_native_fixtures_added",
+      "value": 1,
+      "unit": "files",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "completion",
+      "reset_boundary": null
+    }
+  ],
+  "measurement_note": "134,643 ms is the successful guarded copy trial probe-copy-procedure-20261215T194448Z-40c659 (res-543d3c7c372f). The retained failed tagged-status attempt probe-copy-procedure-20261215T193754Z-33d3e3 (res-bd60d4995ab9) has unknown guest time, not zero. The 30 focused tests are tests.portable.test_dos_copy and tests.portable.test_filer_sorted_profile; the full suite was not rerun. The published fixture is qrecord-native-sort-42-20261215.fil with SHA-256 47d25e6c1398053de1b732dd5acad571e61551399cbdf7fa450de7903c2e543e. FR-01D recorded guest time 2,993,783 ms and 35 unique release IDs were reconciled from preserved records, not newly timed.",
+  "private_evidence": "Raw receipts, screenshots, machine images and the campaign registry are retained outside Git under the laboratory private-evidence directory; only the harness, tests, fixture, analysis, evidence JSON and these receipts are published."
+}

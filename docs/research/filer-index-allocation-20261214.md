@@ -61,7 +61,13 @@ conditional predicate was executed and no selected count is claimed.
 Every trial cloned the same base and re-proved the resident diagnostic inside
 the guest before Filer started. All 33 recorded reservations were released; 32
 sessions ended with a verified shutdown, and the `p-sort-field` harness failure
-was force-terminated after a late exit and verified gone.
+was force-terminated after a late exit and verified gone. By unique reservation
+identity, the registry release log has 35 FR-01D release IDs: the 33 recorded
+releases (32 receipt-backed IDs plus the no-timing failed first Find attempt
+`res-4808fb980be9`) and two earlier overwritten launches outside the recorded
+33 (`res-b71394722bc5`, `f-equal`, and `res-fe19af772e2f`,
+`u-t042-sorted2`). The overlap with the three IDs without a surviving timing
+receipt is one (`res-4808fb980be9`), so the union is 33 + 2 = 35.
 
 ### The controlled sorted profile
 
@@ -321,13 +327,30 @@ FR-01D recorded 1 readiness session (31,759 ms), 30 measured trial sessions
 releases in the campaign record, with 2,993,783 ms of recorded guest time (the
 31 timed sessions including readiness). The two failed sessions' guest time is
 unknown, not zero. All 33 recorded reservations were released; no reservation is
-held. The registry's append-only release log additionally holds three earlier
-FR-01D release entries for overwritten `f-equal`/`u-t042-sorted2` launches,
-giving 35 release entries if those are counted; their per-session timing
-receipts did not survive and their guest time is also unknown, not zero. The
-preserved receipts verify the combined FR-01C + FR-01D figures: 25 + 33 = 58
-recorded launches and 2,506,486 + 2,993,783 = 5,500,269 ms of recorded emulated
-guest time.
+held.
+
+Reconciled by unique reservation identity, the registry release log has **35
+unique FR-01D release IDs**. The 33 recorded releases are:
+
+- **32 receipt-backed IDs**: 30 measured session receipts with timing, the
+  readiness receipt `res-9323b3426a9c` (31,759 ms), and the unmeasured
+  `p-sort-field` harness-failure receipt `res-9e8167f67197` (guest time
+  unknown, not zero).
+- **1 recorded ID without a surviving timing receipt**:
+  `res-4808fb980be9`, the failed first Find attempt; the registry release
+  reason is `f-equal: harness IndexError after launch; verified shutdown`, and
+  its guest time is unknown, not zero.
+
+The remaining **two** registry release IDs are earlier overwritten launches
+outside the recorded 33: `res-b71394722bc5` (`f-equal`) and
+`res-fe19af772e2f` (`u-t042-sorted2`). Their timing receipts did not survive and
+their guest time is unknown, not zero. The three IDs without a surviving timing
+receipt are `res-4808fb980be9`, `res-b71394722bc5` and `res-fe19af772e2f`; the
+overlap with the recorded 33 is only `res-4808fb980be9`, so **33 + 2 = 35 unique
+IDs**. All 35 are recorded as released; none is held. The preserved receipts
+verify the combined FR-01C + FR-01D figures: 25 + 33 = 58 recorded launches and
+2,506,486 + 2,993,783 = 5,500,269 ms of recorded emulated guest time. The two
+extra registry releases are not part of the 58 launches or the guest-time sum.
 
 ## Limitations
 
@@ -350,7 +373,9 @@ guest time.
   action name (`pointer-double`), whose process did not exit on the graceful
   request and was force-terminated after a late exit and verified gone, and one
   action list that never ran. Both guest times are unknown, not zero. The
-  registry records both releases and holds nothing.
+  registry records both releases and holds nothing. Three registry release IDs
+  have no surviving timing receipt (`res-4808fb980be9`, `res-b71394722bc5`,
+  `res-fe19af772e2f`); their guest time is unknown, not zero.
 - The 102-record trial's `Records → Count` message box rendered empty, so 102 is
   a structural count only; the 42-, 82-, 21- and 42-key control counts were read
   from the native message and agree with the saved bytes.

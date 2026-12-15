@@ -648,7 +648,7 @@ TRIALS['g21-acceptance'] = {
     'actions': [('step', 12000), ('type', 'VER\n'), ('step', 400),
                 ('floppy', 0, 'PENDING'), ('step', 600)]
                + dos_copy.replace_actions(
-                   r'A:\QTOOL.FIL', r'C:\DESKMATE\QRECORD.FIL', shot='g21-copied')
+                   r'A:\QTOOL.FIL', r'C:\DESKMATE\QRECORD.FIL', tag='G21', shot='g21-copied')
                + [
                 ('type', 'CD \\DESKMATE\n'), ('step', 300),
                 ('type', 'DESK FILER\n'), ('step', 6000),

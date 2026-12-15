@@ -105,7 +105,7 @@ def deliver_sorted_base():
     return [('step', 22000), ('type', 'VER\n'), ('step', 600), ('shot', 'dos'),
             ('floppy', 0, 'PENDING'), ('step', 600)] \
         + dos_copy.replace_actions(
-            r'A:\SORT1.FIL', r'C:\DESKMATE\QRECORD.FIL', shot='copied-sorted')
+            r'A:\SORT1.FIL', r'C:\DESKMATE\QRECORD.FIL', tag='SORT', shot='copied-sorted')
 
 
 def open_database(*, suffix=''):

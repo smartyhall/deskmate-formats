@@ -130,7 +130,7 @@ def copy_and_open(name):
     return [('step', 22000), ('type', 'VER\n'), ('step', 600), ('shot', 'dos'),
             ('floppy', 0, 'PENDING'), ('step', 600)] \
         + dos_copy.replace_actions(
-            f'A:\\{name}', r'C:\DESKMATE\QRECORD.FIL', shot='copied') \
+            f'A:\\{name}', r'C:\DESKMATE\QRECORD.FIL', tag='BASE', shot='copied') \
         + [
             ('type', 'CD \\DESKMATE\n'), ('step', 300),
             ('type', 'MDIAG\n'), ('step', 900),
