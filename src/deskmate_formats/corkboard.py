@@ -257,3 +257,4 @@ def clear_note(original, *, sanitize=False):
     else:
         data[TEXT_OFFSET] = 0x00
     return bytes(data)
+# CI-OPT-006 main307 revalidation trigger (disposable; not merged).
