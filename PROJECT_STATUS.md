@@ -1,5 +1,34 @@
 # Project status — DeskMate formats
 
+## Archival research 008 — 2026-12-15
+
+The [archival research 008 campaign](docs/research/archival-research-008-20261215.md)
+expands the documentary corpus to **60 documents and 6,141 pages**: 11 documents
+from campaign 006 are reused by content identity, and 49 new SDK, DeskMate,
+Tandy hardware, printer, third-party and period documents are added. The merged
+store has 6,026 pages with text and 115 without. A bounded recovery pass on the
+22 unresolved 006 pages classifies 9 as blank scans and 12 as having no usable
+text, and recovers one visually confirmed heading. `tools/archive/document_mining.py`
+is now 1.2.0 with technical-content flags, content-identity reuse and the
+bounded `recover` subcommand.
+
+The campaign publishes 18 findings, `F43`–`F60` (15 newly established, 1
+corroborating, 1 contradiction and 1 provisional), plus verification updates for
+12 prior 006 findings. It resolves F31's database filename-to-role pairing, page-
+confirms the core F16/F17/F18/F22/F23/F26 clauses, corrects the F16/F17/F18
+locators, and confirms the F30 R89 page-10/page-50 contradiction on rendered
+pages. New documentary work covers page setup storage, the Form Manager model,
+printer configuration and the printed `ptd_preload` bug, runtime driver and font
+files, the 03.05 addendum, PSSJ toolkit history, `.SND` compression format,
+prototype mismatches, BIOS timing rules, runtime release notes, the DESK linker
+map, DeskMate 3.0/PC-Link/1000 RL announcements and book releases. The new
+evidence index is locator-only and verified; third-party claims remain
+provisional. Thirteen crosswalk entries `X17`–`X29` and a 13-item prioritized
+backlog record the remaining work. No emulator, native application or hosted CI
+was used. Focused portable tests (24 new plus 154 predecessor tests), ruff, REUSE
+(2,729 of 2,729 files) and the repository audit passed before handoff; the PR
+carries the exact head and CI handoff.
+
 ## Portable test origin isolation — 2026-12-13
 
 The [CI-OPT-004 campaign](docs/research/ci-opt-004-test-isolation-20261213.md)

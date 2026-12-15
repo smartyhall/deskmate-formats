@@ -1,0 +1,221 @@
+{
+ "schema": "deskmate-archival-backlog/1",
+ "campaign": "archival-research-008",
+ "generated_utc": "2026-12-14T00:00:00Z",
+ "basis": "Campaign 008 findings F43-F60, prior_finding_updates, crosswalk X17-X29 and the private corpus inventory/reconciliation summary.",
+ "prioritization": "P0 items resolve or verify claims already used by this campaign's publication and need no new authorization. P1 items need static analysis or a small documentary comparison. P2 items need separate authorization (emulator/hardware), operator publication review, or a new corpus selection.",
+ "items": [
+  {
+   "id": "B01",
+   "priority": "P0",
+   "title": "Page-check the third-party leads and remaining high-value technical pages",
+   "question": "Which clauses in F60 (FilePro, Form Finisher, Music Studio 3, QuickLink II Fax) and the not-yet-rechecked 006/008 technical pages survive rendered-page inspection?",
+   "basis_findings": [
+    "F60",
+    "F15",
+    "F25",
+    "F27",
+    "F28"
+   ],
+   "evidence_ready": "The PDFs are in the corpus and the cited pages are already extracted in the private store; rendering needs only the local PyMuPDF environment.",
+   "next_step": "Render the cited pages under the private campaign evidence directory, read them, and move each clause from provisional to established or reject it in the findings file.",
+   "requires": "static page rendering; no emulator or native application",
+   "risk": "Embedded text can omit tables and footnotes; render at high enough resolution to read small type.",
+   "done_when": "Each F60 clause has a page-image verdict, and the remaining provisional clauses in F15/F25/F27/F28 have either page images or an explicit reason they cannot be checked."
+  },
+  {
+   "id": "B02",
+   "priority": "P0",
+   "title": "Reconcile documented PSSJ .SND structure with the existing Sound parser",
+   "question": "Do the DISKFMT.N header fields and DESKMATE88 compression values describe any retained native .SND variant?",
+   "basis_findings": [
+    "F49"
+   ],
+   "evidence_ready": "The manual sources and existing sound corpus notes are available; current parser handles 44-byte-header files and linked containers.",
+   "next_step": "Inspect retained PSSJ toolkit examples and existing Sound fixtures with the documented field offsets and 0x80 format byte. Add a parser test only if a verified variant is found. Keep commercial audio private.",
+   "requires": "static byte inspection; no emulator",
+   "risk": "The documented format may belong only to a toolkit demo and not to retail Music Studio files; do not identify the formats without a matching fixture.",
+   "done_when": "A page-verified format variant is either added to the parser with synthetic tests or ruled out for the retained fixtures."
+  },
+  {
+   "id": "B03",
+   "priority": "P0",
+   "title": "Resolve the PSSJ prototype mismatch by calling-convention inspection",
+   "question": "Do snd_compress_part, snd_file_play and snd_record follow SOUND.H v3(39) or the .N manual syntax in the shipped library?",
+   "basis_findings": [
+    "F50"
+   ],
+   "evidence_ready": "Shipped headers and manual sources are available; the toolkit library may need to be identified in the private corpus.",
+   "next_step": "Locate the PSSJ library and inspect exported symbols or calling cleanup; compare each prototype with the compiled interface. Record the mismatch if the library is absent.",
+   "requires": "static library/header inspection; no emulator for the ABI check",
+   "risk": "A C prototype may compile but fail at run time if argument counts differ; do not choose a prototype from prose alone.",
+   "done_when": "Each of the three prototypes has an evidence-backed verdict or the library is recorded as unavailable."
+  },
+  {
+   "id": "B04",
+   "priority": "P0",
+   "title": "Locate per-file page setup and compare .FFD with the Form Manager resource grammar",
+   "question": "Where are PGSetup/PGOpt/PGMode stored in a database file, and does the Form Finisher .FFD fixture follow the documented form-resource model?",
+   "basis_findings": [
+    "F43",
+    "F44"
+   ],
+   "evidence_ready": "The project has a retained .FFD fixture and measured database page chains; documents give the field lists and resource model.",
+   "next_step": "Inspect a synthetic saved database and the .FFD bytes for the documented structures and grammar. Record negative matches rather than forcing an identification.",
+   "requires": "static byte inspection; native DeskMate only if a new saved database is needed",
+   "risk": "Different structure packing and versions can change offsets; page setup may be in a per-file header or resource rather than a standalone record.",
+   "done_when": "The page-setup storage location is either found with offsets or bounded negative, and the .FFD/resource relationship is recorded."
+  },
+  {
+   "id": "B05",
+   "priority": "P1",
+   "title": "Reconcile 03.03.00/03.03.01/03.05 release trees with the runtime notes and R89 contradiction",
+   "question": "Which files differ between the preserved 03.03.00, 03.03.01 and 03.05 runtime trees, and which release first used R89?",
+   "basis_findings": [
+    "F30",
+    "F46",
+    "F47",
+    "F55"
+   ],
+   "evidence_ready": "The release matrix and retained trees exist in project evidence; the runtime notes give exact file and header checks.",
+   "next_step": "Compare file inventories and hashes for the named files (DMHELP88.ACC, DMHLPENG.RES, 40-column video drivers, DMGUF.LIB, CSRBASE.H EVENT). Search preserved release notices for an R89 date.",
+   "requires": "static release-tree comparison",
+   "risk": "A missing tree or renamed file can look like a difference; record absent media instead of assuming a release boundary.",
+   "done_when": "The differences are tabulated with hashes, and the R89 contradiction is either assigned to a dated source or left explicitly open."
+  },
+  {
+   "id": "B06",
+   "priority": "P1",
+   "title": "Map the DESK link map symbols to the retained DESK.EXE and 007 windows",
+   "question": "At what offset do the link-map public symbols correspond to the 007 loader and resource entry points?",
+   "basis_findings": [
+    "F56"
+   ],
+   "evidence_ready": "The link map is exact source text and the retained DESK.EXE analysis is documented in 007.",
+   "next_step": "Derive the re-basing rule between link-map offsets and the 007 synthetic address space, then check the mapped symbols against the decoded loader/resource windows.",
+   "requires": "static analysis; no emulator",
+   "risk": "Build differences or overlay/relocation can invalidate a direct mapping; do not conflate linker and synthetic addresses.",
+   "done_when": "The mapping rule and symbol matches (or mismatches) are recorded."
+  },
+  {
+   "id": "B07",
+   "priority": "P1",
+   "title": "Inspect Print Manager error paths behind the ptd_preload bug and prt_get_printer note",
+   "question": "What does the installed Print Manager do when no printer is selected, and is the handwritten prt_get_printer note correct?",
+   "basis_findings": [
+    "F45"
+   ],
+   "evidence_ready": "The rendered manual pages and published bug note are available; installed runtime files are private research inputs.",
+   "next_step": "Statically inspect the ptd_preload and prt_get_printer call paths for the no-driver case, then use native/emulator confirmation only if separately authorized.",
+   "requires": "static inspection; optional native/emulator test",
+   "risk": "A handwritten note is not specification; a native test on one release may not cover all 03.00-03.05 variants.",
+   "done_when": "The no-driver paths are recorded, with the annotation accepted or rejected on evidence."
+  },
+  {
+   "id": "B08",
+   "priority": "P1",
+   "title": "Scan retained applications for File I/O type IDs and error paths",
+   "question": "Do application call sites use the File I/O Manager type IDs documented in F53, and what happens when an invalid type or locked file is returned?",
+   "basis_findings": [
+    "F53"
+   ],
+   "evidence_ready": "DMGUF.H constants and the manual page are exact/inspected, and retained application images already have static-analysis coordinates.",
+   "next_step": "Search decoded call sites for the documented type constants and compare with the format matrix. If needed, inject a synthetic error in a native test.",
+   "requires": "static analysis; optional native/emulator error injection",
+   "risk": "File I/O calls can pass type IDs through variables; a negative static scan is bounded to encoded immediates.",
+   "done_when": "Type ID usage is recorded per application, with any error-path difference documented."
+  },
+  {
+   "id": "B09",
+   "priority": "P1",
+   "title": "Map printer drivers to RFD and FF1 files in a retained 03.05 runtime",
+   "question": "Which RFD and face files does each printer driver load, and how does the single font-directory rule behave with the mouse COM shadowing note?",
+   "basis_findings": [
+    "F46",
+    "F47"
+   ],
+   "evidence_ready": "The runtime file list gives names; retained runtime files and driver strings can be inspected statically.",
+   "next_step": "List font and driver files in a preserved runtime and trace driver string references or configuration entries to font filenames. Record the mapping without assuming filename proximity proves loading.",
+   "requires": "static inspection; native launch only if needed",
+   "risk": "Fonts may be embedded or selected by pitch; filename matching alone is not proof of binding.",
+   "done_when": "A driver-to-font mapping is documented or bounded negative is recorded."
+  },
+  {
+   "id": "B10",
+   "priority": "P2",
+   "title": "Validate PSSJ rate ratios, DMA bounds and buffer thresholds on an authorized setup",
+   "question": "Do the documented DX input/output ratios, 64 KiB boundary rule and buffer-count guidance predict observed behavior?",
+   "basis_findings": [
+    "F51",
+    "F52"
+   ],
+   "evidence_ready": "The BIOS/FILEPLAY/RECORD notes are exact source text; earlier emulator captures exist for comparison.",
+   "next_step": "Use an authorized PSSJ emulator or hardware setup to measure playback timing around the documented buffer threshold and rate ratios.",
+   "requires": "emulator or native hardware; separate authorization required by standing rules",
+   "risk": "Single-configuration timing is not a hardware specification; do not generalize from one machine.",
+   "done_when": "Measured timing and buffer results are compared with the documented ratios and recorded with configuration limits."
+  },
+  {
+   "id": "B11",
+   "priority": "P2",
+   "title": "Cross-check period announcements with the ecosystem catalogue and preserved packaging",
+   "question": "Do the DeskMate 3.0, PC-Link, 1000 RL and book announcements agree with preserved packaging and catalogue entries?",
+   "basis_findings": [
+    "F57",
+    "F58",
+    "F59"
+   ],
+   "evidence_ready": "The announcement texts and ecosystem catalogue are available.",
+   "next_step": "Add the announced SKUs, prices, application counts and edition coverage to the ecosystem research notes only where a preserved asset or catalogue entry confirms them; label vendor claims separately.",
+   "requires": "documentary comparison; no emulator",
+   "risk": "Prices, names and included software can vary by channel and date; do not merge announcements into a single product record.",
+   "done_when": "Catalogue entries cite exact announcements, and unmatched claims stay labelled as vendor statements."
+  },
+  {
+   "id": "B12",
+   "priority": "P2",
+   "title": "Check redistribution and provenance status of PSSJ/TDSL toolkit material",
+   "question": "Does the corpus contain a redistribution grant or public-domain statement for PDST/TDSL beyond the README chronology?",
+   "basis_findings": [
+    "F48",
+    "F49",
+    "F50"
+   ],
+   "evidence_ready": "The README and README.1ST statements are exact source text; no license file was identified in this campaign.",
+   "next_step": "Search the upload archive for a license, readme or uploader note. Keep toolkit binaries, manual text and sample output private until the publication boundary is reviewed.",
+   "requires": "documentary review; operator decision if redistribution is proposed",
+   "risk": "A statement that an earlier toolkit was public domain may not cover later versions or manuals.",
+   "done_when": "The presence or absence of a grant is recorded, and publication status is stated explicitly."
+  },
+  {
+   "id": "B13",
+   "priority": "P2",
+   "title": "Triage the remaining unselected archive material",
+   "question": "Which of the 629 unselected candidate files in the campaign inventory deserve document extraction next?",
+   "basis_findings": [
+    "F43",
+    "F46",
+    "F58"
+   ],
+   "evidence_ready": "The private inventory lists 686 candidates, with hashes and extension counts; 57 containers were selected for this corpus.",
+   "next_step": "Filter the inventory for DeskMate, Tandy 1000, printer, sound and developer-manual names and check the existing 35 duplicate groups before proposing a new extraction batch.",
+   "requires": "inventory review; extraction only after selection",
+   "risk": "Large archives and unrelated platforms dominate the unselected set; do not extract everything without a format or ecosystem question.",
+   "done_when": "A short ranked list of new candidate documents is recorded with source links and reasons."
+  }
+ ],
+ "deferred_or_not_proposed": [
+  {
+   "topic": "Emulator or native application sessions",
+   "reason": "Not authorized or required for this documentary campaign; B10 would need separate authorization."
+  },
+  {
+   "topic": "Publishing extracted manual text, OCR, page images or commercial binaries",
+   "reason": "Outside the publication boundary; only locators, summaries, hashes and independent findings belong in Git."
+  },
+  {
+   "topic": "Treating third-party machine text as established",
+   "reason": "F60 stays provisional until rendered pages are inspected (B01)."
+  }
+ ]
+}

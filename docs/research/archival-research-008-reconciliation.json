@@ -1,0 +1,937 @@
+{
+ "schema": "deskmate-archival-reconciliation/1",
+ "campaign": "freebuff/archival-research-008-corpus-expansion",
+ "generated_utc": "2026-12-14T00:00:00Z",
+ "policy": "Published reconciliation metadata only; no source text, private paths or full store is included.",
+ "inventory": {
+  "candidate_files": 686,
+  "by_store": {
+   "tvdog": 652,
+   "reference": 32,
+   "sdk_uploads": 2
+  },
+  "by_extension": {
+   ".txt": 183,
+   ".zip": 489,
+   ".exe": 7,
+   ".xls": 1,
+   ".7z": 2,
+   ".pdf": 4
+  },
+  "unhashed_files": [
+   {
+    "store": "tvdog",
+    "path": "tandy1000/wares/Retail-Services-CD.zip",
+    "bytes": 217441317
+   },
+   {
+    "store": "tvdog",
+    "path": "tandy1000/wares/Sensation-CDs/Bookshelf.zip",
+    "bytes": 413361600
+   },
+   {
+    "store": "tvdog",
+    "path": "tandy1000/wares/Sensation-CDs/DataDisc.zip",
+    "bytes": 216743223
+   },
+   {
+    "store": "tvdog",
+    "path": "tandy1000/wares/Sensation-CDs/SystemDisc.zip",
+    "bytes": 185267926
+   }
+  ],
+  "exact_duplicate_groups": 35,
+  "files_in_duplicate_groups": 70,
+  "redundant_copies": 35,
+  "duplicate_groups": [
+   {
+    "sha256": "8081d5cd34305982844ab3598ebfbdf8887e7e369d1174a88a7631cba08439e0",
+    "bytes": 16801017,
+    "count": 2,
+    "files": [
+     {
+      "store": "reference",
+      "path": "sdk-3.03/DeskMate-Development-Guide.pdf"
+     },
+     {
+      "store": "sdk_uploads",
+      "path": "DeskMate-Development-Guide.pdf"
+     }
+    ]
+   },
+   {
+    "sha256": "c4ce5457339234071ef46ac0ec021b7e2674b77cb869103389193ce2bed1352a",
+    "bytes": 25868833,
+    "count": 2,
+    "files": [
+     {
+      "store": "reference",
+      "path": "sdk-3.03/DeskMate-Technical-Reference.pdf"
+     },
+     {
+      "store": "sdk_uploads",
+      "path": "DeskMate-Technical-Reference.pdf"
+     }
+    ]
+   },
+   {
+    "sha256": "a9897beaaddd29c47ec3ad4046d57ea2e28872399afea0731c12f2e8a259ebfe",
+    "bytes": 411531,
+    "count": 2,
+    "files": [
+     {
+      "store": "tvdog",
+      "path": "tandy1000/deskmate/dm303dk1.zip"
+     },
+     {
+      "store": "reference",
+      "path": "deskmate/dm303dk1.zip"
+     }
+    ]
+   },
+   {
+    "sha256": "edb617433344c50361c23c582bccefd63441fa1dd5205d64905981c6f995638b",
+    "bytes": 419320,
+    "count": 2,
+    "files": [
+     {
+      "store": "tvdog",
+      "path": "tandy1000/deskmate/dm303dk2.zip"
+     },
+     {
+      "store": "reference",
+      "path": "deskmate/dm303dk2.zip"
+     }
+    ]
+   },
+   {
+    "sha256": "e4c9fbada6cbcd158df1c488afbcb79b7b3fae9b28c4dff13bb87108ade8a18f",
+    "bytes": 325771,
+    "count": 2,
+    "files": [
+     {
+      "store": "tvdog",
+      "path": "tandy1000/deskmate/dm303dk3.zip"
+     },
+     {
+      "store": "reference",
+      "path": "deskmate/dm303dk3.zip"
+     }
+    ]
+   },
+   {
+    "sha256": "b164799dbf99511eda5e562ca3423622fa0452c591b6d548ea6783a58607055a",
+    "bytes": 367667,
+    "count": 2,
+    "files": [
+     {
+      "store": "tvdog",
+      "path": "tandy1000/deskmate/dm303dk4.zip"
+     },
+     {
+      "store": "reference",
+      "path": "deskmate/dm303dk4.zip"
+     }
+    ]
+   },
+   {
+    "sha256": "adf6d1dd3f43825b9973f9cdc6d1e577ee7f2411407a42cdaf7653a75fb24363",
+    "bytes": 586,
+    "count": 2,
+    "files": [
+     {
+      "store": "tvdog",
+      "path": "tandy1000/deskmate/dm303dsk.txt"
+     },
+     {
+      "store": "reference",
+      "path": "deskmate/dm303dsk.txt"
+     }
+    ]
+   },
+   {
+    "sha256": "5fdd7fe79032860274bd0e679b94ce14eb175ea6dde9296d9cf105cbe1186bec",
+    "bytes": 227987,
+    "count": 2,
+    "files": [
+     {
+      "store": "tvdog",
+      "path": "tandy1000/deskmate/dm305dk1.zip"
+     },
+     {
+      "store": "reference",
+      "path": "deskmate/dm305dk1.zip"
+     }
+    ]
+   },
+   {
+    "sha256": "188e8bd58eb9b46b3707014d0e955fb9f2d9f2d49169520606a01714a409a8fa",
+    "bytes": 194687,
+    "count": 2,
+    "files": [
+     {
+      "store": "tvdog",
+      "path": "tandy1000/deskmate/dm305dk2.zip"
+     },
+     {
+      "store": "reference",
+      "path": "deskmate/dm305dk2.zip"
+     }
+    ]
+   },
+   {
+    "sha256": "53b2a8bfd45b5c16d4103a65109317288aefbef02d4133da717c9c013b8bfeed",
+    "bytes": 171991,
+    "count": 2,
+    "files": [
+     {
+      "store": "tvdog",
+      "path": "tandy1000/deskmate/dm305dk3.zip"
+     },
+     {
+      "store": "reference",
+      "path": "deskmate/dm305dk3.zip"
+     }
+    ]
+   },
+   {
+    "sha256": "07fd75ecc80499c17260dd9e2c8889e13a889efc4c73ad686853396c39ff6066",
+    "bytes": 182736,
+    "count": 2,
+    "files": [
+     {
+      "store": "tvdog",
+      "path": "tandy1000/deskmate/dm305dk4.zip"
+     },
+     {
+      "store": "reference",
+      "path": "deskmate/dm305dk4.zip"
+     }
+    ]
+   },
+   {
+    "sha256": "8d5b2843e8b9de9d69ed6d1f2fb08ade76527bea3f5f5cf5a219c44774ec677c",
+    "bytes": 164428,
+    "count": 2,
+    "files": [
+     {
+      "store": "tvdog",
+      "path": "tandy1000/deskmate/dm305dk5.zip"
+     },
+     {
+      "store": "reference",
+      "path": "deskmate/dm305dk5.zip"
+     }
+    ]
+   },
+   {
+    "sha256": "d6395d8bc3d21ed1bf66d49f53161287af89d9b338487004898a778ed5118d3b",
+    "bytes": 188548,
+    "count": 2,
+    "files": [
+     {
+      "store": "tvdog",
+      "path": "tandy1000/deskmate/dm305dk6.zip"
+     },
+     {
+      "store": "reference",
+      "path": "deskmate/dm305dk6.zip"
+     }
+    ]
+   },
+   {
+    "sha256": "b7d34274cb95797691f997daed53721c57b8d7c1c31e98d93febaaf27d3c3d02",
+    "bytes": 202514,
+    "count": 2,
+    "files": [
+     {
+      "store": "tvdog",
+      "path": "tandy1000/deskmate/dm305dk7.zip"
+     },
+     {
+      "store": "reference",
+      "path": "deskmate/dm305dk7.zip"
+     }
+    ]
+   },
+   {
+    "sha256": "d32d6c3fe6692112c8bd3f7c689649cf20222de6de8ae94ec28ee7e7c7c5e3e4",
+    "bytes": 158232,
+    "count": 2,
+    "files": [
+     {
+      "store": "tvdog",
+      "path": "tandy1000/deskmate/dm305dk8.zip"
+     },
+     {
+      "store": "reference",
+      "path": "deskmate/dm305dk8.zip"
+     }
+    ]
+   },
+   {
+    "sha256": "52befdd828e7065fc2e1fde60c010693d946ca5e4c477703f9c43564086cd883",
+    "bytes": 86916,
+    "count": 2,
+    "files": [
+     {
+      "store": "tvdog",
+      "path": "tandy1000/deskmate/dm305dk9.zip"
+     },
+     {
+      "store": "reference",
+      "path": "deskmate/dm305dk9.zip"
+     }
+    ]
+   },
+   {
+    "sha256": "2d18af15a15632aed25772f766fe8ecd2edc3f17ae44244b21b893d4405d2220",
+    "bytes": 2234,
+    "count": 2,
+    "files": [
+     {
+      "store": "tvdog",
+      "path": "tandy1000/deskmate/dm305drv.txt"
+     },
+     {
+      "store": "reference",
+      "path": "deskmate/dm305drv.txt"
+     }
+    ]
+   },
+   {
+    "sha256": "d73a4b5f3f67a01a111e86d0929b0559d0e24afdb811c182e6ee597eb38d59d0",
+    "bytes": 250936,
+    "count": 2,
+    "files": [
+     {
+      "store": "tvdog",
+      "path": "tandy1000/deskmate/dm305drv.zip"
+     },
+     {
+      "store": "reference",
+      "path": "deskmate/dm305drv.zip"
+     }
+    ]
+   },
+   {
+    "sha256": "987f1513519d9642e997822cae947edabd910ce0ee9ff96a78981baaa077cb12",
+    "bytes": 764,
+    "count": 2,
+    "files": [
+     {
+      "store": "tvdog",
+      "path": "tandy1000/deskmate/dm305dsk.txt"
+     },
+     {
+      "store": "reference",
+      "path": "deskmate/dm305dsk.txt"
+     }
+    ]
+   },
+   {
+    "sha256": "4699f28b2ae9d699c767e212b38f547805b3a1a96579ced524dc6b8f0c56c68a",
+    "bytes": 15962,
+    "count": 2,
+    "files": [
+     {
+      "store": "tvdog",
+      "path": "tandy1000/deskmate/dm_progs.txt"
+     },
+     {
+      "store": "reference",
+      "path": "deskmate/dm_progs.txt"
+     }
+    ]
+   },
+   {
+    "sha256": "1661f8e6248b8dbba9926543de0009cede01acdd1849afa7742e87464d677142",
+    "bytes": 9156635,
+    "count": 2,
+    "files": [
+     {
+      "store": "tvdog",
+      "path": "tandy1000/deskmate/dmman.zip"
+     },
+     {
+      "store": "reference",
+      "path": "deskmate/dmman.zip"
+     }
+    ]
+   },
+   {
+    "sha256": "9acddafc4cdd117559dee413c0e73304454980861710146281eb8758ffa0aa75",
+    "bytes": 26984,
+    "count": 2,
+    "files": [
+     {
+      "store": "tvdog",
+      "path": "tandy1000/deskmate/dmrepair.exe"
+     },
+     {
+      "store": "reference",
+      "path": "deskmate/dmrepair.exe"
+     }
+    ]
+   },
+   {
+    "sha256": "eab2aacee477caf4d7ab8e978f0809ae4e773aa1f20392514149ef12724c5924",
+    "bytes": 43259,
+    "count": 2,
+    "files": [
+     {
+      "store": "tvdog",
+      "path": "tandy1000/deskmate/f2d01.zip"
+     },
+     {
+      "store": "reference",
+      "path": "deskmate/f2d01.zip"
+     }
+    ]
+   },
+   {
+    "sha256": "e887b2c49775775b6585b04cc59197da632d44fbe0015fd41c263708f70ddb25",
+    "bytes": 255409,
+    "count": 2,
+    "files": [
+     {
+      "store": "tvdog",
+      "path": "tandy1000/deskmate/f2ddos.zip"
+     },
+     {
+      "store": "reference",
+      "path": "deskmate/f2ddos.zip"
+     }
+    ]
+   },
+   {
+    "sha256": "c48145e80e8a3188d6aa1709c1c18d139de0da0c62e67ece4f24f16f6775f34b",
+    "bytes": 207197,
+    "count": 2,
+    "files": [
+     {
+      "store": "tvdog",
+      "path": "tandy1000/deskmate/macros.zip"
+     },
+     {
+      "store": "reference",
+      "path": "deskmate/macros.zip"
+     }
+    ]
+   },
+   {
+    "sha256": "50fac5f807ae7da9079888cc8015f9b59b2e80b00c801761cd82dcb2141798cc",
+    "bytes": 4182,
+    "count": 2,
+    "files": [
+     {
+      "store": "tvdog",
+      "path": "tandy1000/documents/1400lt.txt"
+     },
+     {
+      "store": "tvdog",
+      "path": "tandy1000/documents/lapnews.txt"
+     }
+    ]
+   },
+   {
+    "sha256": "ad522caff5256888a206e1e0d4083382e067c5bdffdde09eb2c61b9daf717535",
+    "bytes": 6328051,
+    "count": 2,
+    "files": [
+     {
+      "store": "tvdog",
+      "path": "tandy1000/documents/1kprog.zip"
+     },
+     {
+      "store": "reference",
+      "path": "documents/1kprog.zip"
+     }
+    ]
+   },
+   {
+    "sha256": "bb179a4a2fc0dc40b3783112bdaf669e0611187aa2e915b64a0f9ab81db0739d",
+    "bytes": 4092,
+    "count": 2,
+    "files": [
+     {
+      "store": "tvdog",
+      "path": "tandy1000/documents/3knlrel.txt"
+     },
+     {
+      "store": "tvdog",
+      "path": "tandy1000/documents/tandy3.txt"
+     }
+    ]
+   },
+   {
+    "sha256": "67ed6ec64b8c5f433fdfaef8959e090ac9747199170bf252ec4a9b561b1326c0",
+    "bytes": 4736,
+    "count": 2,
+    "files": [
+     {
+      "store": "tvdog",
+      "path": "tandy1000/documents/4klxrel.txt"
+     },
+     {
+      "store": "tvdog",
+      "path": "tandy1000/documents/tandy6.txt"
+     }
+    ]
+   },
+   {
+    "sha256": "e27573b97ed62f95e408135cbc2ef938fd7039ee38d2e612f6f724032deeeb87",
+    "bytes": 2233,
+    "count": 2,
+    "files": [
+     {
+      "store": "tvdog",
+      "path": "tandy1000/documents/whichvid.txt"
+     },
+     {
+      "store": "reference",
+      "path": "documents/whichvid.txt"
+     }
+    ]
+   },
+   {
+    "sha256": "924a25c479b69a2c27e9ee51adbe14356fba8534d73bd4afd41b9d2832759747",
+    "bytes": 63553,
+    "count": 2,
+    "files": [
+     {
+      "store": "tvdog",
+      "path": "tandy1000/wares/DeskMate-Development-System-3.03/Development-Disk-1.zip"
+     },
+     {
+      "store": "reference",
+      "path": "sdk-3.03/Development-Disk-1.zip"
+     }
+    ]
+   },
+   {
+    "sha256": "87aeeadbd95f93767f629f5785ddd396aa2bd1f98c102065972648cfcc654789",
+    "bytes": 87664,
+    "count": 2,
+    "files": [
+     {
+      "store": "tvdog",
+      "path": "tandy1000/wares/DeskMate-Development-System-3.03/Development-Disk-2.zip"
+     },
+     {
+      "store": "reference",
+      "path": "sdk-3.03/Development-Disk-2.zip"
+     }
+    ]
+   },
+   {
+    "sha256": "5d298e01419d00abaf5956d53cfb4ce229022c709c60263054dd2ab8296d1cfd",
+    "bytes": 220537,
+    "count": 2,
+    "files": [
+     {
+      "store": "tvdog",
+      "path": "tandy1000/wares/DeskMate-Development-System-3.03/Runtime-Disk-1.zip"
+     },
+     {
+      "store": "reference",
+      "path": "sdk-3.03/Runtime-Disk-1.zip"
+     }
+    ]
+   },
+   {
+    "sha256": "86de9a4b1972bf8e685186e7aff4bf77e6bf679913c5a05d9efc4f1df30f2f3d",
+    "bytes": 237097,
+    "count": 2,
+    "files": [
+     {
+      "store": "tvdog",
+      "path": "tandy1000/wares/DeskMate-Development-System-3.03/Runtime-Disk-2.zip"
+     },
+     {
+      "store": "reference",
+      "path": "sdk-3.03/Runtime-Disk-2.zip"
+     }
+    ]
+   },
+   {
+    "sha256": "96efe3c722658b8ae0d24d3a019d5251ccaa106dee99d424205bf0a9fda4d335",
+    "bytes": 55362,
+    "count": 2,
+    "files": [
+     {
+      "store": "tvdog",
+      "path": "tandy1000/wares/DeskMate-Development-System-3.03/Runtime-Disk-3.zip"
+     },
+     {
+      "store": "reference",
+      "path": "sdk-3.03/Runtime-Disk-3.zip"
+     }
+    ]
+   }
+  ]
+ },
+ "corpus": {
+  "manifest": "archival-research-008-corpus.json",
+  "documents": 60,
+  "pages": 6141,
+  "selected_manifest_containers": 57,
+  "inventory_containers_matched": 57,
+  "reused_006_documents": 11,
+  "new_documents": 49,
+  "reused_006": {
+   "documents": 11,
+   "pages": 2798,
+   "methods": {
+    "embedded-text": 2677,
+    "ocr": 41,
+    "source-text": 59,
+    "empty": 21
+   },
+   "flags": {
+    "identifier:version": 383,
+    "fragmented-lines": 212,
+    "identifier:filename": 247,
+    "short-text": 121,
+    "dense-numeric-lines": 50,
+    "identifier:hexadecimal": 50,
+    "identifier:command": 160,
+    "identifier:catalog-number": 51,
+    "empty-text": 21
+   }
+  },
+  "new": {
+   "documents": 49,
+   "pages": 3343,
+   "methods": {
+    "source-text": 87,
+    "ocr": 26,
+    "embedded-text": 3136,
+    "empty": 94
+   },
+   "flags": {
+    "identifier:version": 581,
+    "identifier:hexadecimal": 14,
+    "technical:assembly-listing": 65,
+    "technical:api-declaration": 12,
+    "identifier:filename": 80,
+    "fragmented-lines": 101,
+    "empty-text": 94,
+    "identifier:command": 220,
+    "identifier:catalog-number": 145,
+    "short-text": 68,
+    "dense-numeric-lines": 45
+   }
+  },
+  "all": {
+   "documents": 60,
+   "pages": 6141,
+   "methods": {
+    "embedded-text": 5813,
+    "ocr": 67,
+    "source-text": 146,
+    "empty": 115
+   },
+   "flags": {
+    "identifier:version": 964,
+    "fragmented-lines": 313,
+    "identifier:filename": 327,
+    "short-text": 189,
+    "dense-numeric-lines": 95,
+    "identifier:hexadecimal": 64,
+    "identifier:command": 380,
+    "identifier:catalog-number": 196,
+    "empty-text": 115,
+    "technical:assembly-listing": 65,
+    "technical:api-declaration": 12
+   }
+  },
+  "categories": {
+   "sdk": {
+    "documents": 11,
+    "pages": 1566,
+    "methods": {
+     "embedded-text": 1436,
+     "ocr": 2,
+     "source-text": 128
+    },
+    "flags": {
+     "identifier:version": 311,
+     "fragmented-lines": 51,
+     "identifier:filename": 237,
+     "short-text": 39,
+     "dense-numeric-lines": 25,
+     "identifier:hexadecimal": 64,
+     "identifier:command": 123,
+     "identifier:catalog-number": 14,
+     "technical:assembly-listing": 2,
+     "technical:api-declaration": 12
+    }
+   },
+   "deskmate-manuals": {
+    "documents": 10,
+    "pages": 1384,
+    "methods": {
+     "ocr": 12,
+     "embedded-text": 1314,
+     "empty": 58
+    },
+    "flags": {
+     "empty-text": 58,
+     "fragmented-lines": 17,
+     "identifier:command": 52,
+     "identifier:catalog-number": 50,
+     "identifier:version": 31,
+     "technical:assembly-listing": 18,
+     "short-text": 15,
+     "identifier:filename": 21,
+     "dense-numeric-lines": 15
+    }
+   },
+   "hardware-and-communications": {
+    "documents": 9,
+    "pages": 1400,
+    "methods": {
+     "ocr": 44,
+     "embedded-text": 1330,
+     "empty": 26
+    },
+    "flags": {
+     "identifier:catalog-number": 64,
+     "short-text": 86,
+     "dense-numeric-lines": 34,
+     "fragmented-lines": 185,
+     "empty-text": 26,
+     "identifier:filename": 24,
+     "identifier:version": 106,
+     "identifier:command": 29,
+     "technical:assembly-listing": 30
+    }
+   },
+   "printing": {
+    "documents": 3,
+    "pages": 336,
+    "methods": {
+     "ocr": 4,
+     "embedded-text": 312,
+     "empty": 20
+    },
+    "flags": {
+     "identifier:catalog-number": 23,
+     "technical:assembly-listing": 4,
+     "fragmented-lines": 40,
+     "empty-text": 20,
+     "identifier:version": 26,
+     "short-text": 6,
+     "dense-numeric-lines": 13,
+     "identifier:command": 1
+    }
+   },
+   "third-party-applications": {
+    "documents": 9,
+    "pages": 1437,
+    "methods": {
+     "embedded-text": 1421,
+     "empty": 11,
+     "ocr": 5
+    },
+    "flags": {
+     "short-text": 43,
+     "empty-text": 11,
+     "identifier:version": 478,
+     "identifier:catalog-number": 39,
+     "dense-numeric-lines": 8,
+     "fragmented-lines": 20,
+     "identifier:command": 170,
+     "identifier:filename": 40,
+     "technical:assembly-listing": 11
+    }
+   },
+   "period-and-ecosystem": {
+    "documents": 18,
+    "pages": 18,
+    "methods": {
+     "source-text": 18
+    },
+    "flags": {
+     "identifier:catalog-number": 6,
+     "identifier:version": 12,
+     "identifier:filename": 5,
+     "identifier:command": 5
+    }
+   }
+  },
+  "pages_with_text": 6026,
+  "pages_without_text": 115,
+  "content_methods": {
+   "embedded-text": 5813,
+   "ocr": 67,
+   "source-text": 146,
+   "empty": 115
+  }
+ },
+ "recovery_006": {
+  "pages_considered": 22,
+  "states": {
+   "blank-scan": 9,
+   "no-usable-text": 12,
+   "recovered": 1
+  },
+  "pages": [
+   {
+    "document_id": "tandy1000-programmers-reference",
+    "page": 8,
+    "locator": "page 8",
+    "state": "blank-scan",
+    "best_variant": null
+   },
+   {
+    "document_id": "tandy1000-programmers-reference",
+    "page": 10,
+    "locator": "page 10",
+    "state": "no-usable-text",
+    "best_variant": null
+   },
+   {
+    "document_id": "tandy1000-programmers-reference",
+    "page": 150,
+    "locator": "page 150",
+    "state": "blank-scan",
+    "best_variant": null
+   },
+   {
+    "document_id": "tandy1000-programmers-reference",
+    "page": 152,
+    "locator": "page 152",
+    "state": "no-usable-text",
+    "best_variant": null
+   },
+   {
+    "document_id": "tandy1000-programmers-reference",
+    "page": 160,
+    "locator": "page 160",
+    "state": "blank-scan",
+    "best_variant": null
+   },
+   {
+    "document_id": "tandy1000-programmers-reference",
+    "page": 162,
+    "locator": "page 162",
+    "state": "no-usable-text",
+    "best_variant": null
+   },
+   {
+    "document_id": "tandy1000-programmers-reference",
+    "page": 164,
+    "locator": "page 164",
+    "state": "blank-scan",
+    "best_variant": null
+   },
+   {
+    "document_id": "tandy1000-programmers-reference",
+    "page": 174,
+    "locator": "page 174",
+    "state": "no-usable-text",
+    "best_variant": null
+   },
+   {
+    "document_id": "tandy1000-programmers-reference",
+    "page": 190,
+    "locator": "page 190",
+    "state": "blank-scan",
+    "best_variant": null
+   },
+   {
+    "document_id": "tandy1000-programmers-reference",
+    "page": 192,
+    "locator": "page 192",
+    "state": "no-usable-text",
+    "best_variant": null
+   },
+   {
+    "document_id": "tandy1000-programmers-reference",
+    "page": 216,
+    "locator": "page 216",
+    "state": "blank-scan",
+    "best_variant": null
+   },
+   {
+    "document_id": "tandy1000-programmers-reference",
+    "page": 218,
+    "locator": "page 218",
+    "state": "no-usable-text",
+    "best_variant": null
+   },
+   {
+    "document_id": "tandy1000-programmers-reference",
+    "page": 226,
+    "locator": "page 226",
+    "state": "blank-scan",
+    "best_variant": null
+   },
+   {
+    "document_id": "tandy1000-programmers-reference",
+    "page": 236,
+    "locator": "page 236",
+    "state": "blank-scan",
+    "best_variant": null
+   },
+   {
+    "document_id": "tandy1000-programmers-reference",
+    "page": 237,
+    "locator": "page 237",
+    "state": "no-usable-text",
+    "best_variant": null
+   },
+   {
+    "document_id": "tandy1000-programmers-reference",
+    "page": 238,
+    "locator": "page 238",
+    "state": "no-usable-text",
+    "best_variant": null
+   },
+   {
+    "document_id": "guide-to-tandy1000",
+    "page": 30,
+    "locator": "page 30",
+    "state": "recovered",
+    "best_variant": "plain"
+   },
+   {
+    "document_id": "guide-to-tandy1000",
+    "page": 121,
+    "locator": "page 121",
+    "state": "no-usable-text",
+    "best_variant": null
+   },
+   {
+    "document_id": "guide-to-tandy1000",
+    "page": 128,
+    "locator": "page 128",
+    "state": "no-usable-text",
+    "best_variant": null
+   },
+   {
+    "document_id": "guide-to-tandy1000",
+    "page": 148,
+    "locator": "page 148",
+    "state": "no-usable-text",
+    "best_variant": null
+   },
+   {
+    "document_id": "guide-to-tandy1000",
+    "page": 247,
+    "locator": "page 247",
+    "state": "no-usable-text",
+    "best_variant": null
+   },
+   {
+    "document_id": "express-publisher-manual",
+    "page": 2,
+    "locator": "page 2",
+    "state": "blank-scan",
+    "best_variant": null
+   }
+  ]
+ }
+}

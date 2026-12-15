@@ -1,0 +1,810 @@
+{
+ "schema": "deskmate-archival-findings/1",
+ "campaign": "archival-research-008",
+ "generated_utc": "2026-12-14T00:00:00Z",
+ "scope": "Documentary corpus expansion and reconciliation for DeskMate, Tandy 1000 and third-party manuals. Findings F43-F60 are new; prior_finding_updates records re-verification of campaign 006 findings.",
+ "caution": "Every claim is limited to the cited document, page and version. Period announcements are publisher claims, not independently verified sales or hardware observations. No emulator, guest execution or native observation was performed.",
+ "evidence_classes": {
+  "source-text": "Plain-text file authored by the publisher; read exactly, still third-party material.",
+  "page-image": "The rendered page image was read directly; used where the text layer mangles or omits the claim.",
+  "embedded-text": "Text layer inside the archive PDF; machine-derived and uneven.",
+  "ocr": "Recognition output produced by a campaign OCR worker; unreviewed unless a page image was inspected."
+ },
+ "verification_classes": {
+  "page-image-inspected": "The rendered page was viewed and the claim reads directly from the image.",
+  "exact-source-text": "The claim reads directly from a shipped plain-text file such as a header or manual source.",
+  "machine-text-only": "The claim rests on machine-derived text and has not been checked against a page image."
+ },
+ "finding_classes": {
+  "newly-established": "Every locator behind the claim is an inspected page image or an exact plain-text source, and the claim cites no machine-derived text.",
+  "corroborating": "Adds independent support to a claim already established elsewhere in the project.",
+  "contradiction": "Two cited sources conflict; the conflict is recorded, not resolved.",
+  "provisional": "The claim draws on machine-derived text that was not page-checked, so the documented position is a lead rather than an established fact. support names the clauses that are established and those that remain provisional."
+ },
+ "locator_policy": "Locators identify a document, a PDF or printed page where applicable, and a plain-text line range. No document text, page image, raw OCR, private store path or extracted full text is published.",
+ "findings": [
+  {
+   "id": "F43",
+   "class": "newly-established",
+   "claim": "Page setup is stored per database file and described by the PGSetup structure: a portrait or landscape orientation, notebook (marked not supported), landscape, double-space, pause-between-pages, send-control-sequences and graphic/text flags, plus separate PGOpt and PGMode data with maximum line width and per-field enable flags. PageSetupDialog provides the standard dialog and returns 0 for failure, 000Dh for OK and 001Bh for cancel, and is an alternative to fil_menu_page. The 1989 03.03.0x Update Resource documents GET_PAGE_SETUP and SAVE_PAGE_SETUP, with SAVE_PAGE_SETUP taking a file handle and a handle_buf. The database examples file page setup with the file, not as a global printer default.",
+   "documents": [
+    {
+     "document_id": "sdk-technical-reference",
+     "locator": "page 606 (printed page 20-3, PGSetup, PGOpt and PGMode structures)",
+     "evidence": "page-image",
+     "verification": "page-image-inspected"
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "locator": "page 562 (printed page 16-15, PageSetupDialog)",
+     "evidence": "page-image",
+     "verification": "page-image-inspected"
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "locator": "page 204 (printed page 6-40, SAVE_PAGE_SETUP, 03.03.0x Update Resource)",
+     "evidence": "page-image",
+     "verification": "page-image-inspected"
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "locator": "page 218 (printed page 6-54, GET_PAGE_SETUP, 03.03.0x Update Resource)",
+     "evidence": "page-image",
+     "verification": "page-image-inspected"
+    }
+   ],
+   "verification": [
+    "page-image-inspected"
+   ],
+   "support": {
+    "established": [
+     "PGSetup, PGOpt and PGMode fields and the not-supported notebook entry (printed 20-3, page image)",
+     "PageSetupDialog return values and relation to fil_menu_page (printed 16-15, page image)",
+     "GET_PAGE_SETUP and SAVE_PAGE_SETUP existence and parameters in the 03.03.0x Update Resource (printed 6-40 and 6-54, page images)",
+     "per-file database page-setup examples (printed 6-40 and 6-54, page images)"
+    ],
+    "provisional": []
+   },
+   "notes": "The rendered page for PageSetupDialog labels the return values as 000Dh (OK) and 001Bh (cancel); the numeric values are reproduced here as printed, without asserting a signed or unsigned interpretation. The 03.03.0x Update Resource pages describe these calls as later additions to the 03.02 manual set. The fact that page setup is stored with a database file does not say where the bytes sit inside the native table format; that remains a format question."
+  },
+  {
+   "id": "F44",
+   "class": "newly-established",
+   "claim": "The Form Manager resource builds forms from a header, a tag list, element definitions and a stroke list, and coordinates use a 32K by 32K space with form widths up to 170 columns. Near form calls exist alongside far-pointer Enhanced Form Manager calls. eform_bind_init initializes the enhanced manager and controls font support; the 03.03.0x Update Resource says eform_bind_init is available only with 03.02 and later libraries, and the 03.05 runtime notes say font support requires 03.05 or later libraries. The manual sample shows a form resource created by a form builder and bound at run time; the rendered page also carries a handwritten warning about pre-03.02 lockups.",
+   "documents": [
+    {
+     "document_id": "sdk-technical-reference",
+     "locator": "page 407 (printed page 12-1, Form Manager model and coordinate space)",
+     "evidence": "page-image",
+     "verification": "page-image-inspected"
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "locator": "page 274 (printed page 7-43, csr_form_bind_init, 03.03.0x Update Resource)",
+     "evidence": "page-image",
+     "verification": "page-image-inspected",
+     "note": "The page carries a handwritten marginal warning about system lockups before 03.02; the warning is an annotation, not publisher prose."
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "locator": "page 280 (printed page 7-49, eform_bind_init, 03.05 or later libraries)",
+     "evidence": "page-image",
+     "verification": "page-image-inspected"
+    }
+   ],
+   "verification": [
+    "page-image-inspected"
+   ],
+   "support": {
+    "established": [
+     "the Form Manager form definition model and 32K coordinate space (printed 12-1, page image)",
+     "near and Enhanced Form Manager call families and eform_bind_init font control (printed 12-1, page image)",
+     "eform_bind_init availability and library requirements (printed 7-43 and 7-49, page images)"
+    ],
+    "provisional": []
+   },
+   "notes": "The handwritten warning on printed 7-43 is not manufacturer text and is recorded separately. The Form Manager form resource described here is a runtime resource; this finding does not identify the Form Finisher application's .FFD file with that resource. The document measures a 32K by 32K coordinate space; it does not establish pixel resolution on any particular video driver."
+  },
+  {
+   "id": "F45",
+   "class": "newly-established",
+   "claim": "The Configuration Manager defines PRINTER_CFG with a 13-byte driver-name field, automatic line-feed mode (CR only or CR with LF), port values LPT1=0 through LPT3=2, a driver filename with extension, an internal identifier, pitch values 10/12/16 cpi as 0/1/2, and a page-pause flag. cfg_get_prt_data returns the printer configuration; its printed example treats an empty first driver byte as no driver selected. The Print Manager loads the configured driver through ptd_preload. A printed Bugs note says that calling ptd_preload with a NULL driver selection crashes CSR on 03.00-03.02 and shows a misleading version-not-sufficient message on 03.03-03.05, with a cfg_get_prt_data check as the workaround. ptd_get_page obtains the current page setup, and prt_get_printer returns CSR_ERROR when no printer is selected. The rendered page 624 carries a handwritten note advising the reader to ignore that return.",
+   "documents": [
+    {
+     "document_id": "sdk-technical-reference",
+     "locator": "page 130 (printed page 5-2, PRINTER_CFG)",
+     "evidence": "page-image",
+     "verification": "page-image-inspected"
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "locator": "page 141 (printed page 5-13, cfg_get_prt_data)",
+     "evidence": "page-image",
+     "verification": "page-image-inspected"
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "locator": "page 611 (printed page 20-8, ptd_preload and Bugs note)",
+     "evidence": "page-image",
+     "verification": "page-image-inspected"
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "locator": "page 615 (printed page 20-12, ptd_get_page and ptd_preload note)",
+     "evidence": "page-image",
+     "verification": "page-image-inspected"
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "locator": "page 624 (printed page 20-21, prt_get_printer)",
+     "evidence": "page-image",
+     "verification": "page-image-inspected",
+     "note": "The rendered page has a handwritten note about ignoring the return value; the note is an annotation, not publisher prose."
+    }
+   ],
+   "verification": [
+    "page-image-inspected"
+   ],
+   "support": {
+    "established": [
+     "PRINTER_CFG fields and pitch encoding (printed 5-2, page image)",
+     "cfg_get_prt_data behavior and no-driver check (printed 5-13, page image)",
+     "ptd_preload crash bug and workaround text (printed 20-8 and 20-12, page images)",
+     "ptd_get_page and prt_get_printer documented returns (printed 20-12 and 20-21, page images)"
+    ],
+    "provisional": []
+   },
+   "notes": "The printed Bugs note is a publisher statement about versions 03.00-03.05. It was not reproduced in this campaign. The handwritten annotation on printed 20-21 conflicts with the printed return-value text and is not treated as documentation. PRINTER_CFG (configuration) is distinct from PGSETUP/PGMODE (page setup) in F43."
+  },
+  {
+   "id": "F46",
+   "class": "newly-established",
+   "claim": "The Development Guide runtime file list pairs each database resource filename with a role: DMDB.R89 is the database control resource required by the Help system, DMDBBLD.RES builds database files, DMDBRD.RES opens and reads them, and DMDBUPD.RES opens, reads and updates them. The same list names printer drivers DMPD1, DMPD2, DMPDASCI, DMPDIBMM, DMPDLASR, DMPDS and the enhanced DMPE series, video drivers, resident font definition .RFD files for the printer and video drivers, face files COBB.FF1, DIXON.FF1 and MARIN.FF1, and 40-column EGA and monochrome EGA video drivers. An earlier overview page calls the three database resources DBBUILD.RES, DBREAD.RES and DBUPDATE.RES, while the later overview page uses the DMDB prefix. An archive note lists additional printer, mouse and video drivers for 3.05, but that note is not publisher text.",
+   "documents": [
+    {
+     "document_id": "sdk-development-guide",
+     "locator": "page 324 (runtime file list: database resource roles and printer drivers)",
+     "evidence": "page-image",
+     "verification": "page-image-inspected"
+    },
+    {
+     "document_id": "sdk-development-guide",
+     "locator": "page 325 (runtime file list: RFD files, FF1 face files, video drivers)",
+     "evidence": "page-image",
+     "verification": "page-image-inspected"
+    },
+    {
+     "document_id": "sdk-development-guide",
+     "locator": "page 10 (printed page 2, DBBUILD.RES, DBREAD.RES, DBUPDATE.RES)",
+     "evidence": "page-image",
+     "verification": "page-image-inspected"
+    },
+    {
+     "document_id": "sdk-development-guide",
+     "locator": "page 50 (printed page 7, DMDBBLD.RES, DMDBRD.RES, DMDBUPD.RES)",
+     "evidence": "page-image",
+     "verification": "page-image-inspected"
+    },
+    {
+     "document_id": "deskmate-driver-list-305",
+     "locator": "lines 1-42 (archive driver note)",
+     "evidence": "source-text",
+     "verification": "exact-source-text",
+     "note": "An archive-compiled note, not a Tandy publication; listed drivers are a lead only."
+    }
+   ],
+   "verification": [
+    "page-image-inspected",
+    "exact-source-text"
+   ],
+   "support": {
+    "established": [
+     "database filename-to-role pairing (printed runtime file list, page images)",
+     "printer, video, RFD and FF1 filenames on the runtime file list (page images)",
+     "earlier overview naming DBBUILD.RES, DBREAD.RES and DBUPDATE.RES (page image)",
+     "later overview naming DMDBBLD.RES, DMDBRD.RES and DMDBUPD.RES (page image)"
+    ],
+    "provisional": [
+     "the extended 3.05 driver list in the archive note is not publisher-verified"
+    ]
+   },
+   "notes": "This resolves campaign 007 finding F31 and its filename-to-role question. The runtime list shows DMDB.R89 as the database control resource, while the three DMDB*.RES files carry build, read and update roles. The earlier overview page does not list a control resource, and the two overview pages use different prefixes for the three service resources. The archive driver note corroborates several names but is not a Tandy document."
+  },
+  {
+   "id": "F47",
+   "class": "newly-established",
+   "claim": "The DeskMate 03.05 addendum says that Install copies fonts to one directory and all added fonts must be installed there; a missing font is drawn as large block letters. Under MS-DOS 2.11 the DMFONT environment variable must point at that font directory. The Text Options Menu Printer setting uses fonts built into the printer and cannot change point size, width or color, while the Outline setting allows those changes. The addendum also says the mouse COM-port setting replaces the Communications COM-port setting, and a COM port assigned to the mouse is unavailable to Communications.",
+   "documents": [
+    {
+     "document_id": "sdk-development-guide",
+     "locator": "page 1 (03.05 addendum, Cat. No. 25-1351, font and mouse notes)",
+     "evidence": "page-image",
+     "verification": "page-image-inspected"
+    }
+   ],
+   "verification": [
+    "page-image-inspected"
+   ],
+   "support": {
+    "established": [
+     "single font directory, missing-font block-letter substitution and DMFONT under MS-DOS 2.11 (page image)",
+     "printer versus outline font behavior in Text Options (page image)",
+     "mouse COM-port setting supersedes the Communications setting (page image)"
+    ],
+    "provisional": []
+   },
+   "notes": "This extends campaign 006 findings F22 and F24. The addendum states precedence between the mouse and Communications COM settings; it does not give a port count or identify a hardware register. No native test of the mouse/Communications conflict was performed."
+  },
+  {
+   "id": "F48",
+   "class": "newly-established",
+   "claim": "The Tandy PSSJ Sound Toolkit distributes PDST release 0.9, dated 18 October 1994 and posted 9 November 1994, as a descendant of the earlier TDSL toolkit from 1988-1990; TDSL was made public domain in early 1993 and is incompatible with PDST. Its README.1ST lists supported systems as Tandy 1000SL, TL, SL/2, TL/2, TL/3, RL, RL/2, RLX, 2500, 2500SX, Sensation I (playback only) and a rare PSSJ plug-in card. It says a system manufactured in 1988 or later qualifies if it came with DeskMate MUSIC or SOUND, and that DeskMate itself is not required. The BIOS notes describe earlier three-voice Tandy board sound, the later digital-audio PSSJ hardware and the port move caused by AT DMA resources.",
+   "documents": [
+    {
+     "document_id": "sdk-pssj-sound-api",
+     "locator": "README (lines 1-45), release and posting dates",
+     "evidence": "source-text",
+     "verification": "exact-source-text"
+    },
+    {
+     "document_id": "sdk-pssj-sound-api",
+     "locator": "README.1ST (lines 1-53), TDSL lineage and supported systems",
+     "evidence": "source-text",
+     "verification": "exact-source-text"
+    },
+    {
+     "document_id": "sdk-pssj-manual-set",
+     "locator": "LIBDOC/MAN/BIOS.N (lines 1-273), hardware history",
+     "evidence": "source-text",
+     "verification": "exact-source-text"
+    }
+   ],
+   "verification": [
+    "exact-source-text"
+   ],
+   "support": {
+    "established": [
+     "PDST 0.9 date, posting date, TDSL lineage and incompatibility (README and README.1ST)",
+     "supported-system list and eligibility wording (README.1ST)",
+     "TDSL dates, public-domain release year and BIOS port history (README.1ST and BIOS.N)"
+    ],
+    "provisional": []
+   },
+   "notes": "These are the toolkit author's statements in shipped plain-text files; no Tandy announcement or redistribution license was located in this campaign. The supported list names Sensation I for playback only and includes a PSSJ plug-in card. The source does not give a complete port table in these pages."
+  },
+  {
+   "id": "F49",
+   "class": "newly-established",
+   "claim": "The PSSJ toolkit documents an early .SND disk format created in 1989, before WAV and VOC, with a header carrying a 44-byte name field, kludge, format byte (current value 0x80), sound count (1 for a normal file), instrument, compression type (0 for none), compression info, sample rate, rate most-significant word, bias and reserved fields, followed by sound blocks with option, pitch, loop/offset/length/truelen, sustain marks and reserved data. The format byte, hd_compress and hd_bias are documented alongside the header layout. The notes say 1988-1989 DeskMate Sound and Music files are not compatible and that the 1990 Sound editor can convert them. The only supported compression type is DESKMATE88, with MUSIC, SPEECH and ADJUSTABLE modes, precision 0-3 (default and Sound-editor setting 1), speech threshold default 12, length default 60, delta-table, run-length and silence-removal methods, and a threshold length multiplied by 51 samples. Shipped SOUND.H declares DISK_HEADER and DISK_SOUND with the matching CTYPE_DESKMATE88 constant.",
+   "documents": [
+    {
+     "document_id": "sdk-pssj-manual-set",
+     "locator": "LIBDOC/MAN/DISKFMT.N (lines 1-187), .SND disk format",
+     "evidence": "source-text",
+     "verification": "exact-source-text"
+    },
+    {
+     "document_id": "sdk-pssj-manual-set",
+     "locator": "LIBDOC/MAN/COMPRESS.N (lines 1-368), compression modes and parameters",
+     "evidence": "source-text",
+     "verification": "exact-source-text"
+    },
+    {
+     "document_id": "sdk-pssj-demo-headers",
+     "locator": "DEMOSRC/SOUND.H (lines 1-243), DISK_HEADER, DISK_SOUND and CTYPE_*",
+     "evidence": "source-text",
+     "verification": "exact-source-text"
+    },
+    {
+     "document_id": "sdk-tandy-sound-toolkit",
+     "locator": "SOUND.H (lines 1-153), earlier toolkit header with matching compression constant",
+     "evidence": "source-text",
+     "verification": "exact-source-text"
+    }
+   ],
+   "verification": [
+    "exact-source-text"
+   ],
+   "support": {
+    "established": [
+     ".SND header and per-sound block field names and layout (DISKFMT.N)",
+     "creation year, format byte 0x80, incompatibility with 1988-1989 files and 1990 conversion (DISKFMT.N)",
+     "DESKMATE88 compression types, defaults, precision, method choices and 51-sample multiplier (COMPRESS.N)",
+     "matching header structures and compression constant in shipped SOUND.H files (exact headers)"
+    ],
+    "provisional": []
+   },
+   "notes": "This documents the toolkit's .SND layout, not a byte-level re-verification of existing Music Studio .SND files. The 1989/1990 dates are the toolkit author's. The earlier project Sound parser and corpus notes address 1988-1989 native Sound files and linked containers; this document gives a later toolkit format and does not by itself resolve their headers."
+  },
+  {
+   "id": "F50",
+   "class": "contradiction",
+   "claim": "The shipped PDST SOUND.H v3(39) function prototypes disagree with the toolkit's formatted manual sources: snd_compress_part has five parameters in the header and nine in COMPRESS.N, snd_file_play has two in the header and five in FILEPLAY.N, and snd_record has eight in the header (including a limit parameter) and seven in RECORD.N. COMPRESS.N prose mentions type and pParam as in the header, so the manual page is internally mixed.",
+   "documents": [
+    {
+     "document_id": "sdk-pssj-demo-headers",
+     "locator": "DEMOSRC/SOUND.H (lines 1-243), function prototypes",
+     "evidence": "source-text",
+     "verification": "exact-source-text"
+    },
+    {
+     "document_id": "sdk-pssj-manual-set",
+     "locator": "LIBDOC/MAN/COMPRESS.N (lines 1-368), syntax and parameter prose",
+     "evidence": "source-text",
+     "verification": "exact-source-text"
+    },
+    {
+     "document_id": "sdk-pssj-manual-set",
+     "locator": "LIBDOC/MAN/FILEPLAY.N (lines 1-238), syntax",
+     "evidence": "source-text",
+     "verification": "exact-source-text"
+    },
+    {
+     "document_id": "sdk-pssj-manual-set",
+     "locator": "LIBDOC/MAN/RECORD.N (lines 1-195), syntax",
+     "evidence": "source-text",
+     "verification": "exact-source-text"
+    }
+   ],
+   "verification": [
+    "exact-source-text"
+   ],
+   "support": {
+    "established": [],
+    "provisional": [
+     "the three prototype/syntax mismatches rest on shipped plain text and are exact source readings; which interface the shipped library actually implements is not established"
+    ]
+   },
+   "notes": "The header is version 3(39), while the manual sources carry their own revisions. This campaign does not choose which document governs. The header is the interface a C caller sees at compile time; a calling-convention check against the shipped .LIB would be needed to determine what the binary expects. COMPRESS.N discusses the type and pParam names in prose while its syntax block lists nine parameters."
+  },
+  {
+   "id": "F51",
+   "class": "newly-established",
+   "claim": "PSSJ BIOS.N documents Int 1Ah sound services AH=81h get port, 82h input, 83h output, 84h stop and 85h reinitialize the joystick after a sound call, with DX as the rate divisor (larger is slower). Input and output divisors differ: on a 1000SL the output DX is about 11.5 times the input DX, while the double-buffered TL2/SL2 use a 1:10 ratio. Buffers must not exceed 64 KiB and must not cross a 64 KiB DMA boundary; DMA completion raises Int 15h AH=91h with AL=FBh. The notes say the PSSJ can produce audio accurate to about 40 kHz (rate value 8) and describe earlier Tandy 1000 three-voice hardware and the port changes made when AT DMA and later adapters were introduced.",
+   "documents": [
+    {
+     "document_id": "sdk-pssj-manual-set",
+     "locator": "LIBDOC/MAN/BIOS.N (lines 1-273), Int 1Ah services, rates and DMA",
+     "evidence": "source-text",
+     "verification": "exact-source-text"
+    }
+   ],
+   "verification": [
+    "exact-source-text"
+   ],
+   "support": {
+    "established": [
+     "Int 1Ah AH=81h-85h services and rate divisor direction",
+     "SL versus TL2/SL2 DX ratios and accuracy near 40 kHz",
+     "64 KiB buffer and DMA boundary rule and Int 15h completion notification",
+     "hardware history and port moves described in BIOS.N"
+    ],
+    "provisional": []
+   },
+   "notes": "The document is a toolkit author's programming note, not a hardware datasheet. The DMA boundary and buffer-size statements are documentary constraints; no PSSJ hardware test was run in this campaign."
+  },
+  {
+   "id": "F52",
+   "class": "newly-established",
+   "claim": "The PSSJ FILEPLAY notes say that background playback requires caller-supplied buffers added through snd_addbuf, and that at 22 kHz on an 8 MHz 286 (1000TL) the caller needs about 25 buffers, roughly 56 KiB, while 5.5 kHz needs about 15; slower machines or fragmented memory need more, and too few buffers cause audible hiccups. On 1000SL/SL2/TL/TL2 machines with enhanced CGA, the top 128 KiB is dual-ported video memory and must not be used for code or sound buffers. Blocking DOS keyboard calls stop sound output. RECORD.N gives input rates in bytes per millisecond (22, 11 and 5.5), says an odd maxTime is rounded up to an even millisecond count, and requires record buffers of at least 100 bytes.",
+   "documents": [
+    {
+     "document_id": "sdk-pssj-manual-set",
+     "locator": "LIBDOC/MAN/FILEPLAY.N (lines 1-238), buffer counts, memory and blocking calls",
+     "evidence": "source-text",
+     "verification": "exact-source-text"
+    },
+    {
+     "document_id": "sdk-pssj-manual-set",
+     "locator": "LIBDOC/MAN/RECORD.N (lines 1-195), buffer size, rates and maxTime rounding",
+     "evidence": "source-text",
+     "verification": "exact-source-text"
+    }
+   ],
+   "verification": [
+    "exact-source-text"
+   ],
+   "support": {
+    "established": [
+     "buffer-count and memory-placement guidance in FILEPLAY.N",
+     "bytes-per-millisecond rates, even-millisecond rounding and minimum buffer size in RECORD.N"
+    ],
+    "provisional": []
+   },
+   "notes": "These are toolkit guidance figures, not measurements made by this project. The 1000TL buffer count is explicitly tied to an 8 MHz 286 in the source; other machines may need different counts."
+  },
+  {
+   "id": "F53",
+   "class": "newly-established",
+   "claim": "The File I/O Manager assigns fixed numeric file type identifiers: 0 default, 1 ASCII, 2 binary, 3-8 spreadsheet, 9-12 database, 13 personal text, 14 personal spreadsheet, 15 personal database, 16-19 for other product formats, and 100-109 for product-specific types. Its error list includes out-of-disk-space 28, file-locked 32, destructive and nondestructive abort codes 101/102, invalid file type 103, no EEPROM 105, and a generic DM_ERROR -1. The shipped DMGUF.H header defines the matching personal file-type constants and error values.",
+   "documents": [
+    {
+     "document_id": "sdk-technical-reference",
+     "locator": "page 335 (printed page 16-1, file types and error codes)",
+     "evidence": "page-image",
+     "verification": "page-image-inspected"
+    },
+    {
+     "document_id": "sdk-api-headers",
+     "locator": "DMGUF.H (lines 1-198), file-type and error constants",
+     "evidence": "source-text",
+     "verification": "exact-source-text"
+    }
+   ],
+   "verification": [
+    "page-image-inspected",
+    "exact-source-text"
+   ],
+   "support": {
+    "established": [
+     "file-type ID ranges and representative error codes (printed 16-1, page image)",
+     "matching personal file-type and error constants (DMGUF.H, exact source text)"
+    ],
+    "provisional": []
+   },
+   "notes": "The summary groups the ID ranges; individual constant names and the full error list are in the two cited sources. File type IDs are not the same as filename extensions."
+  },
+  {
+   "id": "F54",
+   "class": "corroborating",
+   "claim": "Rendered pages confirm campaign 006 database rules and correct two locator details: DB_NO_PACK is printed on 6-61 (PDF page 225) and DB_TABLE_FULL on 6-62 (PDF page 226); db_location is not on page 176, which shows the db_index definition instead; cnvrt_to_julian is printed on 16-5 (PDF page 552), not 22-7, and the printed buffer form is YYYYDDD0, identifying the eighth character as ASCII 0. The same rendered pages confirm the permanent-sort-order behavior and zero sentinel of GET_RECORD_LOCATION, the unique first-column rule of DEFINE_INDEX, DROP_INDEX return to physical order, and the two-digit-year 19xx assumption.",
+   "documents": [
+    {
+     "document_id": "sdk-technical-reference",
+     "locator": "page 190 (printed page 6-26, DEFINE_INDEX)",
+     "evidence": "page-image",
+     "verification": "page-image-inspected"
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "locator": "page 193 (printed page 6-29, DROP_INDEX)",
+     "evidence": "page-image",
+     "verification": "page-image-inspected"
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "locator": "page 205 (printed page 6-41, GET_RECORD_LOCATION)",
+     "evidence": "page-image",
+     "verification": "page-image-inspected"
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "locator": "page 225 (printed page 6-61, DB_NO_PACK)",
+     "evidence": "page-image",
+     "verification": "page-image-inspected"
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "locator": "page 226 (printed page 6-62, DB_TABLE_FULL and DB_UNIQ_NOT_SORT)",
+     "evidence": "page-image",
+     "verification": "page-image-inspected"
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "locator": "page 176 (printed page 6-12, db_index definition)",
+     "evidence": "page-image",
+     "verification": "page-image-inspected"
+    },
+    {
+     "document_id": "sdk-technical-reference",
+     "locator": "page 552 (printed page 16-5, cnvrt_to_julian)",
+     "evidence": "page-image",
+     "verification": "page-image-inspected"
+    }
+   ],
+   "verification": [
+    "page-image-inspected"
+   ],
+   "support": {
+    "established": [
+     "DB_NO_PACK and DB_TABLE_FULL printed page assignments and database index/location rules (page images)",
+     "cnvrt_to_julian printed page, YYYYDDD0 buffer form and 19xx note (page image)",
+     "db_index definition on PDF page 176 (page image)"
+    ],
+    "provisional": []
+   },
+   "notes": "The second locator detail concerns the page cited in 006: the subject db_location itself was not verified on page 176 or elsewhere in this campaign, so that part of the 006 citation is corrected to the page's actual db_index content. The five-field DEFINE_INDEX cap was not re-read from the rendered page in this campaign and remains supported by the header and text layer."
+  },
+  {
+   "id": "F55",
+   "class": "newly-established",
+   "claim": "The February 2, 1989 runtime release notes list differences between 03.03.01 retail and the runtime: an untokenized DMHELP88.ACC help-button fix, a single-queue fix in DMHLPENG.RES, updated video drivers and new 40-column drivers, and link-order fixes for DMGUF.LIB and DMGUFMED.LIB before DM.LIB and DMMED.LIB. They warn that menu and dialog return codes collide, that the CSRBASE.H EVENT parameter changed to unsigned int, that menu-bar builder MENU*_MENU_TAG is buggy, and that MERGE is broken on 03.03.00 with no workaround. Missing prototypes were added or corrected, including ttl_set_app_version and about_versions. The notes also list Technical Reference errata for printed pages 5-1, 6-12, 8-8, 20-1 and 25-96 and a push-button hotspot correction.",
+   "documents": [
+    {
+     "document_id": "sdk-runtime-readme-1",
+     "locator": "lines 1-58, runtime release notes dated February 2, 1989",
+     "evidence": "source-text",
+     "verification": "exact-source-text"
+    }
+   ],
+   "verification": [
+    "exact-source-text"
+   ],
+   "support": {
+    "established": [
+     "retail/runtime differences, compatibility warnings and header corrections (release notes)",
+     "Technical Reference errata list and page references (release notes)"
+    ],
+    "provisional": []
+   },
+   "notes": "This is a publisher release note. The errata clauses are documentary only: the corresponding pages were not re-inspected against each erratum in this campaign. The notes list 03.03.01, 03.03.00 and earlier-release boundaries separately; no native build was tested here."
+  },
+  {
+   "id": "F56",
+   "class": "newly-established",
+   "claim": "The supplied DESK link map lists segment groups CGROUP and DGROUP and segment ranges _TEXT, _PDATA, _FTEXT, _ITEXT, _INIT, _DATA, _BSS, _STACK (0800h) and _FREE (0FFF0h). Public symbols include EXEC_LOADER, EXEC_RESOURCE, EXEC_RELOC, EXEC_READHDR, EXEC_SHEDSIZE, RES_LOADRES, LOADRESOURCE, RES_GETBIND, RES_STOREBIND, RES_ISLOADED, FREERESOURCE, RES_CLEARALL, AUTOTABLE, ACC_EXECACC and ACC_HELP, with their map addresses.",
+   "documents": [
+    {
+     "document_id": "sdk-linker-map",
+     "locator": "lines 1-427, DESK link map segments, groups and public symbols",
+     "evidence": "source-text",
+     "verification": "exact-source-text"
+    }
+   ],
+   "verification": [
+    "exact-source-text"
+   ],
+   "support": {
+    "established": [
+     "segment layout, DGROUP/CGROUP and public loader/resource/accessory symbol names in the link map"
+    ],
+    "provisional": []
+   },
+   "notes": "The map is a linker artifact shipped with the toolkit corpus; these are linked addresses, not executed or instrumented addresses. The addresses are retained in the JSON source file and deliberately not quoted here as runtime observations. The map corroborates the existence of named loader and resource entry points; it does not establish their calling behavior."
+  },
+  {
+   "id": "F57",
+   "class": "newly-established",
+   "claim": "DeskMate was first introduced in 1984. A July 27, 1988 Tandy announcement introduces DeskMate 3.0 and lists standalone pricing of $99.95 (catalog 25-1250). A separate announcement describes PC-Link at $9.95 per month for unlimited access from 6 p.m. to 6 a.m. local time and all day on weekends and holidays, with 24-hour access also offered, a free first month, and a standalone price of $29.95 (25-1255) that includes the DeskMate 3.0 runtime. PC-Link Plus was 10 cents per minute; PC-Link was provided by Quantum Computer Services of Vienna, Virginia and bundled with the 1000SL and 1000TL. A May 9, 1988 developer bulletin names publishers supporting the DeskMate interface and cites 7,000 Radio Shack stores.",
+   "documents": [
+    {
+     "document_id": "deskmate-3-news-release",
+     "locator": "lines 1-69, DeskMate 3.0 announcement",
+     "evidence": "source-text",
+     "verification": "exact-source-text"
+    },
+    {
+     "document_id": "pc-link-news-release",
+     "locator": "lines 1-60, PC-Link announcement and pricing",
+     "evidence": "source-text",
+     "verification": "exact-source-text"
+    },
+    {
+     "document_id": "deskmate-developer-news-1988",
+     "locator": "lines 1-27, developer support bulletin",
+     "evidence": "source-text",
+     "verification": "exact-source-text"
+    }
+   ],
+   "verification": [
+    "exact-source-text"
+   ],
+   "support": {
+    "established": [
+     "1984 origin, 27 July 1988 DeskMate 3.0 date and $99.95 standalone price",
+     "PC-Link pricing, hours, provider, standalone packaging and 1000SL/TL bundling",
+     "developer support list and Radio Shack store count in the 1988 bulletin"
+    ],
+    "provisional": []
+   },
+   "notes": "These are period publisher announcements, not independently verified sales records. The 1984 origin statement is in the 1988 DeskMate 3.0 release. The PC-Link announcement describes a service, not a local DeskMate application format."
+  },
+  {
+   "id": "F58",
+   "class": "newly-established",
+   "claim": "A Tandy announcement dated July 25 introduces the Tandy 1000 RL at $599.95 (25-1450) and the 1000 RLX at $999.95 (25-1451). It describes 15 Home Organizer applications plus nine other applications, an 8086 processor at 9.54 MHz, 512 KiB base memory expandable to 768 KiB, a 720 KiB 3.5-inch drive, a 20 MB SmartDrive option, a PS/2 mouse at $49.95, a $59.95 memory expansion and a $39.95 SmartWatch. The text says MS-DOS and DeskMate are in ROM, includes a screen saver, and compares three-voice sound plus an 8-bit DAC with the PS/1.",
+   "documents": [
+    {
+     "document_id": "deskmate-1000rl-news-release",
+     "locator": "lines 1-246, Tandy 1000 RL announcement",
+     "evidence": "source-text",
+     "verification": "exact-source-text"
+    }
+   ],
+   "verification": [
+    "exact-source-text"
+   ],
+   "support": {
+    "established": [
+     "model pricing, specifications, included application count and accessory prices",
+     "ROM-resident MS-DOS/DeskMate and sound-hardware comparison claims"
+    ],
+    "provisional": []
+   },
+   "notes": "The source carries a July 25 dateline without a year in the inspected lines; this finding does not assign a year. Prices and specification claims are announcement copy and were not checked against retail records or hardware."
+  },
+  {
+   "id": "F59",
+   "class": "newly-established",
+   "claim": "A publisher release describes a second edition of \"Getting the Most Out of DeskMate 3\" by Michael A. Banks covering DeskMate 3.02, 3.03 and 3.5, with more than 400 pages, published by Brady Books/Simon & Schuster at $21.95 as catalog 25-1254. An accompanying advertisement for the earlier edition says it covers versions 3.2 and 3.3 and is available through Radio Shack stores and book chains.",
+   "documents": [
+    {
+     "document_id": "deskmate-book-news-release",
+     "locator": "lines 1-43, book release",
+     "evidence": "source-text",
+     "verification": "exact-source-text"
+    },
+    {
+     "document_id": "deskmate-book-advertisement",
+     "locator": "lines 1-43, earlier-edition advertisement",
+     "evidence": "source-text",
+     "verification": "exact-source-text"
+    }
+   ],
+   "verification": [
+    "exact-source-text"
+   ],
+   "support": {
+    "established": [
+     "second-edition version coverage, page count, publisher, price and catalog number (book release)",
+     "earlier-edition version coverage and sales channels (advertisement)"
+    ],
+    "provisional": []
+   },
+   "notes": "These are period promotional texts. The two sources refer to different editions and use different version numbers; they are recorded separately and not treated as a contradiction."
+  },
+  {
+   "id": "F60",
+   "class": "provisional",
+   "claim": "Third-party application manuals in the new corpus supply format and feature leads that rest only on embedded PDF text in this campaign: FilePro documents ASCII, dBase and Lotus Spreadsheet import/export formats; Form Finisher documents field-width and calculation limits; Music Studio 3 documents MSTUDIO.PDM, .CFG, .SND and .MSS files plus MIDI and digitized sound; and QuickLink II Fax lists eight transfer protocols.",
+   "documents": [
+    {
+     "document_id": "filepro-manual",
+     "locator": "page 201 and page 202 (import/export formats)",
+     "evidence": "embedded-text",
+     "verification": "machine-text-only"
+    },
+    {
+     "document_id": "form-finisher-manual",
+     "locator": "page 68 and page 77 (field limits)",
+     "evidence": "embedded-text",
+     "verification": "machine-text-only"
+    },
+    {
+     "document_id": "music-studio-3-manual",
+     "locator": "page 20 (file types and sound/MIDI support)",
+     "evidence": "embedded-text",
+     "verification": "machine-text-only"
+    },
+    {
+     "document_id": "quicklink-ii-manual",
+     "locator": "page 16 (transfer protocols)",
+     "evidence": "embedded-text",
+     "verification": "machine-text-only"
+    }
+   ],
+   "verification": [
+    "machine-text-only"
+   ],
+   "support": {
+    "established": [],
+    "provisional": [
+     "all four third-party feature/format claims rest on machine-derived text layers; none was page-image checked in this campaign"
+    ]
+   },
+   "notes": "These are third-party product manuals, not Tandy documentation. The page numbers are PDF page numbers in the manifest. Treat every clause as a research lead until the rendered pages are inspected; this finding exists so the leads are visible without being presented as established evidence."
+  }
+ ],
+ "prior_finding_updates": {
+  "F15": {
+   "status": "partially page-confirmed; remains provisional",
+   "update": "Rendered pages confirm the DEFINE_INDEX sort-string rules, single-index rebuild and unique-first rule (printed 6-26) and DROP_INDEX return to physical order (printed 6-29). The five-field cap and DB_UNIQ_NOT_SORT wording were not re-read from page images in this campaign.",
+   "locators": [
+    "sdk-technical-reference page 190 (page-image)",
+    "sdk-technical-reference page 193 (page-image)"
+   ]
+  },
+  "F16": {
+   "status": "page-confirmed; locators corrected",
+   "update": "DELETE_ROW (PDF 192), PACK_TABLE (PDF 216), DB_NO_PACK (PDF 225, printed 6-61) and DB_TABLE_FULL (PDF 226, printed 6-62) confirm the soft-delete, physical-pack, ten-percent advisory and table-full rules. The earlier combined locator 6-60/6-61 is corrected.",
+   "locators": [
+    "sdk-technical-reference pages 192, 216, 225, 226 (page-image)"
+   ]
+  },
+  "F17": {
+   "status": "page-confirmed; one locator corrected",
+   "update": "GET_RECORD_LOCATION (PDF 205) confirms permanent-sort-order neighbors and the zero sentinel with the index handle ignored. PDF page 176 is the db_index definition, not db_location; the db_location locator is withdrawn.",
+   "locators": [
+    "sdk-technical-reference page 205 (page-image)",
+    "sdk-technical-reference page 176 (page-image)"
+   ]
+  },
+  "F18": {
+   "status": "page-confirmed; page and detail corrected",
+   "update": "cnvrt_to_julian is printed on 16-5 (PDF 552), not 22-7. The rendered page gives the eight-character buffer as YYYYDDD0 and states the 19xx assumption for two-digit input; four-digit-year behavior is still unstated.",
+   "locators": [
+    "sdk-technical-reference page 552 (page-image)"
+   ]
+  },
+  "F22": {
+   "status": "provisional clauses now page-confirmed",
+   "update": "Rendered pages confirm the font resource/face files and the eform_bind_init 03.05 library requirement (PDF 280, 324, 325) and the single font directory, DMFONT variable and blocked-font substitution (PDF 1).",
+   "locators": [
+    "sdk-development-guide pages 1, 280, 324, 325 (page-image)"
+   ]
+  },
+  "F23": {
+   "status": "provisional clauses now page-confirmed",
+   "update": "Rendered PDF pages 60, 62, 64 and 67 confirm the COM buffer size, buffer-info fields and DTR/RTS drop on close; header constants remain exact-source-text.",
+   "locators": [
+    "sdk-technical-reference pages 60, 62, 64, 67 (page-image)"
+   ]
+  },
+  "F25": {
+   "status": "partially page-confirmed; remains provisional",
+   "update": "PDF page 57 confirms the TOC spelling com_get_lines_states versus the body com_get_line_states, and PDF page 65 confirms the four-bit port mask and the limit of no more than two ports on at once. Other lines-call clauses were not re-inspected.",
+   "locators": [
+    "sdk-technical-reference pages 57, 65 (page-image)"
+   ]
+  },
+  "F26": {
+   "status": "provisional clauses now page-confirmed",
+   "update": "PDF page 152 confirms the 1-127 second timeout range, zero immediate termination and 03.05-only configuration; PDF page 61 confirms com_call return values, dial-only/auto-execution behavior and error conditions.",
+   "locators": [
+    "sdk-technical-reference pages 61, 152 (page-image)"
+   ]
+  },
+  "F27": {
+   "status": "partially page-confirmed; remains provisional",
+   "update": "PDF page 259 confirms DM_DESKLINK, DM_VERSION and DM_COMPAT_FLAG product/version bits; PDF page 11 confirms the PC-Link service-mark notice. Telecom and Host action clauses remain based on the text layer or are listed as browser/product claims only.",
+   "locators": [
+    "sdk-technical-reference page 259 (page-image)",
+    "sdk-development-guide page 11 (page-image)"
+   ]
+  },
+  "F28": {
+   "status": "partially page-confirmed; remains provisional",
+   "update": "PDF page 10 confirms the executive/resource overview (service request vector and use count) and PDF page 41 confirms the AUTOLOAD structure fields and priority constants. The AX-doubling binding description on page 282 was not page-checked in this campaign.",
+   "locators": [
+    "sdk-development-guide page 10 (page-image)",
+    "sdk-technical-reference page 41 (page-image)"
+   ]
+  },
+  "F30": {
+   "status": "contradiction confirmed on rendered pages; remains unresolved",
+   "update": "Rendered pages 10 and 50 both contain the near-identical R89 sentence; page 10 says DeskMate 3.3, page 50 says DeskMate 3.05. Neither page dates the extension, so the contradiction remains open.",
+   "locators": [
+    "sdk-development-guide pages 10, 50 (page-image)"
+   ]
+  },
+  "F31": {
+   "status": "resolved by page-image inspection",
+   "update": "The rendered runtime file list on PDF page 324 pairs DMDB.R89 with the Help-required database control resource, DMDBBLD.RES with build, DMDBRD.RES with read and DMDBUPD.RES with update. See F46.",
+   "locators": [
+    "sdk-development-guide page 324 (page-image)"
+   ]
+  }
+ },
+ "leads": [
+  {
+   "id": "L08",
+   "question": "Which PSSJ prototype set (SOUND.H v3(39) or the .N manual syntax) matches the shipped library calling convention?",
+   "basis": "F50"
+  },
+  {
+   "id": "L09",
+   "question": "Can the .SND header and compression fields in F49 be reproduced from the supplied documentation against retained toolkit example output?",
+   "basis": "F49"
+  },
+  {
+   "id": "L10",
+   "question": "Which .RFD, .FF1 and *.RES files are required for a given printer driver and font face?",
+   "basis": "F22, F46, F47"
+  },
+  {
+   "id": "L11",
+   "question": "What does the printed ptd_preload bug and the handwritten prt_get_printer note mean for runtime error handling?",
+   "basis": "F45"
+  },
+  {
+   "id": "L12",
+   "question": "Are the R89 origin claims reconciled by a dated release note or preserved disk?",
+   "basis": "F30, F46"
+  },
+  {
+   "id": "L13",
+   "question": "Which third-party manual leads in F60 survive rendered-page inspection?",
+   "basis": "F60"
+  }
+ ]
+}

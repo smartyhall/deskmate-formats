@@ -36,6 +36,7 @@ portable tests need no PDF dependency.
 from __future__ import annotations
 
 import argparse
+import copy
 import datetime
 import hashlib
 import io
@@ -49,7 +50,7 @@ import zipfile
 from pathlib import Path
 
 TOOL_NAME = 'document_mining.py'
-TOOL_VERSION = '1.1.0'
+TOOL_VERSION = '1.2.0'
 
 MANIFEST_SCHEMA = 'deskmate-document-mining-manifest/1'
 STORE_SCHEMA = 'deskmate-document-text/1'
@@ -80,6 +81,20 @@ IDENTIFIER_PATTERNS = (
         r'H|INC|ASM|C|MAP|DOC|INI|TXT|SND|FIG|WKS|CAL|ADB)\b')),
     ('catalog-number', re.compile(r'\b\d{2,3}-\d{3,4}\b')),
     ('command', re.compile(r'(?:^|\s)(?:F\d{1,2}|Alt\+|Ctrl\+)[A-Za-z0-9]?')),
+)
+
+# Technical content markers used to point later review at pages whose machine
+# text or OCR needs checking. They are measurements of shape, never accuracy.
+TECHNICAL_PATTERNS = (
+    ('api-declaration', re.compile(
+        r'(?m)^\s*(?:#\s*define\b|typedef\b|extern\b|'
+        r'(?:int|void|unsigned|long|short|char|WORD|DWORD|LONG|INT|VOID)\s+'
+        r'[A-Za-z_]\w*\s*\([^;\n]*\)\s*;)')),
+    ('assembly-listing', re.compile(
+        r'(?m)^\s*(?:[0-9A-F]{4,8}[: ]\s*)?'
+        r'(?:MOV|ADD|SUB|XOR|CMP|TEST|PUSH|POP|CALL|JMP|INT|RET|LEA|INC|DEC|'
+        r'AND|OR|NOP|JZ|JNZ|JE|JNE)\b')),
+    ('table-likely', re.compile(r'(?m)^\S.{0,40}(?:\t|[ ]{4,})\S')),
 )
 
 
@@ -152,6 +167,9 @@ def page_flags(text):
         flags.append('fragmented-lines')
     if len(text) < 40:
         flags.append('short-text')
+    for name, pattern in TECHNICAL_PATTERNS:
+        if pattern.search(text):
+            flags.append('technical:' + name)
     return flags
 
 
@@ -542,6 +560,250 @@ def ocr_pages(document, pages, raster_root, pixels, language):
     return attempts
 
 
+def luma_stats(samples):
+    """Mean luma and fraction below near-white, for measuring empty scans."""
+    if not samples:
+        return {'mean': 0.0, 'nonwhite': 0.0}
+    return {
+        'mean': round(sum(samples) / len(samples), 1),
+        'nonwhite': round(sum(1 for value in samples if value < 240) / len(samples), 3),
+    }
+
+
+def otsu_threshold(samples):
+    """Return a simple global threshold for a grayscale byte buffer."""
+    if not samples:
+        return 128
+    histogram = [0] * 256
+    for value in samples:
+        histogram[value] += 1
+    total = len(samples)
+    sum_all = sum(index * count for index, count in enumerate(histogram))
+    sum_background = 0.0
+    weight_background = 0
+    best_variance, best_threshold = 0.0, 128
+    for threshold in range(256):
+        weight_background += histogram[threshold]
+        if weight_background == 0:
+            continue
+        weight_foreground = total - weight_background
+        if weight_foreground == 0:
+            break
+        sum_background += threshold * histogram[threshold]
+        mean_background = sum_background / weight_background
+        mean_foreground = (sum_all - sum_background) / weight_foreground
+        variance = weight_background * weight_foreground * (mean_background - mean_foreground) ** 2
+        if variance > best_variance:
+            best_variance, best_threshold = variance, threshold
+    return best_threshold
+
+
+def stretch_grayscale(samples):
+    """Stretch the 2nd-98th percentile range to 0-255."""
+    if not samples:
+        return samples
+    ordered = sorted(samples)
+    low = ordered[int(len(ordered) * 0.02)]
+    high = ordered[int(len(ordered) * 0.98)]
+    if high <= low:
+        return samples
+    scale = 255.0 / (high - low)
+    table = bytes(0 if value <= low else min(255, int((value - low) * scale))
+                  for value in range(256))
+    return samples.translate(table)
+
+
+def binarize_grayscale(samples, threshold):
+    """Map grayscale bytes to black and white at a threshold."""
+    table = bytes(0 if value < threshold else 255 for value in range(256))
+    return samples.translate(table)
+
+
+def recovery_usable(text):
+    """Strict quality gate for OCR recovered from a page with no text layer.
+
+    A handful of characters picked up from a photo or border is not recovery;
+    require at least 20 characters and three alphabetic tokens.
+    """
+    return (has_usable_text(text) and len(text) >= 20
+            and len(re.findall(r'[A-Za-z]{2,}', text)) >= 3)
+
+
+def select_recovered_text(variants):
+    """Return the usable variant with the most text, preferring plain."""
+    usable = [(name, text) for name, text in variants.items()
+              if recovery_usable(text)]
+    if not usable:
+        return None, None
+    preference = {'plain': 0, 'stretch': 1, 'binary': 2,
+                  'r90': 3, 'r180': 4, 'r270': 5}
+    usable.sort(key=lambda item: (-len(item[1]), preference.get(item[0], 9), item[0]))
+    return usable[0]
+
+
+def recovery_profile(pixels, language, worker, variant):
+    preprocess = 'plain'
+    rotation = 0
+    if variant.startswith('stretch'):
+        preprocess = 'stretch'
+    elif variant.startswith('binary'):
+        preprocess = 'binary'
+    elif variant.startswith('r'):
+        match = re.match(r'r(\d+)', variant)
+        rotation = int(match[1]) if match else 0
+    base = {'engine': 'Windows.Media.Ocr', 'engine_version': None,
+            'windows_build': platform.version(), 'language': language,
+            'renderer': 'pymupdf', 'pixels': pixels, 'grayscale': True,
+            'worker_sha256': digest_file(worker), 'confidence': None}
+    if preprocess == 'plain' and not rotation:
+        return base
+    return base | {'preprocess': preprocess, 'rotation': rotation, 'variant': variant}
+
+
+def render_pixmap(document, page_number, pixels):
+    import pymupdf
+    page = document.load_page(page_number - 1)
+    long_edge = max(page.rect.width, page.rect.height) or 1
+    zoom = pixels / long_edge
+    return page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom),
+                           colorspace=pymupdf.csGRAY, alpha=False)
+
+
+def recover_empty_pages(manifest, rows, root, raster_root, pixels=3000,
+                        language='en-US'):
+    """Retry empty PDF pages with bounded render and preprocessing variants.
+
+    Every attempt is retained in the private store with its profile and text;
+    a blank scan is recorded as a measured state, not as recovered text. No
+    page that already carries text is reprocessed.
+    """
+    import pymupdf
+    worker = Path(__file__).with_name('faxback_winocr.ps1').resolve()
+    if not worker.is_file():
+        raise RuntimeError(f'OCR worker not found: {worker}')
+    ordered = validate_store(manifest, rows)
+    by_id = {document['id']: document for document in manifest['documents']}
+    raster_root = Path(raster_root)
+    raster_root.mkdir(parents=True, exist_ok=True)
+    counts = {'pages_considered': 0, 'pages_recovered': 0,
+              'pages_blank_scan': 0, 'pages_no_usable_text': 0,
+              'variants_attempted': 0, 'failures': 0}
+    planned = []
+    with tempfile.TemporaryDirectory(prefix='recovery-', dir=str(raster_root)) as temp:
+        directory = Path(temp)
+        for row in ordered:
+            document = by_id[row['document_id']]
+            if document['kind'] != 'pdf':
+                continue
+            empty = [page for page in row['pages'] if page['method'] == 'empty']
+            if not empty:
+                continue
+            try:
+                _, data = read_container(document, root)
+                _, body = read_member(document, data)
+                pdf = pymupdf.open(stream=body, filetype='pdf')
+            except Exception as error:  # noqa: BLE001 - recorded per document
+                counts['failures'] += 1
+                for page in empty:
+                    page['recovery'] = {'state': 'source-failed', 'detail': str(error)}
+                continue
+            try:
+                for page in empty:
+                    counts['pages_considered'] += 1
+                    number = page['page']
+                    try:
+                        base = render_pixmap(pdf, number, pixels)
+                    except Exception as error:  # noqa: BLE001
+                        counts['failures'] += 1
+                        page['recovery'] = {'state': 'render-failed', 'detail': str(error)}
+                        continue
+                    stats = luma_stats(base.samples)
+                    variants = {}
+                    if stats['mean'] > 254.5 and stats['nonwhite'] < 0.005:
+                        page['recovery'] = {
+                            'state': 'blank-scan', 'pixels': pixels,
+                            'mean': stats['mean'], 'nonwhite': stats['nonwhite'],
+                        }
+                        counts['pages_blank_scan'] += 1
+                        continue
+                    variants['plain'] = base
+                    variants['stretch'] = pymupdf.Pixmap(
+                        pymupdf.csGRAY, base.width, base.height,
+                        stretch_grayscale(base.samples), False)
+                    variants['binary'] = pymupdf.Pixmap(
+                        pymupdf.csGRAY, base.width, base.height,
+                        binarize_grayscale(base.samples, otsu_threshold(base.samples)), False)
+                    if stats['mean'] < 250:
+                        variants['r90'] = base.flip_rotate(pymupdf.Pixmap.ROTATE_90)
+                        variants['r180'] = base.flip_rotate(pymupdf.Pixmap.ROTATE_180)
+                        variants['r270'] = base.flip_rotate(pymupdf.Pixmap.ROTATE_270)
+                    keys = {}
+                    for name, pix in variants.items():
+                        key = f'{len(planned):04d}_{name}'
+                        pix.save(directory / (key + '.png'))
+                        keys[name] = key
+                        counts['variants_attempted'] += 1
+                    planned.append((row, page, keys, stats))
+            finally:
+                pdf.close()
+        recognized = {}
+        failed = []
+        for start in range(0, len(planned), 3):
+            chunk = planned[start:start + 3]
+            chunk_dir = directory / f'chunk-{start:04d}'
+            chunk_dir.mkdir()
+            for _, _, keys, _ in chunk:
+                for key in keys.values():
+                    (directory / (key + '.png')).replace(chunk_dir / (key + '.png'))
+            try:
+                rows_out = run_windows_ocr(chunk_dir, worker, language)
+                for item in rows_out:
+                    recognized[item['name']] = '\n'.join(item.get('lines') or [])
+            except Exception as error:  # noqa: BLE001 - recorded per chunk
+                counts['failures'] += 1
+                for _, page, _, _ in chunk:
+                    page['recovery'] = {'state': 'worker-failed', 'detail': str(error)}
+                failed.extend(chunk)
+        planned = [item for item in planned if item not in failed]
+    for row, page, keys, stats in planned:
+        texts = {}
+        page_attempts = []
+        for name, key in keys.items():
+            text = normalize_text(recognized.get(key, ''))
+            texts[name] = text
+            page_attempts.append({
+                'page': page['page'], 'variant': name, 'text': text,
+                'usable': recovery_usable(text),
+                'profile': recovery_profile(pixels, language, worker, name),
+                'flags': page_flags(text) if recovery_usable(text) else ['empty-text'],
+                'source': 'enhanced-recovery',
+            })
+        row.setdefault('ocr_attempts', []).extend(page_attempts)
+        best_name, best_text = select_recovered_text(texts)
+        summary = [{'variant': name, 'chars': len(text),
+                    'usable': recovery_usable(text)} for name, text in texts.items()]
+        if best_name is not None:
+            page.update({
+                'method': 'ocr', 'text': best_text, 'chars': len(best_text),
+                'flags': page_flags(best_text),
+                'ocr_profile': recovery_profile(pixels, language, worker, best_name),
+                'recovery': {
+                    'state': 'recovered', 'pixels': pixels,
+                    'best_variant': best_name, 'variants': summary,
+                    'mean': stats['mean'], 'nonwhite': stats['nonwhite'],
+                },
+            })
+            counts['pages_recovered'] += 1
+        else:
+            page['recovery'] = {
+                'state': 'no-usable-text', 'pixels': pixels,
+                'best_variant': None, 'variants': summary,
+                'mean': stats['mean'], 'nonwhite': stats['nonwhite'],
+            }
+            counts['pages_no_usable_text'] += 1
+    return ordered, counts
+
+
 def group_pages(document, data):
     """One page per archive member, keeping the member as the locator."""
     pages = []
@@ -618,6 +880,45 @@ def extract_document(document, root, raster_root, ocr, pixels, language,
         'ocr_attempts': attempts,
     }
     return row
+
+
+def row_matches_document(document, row):
+    """True when a store row describes the same content as a manifest entry."""
+    if row.get('kind') != document['kind']:
+        return False
+    if row.get('container_sha256') != document['container']['sha256']:
+        return False
+    members = list(document.get('members') or [])
+    if members:
+        if list(row.get('members') or []) != members:
+            return False
+        return len(row.get('pages') or []) == len(members)
+    if row.get('member') != document.get('member'):
+        return False
+    body = document.get('body') or {}
+    if body.get('sha256') and row.get('body_sha256') != body['sha256']:
+        return False
+    if body.get('bytes') is not None and row.get('body_bytes') != int(body['bytes']):
+        return False
+    return True
+
+
+def find_reusable_row(document, rows):
+    """Match a previous store row by content identity, not its old manifest.
+
+    A matching row still has to pass validate_store under the new manifest; this
+    only avoids re-extracting PDFs and re-running OCR for unchanged bytes.
+    """
+    for row in rows:
+        if not row_matches_document(document, row):
+            continue
+        reused = copy.deepcopy(row)
+        reused['document_id'] = document['id']
+        reused['title'] = document['title']
+        reused['container_path'] = document['container']['path']
+        reused.pop('manifest_sha256', None)
+        return reused
+    return None
 
 
 def write_store(rows, output):
@@ -903,6 +1204,18 @@ def main(argv=None):
     extract_parser.add_argument('--rasters')
     extract_parser.add_argument('--pixels', type=int, default=2000)
     extract_parser.add_argument('--language', default='en-US')
+    extract_parser.add_argument(
+        '--reuse-store',
+        help='reuse rows from a previous store when content identity matches')
+
+    recover_parser = commands.add_parser('recover')
+    recover_parser.add_argument('manifest')
+    recover_parser.add_argument('--root', required=True)
+    recover_parser.add_argument('--store', required=True)
+    recover_parser.add_argument('--output', required=True)
+    recover_parser.add_argument('--rasters', required=True)
+    recover_parser.add_argument('--pixels', type=int, default=3000)
+    recover_parser.add_argument('--language', default='en-US')
 
     index_parser = commands.add_parser('index')
     index_parser.add_argument('manifest')
@@ -937,15 +1250,32 @@ def main(argv=None):
         digest = manifest_identity(manifest)
         raster_root = Path(args.rasters or
                            Path(tempfile.gettempdir()) / 'document-mining-rasters')
+        previous = read_store(args.reuse_store) if args.reuse_store else []
         rows = []
         for document in manifest['documents']:
-            row = extract_document(document, args.root, raster_root,
-                                   args.ocr, args.pixels, args.language,
-                                   manifest_sha256=digest)
+            row = find_reusable_row(document, previous) if previous else None
+            if row is None:
+                row = extract_document(document, args.root, raster_root,
+                                       args.ocr, args.pixels, args.language,
+                                       manifest_sha256=digest)
+                state = 'extracted'
+            else:
+                state = 'reused'
             rows.append(row)
-            print(f'{document["id"]}: {row["page_count"]} pages', file=sys.stderr)
+            print(f'{document["id"]}: {row["page_count"]} pages ({state})',
+                  file=sys.stderr)
         write_store(rows, args.output)
         return 0
+    if args.command == 'recover':
+        manifest = load_manifest(args.manifest)
+        rows = read_store(args.store)
+        ordered, counts = recover_empty_pages(
+            manifest, rows, args.root, args.rasters,
+            pixels=args.pixels, language=args.language)
+        write_store(ordered, args.output)
+        json.dump(counts, sys.stdout, indent=1)
+        sys.stdout.write('\n')
+        return 0 if not counts['failures'] else 1
     if args.command == 'index':
         if args.private_excerpts and args.public:
             parser.error('--public and --private-excerpts are mutually '

@@ -32,6 +32,19 @@ The initial supplemental receipt contract (schema version 1) includes:
 
 ## Receipts
 
+- [Archival research 008 startup](freebuff-archival-research-008-20261215-startup.json)
+  and [completion](freebuff-archival-research-008-20261215-completion.json)
+  — receipts for the [documentation corpus expansion campaign](../../research/archival-research-008-20261215.md).
+  Measurements are 60 corpus documents and 6,141 pages (11 documents reused by
+  content identity and 49 added), 6,026 pages with text and 115 without, 22
+  unresolved 006 pages reattempted with one heading recovered, eighteen findings
+  F43–F60 and twelve prior-finding verification updates, thirteen crosswalk
+  entries X17–X29, thirteen backlog items, 45 topic queries, a verified
+  locator-only evidence index, 24 new campaign tests and 154 predecessor portable
+  tests passing. The campaign ran zero emulator and zero native application
+  sessions; OCR was limited to document extraction and the bounded recovery
+  attempt. Token, credit and allowance figures remain unknown and absent rather
+  than inferred.
 - [FR-01C index boundaries startup](freebuff-format-fr01c-filer-index-boundaries-20261214-startup.json)
   and [completion](freebuff-format-fr01c-filer-index-boundaries-20261214-completion.json)
   — receipts for the [measured Filer index boundaries](../../research/filer-index-boundaries-20261214.md).
