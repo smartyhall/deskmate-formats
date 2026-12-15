@@ -808,3 +808,5 @@ measure in this section, and the conservative fallback covers them.
 Nothing is merged. Branch protection, required check configuration and merge
 authority are unchanged, and the integration decision stays with the independent
 reviewer.
+
+Revalidation note after main PR #307: documentation-prose changes exercise the hosted documentation-consumer selection.
