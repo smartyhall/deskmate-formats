@@ -485,14 +485,16 @@ writes ``OK`` only when the comparison succeeds. If ``FC.EXE`` is absent,
 ``C:\DOS\FC.EXE``; another base must provide it or fail closed.
 
 ``replace_commands`` returns those lines; ``replace_actions`` wraps them as
-``type`` and ``step`` actions for existing replay loops, with an optional
-``shot``. Always verify the copy: require the exact tagged BEGIN-to-END block
-from ``Client.text()['lines']`` with ``copy_check`` or ``copy_succeeded``.
-Markers outside that block are stale and ignored; missing or duplicate blocks,
-every failure marker, a missing success marker and DOS error text such as
-``Bad command or file name`` or ``File not found`` are rejected. The
-DIALOG-INPUT harness uses the ``copycheck`` action for the in-session check,
-then extracts the stopped image and compares the file SHA-256 with the
+``type`` and ``step`` actions, an optional ``shot``, and a final
+``('copycheck', tag, label)`` action. Always verify the copy: ``verify_copy``
+requires the exact tagged BEGIN-to-END block from ``Client.text()['lines']``
+and raises ``RuntimeError`` on failure, so the replay loop stops before any
+later guest action. All migrated replay loops (FR-01, FR-01B, FR-01C, FR-01D
+and DIALOG-INPUT) handle ``copycheck`` through this shared check. Markers
+outside that block are stale and ignored; missing or duplicate blocks, every
+failure marker, a missing success marker and DOS error text such as ``Bad
+command or file name`` or ``File not found`` are rejected. After the check,
+the harness extracts the stopped image and compares the file SHA-256 with the
 candidate. An echoed command line alone is not success.
 
 Wait after any command that touches the source floppy, not only after

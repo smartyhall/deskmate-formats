@@ -30,7 +30,11 @@ guarded helper that requires unique tags, checks missing sources, delete and
 copy failures, `FC.EXE /B` byte comparison and stale markers through a compact
 status file, and retains independent SHA-256 verification. On MS-DOS 5.00 the
 guarded sequence produced its tagged status block and left the candidate SHA-256
-unchanged; older FR-01D evidence is unchanged. Writable candidate floppy images
+unchanged; older FR-01D evidence is unchanged. The shared action builder now
+appends an immediate tagged `copycheck` action, and every migrated replay loop
+verifies it through `verify_copy` before later guest actions, so failed copies
+or comparisons stop the session (including FR-01B preflight before modifying
+`AUTOEXEC.BAT`). Writable candidate floppy images
 are now written inside the leased machine directory before mounting. FR-01D
 release counts reconcile by unique reservation identity to 35 release IDs (33
 recorded launches/releases plus two earlier overwritten launches without

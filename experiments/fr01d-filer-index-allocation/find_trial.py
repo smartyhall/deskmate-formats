@@ -149,6 +149,9 @@ def replay(machine, actions, shots, port):
                 records.append({'label': action[1], 'mouse': check})
                 if not check['ok']:
                     raise RuntimeError(f'in-session mouse readiness failed: {check}')
+            elif kind == 'copycheck':
+                records.append(dos_copy.verify_copy(
+                    client, tag=action[1], label=action[2]))
             elif kind == 'pointer-double':
                 if pointer is None:
                     oracle = MemoryMouseOracle.discover(client)

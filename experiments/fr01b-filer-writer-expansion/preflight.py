@@ -180,6 +180,9 @@ def replay(machine, actions, shots):
                 records.append({'label': action[1], 'check': check})
                 if not check['ok']:
                     raise RuntimeError(f'mouse readiness failed: {check}')
+            elif kind == 'copycheck':
+                records.append(dos_copy.verify_copy(
+                    client, tag=action[1], label=action[2]))
             else:
                 raise ValueError(f'unknown action {kind}')
         status = client.status()

@@ -122,6 +122,9 @@ def replay(machine, actions, shots):
             elif kind == 'floppy':
                 client.floppy(action[1], action[2])
                 records.append({'label': action[2], 'floppy': action[1]})
+            elif kind == 'copycheck':
+                records.append(dos_copy.verify_copy(
+                    client, tag=action[1], label=action[2]))
             elif kind == 'snapshot':
                 label = action[1]
                 source = machine / IMG

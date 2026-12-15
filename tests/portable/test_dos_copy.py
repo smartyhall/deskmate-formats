@@ -3,10 +3,15 @@ import ast
 import importlib.util
 from pathlib import Path
 import re
+import sys
+import tempfile
 import unittest
 
+from deskmate_formats import filer  # noqa: F401
+
+ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location(
-    'dos_copy', Path(__file__).resolve().parents[2] / 'tools' / 'experimental' / 'dos_copy.py')
+    'dos_copy', ROOT / 'tools' / 'experimental' / 'dos_copy.py')
 dos_copy = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(dos_copy)
 
@@ -117,10 +122,24 @@ class ActionsTest(unittest.TestCase):
         self.assertTrue(all(text.endswith('\n') for text in typed))
         self.assertNotIn('Y\n', typed)
         self.assertNotIn('N\n', typed)
-        self.assertEqual(actions[-1], ('shot', 'copied'))
-        self.assertEqual(actions[-2], ('step', 1200))
+        self.assertEqual(actions[-1], ('copycheck', 'BOOT', 'copy-verified'))
+        self.assertEqual(actions[-2], ('shot', 'copied'))
+        self.assertEqual(actions[-3], ('step', 1200))
         self.assertEqual(actions.count(('step', 5000)), 5)
         self.assertEqual(actions.count(('step', 600)), 8)
+        self.assertEqual(sum(action[0] == 'copycheck' for action in actions), 1)
+
+    def test_copy_check_is_last_and_follows_the_settle_without_a_shot(self):
+        actions = dos_copy.replace_actions(SOURCE, DESTINATION, tag='BOOT')
+        self.assertEqual(actions[-1], ('copycheck', 'BOOT', 'copy-verified'))
+        self.assertEqual(actions[-2], ('step', 1200))
+        self.assertFalse(any(action[0] == 'shot' for action in actions))
+        labeled = dos_copy.replace_actions(
+            SOURCE, DESTINATION, tag='BOOT', check_label='backup')
+        self.assertEqual(labeled[-1], ('copycheck', 'BOOT', 'backup'))
+        with self.assertRaises(ValueError):
+            dos_copy.replace_actions(SOURCE, DESTINATION, tag='BOOT',
+                                     check_label='  ')
 
     def test_actions_require_tag_and_valid_delays(self):
         with self.assertRaises(TypeError):
@@ -231,6 +250,195 @@ class MarkerCheckTest(unittest.TestCase):
             dos_copy.copy_check([])
 
 
+class ReplayGuardTest(unittest.TestCase):
+    """Failed tagged copies must stop every migrated replay loop at once."""
+
+    LOOPS = (
+        ('fr01', 'experiments/fr01-filer-lifecycle/run_trial.py'),
+        ('fr01b-run', 'experiments/fr01b-filer-writer-expansion/run_trial.py'),
+        ('fr01b-pre', 'experiments/fr01b-filer-writer-expansion/preflight.py'),
+        ('fr01c-run', 'experiments/fr01c-filer-index-boundaries/run_trial.py'),
+        ('fr01c-pre', 'experiments/fr01c-filer-index-boundaries/preflight.py'),
+        ('fr01d-run', 'experiments/fr01d-filer-index-allocation/run_trial.py'),
+        ('fr01d-find', 'experiments/fr01d-filer-index-allocation/find_trial.py'),
+    )
+
+    def load(self, relative):
+        original = list(sys.path)
+        name = 'copy_guard_' + relative.replace('/', '_').replace('.', '_')
+        try:
+            spec = importlib.util.spec_from_file_location(name, ROOT / relative)
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            return module
+        finally:
+            sys.path[:] = original
+
+    def fake_client(self, screens, calls):
+        class FakeClient:
+            def __init__(self, token, *, port=None, timeout=None):
+                self.screens = list(screens)
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc):
+                return False
+
+            def hold(self):
+                calls.append(('hold',))
+
+            def step(self, ms):
+                calls.append(('step', ms))
+
+            def type_ascii(self, text, pace_ms=None):
+                calls.append(('type', text))
+
+            def tap(self, value):
+                calls.append(('tap', value))
+
+            def floppy(self, *values):
+                calls.append(('floppy', values))
+
+            def mouse(self, *values):
+                calls.append(('mouse', values))
+
+            def key(self, *values):
+                calls.append(('key', values))
+
+            def observe(self, framebuffer=False):
+                calls.append(('observe', framebuffer))
+                return {'status': {'ms': 100}}, b'PNG'
+
+            def text(self):
+                calls.append(('text',))
+                if not self.screens:
+                    raise AssertionError('unexpected copy status check')
+                return {'lines': self.screens.pop(0)}
+
+            def status(self):
+                return {'ms': 100}
+
+            def quit(self):
+                calls.append(('quit',))
+
+        return FakeClient
+
+    def invoke(self, name, module, machine, actions, shots):
+        if name in ('fr01', 'fr01b-run', 'fr01b-pre'):
+            return module.replay(machine, actions, shots)
+        return module.replay(machine, actions, shots, 8791)
+
+    def replay_with(self, name, relative, screens, actions):
+        module = self.load(relative)
+        calls = []
+        original = module.Client
+        module.Client = self.fake_client(screens, calls)
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                machine = root / 'machine'
+                shots = root / 'shots'
+                machine.mkdir()
+                shots.mkdir()
+                result = self.invoke(name, module, machine, actions, shots)
+            return result, calls
+        finally:
+            module.Client = original
+
+    def test_each_migrated_replay_loop_stops_on_failed_copy_check(self):
+        names = dos_copy.markers('BOOT')
+        failed = [names['begin'], names['copy_failed'], names['end']]
+        actions = [
+            ('type', 'BEFORE\n'), ('step', 1),
+            ('copycheck', 'BOOT', 'copy-verified'),
+            ('type', 'AFTER\n'), ('step', 1),
+        ]
+        for name, relative in self.LOOPS:
+            with self.subTest(loop=name):
+                module = self.load(relative)
+                calls = []
+                original = module.Client
+                module.Client = self.fake_client([failed], calls)
+                try:
+                    with tempfile.TemporaryDirectory() as tmp:
+                        root = Path(tmp)
+                        machine = root / 'machine'
+                        shots = root / 'shots'
+                        machine.mkdir()
+                        shots.mkdir()
+                        with self.assertRaisesRegex(
+                                RuntimeError,
+                                'copy marker check copy-verified failed'):
+                            self.invoke(name, module, machine, actions, shots)
+                finally:
+                    module.Client = original
+                typed = [call[1] for call in calls if call[0] == 'type']
+                self.assertEqual(typed, ['BEFORE\n'])
+
+    def test_each_migrated_replay_loop_continues_after_successful_copy_check(self):
+        names = dos_copy.markers('BOOT')
+        success = [names['begin'], names['ok'], names['end']]
+        actions = [
+            ('type', 'BEFORE\n'), ('step', 1),
+            ('copycheck', 'BOOT', 'copy-verified'),
+            ('type', 'AFTER\n'), ('step', 1),
+        ]
+        for name, relative in self.LOOPS:
+            with self.subTest(loop=name):
+                result, calls = self.replay_with(
+                    name, relative, [success], actions)
+                typed = [call[1] for call in calls if call[0] == 'type']
+                self.assertEqual(typed, ['BEFORE\n', 'AFTER\n'])
+                records = [record for record in result['shots']
+                           if 'copy_check' in record]
+                self.assertEqual(len(records), 1)
+                self.assertTrue(records[0]['copy_check']['ok'])
+
+    def test_fr01b_preflight_failed_backup_prevents_autoexec_modification(self):
+        module = self.load(
+            'experiments/fr01b-filer-writer-expansion/preflight.py')
+        actions = module.patch_actions('mdiag.img')
+        checks = [action for action in actions if action[0] == 'copycheck']
+        self.assertEqual(checks, [
+            ('copycheck', 'MDIAG', 'copy-verified'),
+            ('copycheck', 'AUTOEXEC', 'copy-verified'),
+        ])
+        check_at = actions.index(('copycheck', 'AUTOEXEC', 'copy-verified'))
+        edit_at = actions.index(
+            ('type', 'ECHO MOUSE>>C:\\AUTOEXEC.BAT\n'))
+        self.assertLess(check_at, edit_at)
+        self.assertFalse(any(action[0] == 'copycheck'
+                             for action in actions[check_at + 1:]))
+
+        names = dos_copy.markers('MDIAG')
+        mdiag_screen = [names['begin'], names['ok'], names['end']]
+        autoexec = dos_copy.markers('AUTOEXEC')
+        autoexec_failed = [autoexec['begin'], autoexec['compare_failed'],
+                           autoexec['end']]
+        calls = []
+        original = module.Client
+        module.Client = self.fake_client(
+            [mdiag_screen, autoexec_failed], calls)
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                machine = root / 'machine'
+                shots = root / 'shots'
+                machine.mkdir()
+                shots.mkdir()
+                with self.assertRaisesRegex(
+                        RuntimeError, 'copy marker check copy-verified failed'):
+                    module.replay(machine, actions, shots)
+        finally:
+            module.Client = original
+        typed = [call[1] for call in calls if call[0] == 'type']
+        self.assertTrue(any(text.endswith(
+            'COPY C:\\AUTOEXEC.BAT C:\\AUTOEXEC.ORI\n') for text in typed))
+        self.assertNotIn('ECHO MOUSE>>C:\\AUTOEXEC.BAT\n', typed)
+        self.assertFalse(any('TYPE C:\\AUTOEXEC.BAT' in text for text in typed))
+
+
 class HarnessUseTest(unittest.TestCase):
     def test_no_experiment_sends_blind_confirmation_or_direct_copy(self):
         root = Path(__file__).resolve().parents[2]
@@ -243,6 +451,11 @@ class HarnessUseTest(unittest.TestCase):
                 if re.search(r"['\"](?:COPY|XCOPY)\s", text):
                     offenders.append(f'{path.relative_to(root)}: direct COPY/XCOPY')
         self.assertEqual(offenders, [])
+
+    def test_dialog_probe_relies_on_shared_copy_check_actions(self):
+        probe = (ROOT / 'experiments' / 'dialog-input-001' / 'probe.py').read_text(
+            encoding='utf-8')
+        self.assertNotIn("('copycheck'", probe)
 
     def test_every_replace_actions_call_supplies_a_tag(self):
         root = Path(__file__).resolve().parents[2]

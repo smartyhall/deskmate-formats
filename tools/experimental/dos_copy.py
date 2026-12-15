@@ -19,7 +19,10 @@ Every marker is tagged. The status file keeps the BEGIN-to-END block compact
 on the 25-line text screen even when command echoes scroll. ``copy_check``
 accepts only the exact BEGIN-to-END block for the requested tag, ignores
 stale markers outside that block, and rejects missing, ambiguous,
-unsuccessful or incomplete attempts. The caller must still extract the
+unsuccessful or incomplete attempts. ``replace_actions`` appends a
+``('copycheck', tag, label)`` action after the optional screenshot, and
+``verify_copy`` checks that block from the live client and raises before the
+replay loop can run any later guest action. The caller must still extract the
 stopped image and compare its SHA-256 independently; markers are an in-session
 guard, not proof of byte identity.
 
@@ -113,15 +116,17 @@ def replace_commands(source, destination, *, tag):
 
 
 def replace_actions(source, destination, *, tag, command_step_ms=600,
-                    copy_step_ms=5000, settle_ms=1200, shot=None):
+                    copy_step_ms=5000, settle_ms=1200, shot=None,
+                    check_label='copy-verified'):
     """Return standard script actions for the shared replacement procedure.
 
-        The tuples use only ``type``, ``step`` and optional ``shot`` actions, which
-every Filer and DIALOG-INPUT campaign replay loop already handles. Commands
-that touch the source floppy, COPY and FC.EXE get a longer step because
-floppy I/O outlasts the short command delay; typing the next line during
-floppy access can overflow the small BIOS keyboard buffer and corrupt that
-command.
+    The tuples use ``type``, ``step``, optional ``shot`` and a final
+    ``copycheck`` action. Every migrated replay loop must handle
+    ``copycheck`` with :func:`verify_copy` so an unsuccessful copy stops the
+    loop before any later guest action. Commands that touch the source
+    floppy, COPY and FC.EXE get a longer step because floppy I/O outlasts the
+    short command delay; typing the next line during floppy access can
+    overflow the small BIOS keyboard buffer and corrupt that command.
     """
     if type(command_step_ms) is not int or command_step_ms < 0:
         raise ValueError('command_step_ms must be a non-negative integer')
@@ -129,6 +134,8 @@ command.
         raise ValueError('copy_step_ms must be a non-negative integer')
     if type(settle_ms) is not int or settle_ms < 0:
         raise ValueError('settle_ms must be a non-negative integer')
+    if not isinstance(check_label, str) or not check_label.strip():
+        raise ValueError('check_label must be a non-empty string')
     actions = []
     for command in replace_commands(source, destination, tag=tag):
         actions.append(('type', command + '\n'))
@@ -141,6 +148,9 @@ command.
         actions.append(('step', settle_ms))
     if shot is not None:
         actions.append(('shot', shot))
+    # Keep verification in the shared procedure so migrated loops cannot
+    # proceed to subsequent guest actions after a failed or incomplete copy.
+    actions.append(('copycheck', tag, check_label))
     return actions
 
 
@@ -188,6 +198,24 @@ def copy_check(lines, *, tag):
     present = sorted({line for line in block
                       if line in set(names.values())})
     return {'ok': not problems, 'problems': problems, 'markers': present}
+
+
+def verify_copy(client, *, tag, label='copy-verified'):
+    """Check the live client's tagged status block and fail closed on error.
+
+    Returns a replay receipt record when the block is valid and raises
+    ``RuntimeError`` otherwise. Replay loops call this from their
+    ``copycheck`` action before processing any later guest action.
+    """
+    if not isinstance(label, str) or not label.strip():
+        raise ValueError('label must be a non-empty string')
+    text = client.text() or {}
+    check = copy_check(text.get('lines', []), tag=tag)
+    record = {'label': label, 'copy_check': check,
+              'ms': client.status()['ms']}
+    if not check['ok']:
+        raise RuntimeError(f'copy marker check {label} failed: {check}')
+    return record
 
 
 def copy_succeeded(lines, *, tag):

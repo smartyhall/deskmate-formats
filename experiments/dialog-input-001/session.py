@@ -204,12 +204,8 @@ def replay(machine, actions, shots, port):
                 if not check['ok']:
                     raise RuntimeError(f'session mouse readiness failed: {check}')
             elif kind == 'copycheck':
-                text = client.text() or {}
-                check = dos_copy.copy_check(text.get('lines', []), tag=action[1])
-                records.append({'label': action[2], 'copy_check': check,
-                                'ms': client.status()['ms']})
-                if not check['ok']:
-                    raise RuntimeError(f'copy marker check {action[2]} failed: {check}')
+                records.append(dos_copy.verify_copy(
+                    client, tag=action[1], label=action[2]))
             elif kind == 'shot':
                 label = action[1]
                 observation, png = client.observe(framebuffer=True)

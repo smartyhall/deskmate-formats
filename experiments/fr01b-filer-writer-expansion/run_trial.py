@@ -506,6 +506,9 @@ def replay(machine, actions, shots):
                     raise RuntimeError(
                         'in-session mouse readiness failed before the application '
                         f'action list: {check}')
+            elif kind == 'copycheck':
+                records.append(dos_copy.verify_copy(
+                    client, tag=action[1], label=action[2]))
             else:
                 raise ValueError(f'unknown action {kind}')
         status = client.status()
