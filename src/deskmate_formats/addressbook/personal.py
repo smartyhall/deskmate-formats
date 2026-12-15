@@ -104,3 +104,4 @@ def parse_file(path):
     with Path(path).open('rb') as handle:
         data = handle.read(10241)
     return parse_bytes(data)
+# CI-OPT-006 main307 revalidation trigger (disposable; not merged).
