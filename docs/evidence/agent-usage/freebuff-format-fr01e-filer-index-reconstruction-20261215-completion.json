@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff coding agent (desktop client, local filesystem and shell tools)",
+  "campaign_id": "format-fr01e-filer-index-reconstruction",
+  "checkpoint": "completion",
+  "observed_at_utc": "2026-12-15",
+  "observed_at_note": "Host date 2026-12-15 when the work completed; the exact UTC instant is not exposed to the agent tools.",
+  "git_revision": "e70f6e7a015364bcc4ac4e9ba515012614a8c630",
+  "git_revision_note": "The campaign branch was created from this main-branch merge of PR #307 and has not been rebased. This receipt is committed on the branch it describes, so it cannot contain its own commit.",
+  "execution_mode": "dedicated provider worktree on one Windows 10 laboratory host; branch freebuff/format-fr01e-filer-index-reconstruction; campaign registered with a private token outside Git; the qualified FR-01D mouse-ready base was reused read-only; 35 completed visible-window native trials plus two launched failed attempts under registry reservations on loopback port 8810 (after an initial prelaunch port-8806 conflict); authenticated 86Box automation only; no host input injected, no attestation used and nothing merged",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools; recorded as unknown rather than inferred.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "Python 3.13; installed controller provenance preflight; campaign registry; 86Box automation socket and quit receipts; shared guarded FC.EXE DOS copy helper; 7-Zip extraction; unittest; repository audit; REUSE lint",
+    "detail": "Session counts and emulated guest time come from the launched sessions' own receipts. File comparisons are SHA-256. Structures are read from committed native saves through the shared bounded Filer reader and the campaign structural wrapper; Find counts are read from native count message boxes."
+  },
+  "coverage": "Authorized FR-01E campaign: 35 completed native Filer 3.05 trials (14 reconstruction/builder controls including the explicit-sort 42 ascending/descending, 41, 22, 101, 102, 85 descending, prefix, duplicates, repeated-sort, clear-order, mixed and CARMAINT six-row build; 8 sorted lifecycle trials; 12 Find semantics and state trials; plus the 42-record zigzag control), two launched failed attempts (timed-out sort-41-desc with unknown guest time; first life-edit-key-42 harness error with unknown guest time), shared reader extension for chained index pages, live IDs through 255 and retired rows, 15 published native fixtures with manifest entries and sidecars, six documentary captures, research report, interaction register and recipes updates, readiness matrix update, and sanitized evidence.",
+  "attribution_limits": "One host, one agent session, one automation harness and one controller installation. This is not an independent reproduction by another party. The two failed launched attempts have unknown guest time, not zero; the prelaunch port conflict did not launch and is not counted. Internal sort/rebalance and Find comparison routines are inferred from saved structures and UI counts rather than traced. Token, credit and allowance figures were not observable and are absent rather than inferred.",
+  "status": "campaign complete and handed to independent review on its branch; not merged",
+  "measurements": [
+    {
+      "name": "native_trials_completed",
+      "value": 35,
+      "unit": "trials",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "native_measured_sessions",
+      "value": 35,
+      "unit": "sessions",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "emulated_guest_time",
+      "value": 5566660,
+      "unit": "ms",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "emulator_launches",
+      "value": 37,
+      "unit": "launches",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "failed_launched_sessions",
+      "value": 2,
+      "unit": "sessions",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "published_native_fixtures",
+      "value": 15,
+      "unit": "fixtures",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "published_documentary_captures",
+      "value": 6,
+      "unit": "captures",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "focused_laboratory_tests",
+      "value": 101,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "completion",
+      "reset_boundary": null
+    }
+  ],
+  "measurement_note": "Failed launched sessions' guest time is unknown, not zero, and is not included in the 5,566,660 ms timed total. The 101 focused tests cover the new Filer index reconstruction module plus the existing boundary, sorted-profile, preservation, writer and example-specimen modules. Token, credit and allowance figures remain unknown and absent rather than inferred.",
+  "private_evidence": "Campaign token, machine directories, raw captures, receipts and registry contents stay outside Git."
+}

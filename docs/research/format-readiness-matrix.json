@@ -501,8 +501,8 @@
       "private_media": "retained",
       "native_environment": "installed",
       "native_launch": "qualified",
-      "input_navigation": "qualified: DESK FILER opens the shipped CARMAINT sample and its file picker lists forms; DESK FORMSET creates a new file, which Filer then opens; DIALOG-INPUT-001 adds keyboard-only Find equality/range and a completed Sort, with field and non-None operator prerequisites and Space to select the focused operator",
-      "native_creation": "qualified: DESK FORMSET created QRECORD.FIL; Filer added, edited, sorted, deleted and reopened records, including the F01-F07 row series, a five-insertion page-pressure series and the HU002 form, sort and delete-then-insert series",
+      "input_navigation": "qualified: DESK FILER opens the shipped CARMAINT sample and its file picker lists forms; DESK FORMSET creates a new file, which Filer then opens; DIALOG-INPUT-001 adds keyboard-only Find equality/range and a completed Sort, with field and non-None operator prerequisites and Space to select the focused operator; FR-01E reused the qualified keyboard Find/Sort sequence and measured selection semantics on mixed QRECORD and CARMAINT values (saved bytes unchanged for Find; see differential experiments)",
+      "native_creation": "qualified: DESK FORMSET created QRECORD.FIL; Filer added, edited, sorted, deleted and reopened records, including the F01-F07 row series, a five-insertion page-pressure series and the HU002 form, sort and delete-then-insert series; FR-01E completed explicit Sort on 15 prebuilt inputs, repeated Sort, Sort Order clear, and native add/edit/delete/re-sort lifecycle mutations on explicit-sort saves",
       "cold_reopen": "qualified for CARMAINT, QRECORD and the four HU002 specimens",
       "fixtures_committed": [
         "tests/fixtures/application-generated/filer/"
@@ -533,7 +533,11 @@
         "FR-01D conditional Find: the dialog opens and a radio needs a focus click plus a selection click; no tested pointer or keyboard path entered predicate text into a value field, so no selected or total count was measured",
         "DIALOG-INPUT-001 keyboard Find: field Down, Tab/Right to Operators, Up/Down focus, Space select, Tab to Value, type, Enter; FTXT_A Equal R020 reported 1 of 21 and FTXT_A From R020 to R025 reported 6 of 21, with the saved fixture byte-identical",
         "DIALOG-INPUT-001 keyboard Sort: clear, select field, Add to Sort, Tab twice to OK, Space; the 42-record file saved with sort ordinal 1 and two groups of 21 tuples",
-        "DIALOG-INPUT-001 field-dependent Value controls: CARMAINT Car (K, 22) wide, Date (K, 10) narrow with a date mask, Comments (K, 229) wide, Next Scheduled : (N, 10) narrow and accepting letters; no numeric-only rule observed"
+        "DIALOG-INPUT-001 field-dependent Value controls: CARMAINT Car (K, 22) wide, Date (K, 10) narrow with a date mask, Comments (K, 229) wide, Next Scheduled : (N, 10) narrow and accepting letters; no numeric-only rule observed",
+        "FR-01E explicit Sort pre-order controls: ascending 42 records saved 20/22 with DATA page 6 and index page 7 byte-identical to the FR-01D incremental sorted-42 save (directory order differed); descending 42 records reproduced the DIALOG-INPUT-001 21/21 fixture byte-exact. 41 stayed 41; 101 ascending saved one page 20/20/20/41; 102 saved pages 7-8 with 20/20/20/20/22; 85 descending stayed on one page as 22/21/21/21",
+        "FR-01E explicit Sort repetition, clear and routing: repeated Sort returned byte-identical input in both measured layouts; clearing Sort Order restored physical order and all-sentinel routes but left a native stale directory tail refused by the strict reader; all-PRE four-byte keys produced full terminal-field prefix route PRE19 (no shortened shared-prefix route observed); all-DUPL and mixed keys reversed equal-key ID order; finite routes equal the terminal-field ten-byte prefix and the last populated group is sentinel",
+        "FR-01E sorted lifecycle: adding R057 saved 43 records as 20/23 with IDs 16..58; editing R020 to Z999 moved the tuple to group 1 end as 19/23 with IDs 16..20,22..57,21; a CARMAINT non-key Serviced-by edit left index order and groups unchanged; deleting first or middle records saved 41 records as 19/22 with one native 0x44 retired row and no renumbering; deleting the 22 tail records of the 102 save removed index page 8, shrank the file to 8 pages and saved 80 records on page 7 as 20/20/40; sorting again after add or page deletion returned byte-identical bytes",
+        "FR-01E Find semantics on mixed QRECORD and CARMAINT specimens: case-insensitive equality, complement inequality, inclusive ranges, collation-based ordering, duplicates, blank and numeric/date fields; every Find saved its candidate byte-identically unless it was followed by a mutating operation (final counts in FR-01E report and evidence)"
       ],
       "known_tools": {
         "readers": [
@@ -556,8 +560,8 @@
         "FILER.PDM 3.05 sha256 5c62bfcf9676",
         "DMMDSERI/DMMDB resources"
       ],
-      "independent_reader": "yes: bounded DMDB schema, rows, indexes and GRAPHICS; accepts QRECORD, including the four committed FR-01D sorted specimens, and the measured page-growth profile, rejects the native shorter sort descriptor",
-      "independent_writer": "bounded: opt-in record appender pinned to the measured QRECORD K-column profile; appends a row and places its tuple at the caller-asserted position, shifts later tuples inside the group, opens the next group when one is full, appends a second DATA page when the row stream fills a page and a second index page when all four 41-tuple groups are full, always leaving every routing key at the sentinel; its output matches fifteen native files byte-for-byte from 2 to 165 records, four of its candidates were opened, counted and re-saved unchanged in native Filer 3.05 and the 42- and 165-record candidates were also navigated across their boundaries, saved and reopened, and it re-reads and verifies its own output against independently derived page, chain and extent bytes. It refuses unmeasured schemas, declared sort ordinals, key-routed groups, short non-last groups, a position in an earlier group, field types and its own claimed collation. The reader that can read a chained index and identifiers above 127 is this writer's bounded internal reader, not the shared parser",
+      "independent_reader": "yes: bounded DMDB schema, rows (including 0x44 retired rows in the Filer profile), indexes and GRAPHICS; the shared Filer profile reads one or chained index pages, live record IDs 16-255 and zero tails on non-full earlier index pages; accepts QRECORD including the four FR-01D sorted specimens, the 164/165/165-w6 page-growth series and the FR-01E explicit-sort 101 and 102 saves; still rejects nonzero subdivision tails, entries after gaps, duplicate IDs/targets and the native shorter/stale directory tail after clearing Sort Order",
+      "independent_writer": "bounded: opt-in record appender pinned to the measured QRECORD K-column profile; appends a row and places its tuple at the caller-asserted position, shifts later tuples inside the group, opens the next group when one is full, appends a second DATA page when the row stream fills a page and a second index page when all four 41-tuple groups are full, always leaving every routing key at the sentinel; its output matches fifteen native files byte-for-byte from 2 to 165 records, four of its candidates were opened, counted and re-saved unchanged in native Filer 3.05 and the 42- and 165-record candidates were also navigated across their boundaries, saved and reopened, and it re-reads and verifies its own output against independently derived page, chain and extent bytes. It refuses unmeasured schemas, declared sort ordinals, key-routed groups, short non-last groups, a position in an earlier group, field types and its own claimed collation. The shared Filer reader (FR-01E) now independently reads chained indexes and live IDs through 255; the writer's own bounded internal reader is unchanged and no sorted-order writer rewrite is claimed",
       "known_regions": [
         "LAYOUTS 13-column semantics",
         "DATA records",
@@ -568,8 +572,8 @@
         "LAYOUTS TYPE code placement",
         "GRAPHICS ASCII encoding algorithm",
         "whether the CARMAINT N field enforces numeric-only input in another dialog or state (it accepted letters in the measured Find dialog)",
-        "what a filled-group split does on a later deletion or insertion into a routed group (the FR-01D saved split is observed after close; the allocation algorithm is inferred)",
-        "whether a finite routed group whose keys all share a key prefix shortens the route (the FR-01D s-t042-prefix group 0 also contains F7Q9)",
+        "the internal split/rebalance routine behind the pre-sort-order-dependent 20/22 versus 21/21 explicit-Sort outcomes (saved structures are observed; no executable routine is traced), and later lifecycle edits at 23 tuples or a 40-tuple last group did not redistribute",
+        "routing for a group whose common prefix approaches or exceeds the ten-byte routing-prefix capacity (all-PRE four-byte keys produced the full terminal-field prefix and no shortened route)",
         "direct mouse-wheel injection in the 86Box laboratory (the supported automation protocol has no wheel command; the Fields selector was verified with arrow keys)",
         "the FR-01D 102-record trial's Count dialog rendered an empty message box, so its 102-record total is structural only",
         "record identifiers above 255 live rows are unmeasured in Filer; the container's two-byte typed ID is established by FR-03",
@@ -578,12 +582,11 @@
       "cross_version": "not compared; 3.0 guide wording differs from installed 3.05 tables",
       "native_acceptance": "qualified native acceptance: five tool-generated QRECORD databases were opened in native Filer 3.05 and saved with no byte changed (the empty-to-one file from 2026-11-29 and four nonempty appends from 2026-12-07: second record, third record, leading sort key and duplicate sort key). The original four append sessions did not complete the mandatory mouse-readiness preflight and remain observed native behavior. On 2026-12-13 the operator authorized a corrected run: the campaign registered its real mixed-case branch, built a mouse-ready base from the sealed one-record parent, passed the mandatory preflight (resident C:\\DOS\\MOUSE.COM driver, INT 33h present, advancing MDIAG.COM record and a completed per-axis pointer calibration) under a version-3 receipt bound to the reviewed a47bb6c installation (digest d47e55d4b0a46ce612a773eff5dbf6cf185580033b891db6accb8aa02144c47b, 148 modules, origin installed) and its measured 14-module execution closure (eed6d01968f843cfb86025211d39f77bb7ca7dac1efd00c275ae252595b34633), and reran rq-a0-control and rq-a1 to rq-a4. Native Records -> Count reported 1 of 1, 2 of 2, 3 of 3, 2 of 2 and 2 of 2; every saved file was byte-identical to both its candidate and the specimen published from the earlier session, and the A0 control, which has no writer-generated candidate, left the disk unchanged. The earlier native session is therefore corroborated rather than replaced, and this profile now rests on a policy-compliant native save/reopen record",
       "blockers": [
-        "conditional Find operator has no qualified input path",
         "native wide-row DATA growth: the guest form accepted 18 of 22 characters per entry, so 22-byte values were not delivered",
-        "the shared reader still refuses a chained index and record identifiers above 127, which this writer carries its own bounded reader for",
+        "no independently verified sorted-order writer rewrite exists; the bounded writer remains pinned to the unsorted single-K-column QRECORD profile",
         "native acceptance rests on one host, one campaign and one harness: the 2026-12-13 requalification repeated the 2026-12-07 saves byte for byte but is not an independent reproduction by another party"
       ],
-      "next_experiment": "enter a Find predicate value with the qualified pointer facility and record the selected and total counts, add a key to Sort Order and measure the re-chunk, and delete from a routed group to see whether the 20-tuple split persists",
+      "next_experiment": "qualify a sorted-order writer only where native Filer can verify the result; trace or differentially measure the explicit-Sort pre-order branch and longer shared-prefix routing; extend Find trials to Boolean combinations if available, other field kinds and multiple-key collation; investigate record counts above 255 and the native wide-row DATA limit",
       "resources": [
         "exclusive 86Box guest",
         "private F00 baseline and CARMAINT sample"
@@ -607,9 +610,12 @@
         "docs/evidence/fr01c-index-boundaries-20261214.json",
         "docs/research/filer-index-allocation-20261214.md",
         "docs/evidence/fr01d-index-allocation-20261214.json",
-        "tests/fixtures/application-generated/manifest.json"
+        "tests/fixtures/application-generated/manifest.json",
+        "docs/research/filer-index-reconstruction-20261215.md",
+        "docs/evidence/fr01e-index-reconstruction-20261215.json",
+        "tests/portable/test_filer_index_reconstruction.py"
       ],
-      "uncertainty": "low for the measured single-page lifecycle, allocator, the qualified append shapes and the saved routed splits (20/22 for distinct keys; 21/21 for F7Q9 plus 41 DUPL) with terminal-key routes; moderate for the inferred split algorithm, conditional Find, a completed Sort, route shortening for a shared-prefix-only group and record counts above 255",
+      "uncertainty": "low for the measured explicit-Sort layouts and pre-order dependence, byte-idempotent repeated Sort, measured lifecycle mutations, shared reader coverage of chained indexes, IDs 16-255 and retired rows, and single-predicate Find comparisons; moderate for the inferred internal sort/rebalance routine, long shared-prefix routing, numeric/date Find details beyond the CARMAINT example, Boolean combinations and record counts above 255",
       "readiness": {
         "historical_identification": "repeatable",
         "native_environment": "repeatable",

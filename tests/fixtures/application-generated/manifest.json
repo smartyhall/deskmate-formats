@@ -6574,6 +6574,664 @@
       ],
       "sort_keys": "F7Q9, R016 through R056 ascending",
       "private_evidence_status": "Private receipt and extract preserved outside Git; committed bytes match the recorded SHA-256."
+    },
+    {
+      "path": "filer/qrecord-explicit-sort-42-asc-20261215.fil",
+      "size": 8192,
+      "sha256": "e15bb51a6954d87353e3c639bd6b34876727635d8195e3e48ff3ef8a1bf97072",
+      "application": "Tandy DeskMate Filer / Form Setup",
+      "version": "DeskMate 3.05.00",
+      "experiment": "2026-12-15 FR-01E native index reconstruction and lifecycle measurements",
+      "origin": "Native Filer 3.05 save of a synthetic QRECORD-schema database on a disposable clone of the reused FR-01D mouse-ready base. explicit Sort of the ascending 42-record input saves DATA and index page bytes identical to the FR-01D incremental sorted-42 profile, with groups 20/22 and route R034.",
+      "expected_content": "One index page, groups 20/22, route R034 then sentinel; DATA and index pages match qrecord-sorted-42-20261214.fil, directory table order differs",
+      "generation_method": "experiments/fr01e-filer-index-reconstruction/run_trial.py sort-42-asc with keyboard-only Records -> Sort or the measured lifecycle shortcuts. The committed bytes are the extracted DESKMATE/QRECORD.FIL, unmodified.",
+      "evidence_class": "Native Filer save of synthetic test records",
+      "synthetic_data": true,
+      "native_saved": true,
+      "preflight": "FR-01E reused the already-qualified FR-01D mouse-ready base; each visible session ran MDIAG and the session mouse-readiness check (resident C:\\DOS\\MOUSE.COM driver, INT 33h ticks advancing) and delivered its candidate through the shared guarded FC.EXE copy procedure before Filer opened.",
+      "campaign": "format-fr01e-filer-index-reconstruction",
+      "records_total": 42,
+      "index_tuples": 42,
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        20,
+        22,
+        0,
+        0
+      ],
+      "routing_keys": [
+        "52303334010000000000",
+        "sentinel",
+        "sentinel",
+        "sentinel"
+      ],
+      "data_sort_ordinals": [
+        1
+      ],
+      "strict_reader": "accepted",
+      "source_path": "filer/qrecord-native-group-42-20261214.fil",
+      "source_sha256": "3e4f75afec6933f806da9b8e04e4ee5a416b2cea76546d8d86f546412d4441d3"
+    },
+    {
+      "path": "filer/qrecord-explicit-sort-101-20261215.fil",
+      "size": 8192,
+      "sha256": "84cc67ecf498ebd6d1e78d8de2ae4b5ded70fceed328d3a4c4505ec87c70e0b7",
+      "application": "Tandy DeskMate Filer / Form Setup",
+      "version": "DeskMate 3.05.00",
+      "experiment": "2026-12-15 FR-01E native index reconstruction and lifecycle measurements",
+      "origin": "Native Filer 3.05 save of a synthetic QRECORD-schema database on a disposable clone of the reused FR-01D mouse-ready base. explicit Sort of ascending 101-record input saves four groups 20/20/20/41 on one index page.",
+      "expected_content": "Index pages [7], groups 20/20/20/41, routes R034, R054, R074, sentinel",
+      "generation_method": "experiments/fr01e-filer-index-reconstruction/run_trial.py sort-101 with keyboard-only Records -> Sort or the measured lifecycle shortcuts. The committed bytes are the extracted DESKMATE/QRECORD.FIL, unmodified.",
+      "evidence_class": "Native Filer save of synthetic test records",
+      "synthetic_data": true,
+      "native_saved": true,
+      "preflight": "FR-01E reused the already-qualified FR-01D mouse-ready base; each visible session ran MDIAG and the session mouse-readiness check (resident C:\\DOS\\MOUSE.COM driver, INT 33h ticks advancing) and delivered its candidate through the shared guarded FC.EXE copy procedure before Filer opened.",
+      "campaign": "format-fr01e-filer-index-reconstruction",
+      "records_total": 101,
+      "index_tuples": 101,
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        20,
+        20,
+        20,
+        41
+      ],
+      "routing_keys": [
+        "52303334010000000000",
+        "52303534010000000000",
+        "52303734010000000000",
+        "sentinel"
+      ],
+      "data_sort_ordinals": [
+        1
+      ],
+      "strict_reader": "accepted",
+      "delivered_candidate": [
+        "build",
+        "total-101"
+      ],
+      "candidate_sha256": "f03cd8a1db4f43a9e878f23791f2e5542b2b8b65678f2912e09eafa99400dbfb"
+    },
+    {
+      "path": "filer/qrecord-explicit-sort-102-20261215.fil",
+      "size": 9216,
+      "sha256": "aa02b34b5e384e77253773db9770dae9083c1131269c4c05fa03522a894b015b",
+      "application": "Tandy DeskMate Filer / Form Setup",
+      "version": "DeskMate 3.05.00",
+      "experiment": "2026-12-15 FR-01E native index reconstruction and lifecycle measurements",
+      "origin": "Native Filer 3.05 save of a synthetic QRECORD-schema database on a disposable clone of the reused FR-01D mouse-ready base. explicit Sort of ascending 102-record input appends a second index page with group 4 holding 22 tuples; an earlier index page can contain non-full group tails.",
+      "expected_content": "Index pages [7, 8], groups 20/20/20/20/22, routes R034, R054, R074, R094, sentinel",
+      "generation_method": "experiments/fr01e-filer-index-reconstruction/run_trial.py sort-102 with keyboard-only Records -> Sort or the measured lifecycle shortcuts. The committed bytes are the extracted DESKMATE/QRECORD.FIL, unmodified.",
+      "evidence_class": "Native Filer save of synthetic test records",
+      "synthetic_data": true,
+      "native_saved": true,
+      "preflight": "FR-01E reused the already-qualified FR-01D mouse-ready base; each visible session ran MDIAG and the session mouse-readiness check (resident C:\\DOS\\MOUSE.COM driver, INT 33h ticks advancing) and delivered its candidate through the shared guarded FC.EXE copy procedure before Filer opened.",
+      "campaign": "format-fr01e-filer-index-reconstruction",
+      "records_total": 102,
+      "index_tuples": 102,
+      "index_pages": [
+        7,
+        8
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        20,
+        20,
+        20,
+        20,
+        22,
+        0,
+        0,
+        0
+      ],
+      "routing_keys": [
+        "52303334010000000000",
+        "52303534010000000000",
+        "52303734010000000000",
+        "52303934010000000000",
+        "sentinel",
+        "sentinel",
+        "sentinel",
+        "sentinel"
+      ],
+      "data_sort_ordinals": [
+        1
+      ],
+      "strict_reader": "accepted",
+      "delivered_candidate": [
+        "build",
+        "total-102"
+      ],
+      "candidate_sha256": "4869641277c9ad0a1988db56a971d0d08080af8ee8d95946f908c64e022fc5d2"
+    },
+    {
+      "path": "filer/qrecord-explicit-sort-prefix-42-20261215.fil",
+      "size": 8192,
+      "sha256": "17bbea7d4335f6a92fa95d99bfdfb8aa8f6d65667166fcc2ece744d55c1c2b7b",
+      "application": "Tandy DeskMate Filer / Form Setup",
+      "version": "DeskMate 3.05.00",
+      "experiment": "2026-12-15 FR-01E native index reconstruction and lifecycle measurements",
+      "origin": "Native Filer 3.05 save of a synthetic QRECORD-schema database on a disposable clone of the reused FR-01D mouse-ready base. all 42 keys share the prefix PRE; group 0 PRE00-PRE19 has route PRE19 (the full terminal-field prefix), so no shortened shared-prefix route was observed for this four-byte key.",
+      "expected_content": "One index page, groups 20/22, route PRE19 then sentinel; all keys PRE00-PRE41",
+      "generation_method": "experiments/fr01e-filer-index-reconstruction/run_trial.py sort-prefix-all with keyboard-only Records -> Sort or the measured lifecycle shortcuts. The committed bytes are the extracted DESKMATE/QRECORD.FIL, unmodified.",
+      "evidence_class": "Native Filer save of synthetic test records",
+      "synthetic_data": true,
+      "native_saved": true,
+      "preflight": "FR-01E reused the already-qualified FR-01D mouse-ready base; each visible session ran MDIAG and the session mouse-readiness check (resident C:\\DOS\\MOUSE.COM driver, INT 33h ticks advancing) and delivered its candidate through the shared guarded FC.EXE copy procedure before Filer opened.",
+      "campaign": "format-fr01e-filer-index-reconstruction",
+      "records_total": 42,
+      "index_tuples": 42,
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        20,
+        22,
+        0,
+        0
+      ],
+      "routing_keys": [
+        "50524531390100000000",
+        "sentinel",
+        "sentinel",
+        "sentinel"
+      ],
+      "data_sort_ordinals": [
+        1
+      ],
+      "strict_reader": "accepted",
+      "delivered_candidate": [
+        "build",
+        "prefix-all-42"
+      ],
+      "candidate_sha256": "852c2b68b431b986cd9044eb1d5a9210e1bb5389086f309de5d1b8381b333b5b"
+    },
+    {
+      "path": "filer/qrecord-explicit-sort-duplicates-42-20261215.fil",
+      "size": 8192,
+      "sha256": "9c8620ee7b9aafeaddd6bc7caf78a4edba214e53e6d3f206394087e03e2526bc",
+      "application": "Tandy DeskMate Filer / Form Setup",
+      "version": "DeskMate 3.05.00",
+      "experiment": "2026-12-15 FR-01E native index reconstruction and lifecycle measurements",
+      "origin": "Native Filer 3.05 save of a synthetic QRECORD-schema database on a disposable clone of the reused FR-01D mouse-ready base. 42 identical DUPL keys save as groups 21/21 with route DUPL; equal-key record IDs are reversed to 57..16 from the ascending input.",
+      "expected_content": "One index page, groups 21/21, route DUPL then sentinel; IDs 57..16",
+      "generation_method": "experiments/fr01e-filer-index-reconstruction/run_trial.py sort-duplicates-all with keyboard-only Records -> Sort or the measured lifecycle shortcuts. The committed bytes are the extracted DESKMATE/QRECORD.FIL, unmodified.",
+      "evidence_class": "Native Filer save of synthetic test records",
+      "synthetic_data": true,
+      "native_saved": true,
+      "preflight": "FR-01E reused the already-qualified FR-01D mouse-ready base; each visible session ran MDIAG and the session mouse-readiness check (resident C:\\DOS\\MOUSE.COM driver, INT 33h ticks advancing) and delivered its candidate through the shared guarded FC.EXE copy procedure before Filer opened.",
+      "campaign": "format-fr01e-filer-index-reconstruction",
+      "records_total": 42,
+      "index_tuples": 42,
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        21,
+        21,
+        0,
+        0
+      ],
+      "routing_keys": [
+        "4455504c010000000000",
+        "sentinel",
+        "sentinel",
+        "sentinel"
+      ],
+      "data_sort_ordinals": [
+        1
+      ],
+      "strict_reader": "accepted",
+      "delivered_candidate": [
+        "build",
+        "duplicates-all-42"
+      ],
+      "candidate_sha256": "356cb69d01c394deaf06816007df22aacab29092937bf3d80d4bc96c176b0337"
+    },
+    {
+      "path": "filer/qrecord-explicit-sort-mixed-21-20261215.fil",
+      "size": 8192,
+      "sha256": "76ea5235610036fe2fce4189c755dfc4b15f82b5f0ae4650a0bf336014794e88",
+      "application": "Tandy DeskMate Filer / Form Setup",
+      "version": "DeskMate 3.05.00",
+      "experiment": "2026-12-15 FR-01E native index reconstruction and lifecycle measurements",
+      "origin": "Native Filer 3.05 save of a synthetic QRECORD-schema database on a disposable clone of the reused FR-01D mouse-ready base. explicit Sort of 21 mixed case/numeric/duplicate keys gives DOS case-insensitive primary order and reversed equal-key IDs, with one group of 21 and sentinel routes.",
+      "expected_content": "One index page, group 21, keys aardvark, Alpha, ALPHA, alpha, beta, BETA, Beta, DUPL x4, R019-R026, ZOO, zz",
+      "generation_method": "experiments/fr01e-filer-index-reconstruction/run_trial.py sort-mixed with keyboard-only Records -> Sort or the measured lifecycle shortcuts. The committed bytes are the extracted DESKMATE/QRECORD.FIL, unmodified.",
+      "evidence_class": "Native Filer save of synthetic test records",
+      "synthetic_data": true,
+      "native_saved": true,
+      "preflight": "FR-01E reused the already-qualified FR-01D mouse-ready base; each visible session ran MDIAG and the session mouse-readiness check (resident C:\\DOS\\MOUSE.COM driver, INT 33h ticks advancing) and delivered its candidate through the shared guarded FC.EXE copy procedure before Filer opened.",
+      "campaign": "format-fr01e-filer-index-reconstruction",
+      "records_total": 21,
+      "index_tuples": 21,
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        21,
+        0,
+        0,
+        0
+      ],
+      "routing_keys": [
+        "sentinel",
+        "sentinel",
+        "sentinel",
+        "sentinel"
+      ],
+      "data_sort_ordinals": [
+        1
+      ],
+      "strict_reader": "accepted",
+      "delivered_candidate": [
+        "build",
+        "mixed"
+      ],
+      "candidate_sha256": "6e73868d1ae4ec7d96190268d7c5b3153f91ab3ceda8d8fa8142cd567adbc82c"
+    },
+    {
+      "path": "filer/qrecord-explicit-sort-85-desc-20261215.fil",
+      "size": 8192,
+      "sha256": "9d1ed2516ceec0a98c8ec5839cde1f6f7b91ea513b9564e3ad8a45cb5a15d492",
+      "application": "Tandy DeskMate Filer / Form Setup",
+      "version": "DeskMate 3.05.00",
+      "experiment": "2026-12-15 FR-01E native index reconstruction and lifecycle measurements",
+      "origin": "Native Filer 3.05 save of a synthetic QRECORD-schema database on a disposable clone of the reused FR-01D mouse-ready base. explicit Sort of 85 descending-distinct keys saves four groups 22/21/21/21 on one index page, unlike the ascending 102-record two-page result.",
+      "expected_content": "One index page, groups 22/21/21/21, finite routes on the first three groups and sentinel last",
+      "generation_method": "experiments/fr01e-filer-index-reconstruction/run_trial.py sort-85-desc with keyboard-only Records -> Sort or the measured lifecycle shortcuts. The committed bytes are the extracted DESKMATE/QRECORD.FIL, unmodified.",
+      "evidence_class": "Native Filer save of synthetic test records",
+      "synthetic_data": true,
+      "native_saved": true,
+      "preflight": "FR-01E reused the already-qualified FR-01D mouse-ready base; each visible session ran MDIAG and the session mouse-readiness check (resident C:\\DOS\\MOUSE.COM driver, INT 33h ticks advancing) and delivered its candidate through the shared guarded FC.EXE copy procedure before Filer opened.",
+      "campaign": "format-fr01e-filer-index-reconstruction",
+      "records_total": 85,
+      "index_tuples": 85,
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        22,
+        21,
+        21,
+        21
+      ],
+      "routing_keys": [
+        "52303336010000000000",
+        "52303537010000000000",
+        "52303738010000000000",
+        "sentinel"
+      ],
+      "data_sort_ordinals": [
+        1
+      ],
+      "strict_reader": "accepted",
+      "delivered_candidate": [
+        "build",
+        "total-85-desc"
+      ],
+      "candidate_sha256": "94fc1823dd30290baef217d98e8f06518a40f2a99402da42ef51d0e2c5ec87de"
+    },
+    {
+      "path": "filer/qrecord-explicit-sort-clear-42-20261215.fil",
+      "size": 8192,
+      "sha256": "a80835cf0043380bcfc389932a886a13d962171f02ac340d8dc57e0b649a4ff6",
+      "application": "Tandy DeskMate Filer / Form Setup",
+      "version": "DeskMate 3.05.00",
+      "experiment": "2026-12-15 FR-01E native index reconstruction and lifecycle measurements",
+      "origin": "Native Filer 3.05 save of a synthetic QRECORD-schema database on a disposable clone of the reused FR-01D mouse-ready base. clearing Sort Order on the sorted 42-record save removes the DATA sort ordinal and restores physical order F7Q9, R056..R016 in groups 41/1 with all routes sentinel; the native save leaves a stale directory tail that the strict directory reader refuses.",
+      "expected_content": "Groups 41/1, no sort ordinals, all routes sentinel; strict parse refused at the nonzero directory tail",
+      "generation_method": "experiments/fr01e-filer-index-reconstruction/run_trial.py sort-clear-order-42 with keyboard-only Records -> Sort or the measured lifecycle shortcuts. The committed bytes are the extracted DESKMATE/QRECORD.FIL, unmodified.",
+      "evidence_class": "Native Filer save of synthetic test records",
+      "synthetic_data": true,
+      "native_saved": true,
+      "preflight": "FR-01E reused the already-qualified FR-01D mouse-ready base; each visible session ran MDIAG and the session mouse-readiness check (resident C:\\DOS\\MOUSE.COM driver, INT 33h ticks advancing) and delivered its candidate through the shared guarded FC.EXE copy procedure before Filer opened.",
+      "campaign": "format-fr01e-filer-index-reconstruction",
+      "records_total": 42,
+      "index_tuples": 42,
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        41,
+        1,
+        0,
+        0
+      ],
+      "routing_keys": [
+        "sentinel",
+        "sentinel",
+        "sentinel",
+        "sentinel"
+      ],
+      "data_sort_ordinals": [],
+      "strict_reader": "refused_native_stale_tail",
+      "delivered_candidate": [
+        "fixture",
+        "qrecord-native-sort-42-20261215.fil"
+      ],
+      "candidate_sha256": "47d25e6c1398053de1b732dd5acad571e61551399cbdf7fa450de7903c2e543e"
+    },
+    {
+      "path": "filer/qrecord-sorted-add-43-20261215.fil",
+      "size": 8192,
+      "sha256": "bb3434a35c32c9f409c29daab37b33c7a1248aa1e4dea01ea7c04abc6296afdb",
+      "application": "Tandy DeskMate Filer / Form Setup",
+      "version": "DeskMate 3.05.00",
+      "experiment": "2026-12-15 FR-01E native index reconstruction and lifecycle measurements",
+      "origin": "Native Filer 3.05 save of a synthetic QRECORD-schema database on a disposable clone of the reused FR-01D mouse-ready base. adding R057 to the explicitly sorted 42-record save inserts a 43rd tuple.",
+      "expected_content": "43 records; measured occupancy, routes and order from the native save",
+      "generation_method": "experiments/fr01e-filer-index-reconstruction/run_trial.py life-add-42 with keyboard-only Records -> Sort or the measured lifecycle shortcuts. The committed bytes are the extracted DESKMATE/QRECORD.FIL, unmodified.",
+      "evidence_class": "Native Filer save of synthetic test records",
+      "synthetic_data": true,
+      "native_saved": true,
+      "preflight": "FR-01E reused the already-qualified FR-01D mouse-ready base; each visible session ran MDIAG and the session mouse-readiness check (resident C:\\DOS\\MOUSE.COM driver, INT 33h ticks advancing) and delivered its candidate through the shared guarded FC.EXE copy procedure before Filer opened.",
+      "campaign": "format-fr01e-filer-index-reconstruction",
+      "records_total": 43,
+      "index_tuples": 43,
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        20,
+        23,
+        0,
+        0
+      ],
+      "routing_keys": [
+        "52303334010000000000",
+        "sentinel",
+        "sentinel",
+        "sentinel"
+      ],
+      "data_sort_ordinals": [
+        1
+      ],
+      "strict_reader": "accepted",
+      "source_path": "filer/qrecord-explicit-sort-42-asc-20261215.fil",
+      "source_sha256": "e15bb51a6954d87353e3c639bd6b34876727635d8195e3e48ff3ef8a1bf97072"
+    },
+    {
+      "path": "filer/qrecord-sorted-re-sort-after-add-43-20261215.fil",
+      "size": 8192,
+      "sha256": "bb3434a35c32c9f409c29daab37b33c7a1248aa1e4dea01ea7c04abc6296afdb",
+      "application": "Tandy DeskMate Filer / Form Setup",
+      "version": "DeskMate 3.05.00",
+      "experiment": "2026-12-15 FR-01E native index reconstruction and lifecycle measurements",
+      "origin": "Native Filer 3.05 save of a synthetic QRECORD-schema database on a disposable clone of the reused FR-01D mouse-ready base. explicit Sort again after the add.",
+      "expected_content": "43 records; measured occupancy, routes and order from the native save",
+      "generation_method": "experiments/fr01e-filer-index-reconstruction/run_trial.py life-add-42-resort with keyboard-only Records -> Sort or the measured lifecycle shortcuts. The committed bytes are the extracted DESKMATE/QRECORD.FIL, unmodified.",
+      "evidence_class": "Native Filer save of synthetic test records",
+      "synthetic_data": true,
+      "native_saved": true,
+      "preflight": "FR-01E reused the already-qualified FR-01D mouse-ready base; each visible session ran MDIAG and the session mouse-readiness check (resident C:\\DOS\\MOUSE.COM driver, INT 33h ticks advancing) and delivered its candidate through the shared guarded FC.EXE copy procedure before Filer opened.",
+      "campaign": "format-fr01e-filer-index-reconstruction",
+      "records_total": 43,
+      "index_tuples": 43,
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        20,
+        23,
+        0,
+        0
+      ],
+      "routing_keys": [
+        "52303334010000000000",
+        "sentinel",
+        "sentinel",
+        "sentinel"
+      ],
+      "data_sort_ordinals": [
+        1
+      ],
+      "strict_reader": "accepted",
+      "source_path": "filer/qrecord-sorted-add-43-20261215.fil",
+      "source_sha256": "bb3434a35c32c9f409c29daab37b33c7a1248aa1e4dea01ea7c04abc6296afdb"
+    },
+    {
+      "path": "filer/qrecord-sorted-edit-key-42-20261215.fil",
+      "size": 8192,
+      "sha256": "2051ffdcb06cf4c8f8a5a456858529482f7375935ac3f655658f714c1d44a9c2",
+      "application": "Tandy DeskMate Filer / Form Setup",
+      "version": "DeskMate 3.05.00",
+      "experiment": "2026-12-15 FR-01E native index reconstruction and lifecycle measurements",
+      "origin": "Native Filer 3.05 save of a synthetic QRECORD-schema database on a disposable clone of the reused FR-01D mouse-ready base. editing a sort-key value in the explicitly sorted 42-record save.",
+      "expected_content": "42 records; measured occupancy, routes and order from the native save",
+      "generation_method": "experiments/fr01e-filer-index-reconstruction/run_trial.py life-edit-key-42 with keyboard-only Records -> Sort or the measured lifecycle shortcuts. The committed bytes are the extracted DESKMATE/QRECORD.FIL, unmodified.",
+      "evidence_class": "Native Filer save of synthetic test records",
+      "synthetic_data": true,
+      "native_saved": true,
+      "preflight": "FR-01E reused the already-qualified FR-01D mouse-ready base; each visible session ran MDIAG and the session mouse-readiness check (resident C:\\DOS\\MOUSE.COM driver, INT 33h ticks advancing) and delivered its candidate through the shared guarded FC.EXE copy procedure before Filer opened.",
+      "campaign": "format-fr01e-filer-index-reconstruction",
+      "records_total": 42,
+      "index_tuples": 42,
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        19,
+        23,
+        0,
+        0
+      ],
+      "routing_keys": [
+        "52303334010000000000",
+        "sentinel",
+        "sentinel",
+        "sentinel"
+      ],
+      "data_sort_ordinals": [
+        1
+      ],
+      "strict_reader": "accepted",
+      "source_path": "filer/qrecord-explicit-sort-42-asc-20261215.fil",
+      "source_sha256": "e15bb51a6954d87353e3c639bd6b34876727635d8195e3e48ff3ef8a1bf97072"
+    },
+    {
+      "path": "filer/qrecord-sorted-delete-first-41-20261215.fil",
+      "size": 8192,
+      "sha256": "d8e13edde3a01eda54bdadbb0e068f21bdc13c2678ec4d54ab38f9d9777b8a20",
+      "application": "Tandy DeskMate Filer / Form Setup",
+      "version": "DeskMate 3.05.00",
+      "experiment": "2026-12-15 FR-01E native index reconstruction and lifecycle measurements",
+      "origin": "Native Filer 3.05 save of a synthetic QRECORD-schema database on a disposable clone of the reused FR-01D mouse-ready base. deleting the first index record of the explicitly sorted 42-record save.",
+      "expected_content": "41 records; measured occupancy, routes and order from the native save",
+      "generation_method": "experiments/fr01e-filer-index-reconstruction/run_trial.py life-del-first-42 with keyboard-only Records -> Sort or the measured lifecycle shortcuts. The committed bytes are the extracted DESKMATE/QRECORD.FIL, unmodified.",
+      "evidence_class": "Native Filer save of synthetic test records",
+      "synthetic_data": true,
+      "native_saved": true,
+      "preflight": "FR-01E reused the already-qualified FR-01D mouse-ready base; each visible session ran MDIAG and the session mouse-readiness check (resident C:\\DOS\\MOUSE.COM driver, INT 33h ticks advancing) and delivered its candidate through the shared guarded FC.EXE copy procedure before Filer opened.",
+      "campaign": "format-fr01e-filer-index-reconstruction",
+      "records_total": 41,
+      "index_tuples": 41,
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        19,
+        22,
+        0,
+        0
+      ],
+      "routing_keys": [
+        "52303334010000000000",
+        "sentinel",
+        "sentinel",
+        "sentinel"
+      ],
+      "data_sort_ordinals": [
+        1
+      ],
+      "strict_reader": "accepted",
+      "source_path": "filer/qrecord-explicit-sort-42-asc-20261215.fil",
+      "source_sha256": "e15bb51a6954d87353e3c639bd6b34876727635d8195e3e48ff3ef8a1bf97072"
+    },
+    {
+      "path": "filer/qrecord-sorted-delete-middle-41-20261215.fil",
+      "size": 8192,
+      "sha256": "4df2109ef14dacd62a24db3ce2831378d32ae9ca811ab5aba44f3902fb811af1",
+      "application": "Tandy DeskMate Filer / Form Setup",
+      "version": "DeskMate 3.05.00",
+      "experiment": "2026-12-15 FR-01E native index reconstruction and lifecycle measurements",
+      "origin": "Native Filer 3.05 save of a synthetic QRECORD-schema database on a disposable clone of the reused FR-01D mouse-ready base. deleting a middle index record of the explicitly sorted 42-record save.",
+      "expected_content": "41 records; measured occupancy, routes and order from the native save",
+      "generation_method": "experiments/fr01e-filer-index-reconstruction/run_trial.py life-del-middle-42 with keyboard-only Records -> Sort or the measured lifecycle shortcuts. The committed bytes are the extracted DESKMATE/QRECORD.FIL, unmodified.",
+      "evidence_class": "Native Filer save of synthetic test records",
+      "synthetic_data": true,
+      "native_saved": true,
+      "preflight": "FR-01E reused the already-qualified FR-01D mouse-ready base; each visible session ran MDIAG and the session mouse-readiness check (resident C:\\DOS\\MOUSE.COM driver, INT 33h ticks advancing) and delivered its candidate through the shared guarded FC.EXE copy procedure before Filer opened.",
+      "campaign": "format-fr01e-filer-index-reconstruction",
+      "records_total": 41,
+      "index_tuples": 41,
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        19,
+        22,
+        0,
+        0
+      ],
+      "routing_keys": [
+        "52303334010000000000",
+        "sentinel",
+        "sentinel",
+        "sentinel"
+      ],
+      "data_sort_ordinals": [
+        1
+      ],
+      "strict_reader": "accepted",
+      "source_path": "filer/qrecord-explicit-sort-42-asc-20261215.fil",
+      "source_sha256": "e15bb51a6954d87353e3c639bd6b34876727635d8195e3e48ff3ef8a1bf97072"
+    },
+    {
+      "path": "filer/qrecord-sorted-delete-page-80-20261215.fil",
+      "size": 8192,
+      "sha256": "2c25d0ad257c9a59c4042e50298005e98b9ab7514073b81cecdd5b5086819ce8",
+      "application": "Tandy DeskMate Filer / Form Setup",
+      "version": "DeskMate 3.05.00",
+      "experiment": "2026-12-15 FR-01E native index reconstruction and lifecycle measurements",
+      "origin": "Native Filer 3.05 save of a synthetic QRECORD-schema database on a disposable clone of the reused FR-01D mouse-ready base. deleting the 22 tuples in group 4 eliminates that group and the second index page.",
+      "expected_content": "80 records on one index page; measured occupancy and order from the native save",
+      "generation_method": "experiments/fr01e-filer-index-reconstruction/run_trial.py life-del-page-102 with keyboard-only Records -> Sort or the measured lifecycle shortcuts. The committed bytes are the extracted DESKMATE/QRECORD.FIL, unmodified.",
+      "evidence_class": "Native Filer save of synthetic test records",
+      "synthetic_data": true,
+      "native_saved": true,
+      "preflight": "FR-01E reused the already-qualified FR-01D mouse-ready base; each visible session ran MDIAG and the session mouse-readiness check (resident C:\\DOS\\MOUSE.COM driver, INT 33h ticks advancing) and delivered its candidate through the shared guarded FC.EXE copy procedure before Filer opened.",
+      "campaign": "format-fr01e-filer-index-reconstruction",
+      "records_total": 80,
+      "index_tuples": 80,
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        20,
+        20,
+        40,
+        0
+      ],
+      "routing_keys": [
+        "52303334010000000000",
+        "52303534010000000000",
+        "sentinel",
+        "sentinel"
+      ],
+      "data_sort_ordinals": [
+        1
+      ],
+      "strict_reader": "accepted",
+      "source_path": "filer/qrecord-explicit-sort-102-20261215.fil",
+      "source_sha256": "aa02b34b5e384e77253773db9770dae9083c1131269c4c05fa03522a894b015b"
+    },
+    {
+      "path": "filer/qrecord-sorted-re-sort-after-page-delete-80-20261215.fil",
+      "size": 8192,
+      "sha256": "2c25d0ad257c9a59c4042e50298005e98b9ab7514073b81cecdd5b5086819ce8",
+      "application": "Tandy DeskMate Filer / Form Setup",
+      "version": "DeskMate 3.05.00",
+      "experiment": "2026-12-15 FR-01E native index reconstruction and lifecycle measurements",
+      "origin": "Native Filer 3.05 save of a synthetic QRECORD-schema database on a disposable clone of the reused FR-01D mouse-ready base. explicit Sort again after the group/page elimination.",
+      "expected_content": "80 records; measured occupancy, routes and order from the native save",
+      "generation_method": "experiments/fr01e-filer-index-reconstruction/run_trial.py life-del-page-102-resort with keyboard-only Records -> Sort or the measured lifecycle shortcuts. The committed bytes are the extracted DESKMATE/QRECORD.FIL, unmodified.",
+      "evidence_class": "Native Filer save of synthetic test records",
+      "synthetic_data": true,
+      "native_saved": true,
+      "preflight": "FR-01E reused the already-qualified FR-01D mouse-ready base; each visible session ran MDIAG and the session mouse-readiness check (resident C:\\DOS\\MOUSE.COM driver, INT 33h ticks advancing) and delivered its candidate through the shared guarded FC.EXE copy procedure before Filer opened.",
+      "campaign": "format-fr01e-filer-index-reconstruction",
+      "records_total": 80,
+      "index_tuples": 80,
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        20,
+        20,
+        40,
+        0
+      ],
+      "routing_keys": [
+        "52303334010000000000",
+        "52303534010000000000",
+        "sentinel",
+        "sentinel"
+      ],
+      "data_sort_ordinals": [
+        1
+      ],
+      "strict_reader": "accepted",
+      "source_path": "filer/qrecord-sorted-delete-page-80-20261215.fil",
+      "source_sha256": "2c25d0ad257c9a59c4042e50298005e98b9ab7514073b81cecdd5b5086819ce8"
     }
   ]
 }

@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff coding agent (desktop client, local filesystem and shell tools)",
+  "campaign_id": "format-fr01e-filer-index-reconstruction",
+  "checkpoint": "startup",
+  "observed_at_utc": null,
+  "observed_at_note": "Reconstructed: no clock reading was taken when the campaign began, so the timestamp is null rather than inferred. The host date was 2026-12-15.",
+  "git_revision": "e70f6e7a015364bcc4ac4e9ba515012614a8c630",
+  "git_revision_note": "The base is the main-branch merge of PR #307 (DIALOG-INPUT-001), after FR-01D and the CI-OPT-005 integration. The dedicated worktree and its provider-namespaced branch were created from it before any native experiment ran.",
+  "execution_mode": "dedicated provider worktree on one Windows 10 laboratory host; branch freebuff/format-fr01e-filer-index-reconstruction; campaign registered with a private token outside Git; the qualified FR-01D mouse-ready base is reused read-only; no emulator launched at this checkpoint",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools; recorded as unknown rather than inferred.",
+  "source": {
+    "kind": "manual UI observation",
+    "version": "the Freebuff desktop client's chat and status display",
+    "detail": "Only the workspace status, the operator's campaign brief and the checked-out project were read. No usage meter, token counter or allowance figure is displayed."
+  },
+  "coverage": "Campaign startup: the brief was read, current main including PR #307 was confirmed, the dedicated worktree and branch were created, the campaign was registered with controller ctl-ac560069e7b2, and the DIALOG-INPUT-001 session runner and guarded DOS copy helper were reviewed for reuse. No trial, reservation or guest launch had happened at this checkpoint.",
+  "attribution_limits": "One host, one agent session and one operator. Usage meters are not exposed to the agent tools, so no token, credit or allowance figure is recorded; nothing is estimated from a shared account meter.",
+  "status": "started; experiments not yet run",
+  "measurements": [],
+  "measurement_note": "No usage measurement was observable at startup. The list is empty and the reason is this note, not a measured zero.",
+  "private_evidence": "The campaign token, machine directories and registry contents stay outside Git."
+}

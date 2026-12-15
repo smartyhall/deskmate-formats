@@ -240,13 +240,14 @@ class GraphicsPreservationTest(unittest.TestCase):
 
     def test_filer_native_records_and_card_graphics(self):
         # The controlled dangling locator is covered by a strict rejection test.
-        # The three page specimens are authentic native files whose record stream
-        # outgrows one DATA page, which this strict intake refuses on purpose; the
-        # FR-01C boundary tests assert their measured structure instead.
-        refused = {'qrecord-index-defect-20261127.fil',
-                   'qrecord-native-page-164-20261214.fil',
-                   'qrecord-native-page-165-20261214.fil',
-                   'qrecord-native-page-165-w6-20261214.fil'}
+        # FR-01E extended the Filer reader over native multi-page indexes and
+        # live IDs above 127, so the three page-growth specimens now open too.
+        # Clearing Sort Order natively leaves a stale directory tail; the strict
+        # directory reader still refuses that separate shorter-descriptor shape.
+        refused = {
+            'qrecord-index-defect-20261127.fil',
+            'qrecord-explicit-sort-clear-42-20261215.fil',
+        }
         for name in sorted(refused):
             with self.subTest(refused=name):
                 with self.assertRaises(PreservationError):

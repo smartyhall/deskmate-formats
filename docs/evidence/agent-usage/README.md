@@ -32,6 +32,25 @@ The initial supplemental receipt contract (schema version 1) includes:
 
 ## Receipts
 
+- [FR-01E index reconstruction startup](freebuff-format-fr01e-filer-index-reconstruction-20261215-startup.json)
+  and [completion](freebuff-format-fr01e-filer-index-reconstruction-20261215-completion.json)
+  — receipts for the [native index reconstruction, lifecycle and Find campaign](../../research/filer-index-reconstruction-20261215.md).
+  Explicit Sort on ascending 42 records saved DATA and index pages equal to the
+  FR-01D incremental save (`20/22`, route `R034`; directory differed), while
+  descending input reproduced the DIALOG-INPUT-001 `21/21` fixture byte-exact;
+  101 and 102 records bracket the explicit-Sort second page, repeated Sort is
+  byte-idempotent, and clearing Sort Order leaves a native stale tail refused by
+  the strict reader. Lifecycle add/edit/non-key edit/deletes and re-sort,
+  single-predicate Find semantics (case-insensitive equality, inclusive range,
+  collation-wide `>=`, duplicates, CARMAINT date and numeric observations) and
+  Find-plus-add/delete effects are measured. The shared Filer reader accepts
+  chained index pages, IDs through 255 and retired rows; no sorted writer
+  expansion is claimed. Measurements are 35 completed native trials (two failed
+  launched attempts have unknown guest time, not zero), 5,566,660 ms recorded
+  guest time, 37 recorded launches, 15 published native fixtures, six published
+  captures, 101 focused laboratory tests and zero FR-01E reservations held.
+  Token, credit and allowance figures remain unknown and absent rather than
+  inferred.
 - [DIALOG-INPUT-001 completion](freebuff-dialog-input-001-20261215-completion.json)
   — receipt for the [native dialog input campaign](../../research/dialog-input-001-20261215.md).
   Keyboard-only Filer Find equality and range and a completed Sort are verified;

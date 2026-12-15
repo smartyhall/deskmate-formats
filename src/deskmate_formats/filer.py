@@ -8,13 +8,22 @@ from . import database, filer_graphics
 
 
 def parse_bytes(source):
-    """Return the common database snapshot, including any retained 0x44 rows."""
-    return _filer(database.parse_bytes(source, allow_retired=True, allow_legacy_filer_schema=True))
+    """Return the common database snapshot, including any retained 0x44 rows.
+
+    The bounded Filer profile reads chained index pages and one-byte live row
+    IDs up to 255. FR-01C/FR-01D native saves supply both forms: the 165-record
+    page-growth series and the explicitly sorted 102-record page split.
+    """
+    return _filer(database.parse_bytes(source, allow_retired=True,
+                                       allow_legacy_filer_schema=True,
+                                       allow_chained_indexes=True, id_limit=0x100))
 
 
 def parse_file(path):
     """Read a bounded Filer snapshot from disk."""
-    return _filer(database.parse_file(path, allow_retired=True, allow_legacy_filer_schema=True))
+    return _filer(database.parse_file(path, allow_retired=True,
+                                      allow_legacy_filer_schema=True,
+                                      allow_chained_indexes=True, id_limit=0x100))
 
 
 def _filer(snapshot):
@@ -49,6 +58,7 @@ def inspect_file(path, *, include_graphics=False):
                 'record_count': table.record_count,
                 'data_pages': table.data_pages,
                 'index_page': table.index_page,
+                'index_pages': table.index_pages,
                 'next_id_candidate': table.next_id_candidate,
                 'columns': [
                     {'name': col.name, 'width': col.width, 'kind': col.kind}

@@ -1,0 +1,3775 @@
+{
+  "schema_version": 1,
+  "campaign": "format-fr01e-filer-index-reconstruction",
+  "as_of": "2026-12-15",
+  "branch": "freebuff/format-fr01e-filer-index-reconstruction",
+  "base_commit": "e70f6e7a015364bcc4ac4e9ba515012614a8c630",
+  "purpose": "Measure explicit Sort reconstruction against incremental index maintenance, record lifecycle under a sort order, Find comparison semantics, and bounded reader/writer implications",
+  "reuse": {
+    "base": "FR-01D mouse-ready base reused read-only",
+    "interaction": "DIALOG-INPUT-001 qualified keyboard-only Records -> Find and Records -> Sort sequences and visible session runner",
+    "copy": "shared guarded FC.EXE DOS copy helper",
+    "preflight": "MDIAG plus resident MOUSE.COM and INT 33h advancing-tick check before Filer",
+    "interaction_requalification_performed": false
+  },
+  "environment": {
+    "application": "Tandy DeskMate Filer / Form Setup 3.05",
+    "desktop": "DeskMate 3.05.00",
+    "guest_os": "MS-DOS 5.00",
+    "emulator": "86Box automation build",
+    "window": "visible",
+    "host_os": "Windows laboratory host",
+    "mouse_driver": "Logitech Mouse Driver V6.00 PS/2"
+  },
+  "trials": [
+    {
+      "trial": "build-carmaint-values",
+      "kind": "add-carmaint",
+      "candidate_sha256": "66f8e28b82631ba2211db27665bde0c447e73e99d63b555c854311577ff8c340",
+      "records": 6,
+      "data_sort_ordinals": [
+        3,
+        1
+      ],
+      "index_pages": [
+        9
+      ],
+      "data_pages": [
+        8
+      ],
+      "group_occupancy": [
+        6,
+        0,
+        0,
+        0
+      ],
+      "routes": {
+        "p0g0": "sentinel"
+      },
+      "routes_match_terminal_field_prefix": {},
+      "size": 14336,
+      "sha256": "9bb0a90ef9cadd2e61682ce67dd97753c4a3199d18e45b1500ba9a132d704780",
+      "saved_equal_to_candidate": false,
+      "next_id_token": 22,
+      "window": "visible",
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      },
+      "emulated_guest_ms": 169540,
+      "index_order_ids": [
+        17,
+        19,
+        20,
+        21,
+        18,
+        16
+      ],
+      "index_order_keys": [
+        [
+          "",
+          "",
+          "ALFA2",
+          "BAY2",
+          "",
+          "",
+          ""
+        ],
+        [
+          "01022026",
+          "100",
+          "CASEA",
+          "SVC1",
+          "ONE",
+          "9",
+          "2"
+        ],
+        [
+          "11052026",
+          "20",
+          "CASEB",
+          "SVC2",
+          "TWO",
+          "10",
+          "10"
+        ],
+        [
+          "12312026",
+          "9",
+          "CASEZ",
+          "SVC3",
+          "ZZZ",
+          "100",
+          "100"
+        ],
+        [
+          "",
+          "",
+          "MIKE7Q9",
+          "CCC3",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          "ZULU7Q9",
+          "SHOP7Q9",
+          "",
+          "",
+          ""
+        ]
+      ]
+    },
+    {
+      "trial": "find-carmaint-blank-comments",
+      "kind": "find",
+      "candidate_sha256": "9bb0a90ef9cadd2e61682ce67dd97753c4a3199d18e45b1500ba9a132d704780",
+      "records": 6,
+      "data_sort_ordinals": [
+        3,
+        1
+      ],
+      "index_pages": [
+        9
+      ],
+      "data_pages": [
+        8
+      ],
+      "group_occupancy": [
+        6,
+        0,
+        0,
+        0
+      ],
+      "routes": {
+        "p0g0": "sentinel"
+      },
+      "routes_match_terminal_field_prefix": {},
+      "size": 14336,
+      "sha256": "9bb0a90ef9cadd2e61682ce67dd97753c4a3199d18e45b1500ba9a132d704780",
+      "saved_equal_to_candidate": true,
+      "next_id_token": 22,
+      "window": "visible",
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      },
+      "emulated_guest_ms": 161962,
+      "index_order_ids": [
+        17,
+        19,
+        20,
+        21,
+        18,
+        16
+      ],
+      "index_order_keys": [
+        [
+          "",
+          "",
+          "ALFA2",
+          "BAY2",
+          "",
+          "",
+          ""
+        ],
+        [
+          "01022026",
+          "100",
+          "CASEA",
+          "SVC1",
+          "ONE",
+          "9",
+          "2"
+        ],
+        [
+          "11052026",
+          "20",
+          "CASEB",
+          "SVC2",
+          "TWO",
+          "10",
+          "10"
+        ],
+        [
+          "12312026",
+          "9",
+          "CASEZ",
+          "SVC3",
+          "ZZZ",
+          "100",
+          "100"
+        ],
+        [
+          "",
+          "",
+          "MIKE7Q9",
+          "CCC3",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          "ZULU7Q9",
+          "SHOP7Q9",
+          "",
+          "",
+          ""
+        ]
+      ],
+      "find_observation": {
+        "field": "Comments",
+        "operator": "Equal",
+        "value": "",
+        "selected": null,
+        "total": 6,
+        "reading": "empty Value did not execute and produced no Count message; saved bytes unchanged"
+      }
+    },
+    {
+      "trial": "find-carmaint-date-range",
+      "kind": "find",
+      "candidate_sha256": "9bb0a90ef9cadd2e61682ce67dd97753c4a3199d18e45b1500ba9a132d704780",
+      "records": 6,
+      "data_sort_ordinals": [
+        3,
+        1
+      ],
+      "index_pages": [
+        9
+      ],
+      "data_pages": [
+        8
+      ],
+      "group_occupancy": [
+        6,
+        0,
+        0,
+        0
+      ],
+      "routes": {
+        "p0g0": "sentinel"
+      },
+      "routes_match_terminal_field_prefix": {},
+      "size": 14336,
+      "sha256": "9bb0a90ef9cadd2e61682ce67dd97753c4a3199d18e45b1500ba9a132d704780",
+      "saved_equal_to_candidate": true,
+      "next_id_token": 22,
+      "window": "visible",
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      },
+      "emulated_guest_ms": 163254,
+      "index_order_ids": [
+        17,
+        19,
+        20,
+        21,
+        18,
+        16
+      ],
+      "index_order_keys": [
+        [
+          "",
+          "",
+          "ALFA2",
+          "BAY2",
+          "",
+          "",
+          ""
+        ],
+        [
+          "01022026",
+          "100",
+          "CASEA",
+          "SVC1",
+          "ONE",
+          "9",
+          "2"
+        ],
+        [
+          "11052026",
+          "20",
+          "CASEB",
+          "SVC2",
+          "TWO",
+          "10",
+          "10"
+        ],
+        [
+          "12312026",
+          "9",
+          "CASEZ",
+          "SVC3",
+          "ZZZ",
+          "100",
+          "100"
+        ],
+        [
+          "",
+          "",
+          "MIKE7Q9",
+          "CCC3",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          "ZULU7Q9",
+          "SHOP7Q9",
+          "",
+          "",
+          ""
+        ]
+      ],
+      "find_observation": {
+        "field": "Date",
+        "operator": "From... to...",
+        "value": "01022026",
+        "value2": "11052026",
+        "selected": 2,
+        "total": 6,
+        "reading": "date mask displayed 01/02/2026 and 11/05/2026; CASEA and CASEB inclusive; blank and 12/31/2026 excluded"
+      }
+    },
+    {
+      "trial": "find-carmaint-numeric-ge",
+      "kind": "find",
+      "candidate_sha256": "9bb0a90ef9cadd2e61682ce67dd97753c4a3199d18e45b1500ba9a132d704780",
+      "records": 6,
+      "data_sort_ordinals": [
+        3,
+        1
+      ],
+      "index_pages": [
+        9
+      ],
+      "data_pages": [
+        8
+      ],
+      "group_occupancy": [
+        6,
+        0,
+        0,
+        0
+      ],
+      "routes": {
+        "p0g0": "sentinel"
+      },
+      "routes_match_terminal_field_prefix": {},
+      "size": 14336,
+      "sha256": "9bb0a90ef9cadd2e61682ce67dd97753c4a3199d18e45b1500ba9a132d704780",
+      "saved_equal_to_candidate": true,
+      "next_id_token": 22,
+      "window": "visible",
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      },
+      "emulated_guest_ms": 161760,
+      "index_order_ids": [
+        17,
+        19,
+        20,
+        21,
+        18,
+        16
+      ],
+      "index_order_keys": [
+        [
+          "",
+          "",
+          "ALFA2",
+          "BAY2",
+          "",
+          "",
+          ""
+        ],
+        [
+          "01022026",
+          "100",
+          "CASEA",
+          "SVC1",
+          "ONE",
+          "9",
+          "2"
+        ],
+        [
+          "11052026",
+          "20",
+          "CASEB",
+          "SVC2",
+          "TWO",
+          "10",
+          "10"
+        ],
+        [
+          "12312026",
+          "9",
+          "CASEZ",
+          "SVC3",
+          "ZZZ",
+          "100",
+          "100"
+        ],
+        [
+          "",
+          "",
+          "MIKE7Q9",
+          "CCC3",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          "ZULU7Q9",
+          "SHOP7Q9",
+          "",
+          "",
+          ""
+        ]
+      ],
+      "find_observation": {
+        "field": "Mileage",
+        "operator": "Greater or equal",
+        "value": "10",
+        "selected": 3,
+        "total": 6,
+        "reading": "includes stored Mileage 9; masked typed value displayed 1.0 glyphs; lexical versus scaled numeric comparison unresolved"
+      }
+    },
+    {
+      "trial": "find-case-equal",
+      "kind": "find",
+      "candidate_sha256": "6e73868d1ae4ec7d96190268d7c5b3153f91ab3ceda8d8fa8142cd567adbc82c",
+      "records": 21,
+      "data_sort_ordinals": [],
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        21,
+        0,
+        0,
+        0
+      ],
+      "routes": {
+        "p0g0": "sentinel"
+      },
+      "routes_match_terminal_field_prefix": {},
+      "size": 8192,
+      "sha256": "6e73868d1ae4ec7d96190268d7c5b3153f91ab3ceda8d8fa8142cd567adbc82c",
+      "saved_equal_to_candidate": true,
+      "next_id_token": 37,
+      "window": "visible",
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      },
+      "emulated_guest_ms": 161923,
+      "index_order_ids": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36
+      ],
+      "index_order_keys": [
+        "R023",
+        "alpha",
+        "DUPL",
+        "ZOO",
+        "ALPHA",
+        "R020",
+        "zz",
+        "Beta",
+        "DUPL",
+        "R025",
+        "aardvark",
+        "R022",
+        "BETA",
+        "R026",
+        "Alpha",
+        "DUPL",
+        "R019",
+        "beta",
+        "R021",
+        "DUPL",
+        "R024"
+      ],
+      "find_observation": {
+        "field": "FTXT_A",
+        "operator": "Equal",
+        "value": "ALPHA",
+        "selected": 3,
+        "total": 21,
+        "reading": "case-insensitive equality: Alpha, ALPHA and alpha match"
+      }
+    },
+    {
+      "trial": "find-duplicates",
+      "kind": "find",
+      "candidate_sha256": "6e73868d1ae4ec7d96190268d7c5b3153f91ab3ceda8d8fa8142cd567adbc82c",
+      "records": 21,
+      "data_sort_ordinals": [],
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        21,
+        0,
+        0,
+        0
+      ],
+      "routes": {
+        "p0g0": "sentinel"
+      },
+      "routes_match_terminal_field_prefix": {},
+      "size": 8192,
+      "sha256": "6e73868d1ae4ec7d96190268d7c5b3153f91ab3ceda8d8fa8142cd567adbc82c",
+      "saved_equal_to_candidate": true,
+      "next_id_token": 37,
+      "window": "visible",
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      },
+      "emulated_guest_ms": 161830,
+      "index_order_ids": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36
+      ],
+      "index_order_keys": [
+        "R023",
+        "alpha",
+        "DUPL",
+        "ZOO",
+        "ALPHA",
+        "R020",
+        "zz",
+        "Beta",
+        "DUPL",
+        "R025",
+        "aardvark",
+        "R022",
+        "BETA",
+        "R026",
+        "Alpha",
+        "DUPL",
+        "R019",
+        "beta",
+        "R021",
+        "DUPL",
+        "R024"
+      ],
+      "find_observation": {
+        "field": "FTXT_A",
+        "operator": "Equal",
+        "value": "DUPL",
+        "selected": 4,
+        "total": 21,
+        "reading": "all four duplicate keys match"
+      }
+    },
+    {
+      "trial": "find-ge",
+      "kind": "find",
+      "candidate_sha256": "6e73868d1ae4ec7d96190268d7c5b3153f91ab3ceda8d8fa8142cd567adbc82c",
+      "records": 21,
+      "data_sort_ordinals": [],
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        21,
+        0,
+        0,
+        0
+      ],
+      "routes": {
+        "p0g0": "sentinel"
+      },
+      "routes_match_terminal_field_prefix": {},
+      "size": 8192,
+      "sha256": "6e73868d1ae4ec7d96190268d7c5b3153f91ab3ceda8d8fa8142cd567adbc82c",
+      "saved_equal_to_candidate": true,
+      "next_id_token": 37,
+      "window": "visible",
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      },
+      "emulated_guest_ms": 161206,
+      "index_order_ids": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36
+      ],
+      "index_order_keys": [
+        "R023",
+        "alpha",
+        "DUPL",
+        "ZOO",
+        "ALPHA",
+        "R020",
+        "zz",
+        "Beta",
+        "DUPL",
+        "R025",
+        "aardvark",
+        "R022",
+        "BETA",
+        "R026",
+        "Alpha",
+        "DUPL",
+        "R019",
+        "beta",
+        "R021",
+        "DUPL",
+        "R024"
+      ],
+      "find_observation": {
+        "field": "FTXT_A",
+        "operator": "Greater or equal",
+        "value": "R024",
+        "selected": 5,
+        "total": 21,
+        "reading": "matches R024, R025, R026, ZOO and zz under the same collation; not numeric-only"
+      }
+    },
+    {
+      "trial": "find-not-equal",
+      "kind": "find",
+      "candidate_sha256": "6e73868d1ae4ec7d96190268d7c5b3153f91ab3ceda8d8fa8142cd567adbc82c",
+      "records": 21,
+      "data_sort_ordinals": [],
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        21,
+        0,
+        0,
+        0
+      ],
+      "routes": {
+        "p0g0": "sentinel"
+      },
+      "routes_match_terminal_field_prefix": {},
+      "size": 8192,
+      "sha256": "6e73868d1ae4ec7d96190268d7c5b3153f91ab3ceda8d8fa8142cd567adbc82c",
+      "saved_equal_to_candidate": true,
+      "next_id_token": 37,
+      "window": "visible",
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      },
+      "emulated_guest_ms": 161719,
+      "index_order_ids": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36
+      ],
+      "index_order_keys": [
+        "R023",
+        "alpha",
+        "DUPL",
+        "ZOO",
+        "ALPHA",
+        "R020",
+        "zz",
+        "Beta",
+        "DUPL",
+        "R025",
+        "aardvark",
+        "R022",
+        "BETA",
+        "R026",
+        "Alpha",
+        "DUPL",
+        "R019",
+        "beta",
+        "R021",
+        "DUPL",
+        "R024"
+      ],
+      "find_observation": {
+        "field": "FTXT_A",
+        "operator": "Not equal",
+        "value": "ALPHA",
+        "selected": 18,
+        "total": 21,
+        "reading": "complement of the case-insensitive equality set"
+      }
+    },
+    {
+      "trial": "find-range",
+      "kind": "find",
+      "candidate_sha256": "6e73868d1ae4ec7d96190268d7c5b3153f91ab3ceda8d8fa8142cd567adbc82c",
+      "records": 21,
+      "data_sort_ordinals": [],
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        21,
+        0,
+        0,
+        0
+      ],
+      "routes": {
+        "p0g0": "sentinel"
+      },
+      "routes_match_terminal_field_prefix": {},
+      "size": 8192,
+      "sha256": "6e73868d1ae4ec7d96190268d7c5b3153f91ab3ceda8d8fa8142cd567adbc82c",
+      "saved_equal_to_candidate": true,
+      "next_id_token": 37,
+      "window": "visible",
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      },
+      "emulated_guest_ms": 162366,
+      "index_order_ids": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36
+      ],
+      "index_order_keys": [
+        "R023",
+        "alpha",
+        "DUPL",
+        "ZOO",
+        "ALPHA",
+        "R020",
+        "zz",
+        "Beta",
+        "DUPL",
+        "R025",
+        "aardvark",
+        "R022",
+        "BETA",
+        "R026",
+        "Alpha",
+        "DUPL",
+        "R019",
+        "beta",
+        "R021",
+        "DUPL",
+        "R024"
+      ],
+      "find_observation": {
+        "field": "FTXT_A",
+        "operator": "From... to...",
+        "value": "R020",
+        "value2": "R025",
+        "selected": 6,
+        "total": 21,
+        "reading": "both endpoints inclusive; matches the six present values R020-R025"
+      }
+    },
+    {
+      "trial": "find-reopen",
+      "kind": "find",
+      "candidate_sha256": "6e73868d1ae4ec7d96190268d7c5b3153f91ab3ceda8d8fa8142cd567adbc82c",
+      "records": 21,
+      "data_sort_ordinals": [],
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        21,
+        0,
+        0,
+        0
+      ],
+      "routes": {
+        "p0g0": "sentinel"
+      },
+      "routes_match_terminal_field_prefix": {},
+      "size": 8192,
+      "sha256": "6e73868d1ae4ec7d96190268d7c5b3153f91ab3ceda8d8fa8142cd567adbc82c",
+      "saved_equal_to_candidate": true,
+      "next_id_token": 37,
+      "window": "visible",
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      },
+      "emulated_guest_ms": 163920,
+      "index_order_ids": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36
+      ],
+      "index_order_keys": [
+        "R023",
+        "alpha",
+        "DUPL",
+        "ZOO",
+        "ALPHA",
+        "R020",
+        "zz",
+        "Beta",
+        "DUPL",
+        "R025",
+        "aardvark",
+        "R022",
+        "BETA",
+        "R026",
+        "Alpha",
+        "DUPL",
+        "R019",
+        "beta",
+        "R021",
+        "DUPL",
+        "R024"
+      ],
+      "find_observation": {
+        "field": "FTXT_A",
+        "operator": "Equal",
+        "value": "DUPL",
+        "selected": 4,
+        "total": 21,
+        "reading": "reopened Find reset controls to no field/None/blank but kept predicate line text; saved bytes identical"
+      }
+    },
+    {
+      "trial": "find-sorted-range",
+      "kind": "find",
+      "candidate_sha256": "76ea5235610036fe2fce4189c755dfc4b15f82b5f0ae4650a0bf336014794e88",
+      "records": 21,
+      "data_sort_ordinals": [
+        1
+      ],
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        21,
+        0,
+        0,
+        0
+      ],
+      "routes": {
+        "p0g0": "sentinel"
+      },
+      "routes_match_terminal_field_prefix": {},
+      "size": 8192,
+      "sha256": "76ea5235610036fe2fce4189c755dfc4b15f82b5f0ae4650a0bf336014794e88",
+      "saved_equal_to_candidate": true,
+      "next_id_token": 37,
+      "window": "visible",
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      },
+      "emulated_guest_ms": 162366,
+      "index_order_ids": [
+        26,
+        30,
+        20,
+        17,
+        33,
+        28,
+        23,
+        35,
+        31,
+        24,
+        18,
+        32,
+        21,
+        34,
+        27,
+        16,
+        36,
+        25,
+        29,
+        19,
+        22
+      ],
+      "index_order_keys": [
+        "aardvark",
+        "Alpha",
+        "ALPHA",
+        "alpha",
+        "beta",
+        "BETA",
+        "Beta",
+        "DUPL",
+        "DUPL",
+        "DUPL",
+        "DUPL",
+        "R019",
+        "R020",
+        "R021",
+        "R022",
+        "R023",
+        "R024",
+        "R025",
+        "R026",
+        "ZOO",
+        "zz"
+      ],
+      "find_observation": {
+        "field": "FTXT_A",
+        "operator": "From... to...",
+        "value": "R020",
+        "value2": "R025",
+        "selected": 6,
+        "total": 21,
+        "reading": "same inclusive count as the unsorted copy; saved bytes byte-identical to input"
+      }
+    },
+    {
+      "trial": "find-then-add",
+      "kind": "find",
+      "candidate_sha256": "6e73868d1ae4ec7d96190268d7c5b3153f91ab3ceda8d8fa8142cd567adbc82c",
+      "records": 22,
+      "data_sort_ordinals": [],
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        22,
+        0,
+        0,
+        0
+      ],
+      "routes": {
+        "p0g0": "sentinel"
+      },
+      "routes_match_terminal_field_prefix": {},
+      "size": 8192,
+      "sha256": "ffee398ea0bad009441afd11a04e489472cff8fb13dcd90f3e88ab8b47b5668b",
+      "saved_equal_to_candidate": false,
+      "next_id_token": 38,
+      "window": "visible",
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      },
+      "emulated_guest_ms": 163360,
+      "index_order_ids": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37
+      ],
+      "index_order_keys": [
+        "R023",
+        "alpha",
+        "DUPL",
+        "ZOO",
+        "ALPHA",
+        "R020",
+        "zz",
+        "Beta",
+        "DUPL",
+        "R025",
+        "aardvark",
+        "R022",
+        "BETA",
+        "R026",
+        "Alpha",
+        "DUPL",
+        "R019",
+        "beta",
+        "R021",
+        "DUPL",
+        "R024",
+        "ZZZZ"
+      ],
+      "find_observation": {
+        "field": "FTXT_A",
+        "operator": "Equal",
+        "value": "DUPL",
+        "selected": 4,
+        "total": 21,
+        "reading": "Ctrl+E added ZZZZ as ID 37 at the end of the 21-record unsorted group, saving 22 records; Find did not filter the add"
+      }
+    },
+    {
+      "trial": "find-then-delete",
+      "kind": "find",
+      "candidate_sha256": "6e73868d1ae4ec7d96190268d7c5b3153f91ab3ceda8d8fa8142cd567adbc82c",
+      "records": 20,
+      "data_sort_ordinals": [],
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        20,
+        0,
+        0,
+        0
+      ],
+      "routes": {
+        "p0g0": "sentinel"
+      },
+      "routes_match_terminal_field_prefix": {},
+      "size": 8192,
+      "sha256": "f82c53efe48b9c907437c2eebf52a5068b37f0a25c14a30bf9807e359d105eda",
+      "saved_equal_to_candidate": false,
+      "next_id_token": 37,
+      "window": "visible",
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      },
+      "emulated_guest_ms": 163942,
+      "index_order_ids": [
+        16,
+        17,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36
+      ],
+      "index_order_keys": [
+        "R023",
+        "alpha",
+        "ZOO",
+        "ALPHA",
+        "R020",
+        "zz",
+        "Beta",
+        "DUPL",
+        "R025",
+        "aardvark",
+        "R022",
+        "BETA",
+        "R026",
+        "Alpha",
+        "DUPL",
+        "R019",
+        "beta",
+        "R021",
+        "DUPL",
+        "R024"
+      ],
+      "find_observation": {
+        "field": "FTXT_A",
+        "operator": "Equal",
+        "value": "DUPL",
+        "selected": 4,
+        "total": 21,
+        "reading": "Ctrl+Delete removed only current record ID 18, saving 20 records with one 0x44 retired row; not a bulk delete of the four selected records"
+      }
+    },
+    {
+      "trial": "life-add-42-resort",
+      "kind": "sort",
+      "candidate_sha256": "bb3434a35c32c9f409c29daab37b33c7a1248aa1e4dea01ea7c04abc6296afdb",
+      "records": 43,
+      "data_sort_ordinals": [
+        1
+      ],
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        20,
+        23,
+        0,
+        0
+      ],
+      "routes": {
+        "p0g0": "52303334010000000000",
+        "p0g1": "sentinel"
+      },
+      "routes_match_terminal_field_prefix": {
+        "p0g0": true
+      },
+      "size": 8192,
+      "sha256": "bb3434a35c32c9f409c29daab37b33c7a1248aa1e4dea01ea7c04abc6296afdb",
+      "saved_equal_to_candidate": true,
+      "next_id_token": 59,
+      "window": "visible",
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      },
+      "emulated_guest_ms": 155570,
+      "index_order_ids": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58
+      ],
+      "index_order_keys": [
+        "F7Q9",
+        "R016",
+        "R017",
+        "R018",
+        "R019",
+        "R020",
+        "R021",
+        "R022",
+        "R023",
+        "R024",
+        "R025",
+        "R026",
+        "R027",
+        "R028",
+        "R029",
+        "R030",
+        "R031",
+        "R032",
+        "R033",
+        "R034",
+        "R035",
+        "R036",
+        "R037",
+        "R038",
+        "R039",
+        "R040",
+        "R041",
+        "R042",
+        "R043",
+        "R044",
+        "R045",
+        "R046",
+        "R047",
+        "R048",
+        "R049",
+        "R050",
+        "R051",
+        "R052",
+        "R053",
+        "R054",
+        "R055",
+        "R056",
+        "R057"
+      ]
+    },
+    {
+      "trial": "life-add-42",
+      "kind": "add",
+      "candidate_sha256": "e15bb51a6954d87353e3c639bd6b34876727635d8195e3e48ff3ef8a1bf97072",
+      "records": 43,
+      "data_sort_ordinals": [
+        1
+      ],
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        20,
+        23,
+        0,
+        0
+      ],
+      "routes": {
+        "p0g0": "52303334010000000000",
+        "p0g1": "sentinel"
+      },
+      "routes_match_terminal_field_prefix": {
+        "p0g0": true
+      },
+      "size": 8192,
+      "sha256": "bb3434a35c32c9f409c29daab37b33c7a1248aa1e4dea01ea7c04abc6296afdb",
+      "saved_equal_to_candidate": false,
+      "next_id_token": 59,
+      "window": "visible",
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      },
+      "emulated_guest_ms": 148994,
+      "index_order_ids": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58
+      ],
+      "index_order_keys": [
+        "F7Q9",
+        "R016",
+        "R017",
+        "R018",
+        "R019",
+        "R020",
+        "R021",
+        "R022",
+        "R023",
+        "R024",
+        "R025",
+        "R026",
+        "R027",
+        "R028",
+        "R029",
+        "R030",
+        "R031",
+        "R032",
+        "R033",
+        "R034",
+        "R035",
+        "R036",
+        "R037",
+        "R038",
+        "R039",
+        "R040",
+        "R041",
+        "R042",
+        "R043",
+        "R044",
+        "R045",
+        "R046",
+        "R047",
+        "R048",
+        "R049",
+        "R050",
+        "R051",
+        "R052",
+        "R053",
+        "R054",
+        "R055",
+        "R056",
+        "R057"
+      ]
+    },
+    {
+      "trial": "life-del-first-42",
+      "kind": "delete",
+      "candidate_sha256": "e15bb51a6954d87353e3c639bd6b34876727635d8195e3e48ff3ef8a1bf97072",
+      "records": 41,
+      "data_sort_ordinals": [
+        1
+      ],
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        19,
+        22,
+        0,
+        0
+      ],
+      "routes": {
+        "p0g0": "52303334010000000000",
+        "p0g1": "sentinel"
+      },
+      "routes_match_terminal_field_prefix": {
+        "p0g0": true
+      },
+      "size": 8192,
+      "sha256": "d8e13edde3a01eda54bdadbb0e068f21bdc13c2678ec4d54ab38f9d9777b8a20",
+      "saved_equal_to_candidate": false,
+      "next_id_token": 58,
+      "window": "visible",
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      },
+      "emulated_guest_ms": 150096,
+      "index_order_ids": [
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57
+      ],
+      "index_order_keys": [
+        "R016",
+        "R017",
+        "R018",
+        "R019",
+        "R020",
+        "R021",
+        "R022",
+        "R023",
+        "R024",
+        "R025",
+        "R026",
+        "R027",
+        "R028",
+        "R029",
+        "R030",
+        "R031",
+        "R032",
+        "R033",
+        "R034",
+        "R035",
+        "R036",
+        "R037",
+        "R038",
+        "R039",
+        "R040",
+        "R041",
+        "R042",
+        "R043",
+        "R044",
+        "R045",
+        "R046",
+        "R047",
+        "R048",
+        "R049",
+        "R050",
+        "R051",
+        "R052",
+        "R053",
+        "R054",
+        "R055",
+        "R056"
+      ]
+    },
+    {
+      "trial": "life-del-middle-42",
+      "kind": "delete",
+      "candidate_sha256": "e15bb51a6954d87353e3c639bd6b34876727635d8195e3e48ff3ef8a1bf97072",
+      "records": 41,
+      "data_sort_ordinals": [
+        1
+      ],
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        19,
+        22,
+        0,
+        0
+      ],
+      "routes": {
+        "p0g0": "52303334010000000000",
+        "p0g1": "sentinel"
+      },
+      "routes_match_terminal_field_prefix": {
+        "p0g0": true
+      },
+      "size": 8192,
+      "sha256": "4df2109ef14dacd62a24db3ce2831378d32ae9ca811ab5aba44f3902fb811af1",
+      "saved_equal_to_candidate": false,
+      "next_id_token": 58,
+      "window": "visible",
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      },
+      "emulated_guest_ms": 152636,
+      "index_order_ids": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57
+      ],
+      "index_order_keys": [
+        "F7Q9",
+        "R016",
+        "R017",
+        "R018",
+        "R019",
+        "R021",
+        "R022",
+        "R023",
+        "R024",
+        "R025",
+        "R026",
+        "R027",
+        "R028",
+        "R029",
+        "R030",
+        "R031",
+        "R032",
+        "R033",
+        "R034",
+        "R035",
+        "R036",
+        "R037",
+        "R038",
+        "R039",
+        "R040",
+        "R041",
+        "R042",
+        "R043",
+        "R044",
+        "R045",
+        "R046",
+        "R047",
+        "R048",
+        "R049",
+        "R050",
+        "R051",
+        "R052",
+        "R053",
+        "R054",
+        "R055",
+        "R056"
+      ]
+    },
+    {
+      "trial": "life-del-page-102-resort",
+      "kind": "sort",
+      "candidate_sha256": "2c25d0ad257c9a59c4042e50298005e98b9ab7514073b81cecdd5b5086819ce8",
+      "records": 80,
+      "data_sort_ordinals": [
+        1
+      ],
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        20,
+        20,
+        40,
+        0
+      ],
+      "routes": {
+        "p0g0": "52303334010000000000",
+        "p0g1": "52303534010000000000",
+        "p0g2": "sentinel"
+      },
+      "routes_match_terminal_field_prefix": {
+        "p0g0": true,
+        "p0g1": true
+      },
+      "size": 8192,
+      "sha256": "2c25d0ad257c9a59c4042e50298005e98b9ab7514073b81cecdd5b5086819ce8",
+      "saved_equal_to_candidate": true,
+      "next_id_token": 96,
+      "window": "visible",
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      },
+      "emulated_guest_ms": 155570,
+      "index_order_ids_sample": {
+        "first": [
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25
+        ],
+        "last": [
+          86,
+          87,
+          88,
+          89,
+          90,
+          91,
+          92,
+          93,
+          94,
+          95
+        ]
+      },
+      "index_order_keys_sample": {
+        "first": [
+          "F7Q9",
+          "R016",
+          "R017",
+          "R018",
+          "R019"
+        ],
+        "last": [
+          "R090",
+          "R091",
+          "R092",
+          "R093",
+          "R094"
+        ]
+      }
+    },
+    {
+      "trial": "life-del-page-102",
+      "kind": "delete",
+      "candidate_sha256": "aa02b34b5e384e77253773db9770dae9083c1131269c4c05fa03522a894b015b",
+      "records": 80,
+      "data_sort_ordinals": [
+        1
+      ],
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        20,
+        20,
+        40,
+        0
+      ],
+      "routes": {
+        "p0g0": "52303334010000000000",
+        "p0g1": "52303534010000000000",
+        "p0g2": "sentinel"
+      },
+      "routes_match_terminal_field_prefix": {
+        "p0g0": true,
+        "p0g1": true
+      },
+      "size": 8192,
+      "sha256": "2c25d0ad257c9a59c4042e50298005e98b9ab7514073b81cecdd5b5086819ce8",
+      "saved_equal_to_candidate": false,
+      "next_id_token": 96,
+      "window": "visible",
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      },
+      "emulated_guest_ms": 205116,
+      "index_order_ids_sample": {
+        "first": [
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25
+        ],
+        "last": [
+          86,
+          87,
+          88,
+          89,
+          90,
+          91,
+          92,
+          93,
+          94,
+          95
+        ]
+      },
+      "index_order_keys_sample": {
+        "first": [
+          "F7Q9",
+          "R016",
+          "R017",
+          "R018",
+          "R019"
+        ],
+        "last": [
+          "R090",
+          "R091",
+          "R092",
+          "R093",
+          "R094"
+        ]
+      }
+    },
+    {
+      "trial": "life-edit-key-42",
+      "kind": "edit-key",
+      "candidate_sha256": "e15bb51a6954d87353e3c639bd6b34876727635d8195e3e48ff3ef8a1bf97072",
+      "records": 42,
+      "data_sort_ordinals": [
+        1
+      ],
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        19,
+        23,
+        0,
+        0
+      ],
+      "routes": {
+        "p0g0": "52303334010000000000",
+        "p0g1": "sentinel"
+      },
+      "routes_match_terminal_field_prefix": {
+        "p0g0": true
+      },
+      "size": 8192,
+      "sha256": "2051ffdcb06cf4c8f8a5a456858529482f7375935ac3f655658f714c1d44a9c2",
+      "saved_equal_to_candidate": false,
+      "next_id_token": 58,
+      "window": "visible",
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      },
+      "emulated_guest_ms": 152264,
+      "index_order_ids": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        21
+      ],
+      "index_order_keys": [
+        "F7Q9",
+        "R016",
+        "R017",
+        "R018",
+        "R019",
+        "R021",
+        "R022",
+        "R023",
+        "R024",
+        "R025",
+        "R026",
+        "R027",
+        "R028",
+        "R029",
+        "R030",
+        "R031",
+        "R032",
+        "R033",
+        "R034",
+        "R035",
+        "R036",
+        "R037",
+        "R038",
+        "R039",
+        "R040",
+        "R041",
+        "R042",
+        "R043",
+        "R044",
+        "R045",
+        "R046",
+        "R047",
+        "R048",
+        "R049",
+        "R050",
+        "R051",
+        "R052",
+        "R053",
+        "R054",
+        "R055",
+        "R056",
+        "Z999"
+      ]
+    },
+    {
+      "trial": "life-edit-nonkey-carmaint",
+      "kind": "edit-nonkey",
+      "candidate_sha256": "9bb0a90ef9cadd2e61682ce67dd97753c4a3199d18e45b1500ba9a132d704780",
+      "records": 6,
+      "data_sort_ordinals": [
+        3,
+        1
+      ],
+      "index_pages": [
+        9
+      ],
+      "data_pages": [
+        8
+      ],
+      "group_occupancy": [
+        6,
+        0,
+        0,
+        0
+      ],
+      "routes": {
+        "p0g0": "sentinel"
+      },
+      "routes_match_terminal_field_prefix": {},
+      "size": 14336,
+      "sha256": "375bc3bf53bda8f9bf130a3023ebd51992008a3fe244527013fce09e562e293c",
+      "saved_equal_to_candidate": false,
+      "next_id_token": 22,
+      "window": "visible",
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      },
+      "emulated_guest_ms": 150608,
+      "index_order_ids": [
+        17,
+        19,
+        20,
+        21,
+        18,
+        16
+      ],
+      "index_order_keys": [
+        [
+          "",
+          "",
+          "ALFA2",
+          "BAY2",
+          "",
+          "",
+          ""
+        ],
+        [
+          "01022026",
+          "100",
+          "CASEA",
+          "NEW1",
+          "ONE",
+          "9",
+          "2"
+        ],
+        [
+          "11052026",
+          "20",
+          "CASEB",
+          "SVC2",
+          "TWO",
+          "10",
+          "10"
+        ],
+        [
+          "12312026",
+          "9",
+          "CASEZ",
+          "SVC3",
+          "ZZZ",
+          "100",
+          "100"
+        ],
+        [
+          "",
+          "",
+          "MIKE7Q9",
+          "CCC3",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          "ZULU7Q9",
+          "SHOP7Q9",
+          "",
+          "",
+          ""
+        ]
+      ]
+    },
+    {
+      "trial": "sort-101",
+      "kind": "sort",
+      "candidate_sha256": "f03cd8a1db4f43a9e878f23791f2e5542b2b8b65678f2912e09eafa99400dbfb",
+      "records": 101,
+      "data_sort_ordinals": [
+        1
+      ],
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        20,
+        20,
+        20,
+        41
+      ],
+      "routes": {
+        "p0g0": "52303334010000000000",
+        "p0g1": "52303534010000000000",
+        "p0g2": "52303734010000000000",
+        "p0g3": "sentinel"
+      },
+      "routes_match_terminal_field_prefix": {
+        "p0g0": true,
+        "p0g1": true,
+        "p0g2": true
+      },
+      "size": 8192,
+      "sha256": "84cc67ecf498ebd6d1e78d8de2ae4b5ded70fceed328d3a4c4505ec87c70e0b7",
+      "saved_equal_to_candidate": false,
+      "next_id_token": 117,
+      "window": "visible",
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      },
+      "emulated_guest_ms": 155570,
+      "index_order_ids_sample": {
+        "first": [
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25
+        ],
+        "last": [
+          107,
+          108,
+          109,
+          110,
+          111,
+          112,
+          113,
+          114,
+          115,
+          116
+        ]
+      },
+      "index_order_keys_sample": {
+        "first": [
+          "F7Q9",
+          "R016",
+          "R017",
+          "R018",
+          "R019"
+        ],
+        "last": [
+          "R111",
+          "R112",
+          "R113",
+          "R114",
+          "R115"
+        ]
+      }
+    },
+    {
+      "trial": "sort-102",
+      "kind": "sort",
+      "candidate_sha256": "4869641277c9ad0a1988db56a971d0d08080af8ee8d95946f908c64e022fc5d2",
+      "records": 102,
+      "data_sort_ordinals": [
+        1
+      ],
+      "index_pages": [
+        7,
+        8
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        20,
+        20,
+        20,
+        20,
+        22,
+        0,
+        0,
+        0
+      ],
+      "routes": {
+        "p0g0": "52303334010000000000",
+        "p0g1": "52303534010000000000",
+        "p0g2": "52303734010000000000",
+        "p0g3": "52303934010000000000",
+        "p1g0": "sentinel"
+      },
+      "routes_match_terminal_field_prefix": {
+        "p0g0": true,
+        "p0g1": true,
+        "p0g2": true,
+        "p0g3": true
+      },
+      "size": 9216,
+      "sha256": "aa02b34b5e384e77253773db9770dae9083c1131269c4c05fa03522a894b015b",
+      "saved_equal_to_candidate": false,
+      "next_id_token": 118,
+      "window": "visible",
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      },
+      "emulated_guest_ms": 155570,
+      "index_order_ids_sample": {
+        "first": [
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25
+        ],
+        "last": [
+          108,
+          109,
+          110,
+          111,
+          112,
+          113,
+          114,
+          115,
+          116,
+          117
+        ]
+      },
+      "index_order_keys_sample": {
+        "first": [
+          "F7Q9",
+          "R016",
+          "R017",
+          "R018",
+          "R019"
+        ],
+        "last": [
+          "R112",
+          "R113",
+          "R114",
+          "R115",
+          "R116"
+        ]
+      }
+    },
+    {
+      "trial": "sort-22",
+      "kind": "sort",
+      "candidate_sha256": "ceaab503762e6ec35b0d543f36d7bb5c355c1e887c42bae4ccbc08d52149ca0b",
+      "records": 22,
+      "data_sort_ordinals": [
+        1
+      ],
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        22,
+        0,
+        0,
+        0
+      ],
+      "routes": {
+        "p0g0": "sentinel"
+      },
+      "routes_match_terminal_field_prefix": {},
+      "size": 8192,
+      "sha256": "8bfb2d715d60bc809f37f8c7803b7f3f0b4fb778ccbdf849a3cadbeb6239a0be",
+      "saved_equal_to_candidate": false,
+      "next_id_token": 38,
+      "window": "visible",
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      },
+      "emulated_guest_ms": 155570,
+      "index_order_ids": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37
+      ],
+      "index_order_keys": [
+        "F7Q9",
+        "R016",
+        "R017",
+        "R018",
+        "R019",
+        "R020",
+        "R021",
+        "R022",
+        "R023",
+        "R024",
+        "R025",
+        "R026",
+        "R027",
+        "R028",
+        "R029",
+        "R030",
+        "R031",
+        "R032",
+        "R033",
+        "R034",
+        "R035",
+        "R036"
+      ]
+    },
+    {
+      "trial": "sort-41",
+      "kind": "sort",
+      "candidate_sha256": "38363d67613eafb97f48beafac6e0bb5258d8fc2e5b5a7feefd728722e1db5fc",
+      "records": 41,
+      "data_sort_ordinals": [
+        1
+      ],
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        41,
+        0,
+        0,
+        0
+      ],
+      "routes": {
+        "p0g0": "sentinel"
+      },
+      "routes_match_terminal_field_prefix": {},
+      "size": 8192,
+      "sha256": "d4b5c5e975c1a66ed3597d82cfec21e2bb6295a93e5261e43ef6ae1a98ebea5c",
+      "saved_equal_to_candidate": false,
+      "next_id_token": 57,
+      "window": "visible",
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      },
+      "emulated_guest_ms": 155570,
+      "index_order_ids": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56
+      ],
+      "index_order_keys": [
+        "F7Q9",
+        "R016",
+        "R017",
+        "R018",
+        "R019",
+        "R020",
+        "R021",
+        "R022",
+        "R023",
+        "R024",
+        "R025",
+        "R026",
+        "R027",
+        "R028",
+        "R029",
+        "R030",
+        "R031",
+        "R032",
+        "R033",
+        "R034",
+        "R035",
+        "R036",
+        "R037",
+        "R038",
+        "R039",
+        "R040",
+        "R041",
+        "R042",
+        "R043",
+        "R044",
+        "R045",
+        "R046",
+        "R047",
+        "R048",
+        "R049",
+        "R050",
+        "R051",
+        "R052",
+        "R053",
+        "R054",
+        "R055"
+      ]
+    },
+    {
+      "trial": "sort-42-asc",
+      "kind": "sort",
+      "candidate_sha256": "3e4f75afec6933f806da9b8e04e4ee5a416b2cea76546d8d86f546412d4441d3",
+      "records": 42,
+      "data_sort_ordinals": [
+        1
+      ],
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        20,
+        22,
+        0,
+        0
+      ],
+      "routes": {
+        "p0g0": "52303334010000000000",
+        "p0g1": "sentinel"
+      },
+      "routes_match_terminal_field_prefix": {
+        "p0g0": true
+      },
+      "size": 8192,
+      "sha256": "e15bb51a6954d87353e3c639bd6b34876727635d8195e3e48ff3ef8a1bf97072",
+      "saved_equal_to_candidate": false,
+      "next_id_token": 58,
+      "window": "visible",
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      },
+      "emulated_guest_ms": 155570,
+      "index_order_ids": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57
+      ],
+      "index_order_keys": [
+        "F7Q9",
+        "R016",
+        "R017",
+        "R018",
+        "R019",
+        "R020",
+        "R021",
+        "R022",
+        "R023",
+        "R024",
+        "R025",
+        "R026",
+        "R027",
+        "R028",
+        "R029",
+        "R030",
+        "R031",
+        "R032",
+        "R033",
+        "R034",
+        "R035",
+        "R036",
+        "R037",
+        "R038",
+        "R039",
+        "R040",
+        "R041",
+        "R042",
+        "R043",
+        "R044",
+        "R045",
+        "R046",
+        "R047",
+        "R048",
+        "R049",
+        "R050",
+        "R051",
+        "R052",
+        "R053",
+        "R054",
+        "R055",
+        "R056"
+      ]
+    },
+    {
+      "trial": "sort-42-desc",
+      "kind": "sort",
+      "candidate_sha256": "da5a12943edaecfd48c4cac287173a0f9eb0affa364f02d882cde0891330f6f3",
+      "records": 42,
+      "data_sort_ordinals": [
+        1
+      ],
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        21,
+        21,
+        0,
+        0
+      ],
+      "routes": {
+        "p0g0": "52303335010000000000",
+        "p0g1": "sentinel"
+      },
+      "routes_match_terminal_field_prefix": {
+        "p0g0": true
+      },
+      "size": 8192,
+      "sha256": "47d25e6c1398053de1b732dd5acad571e61551399cbdf7fa450de7903c2e543e",
+      "saved_equal_to_candidate": false,
+      "next_id_token": 58,
+      "window": "visible",
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      },
+      "emulated_guest_ms": 155570,
+      "index_order_ids": [
+        16,
+        57,
+        56,
+        55,
+        54,
+        53,
+        52,
+        51,
+        50,
+        49,
+        48,
+        47,
+        46,
+        45,
+        44,
+        43,
+        42,
+        41,
+        40,
+        39,
+        38,
+        37,
+        36,
+        35,
+        34,
+        33,
+        32,
+        31,
+        30,
+        29,
+        28,
+        27,
+        26,
+        25,
+        24,
+        23,
+        22,
+        21,
+        20,
+        19,
+        18,
+        17
+      ],
+      "index_order_keys": [
+        "F7Q9",
+        "R016",
+        "R017",
+        "R018",
+        "R019",
+        "R020",
+        "R021",
+        "R022",
+        "R023",
+        "R024",
+        "R025",
+        "R026",
+        "R027",
+        "R028",
+        "R029",
+        "R030",
+        "R031",
+        "R032",
+        "R033",
+        "R034",
+        "R035",
+        "R036",
+        "R037",
+        "R038",
+        "R039",
+        "R040",
+        "R041",
+        "R042",
+        "R043",
+        "R044",
+        "R045",
+        "R046",
+        "R047",
+        "R048",
+        "R049",
+        "R050",
+        "R051",
+        "R052",
+        "R053",
+        "R054",
+        "R055",
+        "R056"
+      ]
+    },
+    {
+      "trial": "sort-42-zigzag",
+      "kind": "sort",
+      "candidate_sha256": "8cc090ebdb76d9b84578a629569738da644873dedf613afc96d22e6098c289af",
+      "records": 42,
+      "data_sort_ordinals": [
+        1
+      ],
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        20,
+        22,
+        0,
+        0
+      ],
+      "routes": {
+        "p0g0": "52303334010000000000",
+        "p0g1": "sentinel"
+      },
+      "routes_match_terminal_field_prefix": {
+        "p0g0": true
+      },
+      "size": 8192,
+      "sha256": "e1ccdb3e9b602e155e253d8cb1347ba07416ca18ac13c72abba34289b84174fb",
+      "saved_equal_to_candidate": false,
+      "next_id_token": 58,
+      "window": "visible",
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      },
+      "emulated_guest_ms": 155570,
+      "index_order_ids": [
+        16,
+        17,
+        19,
+        21,
+        23,
+        25,
+        27,
+        29,
+        31,
+        33,
+        35,
+        37,
+        39,
+        41,
+        43,
+        45,
+        47,
+        49,
+        51,
+        53,
+        55,
+        57,
+        56,
+        54,
+        52,
+        50,
+        48,
+        46,
+        44,
+        42,
+        40,
+        38,
+        36,
+        34,
+        32,
+        30,
+        28,
+        26,
+        24,
+        22,
+        20,
+        18
+      ],
+      "index_order_keys": [
+        "F7Q9",
+        "R016",
+        "R017",
+        "R018",
+        "R019",
+        "R020",
+        "R021",
+        "R022",
+        "R023",
+        "R024",
+        "R025",
+        "R026",
+        "R027",
+        "R028",
+        "R029",
+        "R030",
+        "R031",
+        "R032",
+        "R033",
+        "R034",
+        "R035",
+        "R036",
+        "R037",
+        "R038",
+        "R039",
+        "R040",
+        "R041",
+        "R042",
+        "R043",
+        "R044",
+        "R045",
+        "R046",
+        "R047",
+        "R048",
+        "R049",
+        "R050",
+        "R051",
+        "R052",
+        "R053",
+        "R054",
+        "R055",
+        "R056"
+      ]
+    },
+    {
+      "trial": "sort-85-desc",
+      "kind": "sort",
+      "candidate_sha256": "94fc1823dd30290baef217d98e8f06518a40f2a99402da42ef51d0e2c5ec87de",
+      "records": 85,
+      "data_sort_ordinals": [
+        1
+      ],
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        22,
+        21,
+        21,
+        21
+      ],
+      "routes": {
+        "p0g0": "52303336010000000000",
+        "p0g1": "52303537010000000000",
+        "p0g2": "52303738010000000000",
+        "p0g3": "sentinel"
+      },
+      "routes_match_terminal_field_prefix": {
+        "p0g0": true,
+        "p0g1": true,
+        "p0g2": true
+      },
+      "size": 8192,
+      "sha256": "9d1ed2516ceec0a98c8ec5839cde1f6f7b91ea513b9564e3ad8a45cb5a15d492",
+      "saved_equal_to_candidate": false,
+      "next_id_token": 101,
+      "window": "visible",
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      },
+      "emulated_guest_ms": 155570,
+      "index_order_ids_sample": {
+        "first": [
+          16,
+          100,
+          99,
+          98,
+          97,
+          96,
+          95,
+          94,
+          93,
+          92
+        ],
+        "last": [
+          26,
+          25,
+          24,
+          23,
+          22,
+          21,
+          20,
+          19,
+          18,
+          17
+        ]
+      },
+      "index_order_keys_sample": {
+        "first": [
+          "F7Q9",
+          "R016",
+          "R017",
+          "R018",
+          "R019"
+        ],
+        "last": [
+          "R095",
+          "R096",
+          "R097",
+          "R098",
+          "R099"
+        ]
+      }
+    },
+    {
+      "trial": "sort-clear-order-42",
+      "kind": "sort-clear",
+      "candidate_sha256": "47d25e6c1398053de1b732dd5acad571e61551399cbdf7fa450de7903c2e543e",
+      "records": 42,
+      "data_sort_ordinals": [],
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        41,
+        1,
+        0,
+        0
+      ],
+      "routes": {
+        "p0g0": "sentinel",
+        "p0g1": "sentinel"
+      },
+      "routes_match_terminal_field_prefix": {},
+      "size": 8192,
+      "sha256": "a80835cf0043380bcfc389932a886a13d962171f02ac340d8dc57e0b649a4ff6",
+      "saved_equal_to_candidate": false,
+      "next_id_token": 58,
+      "window": "visible",
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      },
+      "emulated_guest_ms": 154248,
+      "index_order_ids": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57
+      ],
+      "index_order_keys": [
+        "F7Q9",
+        "R056",
+        "R055",
+        "R054",
+        "R053",
+        "R052",
+        "R051",
+        "R050",
+        "R049",
+        "R048",
+        "R047",
+        "R046",
+        "R045",
+        "R044",
+        "R043",
+        "R042",
+        "R041",
+        "R040",
+        "R039",
+        "R038",
+        "R037",
+        "R036",
+        "R035",
+        "R034",
+        "R033",
+        "R032",
+        "R031",
+        "R030",
+        "R029",
+        "R028",
+        "R027",
+        "R026",
+        "R025",
+        "R024",
+        "R023",
+        "R022",
+        "R021",
+        "R020",
+        "R019",
+        "R018",
+        "R017",
+        "R016"
+      ]
+    },
+    {
+      "trial": "sort-duplicates-all",
+      "kind": "sort",
+      "candidate_sha256": "356cb69d01c394deaf06816007df22aacab29092937bf3d80d4bc96c176b0337",
+      "records": 42,
+      "data_sort_ordinals": [
+        1
+      ],
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        21,
+        21,
+        0,
+        0
+      ],
+      "routes": {
+        "p0g0": "4455504c010000000000",
+        "p0g1": "sentinel"
+      },
+      "routes_match_terminal_field_prefix": {
+        "p0g0": true
+      },
+      "size": 8192,
+      "sha256": "9c8620ee7b9aafeaddd6bc7caf78a4edba214e53e6d3f206394087e03e2526bc",
+      "saved_equal_to_candidate": false,
+      "next_id_token": 58,
+      "window": "visible",
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      },
+      "emulated_guest_ms": 155570,
+      "index_order_ids": [
+        57,
+        56,
+        55,
+        54,
+        53,
+        52,
+        51,
+        50,
+        49,
+        48,
+        47,
+        46,
+        45,
+        44,
+        43,
+        42,
+        41,
+        40,
+        39,
+        38,
+        37,
+        36,
+        35,
+        34,
+        33,
+        32,
+        31,
+        30,
+        29,
+        28,
+        27,
+        26,
+        25,
+        24,
+        23,
+        22,
+        21,
+        20,
+        19,
+        18,
+        17,
+        16
+      ],
+      "index_order_keys": [
+        "DUPL",
+        "DUPL",
+        "DUPL",
+        "DUPL",
+        "DUPL",
+        "DUPL",
+        "DUPL",
+        "DUPL",
+        "DUPL",
+        "DUPL",
+        "DUPL",
+        "DUPL",
+        "DUPL",
+        "DUPL",
+        "DUPL",
+        "DUPL",
+        "DUPL",
+        "DUPL",
+        "DUPL",
+        "DUPL",
+        "DUPL",
+        "DUPL",
+        "DUPL",
+        "DUPL",
+        "DUPL",
+        "DUPL",
+        "DUPL",
+        "DUPL",
+        "DUPL",
+        "DUPL",
+        "DUPL",
+        "DUPL",
+        "DUPL",
+        "DUPL",
+        "DUPL",
+        "DUPL",
+        "DUPL",
+        "DUPL",
+        "DUPL",
+        "DUPL",
+        "DUPL",
+        "DUPL"
+      ]
+    },
+    {
+      "trial": "sort-idempotent-42",
+      "kind": "sort",
+      "candidate_sha256": "47d25e6c1398053de1b732dd5acad571e61551399cbdf7fa450de7903c2e543e",
+      "records": 42,
+      "data_sort_ordinals": [
+        1
+      ],
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        21,
+        21,
+        0,
+        0
+      ],
+      "routes": {
+        "p0g0": "52303335010000000000",
+        "p0g1": "sentinel"
+      },
+      "routes_match_terminal_field_prefix": {
+        "p0g0": true
+      },
+      "size": 8192,
+      "sha256": "47d25e6c1398053de1b732dd5acad571e61551399cbdf7fa450de7903c2e543e",
+      "saved_equal_to_candidate": true,
+      "next_id_token": 58,
+      "window": "visible",
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      },
+      "emulated_guest_ms": 155570,
+      "index_order_ids": [
+        16,
+        57,
+        56,
+        55,
+        54,
+        53,
+        52,
+        51,
+        50,
+        49,
+        48,
+        47,
+        46,
+        45,
+        44,
+        43,
+        42,
+        41,
+        40,
+        39,
+        38,
+        37,
+        36,
+        35,
+        34,
+        33,
+        32,
+        31,
+        30,
+        29,
+        28,
+        27,
+        26,
+        25,
+        24,
+        23,
+        22,
+        21,
+        20,
+        19,
+        18,
+        17
+      ],
+      "index_order_keys": [
+        "F7Q9",
+        "R016",
+        "R017",
+        "R018",
+        "R019",
+        "R020",
+        "R021",
+        "R022",
+        "R023",
+        "R024",
+        "R025",
+        "R026",
+        "R027",
+        "R028",
+        "R029",
+        "R030",
+        "R031",
+        "R032",
+        "R033",
+        "R034",
+        "R035",
+        "R036",
+        "R037",
+        "R038",
+        "R039",
+        "R040",
+        "R041",
+        "R042",
+        "R043",
+        "R044",
+        "R045",
+        "R046",
+        "R047",
+        "R048",
+        "R049",
+        "R050",
+        "R051",
+        "R052",
+        "R053",
+        "R054",
+        "R055",
+        "R056"
+      ]
+    },
+    {
+      "trial": "sort-idempotent-asc-42",
+      "kind": "sort",
+      "candidate_sha256": "e15bb51a6954d87353e3c639bd6b34876727635d8195e3e48ff3ef8a1bf97072",
+      "records": 42,
+      "data_sort_ordinals": [
+        1
+      ],
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        20,
+        22,
+        0,
+        0
+      ],
+      "routes": {
+        "p0g0": "52303334010000000000",
+        "p0g1": "sentinel"
+      },
+      "routes_match_terminal_field_prefix": {
+        "p0g0": true
+      },
+      "size": 8192,
+      "sha256": "e15bb51a6954d87353e3c639bd6b34876727635d8195e3e48ff3ef8a1bf97072",
+      "saved_equal_to_candidate": true,
+      "next_id_token": 58,
+      "window": "visible",
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      },
+      "emulated_guest_ms": 155570,
+      "index_order_ids": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57
+      ],
+      "index_order_keys": [
+        "F7Q9",
+        "R016",
+        "R017",
+        "R018",
+        "R019",
+        "R020",
+        "R021",
+        "R022",
+        "R023",
+        "R024",
+        "R025",
+        "R026",
+        "R027",
+        "R028",
+        "R029",
+        "R030",
+        "R031",
+        "R032",
+        "R033",
+        "R034",
+        "R035",
+        "R036",
+        "R037",
+        "R038",
+        "R039",
+        "R040",
+        "R041",
+        "R042",
+        "R043",
+        "R044",
+        "R045",
+        "R046",
+        "R047",
+        "R048",
+        "R049",
+        "R050",
+        "R051",
+        "R052",
+        "R053",
+        "R054",
+        "R055",
+        "R056"
+      ]
+    },
+    {
+      "trial": "sort-mixed",
+      "kind": "sort",
+      "candidate_sha256": "6e73868d1ae4ec7d96190268d7c5b3153f91ab3ceda8d8fa8142cd567adbc82c",
+      "records": 21,
+      "data_sort_ordinals": [
+        1
+      ],
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        21,
+        0,
+        0,
+        0
+      ],
+      "routes": {
+        "p0g0": "sentinel"
+      },
+      "routes_match_terminal_field_prefix": {},
+      "size": 8192,
+      "sha256": "76ea5235610036fe2fce4189c755dfc4b15f82b5f0ae4650a0bf336014794e88",
+      "saved_equal_to_candidate": false,
+      "next_id_token": 37,
+      "window": "visible",
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      },
+      "emulated_guest_ms": 155570,
+      "index_order_ids": [
+        26,
+        30,
+        20,
+        17,
+        33,
+        28,
+        23,
+        35,
+        31,
+        24,
+        18,
+        32,
+        21,
+        34,
+        27,
+        16,
+        36,
+        25,
+        29,
+        19,
+        22
+      ],
+      "index_order_keys": [
+        "aardvark",
+        "Alpha",
+        "ALPHA",
+        "alpha",
+        "beta",
+        "BETA",
+        "Beta",
+        "DUPL",
+        "DUPL",
+        "DUPL",
+        "DUPL",
+        "R019",
+        "R020",
+        "R021",
+        "R022",
+        "R023",
+        "R024",
+        "R025",
+        "R026",
+        "ZOO",
+        "zz"
+      ]
+    },
+    {
+      "trial": "sort-prefix-all",
+      "kind": "sort",
+      "candidate_sha256": "852c2b68b431b986cd9044eb1d5a9210e1bb5389086f309de5d1b8381b333b5b",
+      "records": 42,
+      "data_sort_ordinals": [
+        1
+      ],
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        20,
+        22,
+        0,
+        0
+      ],
+      "routes": {
+        "p0g0": "50524531390100000000",
+        "p0g1": "sentinel"
+      },
+      "routes_match_terminal_field_prefix": {
+        "p0g0": true
+      },
+      "size": 8192,
+      "sha256": "17bbea7d4335f6a92fa95d99bfdfb8aa8f6d65667166fcc2ece744d55c1c2b7b",
+      "saved_equal_to_candidate": false,
+      "next_id_token": 58,
+      "window": "visible",
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      },
+      "emulated_guest_ms": 155570,
+      "index_order_ids": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57
+      ],
+      "index_order_keys": [
+        "PRE00",
+        "PRE01",
+        "PRE02",
+        "PRE03",
+        "PRE04",
+        "PRE05",
+        "PRE06",
+        "PRE07",
+        "PRE08",
+        "PRE09",
+        "PRE10",
+        "PRE11",
+        "PRE12",
+        "PRE13",
+        "PRE14",
+        "PRE15",
+        "PRE16",
+        "PRE17",
+        "PRE18",
+        "PRE19",
+        "PRE20",
+        "PRE21",
+        "PRE22",
+        "PRE23",
+        "PRE24",
+        "PRE25",
+        "PRE26",
+        "PRE27",
+        "PRE28",
+        "PRE29",
+        "PRE30",
+        "PRE31",
+        "PRE32",
+        "PRE33",
+        "PRE34",
+        "PRE35",
+        "PRE36",
+        "PRE37",
+        "PRE38",
+        "PRE39",
+        "PRE40",
+        "PRE41"
+      ]
+    }
+  ],
+  "failed_attempts": [
+    {
+      "trial": "sort-41-desc",
+      "kind": "sort-attempt",
+      "reason": "host command timed out after launch; guest shut down and reservation released with reason",
+      "ownership": "verified shutdown; released in registry",
+      "guest_time_ms": null,
+      "guest_time_note": "unknown, not zero",
+      "reservation": "res-287918d0c217"
+    },
+    {
+      "trial": "life-edit-key-42 (first attempt)",
+      "kind": "edit-key",
+      "reason": "harness ValueError: navigate() was nested as a list in the edit action list; replay raised before extraction",
+      "ownership": "verified shutdown; released in registry",
+      "guest_time_ms": null,
+      "guest_time_note": "unknown, not zero",
+      "reservation": "res-ff81e94d717b"
+    }
+  ],
+  "accounting": {
+    "completed_trials": 35,
+    "measured_sessions": 35,
+    "measured_sessions_ms": 5566660,
+    "failed_sessions": 2,
+    "failed_sessions_guest_ms": null,
+    "failed_sessions_guest_time": "unknown, not zero",
+    "recorded_launches": 37,
+    "recorded_guest_ms": 5566660,
+    "prelaunch_conflicts": [
+      {
+        "reason": "port 8806 was exclusively reserved by another campaign; reservation failed before launch and the campaign moved to port 8810",
+        "counted_as_launch": false
+      }
+    ],
+    "fr01c_dialog_reference": {
+      "completed_native_sessions": 9,
+      "recorded_guest_ms": 531984,
+      "source": "docs/evidence/agent-usage/freebuff-dialog-input-001-20261215-completion.json"
+    },
+    "fr01d_reference": {
+      "recorded_launches": 33,
+      "recorded_guest_ms": 2993783,
+      "source": "docs/evidence/fr01d-index-allocation-20261214.json"
+    },
+    "dialog_and_fr01d_combined": {
+      "recorded_launches": 42,
+      "recorded_guest_ms": 3525767
+    },
+    "all_three_combined": {
+      "recorded_launches": 79,
+      "recorded_guest_ms": 9092427
+    },
+    "reservations_held": 0,
+    "unrelated_uncertain_reservation_untouched": true
+  },
+  "publication": {
+    "fixtures": "tests/fixtures/application-generated/filer/qrecord-explicit-sort-*-20261215.fil and qrecord-sorted-*-20261215.fil",
+    "manifest": "tests/fixtures/application-generated/manifest.json",
+    "captures": "website/src/assets/reference/fr01e-filer-index-reconstruction/",
+    "capture_manifest": "website/reference-images.json",
+    "observations": [
+      {
+        "file": "carmaint-built-values.png",
+        "trial": "build-carmaint-values",
+        "demonstrates": "the CARMAINT six-row sorted state after adding the CASE rows through the Add form"
+      },
+      {
+        "file": "find-case-equal.png",
+        "trial": "find-case-equal",
+        "demonstrates": "Find equality count for mixed-case ALPHA"
+      },
+      {
+        "file": "find-range.png",
+        "trial": "find-range",
+        "demonstrates": "Find inclusive range count for R020 to R025"
+      },
+      {
+        "file": "find-carmaint-numeric-ge.png",
+        "trial": "find-carmaint-numeric-ge",
+        "demonstrates": "Find numeric Greater or equal count for Mileage 10"
+      },
+      {
+        "file": "find-carmaint-date-range.png",
+        "trial": "find-carmaint-date-range",
+        "demonstrates": "Find date-mask range count on the CARMAINT example"
+      },
+      {
+        "file": "sorted-add.png",
+        "trial": "life-add-42",
+        "demonstrates": "the saved post-add sorted QRECORD view"
+      }
+    ],
+    "grant": "standing synthetic-research and documentary-image permissions; no commercial media and no personal data"
+  }
+}
