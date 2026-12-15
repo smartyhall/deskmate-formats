@@ -808,3 +808,5 @@ measure in this section, and the conservative fallback covers them.
 Nothing is merged. Branch protection, required check configuration and merge
 authority are unchanged, and the integration decision stays with the independent
 reviewer.
+
+CI-OPT-006 revalidation question: the [selection tiers](../../ci/selection-tiers.md) page records why a documentation-only pull request runs the documentation consumers and the nightly suite still covers the repository.
