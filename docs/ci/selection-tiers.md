@@ -25,12 +25,12 @@ two operating systems and both interpreters.
 | Your diff touches | Category | What runs |
 | --- | --- | --- |
 | only `website/`, `docs/site/` or the two reference workflows | `site-only` | no portable module; REUSE runs in all four contexts |
-| only `docs/**/*.md` that the site does not publish | `documentation-prose` | the documentation-consumer and contract modules (hosted-qualified; currently 24 modules for a prose change on the 179-module inventory) |
+| only `docs/**/*.md` that the site does not publish | `documentation-prose` | the documentation-consumer and contract modules (hosted-qualified; currently 25 modules for a prose change on the 180-module inventory) |
 | only `docs/**/*.md` that the site publishes (`docs/site/page-map.json` `source`) | `documentation-article` | the documentation consumer and contract modules (hosted-qualified); the reference preview and browser-qualification workflows keep their own path-filtered scope |
 | only inert documentary metadata: Markdown under `docs/`, `docs/**/*.json` that no source, tool, site-build or workflow code names, `docs/**/*.license` sidecars and the root `README.md` links | `documentation-metadata` | the documentation consumer and contract modules plus any portable test that reads a changed inert data file (hosted-qualified); JSON consumed by software or build tooling stays outside this rule |
 | only one format group's modules or its own tests, and that group has a **live hosted record** | `format-isolated` | the group's closure plus contract tests — all nine groups listed below are hosted-qualified at the 2026-12-15 qualification |
-| only one format group's modules or its own tests, and that group has **no live hosted record** | `format-isolated` | the whole 179-module inventory; that group's closure is recorded and withheld |
-| anything else | `mixed` / `non-site` | the whole 179-module inventory |
+| only one format group's modules or its own tests, and that group has **no live hosted record** | `format-isolated` | the whole 180-module inventory; that group's closure is recorded and withheld |
+| anything else | `mixed` / `non-site` | the whole 180-module inventory |
 
 A format group can be reduced only after it has a live hosted record. The groups
 whose closure can be derived are `calendar`, `addressbook`, `telecom`, `draw`,
@@ -83,7 +83,11 @@ the existing prose and Draw records against the initial expanded 178-module
 inventory; after PR #308 added one archival research test reader to the
 documentation closures on 179 modules, only the three documentation categories
 were revalidated hosted (PRs #311–#313) while the nine format closures stayed
-unchanged. The
+unchanged. After PR #307 added `tests.portable.test_dos_copy`, the inventory grew
+to 180 modules and every qualified closure gained that module (always selected
+because its computed `spec_from_file_location` load is unresolved); all twelve
+categories, including all nine format groups, were revalidated hosted in PRs
+#316–#327. The
 [procedure](hosted-qualification-procedure.md) says how a record is added;
 [the CI-OPT-006 evidence](../evidence/ci-opt-006-expanded-selective-qualification-20261215.json)
 records the new qualifications and revalidations, while

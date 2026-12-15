@@ -55,10 +55,32 @@ the full-inventory step skipped (11.6 runner minutes, 5.3 elapsed minutes); the
 nine format closures stayed unchanged and were not repeated. Final local checks
 passed: installed-wheel origin verification for 179 modules in inventory and
 reversed order, 55 selection-manifest tests, 81 manifest and workflow tests,
-121 focused CI tests, and 19 of 19 replay cases. Disposable qualification and
-revalidation pull requests #297–#306, #309–#310, #311–#313 and #315 remain open
-drafts for the integration reviewer to close and are not merged; the activation,
-reconciliation and evidence are on
+121 focused CI tests, and 19 of 19 replay cases. The integration reviewer closed disposable qualification and revalidation pull
+requests #297–#306, #309–#310, #311–#313 and #315; their evidence remains
+available and they were not reopened. After PR #307 merged into main at
+`e70f6e7` (head `74f2eb8`), the campaign branch integrated it at `ad1dfb1`,
+resolving conflicts in `PROJECT_STATUS.md` and
+`docs/evidence/agent-usage/README.md` while preserving both CI-OPT-006 and
+DIALOG-INPUT-001. The integrated portable inventory is 180 modules:
+`tests.portable.test_dos_copy` was added and no module was removed. Recomputing
+all twelve qualified closures showed every closure gained only
+`tests.portable.test_dos_copy` (always selected because its computed
+`spec_from_file_location` load is unresolved), so all twelve categories were
+revalidated hosted on frozen base `freebuff/ci-opt-006-qual-base-main307` at
+`ad1dfb1` using disposable draft PRs #316–#327; all four contexts were green,
+manifests valid, 31 deployment-script tests per context and the full-inventory
+step skipped, with 537–1,127 portable tests per context and 119.2 runner
+minutes total. The new Filer fixture and `tools/experimental/dos_copy.py` remain
+non-site/full-suite; `test_filer_sorted_profile.py` remains non-site;
+interaction Markdown remains documentation-prose; `docs/interaction/register.json`
+remains inert documentation-metadata; `docs/research/format-readiness-matrix.json`
+remains non-site. Historical 178-module wave measurements and 179-module main
+#308/metadata-edge measurements remain labeled as historical in the evidence
+JSON. Final local checks on the integrated tree passed: 156 focused tests, 19
+of 19 replay cases, Ruff, repository audit and REUSE lint; the installed-wheel
+origin check remains the historical 179-module result. The twelve new draft PRs
+#316–#327 stay open for the integration reviewer and are not merged; the
+activation, reconciliation and evidence are on
 `freebuff/expanded-selective-ci-qualification-campaign` for independent review.
 The four required context names, branch protection, required checks, action pins,
 nightly full schedule and manual full dispatch are unchanged.

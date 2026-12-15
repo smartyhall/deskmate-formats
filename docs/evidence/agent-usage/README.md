@@ -41,8 +41,9 @@ The initial supplemental receipt contract (schema version 1) includes:
   full-suite bootstrap runs (2,871 tests per context) and wave 2 reduced runs
   (19–54 selected modules, 506–1,094 tests per context) led to earned records and
   wave 3 delivered-record revalidation; a missing Pillow dependency in reduced
-  scopes was fixed and verified, and all qualification/revalidation draft PRs stay
-  open. Runner minutes fell 74.6% and portable test executions 75.0% across the ten
+  scopes was fixed and verified, and the 16 earlier qualification/revalidation
+  draft PRs (#297–#306, #309–#310, #311–#313 and #315) were closed by the
+  integration reviewer and not reopened. Runner minutes fell 74.6% and portable test executions 75.0% across the ten
   new categories in the measured waves. Main including PR #308 was then integrated,
   growing the inventory to 179 modules; only the three documentation closures
   changed (adding `test_archival_research_009`) and those three were revalidated
@@ -55,8 +56,25 @@ The initial supplemental receipt contract (schema version 1) includes:
   49637344484) was green in all four contexts with 23 selected and 156 omitted
   modules, 692 tests per context and the full-inventory step skipped. Local
   installed-wheel origin check qualified 179 modules in both orders; 121 focused
-  CI tests and 19 replay cases passed. 36 successful hosted evidence runs are
-  recorded. Zero emulator or native sessions; no paid review.
+  CI tests and 19 replay cases passed. Main including PR #307 was then merged
+  into the campaign branch at `ad1dfb1` (PR #307 merge `e70f6e7`); conflicts in
+  `PROJECT_STATUS.md` and this README kept both CI-OPT-006 and DIALOG-INPUT-001.
+  The integrated portable inventory is 180 modules: `tests.portable.test_dos_copy`
+  was added and no module was removed. Every qualified closure gained only that
+  module (always selected because its computed `spec_from_file_location` load is
+  unresolved), so all twelve categories were revalidated hosted on frozen base
+  `freebuff/ci-opt-006-qual-base-main307` in draft PRs #316–#327 (20–55 selected
+  modules, 537–1,127 tests per context; all four contexts green, manifests valid,
+  full-inventory step skipped; 119.2 runner minutes, 72.0 elapsed minutes). The
+  new Filer fixture and `tools/experimental/dos_copy.py` remain non-site;
+  `test_filer_sorted_profile.py` remains non-site; interaction Markdown remains
+  documentation-prose; `docs/interaction/register.json` remains inert
+  documentation-metadata; `docs/research/format-readiness-matrix.json` stays
+  non-site. Local 180-module tree checks passed: 156 focused tests, 19 of 19
+  replay cases, Ruff, repository audit and REUSE lint; the installed-wheel origin
+  check remains the historical 179-module result. Historical 178/179-module
+  measurements remain distinct. 48 successful hosted evidence runs are recorded.
+  Zero emulator or native sessions; no paid review.
 
 - [DIALOG-INPUT-001 completion](freebuff-dialog-input-001-20261215-completion.json)
   — receipt for the [native dialog input campaign](../../research/dialog-input-001-20261215.md).

@@ -8,7 +8,7 @@
   "observed_at_note": "Host date 2026-12-15; the exact UTC instant is not exposed to agent tools.",
   "git_revision": null,
   "git_revision_note": "The receipt ships with the commit it describes; the branch freebuff/expanded-selective-ci-qualification-campaign and its review pull request carry the exact head.",
-  "execution_mode": "native desktop agent; dedicated Git worktree; ten disposable stacked draft qualification pull requests plus two initial revalidation draft pull requests, three post-main308 revalidation draft pull requests and one metadata scanner edge revalidation draft pull request whose ordinary pull-request workflows ran hosted; one isolated virtual environment on the system temp volume for local installed-wheel origin verification; no emulator, no native application, no host input injection, no MCP server, no workflow dispatch and no paid review",
+  "execution_mode": "native desktop agent; dedicated Git worktree; ten disposable stacked draft qualification pull requests plus two initial revalidation draft pull requests, three post-main308 revalidation draft pull requests, one metadata scanner edge revalidation draft pull request and twelve post-main307 revalidation draft pull requests whose ordinary pull-request workflows ran hosted; one isolated virtual environment on the system temp volume for local installed-wheel origin verification; no emulator, no native application, no host input injection, no MCP server, no workflow dispatch and no paid review",
   "model": null,
   "reasoning_effort": null,
   "model_note": "Not exposed to agent tools. No paid provider was connected, no credits purchased and no reset redeemed.",
@@ -17,9 +17,9 @@
     "version": "gh CLI 2.103.3; run logs retained privately for the duration of the campaign",
     "detail": "Hosted inventories, per-context test counts, step conclusions and timings are preserved in docs/evidence/ci-opt-006-expanded-selective-qualification-20261215.json, extracted from downloaded ci-selection-manifest artifacts and run logs."
   },
-  "coverage": "Expanded selective CI qualification: documentation-article tier, bounded inert documentation-metadata tier, the remaining eight isolated format groups, provisional bootstrap, delivered-record wave-3 revalidation, revalidation of existing documentation-prose and Draw selections on the initial 178-module inventory, reconciliation of main including PR #308 on the 179-module inventory, hardened indirect metadata consumer scanning including wildcard patterns without an explicit JSON extension and repository-root directory enumeration, hosted revalidation of the three affected documentation categories, and hosted metadata edge revalidation.",
+  "coverage": "Expanded selective CI qualification: documentation-article tier, bounded inert documentation-metadata tier, the remaining eight isolated format groups, provisional bootstrap, delivered-record wave-3 revalidation, revalidation of existing documentation-prose and Draw selections on the initial 178-module inventory, reconciliation of main including PR #308 on the 179-module inventory, hardened indirect metadata consumer scanning including wildcard patterns without an explicit JSON extension and repository-root directory enumeration, hosted revalidation of the three affected documentation categories, and hosted metadata edge revalidation. Integration of main PR #307 (DIALOG-INPUT-001) at ad1dfb1 with conflict resolution preserving both CI-OPT-006 and DIALOG-INPUT-001, recomputation of the 180-module portable inventory and all twelve qualified closures, review of the new Filer test, fixture, DOS copy tooling and interaction documentation classifications, and hosted revalidation of all twelve categories in PRs #316-#327.",
   "attribution_limits": "One host and CPython 3.13 locally; the Python 3.14 and Ubuntu legs are hosted only. The full selected closures were executed hosted in all four required contexts; local checks covered the installed-wheel origin inventory and classifier tests/replay. No laboratory, emulator, native application or private evidence store was used.",
-  "status": "campaign complete on a review branch: 10 new hosted qualification records, existing prose and Draw revalidated, workflow Pillow fix verified, main #308 integrated and three affected documentation categories revalidated on 179 modules, metadata consumer scan hardened for wildcard patterns without an explicit JSON extension and repository-root directory enumeration, metadata edge revalidation PR #315 run 49637344484 green, report, evidence and status written; qualification and revalidation pull requests #297-#306, #309-#310, #311-#313 and #315 left open as drafts and not merged; review pull request not self-merged",
+  "status": "campaign complete on a review branch: 10 new hosted qualification records, existing prose and Draw revalidated, workflow Pillow fix verified, main #308 integrated and three affected documentation categories revalidated on 179 modules, metadata consumer scan hardened for wildcard patterns without an explicit JSON extension and repository-root directory enumeration, metadata edge revalidation PR #315 run 49637344484 green, main PR #307 integrated at ad1dfb1 on a 180-module inventory, all twelve qualified closures changed only by adding tests.portable.test_dos_copy and all twelve were revalidated hosted in draft PRs #316-#327 with all four contexts green, report, evidence and status written; the 16 earlier disposable qualification/revalidation pull requests (#297-#306, #309-#310, #311-#313 and #315) were closed by the integration reviewer and were not reopened; the twelve new draft PRs #316-#327 stay open for the integration reviewer and are not merged; review pull request #314 pushed for integration review and not self-merged",
   "measurements": [
     {
       "name": "portable_modules_at_initial_waves",
@@ -227,17 +227,85 @@
       "semantics": "no measurement available",
       "observed_at": null,
       "reset_boundary": null
+    },
+    {
+      "name": "portable_modules_after_main307_integration",
+      "value": 180,
+      "unit": "modules",
+      "scope": "after merging main PR #307 into the campaign branch at ad1dfb1",
+      "semantics": "current integrated inventory; historical 178-module and 179-module inventories preserved",
+      "observed_at": "post-main307 hosted revalidation",
+      "reset_boundary": null
+    },
+    {
+      "name": "categories_revalidated_after_main307",
+      "value": 12,
+      "unit": "categories",
+      "scope": "all twelve qualified categories on 180 modules",
+      "semantics": "every selected closure gained tests.portable.test_dos_copy; no qualified category was unaffected",
+      "observed_at": "post-main307 hosted runs",
+      "reset_boundary": null
+    },
+    {
+      "name": "main307_revalidation_runner_minutes",
+      "value": 119.2,
+      "unit": "runner minutes",
+      "scope": "sum of five job durations across 12 post-main307 hosted revalidation runs",
+      "semantics": "separate from historical 178-module and 179-module measurements",
+      "observed_at": "post-main307 hosted runs",
+      "reset_boundary": null
+    },
+    {
+      "name": "main307_revalidation_elapsed_minutes",
+      "value": 72.0,
+      "unit": "elapsed minutes",
+      "scope": "sum of wall-elapsed durations across 12 post-main307 hosted revalidation runs",
+      "semantics": "includes queue wait; separate from historical measurements",
+      "observed_at": "post-main307 hosted runs",
+      "reset_boundary": null
+    },
+    {
+      "name": "main307_min_portable_tests_per_context",
+      "value": 537,
+      "unit": "portable tests per context",
+      "scope": "print-companion reduced run on 180 modules",
+      "semantics": "lower bound across the twelve post-main307 revalidations",
+      "observed_at": "post-main307 hosted runs",
+      "reset_boundary": null
+    },
+    {
+      "name": "main307_max_portable_tests_per_context",
+      "value": 1127,
+      "unit": "portable tests per context",
+      "scope": "calendar reduced run on 180 modules",
+      "semantics": "upper bound across the twelve post-main307 revalidations",
+      "observed_at": "post-main307 hosted runs",
+      "reset_boundary": null
+    },
+    {
+      "name": "hosted_evidence_portable_workflow_runs_after_main307",
+      "value": 48,
+      "unit": "workflow runs",
+      "scope": "36 earlier successful evidence runs plus 12 post-main307 revalidation runs",
+      "semantics": "cumulative successful runs used as evidence; the earlier 36 count remains recorded historically",
+      "observed_at": "post-main307 campaign handoff",
+      "reset_boundary": null
     }
   ],
   "notes": [
     "No workflow was dispatched and no override input was used.",
-    "The qualification and revalidation pull requests #297-#306, #309-#310, #311-#313 and #315 are draft evidence and are not merged.",
+    "The qualification and revalidation pull requests #297-#306, #309-#310, #311-#313 and #315 were closed by the integration reviewer; their evidence remains available and they were not reopened.",
     "Main including PR #308 (Archival Research 009) was merged into the campaign branch: the portable inventory is 179 modules, only the three documentation closures changed, and only those three categories were revalidated hosted on frozen base ddd5084.",
     "The campaign uses no native emulator sessions and no private evidence stores from DIALOG-001 or Archival Research 009.",
     "Two Calendar/Address Book reduced attempts failed because Pillow was absent from the selected-scope environment; commit ad1ad0f fixed the optional test-tool installation and the retries succeeded.",
     "An initial wave-2 batch raced the campaign base update; frozen base branches were used for the valid waves and those diagnostic runs are excluded.",
     "The docs JSON consumer scan now fails closed on indirect discovery, dynamic filename templates, wildcard filename patterns without an explicit JSON extension, repository-root directory enumeration, directory scans and computed paths; executable or ambiguous changes stay full-suite.",
     "Metadata edge revalidation PR #315 on frozen base c5649c2 (head 2649dbe54b3880ef2bcebb9b9cd97be6414d66e9, run 49637344484) passed all four contexts with 23 selected and 156 omitted modules, 692 tests per context, 31 deployment-script tests, valid manifests and the full-inventory step skipped; all prior evidence is preserved and format closures were not repeated.",
-    "The first local 179-module origin check reported origin installed but not qualified because the temporary venv lacked Pillow; installing Pillow and repeating the check passed both orders."
+    "The first local 179-module origin check reported origin installed but not qualified because the temporary venv lacked Pillow; installing Pillow and repeating the check passed both orders.",
+    "Main PR #307 (merge e70f6e7a015364bcc4ac4e9ba515012614a8c630, head 74f2eb8e83e908bce8b5f289b7822077079a1784) was integrated at ad1dfb11eca4d2fe4bb082f474ccce960a4218e6; conflicts in PROJECT_STATUS.md and docs/evidence/agent-usage/README.md were resolved preserving both campaigns. The portable inventory is 180 modules: tests.portable.test_dos_copy was added, no module was removed, and it is always selected because its computed spec_from_file_location load is unresolved.",
+    "All twelve qualified closures were recomputed on the 180-module tree: each gained only tests.portable.test_dos_copy and lost nothing. Because all twelve closures changed, all twelve categories were revalidated hosted on frozen base freebuff/ci-opt-006-qual-base-main307 at ad1dfb11eca4d2fe4bb082f474ccce960a4218e6 in draft PRs #316-#327; all four contexts were green, manifests valid, the full-inventory step skipped, and 31 deployment-script tests ran per context.",
+    "Post-main307 classification review: tests.portable.test_dos_copy.py is format-isolated:filer; tests.portable.test_filer_sorted_profile.py remains non-site; the new Filer fixture qrecord-native-sort-42-20261215.fil and tools/experimental/dos_copy.py remain non-site; docs/interaction/recipes.md and README.md remain documentation-prose; docs/interaction/register.json remains inert documentation-metadata; docs/research/format-readiness-matrix.json remains non-site.",
+    "Final local checks on the 180-module integrated tree passed: 156 focused tests across the five CI modules plus test_dos_copy and test_filer_sorted_profile, 19 of 19 replay cases, Ruff, repository audit and REUSE lint. The installed-wheel origin check was not repeated on the 180-module tree; its 179-module result remains historical.",
+    "The twelve post-main307 revalidation draft PRs #316-#327 stay open for the integration reviewer and are not merged. The campaign pushed the corrected head of PR #314, does not self-merge it and hands hosted CI monitoring to the integration reviewer."
   ]
 }
