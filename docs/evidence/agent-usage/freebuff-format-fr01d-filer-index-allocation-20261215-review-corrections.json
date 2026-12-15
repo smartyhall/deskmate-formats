@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff coding agent (desktop client, local filesystem and shell tools)",
+  "campaign_id": "format-fr01d-filer-index-allocation",
+  "checkpoint": "review-corrections",
+  "observed_at_utc": "2026-12-15",
+  "observed_at_note": "Host date 2026-12-15; the exact UTC instant is not exposed to the agent tools.",
+  "git_revision": "d7c006d",
+  "git_revision_note": "The correction round first merged origin/main at 0fe1aad (PR #293, including CI-OPT-005); this receipt is committed on the branch it describes, so it cannot contain its own commit.",
+  "execution_mode": "dedicated provider worktree on the existing campaign branch; origin/main integrated; no emulator launch, no reservation and no native session this round; local portable tests, evidence and manifest checks, format-readiness validation, repository audit and REUSE lint only; nothing merged",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools; recorded as unknown rather than inferred.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "python 3.13.17; unittest; experiments/fr01d-filer-index-allocation/make_evidence.py; make_manifest.py; tools/verify_format_readiness.py; tools/audit_repository.py; reuse lint",
+    "detail": "No usage meter is exposed. Laboratory accounting was read from the preserved private FR-01C and FR-01D quit receipts and the campaign registry, and reconciled with the committed evidence records."
+  },
+  "coverage": "FR-01D correction round on PR #295: origin/main merged at 0fe1aad including CI-OPT-005; added REUSE sidecars for the evidence JSON, research report and sorted-profile test; corrected shared-prefix control reporting to F7Q9 plus PRE00-PRE40 with group 0 F7Q9 plus PRE00-PRE18 and marked shared-prefix route shortening unmeasured; corrected duplicate-key reporting to F7Q9 plus 41 DUPL with the observed 21/21 saved layout and no general median rule; distinguished observed saved layouts from the inferred 20-retained/21-moved split account; corrected split arithmetic; added direct tests over the four committed native specimens reconciling the strict Filer reader and Preservation Workbench; reconciled FR-01C and FR-01D laboratory accounting and failure guest-time treatment in the PR, evidence, report, manifest, readiness matrix and receipts.",
+  "attribution_limits": "One host, one interpreter and one controller installation; this correction round adds no native measurement and does not repeat the campaign. The private registry append-only release log contains three earlier FR-01D release entries for overwritten f-equal/u-t042-sorted2 launches beyond the 33 recorded campaign launches; their guest time is unknown, not zero. Token, credit and allowance figures were not observable and are absent rather than inferred.",
+  "status": "correction round complete and handed to independent review on the same branch; not merged",
+  "measurements": [
+    {
+      "name": "native_sessions_this_round",
+      "value": 0,
+      "unit": "launches",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "correction round",
+      "reset_boundary": null
+    },
+    {
+      "name": "reservations_created_this_round",
+      "value": 0,
+      "unit": "reservations",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "correction round",
+      "reset_boundary": null
+    },
+    {
+      "name": "reservations_released_this_round",
+      "value": 0,
+      "unit": "reservations",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "correction round",
+      "reset_boundary": null
+    },
+    {
+      "name": "reservations_held",
+      "value": 0,
+      "unit": "reservations",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "correction round",
+      "reset_boundary": null
+    },
+    {
+      "name": "sorted_profile_tests_passing",
+      "value": 6,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "correction round",
+      "reset_boundary": null
+    }
+  ],
+  "measurement_note": "No emulator launched and no reservation was created or released this round. The preserved FR-01C receipts total 25 launches and 2,506,486 ms. The preserved FR-01D campaign records total 33 launches and releases, with 2,993,783 ms recorded guest time (30 measured sessions at 2,962,024 ms plus the 31,759 ms readiness session); two harness-failure sessions have guest time unknown, not zero. The combined recorded figures are 58 launches and 5,500,269 ms. The registry release log has 35 FR-01D release entries because three earlier overwritten launches lack surviving timing receipts; their guest time is likewise unknown, not zero.",
+  "private_evidence": "Registry contents, the campaign token file, private receipts and machine directories remain outside Git. Published results are sanitized summaries, digests, counts and eligible synthetic specimens and captures."
+}

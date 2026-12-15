@@ -8,7 +8,7 @@
   "observed_at_note": "Host date 2026-12-14 when the native work finished; the exact UTC instant is not exposed to the agent tools.",
   "git_revision": "8b49faeca62042e351156cc8c3181b7d96f394b9",
   "git_revision_note": "The branch was created from this revision and has not been rebased. The receipt is committed on the branch it describes, so it cannot contain its own commit.",
-  "execution_mode": "dedicated provider worktree; live campaign registration on the provider-namespaced branch; one readiness preflight plus thirty native Filer sessions and two harness-failure sessions under registry reservations; 86Box launched through the reviewed default-registry launcher on loopback port 8794; authenticated automation only; verified shutdown and release after every session; no host input injected, no attestation used and nothing merged",
+  "execution_mode": "dedicated provider worktree; live campaign registration on the provider-namespaced branch; one readiness preflight plus thirty native Filer sessions and two harness-failure sessions under registry reservations; 86Box launched through the reviewed default-registry launcher on loopback port 8794; authenticated automation only; 33 recorded launches and releases, 32 sessions with verified shutdown and one harness-failure session force-terminated after a late exit and verified gone; no host input injected, no attestation used and nothing merged",
   "model": null,
   "reasoning_effort": null,
   "model_note": "Not exposed to agent tools; recorded as unknown rather than inferred.",
@@ -50,7 +50,25 @@
     },
     {
       "name": "emulated_guest_time",
+      "value": 2993783,
+      "unit": "ms",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "measured_sessions_guest_time",
       "value": 2962024,
+      "unit": "ms",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "readiness_preflight_guest_time",
+      "value": 31759,
       "unit": "ms",
       "scope": "campaign",
       "semantics": "absolute",
@@ -148,6 +166,6 @@
       "reset_boundary": null
     }
   ],
-  "measurement_note": "Thirty-three sessions were launched, each with its own registry reservation, and all thirty-three reservations were released with none held; every session's shutdown was verified. Thirty of them completed their action lists; two stopped at harness errors and contributed no guest time. Emulated guest time is the sum of the thirty completed sessions' quit receipts' final status times plus the readiness session, which is guest time and not wall-clock duration. Four native saves are published: the 42-record split, the 82-record four-group bracket, the 42-duplicate-key split and the 42-prefix-key route control. The 102-record trial is not published because its Count message box rendered empty, leaving its native total unverified. Five tests were added: one writer schema guard and four sorted-profile tests. The writer, readiness and repository-audit checks were run on this tree.",
+  "measurement_note": "Thirty-three sessions were recorded, each with its own registry reservation, and all thirty-three recorded reservations were released with none held. Thirty-two sessions ended with verified shutdown; one harness-failure session was force-terminated after a late exit and verified gone. Thirty sessions completed their action lists; two harness failures have guest time unknown, not zero. Recorded emulated guest time is 2,993,783 ms: 2,962,024 ms from the thirty measured sessions' quit receipts plus 31,759 ms from the readiness session, which is guest time and not wall-clock duration. The private registry append-only release log also contains three earlier FR-01D release entries for overwritten f-equal/u-t042-sorted2 launches (35 entries in total); their guest time is unknown, not zero, and they are not part of the 33 recorded campaign launches. Four native saves are published: the 42-record split, the 82-record four-group bracket, the 42-duplicate-key split and the 42-prefix-key route control. The 102-record trial is not published because its Count message box rendered empty, leaving its native total unverified. Five tests were added initially: one writer schema guard and four sorted-profile tests. The writer, readiness and repository-audit checks were run on this tree.",
   "private_evidence": "Registry contents, the campaign token file, captures that were not published and laboratory paths remain outside Git. Published results are digests, counts, dispositions and two reviewed captures."
 }

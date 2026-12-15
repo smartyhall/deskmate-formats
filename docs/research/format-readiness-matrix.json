@@ -527,8 +527,8 @@
         "rq-a0 to rq-a4 preflight-qualified requalification: same native saves byte for byte, proxy-free mouse-ready base",
         "FR-01C group and page brackets on a mouse-ready base: 19/20/21 and 40/41/42 tuples fill one group to its 41-slot capacity; 79/80/81/82 stay on one index page; 164 tuples fill four groups and 165 allocates a second index page, with a descending-insertion control and a six-character-key control",
         "FR-01C targeted writer acceptance: the 42- and 165-record candidates were navigated through the Records menu (Ctrl+L Last, Ctrl+P Previous) across the group and index-page boundaries, saved, reopened and counted unchanged in native Filer 3.05",
-        "FR-01D declared-ordinal bracket on a tool-derived sorted profile (DATA descriptor carries sort ordinal 1): 2, 19, 20, 21, 40 and 41 records stay one group; 42 splits 20/22, 61 splits 20/41, 62 splits 20/20/22, 79 splits 20/20/39, 82 splits 20/20/20/22, 101 splits 20/20/20/41 and 102 adds a second index page",
-        "FR-01D route controls: 42 duplicate keys split 21/21 with route DUPL; 42 keys sharing a PRE prefix split 20/22 with route PRE18; every finite route equals the ten-byte native prefix of the group's terminal tuple key and the last populated group stays sentinel",
+        "FR-01D declared-ordinal bracket on a tool-derived sorted profile (DATA descriptor carries sort ordinal 1): saved layouts hold one group at 2, 19, 20, 21, 40 and 41 records; 42 saves 20/22, 61 saves 20/41, 62 saves 20/20/22, 79 saves 20/20/39, 82 saves 20/20/20/22, 101 saves 20/20/20/41 and 102 saves 20/20/20/20/22 across two index pages",
+        "FR-01D route controls: F7Q9 plus 41 DUPL saves as 21/21 with route DUPL; F7Q9 plus PRE00-PRE40 saves as 20/22 with group 0 containing F7Q9 and PRE00-PRE18 and route PRE18; every measured finite route equals the ten-byte native prefix of the group's terminal tuple key and the last populated group stays sentinel; route shortening for a group whose keys all share a prefix is unmeasured",
         "FR-01D explicit Sort: opening Sort and confirming an empty Sort Order on a 42-record sorted profile and on the unsorted control added no ordinal and did not re-chunk the index",
         "FR-01D conditional Find: the dialog opens and a radio needs a focus click plus a selection click; no tested pointer or keyboard path entered predicate text into a value field, so no selected or total count was measured"
       ],
@@ -553,7 +553,7 @@
         "FILER.PDM 3.05 sha256 5c62bfcf9676",
         "DMMDSERI/DMMDB resources"
       ],
-      "independent_reader": "yes: bounded DMDB schema, rows, indexes and GRAPHICS; accepts QRECORD and the measured page-growth profile, rejects the native shorter sort descriptor",
+      "independent_reader": "yes: bounded DMDB schema, rows, indexes and GRAPHICS; accepts QRECORD, including the four committed FR-01D sorted specimens, and the measured page-growth profile, rejects the native shorter sort descriptor",
       "independent_writer": "bounded: opt-in record appender pinned to the measured QRECORD K-column profile; appends a row and places its tuple at the caller-asserted position, shifts later tuples inside the group, opens the next group when one is full, appends a second DATA page when the row stream fills a page and a second index page when all four 41-tuple groups are full, always leaving every routing key at the sentinel; its output matches fifteen native files byte-for-byte from 2 to 165 records, four of its candidates were opened, counted and re-saved unchanged in native Filer 3.05 and the 42- and 165-record candidates were also navigated across their boundaries, saved and reopened, and it re-reads and verifies its own output against independently derived page, chain and extent bytes. It refuses unmeasured schemas, declared sort ordinals, key-routed groups, short non-last groups, a position in an earlier group, field types and its own claimed collation. The reader that can read a chained index and identifiers above 127 is this writer's bounded internal reader, not the shared parser",
       "known_regions": [
         "LAYOUTS 13-column semantics",
@@ -565,7 +565,8 @@
         "LAYOUTS TYPE code placement",
         "GRAPHICS ASCII encoding algorithm",
         "conditional Find operator has no qualified input path (blocked 2026-11-29; the 2026-11-28 pointer facility is the route)",
-        "what a filled-group split does on a later deletion or insertion into a routed group (the FR-01D split is measured on the rebuild at close)",
+        "what a filled-group split does on a later deletion or insertion into a routed group (the FR-01D saved split is observed after close; the allocation algorithm is inferred)",
+        "whether a finite routed group whose keys all share a key prefix shortens the route (the FR-01D s-t042-prefix group 0 also contains F7Q9)",
         "completed Sort with an explicit key has no qualified input path (blocked 2026-12-14)",
         "the FR-01D 102-record trial's Count dialog rendered an empty message box, so its 102-record total is structural only",
         "record identifiers above 255 live rows are unmeasured in Filer; the container's two-byte typed ID is established by FR-03",
@@ -605,7 +606,7 @@
         "docs/evidence/fr01d-index-allocation-20261214.json",
         "tests/fixtures/application-generated/manifest.json"
       ],
-      "uncertainty": "low for the measured single-page lifecycle, allocator, the qualified append shapes and the measured 20/21 split of a full routed group with its terminal-key route; moderate for conditional Find, a completed Sort and record counts above 255",
+      "uncertainty": "low for the measured single-page lifecycle, allocator, the qualified append shapes and the saved routed splits (20/22 for distinct keys; 21/21 for F7Q9 plus 41 DUPL) with terminal-key routes; moderate for the inferred split algorithm, conditional Find, a completed Sort, route shortening for a shared-prefix-only group and record counts above 255",
       "readiness": {
         "historical_identification": "repeatable",
         "native_environment": "repeatable",

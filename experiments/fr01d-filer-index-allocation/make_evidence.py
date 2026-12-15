@@ -66,6 +66,7 @@ def trial_entry(name):
 
 def totals():
     launches = measured = measured_ms = 0
+    unmeasured_receipts = []
     for path in sorted((PRIVATE / 'receipts').glob('*.json')):
         if path.name.endswith('-reservation.json'):
             continue
@@ -77,21 +78,71 @@ def totals():
             ms = data.get('replay', {}).get('final_status_ms')
             if isinstance(ms, int):
                 measured_ms += ms
+        elif data.get('launch'):
+            unmeasured_receipts.append(path.stem)
     preflight = PRIVATE / 'preflight' / 'verify-session.json'
     preflight_ms = None
     if preflight.is_file():
         preflight_ms = json.loads(preflight.read_text(encoding='utf-8'))['replay']['final_status_ms']
-    # The readiness session has its own receipt file; the superseded first Find
-    # session was overwritten by its corrected rerun, so it is counted here.
-    return {'launches': launches + 2, 'measured_sessions': measured,
-            'measured_sessions_ms': measured_ms,
-            'preflight_sessions': 1, 'preflight_ms': preflight_ms,
-            'recorded_total_ms': measured_ms + (preflight_ms or 0),
-            'failures': 2,
-            'note': ('The two harness-failure sessions stopped before their action lists '
-                     'completed, so their guest time is not recorded. The launch count '
-                     'includes the readiness session, every measured session and both '
-                     'failures. The registry holds no reservation after the campaign.')}
+    # The readiness session has its own receipt file outside ``receipts/``. One
+    # superseded first Find session was overwritten by its corrected rerun, so
+    # its launch is counted explicitly here; it has no surviving timing receipt.
+    readiness_launch = 1 if preflight.is_file() else 0
+    overwritten_launch = 1
+    recorded_launches = launches + readiness_launch + overwritten_launch
+    recorded_ms = measured_ms + (preflight_ms or 0)
+    fr01c = json.loads((ROOT / 'docs' / 'evidence' /
+                        'fr01c-index-boundaries-20261214.json').read_text(encoding='utf-8'))
+    fr01c_launches = fr01c['accounting']['total_launches']
+    fr01c_ms = fr01c['accounting']['total_emulated_guest_ms']
+    return {
+        'launches': recorded_launches,
+        'releases': recorded_launches,
+        'measured_sessions': measured,
+        'measured_sessions_ms': measured_ms,
+        'preflight_sessions': 1,
+        'preflight_ms': preflight_ms,
+        'recorded_total_ms': recorded_ms,
+        'failures': 2,
+        'failed_sessions': 2,
+        'failed_sessions_guest_ms': None,
+        'failed_sessions_guest_time': 'unknown, not zero',
+        'failed_sessions_note': ('The two harness-failure sessions stopped before their '
+                                 'action lists completed; their guest time is unknown, not '
+                                 'zero. One per-session receipt reports release held after '
+                                 'the force-termination; the registry records the release '
+                                 'and verified absence.'),
+        'unmeasured_receipts': unmeasured_receipts,
+        'fr01c_reference': {
+            'recorded_launches': fr01c_launches,
+            'recorded_guest_ms': fr01c_ms,
+            'source': 'docs/evidence/fr01c-index-boundaries-20261214.json',
+        },
+        'combined': {
+            'recorded_launches': fr01c_launches + recorded_launches,
+            'recorded_guest_ms': fr01c_ms + recorded_ms,
+            'verification': ('Verified against the private FR-01C and FR-01D quit '
+                             'receipts on 2026-12-15: FR-01C is 25 launches and '
+                             '2,506,486 ms; FR-01D is 33 recorded launches/releases and '
+                             '2,993,783 ms recorded guest time (2,962,024 ms over 30 '
+                             'measured sessions plus 31,759 ms readiness). Combined: '
+                             '58 recorded launches and 5,500,269 ms recorded guest time. '
+                             'Failed sessions and overwritten attempts have unknown '
+                             'guest time, not zero.'),
+        },
+        'registry_verification': ('The private registry append-only release log also '
+                                  'contains three earlier FR-01D release entries for '
+                                  'overwritten f-equal/u-t042-sorted2 launches (35 FR-01D '
+                                  'release entries in total). Those launches have no '
+                                  'surviving timing receipt; their guest time is unknown, '
+                                  'not zero, and they are not part of the 33 recorded '
+                                  'campaign launches.'),
+        'note': ('The launch count includes the readiness session, every measured session '
+                 'and both harness-failure launches in the campaign record. All 33 '
+                 'recorded reservations were released and none is held. Recorded guest '
+                 'time includes the readiness preflight and excludes sessions whose '
+                 'guest time is unknown, not zero.'),
+    }
 
 
 def main(argv=None):
@@ -158,7 +209,28 @@ def main(argv=None):
         },
         'bracket': [trial_entry(name) for name in BRACKET],
         'key_controls': [trial_entry(name) for name in CONTROLS],
+        'key_controls_note': [
+            's-t021-dup: F7Q9 plus 20 copies of DUPL, one group of 21, sentinel route.',
+            's-t042-dup: F7Q9 plus 41 copies of DUPL, saved occupancy 21/21, group 0 '
+            'route DUPL and group 1 sentinel; this single case does not establish a '
+            'general equal-key split or median rule.',
+            's-t021-prefix: F7Q9 plus PRE00-PRE19, one group of 21, sentinel route.',
+            's-t042-prefix: F7Q9 plus PRE00-PRE40 (41 PRE inserts), saved occupancy '
+            '20/22; group 0 is F7Q9 plus PRE00-PRE18 with route PRE18, group 1 is '
+            'PRE19-PRE40 with sentinel. Group 0 keys do not all share PRE, so a route '
+            'shortened by a shared prefix is unmeasured.',
+        ],
         'attempts': [trial_entry(name) for name in ATTEMPTS],
+        'failed_attempts': [
+            {'trial': 'p-sort-field', 'kind': 'sort-attempt',
+             'reason': 'harness ValueError: unknown action pointer-double',
+             'ownership': ('process force-terminated after late exit; verified gone; '
+                           'reservation released in the registry'),
+             'guest_time_ms': None, 'guest_time_note': 'unknown, not zero'},
+            {'trial': 'superseded first Find attempt', 'kind': 'conditional-find',
+             'reason': 'superseded by corrected rerun; per-session receipt overwritten',
+             'guest_time_ms': None, 'guest_time_note': 'unknown, not zero'},
+        ],
         'sort_invocation': {
             'dialog': 'Records -> Sort opened natively at 640x480',
             'measured': ('opening Sort and confirming with an empty Sort Order adds no '
@@ -184,32 +256,43 @@ def main(argv=None):
         'boundaries': {
             'group_capacity_tuples': 41,
             'split_group_tuples': 20,
-            'split_rule': ('a full routed group splits 20 / 21 when a new tuple must '
-                           'open the next group; the new tuple joins the moved 21'),
+            'split_rule': ('saved layouts: at 41 records one group of 41; at 42 records '
+                           'groups 20 and 22; at 62 records 20/20/22; at 82 records '
+                           '20/20/20/22; at 102 records 20/20/20/20/22 across two pages. '
+                           'A split in which 20 remain, 21 move, and the new tuple joins '
+                           'the next group is an inferred account of the saved states, '
+                           'not a directly observed algorithm.'),
             'second_index_page_tuples_sorted': 102,
             'second_index_page_tuples_control': 165,
-            'route_rule': ('the ten-byte native prefix of the group terminal tuple key, '
-                           'including the 0x01 separator and zero padding; the last '
-                           'populated group stays sentinel'),
+            'route_rule': ('in every measured finite group, the ten-byte native prefix '
+                           'of the terminal tuple key, including the 0x01 separator and '
+                           'zero padding; the last populated group stays sentinel. '
+                           'Route shortening for a group whose keys all share a prefix '
+                           'is unmeasured because the s-t042-prefix finite group also '
+                           'contains F7Q9.'),
         },
         'accounting': totals(),
         'findings': [
             'Declaring a DATA sort ordinal alone does not cause 20-tuple grouping.',
-            'The 20-tuple groups appear when a full 41-slot routed group splits, not at a chunk boundary.',
-            'Equal keys split at the median of the equal run (21/21 at 42 records).',
-            'A finite route is the terminal tuple key prefix, not a shorter shared prefix.',
+            'Saved layouts show one group of 2 to 41 tuples; at 42, 62, 82 and 102 records they show 20-tuple non-last groups plus a final 22-tuple group (two pages at 102).',
+            'A 20-retained/21-moved split with the new tuple joining the next group is an inferred account of the saved 42-record state, not a directly observed algorithm.',
+            'In s-t042-dup (F7Q9 plus 41 DUPL), the saved occupancy is 21/21 with route DUPL; no general equal-key split rule is inferred from this single case.',
+            'Every measured finite route equals the terminal tuple key prefix, including the 0x01 separator and zero padding; the last populated group stays sentinel.',
+            'Route shortening for a finite group whose keys all share a prefix is unmeasured: s-t042-prefix group 0 contains F7Q9 and PRE00-PRE18.',
             'The sorted profile allocates its second index page at 102 tuples; the control allocates it at 165.',
-            'A declared ordinal collates inserts; equal keys are ordered newest first.',
+            'A declared ordinal collates inserts; in the duplicate control, equal keys are ordered newest first.',
             'Conditional Find remains blocked at predicate text entry.',
             'A completed Sort on a key was not measured; the empty-order confirmation changes nothing.',
         ],
         'limitations': [
             'One installation, one one-column K schema, one declared ordinal.',
-            'The split is measured on a rebuild at close after form inserts.',
+            'The split is measured on saved layouts at close after form inserts; the internal allocation algorithm is inferred.',
             'The sorted profile is a tool-derived synthetic specimen.',
             'No deletion, numeric schema, wide row or multi-level sort ordinal was exercised.',
+            'The s-t042-prefix finite group contains F7Q9 as well as PRE00-PRE18, so route shortening for a group whose keys all share a prefix is unmeasured.',
+            'The 102-record trial Count message box rendered empty, so its total is structural only and its two-page index is outside the shared one-page reader.',
             'Conditional Find and a completed Sort are blocked; their counts and effects are not claimed.',
-            'Two harness-failure sessions did not complete their action lists; their guest time is not recorded.',
+            'Two harness-failure sessions did not complete their action lists; their guest time is unknown, not zero.',
         ],
         'publication': {
             'fixtures': 'tests/fixtures/application-generated/filer/qrecord-sorted-*-20261214.fil',

@@ -45,25 +45,26 @@ PREFLIGHT = ('version-1 measured receipt read by this campaign: resident '
 SPECIMENS = [
     {'trial': 's-t042', 'published': 'qrecord-sorted-42-20261214.fil',
      'observed_total': 42,
-     'demonstrates': 'the 42nd tuple makes the full 41-slot routed group split at '
-                     '20 tuples, leaving 22 in the open group, and the first finite '
-                     'route R034 is the terminal tuple prefix',
+     'demonstrates': 'the 42-record save holds 20 tuples in group 0 and 22 in group 1, '
+                     'consistent with a full-group split, and the first finite route '
+                     'R034 is the terminal tuple prefix',
      'expected': 'One index page, groups 20 and 22, route R034 then the sentinel'},
     {'trial': 's-t082', 'published': 'qrecord-sorted-82-20261214.fil',
      'observed_total': 82,
-     'demonstrates': 'a fourth routed group opens at 82 tuples after three splits, '
-                     'so four groups of 20 to 22 fit one page',
+     'demonstrates': 'the saved layout at 82 tuples is four finite groups of 20, 20, 20 '
+                     'and 22 on one index page',
      'expected': 'One index page, groups 20/20/20/22, routes R034, R054, R074 then '
                  'the sentinel'},
     {'trial': 's-t042-dup', 'published': 'qrecord-sorted-42-dup-20261214.fil',
      'observed_total': 42,
-     'demonstrates': '42 identical keys split at 21 and 21, so the split follows the '
-                     'equal run rather than a fixed 20-tuple count',
+     'demonstrates': 'F7Q9 plus 41 copies of DUPL save as groups 21 and 21 with route '
+                     'DUPL; this single case is not a general median rule',
      'expected': 'One index page, groups 21 and 21, route DUPL then the sentinel'},
     {'trial': 's-t042-prefix', 'published': 'qrecord-sorted-42-prefix-20261214.fil',
      'observed_total': 42,
-     'demonstrates': '20 keys sharing the PRE prefix keep the whole terminal key PRE18 '
-                     'in the route, not the shorter shared prefix',
+     'demonstrates': 'F7Q9 plus PRE00-PRE40 save as groups 20 and 22; group 0 is F7Q9 '
+                     'plus PRE00-PRE18 with route PRE18, so it is not an all-shared-prefix '
+                     'group and route shortening for one is unmeasured',
      'expected': 'One index page, groups 20 and 22, route PRE18 then the sentinel'},
 ]
 
