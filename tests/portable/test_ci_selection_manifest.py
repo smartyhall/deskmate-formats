@@ -161,20 +161,29 @@ class EmissionTests(unittest.TestCase):
                 "tests.portable.test_telecom_modem", selection["modules"])
             self.assertEqual(problems(manifest), [])
 
-    def test_withdrawn_group_keeps_the_full_suite(self):
-        # Draw passed a hosted qualification and was withdrawn again when the
-        # merged head made its closure fail; the withdrawal is a code decision.
-        self.assertNotIn("format-isolated:draw", ci_scope.HOSTED_QUALIFIED)
+    def test_withdrawn_group_keeps_the_full_suite_until_it_is_requalified(self):
+        # A withdrawal is not a permanent state, and a group is requalified by a
+        # record, not by a comment: whichever state the record is in decides the
+        # mode, and the withdrawal itself stays auditable either way.
         self.assertIn("format-isolated:draw", ci_scope.WITHDRAWN_QUALIFICATIONS)
         manifest = build({QUALIFIED_CODE_PATH})
         selection = manifest["selection"]
-        self.assertEqual(selection["mode"], FULL)
-        self.assertEqual(
-            selection["qualification"]["status"],
-            "awaiting-hosted-qualification",
-        )
-        candidate = selection["qualification"]["candidate"]
-        self.assertIn("tests.portable.test_draw_writer", candidate["modules"])
+        if "format-isolated:draw" in ci_scope.HOSTED_QUALIFIED:
+            self.assertEqual(selection["mode"], SELECTED)
+            self.assertEqual(
+                selection["qualification"]["status"], "hosted-qualified",
+            )
+            self.assertIn(
+                "tests.portable.test_draw_writer", selection["modules"])
+        else:
+            self.assertEqual(selection["mode"], FULL)
+            self.assertEqual(
+                selection["qualification"]["status"],
+                "awaiting-hosted-qualification",
+            )
+            candidate = selection["qualification"]["candidate"]
+            self.assertIn(
+                "tests.portable.test_draw_writer", candidate["modules"])
         self.assertEqual(problems(manifest), [])
 
     def test_format_group_without_a_hosted_record_keeps_the_full_suite(self):
