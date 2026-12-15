@@ -22,6 +22,7 @@ from tools.archive.document_mining import (
     IdentityError,
     ManifestError,
     StoreError,
+    binarize_grayscale,
     build_index,
     container_path,
     extract_document,
@@ -29,6 +30,7 @@ from tools.archive.document_mining import (
     load_manifest,
     load_topics,
     manifest_identity,
+    otsu_threshold,
     page_flags,
     store_status,
     text_pages,
@@ -274,6 +276,26 @@ class TextPageTests(unittest.TestCase):
                                    Path(directory) / 'rasters', False, 2000,
                                    'en-US', manifest_sha256=digest)
             self.assertEqual(row['manifest_sha256'], digest)
+
+
+class BinarizationTests(unittest.TestCase):
+    """Two-tone controls: the Otsu threshold stays in the dark class."""
+
+    def test_black_white_two_tone_keeps_threshold_pixels_dark(self):
+        samples = bytes([0] * 20 + [255] * 80)
+        threshold = otsu_threshold(samples)
+        self.assertEqual(threshold, 0)
+        binary = binarize_grayscale(samples, threshold)
+        self.assertEqual(binary, bytes([0] * 20 + [255] * 80))
+        self.assertEqual(sum(1 for value in binary if value == 0), 20)
+
+    def test_intermediate_grayscale_two_tone_keeps_threshold_pixels_dark(self):
+        samples = bytes([40] * 20 + [220] * 80)
+        threshold = otsu_threshold(samples)
+        self.assertEqual(threshold, 40)
+        binary = binarize_grayscale(samples, threshold)
+        self.assertEqual(binary, bytes([0] * 20 + [255] * 80))
+        self.assertEqual(sum(1 for value in binary if value == 0), 20)
 
 
 class FlagTests(unittest.TestCase):

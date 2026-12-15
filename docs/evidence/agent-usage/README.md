@@ -57,6 +57,41 @@ The initial supplemental receipt contract (schema version 1) includes:
   receipts, screenshots and reports are unchanged. The procedure was tested on
   MS-DOS 5.00 only. Token, credit and allowance figures remain unknown and
   absent rather than inferred.
+- [Archival research 009 startup](freebuff-archival-research-009-20261215-startup.json)
+  and [completion](freebuff-archival-research-009-20261215-completion.json)
+  — receipts for the [targeted documentary campaign](../../research/archival-research-009-20261215.md).
+  Measurements are 66 corpus documents and 6,712 pages (60 documents reused by
+  content identity and six added), 6,557 pages with text and 155 without, 94
+  empty pages reviewed with none a failed extraction, twelve findings F61–F72
+  and eleven prior-finding updates, ten crosswalk entries X30–X39, nine backlog
+  items, 60 topic queries, a verified locator-only evidence index, a dialog and
+  event reference, and 22 new campaign tests. The campaign ran zero emulator and
+  zero native application sessions. Token, credit and allowance figures remain
+  unknown and absent rather than inferred.
+- [Archival research 008 startup](freebuff-archival-research-008-20261215-startup.json)
+  and [completion](freebuff-archival-research-008-20261215-completion.json)
+  — receipts for the [documentation corpus expansion campaign](../../research/archival-research-008-20261215.md).
+  Measurements are 60 corpus documents and 6,141 pages (11 documents reused by
+  content identity and 49 added), 6,026 pages with text and 115 without, 22
+  unresolved 006 pages reattempted with one heading recovered, eighteen findings
+  F43–F60 and twelve prior-finding verification updates, thirteen crosswalk
+  entries X17–X29, thirteen backlog items, 45 topic queries, a verified
+  locator-only evidence index, 24 new campaign tests and 154 predecessor portable
+  tests passing. The campaign ran zero emulator and zero native application
+  sessions; OCR was limited to document extraction and the bounded recovery
+  attempt. Token, credit and allowance figures remain unknown and absent rather than inferred.
+- [Archival research 008 review corrections](freebuff-archival-research-008-20261215-review-corrections.json)
+  — receipt for the [review-correction round](../../research/archival-research-008-20261215.md#8-review-corrections--2026-12-15).
+  `origin/main` including CI-OPT-005 is integrated with both campaigns' status
+  and usage entries preserved; the Otsu binarization threshold is inclusive and
+  covered by two-tone controls; the bounded 22-page recovery rerun kept 1
+  recovered, 9 blank-scan and 12 no-usable-text, with four binary attempt
+  strings changed and no usable change; the evidence index was rebuilt for tool
+  1.2.1 and verified; and the intermittent Windows S2 test (issue #221) uses a
+  five-second happy-path observation budget, keeps 0.3 s fault cases, records
+  the outcome in the failing assertion and adds a slow durable-event-write
+  regression. Focused portable tests: 180 (24 new + 156 predecessor) plus 14
+  supervisor module tests. Zero emulator or native sessions; no paid review.
 - [Draw CI selection requalification](freebuff-ci-opt-005-20261214-requalification.json)
   — receipt for the [CI-OPT-005 campaign](../../research/ci-opt-005-draw-requalification-20261214.md).
   A disposable stacked draft pull request carries one comment-only Draw change

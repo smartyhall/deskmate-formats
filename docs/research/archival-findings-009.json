@@ -1,0 +1,670 @@
+{
+  "schema": "deskmate-archival-findings/1",
+  "campaign": "archival-research-009",
+  "generated": "2026-12-15",
+  "base_commit": "9cb2366",
+  "findings": [
+    {
+      "id": "F61",
+      "class": "newly-established",
+      "claim": "The PSSJ toolkit .SND layout is the later linked-container profile the project parser already reads: a 44-byte hd_name, hd_kludge, hd_format 0x80, hd_count, hd_inst, hd_compress, hd_compinfo, hd_rate, hd_rate_msw, hd_bias and reserved fields, followed by DISK_SOUND descriptors and sample payloads. The two retained toolkit samples SAMPLE.SND and SAMPLE2.SND match the documented header and parse as sound-later-linked with one uncompressed 11,000 Hz descriptor. The parser slices only ten bytes for the later-profile name instead of the documented 44-byte field; this is a parser defect, not a new format.",
+      "documents": [
+        {
+          "document_id": "sdk-pssj-manual-set",
+          "locator": "LIBDOC/MAN/DISKFMT.N lines 1-187, .SND header and DISK_SOUND layout",
+          "evidence": "source-text",
+          "verification": "exact-source-text"
+        },
+        {
+          "document_id": "sdk-pssj-demo-headers",
+          "locator": "DEMOSRC/SOUND.H lines 1-243, DISK_HEADER, DISK_SOUND and CTYPE_DESKMATE88",
+          "evidence": "source-text",
+          "verification": "exact-source-text"
+        },
+        {
+          "document_id": "sdk-pssj-sound-api",
+          "locator": "LIBSRC/SOUND.H lines 1-243, matching structures and compression constant",
+          "evidence": "source-text",
+          "verification": "exact-source-text"
+        }
+      ],
+      "verification": [
+        "exact-source-text"
+      ],
+      "support": {
+        "established": [
+          "documented 44-byte name, format byte 0x80, header fields and DISK_SOUND descriptor layout (DISKFMT.N)",
+          "matching C structures and CTYPE_DESKMATE88 in both shipped SOUND.H files",
+          "two retained toolkit samples match the documented header and parse under the existing later-linked profile"
+        ],
+        "provisional": [
+          "the compressed on-disk encoding is not established: both retained samples are uncompressed"
+        ]
+      },
+      "notes": "Private byte inspection: SAMPLE.SND 50,748 bytes SHA-256 c2562d46dcb41b36da7bf8e67875a4d8b1f23b2ae9e66df061e94380bc2c0963; SAMPLE2.SND 41,371 bytes SHA-256 02734add115379bf49813724959d3dd195912113d0d4f881e57be62fb214aadf. Header offsets: name 0-43, kludge 44, format 45, count 46-47, instrument 48, compression 66-67, rate 88-89, bias 92-93, first descriptor 114-159, payload at 2048. Parser name slice is src/deskmate_formats/sound.py line 153. No commercial audio is published."
+    },
+    {
+      "id": "F62",
+      "class": "newly-established",
+      "claim": "The shipped PSSJ header and library sources resolve the three prototype mismatches in favour of SOUND.H v3(39): snd_compress_part takes five parameters, snd_file_play takes two, and snd_record takes eight including limit. The formatted .N manuals are stale: COMPRESS.N prints a nine-parameter syntax block, FILEPLAY.N prints five parameters with three reserved arguments, and RECORD.N omits limit. The compiled LIBBIN/SOUND.LIB modules and the LIBSRC assembly agree with the header parameter counts.",
+      "documents": [
+        {
+          "document_id": "sdk-pssj-demo-headers",
+          "locator": "DEMOSRC/SOUND.H lines 223-240, snd_record and snd_file_play prototypes",
+          "evidence": "source-text",
+          "verification": "exact-source-text"
+        },
+        {
+          "document_id": "sdk-pssj-sound-api",
+          "locator": "LIBSRC/SOUND.H lines 183-200, matching prototypes",
+          "evidence": "source-text",
+          "verification": "exact-source-text"
+        },
+        {
+          "document_id": "sdk-pssj-manual-set",
+          "locator": "LIBDOC/MAN/COMPRESS.N lines 90-130, nine-parameter syntax and five-parameter prose",
+          "evidence": "source-text",
+          "verification": "exact-source-text"
+        },
+        {
+          "document_id": "sdk-pssj-manual-set",
+          "locator": "LIBDOC/MAN/FILEPLAY.N lines 42-53, five-parameter syntax",
+          "evidence": "source-text",
+          "verification": "exact-source-text"
+        },
+        {
+          "document_id": "sdk-pssj-manual-set",
+          "locator": "LIBDOC/MAN/RECORD.N lines 44-58, seven-parameter syntax",
+          "evidence": "source-text",
+          "verification": "exact-source-text"
+        }
+      ],
+      "verification": [
+        "exact-source-text"
+      ],
+      "support": {
+        "established": [
+          "five-parameter snd_compress_part in both SOUND.H files and LIBSRC/COMPRESS.C",
+          "two-parameter snd_file_play in SOUND.H and LIBSRC/MAGIC.ASM, which reads only handle and option",
+          "eight-parameter snd_record in SOUND.H and LIBSRC/RECORD.ASM, which reads the limit field",
+          "compiled LIBBIN/SOUND.LIB modules agree with the header parameter counts"
+        ],
+        "provisional": []
+      },
+      "notes": "Private inspection of LIBBIN/SOUND.LIB (35,605 bytes, SHA-256 559001cce8e8e22f052a8ab03cfb2a4ef76939b18290a2284ddf2d0df8319b31), LIBBIN/COMPRESS.O, LIBBIN/RECORD.O and the LIBSRC assembly. The OMF records were checked for module/symbol names and key instruction bytes, not fully disassembled. A seven-argument caller against the eight-parameter library would shift threshold and silence_len into limit and threshold."
+    },
+    {
+      "id": "F63",
+      "class": "newly-established",
+      "claim": "A Filer or database file begins with 03 46 49 4c (0x03, F, I, L) followed by the 18-byte PGSETUP at file offset 4. SAVE_PAGE_SETUP is database function 26 and GET_PAGE_SETUP is function 25. The save handler writes the four-byte signature and exactly 18 bytes from handle_buf.buffer, for a 22-byte prefix. PGMODE and PGOPT are not written by this handler; PGMODE is a printer-runtime structure, so the file header has a bounded negative for PGMODE and PGOPT.",
+      "documents": [
+        {
+          "document_id": "sdk-technical-reference",
+          "locator": "page 606 (printed page 20-3, PGSetup, PGOpt and PGMode structures)",
+          "evidence": "page-image",
+          "verification": "page-image-inspected"
+        },
+        {
+          "document_id": "sdk-technical-reference",
+          "locator": "page 204 (printed page 6-40, SAVE_PAGE_SETUP)",
+          "evidence": "page-image",
+          "verification": "page-image-inspected"
+        },
+        {
+          "document_id": "sdk-technical-reference",
+          "locator": "page 218 (printed page 6-54, GET_PAGE_SETUP)",
+          "evidence": "page-image",
+          "verification": "page-image-inspected"
+        },
+        {
+          "document_id": "sdk-api-headers",
+          "locator": "DMDB.H lines 50-51, GET_PAGE_SETUP 25 and SAVE_PAGE_SETUP 26",
+          "evidence": "source-text",
+          "verification": "exact-source-text"
+        }
+      ],
+      "verification": [
+        "page-image-inspected",
+        "exact-source-text"
+      ],
+      "support": {
+        "established": [
+          "PGSETUP field list and 18-byte size (printed 20-3, page image)",
+          "GET_PAGE_SETUP and SAVE_PAGE_SETUP function numbers (DMDB.H, exact source text)",
+          "22-byte 03 FIL plus PGSETUP prefix in retained Filer files",
+          "SAVE_PAGE_SETUP handler writes the signature and 18 bytes from handle_buf.buffer"
+        ],
+        "provisional": []
+      },
+      "notes": "Private byte inspection: tests/fixtures/application-generated/filer/qrecord-one.fil (8,192 bytes, SHA-256 8d9ed82cf8526fb833f4df8689184905905d40cd8b8c3c5925cbf10336ff1476) has mode 0, margins (5,40,45,40), (5,80,45,40), (5,70,66,60), flags 0,0,0,0,1. Native CARMAINT.FIL (14,336 bytes) has mode 1; native INVNTORY.FIL (12,288 bytes) has mode 0. The handler was read in DMDBUPD.RES.asm at 0x9dd. This is static code and file bytes, not a native save test."
+    },
+    {
+      "id": "F64",
+      "class": "newly-established",
+      "claim": "The Form Finisher .FFD format is an independent application format, not the documented Form Manager resource grammar. The first 0x3f bytes are ASCII page geometry and options, and from 0x3f the file holds fixed 62-byte field records with a big-endian field number, 0x54 at +3 and a 30-byte NUL-padded name at +12. The documented Form Manager resource uses a form header, tag list, element definitions and stroke list in a 32K by 32K coordinate space; no such header, tag list or stroke list is present in the retained .FFD files.",
+      "documents": [
+        {
+          "document_id": "sdk-technical-reference",
+          "locator": "page 407 (printed page 12-1, Form Manager model and coordinate space)",
+          "evidence": "page-image",
+          "verification": "page-image-inspected"
+        },
+        {
+          "document_id": "sdk-technical-reference",
+          "locator": "page 408 (printed page 12-2, form header and tag list)",
+          "evidence": "page-image",
+          "verification": "page-image-inspected"
+        },
+        {
+          "document_id": "sdk-technical-reference",
+          "locator": "page 409 (printed page 12-3, element and stroke definitions)",
+          "evidence": "page-image",
+          "verification": "page-image-inspected"
+        }
+      ],
+      "verification": [
+        "page-image-inspected"
+      ],
+      "support": {
+        "established": [
+          "documented Form Manager header, tag list, element definitions and stroke list (printed 12-1 to 12-3, page images)",
+          "retained .FFD files use ASCII geometry plus fixed 62-byte field records from 0x3f",
+          "no FORM_HDR, downward tag list or stroke list is present in the retained .FFD files"
+        ],
+        "provisional": []
+      },
+      "notes": "Private byte inspection: formfinisher-SYNTHFRM.FFD 128 bytes SHA-256 d00531d916dbacfcdffc9ea5486066c793a7a17460ddb7f034a742ca3791e904; AIRBORNE.FFD 2,546 bytes SHA-256 7610a2de87b47458c7936654cb31f6eef5cae39778fb6e64f9fb975ce996ceec; EXPRESS.FFD 996 bytes; FEDEX.FFD 4,716 bytes. AIRBORNE field names begin at 0x4b, 0x89 and 0xc7, stride 0x3e. The negative is bounded to the retained fixtures and the documented grammar."
+    },
+    {
+      "id": "F65",
+      "class": "newly-established",
+      "claim": "Rendered pages confirm the third-party leads in F60: FilePro imports ASCII, dBase, Lotus Spreadsheet or DeskMate Filer files and exports ASCII, dBase III/IV or Lotus 1-2-3; Form Finisher limits field names to 30 characters, fields to 255, field width to 254 characters or the form width, and calculations to 25; Music Studio 3 lists MSTUDIO.PDM, .CFG, .SND and .MSS files; QuickLink II lists eight transfer protocols. The Music Studio MIDI and digitized-sound clause is not on page 20 and needs pages 38, 88 and 89.",
+      "documents": [
+        {
+          "document_id": "filepro-manual",
+          "locator": "page 201 (printed page 11-35, import formats)",
+          "evidence": "page-image",
+          "verification": "page-image-inspected"
+        },
+        {
+          "document_id": "filepro-manual",
+          "locator": "page 202 (printed page 11-36, export formats)",
+          "evidence": "page-image",
+          "verification": "page-image-inspected"
+        },
+        {
+          "document_id": "form-finisher-manual",
+          "locator": "page 68 (printed page 59, field width and name limits)",
+          "evidence": "page-image",
+          "verification": "page-image-inspected"
+        },
+        {
+          "document_id": "form-finisher-manual",
+          "locator": "page 77 (printed page 68, field and calculation limits)",
+          "evidence": "page-image",
+          "verification": "page-image-inspected"
+        },
+        {
+          "document_id": "music-studio-3-manual",
+          "locator": "page 20 (printed page 13, file types)",
+          "evidence": "page-image",
+          "verification": "page-image-inspected"
+        },
+        {
+          "document_id": "quicklink-ii-manual",
+          "locator": "page 16 (printed page xiv, eight transfer protocols)",
+          "evidence": "page-image",
+          "verification": "page-image-inspected"
+        }
+      ],
+      "verification": [
+        "page-image-inspected"
+      ],
+      "support": {
+        "established": [
+          "FilePro import and export formats (pages 201-202, page images)",
+          "Form Finisher field, name, width and calculation limits (pages 68 and 77, page images)",
+          "Music Studio 3 file types (page 20, page image)",
+          "QuickLink II eight transfer protocols (page 16, page image)"
+        ],
+        "provisional": [
+          "the Music Studio MIDI and digitized-sound clause is not verified on page 20; pages 38, 88 and 89 are the next locators"
+        ]
+      },
+      "notes": "The F60 finding is therefore page-confirmed except for the Music Studio MIDI/digitized clause. The Form Finisher manual is a third-party product manual, not Tandy documentation."
+    },
+    {
+      "id": "F66",
+      "class": "newly-established",
+      "claim": "Rendered pages confirm the five-field database sort cap and the resource-binding AX doubling. Technical Reference printed page 6-4 (PDF 168) lists MSORT_FLDS 5 and the DB_UNIQ_NOT_SORT error, and carries a handwritten note that the maximum record size is 1020 characters and the maximum numeric field is 39 characters. Development Guide printed page 2-83 (PDF 282) prints the resource-binding code that doubles AX and near-calls CS:[BX]; the same page carries a handwritten note disputing the shl ax,1 line. The Technical Reference PDF page 282 is guf_bind_init, not the AX-doubling text.",
+      "documents": [
+        {
+          "document_id": "sdk-technical-reference",
+          "locator": "page 168 (printed page 6-4, MSORT_FLDS 5 and database error list)",
+          "evidence": "page-image",
+          "verification": "page-image-inspected"
+        },
+        {
+          "document_id": "sdk-technical-reference",
+          "locator": "page 190 (printed page 6-26, DEFINE_INDEX and DB_UNIQ_NOT_SORT)",
+          "evidence": "page-image",
+          "verification": "page-image-inspected"
+        },
+        {
+          "document_id": "sdk-development-guide",
+          "locator": "page 282 (printed page 2-83, resource-binding AX doubling)",
+          "evidence": "page-image",
+          "verification": "page-image-inspected"
+        },
+        {
+          "document_id": "sdk-development-guide",
+          "locator": "page 10 (printed page 2, service request vector and use count)",
+          "evidence": "page-image",
+          "verification": "page-image-inspected"
+        }
+      ],
+      "verification": [
+        "page-image-inspected"
+      ],
+      "support": {
+        "established": [
+          "MSORT_FLDS 5 and the database error list (printed 6-4, page image)",
+          "DEFINE_INDEX one-index, unique-first and rebuild rules (printed 6-26, page image)",
+          "resource-binding AX doubling and CS:[BX] near call (printed 2-83, page image)",
+          "service request vector and use count (printed 2, page image)"
+        ],
+        "provisional": [
+          "the handwritten note disputing shl ax,1 is an annotation, not publisher text; it is recorded but not adopted"
+        ]
+      },
+      "notes": "The handwritten note on printed 6-4 is also an annotation. The five-field cap is now page-confirmed, not header-only. The Technical Reference page 282 is a different subject and must not be cited for AX doubling."
+    },
+    {
+      "id": "F67",
+      "class": "contradiction",
+      "claim": "The Development Guide attributes the R89 extension to DeskMate 3.3 on page 10 and to DeskMate 3.05 on page 50 in near-identical text. Retained 03.03.01 media already contains DMDB.R89, DMGUF.R89 and DMCSR.R89, so page 50 cannot be a first-introduction claim for the retained corpus. No preserved release notice dates the first R89 use; the exact introduction date remains open.",
+      "documents": [
+        {
+          "document_id": "sdk-development-guide",
+          "locator": "page 10 (printed page 2, R89 attributed to DeskMate 3.3)",
+          "evidence": "page-image",
+          "verification": "page-image-inspected"
+        },
+        {
+          "document_id": "sdk-development-guide",
+          "locator": "page 50 (printed page 7, R89 attributed to DeskMate 3.05)",
+          "evidence": "page-image",
+          "verification": "page-image-inspected"
+        },
+        {
+          "document_id": "sdk-runtime-readme-1",
+          "locator": "lines 1-58, runtime release notes dated February 2, 1989",
+          "evidence": "source-text",
+          "verification": "exact-source-text"
+        }
+      ],
+      "verification": [
+        "page-image-inspected",
+        "exact-source-text"
+      ],
+      "support": {
+        "established": [
+          "the page 10 and page 50 sentences conflict (page images)",
+          "retained 03.03.01 media contains three R89 modules",
+          "no preserved release notice dates the first R89 use"
+        ],
+        "provisional": [
+          "the exact first-introduction date is not established; archive member timestamps are metadata, not release proof"
+        ]
+      },
+      "notes": "Private release-tree comparison: 03.03.01 DESK.EXE 16,384 bytes SHA-256 702a5f6237695793a773a327b2b9bedc706cce3d16a52360aa90c4f13f67066a; DMDB.R89 1,117 bytes, DMGUF.R89 14,904 bytes and DMCSR.R89 79,983 bytes are present. No preserved 03.03.00 DESK.EXE or runtime tree was found. 03.05 DESK.EXE is 19,047 bytes SHA-256 0f2a4024...; DMDB.R89 is 1,109 bytes."
+    },
+    {
+      "id": "F68",
+      "class": "newly-established",
+      "claim": "The supplied DESK.MAP is the 03.03.01 build, not 03.05. Its symbol module offset is (segment << 4) + offset, the 03.03.01 file offset is 0x200 plus that module offset, and the 007 synthetic address is 0x10000 plus the module offset. The map entry 02E7:0010, stack 04A3:0800 and _DATA end 0x3DFF match the 03.03.01 executable. Key symbols map to retained bytes: EXEC_LOADER 0x1149, RES_LOADRES 0x26C3, LOADRESOURCE 0x272C, FREERESOURCE 0x2958, RES_GETBIND 0x2684 and RES_STOREBIND 0x2642. In 03.05, LOADRESOURCE has a 16-byte prefix at 0x2DCE inside the 007 loader window 0x2D65-0x2DF0; no constant rebase applies.",
+      "documents": [
+        {
+          "document_id": "sdk-linker-map",
+          "locator": "lines 1-427, DESK.MAP segments, groups and public symbols",
+          "evidence": "source-text",
+          "verification": "exact-source-text"
+        },
+        {
+          "document_id": "sdk-runtime-readme-1",
+          "locator": "lines 1-58, runtime release notes and linker-order note",
+          "evidence": "source-text",
+          "verification": "exact-source-text"
+        }
+      ],
+      "verification": [
+        "exact-source-text"
+      ],
+      "support": {
+        "established": [
+          "DESK.MAP entry, stack and _DATA end match the 03.03.01 executable",
+          "map-to-file rule 0x200 + (segment << 4) + offset",
+          "named loader and resource symbols map to retained 03.03.01 bytes",
+          "LOADRESOURCE prefix at 03.05 file 0x2DCE lies inside the 007 loader window"
+        ],
+        "provisional": [
+          "the 03.05 matches are bounded byte-block correspondences, not a full disassembly or execution trace"
+        ]
+      },
+      "notes": "Private comparison used DESK.MAP 13,281 bytes SHA-256 fdf06903d497ebafcffc0c0a1911f8ffdd0365390f94764d0b06c6c0f7471b00, 03.03.01 DESK.EXE 16,384 bytes and 03.05 DESK.EXE 19,047 bytes. AUTOTABLE and COREENTRY are BSS symbols and are not file-backed. Linked addresses are not guest addresses."
+    },
+    {
+      "id": "F69",
+      "class": "corroborating",
+      "claim": "The 3.03 SDK wrapper ptd_preload allocates an 18-byte PRINTER_CFG, calls cfg_get_prt_data, tests the first driver byte and returns -1 without calling prt_open when no driver is selected; otherwise it calls prt_open and closes on failure. The same small-model sequence occurs in twelve retained 3.03/3.05 application modules. prt_get_printer is a thunk to CSR service 0x1105; the CSR handler for that service was not located, so the no-driver return path and the handwritten note to ignore CSR_ERROR remain unverified.",
+      "documents": [
+        {
+          "document_id": "sdk-technical-reference",
+          "locator": "page 611 (printed page 20-8, ptd_preload and Bugs note)",
+          "evidence": "page-image",
+          "verification": "page-image-inspected"
+        },
+        {
+          "document_id": "sdk-technical-reference",
+          "locator": "page 615 (printed page 20-12, ptd_get_page and ptd_preload note)",
+          "evidence": "page-image",
+          "verification": "page-image-inspected"
+        },
+        {
+          "document_id": "sdk-technical-reference",
+          "locator": "page 624 (printed page 20-21, prt_get_printer and handwritten note)",
+          "evidence": "page-image",
+          "verification": "page-image-inspected"
+        },
+        {
+          "document_id": "sdk-api-headers",
+          "locator": "CSRPRT.H lines 1-198, printer structures and calls",
+          "evidence": "source-text",
+          "verification": "exact-source-text"
+        }
+      ],
+      "verification": [
+        "page-image-inspected",
+        "exact-source-text"
+      ],
+      "support": {
+        "established": [
+          "ptd_preload no-driver check in the 3.03 SDK library object and client copies",
+          "printed ptd_preload bug and cfg_get_prt_data workaround (printed 20-8 and 20-12, page images)",
+          "prt_get_printer is a thunk to CSR service 0x1105"
+        ],
+        "provisional": [
+          "the CSR handler for 0x1105 was not located; the handwritten note on printed 20-21 is unsupported"
+        ]
+      },
+      "notes": "Private inspection: DM.LIB 158,720 bytes SHA-256 4aba9fff22fc5e519550a227a805f4a58a3bfbcacb3b0c80e313f9d0dbf7ad28, object ptdpatch.asm at 0x1a870, code at 0x1a93f. The sequence occurs in CALENDAR.PDM, ADDRESS.PDM, DMPHONE.ACC, FILER.PDM, FORMSET.PDM and MAILMRGE.PDM in both 3.03 and 3.05 where present. This is static library/client evidence, not a runtime observation."
+    },
+    {
+      "id": "F70",
+      "class": "contradiction",
+      "claim": "F53 is wrong about the File I/O Manager type identifiers. Rendered Technical Reference page 335 is printed page 11-4, not 16-1, and it lists concrete types that match DMGUF.H: 1 personal text, 2 old worksheet, 3 Filer, 10 personal text ASCII, 11 mail, 12 music, 13 office text, 14 worksheet, 15 office text ASCII, 16 Draw, 17 Calendar, 18 Telecom, 19 Paint, 20 Draw88 and 50 vendor tag. The generic ranges in F53 (0 default, 1 ASCII, 2 binary, 3-8 spreadsheet, 9-12 database, 13 personal text, 14 personal spreadsheet, 15 personal database, 16-19 other, 100-109 product-specific) are not on the page and are not in DMGUF.H. The error list on the same page matches DMGUF.H, including 28 out of disk space, 32 file locked, 101/102 abort, 103 invalid file type and 105 no EEPROM.",
+      "documents": [
+        {
+          "document_id": "sdk-technical-reference",
+          "locator": "page 335 (printed page 11-4, file types and error codes)",
+          "evidence": "page-image",
+          "verification": "page-image-inspected"
+        },
+        {
+          "document_id": "sdk-api-headers",
+          "locator": "DMGUF.H lines 79-120, error and file-type constants",
+          "evidence": "source-text",
+          "verification": "exact-source-text"
+        },
+        {
+          "document_id": "sdk-development-guide",
+          "locator": "page 213 (printed page 3-5, invalid-file-type retry with OPEN_NO_DIALOG)",
+          "evidence": "page-image",
+          "verification": "page-image-inspected"
+        }
+      ],
+      "verification": [
+        "page-image-inspected",
+        "exact-source-text"
+      ],
+      "support": {
+        "established": [
+          "concrete file-type identifiers on printed 11-4 match DMGUF.H",
+          "error values on printed 11-4 match DMGUF.H",
+          "Development Guide page 213 shows an application retry after DMERR_INVALID_FILE_TYPE"
+        ],
+        "provisional": [
+          "the F53 generic ranges are not supported by the cited page or header and must not be used as a scan basis"
+        ]
+      },
+      "notes": "Private static inspection: DMGUF.R89 3.05 at 0x18a8 compares DATAFILE.FileType with the header type byte, closes on mismatch, stores 0x67 (103) in dmerrno and returns -1. ADDRESS.PDM 3.05 at 0x8a8 and 0x3817 reads dmerrno and compares it with 101 and 103; at 0x3817 a 103 result is rewritten to 0x66 (102). TELECOM.PDM and DRAW.PDM contain candidate DATAFILE structures with types 18 and 20. These are file offsets, not guest addresses."
+    },
+    {
+      "id": "F71",
+      "class": "newly-established",
+      "claim": "The db_location definition is in DMDB.H lines 412-422: table_handle, num_query_lines, query_line_array, rec_num, prev_num, next_num and index_handle. GET_RECORD_LOCATION fills previous and next record numbers from the permanent order and ignores index_handle, with zero sentinels at the ends. DEFINE_INDEX takes a KS_TKN-separated sort string, supports one index per table, deletes the previous index and rebuilds by reading and sorting all records, and requires a unique column to be first or returns DB_UNIQ_NOT_SORT. MSORT_FLDS 5 is the five-field cap. The db_index.pSortOrder comment says 0x0E, but KS_TKN and printed page 176 say 0x04; use 0x04.",
+      "documents": [
+        {
+          "document_id": "sdk-api-headers",
+          "locator": "DMDB.H lines 412-422, db_location structure",
+          "evidence": "source-text",
+          "verification": "exact-source-text"
+        },
+        {
+          "document_id": "sdk-api-headers",
+          "locator": "DMDB.H lines 50-51 and 101, page-setup functions and MSORT_FLDS 5",
+          "evidence": "source-text",
+          "verification": "exact-source-text"
+        },
+        {
+          "document_id": "sdk-technical-reference",
+          "locator": "page 205 (printed page 6-41, GET_RECORD_LOCATION)",
+          "evidence": "page-image",
+          "verification": "page-image-inspected"
+        },
+        {
+          "document_id": "sdk-technical-reference",
+          "locator": "page 190 (printed page 6-26, DEFINE_INDEX)",
+          "evidence": "page-image",
+          "verification": "page-image-inspected"
+        },
+        {
+          "document_id": "sdk-technical-reference",
+          "locator": "page 193 (printed page 6-29, DROP_INDEX)",
+          "evidence": "page-image",
+          "verification": "page-image-inspected"
+        },
+        {
+          "document_id": "sdk-technical-reference",
+          "locator": "page 176 (printed page 6-12, db_index and KS_TKN)",
+          "evidence": "page-image",
+          "verification": "page-image-inspected"
+        }
+      ],
+      "verification": [
+        "exact-source-text",
+        "page-image-inspected"
+      ],
+      "support": {
+        "established": [
+          "db_location fields in DMDB.H (exact source text)",
+          "GET_RECORD_LOCATION permanent-order neighbours and zero sentinels (printed 6-41, page image)",
+          "DEFINE_INDEX one-index, unique-first and rebuild rules (printed 6-26, page image)",
+          "DROP_INDEX return to physical order (printed 6-29, page image)",
+          "KS_TKN 0x04 on printed 6-12 and in DMDB.H"
+        ],
+        "provisional": [
+          "the db_index.pSortOrder comment 0x0E conflicts with KS_TKN and the printed page; the comment is stale"
+        ]
+      },
+      "notes": "The five-field cap is now page-confirmed on printed 6-4 (F66). The db_location definition is a header definition, not a printed page; the 008 locator withdrawal is corrected by this header evidence."
+    },
+    {
+      "id": "F72",
+      "class": "newly-established",
+      "claim": "The dialog, component, event, keyboard and mouse APIs form a usable input model for DIALOG-INPUT-001. dlg_run returns the component header return code of the component that acted and places the action code in DIALOG_BOX.return_value; a focus change alone does not return. Tab order is the pCmps order and focus_index is zero-based. CMP_GO is Return or double-click, CMP_SELECT_CHANGE reports selection changes without an event, and CMP_ACTION reports a status change. EVENT carries msg, param, x and y; event_read removes an event, event_scan polls, event_purge stops mouse hold, and event_write gives priority. Mouse regions are relative to the base window and later regions win overlap; the mouse manager does not distinguish buttons. The printed 10-2 count of six event types conflicts with the eight event types in CSRBASE.H; the header is exact source text.",
+      "documents": [
+        {
+          "document_id": "sdk-technical-reference",
+          "locator": "page 300 (printed page 8-9, dlg_run return and return_value)",
+          "evidence": "page-image",
+          "verification": "page-image-inspected"
+        },
+        {
+          "document_id": "sdk-technical-reference",
+          "locator": "page 292 (printed page 8-1, dialog lifecycle and focus)",
+          "evidence": "page-image",
+          "verification": "page-image-inspected"
+        },
+        {
+          "document_id": "sdk-technical-reference",
+          "locator": "page 296 (printed page 8-2, tab order and focus_index)",
+          "evidence": "page-image",
+          "verification": "page-image-inspected"
+        },
+        {
+          "document_id": "sdk-technical-reference",
+          "locator": "page 316 (printed page 10-2, event types)",
+          "evidence": "page-image",
+          "verification": "page-image-inspected"
+        },
+        {
+          "document_id": "sdk-technical-reference",
+          "locator": "page 588 (printed page 19-1, mouse manager and button state)",
+          "evidence": "page-image",
+          "verification": "page-image-inspected"
+        },
+        {
+          "document_id": "sdk-api-headers",
+          "locator": "CSRCMPS.H lines 61-197, DIALOG_BOX, CMP_HEADER, types and action codes",
+          "evidence": "source-text",
+          "verification": "exact-source-text"
+        },
+        {
+          "document_id": "sdk-api-headers",
+          "locator": "CSRBASE.H lines 175-182, EVENT structure and event tags",
+          "evidence": "source-text",
+          "verification": "exact-source-text"
+        },
+        {
+          "document_id": "sdk-api-headers",
+          "locator": "DMDECL.H lines 164-200 and 433-502, dialog, event, keyboard and mouse calls",
+          "evidence": "source-text",
+          "verification": "exact-source-text"
+        }
+      ],
+      "verification": [
+        "page-image-inspected",
+        "exact-source-text"
+      ],
+      "support": {
+        "established": [
+          "dlg_run return code versus DIALOG_BOX.return_value (printed 8-9, page image)",
+          "tab order, focus_index and focus-change behavior (printed 8-1 and 8-2, page images)",
+          "component action codes and CMP_GO/CMP_SELECT_CHANGE semantics (CSRCMPS.H and printed 4-23)",
+          "EVENT structure, event tags and event_read/event_scan/event_purge/event_write (CSRBASE.H and DMDECL.H)",
+          "mouse region and button-state behavior (printed 19-1, page image)"
+        ],
+        "provisional": [
+          "CMP_NO_TAB is defined as 0x02; printed 8-1 says set bEnabled to it while printed 8-6 says OR it, so the safe form is bEnabled |= CMP_NO_TAB but the difference needs a native test",
+          "the printed 10-2 count of six event types conflicts with the eight event types in CSRBASE.H"
+        ]
+      },
+      "notes": "The full actionable reference is docs/research/archival-dialog-event-api-009.md. CSRFORM.H is the graphics Form Manager resource, not the Dialog Box Manager; do not conflate them. The scroll-bar include DMSCROLL.H is not in the retained header set."
+    }
+  ],
+  "prior_finding_updates": {
+    "F15": {
+      "status": "page-confirmed; five-field cap locator added",
+      "update": "Rendered Technical Reference PDF 168 (printed 6-4) lists MSORT_FLDS 5 and the DB_UNIQ_NOT_SORT error; PDF 190 (printed 6-26) confirms the one-index, unique-first and rebuild rules. The five-field cap is no longer header-only.",
+      "locators": [
+        "sdk-technical-reference page 168 (page-image)",
+        "sdk-technical-reference page 190 (page-image)"
+      ]
+    },
+    "F25": {
+      "status": "page-confirmed for the cited lines-call clauses",
+      "update": "PDF 57 (printed 3-1) lists twelve com_* calls and no receive or protocol call; PDF 65 (printed 3-8) confirms the four-bit port mask and the no-more-than-two-ports rule. Other lines-call clauses remain partial.",
+      "locators": [
+        "sdk-technical-reference pages 57, 65 (page-image)"
+      ]
+    },
+    "F27": {
+      "status": "page-confirmed for the Telecom/Host/PC-Link clauses",
+      "update": "PDF 259 confirms DM_DESKLINK when Workgroup is installed; PDF 11 confirms the PC-Link service mark; Development Guide PDF 370 and Guide to the Tandy 1000 PDF 210, 212 and 215 confirm the Telecom, Host and autolog descriptions.",
+      "locators": [
+        "sdk-technical-reference pages 11, 259 (page-image)",
+        "sdk-development-guide page 370 (page-image)",
+        "guide-to-tandy1000 pages 210, 212, 215 (page-image)"
+      ]
+    },
+    "F28": {
+      "status": "AX-doubling clause page-confirmed; annotation recorded",
+      "update": "Development Guide PDF 282 (printed 2-83) prints the resource-binding code that doubles AX and near-calls CS:[BX]; the same page carries a handwritten note disputing shl ax,1. Technical Reference PDF 282 is guf_bind_init and is not the AX-doubling page. The annotation is not publisher text.",
+      "locators": [
+        "sdk-development-guide page 282 (page-image)",
+        "sdk-development-guide page 10 (page-image)"
+      ]
+    },
+    "F30": {
+      "status": "page 50 first-introduction claim contradicted; exact date open",
+      "update": "Retained 03.03.01 media already contains DMDB.R89, DMGUF.R89 and DMCSR.R89, so page 50 cannot be a first-introduction claim for the retained corpus. Page 10 is consistent with presence in 3.3. No preserved release notice dates the first R89 use.",
+      "locators": [
+        "sdk-development-guide pages 10, 50 (page-image)",
+        "sdk-runtime-readme-1 lines 1-58 (exact-source-text)"
+      ]
+    },
+    "F43": {
+      "status": "storage location found; PGMODE/PGOPT bounded negative",
+      "update": "The 18-byte PGSETUP follows the 03 FIL signature at file offset 4; SAVE_PAGE_SETUP writes a 22-byte prefix. PGMODE and PGOPT are not written by that handler. See F63.",
+      "locators": [
+        "sdk-technical-reference page 606 (page-image)",
+        "sdk-api-headers DMDB.H lines 50-51 (exact-source-text)"
+      ]
+    },
+    "F44": {
+      "status": ".FFD separated from the Form Manager resource grammar",
+      "update": "The retained Form Finisher .FFD files use ASCII geometry plus fixed 62-byte field records, not the documented form header, tag list and stroke list. See F64.",
+      "locators": [
+        "sdk-technical-reference pages 407-409 (page-image)"
+      ]
+    },
+    "F45": {
+      "status": "ptd_preload path corroborated; prt_get_printer annotation unsupported",
+      "update": "The 3.03 SDK ptd_preload checks cfg_get_prt_data before prt_open. prt_get_printer is a thunk to CSR service 0x1105; the handler was not located, so the handwritten note remains unsupported. See F69.",
+      "locators": [
+        "sdk-technical-reference pages 611, 615, 624 (page-image)",
+        "sdk-api-headers CSRPRT.H (exact-source-text)"
+      ]
+    },
+    "F50": {
+      "status": "page-confirmed for the cited clauses",
+      "update": "Technical Reference PDF 300 (printed 8-9) confirms dlg_run returns the component header return code and DIALOG_BOX.return_value holds the action code. PDF 292 and 296 confirm focus and tab order. See F72.",
+      "locators": [
+        "sdk-technical-reference pages 292, 296, 300 (page-image)"
+      ]
+    },
+    "F53": {
+      "status": "corrected: concrete type identifiers replace the generic ranges",
+      "update": "Technical Reference PDF 335 is printed 11-4 and lists concrete file types that match DMGUF.H. The F53 generic ranges are not on the page or in the header. See F70.",
+      "locators": [
+        "sdk-technical-reference page 335 (page-image)",
+        "sdk-api-headers DMGUF.H lines 79-120 (exact-source-text)"
+      ]
+    },
+    "F60": {
+      "status": "page-confirmed except the Music Studio MIDI clause",
+      "update": "FilePro pages 201-202, Form Finisher pages 68 and 77, Music Studio 3 page 20 and QuickLink II page 16 confirm the F60 leads. The Music Studio MIDI and digitized-sound clause is not on page 20; pages 38, 88 and 89 are the next locators. See F65.",
+      "locators": [
+        "filepro-manual pages 201-202 (page-image)",
+        "form-finisher-manual pages 68, 77 (page-image)",
+        "music-studio-3-manual page 20 (page-image)",
+        "quicklink-ii-manual page 16 (page-image)"
+      ]
+    }
+  },
+  "counts": {
+    "new_findings": 12,
+    "prior_updates": 11
+  }
+}

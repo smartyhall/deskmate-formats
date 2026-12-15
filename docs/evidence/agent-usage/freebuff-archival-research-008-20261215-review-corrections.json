@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff coding agent (desktop client, local filesystem and shell tools)",
+  "campaign_id": "archival-research-008",
+  "checkpoint": "review-corrections",
+  "observed_at_utc": "2026-12-15",
+  "observed_at_note": "Host date 2026-12-15; the exact UTC instant is not exposed to agent tools.",
+  "git_revision": null,
+  "git_revision_note": "The receipt ships with the correction commit it describes; the branch freebuff/archival-research-008-corpus-expansion and pull request 294 carry the exact head.",
+  "execution_mode": "review corrections in the existing provider worktree on one Windows 10 laboratory host; local shell tools; private evidence outside Git; existing hosted failure logs read read-only through the GitHub CLI; updated head pushed to trigger fresh hosted checks; no CI polling loop; no emulator, no guest, no native application, no external index, no paid service, nothing merged",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools; recorded as unknown rather than inferred.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "python 3.13; tools/archive/document_mining.py 1.2.1; unittest; ruff; REUSE; repository audit; GitHub CLI for existing run logs",
+    "detail": "The campaign's retained private store and recovery evidence, the committed manifest, topics, reconciliation, findings, crosswalk, backlog, report and tests, and the existing hosted failure logs for work item #221."
+  },
+  "coverage": "Disposition of the independent review HOLD and Codex Otsu finding on pull request 294: origin/main including CI-OPT-005 (#293) integrated with both campaigns' status and usage records preserved; inclusive Otsu binarization with two-tone controls; bounded recovery of the 22 unresolved 006 pages repeated with the corrected tool at the original 2,400-pixel setting; the private store's 11 reused rows updated (49 new-document rows untouched), reconciliation checked, evidence index rebuilt and verified with tool 1.2.1; and the intermittent Windows S2 dependency test (issue #221) given a five-second happy-path observation budget, explicit 0.3 s fault cases, an outcome-bearing assertion message and a slow durable-event-write regression.",
+  "attribution_limits": "One Windows 10 host; no hosted run was polled to completion. The hosted Windows Python 3.13 failure on ff5304f did not print the outcome reason because the old assertion omitted it; the matching sibling failure log for issue #221 (run 46127649517, job 140925733702) records 'observation deadline; execution outcome remains unresolved' with turn/start needs-reconciliation / connection-lost, and a local diagnostic that slows only durable event-evidence writes reproduces that exact outcome at 0.3 s and completes at 5 s. That diagnosis is applied to the test fixture, not asserted as the literal recorded field of the ff5304f run. Token, credit and allowance figures remain unknown and absent rather than inferred. No emulator or native application session was started. The recovery rerun used 78 bounded variants on 22 pages only; no other page or document was reprocessed, and no documentary finding changed.",
+  "status": "review corrections complete at a bounded checkpoint; fresh hosted checks triggered by the updated head and handed to the integration reviewer; not merged",
+  "review": {
+    "reviewed_commit": "ff5304f9ab255e54f0cf0e803ae22709038dfa86",
+    "independent_review": "HOLD with five requested dispositions: integrate origin/main and preserve status/usage records; correct the Otsu threshold and add two-tone controls; repeat bounded recovery of the 22 pages and reconcile changed outcomes; investigate the intermittent Windows Python 3.13 S2 dependency failure without weakening the test; verify manifest, index, focused regressions, audit and licensing.",
+    "codex_finding": "P2: Otsu threshold discarded by strict comparison (pixels equal to threshold mapped to white); use inclusive comparison and add a two-tone regression test."
+  },
+  "corrections": [
+    {
+      "area": "integration",
+      "detail": "Merged origin/main at 0fe1aad (including merged CI-OPT-005 #293) into the campaign branch in commit 615e2b3. PROJECT_STATUS.md keeps the 008 section above the Draw requalification section, and docs/evidence/agent-usage/README.md keeps both campaigns' receipt entries. The rest of the merged changes are unchanged from origin/main."
+    },
+    {
+      "area": "Otsu binarization",
+      "detail": "tools/archive/document_mining.py binarize_grayscale maps values <= threshold to black, so the threshold returned by otsu_threshold stays in the dark class. Tool version is 1.2.1. Two two-tone controls in tests/portable/test_document_mining.py cover 0/255 (20 dark, 80 light) and 40/220 intensities; both fail against the old strict comparison."
+    },
+    {
+      "area": "recovery rerun",
+      "detail": "Ran the bounded recover command on the 22 unresolved 006 pages using docs/research/archival-research-006-corpus.json and the 006 store at --pixels 2400, matching the first pass. Results: 22 considered, 78 variants attempted, 0 failures, 1 recovered, 9 blank-scan, 12 no-usable-text. Only four binary-variant attempt strings changed (none became usable), and the recovered guide-to-tandy1000 page 30 heading is unchanged. Corpus methods and counts are unchanged: 60 documents, 6,141 pages, 6,026 with text, 115 without; 5,813 embedded-text, 146 source-text, 67 OCR, 115 empty. The 11 reused rows in the private store were replaced; the 49 new-document rows were not touched. The reconciliation summary is unchanged. The evidence index was rebuilt from the updated store with tool 1.2.1; its store digest updated and verify-index reports verified true with no problems."
+    },
+    {
+      "area": "Windows S2 test (issue #221)",
+      "detail": "Added outcome dicts to the dependency assertion message, gave TextDispatchTests.prepare a 5 s default observation budget for happy-path grants, kept the fault-injection loop at an explicit 0.3 s, and added test_happy_path_survives_slow_durable_event_writes. Production driver limits and fail-closed branches are unchanged. Local diagnosis: 48 dependency-dispatch runs (light and 10-way concurrent load) all completed; a diagnostic slowing event-evidence writes to 0.2 s reproduced blocked / observation deadline at 0.3 s and completed at 5 s."
+    }
+  ],
+  "measurements": [
+    {"name": "corpus_documents", "value": 60, "unit": "documents", "scope": "campaign", "semantics": "unchanged", "observed_at": "review corrections", "reset_boundary": null},
+    {"name": "corpus_pages", "value": 6141, "unit": "pages", "scope": "campaign", "semantics": "unchanged", "observed_at": "review corrections", "reset_boundary": null},
+    {"name": "pages_with_text", "value": 6026, "unit": "pages", "scope": "campaign", "semantics": "unchanged", "observed_at": "review corrections", "reset_boundary": null},
+    {"name": "pages_without_text", "value": 115, "unit": "pages", "scope": "campaign", "semantics": "unchanged", "observed_at": "review corrections", "reset_boundary": null},
+    {"name": "recovery_pages_considered", "value": 22, "unit": "pages", "scope": "recovery rerun", "semantics": "final", "observed_at": "review corrections", "reset_boundary": null},
+    {"name": "recovery_variants_attempted", "value": 78, "unit": "variants", "scope": "recovery rerun", "semantics": "final", "observed_at": "review corrections", "reset_boundary": null},
+    {"name": "recovery_pages_recovered", "value": 1, "unit": "pages", "scope": "recovery rerun", "semantics": "unchanged", "observed_at": "review corrections", "reset_boundary": null},
+    {"name": "recovery_blank_scans", "value": 9, "unit": "pages", "scope": "recovery rerun", "semantics": "unchanged", "observed_at": "review corrections", "reset_boundary": null},
+    {"name": "recovery_no_usable_text", "value": 12, "unit": "pages", "scope": "recovery rerun", "semantics": "unchanged", "observed_at": "review corrections", "reset_boundary": null},
+    {"name": "recovery_failures", "value": 0, "unit": "failures", "scope": "recovery rerun", "semantics": "final", "observed_at": "review corrections", "reset_boundary": null},
+    {"name": "recovery_changed_binary_attempt_strings", "value": 4, "unit": "attempts", "scope": "recovery rerun", "semantics": "delta", "observed_at": "review corrections", "reset_boundary": null},
+    {"name": "recovery_changed_page_outcomes", "value": 0, "unit": "pages", "scope": "recovery rerun", "semantics": "delta", "observed_at": "review corrections", "reset_boundary": null},
+    {"name": "two_tone_regression_controls", "value": 2, "unit": "tests", "scope": "tool", "semantics": "delta", "observed_at": "review corrections", "reset_boundary": null},
+    {"name": "focused_documentary_tests_passing", "value": 180, "unit": "tests", "scope": "focused check set", "semantics": "final", "observed_at": "review corrections", "reset_boundary": null},
+    {"name": "new_campaign_tests", "value": 24, "unit": "tests", "scope": "test_archival_research_008", "semantics": "final", "observed_at": "review corrections", "reset_boundary": null},
+    {"name": "predecessor_focused_tests", "value": 156, "unit": "tests", "scope": "predecessor modules in focused check set", "semantics": "final", "observed_at": "review corrections", "reset_boundary": null},
+    {"name": "supervisor_s2_live_tests_passing", "value": 14, "unit": "tests", "scope": "test_supervisor_s2_live", "semantics": "final", "observed_at": "review corrections", "reset_boundary": null},
+    {"name": "local_dependency_dispatch_runs_completed", "value": 48, "unit": "runs", "scope": "local diagnostics", "semantics": "cumulative", "observed_at": "review corrections", "reset_boundary": null},
+    {"name": "local_dependency_dispatch_runs_blocked", "value": 0, "unit": "runs", "scope": "local diagnostics", "semantics": "cumulative", "observed_at": "review corrections", "reset_boundary": null},
+    {"name": "emulator_sessions_started", "value": 0, "unit": "sessions", "scope": "review corrections", "semantics": "final", "observed_at": "review corrections", "reset_boundary": null},
+    {"name": "native_application_sessions_started", "value": 0, "unit": "sessions", "scope": "review corrections", "semantics": "final", "observed_at": "review corrections", "reset_boundary": null}
+  ],
+  "measurement_note": "The 180 focused documentary tests are 24 in test_archival_research_008 plus 156 predecessor tests in test_document_mining, test_archival_crosswalk and test_archival_implementation_007; the 14-test test_supervisor_s2_live module was run separately. The 48 local dependency-dispatch diagnostics are successful synthetic runs under light and 10-way concurrent load, not hosted executions. Fresh hosted checks were triggered by the push of the correction commits and are not claimed as passing here.",
+  "checks": {
+    "manifest_verify": "document_mining.py verify over the 60-document manifest against the archive root - 60/60 ok",
+    "index_rebuilt": "index rebuilt from the updated private store with tool 1.2.1; corpus 60 documents, 6,141 pages, 6,026 with text, 115 without",
+    "index_verified": "verify-index against manifest and store - verified true, problems []",
+    "focused_documentary_suite": "python -m unittest tests.portable.test_archival_research_008 tests.portable.test_document_mining tests.portable.test_archival_crosswalk tests.portable.test_archival_implementation_007 - 180 tests OK",
+    "supervisor_s2_live_module": "python -m unittest discover -s tests/portable -p test_supervisor_s2_live.py -v - 14 tests OK in 335.7 s",
+    "ruff": "python -m ruff check src tests/portable tools - passed",
+    "reuse": "python -m reuse lint - passed",
+    "repository_audit": "python tools/audit_repository.py - passed",
+    "diff_check": "git diff --check - clean"
+  },
+  "private_evidence": "The merged store, prior store backup, recovery rerun store and rasters, diagnostic scripts and existing hosted logs remain outside Git. No source document text is published in this receipt."
+}
