@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff native desktop agent",
+  "campaign_id": "CI-OPT-005",
+  "checkpoint": "requalification handoff",
+  "observed_at_utc": "2026-12-14",
+  "observed_at_note": "Host date 2026-12-14; the exact UTC instant is not exposed to agent tools.",
+  "git_revision": null,
+  "git_revision_note": "The receipt ships with the commit it describes; the branch freebuff/draw-ci-requalification-campaign and its pull request carry the exact head.",
+  "execution_mode": "native desktop agent; dedicated Git worktree; one disposable stacked draft pull request whose ordinary pull-request workflow ran on hosted runners; one isolated virtual environment on the system temp volume for the local installed-wheel checks; no emulator, no native application, no host input injection, no MCP server, no workflow dispatch and no paid review",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools. No paid provider was connected, no credits purchased and no reset redeemed.",
+  "source": {
+    "kind": "agent tool transcripts, command exit statuses, downloaded workflow artifact and GitHub Actions run logs",
+    "version": "gh CLI 2.103.3; run logs retained privately for the duration of the campaign",
+    "detail": "The hosted inventories, per-context test counts and step conclusions are preserved independently in docs/evidence/ci-opt-005-draw-requalification-20261214.json, extracted from the downloaded ci-selection-manifest artifact and the run log."
+  },
+  "coverage": "Hosted requalification of the Draw (format-isolated) reduced CI selection after the 2026-12-13 withdrawal: the activation gate, the disposable stacked qualification pull request, manifest validation and selected-scope execution in all four required contexts, installed-wheel origin evidence, main reconciliation and the reviewed activation record.",
+  "attribution_limits": "One host and CPython 3.13.17 locally; the Python 3.14 and Ubuntu legs are hosted only. The exact empty in-process CLI capture that the 2026-12-13 withdrawal described was not reproduced on this host, and this campaign does not claim to have reproduced it: what is demonstrated is that the closure passes hosted at the fixed head. No laboratory work, no emulator and no native application were involved.",
+  "status": "campaign complete on a review branch: requalified hosting evidence, activation record, withdrawal history preserved, operator guide and procedure updated, report and status entry written; qualification pull request left open as a draft and not merged; activation pull request not self-merged",
+  "measurements": [
+    {
+      "name": "portable_modules_at_requalified_revision",
+      "value": 174,
+      "unit": "modules",
+      "scope": "repository",
+      "semantics": "final",
+      "observed_at": "hosted requalification run",
+      "reset_boundary": null
+    },
+    {
+      "name": "draw_selection_modules",
+      "value": 27,
+      "unit": "modules",
+      "scope": "format-isolated draw closure",
+      "semantics": "final",
+      "observed_at": "hosted requalification run",
+      "reset_boundary": null
+    },
+    {
+      "name": "draw_selection_tests_per_context",
+      "value": 629,
+      "unit": "tests",
+      "scope": "each of ubuntu-latest/windows-latest with Python 3.13 and 3.14",
+      "semantics": "single observation per context",
+      "observed_at": "hosted requalification run",
+      "reset_boundary": null
+    },
+    {
+      "name": "draw_selection_tests_local_installed_wheel",
+      "value": 629,
+      "unit": "tests",
+      "scope": "local CPython 3.13.17, installed wheel",
+      "semantics": "single observation, 99.753 s",
+      "observed_at": "campaign local check",
+      "reset_boundary": null
+    },
+    {
+      "name": "hosted_workflow_runs_observed",
+      "value": 2,
+      "unit": "workflow runs",
+      "scope": "qualification pull request (initial and revalidation)",
+      "semantics": "cumulative for this campaign",
+      "observed_at": "handoff",
+      "reset_boundary": null
+    },
+    {
+      "name": "model_tokens_or_quota",
+      "value": null,
+      "unit": "unknown",
+      "scope": "not observable",
+      "semantics": "no measurement available",
+      "observed_at": null,
+      "reset_boundary": null
+    }
+  ],
+  "notes": [
+    "Two hosted workflow runs were produced by pushing to the qualification branch; no workflow was dispatched and no input reduced coverage.",
+    "The qualification pull request (#292) is evidence, not a deliverable, and stays open as a draft with no merge.",
+    "The activation change is a reviewed code record in tools/ci_scope.py citing pull request #292 at 87087de and run 49225094455.",
+    "Intervening main changes were checked before handoff: origin/main was still 02637a7, which the campaign branch contains."
+  ],
+  "reintegration": {
+    "upstream": "origin/main 8b49faeca62042e351156cc8c3181b7d96f394b9 (PR #291, FR-01C)",
+    "what_changed": "two new portable test modules and a changed test_preservation.py grew the inventory from 174 to 176 modules; the Draw closure was recomputed to 28 of 176 modules and 645 tests per context",
+    "hosted_runs_added": [
+      "https://github.com/smartyhall/deskmate-formats/actions/runs/49424993034 (revalidation at the integrated base)",
+      "https://github.com/smartyhall/deskmate-formats/actions/runs/49427160696 (delivered record in force)"
+    ],
+    "local_measurements": "wheel rebuilt from the integrated head; tools/check_test_origins.py reported 176 modules with an installed origin, qualified in inventory and reversed order; the 28-module closure ran 645 tests, OK (skipped=1)",
+    "review_corrections": "two CodeRabbit documentation findings corrected: the operator guide now separates a format group with a live record from one without, and the procedure documents a draft-only bootstrap for a category with no earlier citation",
+    "observation_note": "Token, credit and allowance figures remain unobserved and are absent rather than inferred."
+  }
+}

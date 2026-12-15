@@ -40,11 +40,56 @@ not by a dispatched job:
 4. Never merge it. It is evidence, not a deliverable.
 
 The categories and groups are named in `tools/ci_test_dependencies.py`
-(`ISOLATED_GROUPS`) and in `tools/ci_scope.py`. As of 2026-12-13 the qualified
-set is `documentation-prose` alone; `draw` passed and was withdrawn when the
-merged head broke its closure, and its record is kept in
-`WITHDRAWN_QUALIFICATIONS` with the reason. See
-[the evidence](../evidence/ci-opt-003-hosted-qualification-20261213.json).
+(`ISOLATED_GROUPS`) and in `tools/ci_scope.py`. As of 2026-12-14 the qualified
+set is `documentation-prose` and `format-isolated:draw`; `draw` passed on
+2026-12-13, was withdrawn when the merged head broke its closure, and was
+requalified by CI-OPT-005 after the import-origin defect behind that failure was
+corrected. Its withdrawn record is kept in `WITHDRAWN_QUALIFICATIONS` as history.
+See [the CI-OPT-005 evidence](../evidence/ci-opt-005-draw-requalification-20261214.json)
+and [the earlier runs](../evidence/ci-opt-003-hosted-qualification-20261213.json).
+
+**Qualifying a category that has no record yet.** The gate narrows only a
+category that already carries a record, so the record must exist in the pull
+request's base before the run that qualifies it can execute anything narrower
+than the whole suite. How that first record is obtained depends on what the
+category has already done, and the two cases must not be confused.
+
+*Case 1 — the category has an earlier run to cite.* It was qualified before and
+withdrawn, or an earlier pull request ran its closure. Add the record on the
+campaign branch citing that run, open the qualification pull request, and replace
+the citation with the run that requalified the group before handoff. That is what
+CI-OPT-005 did for `draw`, citing the withdrawn run 49053528731 while the
+disposable pull request requalified the group. Say plainly in the report which
+value was intermediate; the delivered record cites the run it earned.
+
+*Case 2 — the category has no earlier run and no withdrawn record.* No run has
+ever executed that category's closure hosted, so no record can truthfully cite
+one. Do not invent a citation, and do not describe the first run as a
+qualification. Use the bootstrap sequence instead, on a draft pull request only:
+
+1. Open the disposable stacked pull request as a draft, with the one genuine
+   change confined to the category. Its first run classifies the diff, runs the
+   whole inventory, and records the closure it withheld in
+   `selection.qualification.candidate`. That run proves the classification and
+   the candidate closure; it does not prove the reduction.
+2. Add a **provisional** record to the campaign branch whose only claim is that
+   run: set `"provisional": true`, name the draft pull request, the head that
+   carries it, `qualified_at` as the date of that run, and its URL as
+   `workflow_run`. Add `"provisional_basis"` with one sentence saying the
+   citation is the full-suite run that derived the closure, not a reduced run.
+3. Push the draft pull request again. The record is now in its base, so this run
+   executes `selected-portable-modules` and becomes the run that qualifies.
+4. Replace the provisional record with the earned one that cites that run, and
+   remove both provisional fields. A provisional record is not a qualification
+   and must never be merged: `main` carries only records whose cited run
+   executed the reduced mode. If case 2 is interrupted before step 4, withdraw
+   the provisional record instead of leaving it in place.
+5. Name the bootstrap in the report and in the evidence document, and say which
+   run was provisional.
+
+The prohibition is on the claim, not on the sequence: a provisional record states
+what the full-suite run did, a delivered record states what the reduced run did,
+and neither may be described as the other.
 
 Passing the procedure is necessary but not sufficient. The reduction must also be
 safe at the head that carries it. Re-qualify a category when `main` is integrated
