@@ -529,3 +529,4 @@ class NullModem:
             'verified': self.accounting.verified,
             'undelivered': [],
         }
+# CI-OPT-006 main307 revalidation trigger (disposable; not merged).
