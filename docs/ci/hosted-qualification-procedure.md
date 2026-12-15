@@ -104,7 +104,11 @@ qualification. Use the bootstrap sequence instead, on a draft pull request only:
 
 The prohibition is on the claim, not on the sequence: a provisional record states
 what the full-suite run did, a delivered record states what the reduced run did,
-and neither may be described as the other.
+and neither may be described as the other. CI-OPT-006 exercised this bootstrap
+sequence for ten categories and found that a reduced scope needs Pillow for
+`test_test_isolation`'s origin probe; the workflow now installs Pillow with the
+other optional test tools for every portable scope. See the
+[CI-OPT-006 report](../research/ci-opt-006-expanded-selective-qualification-20261215.md).
 
 Passing the procedure is necessary but not sufficient. The reduction must also be
 safe at the head that carries it. Re-qualify a category when `main` is integrated

@@ -1,5 +1,43 @@
 # Project status — DeskMate formats
 
+## Expanded selective CI qualified — 2026-12-15
+
+The [CI-OPT-006 campaign](docs/research/ci-opt-006-expanded-selective-qualification-20261215.md)
+qualified the remaining reduced CI categories on the 178-module portable inventory.
+Ten new live records in `tools/ci_scope.py` cover `documentation-article`, the
+bounded inert `documentation-metadata` tier and the eight isolated format groups
+that had no hosted record (`calendar`, `addressbook`, `telecom`, `filer`,
+`worksheet`, `text`, `corkboard` and `print-companion`); the existing
+`documentation-prose` and `draw` records were revalidated with separate disposable
+draft pull requests (#309 and #310) rather than changed.
+
+Disposable stacked draft pull requests #297–#306 ran the documented provisional
+bootstrap: wave 1 ran the full 178-module inventory (2,871 portable tests per
+context, all four contexts) and withheld each candidate closure; after provisional
+records activated the gate, wave 2 ran the reduced closures with the provisional
+records in force; earned records cite those wave-2 runs and wave 3 revalidated the
+delivered records in force. Calendar and Address Book initially failed because a
+reduced scope did not install Pillow, which `test_test_isolation`'s origin probe
+needs when it imports every portable test module; commit `ad1ad0f` installs Pillow
+with the optional test tools and the retries passed. Every reduced run kept the
+same four required contexts, manifest validation, REUSE, wheel build/install,
+import/CLI check, deployment tests, Ruff and repository audit green, while skipping
+the full-inventory step.
+
+Measured on the ten newly qualified categories from wave 1 to wave 3: runner
+minutes (sum of job durations) fell from 396.8 to 100.9 (−74.6%), matrix runner
+minutes from 394.9 to 99.0 (−74.9%), portable test executions from 114,840 to
+28,688 (−75.0%), and selected closures ran 19–54 of 178 modules with 506–1,094
+tests per context instead of 2,871. `documentation-metadata` classifies inert docs
+JSON only fail-closed: a docs JSON whose path or filename appears in source, tool,
+site-build or workflow code stays full-suite. Local checks passed: installed-wheel
+origin verification for 178 modules in inventory and reversed order, 78 manifest
+and workflow tests, and 17 of 17 replay cases. The qualification pull requests
+#297–#310 remain open drafts and are not merged; the activation and evidence are
+on `freebuff/expanded-selective-ci-qualification-campaign` for independent review.
+The four required context names, branch protection, required checks, action pins,
+nightly full schedule and manual full dispatch are unchanged.
+
 ## Archival research 008 — 2026-12-15
 
 The [archival research 008 campaign](docs/research/archival-research-008-20261215.md)

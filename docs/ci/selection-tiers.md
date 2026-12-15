@@ -25,7 +25,7 @@ two operating systems and both interpreters.
 | Your diff touches | Category | What runs |
 | --- | --- | --- |
 | only `website/`, `docs/site/` or the two reference workflows | `site-only` | no portable module; REUSE runs in all four contexts |
-| only `docs/**/*.md` that the site does not publish | `documentation-prose` | 18 documentation-consumer and contract modules (hosted-qualified) |
+| only `docs/**/*.md` that the site does not publish | `documentation-prose` | the documentation-consumer and contract modules (hosted-qualified; currently 23 modules for a prose change on the 178-module inventory) |
 | only `docs/**/*.md` that the site publishes (`docs/site/page-map.json` `source`) | `documentation-article` | the documentation consumer and contract modules (hosted-qualified); the reference preview and browser-qualification workflows keep their own path-filtered scope |
 | only inert documentary metadata: Markdown under `docs/`, `docs/**/*.json` that no source, tool, site-build or workflow code names, `docs/**/*.license` sidecars and the root `README.md` links | `documentation-metadata` | the documentation consumer and contract modules plus any portable test that reads a changed inert data file (hosted-qualified); JSON consumed by software or build tooling stays outside this rule |
 | only one format group's modules or its own tests, and that group has a **live hosted record** | `format-isolated` | the group's closure plus contract tests — all nine groups listed below are hosted-qualified at the 2026-12-15 qualification |
