@@ -213,3 +213,5 @@ def main(argv=None):
 
 if __name__ == '__main__':
     raise SystemExit(main())
+
+# CI-OPT-006 qualification change; comment only, no behaviour change.
