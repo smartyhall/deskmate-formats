@@ -1,5 +1,30 @@
 # Project status — DeskMate formats
 
+## Archival research 009 — 2026-12-15
+
+The [archival research 009 campaign](docs/research/archival-research-009-20261215.md)
+converts the expanded corpus into verified technical findings. The corpus is now
+**66 documents and 6,712 pages**: the 60 campaign 008 documents are reused by
+content identity and six new documents are added (`dmref.zip`, `dmuser.zip`,
+`dmquick.zip`, `1kintro.zip`, `drivers.zip` and `f2d01.zip`). The store has 6,557
+pages with text and 155 without. All 94 newly empty pages were rendered and
+reviewed: 93 are blank, divider or scan artifact and one is a section divider
+with the word "Reference"; none is a failed extraction.
+
+The campaign publishes 12 findings `F61`–`F72` and 11 prior-finding updates. It
+confirms the PSSJ `.SND` later-linked profile and resolves the three prototype
+mismatches in favour of `SOUND.H` v3(39); locates the 18-byte `PGSETUP` at file
+offset 4 after the `03 FIL` signature; separates the Form Finisher `.FFD` format
+from the Form Manager resource grammar; page-confirms the five-field sort cap and
+the resource-binding AX doubling; contradicts the page-50 R89 first-use claim;
+maps `DESK.MAP` to the 03.03.01 executable; corroborates the `ptd_preload`
+no-driver path; corrects the F53 File I/O type ranges; locates `db_location` in
+`DMDB.H`; and publishes an actionable dialog, component and event reference for
+DIALOG-INPUT-001. Ten crosswalk entries `X30`–`X39` and nine backlog items
+`B14`–`B22` record the remaining work. No emulator or native application was
+used. Focused portable tests (22 new), ruff, REUSE and the repository audit
+passed before handoff.
+
 ## Archival research 008 — 2026-12-15
 
 The [archival research 008 campaign](docs/research/archival-research-008-20261215.md)

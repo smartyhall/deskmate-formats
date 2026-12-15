@@ -1,0 +1,216 @@
+{
+  "schema": "deskmate-runtime-services-crosswalk/1",
+  "campaign": "archival-research-009",
+  "generated_utc": "2026-12-15T00:00:00Z",
+  "basis": "Campaign 009 findings F61-F72 and prior_finding_updates for F15-F60, read beside existing project format, sound, print, database and ecosystem research.",
+  "caution": "Entries are proposals for discriminating work, not results. No native application, emulator or third-party format test was run in this campaign. Documented findings are limited to the cited versions and pages. Static file offsets are not guest addresses.",
+  "relations": {
+    "resolves": "The document answers the cited project question or corrects its locator.",
+    "supports": "The document independently supports an existing project position.",
+    "refines": "The document narrows or extends an existing project position without closing it.",
+    "contradicts": "The document conflicts with another cited source or project claim.",
+    "unresolved": "The document supplies a lead or a conflict that is still open."
+  },
+  "entries": [
+    {
+      "id": "X30",
+      "area": "sound",
+      "question": "Does the documented PSSJ .SND layout describe the linked containers the project parser already reads?",
+      "project_reference": [
+        {"path": "docs/research/sound-corpus-20261120.md", "what": "native Sound parser and linked-container measurements"},
+        {"path": "docs/research/audio-historical-corpus-20261118.md", "what": "historical sound corpus and file identities"}
+      ],
+      "documented_findings": ["F61"],
+      "relation": "resolves",
+      "documented_position": "DISKFMT.N documents a 44-byte hd_name, hd_format 0x80, hd_count, hd_inst, hd_compress, hd_compinfo, hd_rate, hd_rate_msw and hd_bias, followed by DISK_SOUND descriptors and payloads. SOUND.H carries the same structures and CTYPE_DESKMATE88.",
+      "interpretation": "The documented layout is the later linked-container profile the parser already reads. Two retained toolkit samples match it and parse as sound-later-linked. The parser name slice is ten bytes instead of 44; that is a parser defect, not a missing format.",
+      "discriminating_experiment": {
+        "design": "Add a synthetic .SND fixture built from the documented header and assert the 44-byte name, format byte, descriptor count, rate and payload offset. Do not publish commercial audio.",
+        "requires": "static byte inspection and a synthetic fixture",
+        "if_supported": "The later-linked profile is locked by a regression test.",
+        "if_refuted": "The parser or the documented offsets are wrong; record the mismatch."
+      },
+      "limits": "Both retained toolkit samples are uncompressed, so the compressed encoding is not established."
+    },
+    {
+      "id": "X31",
+      "area": "sound",
+      "question": "Which PSSJ sound function prototype matches the shipped library?",
+      "project_reference": [
+        {"path": "docs/research/sound-corpus-20261120.md", "what": "existing sound format and parser work"}
+      ],
+      "documented_findings": ["F62"],
+      "relation": "resolves",
+      "documented_position": "SOUND.H v3(39) gives snd_compress_part five parameters, snd_file_play two and snd_record eight including limit. The .N manuals print nine, five and seven parameters respectively.",
+      "interpretation": "The header, the LIBSRC assembly and the compiled LIBBIN modules agree on the header counts. The .N manuals are stale. A seven-argument snd_record caller would shift threshold and silence_len into limit and threshold.",
+      "discriminating_experiment": {
+        "design": "Compile a small caller against SOUND.H and inspect the argument cleanup, or compare the compiled module prologue and parameter offsets with each manual prototype.",
+        "requires": "shipped toolkit headers and library; static inspection",
+        "if_supported": "The header counts are the ABI and the manuals are corrected.",
+        "if_refuted": "The library expects another layout; record the module and offsets."
+      },
+      "limits": "The OMF records were checked for module names and key instruction bytes, not fully disassembled."
+    },
+    {
+      "id": "X32",
+      "area": "printing",
+      "question": "Where is per-file page setup stored in a Filer or database file?",
+      "project_reference": [
+        {"path": "docs/research/dmdb-page-allocator.md", "what": "measured page-chain allocation in database files"},
+        {"path": "docs/research/archival-findings-008.json", "what": "F43 page-setup lead"}
+      ],
+      "documented_findings": ["F63"],
+      "relation": "resolves",
+      "documented_position": "PGSetup is 18 bytes: mode, three margins and five flags. SAVE_PAGE_SETUP is database function 26 and GET_PAGE_SETUP is 25. The save handler writes 03 FIL and 18 bytes from handle_buf.buffer.",
+      "interpretation": "The 22-byte prefix is present in retained Filer files and matches the documented structure. PGMODE and PGOPT are not written by this handler; PGMODE is a printer-runtime structure. The Database application was not available, so applying the prefix to Database-app files is an inference.",
+      "discriminating_experiment": {
+        "design": "Inspect a saved Database-app file for the same 03 FIL plus 18-byte prefix, and compare the mode, margins and flags with the Filer examples.",
+        "requires": "a retained or synthetic Database-app file; static byte inspection",
+        "if_supported": "The prefix is shared by Filer and Database files.",
+        "if_refuted": "Database-app files use another header; record the difference."
+      },
+      "limits": "No Database-app saved file was inspected."
+    },
+    {
+      "id": "X33",
+      "area": "forms",
+      "question": "Is the Form Finisher .FFD format the documented Form Manager resource grammar?",
+      "project_reference": [
+        {"path": "docs/ecosystem/application-library-form-finisher.md", "what": ".FFD form fixture and open question about .RES form resources"}
+      ],
+      "documented_findings": ["F64", "F65"],
+      "relation": "resolves",
+      "documented_position": "The Form Manager resource uses a form header, tag list, element definitions and stroke list in a 32K by 32K coordinate space. The retained .FFD files use ASCII geometry to 0x3e and fixed 62-byte field records from 0x3f.",
+      "interpretation": "The .FFD format is an independent application format. No FORM_HDR, downward tag list or stroke list is present. The negative is bounded to the retained fixtures and the documented grammar.",
+      "discriminating_experiment": {
+        "design": "Parse the .FFD field records with the recovered 62-byte stride and compare the field names and geometry with the Form Finisher manual. Do not search for a Form Manager header.",
+        "requires": "retained .FFD fixtures; static byte inspection",
+        "if_supported": "A small .FFD reader can be specified from the field records.",
+        "if_refuted": "The record stride or field layout differs; record the variant."
+      },
+      "limits": "Only four .FFD files were inspected."
+    },
+    {
+      "id": "X34",
+      "area": "release-history",
+      "question": "Which release first used the R89 resource extension, and which release tree does DESK.MAP describe?",
+      "project_reference": [
+        {"path": "docs/ecosystem/deskmate-evolution-releases.json", "what": "release identity and media matrix"},
+        {"path": "docs/ecosystem/acquisition-gaps.md", "what": "acquisition gaps for dated media"},
+        {"path": "docs/research/archival-implementation-findings-007.json", "what": "F32-F35 loader and resource implementation findings"}
+      ],
+      "documented_findings": ["F67", "F68"],
+      "relation": "contradicts",
+      "documented_position": "The Development Guide attributes R89 to DeskMate 3.3 on page 10 and to 3.05 on page 50. Retained 03.03.01 media already contains DMDB.R89, DMGUF.R89 and DMCSR.R89. DESK.MAP matches the 03.03.01 executable, not 03.05.",
+      "interpretation": "Page 50 cannot be a first-introduction claim for the retained corpus. No preserved release notice dates the first R89 use, so the exact date stays open. The map-to-file rule is 0x200 + (segment << 4) + offset for 03.03.01.",
+      "discriminating_experiment": {
+        "design": "Search dated release notices and earlier media for the first R89 member. Compare 03.03.00 if a tree is found. Keep archive member timestamps labelled as metadata.",
+        "requires": "dated media or release notices; static inspection",
+        "if_supported": "The first R89 release is dated.",
+        "if_refuted": "No dated source exists; the contradiction stays open."
+      },
+      "limits": "No preserved 03.03.00 DESK.EXE or runtime tree was found."
+    },
+    {
+      "id": "X35",
+      "area": "runtime",
+      "question": "Do the DESK link-map symbols correspond to the retained executable and the 007 loader windows?",
+      "project_reference": [
+        {"path": "docs/research/archival-implementation-findings-007.json", "what": "F32-F35 loader and resource implementation findings"},
+        {"path": "docs/research/archival-research-007-20261207.md", "what": "implementation report and synthetic addressing"}
+      ],
+      "documented_findings": ["F68"],
+      "relation": "supports",
+      "documented_position": "DESK.MAP entry 02E7:0010, stack 04A3:0800 and _DATA end 0x3DFF match the 03.03.01 executable. LOADRESOURCE maps to file 0x272C; in 03.05 a 16-byte prefix at 0x2DCE lies inside the 007 loader window 0x2D65-0x2DF0.",
+      "interpretation": "The map corroborates the 007 loader and resource entry points at a documented offset. Linked addresses are not guest addresses, and the 03.05 matches are bounded byte-block correspondences.",
+      "discriminating_experiment": {
+        "design": "Check each named symbol against the retained 03.03.01 bytes and record the block delta for the 03.05 correspondence. Do not apply a constant rebase.",
+        "requires": "retained DESK.EXE and DESK.MAP; static analysis",
+        "if_supported": "The symbol map is usable for static navigation.",
+        "if_refuted": "The build differs; record the mismatch."
+      },
+      "limits": "AUTOTABLE and COREENTRY are BSS symbols and are not file-backed."
+    },
+    {
+      "id": "X36",
+      "area": "printing",
+      "question": "What does the Print Manager do when no printer is selected, and is the handwritten prt_get_printer note correct?",
+      "project_reference": [
+        {"path": "docs/research/print-companion-20261123.md", "what": "print companion behavior and printer setup notes"}
+      ],
+      "documented_findings": ["F69"],
+      "relation": "unresolved",
+      "documented_position": "The printed Bugs note says ptd_preload with a NULL driver selection crashes CSR on 03.00-03.02 and shows a misleading version message on 03.03-03.05; the workaround is cfg_get_prt_data first. The printed prt_get_printer page says it returns CSR_ERROR when no printer is selected; a handwritten note says to ignore that return.",
+      "interpretation": "The 3.03 SDK ptd_preload performs the no-driver check and returns -1 without calling prt_open. prt_get_printer is a thunk to CSR service 0x1105, but the handler was not located. The annotation remains unsupported.",
+      "discriminating_experiment": {
+        "design": "Locate the CSR service 0x1105 handler or run an authorized no-printer test and record the return value. Keep the cfg_get_prt_data check in any caller.",
+        "requires": "static CSR inspection or a native/emulator test",
+        "if_supported": "The no-driver return convention is established.",
+        "if_refuted": "The annotation is rejected or the path differs by release."
+      },
+      "limits": "No native or emulator test was run."
+    },
+    {
+      "id": "X37",
+      "area": "files",
+      "question": "Which File I/O Manager type identifiers and error paths do retained applications use?",
+      "project_reference": [
+        {"path": "docs/research/format-readiness-matrix.json", "what": "per-format application/file readiness"},
+        {"path": "docs/research/archival-findings-008.json", "what": "F53 file-type claim"}
+      ],
+      "documented_findings": ["F70"],
+      "relation": "contradicts",
+      "documented_position": "Printed page 11-4 lists concrete types that match DMGUF.H: 1 personal text, 2 old worksheet, 3 Filer, 10 personal text ASCII, 11 mail, 12 music, 13 office text, 14 worksheet, 15 office text ASCII, 16 Draw, 17 Calendar, 18 Telecom, 19 Paint, 20 Draw88 and 50 vendor tag. The F53 generic ranges are not on the page or in the header.",
+      "interpretation": "F53 must be corrected. The concrete constants are the documented interface. DMGUF.R89 checks DATAFILE.FileType and sets dmerrno 103 on mismatch; ADDRESS.PDM handles 101 and 103.",
+      "discriminating_experiment": {
+        "design": "Scan retained application images for the concrete type constants and the dmerrno 103 check. Record candidate DATAFILE structures only when the field shape is proven.",
+        "requires": "static analysis; optional native error injection",
+        "if_supported": "Application call sites use the header constants.",
+        "if_refuted": "A different constant or path is used; record it per application."
+      },
+      "limits": "The DATAFILE candidates in TELECOM.PDM and DRAW.PDM are identified by field shape, not proven pointers."
+    },
+    {
+      "id": "X38",
+      "area": "database",
+      "question": "What is the db_location structure, and how do DEFINE_INDEX and GET_RECORD_LOCATION behave?",
+      "project_reference": [
+        {"path": "docs/research/cross-application-db.md", "what": "shared database index and record behavior"},
+        {"path": "docs/research/database-call-review.md", "what": "record lookup and selector semantics"},
+        {"path": "docs/research/dmdb-page-allocator.md", "what": "measured database page allocation"}
+      ],
+      "documented_findings": ["F71", "F66"],
+      "relation": "resolves",
+      "documented_position": "DMDB.H lines 412-422 define table_handle, num_query_lines, query_line_array, rec_num, prev_num, next_num and index_handle. GET_RECORD_LOCATION fills permanent-order neighbours and ignores index_handle. DEFINE_INDEX supports one index per table, rebuilds by reading and sorting, and requires a unique first column.",
+      "interpretation": "The 008 locator withdrawal is corrected by the header definition. The five-field cap is page-confirmed on printed 6-4. The db_index.pSortOrder comment 0x0E is stale; KS_TKN and printed page 176 say 0x04.",
+      "discriminating_experiment": {
+        "design": "Use the header structure in a static call-site check and confirm the 0x04 separator in a synthetic sort string. Do not rely on the 0x0E comment.",
+        "requires": "static inspection and a synthetic sort string",
+        "if_supported": "The index interface is usable for format work.",
+        "if_refuted": "The structure or separator differs; record the header version."
+      },
+      "limits": "The db_location definition is a header definition, not a printed page."
+    },
+    {
+      "id": "X39",
+      "area": "input",
+      "question": "Which dialog, component, event, keyboard and mouse semantics should DIALOG-INPUT-001 test first?",
+      "project_reference": [
+        {"path": "docs/research/archival-findings-008.json", "what": "F50 dialog return and focus lead"},
+        {"path": "docs/research/archival-research-007-20261207.md", "what": "prior runtime and input observations"}
+      ],
+      "documented_findings": ["F72"],
+      "relation": "supports",
+      "documented_position": "dlg_run returns the component header return code and puts the action code in DIALOG_BOX.return_value. Tab order is pCmps and focus_index is zero-based. CMP_GO is Return or double-click; CMP_SELECT_CHANGE has no event. EVENT is msg, param, x, y. event_read removes, event_scan polls, event_purge stops hold. Mouse regions are relative to the base window and later regions win overlap.",
+      "interpretation": "The header and printed pages give a usable input model. Two ambiguities need a native test: CMP_NO_TAB set versus OR, and the printed six-event count versus the eight header types.",
+      "discriminating_experiment": {
+        "design": "In DIALOG-INPUT-001, build a dialog with a menu bar and a focusable control, test CMP_NO_TAB both ways, and log dlg_run return values against DIALOG_BOX.return_value. Separately enumerate event types from event_scan.",
+        "requires": "native DeskMate or emulator; DIALOG-INPUT-001 owns this work",
+        "if_supported": "The input model is confirmed and the two ambiguities are closed.",
+        "if_refuted": "Record the measured difference and correct the reference."
+      },
+      "limits": "No native or emulator test was run in this campaign."
+    }
+  ],
+  "limits": "Locators and findings only; no extracted document text or private paths are included."
+}
