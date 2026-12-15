@@ -46,6 +46,18 @@ The initial supplemental receipt contract (schema version 1) includes:
   categories in the measured waves. Local installed-wheel origin check qualified
   178 modules in both orders; 78 manifest/workflow tests and 17 replay cases passed.
   Zero emulator or native sessions; no paid review.
+
+- [Archival research 009 startup](freebuff-archival-research-009-20261215-startup.json)
+  and [completion](freebuff-archival-research-009-20261215-completion.json)
+  — receipts for the [targeted documentary campaign](../../research/archival-research-009-20261215.md).
+  Measurements are 66 corpus documents and 6,712 pages (60 documents reused by
+  content identity and six added), 6,557 pages with text and 155 without, 94
+  empty pages reviewed with none a failed extraction, twelve findings F61–F72
+  and eleven prior-finding updates, ten crosswalk entries X30–X39, nine backlog
+  items, 60 topic queries, a verified locator-only evidence index, a dialog and
+  event reference, and 22 new campaign tests. The campaign ran zero emulator and
+  zero native application sessions. Token, credit and allowance figures remain
+  unknown and absent rather than inferred.
 - [Archival research 008 startup](freebuff-archival-research-008-20261215-startup.json)
   and [completion](freebuff-archival-research-008-20261215-completion.json)
   — receipts for the [documentation corpus expansion campaign](../../research/archival-research-008-20261215.md).

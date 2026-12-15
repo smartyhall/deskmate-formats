@@ -1,0 +1,1498 @@
+{
+ "schema": "deskmate-document-mining-manifest/1",
+ "generated_utc": "2026-12-15T00:00:00Z",
+ "campaign": "freebuff/archival-research-009-documentary-campaign",
+ "archive_root": "http://ftp.oldskool.org/pub/tvdog/",
+ "note": "Archive-relative container paths, public source URLs and measured SHA-256 digests. Private local paths are supplied at run time with --root. Document text is not published. The first sixty documents continue the verified campaign 008 corpus; the final six documents are the campaign 009 additions selected from the unselected inventory.",
+ "documents": [
+  {
+   "id": "sdk-technical-reference",
+   "title": "DeskMate Development System Technical Reference 03.05 replacement pages",
+   "kind": "pdf",
+   "container": {
+    "path": "tandy1000/wares/DeskMate-Development-System-3.03/DeskMate-Technical-Reference.zip",
+    "bytes": 24102757,
+    "sha256": "28c1fe248800e1a22f44511e849628076dd16e2e202890ff38a928704383ca34"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/wares/DeskMate-Development-System-3.03/DeskMate-Technical-Reference.zip",
+   "publisher": "Tandy Corporation",
+   "edition": "03.05 replacement page set",
+   "notes": "945-page replacement-page PDF. Page 1 begins \"Riplace pages 4-1 thru 4-4\", an artefact of the archive scan text layer, not of the printed page.",
+   "member": "DeskMate-Technical-Reference.pdf",
+   "body": {
+    "bytes": 25868833,
+    "sha256": "c4ce5457339234071ef46ac0ec021b7e2674b77cb869103389193ce2bed1352a"
+   }
+  },
+  {
+   "id": "sdk-development-guide",
+   "title": "DeskMate Development System Development Guide (Cat. No. 25-1351)",
+   "kind": "pdf",
+   "container": {
+    "path": "tandy1000/wares/DeskMate-Development-System-3.03/DeskMate-Development-Guide.zip",
+    "bytes": 15858190,
+    "sha256": "2f573eb49e79ffb4ba01e40e10815981ebb0385cb7d192884c9717d6eed2fff5"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/wares/DeskMate-Development-System-3.03/DeskMate-Development-Guide.zip",
+   "publisher": "Tandy Corporation",
+   "edition": "03.05 addendum bound first",
+   "notes": "493 pages. Opens with the 03.05 addendum on font capabilities in Draw.",
+   "member": "DeskMate-Development-Guide.pdf",
+   "body": {
+    "bytes": 16801017,
+    "sha256": "8081d5cd34305982844ab3598ebfbdf8887e7e369d1174a88a7631cba08439e0"
+   }
+  },
+  {
+   "id": "sdk-api-headers",
+   "title": "DeskMate Development System 3.03 API header set (Development Disk 1)",
+   "kind": "text",
+   "container": {
+    "path": "tandy1000/wares/DeskMate-Development-System-3.03/Development-Disk-1.zip",
+    "bytes": 63553,
+    "sha256": "924a25c479b69a2c27e9ee51adbe14356fba8534d73bd4afd41b9d2832759747"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/wares/DeskMate-Development-System-3.03/Development-Disk-1.zip",
+   "publisher": "Tandy Corporation",
+   "edition": "Development System 3.03",
+   "notes": "C headers for the DeskMate core services resource and database manager. Header dates run 03-24-89 to 10-25-89.",
+   "members": [
+    "AUTOLOAD.H",
+    "CSRBASE.H",
+    "CSRCFG.H",
+    "CSRCMPS.H",
+    "CSRFORM.H",
+    "CSRKEYS.H",
+    "CSRPRT.H",
+    "CSRVID.H",
+    "DMDB.H",
+    "DMDECL.H",
+    "DMEXEC.H",
+    "DMGUF.H",
+    "DMTHES.H",
+    "SPELL.H",
+    "VENDOR.H"
+   ],
+   "member_digests": {
+    "AUTOLOAD.H": "8748e7136d950a09095c28bc896402c9391fc1289c9decd2cf49a1b676721005",
+    "CSRBASE.H": "2bed5f27da5fbbcf44025b6a62494b0c591d13fdd2fce5b32cb1d6a285ce062a",
+    "CSRCFG.H": "4b29a36a78c65809ba55aaf3220f37bf5b852f17e63a3f5fe9c193597edc5557",
+    "CSRCMPS.H": "6d8a02bdb5e8128c011eeffe3cbeb251e0a210068a8b8d87de6e6b24e28733d7",
+    "CSRFORM.H": "4f51eb854cc5a250cc3ee8d36fb9e105c4a6594c230d99a796ab154912a284a3",
+    "CSRKEYS.H": "c51d49f6e3af08b74d545429ecf30b2a8881d62f64c781c0e1e235570c48a764",
+    "CSRPRT.H": "dcd793a8c4360feff26888fb7a508171fb9177f218214fa9f85c33ec2a2ce9cf",
+    "CSRVID.H": "0e145af64e6a171f99764089360b2919dc1f1cf617578590cc97115d8393bb46",
+    "DMDB.H": "47c2ff4638d8ab1bcc12aeab3e2dd5b51ccfeef9bbddb1a014912c831df4d5aa",
+    "DMDECL.H": "c0c3faea0bc947a534fbc181d97a51664935d07554c1ce2c94c0557e01e8473d",
+    "DMEXEC.H": "429061518c39dcf92379f1452cb7e4e81d58bf3e323c23ae05bba32192305b91",
+    "DMGUF.H": "b886189a6095f62bf2b6c93f6e646c2fa274b62dd81b5b62fd55ed1dca78116a",
+    "DMTHES.H": "6d9b9d80fe3f7cfcfd759fd787ec601b5203ddb96c44636efe2b788a59a97bf0",
+    "SPELL.H": "f4f6bcf1c1bd6a17f20bb5efce528a99ae633cf3e523dfb3e216b1b9813d56d2",
+    "VENDOR.H": "ed42e424b7597894f5e0e9adfc4cdd8144e6fa417c96b7e02654013b5ecf6df1"
+   }
+  },
+  {
+   "id": "sdk-pssj-sound-api",
+   "title": "PSSJ digital sound toolkit API and documentation set",
+   "kind": "text",
+   "container": {
+    "path": "tandy1000/wares/DeskMate-Development-System-3.03/PSSJ-Toolkit.zip",
+    "bytes": 576582,
+    "sha256": "3085a225a5138f310f15a25b959f62db35bc689c9e40f5902d6936630fdef59a"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/wares/DeskMate-Development-System-3.03/PSSJ-Toolkit.zip",
+   "publisher": "Frank Durda IV",
+   "edition": "toolkit version 3(39), 1994",
+   "notes": "Third-party toolkit shipped inside the DeskMate Development System set. Header states \"Copyright 1994 Frank Durda IV, all rights reserved. Commercial use is restricted.\"",
+   "members": [
+    "README",
+    "README.1ST",
+    "LIBSRC/SOUND.H",
+    "LIBSRC/SOUND.INC",
+    "LIBSRC/MAGIC.INC",
+    "LIBSRC/EXTERNAL.INC",
+    "LIBSRC/DECOMP.H",
+    "LIBDOC/README",
+    "LIBDOC/MAN/INTRO.N",
+    "LIBDOC/CAT/INTRO.CAT"
+   ],
+   "member_digests": {
+    "README": "bcd1e334b4d0d48cd75b4c05dbe2ea438c4a64ffcdd9b6707ca10e5a80e2960f",
+    "README.1ST": "048c79f61dd7f7c2b28df6fe5a61d9bcf4bc5b9ebd77eeb46a9f2677b0585b10",
+    "LIBSRC/SOUND.H": "2abaccc179394b7331753d9c6340f1917920c293c28a2ea14a022b2ad8aa90af",
+    "LIBSRC/SOUND.INC": "bc11ad4969d8056a94dd1236a29c53cb7f6d384016465f731d343f2c165da0ce",
+    "LIBSRC/MAGIC.INC": "90e262fab84703eeb4afecce4b901b47daf1cdc542c7cab2fa362dee6ea744fd",
+    "LIBSRC/EXTERNAL.INC": "4b36ec6cd8063206888cdc65d8941fa7a9fd6d1440d136ec81c7f238ec446c89",
+    "LIBSRC/DECOMP.H": "f26d47233637a28b0391b62c4105ec677bd9cb946fb349dee0336fed40866952",
+    "LIBDOC/README": "2386d5c97e522fa85859a71e4b20e6f88c934cb80a34ab73f257c303e8535806",
+    "LIBDOC/MAN/INTRO.N": "fed3909b32ed951a25822303fcca4985056f23aeea1569a28a9a56570536fc64",
+    "LIBDOC/CAT/INTRO.CAT": "c0b3fdbcbc13aeab46060cb8a45860695848d1092426f4ccc64ad2939899340c"
+   }
+  },
+  {
+   "id": "sdk-tandy-sound-toolkit",
+   "title": "Tandy Sound Toolkit with DeskMate accessory demonstration",
+   "kind": "text",
+   "container": {
+    "path": "tandy1000/wares/DeskMate-Development-System-3.03/Tandy-Sound-Toolkit.zip",
+    "bytes": 100888,
+    "sha256": "892bfc3c0922f7091c81dbb7816a05668462d28ce1165497885446fed1fc6e60"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/wares/DeskMate-Development-System-3.03/Tandy-Sound-Toolkit.zip",
+   "publisher": "Tandy Corporation",
+   "edition": "bundled with Development System 3.03",
+   "notes": "The DESKMATE/ subtree is a complete accessory demo built against the CSR headers, including a .PDM build recipe.",
+   "members": [
+    "SOUND.H",
+    "BUILD.BAT",
+    "DEMO",
+    "DEMO1.C",
+    "DEMO2.C",
+    "DEMO3.C",
+    "DGETBUF.C",
+    "DLOAD.C",
+    "DPLAY.C",
+    "DRECORD.C",
+    "DSAVE.C",
+    "DSETUP.C",
+    "DESKMATE/DMDEMO.C",
+    "DESKMATE/DMMENU.H",
+    "DESKMATE/DMSEGS.INC",
+    "DESKMATE/DMJOY.ASM",
+    "DESKMATE/DEMODLG.H",
+    "DESKMATE/DEMOINFO.H",
+    "DESKMATE/SOUND.H"
+   ],
+   "member_digests": {
+    "SOUND.H": "ec4c958b969f74906abeab3af17c81ff1742e263145f5f3d5800dc09668dae11",
+    "BUILD.BAT": "8127bffe126f152098582dd98df314ad5faee3407e35de6a056445ab3adcda13",
+    "DEMO": "ac8ceba1a9d0c501578f04f42edb602fec5747660a35d7b4710dd31a20bbfb0c",
+    "DEMO1.C": "fda7dc15c63e4dff19c7e4cb8dbc8c3412871571dc5ac82e73a17163e9a6dd4a",
+    "DEMO2.C": "d1d6b28cf48186ee6b8a90cf4be0cc2e2bcf3249a11df4e2fa3250d9471b7a2d",
+    "DEMO3.C": "bd40f77ff6c0574197d5d9a25b5d258fddaea320d9d0a7831c58d9b9ed55eae2",
+    "DGETBUF.C": "0c0cba8e295b44a0eb519b0c2edf9b46bfa0a37e71540c6eb88d1d05110df360",
+    "DLOAD.C": "72126d165e30ffebe2cf910f9629824e78526dcbfb58abd30117af2a2e897d3f",
+    "DPLAY.C": "37639551be6c4842c71106ff2571824a8a8176efa3e164ac820a432c045f30de",
+    "DRECORD.C": "b052d875f649cc89b77d48dbbbd74b033e1b11092365798df71c08fbcfd62dff",
+    "DSAVE.C": "9a261adbe70882b5b32f10fbe16227a1f4dc6c35475b9108bf2e286148cbe43c",
+    "DSETUP.C": "40436ca9d1d819387c86ab7bb66a0c1980951b0be2e3ce0944df0d3f5910de33",
+    "DESKMATE/DMDEMO.C": "ecbe9b1880b88b8144e85f7b9a6fdafa8ae48d70cba1bcd1ab52da14dbdb53de",
+    "DESKMATE/DMMENU.H": "4ee7043e8f9c099084d616659604d3e1e7872ff10196c4ec53438170885b2263",
+    "DESKMATE/DMSEGS.INC": "d28b24189e8f7c9cfef50a2d4575e4c49440323517de4a39fcd6ef42f6b57231",
+    "DESKMATE/DMJOY.ASM": "53ed3abe3a8be702eaa6a9cf9734f24361cd6a11094aa0d6d293ae7c27729271",
+    "DESKMATE/DEMODLG.H": "32e2679062411a29f189303bea865de8c11d47fb7f3bea86180bb643fd3aa00e",
+    "DESKMATE/DEMOINFO.H": "addd070315ce50378b876207d08f26c82e579a0979b6d8db48afc24ec59ffc3a",
+    "DESKMATE/SOUND.H": "ec4c958b969f74906abeab3af17c81ff1742e263145f5f3d5800dc09668dae11"
+   }
+  },
+  {
+   "id": "sdk-runtime-notes",
+   "title": "DeskMate Development System runtime disk notes and linker map",
+   "kind": "text",
+   "container": {
+    "path": "tandy1000/wares/DeskMate-Development-System-3.03/Runtime-Disk-3.zip",
+    "bytes": 55362,
+    "sha256": "96efe3c722658b8ae0d24d3a019d5251ccaa106dee99d424205bf0a9fda4d335"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/wares/DeskMate-Development-System-3.03/Runtime-Disk-3.zip",
+   "publisher": "Tandy Corporation",
+   "edition": "Development System 3.03 runtime disk 3",
+   "notes": "Runtime documentation shipped with the accessory runtime disks.",
+   "members": [
+    "DMVID.DOC",
+    "INSTALL.TEM"
+   ],
+   "member_digests": {
+    "DMVID.DOC": "dc29fcfffceb4db7be313896c08fed47217b157a7860480bbf68a30c95147474",
+    "INSTALL.TEM": "74d473ec2377df704c21219bb136ce093c0596548945a9dd13d09d50bcd04b10"
+   }
+  },
+  {
+   "id": "tandy1000-programmers-reference",
+   "title": "Tandy 1000 Programmer's Reference Manual",
+   "kind": "pdf",
+   "container": {
+    "path": "tandy1000/documents/1kprog.zip",
+    "bytes": 6328051,
+    "sha256": "ad522caff5256888a206e1e0d4083382e067c5bdffdde09eb2c61b9daf717535"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/documents/1kprog.zip",
+   "publisher": "Tandy Corporation",
+   "edition": "original Tandy 1000",
+   "notes": "251 pages; covers DOS and BIOS calls for assembler programming.",
+   "member": "1kprog.pdf",
+   "body": {
+    "bytes": 6743210,
+    "sha256": "229774c55421614228ed4ee0803ab02b086c2ebd5b8dc025de9917dba1c457b7"
+   }
+  },
+  {
+   "id": "tandy1000-technical-reference",
+   "title": "Tandy 1000 Technical Reference Manual",
+   "kind": "pdf",
+   "container": {
+    "path": "tandy1000/documents/1ktech.zip",
+    "bytes": 8452242,
+    "sha256": "518dcdbe38322b367d92022fdb05dc37493327f13d17edd0a2258cdc06c7c029"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/documents/1ktech.zip",
+   "publisher": "Tandy Corporation",
+   "edition": "original Tandy 1000",
+   "notes": "497 pages of hardware and BIOS reference.",
+   "member": "1ktech.pdf",
+   "body": {
+    "bytes": 9035473,
+    "sha256": "bbade051c8bd2e3d169c94d7d3059bd2901a46e2a474f69e478836c25ea9c61d"
+   }
+  },
+  {
+   "id": "guide-to-tandy1000",
+   "title": "A Guide to the Tandy 1000 (DeskMate tutorial and reference)",
+   "kind": "pdf",
+   "container": {
+    "path": "tandy1000/documents/1kguide.zip",
+    "bytes": 6612856,
+    "sha256": "bc7dfc77312152dae0724ddcd1618f618c477390106e0169d4e4255ce64b6fa1"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/documents/1kguide.zip",
+   "publisher": "Tandy Corporation",
+   "edition": "original Tandy 1000",
+   "notes": "337 pages. The archive index describes it as a DeskMate tutorial and reference plus a Basic reference.",
+   "member": "1kguide.pdf",
+   "body": {
+    "bytes": 7227716,
+    "sha256": "95906e3d63f8befe6e3166b1518f3921aeb231436bdac924ffd1012dfb0bb0f3"
+   }
+  },
+  {
+   "id": "express-publisher-manual",
+   "title": "Express Publisher for DeskMate user manual (Version 7.0)",
+   "kind": "pdf",
+   "container": {
+    "path": "tandy1000/wares/Express-Publisher-for-DeskMate/EPMan.zip",
+    "bytes": 6824572,
+    "sha256": "b612fae43988e5be0223689beab240396510281bb0f477c13e24cea8a4831f4e"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/wares/Express-Publisher-for-DeskMate/EPMan.zip",
+   "publisher": "Power Up! Software Corporation",
+   "edition": "1.00, manual version 7.0",
+   "notes": "216 pages. Title page names Power Up Software Corporation, San Mateo, California; the manual is not redistributed by this project.",
+   "member": "epman.pdf",
+   "body": {
+    "bytes": 7585927,
+    "sha256": "801db45f517f20662e39e6bb65dea7f58eea8dc565c41aacabee224e93d035db"
+   }
+  },
+  {
+   "id": "sdk-api-includes",
+   "title": "DeskMate Development System 3.03 assembler include set (Development Disk 1)",
+   "kind": "text",
+   "container": {
+    "path": "tandy1000/wares/DeskMate-Development-System-3.03/Development-Disk-1.zip",
+    "bytes": 63553,
+    "sha256": "924a25c479b69a2c27e9ee51adbe14356fba8534d73bd4afd41b9d2832759747"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/wares/DeskMate-Development-System-3.03/Development-Disk-1.zip",
+   "publisher": "Tandy Corporation",
+   "edition": "Development System 3.03",
+   "notes": "Assembler include files shipped beside the C headers on the same disk. DMEXEC.INC defines the executive call interrupt and the function identifiers the C header does not carry.",
+   "members": [
+    "AUTOLOAD.INC",
+    "CSRBASE.INC",
+    "CSRCFG.INC",
+    "CSRCMPS.INC",
+    "CSRFORM.INC",
+    "CSRKEYS.INC",
+    "CSRPRT.INC",
+    "CSRVID.INC",
+    "DMDB.INC",
+    "DMEXEC.INC",
+    "DMGUF.INC",
+    "DMTHES.INC",
+    "SPELL.INC"
+   ],
+   "member_digests": {
+    "AUTOLOAD.INC": "c9eff5b501c39e3c58432e93bda2f0b0e74d39c2a49e1f66ecb65904c5a5b0a2",
+    "CSRBASE.INC": "fce3542874c363cb15e5caf3f334139f2247ee0c470f4b59d6ebe92ab5289360",
+    "CSRCFG.INC": "7dde532939545aafc88fe1414634306e4137cf0f15024d9d963a17cea9bd64a1",
+    "CSRCMPS.INC": "b5ccd54499bfd0da2ebec84199922587ca53389bf845f939a43d501e57598687",
+    "CSRFORM.INC": "0c4b42540b770d990b52692fc4c8b0f3713b6343e7f26ae81e5c67ffb088d336",
+    "CSRKEYS.INC": "42d24b788f86bd9aaf2cd73861ce4fc753eaf19ed84a03edcb199ad933e10265",
+    "CSRPRT.INC": "3e88a3f9123512b9882cbda629bc33f221003771c7adbc53c417616b8ac0329b",
+    "CSRVID.INC": "f1c2a240607378572166c1fbdf7363cd9a1fa821bd235d24993109dde21442ae",
+    "DMDB.INC": "2ea33422d68ab2402ca2b83a1c1f5d7fee80db9c36000a8609d42712ce299a29",
+    "DMEXEC.INC": "d3290c8cf68b0be9eee4370c363cf367e779bf202c0fd67e6704dc735f9cda49",
+    "DMGUF.INC": "7b0f1a41e681e6c5c26aff3ef78e0cafc438d305faf353ff7873bb873f26c2b8",
+    "DMTHES.INC": "9629015d59d29f2b78cb42064f7e3cc5b25e544db697496b6e1ab4217bafb2f3",
+    "SPELL.INC": "03f334150b7c2d78ef4ee0fac956aa03078c2537f8841f6010553bbe955e0bc7"
+   }
+  },
+  {
+   "id": "sdk-pssj-manual-set",
+   "title": "PSSJ digital sound toolkit manual and formatted-page set",
+   "kind": "text",
+   "container": {
+    "path": "tandy1000/wares/DeskMate-Development-System-3.03/PSSJ-Toolkit.zip",
+    "bytes": 576582,
+    "sha256": "3085a225a5138f310f15a25b959f62db35bc689c9e40f5902d6936630fdef59a"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/wares/DeskMate-Development-System-3.03/PSSJ-Toolkit.zip",
+   "publisher": "Frank Durda IV",
+   "edition": "toolkit version 3(39), 1994",
+   "notes": "Manual sources, formatted pages and PostScript renderings for the same toolkit; INTRO.N, INTRO.CAT and README are already in 006.",
+   "members": [
+    "LIBDOC/MAN/ADDBUF.N",
+    "LIBDOC/MAN/AMPLIFY.N",
+    "LIBDOC/MAN/APPLY.N",
+    "LIBDOC/MAN/BIOS.N",
+    "LIBDOC/MAN/COMPRESS.N",
+    "LIBDOC/MAN/CUE.N",
+    "LIBDOC/MAN/DECOMP.N",
+    "LIBDOC/MAN/DISKFMT.N",
+    "LIBDOC/MAN/EXIT.N",
+    "LIBDOC/MAN/FILEPLAY.N",
+    "LIBDOC/MAN/FILEREC.N",
+    "LIBDOC/MAN/FLUSH.N",
+    "LIBDOC/MAN/INIT.N",
+    "LIBDOC/MAN/PLAY.N",
+    "LIBDOC/MAN/RECORD.N",
+    "LIBDOC/MAN/STOP.N",
+    "LIBDOC/MAN/VERSION.N",
+    "LIBDOC/MAN/VOLUME.N",
+    "LIBDOC/MAN/WAIT.N",
+    "LIBDOC/CAT/ADDBUF.CAT",
+    "LIBDOC/CAT/AMPLIFY.CAT",
+    "LIBDOC/CAT/APPLY.CAT",
+    "LIBDOC/CAT/BIOS.CAT",
+    "LIBDOC/CAT/COMPRESS.CAT",
+    "LIBDOC/CAT/CUE.CAT",
+    "LIBDOC/CAT/DECOMP.CAT",
+    "LIBDOC/CAT/DISKFMT.CAT",
+    "LIBDOC/CAT/EXIT.CAT",
+    "LIBDOC/CAT/FILEPLAY.CAT",
+    "LIBDOC/CAT/FILEREC.CAT",
+    "LIBDOC/CAT/FLUSH.CAT",
+    "LIBDOC/CAT/INIT.CAT",
+    "LIBDOC/CAT/PLAY.CAT",
+    "LIBDOC/CAT/RECORD.CAT",
+    "LIBDOC/CAT/STOP.CAT",
+    "LIBDOC/CAT/VERSION.CAT",
+    "LIBDOC/CAT/VOLUME.CAT",
+    "LIBDOC/CAT/WAIT.CAT",
+    "LIBDOC/PS/ADDBUF.PS",
+    "LIBDOC/PS/AMPLIFY.PS",
+    "LIBDOC/PS/APPLY.PS",
+    "LIBDOC/PS/BIOS.PS",
+    "LIBDOC/PS/COMPRESS.PS",
+    "LIBDOC/PS/CUE.PS",
+    "LIBDOC/PS/DECOMP.PS",
+    "LIBDOC/PS/DISKFMT.PS",
+    "LIBDOC/PS/EXIT.PS",
+    "LIBDOC/PS/FILEPLAY.PS",
+    "LIBDOC/PS/FILEREC.PS",
+    "LIBDOC/PS/FLUSH.PS",
+    "LIBDOC/PS/INIT.PS",
+    "LIBDOC/PS/INTRO.PS",
+    "LIBDOC/PS/PLAY.PS",
+    "LIBDOC/PS/RECORD.PS",
+    "LIBDOC/PS/STOP.PS",
+    "LIBDOC/PS/VERSION.PS",
+    "LIBDOC/PS/VOLUME.PS",
+    "LIBDOC/PS/WAIT.PS"
+   ],
+   "member_digests": {
+    "LIBDOC/MAN/ADDBUF.N": "899c08793827b028d3e90282bdc07a43f12dee613620dd5c47c91b03084bdc6b",
+    "LIBDOC/MAN/AMPLIFY.N": "ad25ef1fdae1792253cf6cd23c61674a162b153969f17d2964ec23db4508e4bd",
+    "LIBDOC/MAN/APPLY.N": "3f71d5490c7da32f8b28deb7cc810223961c6d6c8dc93f9762ba70e344d35f44",
+    "LIBDOC/MAN/BIOS.N": "5c25bf224042e0c5b76517805ac227efdab18ee0dcd97796c35ed9d26d8f9365",
+    "LIBDOC/MAN/COMPRESS.N": "d0a27a88032a2ffed7b2a763733bbeccf76f98d9e528e72fc4b999fade8777fd",
+    "LIBDOC/MAN/CUE.N": "db58543b9db416979e13d4e9e3c92e105efbc0ec45dbaade61189393cbcb8a63",
+    "LIBDOC/MAN/DECOMP.N": "a775d089cb7cfec99cc637bc5da5357d9117d0d8c375d273fe661840c9a1ed47",
+    "LIBDOC/MAN/DISKFMT.N": "383c9e39e9a219ef2cf797f6de0f94eb3af9129da13377a709c8b57c960e0072",
+    "LIBDOC/MAN/EXIT.N": "1a995695453c4a766d386ded605fdc4627115440cc791530622a2a7cc637fc4b",
+    "LIBDOC/MAN/FILEPLAY.N": "bcbbe8d99777395c2eb8532c22e8bbf67c7c72531779ca51a4ab7acedc040930",
+    "LIBDOC/MAN/FILEREC.N": "c634caef73e36cc6bc6a7f2aa0b91f4d2fb01694c13a3e70dc7547b0586d5a9a",
+    "LIBDOC/MAN/FLUSH.N": "95681d03291cba28db89ebe039294cc5ca5409bdafc1714fcde0188ee585d062",
+    "LIBDOC/MAN/INIT.N": "8b6db51fbf58c0576e2fa77a6c5c735ee365f0b0d3047456c40717be23a2a111",
+    "LIBDOC/MAN/PLAY.N": "10e9f11569a8e3528705dc44b17bedae0985f74dceb392ddc52279e49a81988b",
+    "LIBDOC/MAN/RECORD.N": "4b45be9ca0bdee0447d7e9c9a1f589628dbed7f712aa5bde3c922b888c1d1dda",
+    "LIBDOC/MAN/STOP.N": "a785bed4f2bd6eb63dfda802ecca15ea8a0c7ea2a3da3e600ecf5f13bd8e5d83",
+    "LIBDOC/MAN/VERSION.N": "514871b2a5996d6db20e9af1f61fd9af764333a17433c7d3f846c52bd68c4824",
+    "LIBDOC/MAN/VOLUME.N": "28948f01e3448c9bbbc36d98c6fbd133319a3172e325e00c4c39d022ff4f2ffe",
+    "LIBDOC/MAN/WAIT.N": "b209e1ad2f5c638da9b6842733a22b6f5b19ca7173db9153e7bb3355fa9c5c53",
+    "LIBDOC/CAT/ADDBUF.CAT": "15ae9747ec7afbd4b9e9be78793236c0d0b81c04a8cdf06c18426cdb5ab816cb",
+    "LIBDOC/CAT/AMPLIFY.CAT": "973f732c235ed84f6fd2f2e35f66915932c877bdc47edcec1ebe061a68dfc879",
+    "LIBDOC/CAT/APPLY.CAT": "c27c7732acf20fd0cdddb8af703a720d90c4a22e1d35a39d51891da3d403dcbe",
+    "LIBDOC/CAT/BIOS.CAT": "e5ffc342ce8c2f1e842a5293ae9b1cdba7a09fad71b8620654d55b37e6a2c6b0",
+    "LIBDOC/CAT/COMPRESS.CAT": "7384b5365d509fbcef1aac17bc0b31c47dd28cbd93fe4efd7dc1b6cd629e7c05",
+    "LIBDOC/CAT/CUE.CAT": "8513c192b4f7a0a33e639b88249e1b8ffbd521e689f85be3923eac3f0c24040f",
+    "LIBDOC/CAT/DECOMP.CAT": "644369a9a983bf7223076bcf6bb4fae0b0142071846df75fb23568e0e9a11abd",
+    "LIBDOC/CAT/DISKFMT.CAT": "373918f381a8be315ddaa16cfe72a12033aba09ef84ca1a1e833941d4cb7a956",
+    "LIBDOC/CAT/EXIT.CAT": "69aaf3cbfe5109e4f084aace7ef803b6879c75d1e5c66c972481e6d9fd2cfc0e",
+    "LIBDOC/CAT/FILEPLAY.CAT": "32204ee8a459e69d9ccb51c936bc131f50613aedabc78511ec8c9ec3fc0dc946",
+    "LIBDOC/CAT/FILEREC.CAT": "2cc88b2835a32cda1aaa2be2905249408f462ed9305e82c69bcaad9150697c63",
+    "LIBDOC/CAT/FLUSH.CAT": "9f199aff071fd24c0b8674d77ddae8814c4f1684925195b444528e9a4360e254",
+    "LIBDOC/CAT/INIT.CAT": "8f6fcb7489a6b783b7368ef65311493b60a4ad602de316cf38db37c59b58bd14",
+    "LIBDOC/CAT/PLAY.CAT": "2a6c080c9ac86a3b04ff801e4cba576dbd5262464ab701cb5e802c1d261b6c05",
+    "LIBDOC/CAT/RECORD.CAT": "ac392ffbfb4810a5cfd083882d7d3ddfc7138db5b25db92684a8613a92907563",
+    "LIBDOC/CAT/STOP.CAT": "df9e483ef810f772ca7d50190d3ec3d0e46a5d843ae0a1ed3968d41c004c9bef",
+    "LIBDOC/CAT/VERSION.CAT": "e779c0d8ec10cf09375972d68999417adef0ce05e1bd912d6164bdd470267059",
+    "LIBDOC/CAT/VOLUME.CAT": "94677e0bad4da1994f5d0c435202865feeacc12800f11548eac95e29c39694ac",
+    "LIBDOC/CAT/WAIT.CAT": "aa77223dd4a4b0a92ff82b215498a622742b5fca17c7f0c0f29c0db4688b7674",
+    "LIBDOC/PS/ADDBUF.PS": "2e5457cf88385707e01af284afb4111178d67881683e8e9d14390ed078b38858",
+    "LIBDOC/PS/AMPLIFY.PS": "d2703ba96f1590f05bc57b1f3e07c4f4ffd35555fa059bae2206970bc647e6e1",
+    "LIBDOC/PS/APPLY.PS": "02b799bc8e02e354e1639b57a8adff86d00d22d78e0347a0d547fd8cc747df0a",
+    "LIBDOC/PS/BIOS.PS": "6ae462ff8ef6f2c5e93715ddfe3fa964fd78974bf4b4e20ea4737feff5897e5e",
+    "LIBDOC/PS/COMPRESS.PS": "05cae01b56ab97ade78cb982c6bdce6cdb46c2bcefc689a9b3e8879d436fe314",
+    "LIBDOC/PS/CUE.PS": "521cd2cb6f276cea305230d9c443f5bb7ae9bb85cc6c387a8de5950fdaff5ea6",
+    "LIBDOC/PS/DECOMP.PS": "00605aae3ec1efeb9b8b53a8a73c82f469eee96f08e9202ac3c5055a4ff78bbf",
+    "LIBDOC/PS/DISKFMT.PS": "f3e336a07e34a1455ab26f530e12905fc39974c4364caabc7a5e7d20eab40904",
+    "LIBDOC/PS/EXIT.PS": "7daf2c8ba5f335cb3d2810ae4c8a62f17b84faf3159f6eb74d3a86eff4832ae1",
+    "LIBDOC/PS/FILEPLAY.PS": "4a0b79b7cb95b13983ef2dc85c554286055536911ea5f7402c6effca6032dcab",
+    "LIBDOC/PS/FILEREC.PS": "fd68222f6dc0c78542c096c057e79adf3447b3aa2143d73316ac23344f94125d",
+    "LIBDOC/PS/FLUSH.PS": "76627cf8809d6dc2d5b9af97ab38678e8ed223c2ffebe8b0d7e814d39a462b41",
+    "LIBDOC/PS/INIT.PS": "52eb187aa7495188ab8db84c3f5b47057795cf7438f50da54b308695d4e3deb6",
+    "LIBDOC/PS/INTRO.PS": "4a81406b9fc37e19e6bfd5ac1e5487c317329d7698498076c56147e148b857cd",
+    "LIBDOC/PS/PLAY.PS": "aaeb6daf30b5b27d73535b43a56c07bbcaedfbf7e647ac99f9e91aac91d8a2c3",
+    "LIBDOC/PS/RECORD.PS": "5e583d69ddd099b130509cfe8eb1e15d5053b0afad70e009d5d89e989ffad408",
+    "LIBDOC/PS/STOP.PS": "99b55aebd0a81181cf6468888631c9562eab6e5879810266c13e70272494dcc1",
+    "LIBDOC/PS/VERSION.PS": "0ca7deb7656b6a483b759b7298977551be979a6056c8cd5cdd14fa6753f68f0b",
+    "LIBDOC/PS/VOLUME.PS": "90752cee77202820cd5987a0377e1f002f58ebe1ce90124045ceac498daabaad",
+    "LIBDOC/PS/WAIT.PS": "867a512f9688780f6ddcf0cb760482760bf74b652b15013c2ae0e3886d0342f6"
+   }
+  },
+  {
+   "id": "sdk-pssj-demo-headers",
+   "title": "PSSJ demo headers and sound include",
+   "kind": "text",
+   "container": {
+    "path": "tandy1000/wares/DeskMate-Development-System-3.03/PSSJ-Toolkit.zip",
+    "bytes": 576582,
+    "sha256": "3085a225a5138f310f15a25b959f62db35bc689c9e40f5902d6936630fdef59a"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/wares/DeskMate-Development-System-3.03/PSSJ-Toolkit.zip",
+   "publisher": "Frank Durda IV",
+   "edition": "toolkit version 3(39), 1994",
+   "notes": "Demo headers and include files extracted beside the PSSJ library sources.",
+   "members": [
+    "DEMOSRC/DGETBUF.H",
+    "DEMOSRC/DLOAD.H",
+    "DEMOSRC/DPLAY.H",
+    "DEMOSRC/DRECORD.H",
+    "DEMOSRC/DSAVE.H",
+    "DEMOSRC/DSETUP.H",
+    "DEMOSRC/DTIME.H",
+    "DEMOSRC/SOUND.H",
+    "DEMOSRC/SOUND.INC"
+   ],
+   "member_digests": {
+    "DEMOSRC/DGETBUF.H": "fc683384972e992b2e299364cf3e779a04e74ae9a974ca8b305ed971a2d55696",
+    "DEMOSRC/DLOAD.H": "d2e48b4e6f8ae410a00af5880d262b2bfe9c0b665cfa7cac79a3ce57459a6e73",
+    "DEMOSRC/DPLAY.H": "a29a29aaf4f70650539aac85140c742fd808cc4adcd0749902d77fb9a70dacae",
+    "DEMOSRC/DRECORD.H": "1b048a2796bfa4fe8b280691223e1e087008b2dbf128ea58b7e13a5cdd8ebee8",
+    "DEMOSRC/DSAVE.H": "a9a4e8459e235e9b9232b065fc7c326f47067f4aa1be7f9b987a3bfc4f97f3f0",
+    "DEMOSRC/DSETUP.H": "6d31acb9b414113d4301671d4a4403157a2b327afb1c640224e943b18e0e9d8e",
+    "DEMOSRC/DTIME.H": "6dbca4701a15414d9b02cbbc9d3128a46b9fd57ce590001b793c0c59189c4a48",
+    "DEMOSRC/SOUND.H": "6d712799490f12827e24f68cbdbf6c9e6937dbde6500fee053dbe2909ac1b63f",
+    "DEMOSRC/SOUND.INC": "758ed69d3f15377e5c6947567295bcf691e55c9bcb750364c35cdecb49f9b11f"
+   }
+  },
+  {
+   "id": "sdk-runtime-readme-1",
+   "title": "Development System runtime disk 1 readme",
+   "kind": "text",
+   "container": {
+    "path": "tandy1000/wares/DeskMate-Development-System-3.03/Runtime-Disk-1.zip",
+    "bytes": 220537,
+    "sha256": "5d298e01419d00abaf5956d53cfb4ce229022c709c60263054dd2ab8296d1cfd"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/wares/DeskMate-Development-System-3.03/Runtime-Disk-1.zip",
+   "publisher": "Tandy Corporation",
+   "edition": "Development System 3.03 runtime disk 1",
+   "notes": "Readme shipped on runtime disk 1 beside the runtime RES/R89 modules.",
+   "member": "README.DOC",
+   "body": {
+    "bytes": 5499,
+    "sha256": "e17180c86092f5c71a40f61873feab78b3b5120f0da7f97c29744cb843bc2a27"
+   }
+  },
+  {
+   "id": "sdk-linker-map",
+   "title": "Development System 3.03 linker map",
+   "kind": "text",
+   "container": {
+    "path": "tandy1000/wares/DeskMate-Development-System-3.03/Development-Disk-2.zip",
+    "bytes": 87664,
+    "sha256": "87aeeadbd95f93767f629f5785ddd396aa2bd1f98c102065972648cfcc654789"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/wares/DeskMate-Development-System-3.03/Development-Disk-2.zip",
+   "publisher": "Tandy Corporation",
+   "edition": "Development System 3.03",
+   "notes": "Linker map shipped on Development Disk 2; text map of the runtime build.",
+   "member": "DESK.MAP",
+   "body": {
+    "bytes": 13281,
+    "sha256": "fdf06903d497ebafcffc0c0a1911f8ffdd0365390f94764d0b06c6c0f7471b00"
+   }
+  },
+  {
+   "id": "deskmate-user-reference-305",
+   "title": "DeskMate User Reference (DeskMate 3.05)",
+   "kind": "pdf",
+   "container": {
+    "path": "tandy1000/deskmate/dmman.zip",
+    "bytes": 9156635,
+    "sha256": "1661f8e6248b8dbba9926543de0009cede01acdd1849afa7742e87464d677142"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/deskmate/dmman.zip",
+   "publisher": "Tandy Corporation",
+   "edition": "DeskMate 3.05",
+   "notes": "User reference for DeskMate 3.05.",
+   "member": "dmman.pdf",
+   "body": {
+    "bytes": 9744661,
+    "sha256": "2df87b2cbdb0f09a98624ec3a6a8a490d8f6a21ecf7c586548166cbda252641a"
+   }
+  },
+  {
+   "id": "deskmate-ii-manual",
+   "title": "DeskMate II manual (Tandy 3000)",
+   "kind": "pdf",
+   "container": {
+    "path": "tandy1000/deskmate/3kdm2m.zip",
+    "bytes": 8745353,
+    "sha256": "4719603b741892fff9cf9babd1974ff74866ae606a3db1ce9abdde0486384041"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/deskmate/3kdm2m.zip",
+   "publisher": "Tandy Corporation",
+   "edition": "DeskMate II",
+   "notes": "Manual for DeskMate II for the Tandy 3000.",
+   "member": "3kdm2m.pdf",
+   "body": {
+    "bytes": 9393104,
+    "sha256": "c278331b64450201ce8c16755aef76c3ce766d5f488048f0e3352f02f755e986"
+   }
+  },
+  {
+   "id": "deskmate-ii-quick-reference",
+   "title": "DeskMate II Quick Reference Guide",
+   "kind": "pdf",
+   "container": {
+    "path": "tandy1000/deskmate/dm2quik.zip",
+    "bytes": 327274,
+    "sha256": "42ca073deef0318318bdf3935c22e3c10908dfc30f4a0d81ff425794564e4163"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/deskmate/dm2quik.zip",
+   "publisher": "Tandy Corporation",
+   "edition": "DeskMate II",
+   "notes": "Quick reference for DeskMate II.",
+   "member": "dm2quik.pdf",
+   "body": {
+    "bytes": 349261,
+    "sha256": "62d9ba56db89810ddc3bbf1125b031aa8d6acfe8f82ce3f69d836e92e24fd31c"
+   }
+  },
+  {
+   "id": "personal-deskmate-2-program-manual",
+   "title": "Personal DeskMate 2 Program Manual",
+   "kind": "pdf",
+   "container": {
+    "path": "tandy1000/deskmate/pdm2man.zip",
+    "bytes": 12004457,
+    "sha256": "bd76e888ab298a1a183e34596cee9c58859f558bdb4f566ec5e9ab3fec4871db"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/deskmate/pdm2man.zip",
+   "publisher": "Tandy Corporation",
+   "edition": "Personal DeskMate 2",
+   "notes": "Program manual for Personal DeskMate 2.",
+   "member": "pdm2man.pdf",
+   "body": {
+    "bytes": 12865074,
+    "sha256": "f7640abb9d05f8244aeb74299d0f6bd595b6364f3736ddfa5504357b063029ab"
+   }
+  },
+  {
+   "id": "personal-deskmate-manual",
+   "title": "Personal DeskMate Manual",
+   "kind": "pdf",
+   "container": {
+    "path": "tandy1000/deskmate/pdmman.zip",
+    "bytes": 12238552,
+    "sha256": "05c6e81d4b4b25217c3c9069c4f776772e06f7d61f7e1969dcfc9199b53b927c"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/deskmate/pdmman.zip",
+   "publisher": "Tandy Corporation",
+   "edition": "Personal DeskMate",
+   "notes": "Manual for Personal DeskMate.",
+   "member": "pdmman.pdf",
+   "body": {
+    "bytes": 13033014,
+    "sha256": "70f08f4375d1fc9d6b9821d425b9c6d3caf53371a3c1da840144360dc2de493e"
+   }
+  },
+  {
+   "id": "deskmate-getting-started",
+   "title": "DeskMate Getting Started",
+   "kind": "pdf",
+   "container": {
+    "path": "tandy1000/deskmate/dmstart.zip",
+    "bytes": 11712391,
+    "sha256": "4e8d623e5061cbc91e2d766e64c3f184d0eefa1aef9b6634fd2b48f7b095be3a"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/deskmate/dmstart.zip",
+   "publisher": "Tandy Corporation",
+   "edition": "DeskMate 3",
+   "notes": "Getting-started booklet for DeskMate.",
+   "member": "dmstart.pdf",
+   "body": {
+    "bytes": 13108763,
+    "sha256": "d569d3928d29670b3b7a05ad14aabbea47852243eb2d954d8affc5e925100ea1"
+   }
+  },
+  {
+   "id": "music-sound-manual",
+   "title": "DeskMate Music and Sound Manual",
+   "kind": "pdf",
+   "container": {
+    "path": "tandy1000/deskmate/musicsnd.zip",
+    "bytes": 3583028,
+    "sha256": "544a70c3e6b0e5b228c117ba87d541eaac983860a2f59152c43fa0dd6aa0efc3"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/deskmate/musicsnd.zip",
+   "publisher": "Tandy Corporation",
+   "edition": "current edition in archive",
+   "notes": "Manual for DeskMate Music and Sound applications.",
+   "member": "musicsnd.pdf",
+   "body": {
+    "bytes": 3809331,
+    "sha256": "a72ca0de512cba73fb9a5d1e0eadbf7d68eb93452d7724084fe61c32c8cd6283"
+   }
+  },
+  {
+   "id": "music-sound-manual-1989",
+   "title": "DeskMate Music and Sound Manual (1989 edition)",
+   "kind": "pdf",
+   "container": {
+    "path": "tandy1000/deskmate/mussnd89.zip",
+    "bytes": 6884960,
+    "sha256": "aa433871fa314dfd5ffad688e59cfe03ff04a790132141e2fe9d6b4878fa94ec"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/deskmate/mussnd89.zip",
+   "publisher": "Tandy Corporation",
+   "edition": "1989 edition",
+   "notes": "Earlier or alternate edition of the Music and Sound Manual; compare with musicsnd.zip.",
+   "member": "mussnd89.pdf",
+   "body": {
+    "bytes": 7443158,
+    "sha256": "2ae95faf5da5c3b4f941c0f7c607cba837d348640b88f37f8b372cb01de4c74c"
+   }
+  },
+  {
+   "id": "deskmate-outliner-notes",
+   "title": "DeskMate Companion: Outliner notes",
+   "kind": "pdf",
+   "container": {
+    "path": "tandy1000/deskmate/outlndoc.zip",
+    "bytes": 247146,
+    "sha256": "3fa23f117f8c3508aa4964696561179708843e41fa682b0ab804a6e56afc1875"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/deskmate/outlndoc.zip",
+   "publisher": "Tandy Corporation",
+   "edition": "DeskMate Companion",
+   "notes": "Notes for the Outliner companion.",
+   "member": "outlndoc.pdf",
+   "body": {
+    "bytes": 258960,
+    "sha256": "c9e33620dec32994750fa4bab1a7d20c23bd5c8817dcdd3bb2abd5ca4d054610"
+   }
+  },
+  {
+   "id": "deskmate-third-party-brochure",
+   "title": "Tandy brochure listing DeskMate third-party programs",
+   "kind": "pdf",
+   "container": {
+    "path": "tandy1000/deskmate/3rdparty.zip",
+    "bytes": 898929,
+    "sha256": "3e47446f64275127e1a07c4fd4371e61e0b833f281a6f0bb5b289b79b9d7c911"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/deskmate/3rdparty.zip",
+   "publisher": "Tandy Corporation",
+   "edition": "undated brochure",
+   "notes": "Brochure listing third-party programs available for DeskMate.",
+   "member": "3rdparty.pdf",
+   "body": {
+    "bytes": 950489,
+    "sha256": "f1e64a718bca6fd4aa75b3fb9ca7e831b3826ec669fb54bad1d8617e1cdeffbb"
+   }
+  },
+  {
+   "id": "plus-mouse-calendar-manual",
+   "title": "Tandy 1000 Mouse Controller/Calendar PLUS Board Owner Manual",
+   "kind": "pdf",
+   "container": {
+    "path": "tandy1000/documents/25-1015p.zip",
+    "bytes": 567384,
+    "sha256": "872113d1f996732a485efc63adcf6b3e71785b0a1b1bbdb0b143ce3cd726bce3"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/documents/25-1015p.zip",
+   "publisher": "Tandy Corporation",
+   "edition": "25-1015 (PDF edition)",
+   "notes": "PDF edition of the Mouse Controller/Calendar PLUS board manual; the archive also holds a Word edition 25-1015.zip.",
+   "member": "25-1015.pdf",
+   "body": {
+    "bytes": 697742,
+    "sha256": "2973bc3c60981bb991f97c9de8e26a4a61c7b1b03ac0318ce94800a45ff9777d"
+   }
+  },
+  {
+   "id": "plus-300-baud-modem-manual",
+   "title": "Tandy 1000 PLUS 300-Baud PC Modem Owner Manual",
+   "kind": "pdf",
+   "container": {
+    "path": "tandy1000/documents/25-1017.zip",
+    "bytes": 1795606,
+    "sha256": "c20b37dd16f1987d925038bd24dd3a3ebac3a08bf7b8cc66e0fe6e11a8513842"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/documents/25-1017.zip",
+   "publisher": "Tandy Corporation",
+   "edition": "25-1017",
+   "notes": "Modem owner manual for the PLUS 300-baud PC modem.",
+   "member": "25-1017.pdf",
+   "body": {
+    "bytes": 1979933,
+    "sha256": "ad83f0cf742a55faf03d96fca692f5ab675faf4aec14db8a16655774969c57bc"
+   }
+  },
+  {
+   "id": "plus-1200-bps-card-modem-manual",
+   "title": "1200-BPS PLUS Card Modem Operation Manual",
+   "kind": "pdf",
+   "container": {
+    "path": "tandy1000/documents/25-1018a.zip",
+    "bytes": 3974822,
+    "sha256": "5ac78cf9c4bd3d5d237e3d6b0971e74456692832f28b4aea0dc837005586788f"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/documents/25-1018a.zip",
+   "publisher": "Tandy Corporation",
+   "edition": "25-1018A",
+   "notes": "Operation manual for the 1200-BPS PLUS card modem.",
+   "member": "25-1018a.pdf",
+   "body": {
+    "bytes": 4241955,
+    "sha256": "bb8a1aace877b1cd8f7e6e7c1c0589fb30beecabd7842f2166b7d13ea23364f1"
+   }
+  },
+  {
+   "id": "plus-rs232-interface-guide",
+   "title": "PLUS RS-232 Interface Upgrade Board Installation Guide",
+   "kind": "pdf",
+   "container": {
+    "path": "tandy1000/documents/25-1031.zip",
+    "bytes": 640216,
+    "sha256": "ee01f62e924e25e9ff69d81277944c160adff5c38ac442e02dfcadedcd2aaac8"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/documents/25-1031.zip",
+   "publisher": "Tandy Corporation",
+   "edition": "25-1031",
+   "notes": "Installation guide for the PLUS RS-232 interface upgrade board.",
+   "member": "25-1031.pdf",
+   "body": {
+    "bytes": 701782,
+    "sha256": "bf88bac67f2b11e71c4fe5d07c378c625f6bb482816ab5bd6923398cd997a9e7"
+   }
+  },
+  {
+   "id": "plus-2400-bps-half-card-modem-manual",
+   "title": "2400-BPS Half Card Modem Operation Manual",
+   "kind": "pdf",
+   "container": {
+    "path": "tandy1000/documents/25-1037.zip",
+    "bytes": 495407,
+    "sha256": "74ee97dd9c8cfb164c31de606ee67d54ddede517b0510d17ac13e1da57a0844f"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/documents/25-1037.zip",
+   "publisher": "Tandy Corporation",
+   "edition": "25-1037",
+   "notes": "Operation manual for the 2400-BPS half card modem.",
+   "member": "25-1037.pdf",
+   "body": {
+    "bytes": 624114,
+    "sha256": "3ae6a99584c5d20d5ad77f96f63879de57ccf7bd79f9d18b6b59d0a31f6fdfdc"
+   }
+  },
+  {
+   "id": "pc-link-brochure",
+   "title": "PC-Link brochure",
+   "kind": "pdf",
+   "container": {
+    "path": "tandy1000/documents/meetpcl.zip",
+    "bytes": 1345677,
+    "sha256": "19c1d59bf2e70c28a5a6f6be5ccff9feaded19078651a00f74962c5fd92f6a5c"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/documents/meetpcl.zip",
+   "publisher": "Tandy Corporation",
+   "edition": "undated brochure",
+   "notes": "Brochure for PC-Link, the Tandy online service.",
+   "member": "meetpcl.pdf",
+   "body": {
+    "bytes": 1382198,
+    "sha256": "507fcdf59bbeceb1e7f8f88eb6be6d4607c7e623b74baffef2874a1f147fc9e2"
+   }
+  },
+  {
+   "id": "dmp-240-getting-started",
+   "title": "Dot-Matrix Printer DMP 240 Getting Started",
+   "kind": "pdf",
+   "container": {
+    "path": "tandy1000/documents/26-2839.zip",
+    "bytes": 813836,
+    "sha256": "60c5ea5edcfb1fae0784b8a1ed02ec835d79340a59fced7a84310acc975add60"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/documents/26-2839.zip",
+   "publisher": "Tandy Corporation",
+   "edition": "26-2839",
+   "notes": "Getting Started manual for the DMP 240 printer; related to Faxback 10469-10472 and the DMPDE.RES lead.",
+   "member": "26-2839.pdf",
+   "body": {
+    "bytes": 1104085,
+    "sha256": "e600094e1c26b2ef2f649c54d16935c6be6ce55c06a259a9919beb46ed4769b0"
+   }
+  },
+  {
+   "id": "dmp-132-owner-manual",
+   "title": "DMP 132 Dot-Matrix Printer Owner Manual",
+   "kind": "pdf",
+   "container": {
+    "path": "tandy1000/documents/26-2814.zip",
+    "bytes": 1357960,
+    "sha256": "0af346d0340724952458dba7d253a7c6c58b2dd875ca77b16f4f2162b207b697"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/documents/26-2814.zip",
+   "publisher": "Tandy Corporation",
+   "edition": "26-2814",
+   "notes": "Owner manual for the DMP 132 printer.",
+   "member": "26-2814.pdf",
+   "body": {
+    "bytes": 1559767,
+    "sha256": "1c389e4ec445bbc0e740cac816afd98ad7d0de3b25e5c48d6abe931a7d3551ff"
+   }
+  },
+  {
+   "id": "dmp-106-operation-manual",
+   "title": "Tandy Dot Matrix Printer DMP 106 Operation Manual",
+   "kind": "pdf",
+   "container": {
+    "path": "tandy1000/documents/26-2802.zip",
+    "bytes": 2204661,
+    "sha256": "a368924ff9b50fffc60783971173f34157886d49b2186c3c87d30e30322eeec4"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/documents/26-2802.zip",
+   "publisher": "Tandy Corporation",
+   "edition": "26-2802",
+   "notes": "Operation manual for the DMP 106 printer.",
+   "member": "26-2802.pdf",
+   "body": {
+    "bytes": 2350557,
+    "sha256": "1c85cbddc5c85ef1f0221f9d078ee4727a0d065eaaf2a4fcbdbb42adddaadf73"
+   }
+  },
+  {
+   "id": "music-studio-3-manual",
+   "title": "Music Studio 3 for DeskMate manual",
+   "kind": "pdf",
+   "container": {
+    "path": "tandy1000/wares/Music-Studio-3-for-DeskMate/manual.zip",
+    "bytes": 2517666,
+    "sha256": "7c16182f1a8bb414f9ea32d88606d88694dd6723fd5a54ff76ff0ae94a2ebe0d"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/wares/Music-Studio-3-for-DeskMate/manual.zip",
+   "publisher": "third-party application publisher",
+   "edition": "Music Studio 3",
+   "notes": "Manual supplied with Music Studio 3 for DeskMate.",
+   "member": "manual.pdf",
+   "body": {
+    "bytes": 2709509,
+    "sha256": "246b991065c2acc9e2e8faf7bb6120571a44718a6391e5d26f04aa9f4a5d8c16"
+   }
+  },
+  {
+   "id": "homeword-ii-manual",
+   "title": "Homeword II for DeskMate manual",
+   "kind": "pdf",
+   "container": {
+    "path": "tandy1000/wares/Homeword-II-for-DeskMate/hwman.zip",
+    "bytes": 505260,
+    "sha256": "44afab116329fe48872d8ed7f7fd70cd004fb737a7073346c6dd98db8b738f33"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/wares/Homeword-II-for-DeskMate/hwman.zip",
+   "publisher": "third-party application publisher",
+   "edition": "Homeword II",
+   "notes": "Manual supplied with Homeword II for DeskMate.",
+   "member": "hwman.pdf",
+   "body": {
+    "bytes": 530055,
+    "sha256": "1a1db8bd9b1a45c73eda1849959667083b00eb51b51f356c7c172e6fb7f70194"
+   }
+  },
+  {
+   "id": "first-publisher-manual",
+   "title": "First Publisher for DeskMate manual",
+   "kind": "pdf",
+   "container": {
+    "path": "tandy1000/wares/First-Publisher-for-DeskMate/pfsbk.zip",
+    "bytes": 13301268,
+    "sha256": "fae62fd6b612a2fb726af059bcd700a14a3b8da10d0fe160a63f93ce4923cf29"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/wares/First-Publisher-for-DeskMate/pfsbk.zip",
+   "publisher": "third-party application publisher",
+   "edition": "First Publisher",
+   "notes": "Manual supplied with First Publisher for DeskMate.",
+   "member": "pfsbk.pdf",
+   "body": {
+    "bytes": 14444052,
+    "sha256": "f3142f81b4a14835a397fcfe7bbb3c177ee600016a1cf936bedae583a0b6f8d5"
+   }
+  },
+  {
+   "id": "form-finisher-manual",
+   "title": "DeskMate Form Finisher manual",
+   "kind": "pdf",
+   "container": {
+    "path": "tandy1000/wares/DeskMate-Form-Finisher/ffman.zip",
+    "bytes": 2177174,
+    "sha256": "2416fab3326643f85947093a81465f8ca77838147a45cc192599d904e4b20373"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/wares/DeskMate-Form-Finisher/ffman.zip",
+   "publisher": "third-party application publisher",
+   "edition": "DeskMate Form Finisher",
+   "notes": "Manual supplied with DeskMate Form Finisher; relevant to forms and page layout.",
+   "member": "ffman.pdf",
+   "body": {
+    "bytes": 2439495,
+    "sha256": "b7d09a0863b2f81b4872fdb0905c5f9c55c2e68059fa0a7068f9f73001e9a998"
+   }
+  },
+  {
+   "id": "business-graphs-manual",
+   "title": "DeskMate Business Graphs manual",
+   "kind": "pdf",
+   "container": {
+    "path": "tandy1000/wares/DeskMate-Business-Graphs/grafnote.zip",
+    "bytes": 252445,
+    "sha256": "9bfcdb3a2f2ba29d761cefb3e0d1862f282ff15177db8c3011c751b52fece192"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/wares/DeskMate-Business-Graphs/grafnote.zip",
+   "publisher": "third-party application publisher",
+   "edition": "DeskMate Business Graphs",
+   "notes": "Manual supplied with DeskMate Business Graphs.",
+   "member": "grafnote.pdf",
+   "body": {
+    "bytes": 264804,
+    "sha256": "14128599c352acda2180c2495141bad64f8e6b7d78ce5385da7f75e561a90975"
+   }
+  },
+  {
+   "id": "filepro-manual",
+   "title": "FilePro for DeskMate manual",
+   "kind": "pdf",
+   "container": {
+    "path": "tandy1000/wares/FilePro-for-DeskMate/filpman.zip",
+    "bytes": 4564929,
+    "sha256": "9f82821dc8755ae20dc4ea98a66294d9a5457ffad570e63727fb5bac45712935"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/wares/FilePro-for-DeskMate/filpman.zip",
+   "publisher": "third-party application publisher",
+   "edition": "FilePro for DeskMate",
+   "notes": "Manual supplied with FilePro for DeskMate.",
+   "member": "filpman.pdf",
+   "body": {
+    "bytes": 5322822,
+    "sha256": "de972e3c113d6345455802a9541aadc2f7c998b7336361ce36f39b32a555a2db"
+   }
+  },
+  {
+   "id": "backup-pro-manual",
+   "title": "Backup Pro for DeskMate manual",
+   "kind": "pdf",
+   "container": {
+    "path": "tandy1000/wares/Backup-Pro-for-DeskMate/bpman.zip",
+    "bytes": 1896400,
+    "sha256": "0fe9c43816fdde99306a303b92cd673d61cf1ff70b32724a700a7210d303c14c"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/wares/Backup-Pro-for-DeskMate/bpman.zip",
+   "publisher": "third-party application publisher",
+   "edition": "Backup Pro for DeskMate",
+   "notes": "Manual supplied with Backup Pro for DeskMate.",
+   "member": "bpman.pdf",
+   "body": {
+    "bytes": 2074021,
+    "sha256": "0b626a20af9677000cb371785ebc835f9989ff281f310fcf21b4b0ee714f0cc4"
+   }
+  },
+  {
+   "id": "quicklink-ii-manual",
+   "title": "QuickLink II manual",
+   "kind": "pdf",
+   "container": {
+    "path": "tandy1000/wares/QuickLink-II-for-DOS-Win-3/ql2man.zip",
+    "bytes": 5765237,
+    "sha256": "212bbbc0450e45e5acbcc76dc5e55ea5a2c52af6164b48655bcfc0c5762f7d7e"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/wares/QuickLink-II-for-DOS-Win-3/ql2man.zip",
+   "publisher": "third-party application publisher",
+   "edition": "QuickLink II",
+   "notes": "Manual supplied with QuickLink II; a communications product for DOS and Windows 3 beside DeskMate.",
+   "member": "ql2man.pdf",
+   "body": {
+    "bytes": 6189589,
+    "sha256": "7bce9e5e57c8d106b7a40f07f5dc51254fa28b6d373f7c932dfd36ceb52b9416"
+   }
+  },
+  {
+   "id": "deskmate-developer-news-1988",
+   "title": "Tandy news release: support for the DeskMate interface grows",
+   "kind": "text",
+   "container": {
+    "path": "tandy1000/deskmate/deskmor.txt",
+    "bytes": 1830,
+    "sha256": "73d82e759728de3fd12db7c8e5925b6ccae0fa359b71834c497358c379b41745"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/deskmate/deskmor.txt",
+   "publisher": "Tandy Corporation",
+   "edition": "1988 news release",
+   "notes": "Third-party developer support announcement.",
+   "body": {
+    "bytes": 1830,
+    "sha256": "73d82e759728de3fd12db7c8e5925b6ccae0fa359b71834c497358c379b41745"
+   }
+  },
+  {
+   "id": "deskmate-3-news-release",
+   "title": "Tandy news release announcing DeskMate 3.0",
+   "kind": "text",
+   "container": {
+    "path": "tandy1000/deskmate/tandy1.txt",
+    "bytes": 4772,
+    "sha256": "464cdc7a91b64cbb9688314ca4ea8f5572cb7d3aebef388af2a25e5c42ae720b"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/deskmate/tandy1.txt",
+   "publisher": "Tandy Corporation",
+   "edition": "news release",
+   "notes": "DeskMate 3.0 announcement.",
+   "body": {
+    "bytes": 4772,
+    "sha256": "464cdc7a91b64cbb9688314ca4ea8f5572cb7d3aebef388af2a25e5c42ae720b"
+   }
+  },
+  {
+   "id": "deskmate-1000rl-news-release",
+   "title": "Tandy news release describing DeskMate on the 1000RL",
+   "kind": "text",
+   "container": {
+    "path": "tandy1000/deskmate/rlpr2.txt",
+    "bytes": 12151,
+    "sha256": "22ebff453bbf9389fcf9566edbf2e7c8a6e36ef18c5f4591aa850de29d02fbb1"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/deskmate/rlpr2.txt",
+   "publisher": "Tandy Corporation",
+   "edition": "1000RL release text",
+   "notes": "DeskMate on the 1000RL and comparison with the IBM PS/1.",
+   "body": {
+    "bytes": 12151,
+    "sha256": "22ebff453bbf9389fcf9566edbf2e7c8a6e36ef18c5f4591aa850de29d02fbb1"
+   }
+  },
+  {
+   "id": "pc-link-news-release",
+   "title": "Tandy news release announcing PC-Link",
+   "kind": "text",
+   "container": {
+    "path": "tandy1000/documents/tandy2.txt",
+    "bytes": 4148,
+    "sha256": "0a0faa620bd0dec2df998d6964acd0466d5bca905576c5677fb5c00ba87ea58b"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/documents/tandy2.txt",
+   "publisher": "Tandy Corporation",
+   "edition": "PC-Link announcement",
+   "notes": "PC-Link online service announcement.",
+   "body": {
+    "bytes": 4148,
+    "sha256": "0a0faa620bd0dec2df998d6964acd0466d5bca905576c5677fb5c00ba87ea58b"
+   }
+  },
+  {
+   "id": "deskmate-program-list-1994",
+   "title": "Giant List of DeskMate 3 Programs v1.00",
+   "kind": "text",
+   "container": {
+    "path": "tandy1000/deskmate/dm_progs.txt",
+    "bytes": 15962,
+    "sha256": "4699f28b2ae9d699c767e212b38f547805b3a1a96579ced524dc6b8f0c56c68a"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/deskmate/dm_progs.txt",
+   "publisher": "community-compiled list in the TVDog archive",
+   "edition": "20-SEP-1994",
+   "notes": "Independent list of DeskMate programs and approximate version dates; claims are not publisher-confirmed.",
+   "body": {
+    "bytes": 15962,
+    "sha256": "4699f28b2ae9d699c767e212b38f547805b3a1a96579ced524dc6b8f0c56c68a"
+   }
+  },
+  {
+   "id": "deskmate-workgroup-notes",
+   "title": "DeskMate Workgroup Companion notes",
+   "kind": "text",
+   "container": {
+    "path": "tandy1000/deskmate/deskwork.txt",
+    "bytes": 5339,
+    "sha256": "edae608e3988f8d84efcd6108a66523bc6aaf21e25ff9ad76cc6b0b03fd13281"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/deskmate/deskwork.txt",
+   "publisher": "community-compiled notes in the TVDog archive",
+   "edition": "undated notes",
+   "notes": "Notes on Workgroup Companion, including excerpted book text.",
+   "body": {
+    "bytes": 5339,
+    "sha256": "edae608e3988f8d84efcd6108a66523bc6aaf21e25ff9ad76cc6b0b03fd13281"
+   }
+  },
+  {
+   "id": "deskmate-windows-comparison",
+   "title": "Comparison of Windows and DeskMate",
+   "kind": "text",
+   "container": {
+    "path": "tandy1000/deskmate/win_desk.txt",
+    "bytes": 6205,
+    "sha256": "c26d1108fcdc2b917c3f8f8edae7d7ed88ea2c7b6414ad2181a676e3d78a820b"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/deskmate/win_desk.txt",
+   "publisher": "Tandy Corporation",
+   "edition": "undated text",
+   "notes": "Tandy comparison of Windows and DeskMate.",
+   "body": {
+    "bytes": 6205,
+    "sha256": "c26d1108fcdc2b917c3f8f8edae7d7ed88ea2c7b6414ad2181a676e3d78a820b"
+   }
+  },
+  {
+   "id": "deskmate-book-news-release",
+   "title": "News release: Getting the Most Out of DeskMate 3 second edition",
+   "kind": "text",
+   "container": {
+    "path": "tandy1000/deskmate/dmbook.txt",
+    "bytes": 2402,
+    "sha256": "56e8e36cce6f43193466fa7130c4cab53d075b30b6021c2fbb5a5b0b1c0ccfe7"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/deskmate/dmbook.txt",
+   "publisher": "Tandy Corporation",
+   "edition": "news release",
+   "notes": "Announcement for the second edition of the DeskMate 3 book, naming covered versions and price.",
+   "body": {
+    "bytes": 2402,
+    "sha256": "56e8e36cce6f43193466fa7130c4cab53d075b30b6021c2fbb5a5b0b1c0ccfe7"
+   }
+  },
+  {
+   "id": "deskmate-book-advertisement",
+   "title": "Advertisement for Getting the Most Out of DeskMate 3",
+   "kind": "text",
+   "container": {
+    "path": "tandy1000/deskmate/deskbook.txt",
+    "bytes": 2422,
+    "sha256": "0ee0d8b338224d413ab001d44720f87d7fcd072c80efdab3cd3d6873fde340a6"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/deskmate/deskbook.txt",
+   "publisher": "third-party book advertisement in the TVDog archive",
+   "edition": "undated advertisement",
+   "notes": "Advertisement for the DeskMate 3 book.",
+   "body": {
+    "bytes": 2422,
+    "sha256": "0ee0d8b338224d413ab001d44720f87d7fcd072c80efdab3cd3d6873fde340a6"
+   }
+  },
+  {
+   "id": "deskmate-batch-excerpt",
+   "title": "Excerpt on using DOS batch files from DeskMate",
+   "kind": "text",
+   "container": {
+    "path": "tandy1000/deskmate/dmbatch.txt",
+    "bytes": 12832,
+    "sha256": "6572fd0a77de45d86a358bf0f07a893f00872dfc68c799ee897dec2684d91e49"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/deskmate/dmbatch.txt",
+   "publisher": "book excerpt in the TVDog archive",
+   "edition": "undated excerpt",
+   "notes": "Excerpt on DOS batch files from DeskMate.",
+   "body": {
+    "bytes": 12832,
+    "sha256": "6572fd0a77de45d86a358bf0f07a893f00872dfc68c799ee897dec2684d91e49"
+   }
+  },
+  {
+   "id": "deskmate-driver-list-305",
+   "title": "List of DeskMate 3.03-3.05 device drivers",
+   "kind": "text",
+   "container": {
+    "path": "tandy1000/deskmate/dm305drv.txt",
+    "bytes": 2234,
+    "sha256": "2d18af15a15632aed25772f766fe8ecd2edc3f17ae44244b21b893d4405d2220"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/deskmate/dm305drv.txt",
+   "publisher": "Tandy archive document",
+   "edition": "3.03-3.05 driver set",
+   "notes": "List of drivers in dm305drv.zip, including printer, mouse and video drivers.",
+   "body": {
+    "bytes": 2234,
+    "sha256": "2d18af15a15632aed25772f766fe8ecd2edc3f17ae44244b21b893d4405d2220"
+   }
+  },
+  {
+   "id": "deskmate-qna-write-font-import",
+   "title": "Modifying font files for DeskMate Q&A Write",
+   "kind": "text",
+   "container": {
+    "path": "tandy1000/deskmate/dmqnafnt.txt",
+    "bytes": 6013,
+    "sha256": "50f613d3c1b3d76ece1e5ef7e74440870de4d39eaee8326c13b95aed4f1ae8e5"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/deskmate/dmqnafnt.txt",
+   "publisher": "community-compiled notes in the TVDog archive",
+   "edition": "undated notes",
+   "notes": "Notes on editing Q&A Write FNT files, relevant to font metrics and printer codes.",
+   "body": {
+    "bytes": 6013,
+    "sha256": "50f613d3c1b3d76ece1e5ef7e74440870de4d39eaee8326c13b95aed4f1ae8e5"
+   }
+  },
+  {
+   "id": "deskmate-telecom-300-baud",
+   "title": "Modem settings for the Tandy 300 baud internal modem: DeskMate Telecom",
+   "kind": "text",
+   "container": {
+    "path": "tandy1000/deskmate/telcom3c.txt",
+    "bytes": 1462,
+    "sha256": "22ac976117471cb43bf7cdba5d14e52b5e2b7c4dd77fcfacdda4efb143b59dcd"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/deskmate/telcom3c.txt",
+   "publisher": "community-compiled notes in the TVDog archive",
+   "edition": "undated notes",
+   "notes": "Telecom dialing settings for the Tandy 300-baud internal modem.",
+   "body": {
+    "bytes": 1462,
+    "sha256": "22ac976117471cb43bf7cdba5d14e52b5e2b7c4dd77fcfacdda4efb143b59dcd"
+   }
+  },
+  {
+   "id": "deskmate-sound-hints",
+   "title": "Tricks in SOUND.PDM",
+   "kind": "text",
+   "container": {
+    "path": "tandy1000/deskmate/soundhnt.txt",
+    "bytes": 8361,
+    "sha256": "2d1bc0c98e246ac519ea2a1e79256be73db6d43df4a47c6cd9bf71a208d07813"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/deskmate/soundhnt.txt",
+   "publisher": "community post in the TVDog archive",
+   "edition": "12-JUL-1992 post",
+   "notes": "User notes on sampling rates and editing in SOUND.PDM.",
+   "body": {
+    "bytes": 8361,
+    "sha256": "2d1bc0c98e246ac519ea2a1e79256be73db6d43df4a47c6cd9bf71a208d07813"
+   }
+  },
+  {
+   "id": "deskmate-printer-control-codes",
+   "title": "Embedded control codes for Tandy DMP-133 printer (Q&A Write)",
+   "kind": "text",
+   "container": {
+    "path": "tandy1000/deskmate/qnaprint.txt",
+    "bytes": 12307,
+    "sha256": "199c336aefffc2635ba1538459901525d7c2bcecbca085c064bbf5267bf89698"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/deskmate/qnaprint.txt",
+   "publisher": "community-compiled notes in the TVDog archive",
+   "edition": "undated notes",
+   "notes": "Printer control codes embedded in Q&A Write documents.",
+   "body": {
+    "bytes": 12307,
+    "sha256": "199c336aefffc2635ba1538459901525d7c2bcecbca085c064bbf5267bf89698"
+   }
+  },
+  {
+   "id": "deskmate-report-filter-docs",
+   "title": "DOS filter to convert DeskMate Print-to-File reports",
+   "kind": "text",
+   "container": {
+    "path": "tandy1000/deskmate/prn2fil2.zip",
+    "bytes": 5768,
+    "sha256": "a77d94eed4bef217a6a03f0eaecd23b6589d2dbdf39a0706c14cd054a9df5f38"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/deskmate/prn2fil2.zip",
+   "publisher": "community utility in the TVDog archive",
+   "edition": "18-DEC-1997",
+   "notes": "Documentation for a DOS filter converting DeskMate report files to editable text.",
+   "members": [
+    "PRN2FILE.TXT"
+   ],
+   "member_digests": {
+    "PRN2FILE.TXT": "03229848721ad5f97e9e164933583ac76524280456886f86ba98cda26f954d5d"
+   }
+  },
+  {
+   "id": "deskmate-video-memory-note",
+   "title": "DeskMate Text document on changing video memory",
+   "kind": "text",
+   "container": {
+    "path": "tandy1000/documents/videomem.zip",
+    "bytes": 1179,
+    "sha256": "c17c22dea8298746738d7882d970188ca4d60eb67672cdeaa1fae8cbadc258f8"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/documents/videomem.zip",
+   "publisher": "community note in the TVDog archive",
+   "edition": "undated note",
+   "notes": "Note on changing the video memory setting on 1000 systems.",
+   "members": [
+    "VIDEOMEM.DOC"
+   ],
+   "member_digests": {
+    "VIDEOMEM.DOC": "6e22ab69c4fed4c3ee3052ed6564f2bae65d3a995783376be1ac3e909aec5189"
+   }
+  },
+  {
+   "id": "deskmate-1100fd-discussion",
+   "title": "Discussion of DeskMate on the Tandy 1100FD",
+   "kind": "text",
+   "container": {
+    "path": "tandy1000/documents/1100fddk.txt",
+    "bytes": 3752,
+    "sha256": "78bf491a26dea45b871771f08bb02e1fca8a4abf494951ca5d09ade3eeec9abf"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/documents/1100fddk.txt",
+   "publisher": "community discussion in the TVDog archive",
+   "edition": "1997 post",
+   "notes": "User discussion of DeskMate on the 1100FD laptop.",
+   "body": {
+    "bytes": 3752,
+    "sha256": "78bf491a26dea45b871771f08bb02e1fca8a4abf494951ca5d09ade3eeec9abf"
+   }
+  },
+  {
+   "id": "deskmate-reference-manual",
+   "title": "Tandy 1000 DeskMate: A Reference Manual",
+   "kind": "pdf",
+   "container": {
+    "path": "tandy1000/deskmate/dmref.zip",
+    "bytes": 5768050,
+    "sha256": "5f67a3ee71a0a1c8adc4384b112562d4f266da1ffcb3acb213487433801e064d"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/deskmate/dmref.zip",
+   "publisher": "Tandy Corporation",
+   "edition": "1984 reference manual edition",
+   "notes": "Earlier DeskMate reference manual; selected from the unselected archive inventory for user-interface and ecosystem research. 97 pages.",
+   "member": "dmref.pdf",
+   "body": {
+    "bytes": 5940085,
+    "sha256": "d7d8545e2833d349a99a3b1119ad70a5a2ed6a5224b16822036a88e22e60cd30"
+   }
+  },
+  {
+   "id": "deskmate-users-reference",
+   "title": "DeskMate User's Reference",
+   "kind": "pdf",
+   "container": {
+    "path": "tandy1000/deskmate/dmuser.zip",
+    "bytes": 25055696,
+    "sha256": "a0b9d330d06746116dd08b3fa82e240d346c19f29ce348a43b7e3650e11aae50"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/deskmate/dmuser.zip",
+   "publisher": "Tandy Corporation",
+   "edition": "1988 copyrighted edition",
+   "notes": "User reference manual; selected from the unselected archive inventory. 291 pages.",
+   "member": "dmuser.pdf",
+   "body": {
+    "bytes": 28453198,
+    "sha256": "d238162d2530fea39782706127a652b9ddbed0a57d11cd9105e2953c1c76def2"
+   }
+  },
+  {
+   "id": "deskmate-quick-reference-guide",
+   "title": "DeskMate: A Quick Reference Guide",
+   "kind": "pdf",
+   "container": {
+    "path": "tandy1000/deskmate/dmquick.zip",
+    "bytes": 492843,
+    "sha256": "836f43fb80a35d2389346ce9ed55dabd03eb3f7bbcd6c70a28f56be7bf8e03cd"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/deskmate/dmquick.zip",
+   "publisher": "Tandy Corporation",
+   "edition": "1984-1985 edition",
+   "notes": "Quick reference guide covering general key usage and applications; page 1 is an empty cover scan. 28 pages.",
+   "member": "dmquick.pdf",
+   "body": {
+    "bytes": 540696,
+    "sha256": "b9f1471b23363641f32c9fd04d3aa6c99756f26e84865948faaa8f792bb6c655"
+   }
+  },
+  {
+   "id": "deskmate-1k-introduction-tutorial",
+   "title": "Introduction to the Tandy 1000: A Tutorial to DeskMate",
+   "kind": "pdf",
+   "container": {
+    "path": "tandy1000/deskmate/1kintro.zip",
+    "bytes": 8443839,
+    "sha256": "a4031997b0cb1a9f4f59c4e73dd197eae04ee6e2aee8fe0582df7adfc0362c5a"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/deskmate/1kintro.zip",
+   "publisher": "Tandy Corporation",
+   "edition": "archive edition",
+   "notes": "Tutorial and introduction to DeskMate on the Tandy 1000; selected for workflow and keyboard documentation. 152 pages.",
+   "member": "1kintro.pdf",
+   "body": {
+    "bytes": 8686191,
+    "sha256": "2b5eefa2d65a47c4e2f188612409418ffd707e7f4a260e88ebc5ee279e91154c"
+   }
+  },
+  {
+   "id": "deskmate-driver-documentation",
+   "title": "DeskMate driver resource notes (drivers.zip)",
+   "kind": "text",
+   "container": {
+    "path": "tandy1000/deskmate/drivers.zip",
+    "bytes": 161919,
+    "sha256": "536b1be0dfde95a57c64dc5c76e932bad740ec22bf71955a83ee11de7a5928b0"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/deskmate/drivers.zip",
+   "publisher": "Tandy Corporation",
+   "edition": "archive driver disk notes",
+   "notes": "Driver resource note shipped beside 3.03-era video, printer, mouse and serial resources.",
+   "members": [
+    "RESOURCE.DOC"
+   ],
+   "member_digests": {
+    "RESOURCE.DOC": "002fbb0893cbe2496acffcfddbe01a9a03e94488fe81f36b08b83c8f071af23a"
+   }
+  },
+  {
+   "id": "filer-conversion-repair-docs",
+   "title": "FIL2DBF and DBREPAIR documentation",
+   "kind": "text",
+   "container": {
+    "path": "tandy1000/deskmate/f2d01.zip",
+    "bytes": 43259,
+    "sha256": "eab2aacee477caf4d7ab8e978f0809ae4e773aa1f20392514149ef12724c5924"
+   },
+   "source_url": "http://ftp.oldskool.org/pub/tvdog/tandy1000/deskmate/f2d01.zip",
+   "publisher": "Tandy Corporation",
+   "edition": "Filer conversion utility documentation",
+   "notes": "Plain-text documentation for the Filer-to-dBase conversion and database repair utilities; a duplicate copy exists under the reference store.",
+   "members": [
+    "FIL2DBF.TXT",
+    "DBREPAIR.TXT"
+   ],
+   "member_digests": {
+    "FIL2DBF.TXT": "a430c34ec18f914132c107e3d5908407705cd32fca66ba629f4e0180af3c884e",
+    "DBREPAIR.TXT": "a1b2d55437c2ab5726779ff9718ae1e42310521b860680c47cb2275982851da2"
+   }
+  }
+ ]
+}

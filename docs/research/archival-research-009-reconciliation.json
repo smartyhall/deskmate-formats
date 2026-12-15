@@ -1,0 +1,75 @@
+{
+  "schema": "deskmate-archival-reconciliation/1",
+  "campaign": "freebuff/archival-research-009-documentary-campaign",
+  "generated_utc": "2026-12-15T00:00:00Z",
+  "policy": "Published reconciliation metadata only; no source text, private paths or full store is included.",
+  "inventory": {
+    "candidate_files": 686,
+    "selected_containers": 57,
+    "unselected_candidates": 629,
+    "by_store": {"tvdog": 652, "reference": 32, "sdk_uploads": 2},
+    "unselected_by_extension": {".zip": 448, ".txt": 167, ".exe": 7, ".pdf": 4, ".7z": 2, ".xls": 1},
+    "exact_duplicate_groups": 35,
+    "files_in_duplicate_groups": 70,
+    "redundant_copies": 35,
+    "unhashed_files": 4,
+    "triage_result": "Six new documents selected: dmref.zip, dmuser.zip, dmquick.zip, 1kintro.zip, drivers.zip and f2d01.zip. The 3.69 bundle, driver/help documentation and third-party manuals are ranked for campaign 010."
+  },
+  "corpus": {
+    "manifest": "archival-research-009-corpus.json",
+    "documents": 66,
+    "pages": 6712,
+    "pages_with_text": 6557,
+    "pages_without_text": 155,
+    "reused_008_documents": 60,
+    "new_documents": 6,
+    "new_pages": 571,
+    "content_methods": {"embedded-text": 6341, "source-text": 149, "ocr": 67, "empty": 155},
+    "new_content_methods": {"embedded-text": 528, "source-text": 3, "ocr": 0, "empty": 40},
+    "new_document_pages": {
+      "deskmate-reference-manual": 97,
+      "deskmate-users-reference": 291,
+      "deskmate-quick-reference-guide": 28,
+      "deskmate-1k-introduction-tutorial": 152,
+      "deskmate-driver-documentation": 1,
+      "filer-conversion-repair-docs": 2
+    }
+  },
+  "verification": {
+    "manifest_verify": {"documents": 66, "ok": 66, "failed": 0},
+    "evidence_index_verify": {"verified": true, "problems": []},
+    "forbidden_keys": ["text", "excerpt", "snippet", "match", "content", "ocr_text"],
+    "published_files_checked": [
+      "archival-research-009-corpus.json",
+      "archival-research-009-topics.json",
+      "archival-evidence-index-009.json",
+      "archival-findings-009.json",
+      "archival-runtime-services-crosswalk-009.json",
+      "archival-research-009-backlog.json",
+      "archival-research-009-reconciliation.json"
+    ]
+  },
+  "recovery_009": {
+    "pages_considered": 94,
+    "states": {"blank-or-divider": 93, "section-divider-text": 1, "failed-extraction": 0},
+    "note": "All 94 pages were rendered and inspected. Ninety-three are intentionally blank, blank verso, rule-only or scan background. personal-deskmate-2-program-manual page 35 has the word Reference as a section divider. No page needs OCR.",
+    "pages": [
+      {"document_id": "personal-deskmate-2-program-manual", "page": 35, "state": "section-divider-text", "locator": "page 35"},
+      {"document_id": "personal-deskmate-2-program-manual", "page": 26, "state": "blank-or-divider", "locator": "page 26"},
+      {"document_id": "personal-deskmate-2-program-manual", "page": 36, "state": "blank-or-divider", "locator": "page 36"},
+      {"document_id": "personal-deskmate-manual", "page": 14, "state": "blank-or-divider", "locator": "page 14"},
+      {"document_id": "personal-deskmate-manual", "page": 22, "state": "blank-or-divider", "locator": "page 22"},
+      {"document_id": "personal-deskmate-manual", "page": 264, "state": "blank-or-divider", "locator": "page 264"},
+      {"document_id": "plus-1200-bps-card-modem-manual", "page": 66, "state": "blank-or-divider", "locator": "page 66"},
+      {"document_id": "plus-2400-bps-half-card-modem-manual", "page": 57, "state": "blank-or-divider", "locator": "page 57"},
+      {"document_id": "music-studio-3-manual", "page": 9, "state": "blank-or-divider", "locator": "page 9"},
+      {"document_id": "music-studio-3-manual", "page": 23, "state": "blank-or-divider", "locator": "page 23"},
+      {"document_id": "music-studio-3-manual", "page": 45, "state": "blank-or-divider", "locator": "page 45"},
+      {"document_id": "backup-pro-manual", "page": 117, "state": "blank-or-divider", "locator": "page 117"},
+      {"document_id": "dmp-240-getting-started", "page": 80, "state": "blank-or-divider", "locator": "page 80"},
+      {"document_id": "dmp-106-operation-manual", "page": 104, "state": "blank-or-divider", "locator": "page 104"}
+    ],
+    "remaining_pages": "The other 80 pages are blank white or blank versos with scan specks; they are counted in blank-or-divider and are not listed individually."
+  },
+  "limits": "Counts are from the private store and manifest verification. No document text, page image or private path is published."
+}

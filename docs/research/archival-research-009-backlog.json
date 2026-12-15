@@ -1,0 +1,134 @@
+{
+  "schema": "deskmate-archival-backlog/1",
+  "campaign": "archival-research-009",
+  "generated_utc": "2026-12-15T00:00:00Z",
+  "basis": "Campaign 009 findings F61-F72, prior_finding_updates, crosswalk X30-X39, the 629-file unselected inventory and the 94-page empty-page review.",
+  "prioritization": "P0 items close a contradiction or a parser/reference gap that the campaign already published. P1 items need static analysis or a small documentary comparison. P2 items need separate authorization (emulator/hardware), operator publication review, or a new corpus selection.",
+  "closed_from_008": [
+    {"id": "B01", "status": "closed", "result": "F60 page-confirmed except the Music Studio MIDI clause; F15, F25, F27 and F28 page-checked. See F65 and F66."},
+    {"id": "B02", "status": "closed", "result": "The documented .SND layout is the existing later-linked profile; two toolkit samples match. See F61."},
+    {"id": "B03", "status": "closed", "result": "SOUND.H v3(39) wins all three prototype mismatches; the .N manuals are stale. See F62."},
+    {"id": "B04", "status": "closed", "result": "PGSETUP is at file offset 4 after 03 FIL; .FFD is independent of the Form Manager grammar. See F63 and F64."},
+    {"id": "B05", "status": "partly closed", "result": "03.03.01 already has R89 and page 50 is contradicted; no dated first-use source. See F67."},
+    {"id": "B06", "status": "closed", "result": "DESK.MAP is 03.03.01; map-to-file rule and key symbol correspondences recorded. See F68."},
+    {"id": "B07", "status": "bounded negative", "result": "ptd_preload no-driver path corroborated; CSR service 0x1105 handler not found. See F69."},
+    {"id": "B08", "status": "closed with correction", "result": "F53 generic ranges are wrong; concrete DMGUF.H types are page-confirmed. See F70."},
+    {"id": "B09", "status": "closed", "result": "db_location is in DMDB.H lines 412-422; index rules page-confirmed. See F71."},
+    {"id": "B13", "status": "closed", "result": "629 unselected candidates triaged; six new documents selected for the 009 corpus."}
+  ],
+  "items": [
+    {
+      "id": "B14",
+      "priority": "P0",
+      "title": "Correct the later-profile .SND name slice and lock the profile with a synthetic fixture",
+      "question": "Should src/deskmate_formats/sound.py read the documented 44-byte hd_name instead of data[:10], and can a synthetic .SND fixture lock the later-linked profile?",
+      "basis_findings": ["F61"],
+      "evidence_ready": "DISKFMT.N, both SOUND.H files and two retained samples agree on the 44-byte field. The parser currently slices ten bytes.",
+      "next_step": "Change the later-profile name slice to 44 bytes, strip at the first NUL, and add a synthetic fixture built from the documented header. Do not publish commercial audio.",
+      "requires": "parser edit and synthetic fixture; no emulator",
+      "risk": "Existing tests may assert the ten-byte name; update them with the documented field width.",
+      "done_when": "The parser reads 44 bytes and a synthetic later-linked fixture passes."
+    },
+    {
+      "id": "B15",
+      "priority": "P0",
+      "title": "Add the dialog/event/input reference to the project documentation index",
+      "question": "Where should docs/research/archival-dialog-event-api-009.md be linked so DIALOG-INPUT-001 can find it?",
+      "basis_findings": ["F72"],
+      "evidence_ready": "The reference is written from printed pages and exact headers.",
+      "next_step": "Link the reference from the research index and the DIALOG-INPUT-001 brief, and mark the two ambiguities as test targets.",
+      "requires": "documentation edit",
+      "risk": "Do not present the CMP_NO_TAB and six-versus-eight event questions as settled.",
+      "done_when": "The reference is discoverable and the open questions are labelled."
+    },
+    {
+      "id": "B16",
+      "priority": "P1",
+      "title": "Resolve CMP_NO_TAB set-versus-OR and the event-type count in DIALOG-INPUT-001",
+      "question": "Does bEnabled = CMP_NO_TAB or bEnabled |= CMP_NO_TAB remove a menu bar from tab order, and how many event types does event_scan return?",
+      "basis_findings": ["F72"],
+      "evidence_ready": "Printed 8-1 and 8-6 disagree; CSRBASE.H defines eight event types and printed 10-2 says six.",
+      "next_step": "Build a dialog with a menu bar and a focusable control, test both CMP_NO_TAB forms, and enumerate event types from event_scan.",
+      "requires": "native DeskMate or emulator; DIALOG-INPUT-001 owns this work",
+      "risk": "A single build may not represent all releases; record the runtime version.",
+      "done_when": "The measured behavior is recorded and the reference is corrected."
+    },
+    {
+      "id": "B17",
+      "priority": "P1",
+      "title": "Find the CSR service 0x1105 handler and settle the prt_get_printer no-driver return",
+      "question": "What does CSR service 0x1105 return when no printer is selected, and is the handwritten note correct?",
+      "basis_findings": ["F69"],
+      "evidence_ready": "The thunk and the ptd_preload path are located; the handler is not.",
+      "next_step": "Search DMCSR.R89 for the service table entry and the 0x1105 handler, or run an authorized no-printer test.",
+      "requires": "static CSR inspection or a native/emulator test",
+      "risk": "The service table may be built at run time; a static negative is bounded.",
+      "done_when": "The return convention is recorded or the handler is shown absent."
+    },
+    {
+      "id": "B18",
+      "priority": "P1",
+      "title": "Inspect a Database-app saved file for the 22-byte page-setup prefix",
+      "question": "Do Database-app files use the same 03 FIL plus 18-byte PGSETUP prefix as Filer files?",
+      "basis_findings": ["F63"],
+      "evidence_ready": "The Filer prefix and handler are established; no Database-app file was inspected.",
+      "next_step": "Inspect a retained or synthetic Database-app file at offset 0 and compare mode, margins and flags.",
+      "requires": "static byte inspection",
+      "risk": "The Database application may use another header; record a bounded negative.",
+      "done_when": "The prefix is confirmed or rejected for Database-app files."
+    },
+    {
+      "id": "B19",
+      "priority": "P1",
+      "title": "Page-check the Music Studio MIDI and digitized-sound clause",
+      "question": "Do Music Studio 3 pages 38, 88 and 89 confirm the MIDI and digitized-sound clauses that page 20 does not?",
+      "basis_findings": ["F65"],
+      "evidence_ready": "The pages are in the corpus and were not rendered in this campaign.",
+      "next_step": "Render pages 38, 88 and 89 and record the exact clauses.",
+      "requires": "static page rendering",
+      "risk": "The machine text may be misleading; use page images.",
+      "done_when": "The clause has a page-image verdict."
+    },
+    {
+      "id": "B20",
+      "priority": "P1",
+      "title": "Extract the next ranked unselected documents",
+      "question": "Which of the ranked unselected candidates should enter the 010 corpus?",
+      "basis_findings": ["F65", "F67"],
+      "evidence_ready": "The 629-file triage ranks dm369dks1-6, f2ddos.zip, deskhe.zip, the video-driver documentation and the third-party manuals.",
+      "next_step": "Select the 3.69 bundle and the driver/help documentation first; avoid duplicate reference copies and large CD images.",
+      "requires": "archive extraction and manifest update",
+      "risk": "The 3.69 bundle shares the 3.05 core; do not treat it as a new core release.",
+      "done_when": "A short ranked extraction list with hashes and reasons is recorded."
+    },
+    {
+      "id": "B21",
+      "priority": "P2",
+      "title": "Validate PSSJ rate ratios, DMA bounds and buffer thresholds on an authorized setup",
+      "question": "Do the documented DX ratios, 64 KiB boundary rule and buffer counts predict observed playback?",
+      "basis_findings": ["F61"],
+      "evidence_ready": "The BIOS, FILEPLAY and RECORD notes are exact source text; earlier captures exist.",
+      "next_step": "Use an authorized PSSJ emulator or hardware setup and measure around the documented threshold.",
+      "requires": "emulator or native hardware; separate authorization",
+      "risk": "One configuration is not a hardware specification.",
+      "done_when": "Measured timing is compared with the documented ratios."
+    },
+    {
+      "id": "B22",
+      "priority": "P2",
+      "title": "Review redistribution status of PSSJ/TDSL toolkit material",
+      "question": "Does the corpus contain a redistribution grant beyond the README chronology?",
+      "basis_findings": ["F61", "F62"],
+      "evidence_ready": "The README statements are exact source text; no license file was identified.",
+      "next_step": "Search the upload archive for a license or uploader note and keep toolkit binaries private until reviewed.",
+      "requires": "documentary review; operator decision",
+      "risk": "A public-domain statement for an earlier toolkit may not cover later versions.",
+      "done_when": "The presence or absence of a grant is recorded."
+    }
+  ],
+  "deferred_or_not_proposed": [
+    {"topic": "A 94-page OCR batch", "reason": "All 94 pages were inspected; 93 are blank, divider or scan artifact and one is a section divider with the word Reference. Do not count them as failed extraction."},
+    {"topic": "Emulator or native application sessions", "reason": "Not required for this documentary campaign; B16, B17 and B21 need separate authorization or DIALOG-INPUT-001 ownership."},
+    {"topic": "Publishing extracted manual text, OCR, page images or commercial binaries", "reason": "Outside the publication boundary; only locators, summaries, hashes and independent findings belong in Git."}
+  ]
+}
