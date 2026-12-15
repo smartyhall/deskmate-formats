@@ -8,7 +8,7 @@
   "observed_at_note": "Host date 2026-12-15; the exact UTC instant is not exposed to agent tools.",
   "git_revision": null,
   "git_revision_note": "The receipt ships with the commit it describes; the branch freebuff/expanded-selective-ci-qualification-campaign and its review pull request carry the exact head.",
-  "execution_mode": "native desktop agent; dedicated Git worktree; ten disposable stacked draft qualification pull requests plus two disposable revalidation draft pull requests whose ordinary pull-request workflows ran hosted; one isolated virtual environment on the system temp volume for local installed-wheel origin verification; no emulator, no native application, no host input injection, no MCP server, no workflow dispatch and no paid review",
+  "execution_mode": "native desktop agent; dedicated Git worktree; ten disposable stacked draft qualification pull requests plus two initial revalidation draft pull requests and three post-main308 revalidation draft pull requests whose ordinary pull-request workflows ran hosted; one isolated virtual environment on the system temp volume for local installed-wheel origin verification; no emulator, no native application, no host input injection, no MCP server, no workflow dispatch and no paid review",
   "model": null,
   "reasoning_effort": null,
   "model_note": "Not exposed to agent tools. No paid provider was connected, no credits purchased and no reset redeemed.",
@@ -17,17 +17,26 @@
     "version": "gh CLI 2.103.3; run logs retained privately for the duration of the campaign",
     "detail": "Hosted inventories, per-context test counts, step conclusions and timings are preserved in docs/evidence/ci-opt-006-expanded-selective-qualification-20261215.json, extracted from downloaded ci-selection-manifest artifacts and run logs."
   },
-  "coverage": "Expanded selective CI qualification: documentation-article tier, bounded inert documentation-metadata tier, the remaining eight isolated format groups, provisional bootstrap, delivered-record wave-3 revalidation, and revalidation of existing documentation-prose and Draw selections on the 178-module inventory.",
+  "coverage": "Expanded selective CI qualification: documentation-article tier, bounded inert documentation-metadata tier, the remaining eight isolated format groups, provisional bootstrap, delivered-record wave-3 revalidation, revalidation of existing documentation-prose and Draw selections on the initial 178-module inventory, reconciliation of main including PR #308 on the 179-module inventory, hardened indirect metadata consumer scanning, and hosted revalidation of the three affected documentation categories.",
   "attribution_limits": "One host and CPython 3.13 locally; the Python 3.14 and Ubuntu legs are hosted only. The full selected closures were executed hosted in all four required contexts; local checks covered the installed-wheel origin inventory and classifier tests/replay. No laboratory, emulator, native application or private evidence store was used.",
-  "status": "campaign complete on a review branch: 10 new hosted qualification records, existing prose and Draw revalidated, workflow Pillow fix verified, report, evidence and status written; qualification and revalidation pull requests #297-#310 left open as drafts and not merged; review pull request not self-merged",
+  "status": "campaign complete on a review branch: 10 new hosted qualification records, existing prose and Draw revalidated, workflow Pillow fix verified, main #308 integrated and three affected documentation categories revalidated on 179 modules, metadata consumer scan hardened, report, evidence and status written; qualification and revalidation pull requests #297-#306, #309-#310 and #311-#313 left open as drafts and not merged; review pull request not self-merged",
   "measurements": [
     {
-      "name": "portable_modules_at_campaign",
+      "name": "portable_modules_at_initial_waves",
       "value": 178,
       "unit": "modules",
-      "scope": "repository",
+      "scope": "wave 1 bootstrap and wave 3 revalidation before PR #308",
+      "semantics": "final for the initial waves",
+      "observed_at": "wave 1 and wave 3 hosted runs",
+      "reset_boundary": null
+    },
+    {
+      "name": "portable_modules_at_reconciled_campaign",
+      "value": 179,
+      "unit": "modules",
+      "scope": "after merging main including PR #308",
       "semantics": "final",
-      "observed_at": "wave 1 bootstrap and wave 3 revalidation",
+      "observed_at": "post-main308 hosted revalidation",
       "reset_boundary": null
     },
     {
@@ -40,12 +49,21 @@
       "reset_boundary": null
     },
     {
-      "name": "existing_categories_revalidated",
+      "name": "existing_categories_revalidated_initially",
       "value": 2,
       "unit": "categories",
-      "scope": "documentation-prose and format-isolated draw",
-      "semantics": "delivered records in force on the 178-module inventory",
+      "scope": "documentation-prose and format-isolated draw on 178 modules",
+      "semantics": "delivered records in force",
       "observed_at": "wave 3",
+      "reset_boundary": null
+    },
+    {
+      "name": "documentation_categories_revalidated_after_main308",
+      "value": 3,
+      "unit": "categories",
+      "scope": "documentation-article, documentation-metadata and documentation-prose on 179 modules",
+      "semantics": "only closures changed by PR #308; nine format closures unchanged and not rerun",
+      "observed_at": "post-main308 hosted runs",
       "reset_boundary": null
     },
     {
@@ -121,28 +139,55 @@
       "reset_boundary": null
     },
     {
+      "name": "post_main308_revalidation_runner_minutes_total",
+      "value": 36.3,
+      "unit": "runner minutes",
+      "scope": "three documentation category revalidation runs",
+      "semantics": "12.0 + 12.1 + 12.2 timestamp sum",
+      "observed_at": "post-main308 hosted runs",
+      "reset_boundary": null
+    },
+    {
+      "name": "post_main308_revalidation_tests_per_context_min",
+      "value": 691,
+      "unit": "tests",
+      "scope": "article and metadata revalidations on 179 modules",
+      "semantics": "each of four contexts",
+      "observed_at": "post-main308 hosted runs",
+      "reset_boundary": null
+    },
+    {
+      "name": "post_main308_revalidation_tests_per_context_max",
+      "value": 698,
+      "unit": "tests",
+      "scope": "prose revalidation on 179 modules",
+      "semantics": "each of four contexts",
+      "observed_at": "post-main308 hosted runs",
+      "reset_boundary": null
+    },
+    {
       "name": "installed_origin_modules_verified",
-      "value": 178,
+      "value": 179,
       "unit": "modules",
       "scope": "local isolated venv wheel, inventory and reversed orders",
-      "semantics": "qualified with installed origin in both orders",
+      "semantics": "qualified with installed origin in both orders after installing Pillow",
       "observed_at": "campaign local check",
       "reset_boundary": null
     },
     {
       "name": "selection_replay_cases_passed",
-      "value": 17,
+      "value": 19,
       "unit": "cases",
       "scope": "docs/ci/selection-replay-cases.json",
-      "semantics": "17 of 17 pass after earned records",
+      "semantics": "19 of 19 pass with final earned records and hardening",
       "observed_at": "campaign local check",
       "reset_boundary": null
     },
     {
       "name": "hosted_evidence_portable_workflow_runs",
-      "value": 32,
+      "value": 35,
       "unit": "workflow runs",
-      "scope": "10 wave 1 + 10 wave 2 + 12 wave 3/revalidation",
+      "scope": "10 wave 1 + 10 wave 2 + 12 wave 3/revalidation + 3 post-main308 revalidation",
       "semantics": "successful runs used as evidence",
       "observed_at": "campaign handoff",
       "reset_boundary": null
@@ -168,9 +213,12 @@
   ],
   "notes": [
     "No workflow was dispatched and no override input was used.",
-    "The qualification and revalidation pull requests #297-#310 are draft evidence and are not merged.",
-    "The campaign uses no native emulator sessions and no private evidence stores from DIALOG-INPUT-001 or Archival Research 009.",
+    "The qualification and revalidation pull requests #297-#306, #309-#310 and #311-#313 are draft evidence and are not merged.",
+    "Main including PR #308 (Archival Research 009) was merged into the campaign branch: the portable inventory is 179 modules, only the three documentation closures changed, and only those three categories were revalidated hosted on frozen base ddd5084.",
+    "The campaign uses no native emulator sessions and no private evidence stores from DIALOG-001 or Archival Research 009.",
     "Two Calendar/Address Book reduced attempts failed because Pillow was absent from the selected-scope environment; commit ad1ad0f fixed the optional test-tool installation and the retries succeeded.",
-    "An initial wave-2 batch raced the campaign base update; frozen base branches were used for the valid waves and those diagnostic runs are excluded."
+    "An initial wave-2 batch raced the campaign base update; frozen base branches were used for the valid waves and those diagnostic runs are excluded.",
+    "The docs JSON consumer scan now fails closed on indirect discovery, dynamic filename templates, directory scans and computed paths; executable or ambiguous changes stay full-suite.",
+    "The first local 179-module origin check reported origin installed but not qualified because the temporary venv lacked Pillow; installing Pillow and repeating the check passed both orders."
   ]
 }

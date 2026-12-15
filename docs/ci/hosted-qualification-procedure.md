@@ -113,7 +113,11 @@ other optional test tools for every portable scope. See the
 Passing the procedure is necessary but not sufficient. The reduction must also be
 safe at the head that carries it. Re-qualify a category when `main` is integrated
 and the group's own tests change, and withdraw the record if its selected scope
-stops passing.
+stops passing. When a merged change alters only some qualified closures,
+revalidate only the affected categories hosted and record the closure delta in
+the evidence. CI-OPT-006 revalidated three documentation categories after PR #308
+added a new archival research test reader; the nine format closures were
+unchanged and were not rerun.
 
 ## 2. Inspect the classifier job
 

@@ -25,12 +25,12 @@ two operating systems and both interpreters.
 | Your diff touches | Category | What runs |
 | --- | --- | --- |
 | only `website/`, `docs/site/` or the two reference workflows | `site-only` | no portable module; REUSE runs in all four contexts |
-| only `docs/**/*.md` that the site does not publish | `documentation-prose` | the documentation-consumer and contract modules (hosted-qualified; currently 23 modules for a prose change on the 178-module inventory) |
+| only `docs/**/*.md` that the site does not publish | `documentation-prose` | the documentation-consumer and contract modules (hosted-qualified; currently 24 modules for a prose change on the 179-module inventory) |
 | only `docs/**/*.md` that the site publishes (`docs/site/page-map.json` `source`) | `documentation-article` | the documentation consumer and contract modules (hosted-qualified); the reference preview and browser-qualification workflows keep their own path-filtered scope |
 | only inert documentary metadata: Markdown under `docs/`, `docs/**/*.json` that no source, tool, site-build or workflow code names, `docs/**/*.license` sidecars and the root `README.md` links | `documentation-metadata` | the documentation consumer and contract modules plus any portable test that reads a changed inert data file (hosted-qualified); JSON consumed by software or build tooling stays outside this rule |
 | only one format group's modules or its own tests, and that group has a **live hosted record** | `format-isolated` | the group's closure plus contract tests — all nine groups listed below are hosted-qualified at the 2026-12-15 qualification |
-| only one format group's modules or its own tests, and that group has **no live hosted record** | `format-isolated` | the whole 178-module inventory; that group's closure is recorded and withheld |
-| anything else | `mixed` / `non-site` | the whole 178-module inventory |
+| only one format group's modules or its own tests, and that group has **no live hosted record** | `format-isolated` | the whole 179-module inventory; that group's closure is recorded and withheld |
+| anything else | `mixed` / `non-site` | the whole 179-module inventory |
 
 A format group can be reduced only after it has a live hosted record. The groups
 whose closure can be derived are `calendar`, `addressbook`, `telecom`, `draw`,
@@ -44,12 +44,18 @@ module to any test automatically adds that test to the group's selection.
 
 For `documentation-metadata`, "inert" is measured, not assumed. A docs JSON file
 whose path or file name appears in `src/`, `tools/`, the site build scripts or a
-workflow runs the full suite and is not reduced; for example
-`docs/research/format-readiness-matrix.json`, `docs/research/campaign-inventory.json`
-and the CI evidence files cited by `tools/ci_scope.py` stay full-suite. Inert
-evidence receipts and structured research metadata stay bounded to their test
-readers, and every documentation change still selects the repository audit, page
-map and selection contract tests.
+workflow — including concatenated strings, f-string filename templates, docs
+directory or root-JSON scans, and computed or dynamic paths — runs the full suite
+and is not reduced; for example `docs/research/format-readiness-matrix.json`,
+`docs/research/campaign-inventory.json` and the CI evidence files cited by
+`tools/ci_scope.py` stay full-suite, and
+`docs/evidence/quiet-host-001-iteration-1.public.json` is refused because
+`tools/sampling_coverage_evidence.py` constructs that family dynamically. A docs
+JSON symlink or executable-bit file is also refused, and any code or executable
+path in the same diff makes the diff mixed and runs the full suite. Inert evidence
+receipts and structured research metadata stay bounded to their test readers, and
+every documentation change still selects the repository audit, page map and
+selection contract tests.
 
 ## A category runs less only after hosted qualification
 
@@ -70,7 +76,11 @@ CI-OPT-004 corrected the import-origin defect behind that failure, and CI-OPT-00
 requalified the group hosted on 2026-12-14; the withdrawn record stays as the
 history of the decision rather than a live state. CI-OPT-006 qualified the article
 tier, the bounded metadata tier and the other eight format groups, and revalidated
-the existing prose and Draw records against the expanded 178-module inventory. The
+the existing prose and Draw records against the initial expanded 178-module
+inventory; after PR #308 added one archival research test reader to the
+documentation closures on 179 modules, only the three documentation categories
+were revalidated hosted (PRs #311–#313) while the nine format closures stayed
+unchanged. The
 [procedure](hosted-qualification-procedure.md) says how a record is added;
 [the CI-OPT-006 evidence](../evidence/ci-opt-006-expanded-selective-qualification-20261215.json)
 records the new qualifications and revalidations, while

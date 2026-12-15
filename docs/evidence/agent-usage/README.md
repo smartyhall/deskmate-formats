@@ -37,15 +37,21 @@ The initial supplemental receipt contract (schema version 1) includes:
   [CI-OPT-006 campaign](../../research/ci-opt-006-expanded-selective-qualification-20261215.md).
   Ten new hosted records cover `documentation-article`, bounded inert
   `documentation-metadata` and eight format groups; existing `documentation-prose`
-  and Draw records were revalidated on the 178-module inventory. Wave 1 full-suite
-  bootstrap runs (2,871 tests per context) and wave 2 reduced runs (19–54 selected
-  modules, 506–1,094 tests per context) led to earned records and wave 3
-  delivered-record revalidation; a missing Pillow dependency in reduced scopes was
-  fixed and verified, and all qualification/revalidation draft PRs stay open.
-  Runner minutes fell 74.6% and portable test executions 75.0% across the ten new
-  categories in the measured waves. Local installed-wheel origin check qualified
-  178 modules in both orders; 78 manifest/workflow tests and 17 replay cases passed.
-  Zero emulator or native sessions; no paid review.
+  and Draw records were revalidated on the initial 178-module inventory. Wave 1
+  full-suite bootstrap runs (2,871 tests per context) and wave 2 reduced runs
+  (19–54 selected modules, 506–1,094 tests per context) led to earned records and
+  wave 3 delivered-record revalidation; a missing Pillow dependency in reduced
+  scopes was fixed and verified, and all qualification/revalidation draft PRs stay
+  open. Runner minutes fell 74.6% and portable test executions 75.0% across the ten
+  new categories in the measured waves. Main including PR #308 was then integrated,
+  growing the inventory to 179 modules; only the three documentation closures
+  changed (adding `test_archival_research_009`) and those three were revalidated
+  hosted (PRs #311–#313: 23/156 article, 23/156 metadata, 24/155 prose; 691, 691
+  and 698 tests per context; all four contexts green). The metadata consumer scan
+  was hardened for concatenated paths, dynamic templates, directory scans,
+  computed filenames and executable/ambiguous fallbacks. Local installed-wheel
+  origin check qualified 179 modules in both orders; 120 focused CI tests and 19
+  replay cases passed. Zero emulator or native sessions; no paid review.
 
 - [Archival research 009 startup](freebuff-archival-research-009-20261215-startup.json)
   and [completion](freebuff-archival-research-009-20261215-completion.json)
