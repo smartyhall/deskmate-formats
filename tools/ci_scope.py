@@ -167,19 +167,22 @@ HOSTED_QUALIFIED = {
     # was not a property of the Draw tests: CI-OPT-004 removed every import-time
     # insertion of <checkout>/src, so the copy of deskmate_formats a selected
     # module imports no longer depends on which module was imported first. The
-    # requalification run executed the group's 27-module closure in all four
-    # required contexts (629 tests each) with this record in force, which is the
-    # only reason the validator accepted a reduced mode.
+    # requalification run executed the group's closure in all four required
+    # contexts with this record in force, which is the only reason the validator
+    # accepted a reduced mode. The closure grew to 28 of 176 modules and 645 tests
+    # each when FR-01C added its boundary tests and changed test_preservation; the
+    # revalidation run cited here executed that larger closure against the
+    # integrated tree.
     "format-isolated:draw": {
         "qualified_at": "2026-12-14",
         "category": "format-isolated",
         "group": "draw",
         "rule": "format-import-closure",
         "qualification_pull_request": 292,
-        "head": "87087de0fdcd649f24d9234c628feeccc53e5188",
+        "head": "cad925bd2ef694545d30a8b1b3d6fadc71e6695e",
         "workflow_run": (
             "https://github.com/smartyhall/deskmate-formats/actions/runs/"
-            "49225094455"
+            "49424993034"
         ),
         "evidence": (
             "docs/evidence/ci-opt-005-draw-requalification-20261214.json"
