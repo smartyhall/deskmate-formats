@@ -90,6 +90,7 @@ DIFF_CATEGORIES = frozenset({
     "site-only",
     "documentation-prose",
     "documentation-article",
+    "documentation-metadata",
     "format-isolated",
     "mixed",
     "non-site",
@@ -103,11 +104,13 @@ UNRESOLVED_CATEGORIES = frozenset({"unknown", "unclassified"})
 REDUCED_CATEGORIES = frozenset({
     "documentation-prose",
     "documentation-article",
+    "documentation-metadata",
     "format-isolated",
 })
 DOCUMENTATION_CATEGORIES = frozenset({
     "documentation-prose",
     "documentation-article",
+    "documentation-metadata",
 })
 
 # The tier each category belongs to. Published so a reviewer reads the reduction
@@ -116,6 +119,7 @@ CATEGORY_TIERS = {
     "site-only": "site-licensing",
     "documentation-prose": "documentation",
     "documentation-article": "documentation",
+    "documentation-metadata": "documentation",
     "format-isolated": "format",
     "mixed": "full-suite",
     "non-site": "full-suite",
@@ -130,6 +134,7 @@ CATEGORY_RULES = {
     "site-only": "site-licensing",
     "documentation-prose": "documentation-consumers",
     "documentation-article": "documentation-consumers",
+    "documentation-metadata": "documentation-consumers",
     "format-isolated": "format-import-closure",
 }
 
@@ -337,6 +342,94 @@ def is_documentation_prose(path: str) -> bool:
     )
 
 
+# Documentation-only changes may carry inert documentary metadata as well as
+# Markdown: structured research metadata and evidence receipts under docs/,
+# REUSE sidecars, and the documentation links in the root README. They must not
+# include JSON or other resources that non-test tooling reads, so the bounded
+# check below refuses any docs JSON whose path or file name appears in source,
+# tool, site-build or workflow code. Test readers stay covered because the
+# dependency graph still selects every test that names the changed path.
+_TOOLING_ROOTS = (
+    "src",
+    "tools",
+    "website/scripts",
+    "website/lib",
+    ".github/workflows",
+)
+_TOOLING_SUFFIXES = frozenset({
+    ".py", ".cjs", ".js", ".mjs", ".yml", ".yaml", ".njk", ".json",
+})
+_TOOLING_TEXT_CACHE: dict[str, list[tuple[str, str]]] = {}
+_DOCUMENTATION_JSON_CACHE: dict[tuple[str, str], bool] = {}
+
+
+def _tooling_texts(root: Path | str) -> list[tuple[str, str]]:
+    """Return non-test source, tool, site and workflow text once per checkout."""
+    key = str(Path(root).resolve())
+    cached = _TOOLING_TEXT_CACHE.get(key)
+    if cached is not None:
+        return cached
+    base = Path(root)
+    texts: list[tuple[str, str]] = []
+    for relative in _TOOLING_ROOTS:
+        directory = base / relative
+        if not directory.is_dir():
+            continue
+        for path in sorted(directory.rglob("*")):
+            if not path.is_file() or path.suffix not in _TOOLING_SUFFIXES:
+                continue
+            try:
+                text = path.read_text(encoding="utf-8", errors="ignore")
+            except OSError:
+                continue
+            texts.append((path.relative_to(base).as_posix(), text))
+    for path in sorted(base.glob("website/*")):
+        if not path.is_file() or path.suffix not in {".cjs", ".js", ".mjs"}:
+            continue
+        try:
+            text = path.read_text(encoding="utf-8", errors="ignore")
+        except OSError:
+            continue
+        texts.append((path.relative_to(base).as_posix(), text))
+    _TOOLING_TEXT_CACHE[key] = texts
+    return texts
+
+
+def documentation_json_consumed(path: str, root: Path | str = Path(".")) -> bool:
+    """Return True when tooling code names this docs JSON by path or file name.
+
+    The check fails closed: a file name that appears anywhere in source, tool,
+    site-build or workflow code is treated as machine-consumed, even when the
+    reference is only an evidence citation. A documentation-only reduction must
+    never hide a data file that build or runtime tooling can read.
+    """
+    key = (str(Path(root).resolve()), path)
+    cached = _DOCUMENTATION_JSON_CACHE.get(key)
+    if cached is not None:
+        return cached
+    name = Path(path).name
+    consumed = any(
+        path in text or name in text for _source, text in _tooling_texts(root)
+    )
+    _DOCUMENTATION_JSON_CACHE[key] = consumed
+    return consumed
+
+
+def is_documentation_metadata(path: str, root: Path | str = Path(".")) -> bool:
+    """Return True for an inert documentation-only or documentary-metadata path."""
+    if is_site_path(path):
+        return False
+    if is_documentation_prose(path):
+        return True
+    if path in ("README.md", "README.md.license"):
+        return True
+    if path.startswith("docs/") and path.endswith(".license"):
+        return True
+    if path.startswith("docs/") and path.endswith(".json"):
+        return not documentation_json_consumed(path, root)
+    return False
+
+
 def _vanished_modules(paths: set[str], root: Path | str) -> list[str]:
     """Return changed source or test modules that do not exist at this revision.
 
@@ -410,6 +503,31 @@ def classify(paths: set[str] | list[str], root: Path | str = Path(".")) -> dict:
                 "documentation-only diff of Markdown that the reference site "
                 "does not publish; the documentation consumers and the "
                 "repository, publication and selection contracts run"
+            ),
+        }
+    documentation = sorted(
+        path for path in paths if is_documentation_metadata(path, root)
+    )
+    if len(documentation) == len(paths):
+        published = sorted(
+            path for path in documentation
+            if is_documentation_prose(path) and path in page_sources(root)
+        )
+        return {
+            "category": "documentation-metadata",
+            "tier": CATEGORY_TIERS["documentation-metadata"],
+            "group": None,
+            "reason": (
+                "documentation-only diff of Markdown, inert documentary "
+                "metadata, REUSE sidecars or the root README"
+                + (
+                    f", including {len(published)} published documentation "
+                    "source(s)"
+                    if published else ""
+                )
+                + "; the documentation consumers and the repository, "
+                "publication and selection contracts run. JSON or other "
+                "resources that tooling consumes stay outside this rule"
             ),
         }
     vanished = _vanished_modules(paths, root)
