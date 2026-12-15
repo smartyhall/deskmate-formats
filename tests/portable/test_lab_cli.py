@@ -430,7 +430,10 @@ class LaunchIntegrationCase(unittest.TestCase):
         seen = {}
 
         def fake_run(command, **_options):
-            ticket = command[command.index("--lab-ticket") + 1]
+            ticket = next((item.split("=", 1)[1] for item in command
+                           if item.startswith("--lab-ticket=")), None)
+            if ticket is None:
+                ticket = command[command.index("--lab-ticket") + 1]
             target = Path(command[command.index("--receipt") + 1])
             seen.update(receipt=target, ticket=ticket)
             busy = resources.RegistryBusy("lab registry is busy")

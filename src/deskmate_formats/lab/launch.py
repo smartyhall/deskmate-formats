@@ -223,7 +223,7 @@ def launch(registry_dir, *, campaign, controller, token_file, reservation, insta
                "--seed", str(seed), "--timeout", str(timeout),
                "--lab-registry", str(Path(registry_dir)),
                "--lab-reservation", reservation, "--lab-instance", instance,
-               "--lab-ticket", ticket, "--receipt", str(receipt_path)]
+               "--lab-ticket=" + ticket, "--receipt", str(receipt_path)]
     completed = None
     failure = None
     try:

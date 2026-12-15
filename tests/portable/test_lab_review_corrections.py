@@ -107,6 +107,12 @@ class AbandonedProcessTests(Base):
     def attempt(self, command):
         """The attempt identity the controller minted and the launcher records."""
         def argument(name):
+            # The controller passes the ticket as one --name=value argument so a
+            # token beginning with '-' cannot be parsed as an option.
+            prefix = name + "="
+            for item in command:
+                if item.startswith(prefix):
+                    return item[len(prefix):]
             return command[command.index(name) + 1]
         return {"lab_reservation": argument("--lab-reservation"),
                 "lab_instance": argument("--lab-instance"),
@@ -197,6 +203,26 @@ class AbandonedProcessTests(Base):
                               token_file=self.token_file, reservation=reservation.id,
                               instance="i0")
         self.assertEqual(self.state(reservation)["state"], "uncertain")
+
+    def test_ticket_starting_with_a_dash_is_one_argument(self):
+        """A random ticket beginning with '-' must not be parsed as an option."""
+        reservation = self.reserve_instances()
+        seen = {}
+        stub = self.stub_launcher(returncode=2, publish="refusal")
+
+        def run(command, **unused):
+            seen["command"] = list(command)
+            return stub(command, **unused)
+
+        with mock.patch.object(launch.resources.secrets, "token_urlsafe",
+                               return_value="-ticket"), \
+                mock.patch.object(launch.subprocess, "run", run):
+            with self.assertRaisesRegex(launch.LaunchError, "launcher refused"):
+                launch.launch(self.directory, campaign=ALPHA, controller=self.alpha,
+                              token_file=self.token_file, reservation=reservation.id,
+                              instance="i0")
+        self.assertIn("--lab-ticket=-ticket", seen["command"])
+        self.assertNotIn("-ticket", seen["command"])
 
     def test_identity_collection_failure_is_uncertain_with_the_pid_kept(self):
         reservation = self.reserve_instances()

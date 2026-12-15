@@ -58,6 +58,46 @@ The initial supplemental receipt contract (schema version 1) includes:
   CI tests and 19 replay cases passed. 36 successful hosted evidence runs are
   recorded. Zero emulator or native sessions; no paid review.
 
+- [DIALOG-INPUT-001 completion](freebuff-dialog-input-001-20261215-completion.json)
+  — receipt for the [native dialog input campaign](../../research/dialog-input-001-20261215.md).
+  Keyboard-only Filer Find equality and range and a completed Sort are verified;
+  the earlier blocked claims were disabled controls, missing field/operator
+  prerequisites, and menu or focus navigation errors. Measurements are nine
+  cited native sessions (six successful verification/observation sessions and
+  three retained failed attempts) totaling 531,984 ms of recorded guest time,
+  eight published captures, and 58 focused laboratory tests. The launcher ticket
+  argument bug is fixed in source with a regression test; the installed
+  controller was not redeployed. One reservation remains uncertain and is
+  retained without attestation or recovery. Token, credit and allowance figures
+  remain unknown and absent rather than inferred.
+- [DIALOG-INPUT-001 copy procedure correction](freebuff-dialog-input-001-20261215-copy-procedure.json)
+  — follow-up receipt for the [same campaign](../../research/dialog-input-001-20261215.md#dos-copy-procedure).
+  MS-DOS 5.00 `COPY` overwrites without prompting, so the old unconditional
+  `Y` after `COPY` became an extra DOS command. A shared delete-then-copy
+  helper now uses only built-in DOS commands, requires an exact success marker,
+  rejects failure and bad-command lines, and compares the extracted bytes.
+  Measurements are two cited native sessions (one successful clean check and
+  one retained calibration failure) totaling 127,762 ms of recorded guest
+  time, 13 focused copy tests, and one additional published capture; all
+  floppy-copy experiment harnesses use the shared helper. The older FR-01D
+  receipts, screenshots and reports are unchanged. The procedure was tested on
+  MS-DOS 5.00 only. Token, credit and allowance figures remain unknown and
+  absent rather than inferred.
+- [DIALOG-INPUT-001 PR #307 integration and review corrections](freebuff-dialog-input-001-20261215-review-corrections.json)
+  — correction receipt for the [same campaign](../../research/dialog-input-001-20261215.md).
+  Integrates main including PR #308, publishes the native keyboard Sort fixture
+  (SHA-256 `47d25e6c…e543e`) with manifest provenance, license and structural
+  tests, puts writable candidate floppy images inside the leased machine
+  directory, replaces the copy helper with a tagged guarded `FC.EXE`/status-file
+  procedure, diagnoses the uncertain reservation without reclaiming it,
+  reconciles FR-01D's 35 unique release IDs, and links the native and archival
+  dialog API evidence in the interaction register and recipes. Measurements are
+  two cited new native sessions (one successful guarded copy and one retained
+  calibration failure; the failed session's guest time is unknown, not zero),
+  134,643 ms of timed guest time, 30 focused tests, and one published native
+  fixture. Ruff, the repository audit, reference-page check and REUSE lint
+  passed. FR-01D recorded guest time remains 2,993,783 ms. Token, credit and
+  allowance figures remain unknown and absent rather than inferred.
 - [Archival research 009 startup](freebuff-archival-research-009-20261215-startup.json)
   and [completion](freebuff-archival-research-009-20261215-completion.json)
   — receipts for the [targeted documentary campaign](../../research/archival-research-009-20261215.md).

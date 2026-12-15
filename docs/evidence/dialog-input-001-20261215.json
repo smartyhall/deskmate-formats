@@ -1,0 +1,482 @@
+{
+  "schema_version": 1,
+  "campaign": "dialog-input-001",
+  "as_of": "2026-12-15",
+  "purpose": "Establish keyboard-only Filer Find and Sort sequences, distinguish disabled controls and prerequisite selection from input-delivery failure, map field-dependent Value controls, classify the mouse-wheel observation, and replace blind post-COPY confirmation keystrokes with a verified DOS copy procedure.",
+  "authorization": {
+    "source": "operator, DIALOG-INPUT-001 campaign instruction, 2026-12-15",
+    "scope": "campaign registration, reservations, the existing mouse-ready baseline, native experimentation, troubleshooting, retries, verified release",
+    "campaign_registered": true,
+    "controller_not_redeployed": true,
+    "reservations_held": 1
+  },
+  "registration": {
+    "campaign": "dialog-input-001",
+    "branch": "freebuff/native-dialog-input-and-control-activation",
+    "base_commit": "6782245",
+    "base_commit_note": "merge of PR #295 and the FR-01D research",
+    "controller": "ctl-2b1dbae7c72b",
+    "controller_installation_digest": "d47e55d4b0a46ce612a773eff5dbf6cf185580033b891db6accb8aa02144c47b",
+    "controller_token_location": "private file outside every checkout; never printed and not committed"
+  },
+  "environment": {
+    "machine": "Tandy 1000 RSX, i386SX 25 MHz, 4096 KiB, 86Box automation build",
+    "automation": "authenticated loopback socket, port 8797; visible emulator windows by default",
+    "base_trial": "fr01d-mouse-base",
+    "base_image_sha256": "ca557599bb0b6b7ef9169d378bab65f8d52c0dcb54f9f797ca49b1f3b31aefa9",
+    "mouse_driver": "Logitech Mouse Driver V6.00, 1991-07-18, C:\\DOS\\MOUSE.COM",
+    "mouse_type": "ps2",
+    "sealed_baseline_modified": false
+  },
+  "candidate_media": {
+    "rule": "Writable candidate floppy images are created as candidate.img inside the campaign-owned machine directory before the registry reservation is used to launch and mount them; no candidate image is written to the private candidates area or mounted from outside the machine directory.",
+    "receipt_fields": [
+      "candidate_image.path",
+      "candidate_image.sha256",
+      "candidate_image.owned_by_machine_lease",
+      "reservation.machine",
+      "reservation.candidate_media_inside_machine"
+    ],
+    "live_example": {
+      "attempt": "probe-copy-procedure-20261215T194448Z-40c659",
+      "reservation": "res-543d3c7c372f",
+      "candidate_image_sha256": "5f4c0e831577b3811b53d572ee1182e5d339ab104e3a0ab784508414bc15b211",
+      "inside_machine_directory": true,
+      "mounted_after_reservation": true
+    }
+  },
+  "keyboard_map": {
+    "records_menu": {
+      "open": "F4",
+      "initial_selection": "none",
+      "down_positions": {
+        "1": "Add",
+        "2": "Delete...",
+        "8": "Find...",
+        "9": "Sort...",
+        "10": "Count"
+      },
+      "caution": "F4, Down twice, Enter is Delete, not Count. Verify the highlight before Enter."
+    },
+    "find": {
+      "open": "F4, Down x8, Enter",
+      "fields": "Down selects the first field and each further Down selects the next; the list scrolls with arrows",
+      "operators": "Tab or Right moves focus to the group; Up/Down move focus without changing the selected dot; Space selects",
+      "operator_order_from_none_up": [
+        "From... to...",
+        "Greater or equal",
+        "Less or equal",
+        "Not equal",
+        "Equal"
+      ],
+      "value": "Tab reaches the first enabled Value control; a second Value is enabled only for From... to...",
+      "execute": "Enter; wait at least 3000 ms",
+      "count": "F4, Down x10, Enter"
+    },
+    "sort": {
+      "open": "F4, Down x9, Enter",
+      "initial_focus": "Fields list",
+      "tab_order": [
+        "Add to Sort",
+        "OK",
+        "CLEAR"
+      ],
+      "clear": "Tab to CLEAR, Enter",
+      "add": "Down selects a field; Tab to Add to Sort; Enter adds it; focus returns to Fields",
+      "confirm": "Tab to Add to Sort, Tab to OK, Space activates OK",
+      "save": "Escape closes Filer and saves"
+    }
+  },
+  "trials": [
+    {
+      "trial": "verify-find-equal-kbd",
+      "attempt": "verify-find-equal-kbd-20261215T070204Z-3157f6",
+      "reservation": "res-13ea285b2168",
+      "predicate": "FTXT_A Equal R020",
+      "result": "1 records are selected out of the 21 in the file",
+      "saved_sha256": "cf6c6bb627353566c0df74638c4848614564cfca234260e6a264d90ff57a3942",
+      "saved_unchanged": true,
+      "emulated_guest_ms": 61619,
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      }
+    },
+    {
+      "trial": "verify-find-range-kbd",
+      "attempt": "verify-find-range-kbd-20261215T070243Z-76c235",
+      "reservation": "res-b6aec02e4b9a",
+      "predicate": "FTXT_A From R020 to R025",
+      "result": "6 records are selected out of the 21 in the file",
+      "saved_sha256": "cf6c6bb627353566c0df74638c4848614564cfca234260e6a264d90ff57a3942",
+      "saved_unchanged": true,
+      "emulated_guest_ms": 61867,
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      }
+    },
+    {
+      "trial": "verify-carmaint-find",
+      "attempt": "verify-carmaint-find-20261215T072220Z-fe1b93",
+      "reservation": "res-29977f02bd96",
+      "predicate": "Car Equal ZULU7Q9",
+      "result": "1 records are selected out of the 3 in the file",
+      "saved_sha256": "66f8e28b82631ba2211db27665bde0c447e73e99d63b555c854311577ff8c340",
+      "saved_unchanged": true,
+      "emulated_guest_ms": 60602,
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      }
+    },
+    {
+      "trial": "verify-sort-kbd2",
+      "attempt": "verify-sort-kbd2-20261215T072057Z-a4a940",
+      "reservation": "res-1e9e6abeceea",
+      "action": "Sort on FTXT_A",
+      "result": {
+        "records": 42,
+        "sort_ordinals": [
+          1
+        ],
+        "groups": {
+          "p0g0": 21,
+          "p0g1": 21,
+          "p0g2": 0,
+          "p0g3": 0
+        },
+        "keys": [
+          "F7Q9",
+          "R016",
+          "R017",
+          "R018",
+          "R019",
+          "R020",
+          "R021",
+          "R022",
+          "R023",
+          "R024",
+          "R025",
+          "R026",
+          "R027",
+          "R028",
+          "R029",
+          "R030",
+          "R031",
+          "R032",
+          "R033",
+          "R034",
+          "R035",
+          "R036",
+          "R037",
+          "R038",
+          "R039",
+          "R040",
+          "R041",
+          "R042",
+          "R043",
+          "R044",
+          "R045",
+          "R046",
+          "R047",
+          "R048",
+          "R049",
+          "R050",
+          "R051",
+          "R052",
+          "R053",
+          "R054",
+          "R055",
+          "R056"
+        ]
+      },
+      "saved_sha256": "47d25e6c1398053de1b732dd5acad571e61551399cbdf7fa450de7903c2e543e",
+      "emulated_guest_ms": 54661,
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      }
+    },
+    {
+      "trial": "probe-carmaint-types",
+      "attempt": "probe-carmaint-types-20261215T071635Z-98d563",
+      "reservation": "res-9a6988d9c496",
+      "observations": [
+        "Fields list order: Car, Date, Serviced by:, Next Scheduled :, Mileage, Cost, Comments",
+        "Car (K, width 22) showed a wide Value box",
+        "Date (K, width 10) showed a narrow Value box and inserted slashes: 20261105 appeared as 20/26/1105",
+        "Comments (K, width 229) showed a wide Value box",
+        "Next Scheduled : (N, width 10) showed a narrow Value box and accepted AB then 12, displaying AB12"
+      ],
+      "emulated_guest_ms": 75395,
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      }
+    },
+    {
+      "trial": "probe-wheel-mechanism",
+      "attempt": "probe-wheel-mechanism-20261215T072314Z-79c88f",
+      "reservation": "res-0a2730d21b2d",
+      "observations": [
+        "Down x7 moved the Fields selection from Car to Comments and scrolled the list",
+        "PageUp and PageDown did not scroll the Fields list in this test"
+      ],
+      "emulated_guest_ms": 49689,
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      }
+    },
+    {
+      "trial": "probe-copy-procedure",
+      "attempt": "probe-copy-procedure-20261215T074836Z-698863",
+      "reservation": "res-c657fcfed172",
+      "dos_version": "MS-DOS Version 5.00",
+      "action": "delete destination if present; conditional COPY only when absent; exact marker check; DIR and offline SHA-256 comparison",
+      "markers": [
+        "DESKMATE-COPY-OK"
+      ],
+      "saved_sha256": "cf6c6bb627353566c0df74638c4848614564cfca234260e6a264d90ff57a3942",
+      "saved_matches_candidate": true,
+      "emulated_guest_ms": 65831,
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      }
+    },
+    {
+      "trial": "probe-copy-procedure (guarded FC status-file verification)",
+      "attempt": "probe-copy-procedure-20261215T194448Z-40c659",
+      "reservation": "res-543d3c7c372f",
+      "dos_version": "MS-DOS Version 5.00",
+      "action": "tagged status-file markers; guard missing source before delete; delete destination if present; conditional COPY; FC.EXE /B compare; clear screen and TYPE the status file; marker check and offline SHA-256 comparison",
+      "markers": [
+        "DESKMATE-COPY-COPY-BEGIN",
+        "DESKMATE-COPY-COPY-OK",
+        "DESKMATE-COPY-COPY-END"
+      ],
+      "copy_check_passed": true,
+      "saved_sha256": "cf6c6bb627353566c0df74638c4848614564cfca234260e6a264d90ff57a3942",
+      "saved_matches_candidate": true,
+      "candidate_image_inside_machine": true,
+      "emulated_guest_ms": 134643,
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      }
+    }
+  ],
+  "failed_attempts": [
+    {
+      "trial": "verify-find-equal-kbd (first attempt)",
+      "attempt": "verify-find-equal-kbd-20261215T070042Z-1222f0",
+      "reservation": "res-b83ebba3fb31",
+      "reason": "F4, Down x2, Enter selected Delete; R020 was removed and the disposable fixture saved with 20 records",
+      "saved_sha256": "8f061c103cfe1ac393f6d44d1b0563890e9715ff9d47f39925630ff6d190259e",
+      "emulated_guest_ms": 59987,
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      }
+    },
+    {
+      "trial": "probe-sort-keyboard",
+      "attempt": "probe-sort-keyboard-20261215T071744Z-0bdf4b",
+      "reservation": "res-28b9f9384a0c",
+      "reason": "one Tab after Add landed on Add, not OK; no sort",
+      "saved_sha256": "da5a12943edaecfd48c4cac287173a0f9eb0affa364f02d882cde0891330f6f3",
+      "saved_unchanged": true,
+      "emulated_guest_ms": 53757,
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      }
+    },
+    {
+      "trial": "verify-sort-kbd",
+      "attempt": "verify-sort-kbd-20261215T071846Z-e61945",
+      "reservation": "res-c9df06ea5e5a",
+      "reason": "same one-Tab error; no sort",
+      "saved_sha256": "da5a12943edaecfd48c4cac287173a0f9eb0affa364f02d882cde0891330f6f3",
+      "saved_unchanged": true,
+      "emulated_guest_ms": 54407,
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      }
+    },
+    {
+      "trial": "probe-copy-procedure (first attempt)",
+      "attempt": "probe-copy-procedure-20261215T074528Z-669342",
+      "reservation": "res-197074170e6f",
+      "reason": "wait after COPY was too short; typing the next command while floppy I/O was busy lost characters and produced IF NOT EXIST C:-COPY-MISSING and Bad command or file name; the copied bytes nevertheless matched the candidate",
+      "saved_sha256": "cf6c6bb627353566c0df74638c4848614564cfca234260e6a264d90ff57a3942",
+      "saved_matches_candidate": true,
+      "emulated_guest_ms": 61931,
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      }
+    },
+    {
+      "trial": "probe-copy-procedure (tagged-status first attempt)",
+      "attempt": "probe-copy-procedure-20261215T193754Z-33d3e3",
+      "reservation": "res-bd60d4995ab9",
+      "reason": "600 ms step after the new source-floppy check was too short; typing the next line overflowed the DOS keyboard buffer, dropped characters from the delete guard and printed DELETE-FAILED; echoed commands also scrolled BEGIN off the text screen",
+      "emulated_guest_ms": null,
+      "guest_time_note": "unknown, not zero",
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      }
+    }
+  ],
+  "copy_procedure": {
+    "defect": "FR-01D and earlier harnesses sent Y followed by Enter after COPY as if DOS 5.00 prompted before overwriting; it does not, so Y became an extra command at the DOS prompt.",
+    "shared_helper": "tools/experimental/dos_copy.py",
+    "status_file": "C:\\D.TXT",
+    "tagged_markers_required": true,
+    "procedure": [
+      "ECHO DESKMATE-COPY-<TAG>-BEGIN > C:\\D.TXT",
+      "IF NOT EXIST source ECHO DESKMATE-COPY-<TAG>-SOURCE-MISSING >> C:\\D.TXT",
+      "IF EXIST source IF EXIST dest DEL dest",
+      "IF EXIST dest ECHO DESKMATE-COPY-<TAG>-DELETE-FAILED >> C:\\D.TXT",
+      "IF EXIST source IF NOT EXIST dest COPY source dest",
+      "IF EXIST source IF NOT EXIST dest ECHO DESKMATE-COPY-<TAG>-COPY-FAILED >> C:\\D.TXT",
+      "IF NOT EXIST C:\\DOS\\FC.EXE ECHO DESKMATE-COPY-<TAG>-COMPARE-UNAVAILABLE >> C:\\D.TXT",
+      "C:\\DOS\\FC.EXE /B source dest > NUL",
+      "IF ERRORLEVEL 1 ECHO DESKMATE-COPY-<TAG>-COMPARE-FAILED >> C:\\D.TXT",
+      "IF NOT ERRORLEVEL 1 ECHO DESKMATE-COPY-<TAG>-OK >> C:\\D.TXT",
+      "ECHO DESKMATE-COPY-<TAG>-END >> C:\\D.TXT",
+      "CLS",
+      "TYPE C:\\D.TXT"
+    ],
+    "verification": "copy_check accepts only the exact tagged BEGIN-to-END block for the requested tag; stale markers outside the block are ignored, missing or duplicate blocks are rejected, and source-missing, delete-failed, copy-failed, compare-unavailable, compare-failed, DOS error text, or a missing success marker all fail. FC.EXE /B must return ERRORLEVEL 0 before the OK marker is written. The stopped image is extracted and its SHA-256 is compared independently with the candidate.",
+    "attempt_tags": "replace_commands, replace_actions and copy_check require a unique tag per copy attempt; the shared action builder waits copy_step_ms after every command that touches the source floppy, COPY or FC.EXE.",
+    "dos_version_verified": "MS-DOS Version 5.00",
+    "version_specific_switches": "none; no /Y, XCOPY or MOVE",
+    "other_unconditional_confirmations": "none found in the automation; tools/telecom_lab/serial_files.py uses device COPY with read-only preflight and explicit --recover-guests, not a blind Y/N response",
+    "harnesses_updated": [
+      "experiments/dialog-input-001/probe.py",
+      "experiments/fr01-filer-lifecycle/run_trial.py",
+      "experiments/fr01b-filer-writer-expansion/run_trial.py",
+      "experiments/fr01b-filer-writer-expansion/preflight.py",
+      "experiments/fr01c-filer-index-boundaries/run_trial.py",
+      "experiments/fr01c-filer-index-boundaries/preflight.py",
+      "experiments/fr01d-filer-index-allocation/run_trial.py",
+      "experiments/fr01d-filer-index-allocation/find_trial.py"
+    ],
+    "live_verification": "probe-copy-procedure-20261215T194448Z-40c659 (res-543d3c7c372f, 134,643 ms) on MS-DOS 5.00 replaced the existing destination from A:\\QRECORD.FIL. The final screen showed TYPE C:\\D.TXT with DESKMATE-COPY-COPY-BEGIN, DESKMATE-COPY-COPY-OK and DESKMATE-COPY-COPY-END; copy_check passed; the extracted SHA-256 cf6c6bb627353566c0df74638c4848614564cfca234260e6a264d90ff57a3942 equals the candidate.",
+    "calibration_failure": "probe-copy-procedure-20261215T193754Z-33d3e3 (res-bd60d4995ab9, guest time unknown, not zero) used a 600 ms gap after the new A: source check; typing the next line overflowed the DOS keyboard buffer, dropped characters from the delete guard, left the destination in place and printed DELETE-FAILED. The 12 echoed commands also scrolled the BEGIN marker off the text screen. The helper now waits copy_step_ms after source-floppy commands and shows a compact tagged status block.",
+    "historical_evidence_unchanged": true
+  },
+  "mouse_wheel": {
+    "operator_observation": "Fields selector scrolls with the mouse wheel in DOSBox-X on macOS with the installed DOS mouse driver",
+    "laboratory_result": "no wheel event can be injected through the supported 86Box automation socket; the Fields selector scrolls with arrow keys",
+    "driver": "Logitech Mouse Driver V6.00, 1991-07-18; PS/2 and serial strings; no wheel or IntelliMouse support",
+    "device": "86Box mouse_type = ps2; standard three-byte PS/2 protocol, no Z-axis",
+    "protocol": "mouse dx dy buttons only; buttons 1 left, 2 right, 4 middle; no wheel command",
+    "dosbox_x": "mouse_wheel_key converts host wheel movement to arrow, PgUp/PgDn or Ctrl-key presses; true IntelliMouse wheel support is disabled by default",
+    "classification": "most likely DOSBox-X host wheel-to-key conversion plus DeskMate arrow-key handling; not the 1991 driver and not a DeskMate wheel API",
+    "configuration_difference": "DOSBox-X wheel-to-key conversion versus 86Box standard PS/2 plus a wheel-less automation protocol"
+  },
+  "launcher_fix": {
+    "defect": "launch.py passed --lab-ticket and a random ticket as separate argv; a ticket beginning with '-' was parsed as an option by the launcher's argparse before a receipt was written",
+    "source_change": "src/deskmate_formats/lab/launch.py now passes one --lab-ticket=<value> argument",
+    "regression_test": "tests/portable/test_lab_review_corrections.py::AbandonedProcessTests::test_ticket_starting_with_a_dash_is_one_argument",
+    "installed_controller": "not redeployed; reviewed digest d47e55d4...c47b remains the executed controller",
+    "uncertain_reservation": {
+      "reservation": "res-73065ac7db79",
+      "state": "uncertain",
+      "cause": "launch ticket began with '-' and was passed as a separate argument",
+      "disposition": "retained unchanged; no attestation, recovery, release or --confirm-descendants-stopped action was used",
+      "guest_time": null,
+      "guest_time_note": "unknown, not zero",
+      "registry_state": "uncertain",
+      "pid": null,
+      "process_identity": null,
+      "launch_receipt_file": "missing (launch-receipt--XMw3VN4.json)",
+      "port_8796_listener": false,
+      "86box_process_observed": false,
+      "diagnose_at_utc": "2026-12-15T19:23:33Z",
+      "diagnosis": "deskmate-lab diagnose reported owner not-found; all six leases abandoned with recoverable true; descendants unknown/incomplete; blocker: descendants cannot be proven stopped; recovery needs --confirm-descendants-stopped."
+    }
+  },
+  "fr01d_reconciliation": {
+    "registry_unique_release_ids": 35,
+    "surviving_receipts": 32,
+    "receipt_backed_measured_sessions": 30,
+    "receipt_backed_readiness_receipts": 1,
+    "receipt_backed_unmeasured_receipt_ids": [
+      "res-9e8167f67197"
+    ],
+    "recorded_launches": 33,
+    "recorded_releases": 33,
+    "recorded_receipt_backed_ids": 32,
+    "recorded_ids_without_surviving_timing_receipt": [
+      "res-4808fb980be9"
+    ],
+    "release_ids_without_surviving_timing_receipt": [
+      "res-4808fb980be9",
+      "res-b71394722bc5",
+      "res-fe19af772e2f"
+    ],
+    "overlap_recorded_and_without_timing_receipt": [
+      "res-4808fb980be9"
+    ],
+    "extra_registry_release_ids_not_in_recorded_33": [
+      "res-b71394722bc5",
+      "res-fe19af772e2f"
+    ],
+    "unique_union": 35,
+    "recorded_guest_ms": 2993783,
+    "guest_time_unknown_reservations": [
+      "res-9e8167f67197",
+      "res-4808fb980be9",
+      "res-b71394722bc5",
+      "res-fe19af772e2f"
+    ],
+    "note": "FR-01D's 35 unique registry release IDs are 32 receipt-backed IDs (30 measured sessions, 1 readiness receipt and the unmeasured p-sort-field failure receipt) plus 1 recorded failed first Find attempt without a surviving timing receipt (res-4808fb980be9) plus 2 earlier overwritten launches outside the recorded 33 (res-b71394722bc5 for f-equal and res-fe19af772e2f for u-t042-sorted2). Overlap between the recorded 33 and the three no-timing IDs is 1, so the union is 33 + 2 = 35. Recorded guest time remains 2,993,783 ms; guest times for res-4808fb980be9, res-b71394722bc5, res-fe19af772e2f and the unmeasured p-sort-field failure are unknown, not zero. This campaign does not overwrite those records."
+  },
+  "findings": [
+    "Find and Sort are keyboard-operable; the earlier failures were disabled controls, missing field/operator prerequisites, and menu or focus navigation errors.",
+    "A field and a non-None operator are required before the Value control accepts text.",
+    "Arrow keys move operator focus but do not change the selected radio; Space selects the focused operator.",
+    "The Records menu opens with no selection; Down x8 is Find, Down x9 is Sort, Down x10 is Count, and Down x2 is Delete.",
+    "The Value control is field-specific in width and edit mask; the CARMAINT N field accepted letters in this dialog.",
+    "The Fields selector scrolls with arrow keys; PageUp/PageDown did not scroll it in this test.",
+    "The mouse-wheel observation is best explained by DOSBox-X wheel-to-key conversion, not by the 1991 driver or DeskMate wheel support.",
+    "The launcher ticket argument bug is fixed in source with a regression test; the installed controller remains at its reviewed digest.",
+    "The copy action builder must wait long enough after COPY: typing while floppy I/O is busy can overflow the BIOS keyboard buffer and corrupt the next command.",
+    "MS-DOS 5.00 COPY replaces an existing file without a prompt; the blind Y after COPY was an extraneous command. The tagged shared helper guards missing sources, delete failures, COPY completion, FC.EXE /B comparison, stale markers, and offline byte identity via a compact status file.",
+    "The keyboard-only Sort bytes are published unchanged as tests/fixtures/application-generated/filer/qrecord-native-sort-42-20261215.fil (SHA-256 47d25e6c1398053de1b732dd5acad571e61551399cbdf7fa450de7903c2e543e).",
+    "Writable candidate floppy images are written inside the machine directory leased by the reservation before mounting and recorded in receipts.",
+    "FR-01D has 35 unique registry release IDs: 33 recorded launches/releases (32 receipt-backed plus res-4808fb980be9) and two extra earlier overwritten launches (res-b71394722bc5 and res-fe19af772e2f) without surviving timing receipts; recorded guest time remains 2,993,783 ms."
+  ],
+  "limitations": [
+    "One host, one 86Box automation build, one installed controller and one mouse-ready base.",
+    "The operator's DOSBox-X observation was not reproduced on macOS; the configuration difference is recorded.",
+    "The CARMAINT N field did not reject letters; no numeric-only behavior is claimed.",
+    "PageUp and PageDown did not scroll the Fields selector in this test.",
+    "The guarded tagged copy procedure was exercised on MS-DOS 5.00 only; a prompt-enabled DOS version was not available for a direct live comparison.",
+    "The installed controller was not redeployed; the source ticket argument fix is not exercised against the installed build. The later copy-procedure sessions launched through the installed controller.",
+    "One reservation, res-73065ac7db79, remains uncertain and is retained without attestation, recovery or release; its guest time is unknown, not zero.",
+    "No independent reproduction by another party; no full test suite was run."
+  ],
+  "publication": {
+    "captures": "website/src/assets/reference/dialog-input-001/",
+    "manifest": "website/reference-images.json",
+    "fixtures": "tests/fixtures/application-generated/filer/qrecord-native-group-21-20261214.fil, qrecord-native-group-42-desc-20261214.fil and qrecord-native-sort-42-20261215.fil; tests/fixtures/example-derived/filer/carmaint-three-row-20261129.fil",
+    "grant": "standing synthetic-research and example-derived research permissions; no commercial media and no personal data",
+    "native_sort_fixture": {
+      "path": "tests/fixtures/application-generated/filer/qrecord-native-sort-42-20261215.fil",
+      "sha256": "47d25e6c1398053de1b732dd5acad571e61551399cbdf7fa450de7903c2e543e",
+      "size": 8192,
+      "source_trial": "verify-sort-kbd2-20261215T072057Z-a4a940",
+      "manifest": "tests/fixtures/application-generated/manifest.json",
+      "license_sidecar": "tests/fixtures/application-generated/filer/qrecord-native-sort-42-20261215.fil.license"
+    }
+  }
+}

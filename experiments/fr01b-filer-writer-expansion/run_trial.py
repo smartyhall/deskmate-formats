@@ -70,6 +70,7 @@ sys.path.insert(0, str(ROOT / 'experiments' / 'fr01-filer-lifecycle'))
 
 import run_trial as fr01  # noqa: E402
 import draw_floppy  # noqa: E402
+import dos_copy  # noqa: E402
 
 #: The controller modules this runner executes. They are imported here so the
 #: gate can check where each one actually came from in this process; the
@@ -125,11 +126,12 @@ def one():
 
 
 def copy_and_open(name):
-    """Overwrite the parent's QRECORD.FIL from A: and open it in Filer."""
+    """Replace the parent's QRECORD.FIL from A: and open it in Filer."""
     return [('step', 22000), ('type', 'VER\n'), ('step', 600), ('shot', 'dos'),
-            ('floppy', 0, 'PENDING'), ('step', 600),
-            (f'type', f'COPY A:\\{name} C:\\DESKMATE\\QRECORD.FIL\n'), ('step', 900),
-            ('type', 'Y\n'), ('step', 1800), ('shot', 'copied'),
+            ('floppy', 0, 'PENDING'), ('step', 600)] \
+        + dos_copy.replace_actions(
+            f'A:\\{name}', r'C:\DESKMATE\QRECORD.FIL', tag='BASE', shot='copied') \
+        + [
             ('type', 'CD \\DESKMATE\n'), ('step', 300),
             ('type', 'MDIAG\n'), ('step', 900),
             ('mousecheck', 'session-preflight'),
@@ -504,6 +506,9 @@ def replay(machine, actions, shots):
                     raise RuntimeError(
                         'in-session mouse readiness failed before the application '
                         f'action list: {check}')
+            elif kind == 'copycheck':
+                records.append(dos_copy.verify_copy(
+                    client, tag=action[1], label=action[2]))
             else:
                 raise ValueError(f'unknown action {kind}')
         status = client.status()

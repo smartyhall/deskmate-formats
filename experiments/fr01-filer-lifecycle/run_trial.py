@@ -25,8 +25,10 @@ import time
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'src'))
 sys.path.insert(0, str(ROOT / 'tools'))
+sys.path.insert(0, str(ROOT / 'tools' / 'experimental'))
 
 from deskmate_formats.automation.client import Client  # noqa: E402
+import dos_copy  # noqa: E402
 
 MACHINES = Path(os.environ.get('DESKMATE_LAB_MACHINES', 'C:/DeskMateLab/machines'))
 WORK_ROOT = MACHINES / 'fr01-local'
@@ -120,6 +122,9 @@ def replay(machine, actions, shots):
             elif kind == 'floppy':
                 client.floppy(action[1], action[2])
                 records.append({'label': action[2], 'floppy': action[1]})
+            elif kind == 'copycheck':
+                records.append(dos_copy.verify_copy(
+                    client, tag=action[1], label=action[2]))
             elif kind == 'snapshot':
                 label = action[1]
                 source = machine / IMG
@@ -644,10 +649,10 @@ TRIALS['g21-acceptance'] = {
     'parent': 'qrecord-one',
     'prepare': 'candidate-floppy',
     'actions': [('step', 12000), ('type', 'VER\n'), ('step', 400),
-                ('floppy', 0, 'PENDING'), ('step', 600),
-                ('type', 'COPY A:\\QTOOL.FIL C:\\DESKMATE\\QRECORD.FIL\n'), ('step', 900),
-                ('type', 'Y\n'), ('step', 1800),
-                ('shot', 'g21-copied'),
+                ('floppy', 0, 'PENDING'), ('step', 600)]
+               + dos_copy.replace_actions(
+                   r'A:\QTOOL.FIL', r'C:\DESKMATE\QRECORD.FIL', tag='G21', shot='g21-copied')
+               + [
                 ('type', 'CD \\DESKMATE\n'), ('step', 300),
                 ('type', 'DESK FILER\n'), ('step', 6000),
                 ('type', 'QRECORD.FIL'), ('step', 300), ('tap', DOWN), ('step', 200),
