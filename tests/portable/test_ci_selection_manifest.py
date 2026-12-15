@@ -194,6 +194,11 @@ class EmissionTests(unittest.TestCase):
             {PROSE_PATH, CODE_PATH},
             {"README.md", "LICENSING.md"},
             {"docs/evidence/86box-guest-canary.json", "tools/ci_scope.py"},
+            {"docs/evidence/historical-utility-qualification-001.json",
+             "docs/tools/update.py"},
+            {"docs/tools/update.py"},
+            {"docs/run.sh"},
+            {"docs/artifact.exe"},
         ):
             with self.subTest(paths=sorted(paths)):
                 manifest = build(paths)
@@ -203,6 +208,100 @@ class EmissionTests(unittest.TestCase):
                 )
                 self.assertEqual(manifest["selection"]["mode"], FULL)
                 self.assertEqual(problems(manifest), [])
+
+    def test_documentation_metadata_indirect_consumers_fall_back(self):
+        cases = (
+            (
+                "concatenated path",
+                'from pathlib import Path\n'
+                'P = Path("docs/research") / ("data-" + "set.json")\n',
+                {"docs/research/data-set.json": True},
+            ),
+            (
+                "f-string filename pattern",
+                'from pathlib import Path\n'
+                'for i in range(2):\n'
+                '    p = Path("docs/evidence") / f"run-{i}.json"\n',
+                {
+                    "docs/evidence/run-1.json": True,
+                    "docs/evidence/other.json": False,
+                },
+            ),
+            (
+                "directory scan",
+                'from pathlib import Path\n'
+                'for p in Path("docs/research").rglob("*.json"):\n'
+                '    pass\n',
+                {"docs/research/any.json": True},
+            ),
+            (
+                "root JSON scan",
+                'from pathlib import Path\n'
+                'ROOT = Path(__file__).resolve().parents[1]\n'
+                'for p in ROOT.rglob("*.json"):\n'
+                '    pass\n',
+                {"docs/evidence/other.json": True},
+            ),
+            (
+                "unknown computed filename",
+                'from pathlib import Path\n'
+                'def load(name):\n'
+                '    return Path("docs/research") / name\n',
+                {"docs/research/any.json": True},
+            ),
+            (
+                "direct literal",
+                'DATA = "docs/research/direct.json"\n',
+                {"docs/research/direct.json": True},
+            ),
+        )
+        for label, source, expectations in cases:
+            with self.subTest(label=label), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                (root / "tools").mkdir()
+                (root / "tools" / "consumer.py").write_text(
+                    source, encoding="utf-8",
+                )
+                for path, consumed in expectations.items():
+                    self.assertEqual(
+                        ci_scope.documentation_json_consumed(path, root),
+                        consumed,
+                        path,
+                    )
+                    self.assertEqual(
+                        ci_scope.is_documentation_metadata(path, root),
+                        not consumed,
+                        path,
+                    )
+
+    def test_documentation_metadata_refuses_dynamic_evidence_discovery(self):
+        # The sampling-coverage tool discovers iteration receipts through an
+        # f-string under docs/evidence. That family stays full-suite while an
+        # unrelated evidence receipt and an inert research JSON remain bounded.
+        fallback = build({
+            "docs/evidence/quiet-host-001-iteration-1.public.json",
+        })
+        self.assertEqual(fallback["selection"]["mode"], FULL)
+        self.assertEqual(problems(fallback), [])
+        for path in (
+            "docs/evidence/quiet-host-001-comparison-20261129.json",
+            "docs/research/archival-research-009-reconciliation.json",
+        ):
+            with self.subTest(path=path):
+                manifest = build({path})
+                self.assertEqual(
+                    manifest["classification"]["category"],
+                    "documentation-metadata",
+                )
+                self.assertEqual(manifest["selection"]["mode"], SELECTED)
+                self.assertEqual(problems(manifest), [])
+        archival = build({
+            "docs/research/archival-research-009-reconciliation.json",
+        })
+        self.assertIn(
+            "tests.portable.test_archival_research_009",
+            archival["selection"]["modules"],
+        )
 
     def test_prose_and_article_mixed_is_an_article(self):
         manifest = build({PROSE_PATH, ARTICLE_PATH})

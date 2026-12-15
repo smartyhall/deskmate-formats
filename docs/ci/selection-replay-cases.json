@@ -58,6 +58,33 @@
       "notes": "The format readiness matrix is read by tools/verify_format_readiness.py and the portable readiness tests. It is not inert documentary metadata, so the bounded documentation-metadata rule refuses it and the full suite runs."
     },
     {
+      "id": "path-set-dynamically-discovered-documentation-json",
+      "intent": "docs JSON reached through a dynamic filename template",
+      "paths": [
+        "docs/evidence/quiet-host-001-iteration-1.public.json"
+      ],
+      "expected": {
+        "category": "non-site",
+        "mode": "full-portable-suite",
+        "group": null
+      },
+      "notes": "The sampling-coverage tool constructs these iteration receipt names with an f-string under docs/evidence. The bounded metadata scan treats that family as consumed and runs the full suite."
+    },
+    {
+      "id": "path-set-metadata-with-executable-change",
+      "intent": "documentation metadata mixed with an executable docs helper",
+      "paths": [
+        "docs/evidence/historical-utility-qualification-001.json",
+        "docs/tools/update.py"
+      ],
+      "expected": {
+        "category": "non-site",
+        "mode": "full-portable-suite",
+        "group": null
+      },
+      "notes": "An executable or code path in the same diff is outside the documentation-only allowlist, so the classifier fails closed to the full suite even when the JSON itself is inert."
+    },
+    {
       "id": "path-set-reference-image-manifest",
       "intent": "screenshot and reference-image manifest change",
       "paths": [

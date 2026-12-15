@@ -47,10 +47,8 @@ CALENDAR_SOURCE = "src/deskmate_formats/calendar/personal.py"
 DRAW_SOURCE = "src/deskmate_formats/draw.py"
 TELECOM_TEST = "tests/portable/test_telecom_fatdisk.py"
 PROSE_DOCUMENT = "docs/research/ci-opt-003-selective-testing-20261207.md"
-# Split so this harness's own text is not a tooling reference to the file;
-# documentation_json_consumed fails closed on any source-text citation.
-METADATA_DOCUMENT = "docs/evidence/86box-guest-" + "canary.json"
 FALLBACK_PATHS = (CALENDAR_SOURCE, "pyproject.toml")
+REPLAY_CASES = ROOT / "docs/ci/selection-replay-cases.json"
 
 
 def article_source() -> str:
@@ -63,6 +61,18 @@ def article_source() -> str:
     if not sources:  # pragma: no cover - the repository publishes pages
         raise SystemExit("no published documentation source in the page map")
     return sources[0]
+
+
+def metadata_document() -> str:
+    """Return the inert metadata path from the reviewed replay cases."""
+    cases = json.loads(REPLAY_CASES.read_text(encoding="utf-8"))["cases"]
+    for case in cases:
+        if case.get("id") != "path-set-inert-documentation-metadata":
+            continue
+        for path in case.get("paths", []):
+            if path.startswith("docs/") and path.endswith(".json"):
+                return path
+    raise SystemExit("no inert documentation metadata path in replay cases")
 
 
 def scenarios() -> list[dict]:
@@ -79,7 +89,7 @@ def scenarios() -> list[dict]:
         },
         {
             "name": "documentation-metadata",
-            "paths": [METADATA_DOCUMENT],
+            "paths": [metadata_document()],
             "expect": "selected",
         },
         {
