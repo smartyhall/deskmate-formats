@@ -32,6 +32,16 @@ The initial supplemental receipt contract (schema version 1) includes:
 
 ## Receipts
 
+- [Application library 003 startup](freebuff-application-library-003-20261215-startup.json)
+  and [completion](freebuff-application-library-003-20261215-completion.json)
+  — receipts for the [application library 003 campaign](../../evidence/application-library-003/README.md).
+  Measurements are six package sessions (five new installations plus the Print
+  Magic 1.1 follow-on), five new candidate baselines and one reused unchanged
+  baseline, 103 retained captures and 16 published documentary figures across
+  six profiles and six guides, a registry growing from 8 to 13 application
+  entries, and a website manifest growing from 202 to 218 entries. No synthetic
+  document was created or reopened cold; emulated guest milliseconds and token,
+  credit and allowance figures remain unknown rather than inferred.
 - [Archival research 009 startup](freebuff-archival-research-009-20261215-startup.json)
   and [completion](freebuff-archival-research-009-20261215-completion.json)
   — receipts for the [targeted documentary campaign](../../research/archival-research-009-20261215.md).

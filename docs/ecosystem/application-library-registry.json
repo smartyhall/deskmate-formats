@@ -1,8 +1,8 @@
 {
   "schema_version": 3,
   "campaign": "application-library-001",
-  "updated": "2026-11-28",
-  "description": "Reusable DeskMate application environments qualified during campaigns application-library-001 and application-library-002. Commercial media, installed program trees, disk images, ROMs and raw captures are private; this file records opaque identifiers, hashes and observations only.",
+  "updated": "2026-12-15",
+  "description": "Reusable DeskMate application environments qualified during campaigns application-library-001, application-library-002, and application-library-003. Commercial media, installed program trees, disk images, ROMs and raw captures are private; this file records opaque identifiers, hashes and observations only.",
   "evidence_page": "docs/evidence/application-library-001/README.md",
   "overview": "docs/ecosystem/application-library.md",
   "follow_on_campaigns": [
@@ -15,6 +15,11 @@
       "id": "application-library-002",
       "reference": "this campaign",
       "note": "Second installation campaign. Its applications carry campaign application-library-002; its follow-on page workflow for Express Publisher is recorded as follow_on_observations on the 001 entry and does not change 001 states."
+    },
+    {
+      "id": "application-library-003",
+      "reference": "this campaign",
+      "note": "Third installation campaign. Its five new packages carry campaign application-library-003; its Print Magic working-session observation updates that package entry while leaving the campaign 002 receipts unchanged."
     }
   ],
   "qualification_state_definitions": {
@@ -842,14 +847,14 @@
       "machine_profile": "tandy1000rsx-dos500",
       "installed_directory": "C:\\PRINTMAG",
       "launcher": "PM",
-      "qualification": "launched only",
+      "qualification": "partial",
       "manual_copy_installation": true,
       "qualification_states": {
         "verified_media": true,
         "inspected_installer": true,
         "installed": false,
         "native_launch": true,
-        "partial_functional_testing": false,
+        "partial_functional_testing": true,
         "native_document_creation": false,
         "cold_reopen": false,
         "candidate_baseline": true,
@@ -859,51 +864,533 @@
       "baseline": "applib-002-printmagic-20261128",
       "stopped_disk_sha256": "2d96a7a40b3151b473c4150dd6b8eb8b13a923af1cce2ce5d1e022e49fb9f5e5",
       "smoke_test": {
-        "workflow": "Launched PM from the program directory.",
+        "workflow": "Opened the Text menu with F5, selected Start Typing with s and Enter, clicked the card area, typed SYNTHETIC CARD and pressed Enter; then opened the Graphic menu with F4, selected Load with l and Enter, and opened the Load Graphic dialog.",
         "artifact": null,
         "reopen_verified": false,
-        "note": "Socket typing and pointer menu selection produced no change in the editor; gestures were not repeated."
+        "note": "The synthetic line was committed to the card in the editor, but no document was saved; the stopped disk hash stayed identical to the 002 baseline."
       },
       "native_formats": [
         "card, banner and page output; document format not established"
       ],
       "existing_research": "Ecosystem catalog entry; TVDog reference library.",
       "research_opportunities": [
-        "Re-measure pointer calibration in this title before another attempt.",
-        "Compare artwork and font resources with the .FF1 fonts used by Express Publisher.",
-        "Determine whether printed output, not a saved document, is the natural persistent artifact."
+        "Save a small synthetic card document, reopen it cold, and identify the native file format.",
+        "Test a second artwork selection and determine why the first selection showed a placeholder box.",
+        "Compare artwork and font resources with the .FF1 fonts used by Express Publisher and First Publisher 2.01.",
+        "Determine whether printed output, rather than a saved document, is the natural persistent artifact."
       ],
-      "blockers": [
-        "Unresolved input path: keyboard and pointer events had no visible effect in the editor."
-      ],
+      "blockers": [],
       "limitations": [
         "Manual file copy, not a vendor-installer qualification.",
-        "No document; native document creation and cold reopen unverified."
+        "No document was saved; native document creation and cold reopen remain unverified.",
+        "Only one graphic selection was attempted; it rendered as a dotted placeholder and is not published.",
+        "Printing and banner or page output were not attempted."
+      ],
+      "captures": {
+        "retained": 38,
+        "published": 3,
+        "campaign_003_retained": 24
+      },
+      "baseline_state": "smoke-tested stopped image, not a clean installation",
+      "baseline_manifest_path": "baselines/applib-002-printmagic-20261128/baseline-manifest.json",
+      "campaign_002_smoke_test": {
+        "workflow": "Launched PM from the program directory.",
+        "artifact": null,
+        "reopen_verified": false,
+        "note": "Socket typing and pointer menu selection produced no change in the editor; gestures were not repeated."
+      },
+      "follow_on_observations": [
+        {
+          "campaign": "application-library-003",
+          "workflow": "Keyboard menu route F5 then s then Enter for Start Typing, with typed SYNTHETIC CARD committed using Enter; F4 then l then Enter opened Load Graphic.",
+          "result": "Editor accepted synthetic card text and displayed the artwork-name picker; a BABY selection rendered as a dotted placeholder and was not published. No document was saved and no printing was attempted.",
+          "baseline_reused": "applib-002-printmagic-20261128",
+          "stopped_disk_sha256": "2d96a7a40b3151b473c4150dd6b8eb8b13a923af1cce2ce5d1e022e49fb9f5e5",
+          "document_written": false,
+          "published_figures": [
+            "ui.print-magic.text-card",
+            "ui.print-magic.file-menu",
+            "ui.print-magic.graphic-picker"
+          ],
+          "affects_campaign_states": true,
+          "note": "The 002 receipts and the 002 smoke-test boundary above remain the historical record. This observation updates the working state on this entry."
+        }
+      ]
+    },
+    {
+      "id": "solitaire-poker.deskmate.1991",
+      "campaign": "application-library-003",
+      "product": "Solitaire and Poker for DeskMate",
+      "publisher": "Star Software Systems, Inc.; Tandy Corporation wrapper copyrights",
+      "observed_release": "Release number not printed; component files carry 1991 copyrights",
+      "release_basis": "Single program disk SOL.zip; component copyright notices and Tandy wrapper copyrights",
+      "category": "games",
+      "source_archives": [
+        {
+          "path": "DeskMate-Solitaire-Poker/SOL.zip",
+          "sha256": "e0ebbb62a7fd9f4549974b6119b72b1e58bf46b7095d0125deb02cf377460b8b",
+          "bytes": 335557
+        }
+      ],
+      "working_media": [
+        {
+          "name": "sol-disk1.img",
+          "sha256": "10850dde92b651a0c1029441920376d9b37ee4cfec3384d37b8390b84a03182f",
+          "members": 25,
+          "geometry": "720 KiB FAT12"
+        }
+      ],
+      "architecture": "standalone distribution with bundled DeskMate runtime resources",
+      "runtime_dependencies": {
+        "deskmate_release": "bundled runtime resources in C:\\SOL",
+        "dos": "5.00",
+        "graphics": "VGA",
+        "mouse": "PS/2"
+      },
+      "machine_profile": "tandy1000rsx-dos500",
+      "installed_directory": "C:\\SOL",
+      "installed_files": 25,
+      "installed_bytes": 540699,
+      "launcher": "SOL; Game -> Run Poker, or POKER",
+      "qualification": "manual-copy qualified",
+      "manual_copy_installation": true,
+      "qualification_states": {
+        "verified_media": true,
+        "inspected_installer": false,
+        "installed": false,
+        "native_launch": true,
+        "partial_functional_testing": true,
+        "native_document_creation": false,
+        "cold_reopen": false,
+        "candidate_baseline": true,
+        "independent_canonical": false
+      },
+      "guide": "docs/ecosystem/application-library-solitaire-poker.md",
+      "baseline": "applib-003-solitaire-20261215",
+      "stopped_disk_sha256": "d51964cd1babdbcf08b70801f352fcb6e2e52b2b3cd441e8c991633f05a8df08",
+      "smoke_test": {
+        "workflow": "Copied 25 members (540,699 bytes) to C:\\SOL, launched SOL, opened the Game menu with F2, and selected Run Poker with r and Enter.",
+        "artifact": null,
+        "reopen_verified": false,
+        "note": "Initial Klondike deal and initial five-card poker hand were captured; no card was held, no hand completed, and score persistence was not checked."
+      },
+      "native_formats": [
+        "Not established"
+      ],
+      "existing_research": "Ecosystem catalog entry; TVDog reference library.",
+      "research_opportunities": [
+        "Compare solitaire score and option storage with later card games and DeskMate configurations.",
+        "Examine how the small .ACC files relate to the .PDM modules and whether the package registers on a Desktop menu.",
+        "Compare card graphics and help files with other Star Software Systems ports."
+      ],
+      "blockers": [],
+      "limitations": [
+        "No vendor installer is present; the installation is a manual file copy.",
+        "No card was held, no hand completed, and no score or configuration persistence was verified.",
+        "Golf, Pyramid, and Demo were not entered.",
+        "The release number is not printed; component copyright year is the release basis."
+      ],
+      "captures": {
+        "retained": 9,
+        "published": 3
+      },
+      "baseline_state": "smoke-tested session state, not a clean installation",
+      "baseline_manifest_path": "baselines/applib-003-solitaire-20261215/baseline-manifest.json"
+    },
+    {
+      "id": "music-studio-3.deskmate.300",
+      "campaign": "application-library-003",
+      "product": "Music Studio 3 for DeskMate",
+      "publisher": "Activision; developed by Audio Light, Inc.",
+      "observed_release": "3.0",
+      "release_basis": "Two program disks and private manual; manual names Audio Light, Inc. as developer and Activision as publisher; title bar reads Music Studio",
+      "category": "music composition and playback",
+      "source_archives": [
+        {
+          "path": "Music-Studio-3-for-DeskMate/disk1.zip",
+          "sha256": "cc3dbe34c105e4dfc6a45dc157f8a065404b143cc290370b6a35816cfbd1ac09",
+          "bytes": 310196
+        },
+        {
+          "path": "Music-Studio-3-for-DeskMate/disk2.zip",
+          "sha256": "653a9806c2b1b945f723cf69f412bbdb3c64a3d0dda6150d0cf4aba113df4125",
+          "bytes": 115456
+        },
+        {
+          "path": "Music-Studio-3-for-DeskMate/manual.zip",
+          "sha256": "7c16182f1a8bb414f9ea32d88606d88694dd6723fd5a54ff76ff0ae94a2ebe0d",
+          "bytes": 2517666,
+          "note": "manual, not redistributed"
+        }
+      ],
+      "working_media": [
+        {
+          "name": "music-disk1.img",
+          "sha256": "521c5107327137f34b956b76861d97814660f8c05e06755ce5d3c0767b71d4",
+          "members": 23,
+          "geometry": "720 KiB FAT12"
+        },
+        {
+          "name": "music-disk2.img",
+          "sha256": "39283f8124895cfa511c4226d276a72a21aa94cacc82ae2f897597d32acd7169",
+          "members": 18,
+          "geometry": "720 KiB FAT12"
+        }
+      ],
+      "architecture": "standalone distribution with bundled DeskMate runtime and sample songs",
+      "runtime_dependencies": {
+        "deskmate_release": "bundled runtime resources in C:\\MUSIC",
+        "dos": "5.00",
+        "graphics": "VGA",
+        "mouse": "PS/2"
+      },
+      "machine_profile": "tandy1000rsx-dos500",
+      "installed_directory": "C:\\MUSIC",
+      "installed_files": 43,
+      "installed_bytes": 708569,
+      "launcher": "MUSIC",
+      "qualification": "manual-copy qualified",
+      "manual_copy_installation": true,
+      "qualification_states": {
+        "verified_media": true,
+        "inspected_installer": false,
+        "installed": false,
+        "native_launch": true,
+        "partial_functional_testing": true,
+        "native_document_creation": false,
+        "cold_reopen": false,
+        "candidate_baseline": true,
+        "independent_canonical": false
+      },
+      "guide": "docs/ecosystem/application-library-music-studio-3.md",
+      "baseline": "applib-003-musicstudio-20261215",
+      "stopped_disk_sha256": "54d573f45f3f0f02835b8f9985b115f39d120d97170029fbdb952b78ebc01f85",
+      "smoke_test": {
+        "workflow": "Copied both disk trees to C:\\MUSIC, launched MUSIC, opened the File menu, and loaded the bundled BOSSA.MSS song through the Open Song dialog.",
+        "artifact": null,
+        "reopen_verified": false,
+        "note": "The loaded score displayed treble and bass staves, key of F, 4/4 meter, tempo 135, and Piano; no score was edited, saved, played back, printed, or reopened cold."
+      },
+      "native_formats": [
+        ".MSS songs observed",
+        ".STY styles referenced in menu; not examined"
+      ],
+      "existing_research": "Ecosystem catalog entry; TVDog reference library; private manual.",
+      "research_opportunities": [
+        "Run playback in the emulated Tandy sound configuration and compare instrument mapping with DeskMate Music and Sound.",
+        "Compare .MSS song files, .STY styles, and sound resources with DeskMate Music native formats.",
+        "Capture the bundled runtime banner and compare the bundled runtime with host DeskMate 03.05.00.",
+        "Verify the manual Tandy 1000 SL/TL direct-launch note against this distribution."
+      ],
+      "blockers": [],
+      "limitations": [
+        "No vendor installer is present; the installation is a manual file copy of two disk images.",
+        "No score was composed, saved, reopened cold, played back, or printed.",
+        "The exact bundled runtime version was not recorded from a banner in this session.",
+        "MIDI hardware and external instrument support were not tested."
+      ],
+      "captures": {
+        "retained": 10,
+        "published": 2
+      },
+      "baseline_state": "smoke-tested session state, not a clean installation",
+      "baseline_manifest_path": "baselines/applib-003-musicstudio-20261215/baseline-manifest.json"
+    },
+    {
+      "id": "instant-pages.deskmate.100",
+      "campaign": "application-library-003",
+      "product": "Instant Pages for DeskMate",
+      "publisher": "Robert P. Plummer",
+      "observed_release": "1.0",
+      "release_basis": "Single program disk instant.zip; modules carry 1987 and 1988 Robert P. Plummer copyrights and 1988 Tandy runtime copyrights",
+      "category": "publishing and forms",
+      "source_archives": [
+        {
+          "path": "Instant-Pages-for-DeskMate/instant.zip",
+          "sha256": "504d2de4176166e66bb2fa747139ccdb59ff634cad8543c8477d19ab12f9163a",
+          "bytes": 317348
+        }
+      ],
+      "working_media": [
+        {
+          "name": "instant-disk1.img",
+          "sha256": "11b0c85f735b147dd2f9099bd87b4eb748a014fbafdf9a4d052347fae7297d50",
+          "members": 147,
+          "geometry": "720 KiB FAT12"
+        }
+      ],
+      "architecture": "standalone distribution with bundled DeskMate runtime, templates, and install scripts",
+      "runtime_dependencies": {
+        "deskmate_release": "bundled runtime resources in C:\\IPAGES",
+        "dos": "5.00",
+        "graphics": "VGA",
+        "mouse": "PS/2"
+      },
+      "machine_profile": "tandy1000rsx-dos500",
+      "installed_directory": "C:\\IPAGES",
+      "installed_root_files": 43,
+      "installed_root_bytes": 446882,
+      "launcher": "IP",
+      "qualification": "manual-copy qualified",
+      "manual_copy_installation": true,
+      "qualification_states": {
+        "verified_media": true,
+        "inspected_installer": false,
+        "installed": false,
+        "native_launch": true,
+        "partial_functional_testing": true,
+        "native_document_creation": false,
+        "cold_reopen": false,
+        "candidate_baseline": true,
+        "independent_canonical": false
+      },
+      "guide": "docs/ecosystem/application-library-instant-pages.md",
+      "baseline": "applib-003-instantpages-20261215",
+      "stopped_disk_sha256": "78067c0fb084f8a75f2d0bf2e3ac95d47199fad66c0109b02b8b5b1005b0297d",
+      "smoke_test": {
+        "workflow": "Copied the disk tree with XCOPY A:\\*.* C:\\IPAGES /S /E, launched IP, opened the Draw menu with F4, and opened BUSINESS\\INVOICE1.IPD through the File menu.",
+        "artifact": null,
+        "reopen_verified": false,
+        "note": "The invoice template displayed; no field was filled, no page edited, and nothing was saved, reopened cold, or printed."
+      },
+      "native_formats": [
+        ".IPD templates observed"
+      ],
+      "existing_research": "Ecosystem catalog entry; TVDog reference library.",
+      "research_opportunities": [
+        "Compare .IPD templates with Form Finisher .FFD forms and Print Companion layouts.",
+        "Exercise Style and Text menus to see how character borders and page grids are stored in saved files.",
+        "Run the archived installation scripts and compare the installed tree with the manual-copy tree.",
+        "Document Import, Fetch, Print, and the bundled lesson files."
+      ],
+      "blockers": [],
+      "limitations": [
+        "The archived vendor installation scripts were present but not run; the installation is a manual file copy.",
+        "The invoice was displayed only; no field was filled, no page created, and nothing saved, reopened cold, or printed.",
+        "Style, Text, and Other menus, Import, Fetch, and lesson files were not exercised.",
+        "No native file-format support beyond loading the bundled .IPD template is claimed."
       ],
       "captures": {
         "retained": 14,
-        "published": 0
+        "published": 2
       },
-      "baseline_state": "smoke-tested stopped image, not a clean installation",
-      "baseline_manifest_path": "baselines/applib-002-printmagic-20261128/baseline-manifest.json"
+      "baseline_state": "smoke-tested session state, not a clean installation",
+      "baseline_manifest_path": "baselines/applib-003-instantpages-20261215/baseline-manifest.json"
+    },
+    {
+      "id": "backup-pro.deskmate.100",
+      "campaign": "application-library-003",
+      "product": "Backup Pro 1.0 for DeskMate",
+      "publisher": "The Software Toolworks, Inc.; Tandy Corporation wrapper copyrights",
+      "observed_release": "1.0",
+      "release_basis": "Single-disk distribution bp-720k.zip; BP.PDM and timer files carry 1989 copyrights; installer reports DS Backup Installation Program Version 1.02T",
+      "category": "backup and utilities",
+      "source_archives": [
+        {
+          "path": "Backup-Pro-for-DeskMate/bp-720k.zip",
+          "sha256": "b5825e438c41dc0b97f98385da34879f0efb360f574b01253b0b72620716429e",
+          "bytes": 467142
+        }
+      ],
+      "working_media": [
+        {
+          "name": "backuppro-disk1.img",
+          "sha256": "c271f6f7444843414f113b78059947d92257af36b11c5726aa3755b487d12b5b",
+          "members": 36,
+          "geometry": "720 KiB FAT12"
+        }
+      ],
+      "architecture": "standalone distribution with bundled DeskMate runtime; vendor installer renames .RQS resources to .RRS",
+      "runtime_dependencies": {
+        "deskmate_release": "bundled runtime installed in C:\\BP",
+        "dos": "5.00",
+        "graphics": "VGA",
+        "mouse": "PS/2"
+      },
+      "machine_profile": "tandy1000rsx-dos500",
+      "installed_directory": "C:\\BP",
+      "launcher": "BP",
+      "qualification": "smoke-tested",
+      "qualification_states": {
+        "verified_media": true,
+        "inspected_installer": true,
+        "installed": true,
+        "native_launch": true,
+        "partial_functional_testing": true,
+        "native_document_creation": false,
+        "cold_reopen": false,
+        "candidate_baseline": true,
+        "independent_canonical": false
+      },
+      "guide": "docs/ecosystem/application-library-backup-pro.md",
+      "baseline": "applib-003-backuppro-20261215",
+      "stopped_disk_sha256": "62b446dca016c6ed0b1e57a61852c27628417e84d49f2cf7328c1700e2e4e90b",
+      "smoke_test": {
+        "workflow": "Ran A:\\INSTALL (DS Backup Installation Program Version 1.02T), completed standalone installation to C:\\BP, launched BP, and opened the Backup and Options menus with F3 and F4.",
+        "artifact": null,
+        "reopen_verified": false,
+        "note": "Main window showed C:\\ backup configuration and summary; no backup or restore job was executed and no backup file was written."
+      },
+      "native_formats": [
+        "Not established"
+      ],
+      "existing_research": "Ecosystem catalog entry; TVDog reference library; private manual bpman.zip.",
+      "research_opportunities": [
+        "Run a small backup and restore to a disposable floppy image and inspect the resulting files.",
+        "Test Data protection and Compress data options and compare stored settings in BACKPRO.CFG.",
+        "Complete DeskMate registration and compare the Desktop menu record with other standalone distributions.",
+        "Compare bundled runtime resources with host DeskMate 03.05.00 and the timer module copyright notice."
+      ],
+      "blockers": [],
+      "limitations": [
+        "No backup, restore, format, or verify job was run.",
+        "The private baseline contains an unused C:\\BACKUP staging copy from the earlier raw-copy attempt; C:\\BP holds the vendor-installed tree.",
+        "DeskMate registration was declined and not tested.",
+        "The configuration and backup-file formats were not examined."
+      ],
+      "captures": {
+        "retained": 39,
+        "published": 3
+      },
+      "baseline_state": "smoke-tested session state, not a clean installation; unused C:\\BACKUP staging copy present",
+      "baseline_manifest_path": "baselines/applib-003-backuppro-20261215/baseline-manifest.json"
+    },
+    {
+      "id": "alge-blaster-plus.deskmate.130",
+      "campaign": "application-library-003",
+      "product": "Alge-Blaster Plus for DeskMate",
+      "publisher": "Davidson & Associates, Inc.",
+      "observed_release": "1.3",
+      "release_basis": "Program module ALGEBRA.PDM and manual references identify Davidson & Associates and release 1.3; program files carry 1989 copyrights",
+      "category": "education",
+      "source_archives": [
+        {
+          "path": "Alge-Blaster-for-DeskMate/program1.zip",
+          "sha256": "fd357d8aa9e752d2ed4c2087dbc958b42e3d64fa3b11d7f298d4da8ce0b748ea",
+          "bytes": 130671
+        },
+        {
+          "path": "Alge-Blaster-for-DeskMate/program2.zip",
+          "sha256": "06c5adbe7bc54e060b70cba2bf68565831ecfbb6039591e774b0584440874922",
+          "bytes": 194801
+        },
+        {
+          "path": "Alge-Blaster-for-DeskMate/datadisk.zip",
+          "sha256": "34e10df008f08368e4cdac2cdad79cd9006aaff2df0de9b94176939445bc1e5c",
+          "bytes": 50620
+        },
+        {
+          "path": "Alge-Blaster-for-DeskMate/manual.zip",
+          "sha256": "72b54713477676a9331a11461562352a80d24d9d814b8a417bf01431053df8a0",
+          "bytes": 1297617,
+          "note": "manual, not redistributed"
+        }
+      ],
+      "working_media": [
+        {
+          "name": "alge-disk1.img",
+          "sha256": "921a51f6684a7071d62cfc5c08f7310204f998e48c590c2418e3a8521a2dbe76",
+          "members": 13,
+          "geometry": "720 KiB FAT12"
+        },
+        {
+          "name": "alge-disk2.img",
+          "sha256": "87b8f04f465acfdfbd0df2df0ed86516c4469e3401ddf4504ce9b1947035d8a0",
+          "members": 19,
+          "geometry": "720 KiB FAT12"
+        },
+        {
+          "name": "alge-disk3.img",
+          "sha256": "617f262c6dfa8f9c9a8bfb2a8dde535d75db877a59c9c1809d55d31e13494c84",
+          "members": 94,
+          "geometry": "720 KiB FAT12"
+        }
+      ],
+      "architecture": "standalone education distribution with bundled DeskMate runtime, lesson data, and graphics resources",
+      "runtime_dependencies": {
+        "deskmate_release": "bundled runtime resources in C:\\ALGE",
+        "dos": "5.00",
+        "graphics": "VGA",
+        "mouse": "PS/2"
+      },
+      "machine_profile": "tandy1000rsx-dos500",
+      "installed_directory": "C:\\ALGE",
+      "installed_files": 123,
+      "installed_bytes": 795169,
+      "launcher": "ALGEBRA",
+      "qualification": "manual-copy qualified",
+      "manual_copy_installation": true,
+      "qualification_states": {
+        "verified_media": true,
+        "inspected_installer": false,
+        "installed": false,
+        "native_launch": true,
+        "partial_functional_testing": true,
+        "native_document_creation": false,
+        "cold_reopen": false,
+        "candidate_baseline": true,
+        "independent_canonical": false
+      },
+      "guide": "docs/ecosystem/application-library-alge-blaster-plus.md",
+      "baseline": "applib-003-algeblaster-20261215",
+      "stopped_disk_sha256": "426c8d2feb45f80b3bfd370fb5d5b97e4e0c45efa4d0a8e0248a5ce85e6f8c3a",
+      "smoke_test": {
+        "workflow": "Copied three disks into C:\\ALGE, launched ALGEBRA, entered the synthetic first name ALEX, displayed Example 1 - Adding Integers, and opened the Activity, Subject, and Level menus.",
+        "artifact": null,
+        "reopen_verified": false,
+        "note": "No exercise was answered or completed; student-record persistence was not verified, though the baseline session may contain a synthetic name entry for ALEX."
+      },
+      "native_formats": [
+        ".ABD lesson data observed; format not analysed",
+        ".PDM module"
+      ],
+      "existing_research": "Ecosystem catalog entry; TVDog reference library; private manual.",
+      "research_opportunities": [
+        "Examine ABP*.ABD lesson-data files and their relation to prompt, answer, and graphics resources.",
+        "Answer synthetic exercises and verify what student progress records are written and where they live.",
+        "Compare bundled runtime and lesson content with other Davidson & Associates DeskMate titles.",
+        "Document Activity and Subject progression and how difficulty levels change the exercises."
+      ],
+      "blockers": [],
+      "limitations": [
+        "The archived vendor installer scripts were present but not run; the installation is a manual file copy.",
+        "No exercise was answered or completed; student record persistence was not verified.",
+        "The baseline may contain a synthetic student record for ALEX in its session state.",
+        "Sound, animation, Student Aid, Help, printing, and Teacher or record management were not exercised.",
+        "The release is recorded as 1.3 from the program module and manual references; the lesson screen did not display a release number."
+      ],
+      "captures": {
+        "retained": 7,
+        "published": 3
+      },
+      "baseline_state": "smoke-tested session state, not a clean installation",
+      "baseline_manifest_path": "baselines/applib-003-algeblaster-20261215/baseline-manifest.json"
     }
   ],
   "queue": [
     {
-      "product": "Music Studio 3 for DeskMate",
-      "status": "media verified, not attempted"
-    },
-    {
-      "product": "Business Graphs",
-      "status": "media present; the campaign extraction produced no stageable directory"
-    },
-    {
       "product": "First Publisher 2.01 for DeskMate",
-      "status": "media verified, not attached in campaign 002"
+      "status": "media verified; ranked first for the next campaign (publishing and font resources)"
     },
     {
       "product": "Outliner",
-      "status": "media verified, not attempted"
+      "status": "media verified; ranked second for the next campaign (organization and interaction model)"
+    },
+    {
+      "product": "Personal Financial Assistant",
+      "status": "media verified; ranked third for the next campaign (finance comparison)"
+    },
+    {
+      "product": "Thesaurus Companion",
+      "status": "media verified; ranked fourth (language reference and content data)"
+    },
+    {
+      "product": "Macro Companion",
+      "status": "media verified; ranked fifth (macro automation and menu conventions)"
+    },
+    {
+      "product": "Business Graphs",
+      "status": "media present; extraction produced no stageable directory in campaign 002"
     },
     {
       "product": "filePro for DeskMate",
@@ -911,35 +1398,19 @@
     },
     {
       "product": "RightWriter 3.2 for DeskMate",
-      "status": "media verified, not attempted"
-    },
-    {
-      "product": "Personal Financial Assistant",
-      "status": "media verified, not attempted"
+      "status": "media verified; writing and copy-editing integration"
     },
     {
       "product": "Retail Home Organizer components",
-      "status": "media verified, not attempted; distinct from the RSX OEM version"
+      "status": "media verified; distinct from the RSX OEM version"
     },
     {
       "product": "Workgroup Companion",
       "status": "media verified, not attempted"
     },
     {
-      "product": "Macro Companion",
-      "status": "media verified, not attempted"
-    },
-    {
-      "product": "Thesaurus Companion",
-      "status": "media verified, not attempted"
-    },
-    {
       "product": "Mavis Beacon Teaches Typing 1.31T",
-      "status": "media verified, not attempted; installed copy and protected media are separate identities"
-    },
-    {
-      "product": "Alge-Blaster Plus 1.3",
-      "status": "media verified, not attempted"
+      "status": "media verified; installed copy and protected media are separate identities"
     },
     {
       "product": "StudyWare Physics",
@@ -960,16 +1431,28 @@
   ],
   "campaigns": [
     "application-library-001",
-    "application-library-002"
+    "application-library-002",
+    "application-library-003"
   ],
   "evidence_pages": [
     "docs/evidence/application-library-001/README.md",
-    "docs/evidence/application-library-002/README.md"
+    "docs/evidence/application-library-002/README.md",
+    "docs/evidence/application-library-003/README.md"
   ],
   "campaign_002_application_entries": [
     "qawrite.deskmate.100",
     "memorymate.deskmate.100",
     "form-finisher.deskmate.101",
+    "print-magic.deskmate.110"
+  ],
+  "campaign_003_application_entries": [
+    "solitaire-poker.deskmate.1991",
+    "music-studio-3.deskmate.300",
+    "instant-pages.deskmate.100",
+    "backup-pro.deskmate.100",
+    "alge-blaster-plus.deskmate.130"
+  ],
+  "campaign_003_follow_on_entries": [
     "print-magic.deskmate.110"
   ]
 }

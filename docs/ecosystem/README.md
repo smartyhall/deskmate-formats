@@ -121,7 +121,13 @@ qualified environments, and each application has its own guide:
 campaign added [Q&A Write 1.00](application-library-qawrite.md),
 [MemoryMate 1.0](application-library-memorymate.md),
 [Form Finisher 1.01](application-library-form-finisher.md), and
-[Print Magic 1.1](application-library-print-magic.md).
+[Print Magic 1.1](application-library-print-magic.md). The third campaign
+added [Solitaire and Poker](application-library-solitaire-poker.md),
+[Music Studio 3](application-library-music-studio-3.md),
+[Instant Pages 1.0](application-library-instant-pages.md),
+[Backup Pro 1.0](application-library-backup-pro.md), and
+[Alge-Blaster Plus 1.3](application-library-alge-blaster-plus.md), and
+revisited Print Magic with a working editor session.
 
 Reviewed third-party Faxback reproductions are staged separately from the
 project-licensed documentation. [Faxback 5390](https://deskmate.retroconnect.org/historical-documents/faxback-5390/)

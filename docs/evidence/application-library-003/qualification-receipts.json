@@ -1,0 +1,464 @@
+{
+  "schema_version": 1,
+  "campaign": "application-library-003",
+  "recorded": "2026-12-15",
+  "publication": {
+    "includes": "archive and media hashes, machine configuration, installer observations, stopped-disk hashes, installed counts where observed, synthetic input notes, capture inventory counts, selected figure identities, throughput measurements",
+    "excludes": "original archives, rebuilt media, disk images, installed trees, native documents, raw captures, transcripts, driver scripts, baseline manifests, original manuals"
+  },
+  "emulator": {
+    "name": "86Box",
+    "version": "7.0",
+    "build": "automation build",
+    "sha256": "e7e1244588ea721aa239564a43fa2636611ae965ea8431672fdc06d8c12c280d",
+    "control": "authenticated loopback automation socket only",
+    "production_executable_modified": false,
+    "visible_window": true
+  },
+  "machine_profile": {
+    "id": "tandy1000rsx-dos500",
+    "profile": "tandy1000rsx",
+    "processor": "i386SX 25 MHz",
+    "memory_kib": 4096,
+    "floppy": "fdd_01_type = 35_2hd",
+    "hard_disk_bytes": 54525952,
+    "operating_system": "Tandy MS-DOS 5.00",
+    "parent_baseline": "rsx-dos5-pristine-20261104",
+    "campaign_parent": "applib-001-host-desk305-20261128",
+    "campaign_parent_disk_sha256": "cd530f8f9cbb7fd550d5af69632bdb0480d5eca0a5426c654bcb58d40cb32e41"
+  },
+  "graphical_input": {
+    "resident_driver": "MOUSE loaded from the DOS command line in each clone",
+    "diagnostic": "MDIAG 1.00",
+    "diagnostic_disk": {
+      "name": "tools-disk.img",
+      "bytes": 737280,
+      "sha256": "71053a933c0153bcbc15ffb3a872840828649ec30592c627a3d8ac1d7ade5f67",
+      "members": 1
+    },
+    "keyboard_conventions_observed": [
+      "Function-key menu accelerators F2 through F7 opened application menus across the six package sessions.",
+      "A mnemonic letter highlighted the matching menu item and Enter ran it; Print Magic's editor was reached with F5 then s then Enter and its Load Graphic picker with F4 then l then Enter.",
+      "Backup Pro's DOS text-mode installer list controls required extended arrow scancodes 0x150 down and 0x148 up, with spacing between taps; plain 0x50 and 0x48 were ignored."
+    ],
+    "receipts_retained": {
+      "per_gesture_pointer_receipts": false,
+      "highlight_verification_before_release": "not established for any gesture in this campaign"
+    },
+    "guest_date_setting": "Guest system date set to November 14, 1992, for the displayed Solitaire date line; synthetic presentation setting."
+  },
+  "timing": {
+    "note": "Host elapsed time is measured between the first and last retained capture of a session and includes emulator start-up and any in-session waits. Emulated guest time was not collected at exit in these sessions and is recorded as null rather than inferred. Host capture mtimes date from 2026-12-15; exact UTC campaign start and stop instants are unknown to agent tools.",
+    "sessions": [
+      {"session": "printmagic", "captures": 24, "host_span_minutes": 3.2, "emulated_ms_at_exit": null},
+      {"session": "solitaire", "captures": 9, "host_span_minutes": 1.7, "emulated_ms_at_exit": null},
+      {"session": "musicstudio", "captures": 10, "host_span_minutes": 2.0, "emulated_ms_at_exit": null},
+      {"session": "instantpages", "captures": 14, "host_span_minutes": 1.8, "emulated_ms_at_exit": null},
+      {"session": "backuppro", "captures": 39, "host_span_minutes": 12.8, "emulated_ms_at_exit": null},
+      {"session": "algeblaster", "captures": 7, "host_span_minutes": 0.8, "emulated_ms_at_exit": null}
+    ],
+    "totals": {
+      "package_sessions": 6,
+      "new_packages_installed_or_copied": 5,
+      "vendor_installer_completions": 1,
+      "manual_copy_installations": 4,
+      "reused_baselines": 1,
+      "native_launches": 6,
+      "documents_created": 0,
+      "cold_reopens_verified": 0,
+      "candidate_baselines_preserved": 5,
+      "captures_retained": 103,
+      "figures_published": 16
+    },
+    "host_capture_span_total_minutes": 22.3,
+    "comparison": "Campaigns 001 and 002 used different capture cadences and host spans; no speed improvement is claimed."
+  },
+  "receipts": [
+    {
+      "id": "receipt.printmagic.110-follow-on",
+      "kind": "application-follow-on",
+      "product": "Print Magic for DeskMate",
+      "observed_release": "1.1",
+      "campaign_baseline": "applib-002-printmagic-20261128",
+      "parent_baseline": "applib-001-host-desk305-20261128",
+      "stopped_disk_sha256_before": "2d96a7a40b3151b473c4150dd6b8eb8b13a923af1cce2ce5d1e022e49fb9f5e5",
+      "stopped_disk_sha256_after": "2d96a7a40b3151b473c4150dd6b8eb8b13a923af1cce2ce5d1e022e49fb9f5e5",
+      "archive": {
+        "path": "DeskMate-Print-Magic/pm.zip",
+        "bytes": 368836,
+        "sha256": "3dc544dbd6d6c7ecaa61cfb64717d1895a4c38e983a3fd309132153b2b05c90b"
+      },
+      "media": {
+        "name": "printmagic-disk1.img",
+        "bytes": 737280,
+        "sha256": "63ba3b1f7c194cf477694455d34e7bbb6b9c68eb8163ca3e6044cb210162c132",
+        "members": 66,
+        "geometry": "720 KiB FAT12"
+      },
+      "installation": {
+        "reinstalled": false,
+        "note": "Campaign 003 cloned the preserved 002 baseline; the program tree in C:\\PRINTMAG was reused without reinstallation."
+      },
+      "workflow": {
+        "native_launch": true,
+        "title_bar": "Print Magic - (Untitled)",
+        "text_route": "F5 opened the Text menu; s highlighted Start Typing; Enter entered typing mode; after a card-area click and paced typing, SYNTHETIC CARD appeared in the entry line and Enter committed it to the card.",
+        "graphic_route": "F4 opened the Graphic menu; l highlighted Load...; Enter opened Load Graphic, whose list showed BABY, BALLOONS, BOOKS, BUNNIES, BUS, CAKE, CHIC, and COMPUTER.",
+        "graphic_selection_attempt": "Selecting BABY produced a dotted placeholder box and was not published as a representative artwork figure.",
+        "document": null,
+        "cold_reopen": {
+          "verified": false,
+          "reason": "No document was saved."
+        },
+        "prior_boundary": "Campaign 002 recorded launch only with unresolved input; its receipt.printmagic.110 remains unchanged in the campaign 002 receipts."
+      },
+      "captures": {
+        "retained": 24,
+        "session": "sessions/printmagic/captures",
+        "published_figures": [
+          "ui.print-magic.text-card",
+          "ui.print-magic.file-menu",
+          "ui.print-magic.graphic-picker"
+        ]
+      }
+    },
+    {
+      "id": "receipt.solitaire-poker",
+      "kind": "application",
+      "product": "Solitaire and Poker for DeskMate",
+      "publisher": "Star Software Systems, Inc.; Tandy Corporation wrapper copyrights",
+      "observed_release": "Release number not printed; component copyrights 1991",
+      "campaign_baseline": "applib-003-solitaire-20261215",
+      "stopped_disk_sha256": "d51964cd1babdbcf08b70801f352fcb6e2e52b2b3cd441e8c991633f05a8df08",
+      "archive": {
+        "path": "DeskMate-Solitaire-Poker/SOL.zip",
+        "bytes": 335557,
+        "sha256": "e0ebbb62a7fd9f4549974b6119b72b1e58bf46b7095d0125deb02cf377460b8b"
+      },
+      "media": {
+        "name": "sol-disk1.img",
+        "bytes": 737280,
+        "sha256": "10850dde92b651a0c1029441920376d9b37ee4cfec3384d37b8390b84a03182f",
+        "members": 25,
+        "geometry": "720 KiB FAT12",
+        "member_bytes": 540699
+      },
+      "installation": {
+        "vendor_installer_completed": false,
+        "manual_copy": true,
+        "destination": "C:\\SOL",
+        "launcher": "SOL; Game -> Run Poker, or POKER",
+        "installed_files": 25,
+        "installed_bytes": 540699
+      },
+      "workflow": {
+        "native_launch": true,
+        "launchers_observed": ["SOL", "POKER via Game menu"],
+        "solitaire": "Klondike dealt table with score 0 and guest date November 14, 1992; F2 Game menu listed Deal, Klondike, Golf, Pyramid, Demo, Run Poker, and Exit.",
+        "poker": "Five face-up cards, payout table, bankroll $20, bet $5, and prompt Select cards to hold.",
+        "document": null,
+        "gameplay_completed": false,
+        "cold_reopen": {"verified": false, "reason": "No document was produced or inspected for persistence."}
+      },
+      "captures": {
+        "retained": 9,
+        "session": "sessions/solitaire/captures",
+        "published_figures": [
+          "ui.solitaire-poker.solitaire-deal",
+          "ui.solitaire-poker.game-menu",
+          "ui.solitaire-poker.poker-hand"
+        ]
+      }
+    },
+    {
+      "id": "receipt.music-studio.300",
+      "kind": "application",
+      "product": "Music Studio 3 for DeskMate",
+      "publisher": "Activision; developed by Audio Light, Inc.",
+      "observed_release": "3.0",
+      "campaign_baseline": "applib-003-musicstudio-20261215",
+      "stopped_disk_sha256": "54d573f45f3f0f02835b8f9985b115f39d120d97170029fbdb952b78ebc01f85",
+      "archives": [
+        {"path": "Music-Studio-3-for-DeskMate/disk1.zip", "bytes": 310196, "sha256": "cc3dbe34c105e4dfc6a45dc157f8a065404b143cc290370b6a35816cfbd1ac09"},
+        {"path": "Music-Studio-3-for-DeskMate/disk2.zip", "bytes": 115456, "sha256": "653a9806c2b1b945f723cf69f412bbdb3c64a3d0dda6150d0cf4aba113df4125"},
+        {"path": "Music-Studio-3-for-DeskMate/manual.zip", "bytes": 2517666, "sha256": "7c16182f1a8bb414f9ea32d88606d88694dd6723fd5a54ff76ff0ae94a2ebe0d", "redistributed": false}
+      ],
+      "media": [
+        {"name": "music-disk1.img", "bytes": 737280, "sha256": "521c5107327137f34b956b76861d97814660f8c05e06755ce5d3c0767b71d4", "members": 23, "geometry": "720 KiB FAT12"},
+        {"name": "music-disk2.img", "bytes": 737280, "sha256": "39283f8124895cfa511c4226d276a72a21aa94cacc82ae2f897597d32acd7169", "members": 18, "geometry": "720 KiB FAT12"}
+      ],
+      "installation": {
+        "vendor_installer_completed": false,
+        "manual_copy": true,
+        "destination": "C:\\MUSIC",
+        "launcher": "MUSIC",
+        "installed_files": 43,
+        "installed_bytes": 708569,
+        "note": "Both disks were copied; a first partial copy interrupted by a floppy swap was completed before the session."
+      },
+      "workflow": {
+        "native_launch": true,
+        "menus_observed": ["File F2", "Edit", "Options", "Notation", "Notes & Rests", "Goodies"],
+        "file_menu_items": ["New", "Open Song", "Save Song", "Save Song as", "Open Style", "Save Style as", "Save Config", "Print", "Exit", "Run"],
+        "song_opened": "C:\\MUSIC\\BOSSA.MSS",
+        "song_display": "Treble and bass staves with notes, key of F, 4/4 meter, tempo 135, Allegro, Piano instrument.",
+        "document": null,
+        "playback_tested": false,
+        "cold_reopen": {"verified": false, "reason": "No score was saved."}
+      },
+      "captures": {
+        "retained": 10,
+        "session": "sessions/musicstudio/captures",
+        "published_figures": [
+          "ui.music-studio-3.bossa-score",
+          "ui.music-studio-3.file-menu"
+        ]
+      }
+    },
+    {
+      "id": "receipt.instant-pages.100",
+      "kind": "application",
+      "product": "Instant Pages for DeskMate",
+      "publisher": "Robert P. Plummer",
+      "observed_release": "1.0",
+      "campaign_baseline": "applib-003-instantpages-20261215",
+      "stopped_disk_sha256": "78067c0fb084f8a75f2d0bf2e3ac95d47199fad66c0109b02b8b5b1005b0297d",
+      "archive": {
+        "path": "Instant-Pages-for-DeskMate/instant.zip",
+        "bytes": 317348,
+        "sha256": "504d2de4176166e66bb2fa747139ccdb59ff634cad8543c8477d19ab12f9163a"
+      },
+      "media": {
+        "name": "instant-disk1.img",
+        "bytes": 737280,
+        "sha256": "11b0c85f735b147dd2f9099bd87b4eb748a014fbafdf9a4d052347fae7297d50",
+        "members": 147,
+        "geometry": "720 KiB FAT12",
+        "member_bytes": 642210
+      },
+      "installation": {
+        "vendor_installer_completed": false,
+        "manual_copy": true,
+        "copy_command": "XCOPY A:\\*.* C:\\IPAGES /S /E",
+        "destination": "C:\\IPAGES",
+        "launcher": "IP",
+        "installed_root_files": 43,
+        "installed_root_bytes": 446882,
+        "note": "Template subdirectories were copied; total installed file count was not enumerated in public receipts."
+      },
+      "workflow": {
+        "native_launch": true,
+        "title_bar": "Instant Pages - (Untitled)",
+        "menus_observed": ["File F2", "Edit F3", "Draw F4", "Style F5", "Text F6", "Other F7"],
+        "draw_menu_items": ["Draw", "Resize box", "Char border", "Grid"],
+        "template_opened": "BUSINESS\\INVOICE1.IPD",
+        "template_display": "Invoice template with From, Ship To, Invoice Date, Salesperson, Bill to, Your Order No., Date Shipped, Shipped Via, F.O.B. Point, and Terms fields; title showed C:\\...\\INVOICE1.IPD with the directory truncated by the application.",
+        "document": null,
+        "cold_reopen": {"verified": false, "reason": "No page was created or saved."}
+      },
+      "captures": {
+        "retained": 14,
+        "session": "sessions/instantpages/captures",
+        "published_figures": [
+          "ui.instant-pages.invoice-template",
+          "ui.instant-pages.draw-menu"
+        ]
+      }
+    },
+    {
+      "id": "receipt.backup-pro.100",
+      "kind": "application",
+      "product": "Backup Pro 1.0 for DeskMate",
+      "publisher": "The Software Toolworks, Inc.; Tandy Corporation wrapper copyrights",
+      "observed_release": "1.0",
+      "campaign_baseline": "applib-003-backuppro-20261215",
+      "stopped_disk_sha256": "62b446dca016c6ed0b1e57a61852c27628417e84d49f2cf7328c1700e2e4e90b",
+      "archive": {
+        "path": "Backup-Pro-for-DeskMate/bp-720k.zip",
+        "bytes": 467142,
+        "sha256": "b5825e438c41dc0b97f98385da34879f0efb360f574b01253b0b72620716429e"
+      },
+      "media": {
+        "name": "backuppro-disk1.img",
+        "bytes": 737280,
+        "sha256": "c271f6f7444843414f113b78059947d92257af36b11c5726aa3755b487d12b5b",
+        "members": 36,
+        "geometry": "720 KiB FAT12",
+        "member_bytes": 592330
+      },
+      "installation": {
+        "vendor_installer_completed": true,
+        "manual_copy": false,
+        "installer": "A:\\INSTALL; DS Backup Installation Program Version 1.02T",
+        "choices": [
+          "Declined DeskMate registration",
+          "3.5-inch source media",
+          "Hard disk destination C:\\BP",
+          "Source drive A: 1.44 MB 3.5-inch floppy",
+          "Drive C: hard disk",
+          "Declined second source drive; confirmed copy"
+        ],
+        "observed_behaviour": [
+          "List controls responded to extended arrow scancodes 0x150 (down) and 0x148 (up), not plain 0x50 and 0x48, with spacing between taps.",
+          "Installer renamed source .RQS runtime resources to .RRS while copying."
+        ],
+        "destination": "C:\\BP",
+        "launcher": "BP",
+        "note": "An earlier raw-copy attempt left an unused C:\\BACKUP staging directory in the private baseline; the installed tree is C:\\BP."
+      },
+      "workflow": {
+        "native_launch": true,
+        "title_bar": "BACKUP PRO 1.0 - BACKPRO.CFG",
+        "menus_observed": ["File F2", "Options F3", "Backup F4", "Restore F5", "Utilities F6"],
+        "main_window_summary": "Directory tree of C:\\ with DOS, DESKMATE, BACKUP, and BP; Backup From C:\\; Backup To Drive A: 1.44 MB; 5 directories, 389 files, 5930 Kbytes, 4 disks, backup time 0:03:06.",
+        "options_menu": "Define drive types, Data protection, Compress data, and Overwrite warning checked.",
+        "document": null,
+        "backup_or_restore_run": false,
+        "cold_reopen": {"verified": false, "reason": "No backup artifact was written."}
+      },
+      "captures": {
+        "retained": 39,
+        "session": "sessions/backuppro/captures",
+        "published_figures": [
+          "ui.backup-pro.main-window",
+          "ui.backup-pro.backup-menu",
+          "ui.backup-pro.options-menu"
+        ]
+      }
+    },
+    {
+      "id": "receipt.alge-blaster.130",
+      "kind": "application",
+      "product": "Alge-Blaster Plus for DeskMate",
+      "publisher": "Davidson & Associates, Inc.",
+      "observed_release": "1.3",
+      "campaign_baseline": "applib-003-algeblaster-20261215",
+      "stopped_disk_sha256": "426c8d2feb45f80b3bfd370fb5d5b97e4e0c45efa4d0a8e0248a5ce85e6f8c3a",
+      "archives": [
+        {"path": "Alge-Blaster-for-DeskMate/program1.zip", "bytes": 130671, "sha256": "fd357d8aa9e752d2ed4c2087dbc958b42e3d64fa3b11d7f298d4da8ce0b748ea"},
+        {"path": "Alge-Blaster-for-DeskMate/program2.zip", "bytes": 194801, "sha256": "06c5adbe7bc54e060b70cba2bf68565831ecfbb6039591e774b0584440874922"},
+        {"path": "Alge-Blaster-for-DeskMate/datadisk.zip", "bytes": 50620, "sha256": "34e10df008f08368e4cdac2cdad79cd9006aaff2df0de9b94176939445bc1e5c"},
+        {"path": "Alge-Blaster-for-DeskMate/manual.zip", "bytes": 1297617, "sha256": "72b54713477676a9331a11461562352a80d24d9d814b8a417bf01431053df8a0", "redistributed": false}
+      ],
+      "media": [
+        {"name": "alge-disk1.img", "bytes": 737280, "sha256": "921a51f6684a7071d62cfc5c08f7310204f998e48c590c2418e3a8521a2dbe76", "members": 13, "geometry": "720 KiB FAT12"},
+        {"name": "alge-disk2.img", "bytes": 737280, "sha256": "87b8f04f465acfdfbd0df2df0ed86516c4469e3401ddf4504ce9b1947035d8a0", "members": 19, "geometry": "720 KiB FAT12"},
+        {"name": "alge-disk3.img", "bytes": 737280, "sha256": "617f262c6dfa8f9c9a8bfb2a8dde535d75db877a59c9c1809d55d31e13494c84", "members": 94, "geometry": "720 KiB FAT12"}
+      ],
+      "installation": {
+        "vendor_installer_completed": false,
+        "manual_copy": true,
+        "copy_command": "XCOPY /S /E of the three media trees",
+        "destination": "C:\\ALGE",
+        "launcher": "ALGEBRA",
+        "installed_files": 123,
+        "installed_bytes": 795169,
+        "note": "126 media members collapse to 123 installed files because three repeated support files were overwritten; archived HDINSTAL.BAT and INSTALL.BAT were not run."
+      },
+      "workflow": {
+        "native_launch": true,
+        "prompt": "Enter first name?",
+        "synthetic_name": "ALEX",
+        "lesson_screen": "Example 1 - Adding Integers; problem -2 + (-9); yellow instructional panel with Previous and Next controls.",
+        "menus_observed": ["File F2", "Activity F3", "Subject F4", "Level F5", "Student Aid F6", "Help"],
+        "document": null,
+        "exercise_completed": false,
+        "student_record_persistence_verified": false,
+        "cold_reopen": {"verified": false, "reason": "No exercise or progress artifact was created or inspected."}
+      },
+      "captures": {
+        "retained": 7,
+        "session": "sessions/algeblaster/captures",
+        "published_figures": [
+          "ui.alge-blaster.lesson-example",
+          "ui.alge-blaster.subject-menu",
+          "ui.alge-blaster.activity-menu"
+        ]
+      }
+    }
+  ],
+  "baseline_qualification": {
+    "kind": "smoke-tested stopped session images",
+    "clean_install_state_preserved": false,
+    "note": "Five new baselines stopped after their capture sessions. None contains a synthetic document saved by this campaign. The Alge-Blaster Plus session entered a synthetic first name whose on-disk persistence was not verified. The Backup Pro image retains the unused C:\\BACKUP staging copy left by the earlier raw-copy attempt. Print Magic reused the 002 baseline without change and created no new baseline.",
+    "baselines": [
+      {
+        "baseline": "applib-003-solitaire-20261215",
+        "parent": "applib-001-host-desk305-20261128",
+        "image_sha256": "d51964cd1babdbcf08b70801f352fcb6e2e52b2b3cd441e8c991633f05a8df08",
+        "directory": "C:\\SOL",
+        "files": 25,
+        "bytes": 540699,
+        "session_notes": "Installed program tree; no document saved.",
+        "manifest": "baselines/applib-003-solitaire-20261215/baseline-manifest.json",
+        "manifest_published": false
+      },
+      {
+        "baseline": "applib-003-musicstudio-20261215",
+        "parent": "applib-001-host-desk305-20261128",
+        "image_sha256": "54d573f45f3f0f02835b8f9985b115f39d120d97170029fbdb952b78ebc01f85",
+        "directory": "C:\\MUSIC",
+        "files": 43,
+        "bytes": 708569,
+        "session_notes": "Bundled sample songs present; BOSSA.MSS opened, not edited.",
+        "manifest": "baselines/applib-003-musicstudio-20261215/baseline-manifest.json",
+        "manifest_published": false
+      },
+      {
+        "baseline": "applib-003-instantpages-20261215",
+        "parent": "applib-001-host-desk305-20261128",
+        "image_sha256": "78067c0fb084f8a75f2d0bf2e3ac95d47199fad66c0109b02b8b5b1005b0297d",
+        "directory": "C:\\IPAGES",
+        "root_files": 43,
+        "root_bytes": 446882,
+        "session_notes": "Template subdirectories present; total tree not enumerated in public receipts.",
+        "manifest": "baselines/applib-003-instantpages-20261215/baseline-manifest.json",
+        "manifest_published": false
+      },
+      {
+        "baseline": "applib-003-backuppro-20261215",
+        "parent": "applib-001-host-desk305-20261128",
+        "image_sha256": "62b446dca016c6ed0b1e57a61852c27628417e84d49f2cf7328c1700e2e4e90b",
+        "directory": "C:\\BP",
+        "session_notes": "Vendor-installed tree present; unused C:\\BACKUP staging copy from earlier raw-copy attempt also present; no backup artifact.",
+        "manifest": "baselines/applib-003-backuppro-20261215/baseline-manifest.json",
+        "manifest_published": false
+      },
+      {
+        "baseline": "applib-003-algeblaster-20261215",
+        "parent": "applib-001-host-desk305-20261128",
+        "image_sha256": "426c8d2feb45f80b3bfd370fb5d5b97e4e0c45efa4d0a8e0248a5ce85e6f8c3a",
+        "directory": "C:\\ALGE",
+        "files": 123,
+        "bytes": 795169,
+        "session_notes": "Synthetic first name ALEX entered; student-record persistence not verified; no exercise completed.",
+        "manifest": "baselines/applib-003-algeblaster-20261215/baseline-manifest.json",
+        "manifest_published": false
+      }
+    ],
+    "reused_baseline": {
+      "baseline": "applib-002-printmagic-20261128",
+      "image_sha256_before": "2d96a7a40b3151b473c4150dd6b8eb8b13a923af1cce2ce5d1e022e49fb9f5e5",
+      "image_sha256_after": "2d96a7a40b3151b473c4150dd6b8eb8b13a923af1cce2ce5d1e022e49fb9f5e5",
+      "new_baseline_created": false
+    }
+  },
+  "published_figures": [
+    "ui.print-magic.text-card",
+    "ui.print-magic.file-menu",
+    "ui.print-magic.graphic-picker",
+    "ui.solitaire-poker.solitaire-deal",
+    "ui.solitaire-poker.game-menu",
+    "ui.solitaire-poker.poker-hand",
+    "ui.music-studio-3.bossa-score",
+    "ui.music-studio-3.file-menu",
+    "ui.instant-pages.invoice-template",
+    "ui.instant-pages.draw-menu",
+    "ui.backup-pro.main-window",
+    "ui.backup-pro.backup-menu",
+    "ui.backup-pro.options-menu",
+    "ui.alge-blaster.lesson-example",
+    "ui.alge-blaster.subject-menu",
+    "ui.alge-blaster.activity-menu"
+  ]
+}
