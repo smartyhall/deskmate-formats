@@ -3476,6 +3476,22 @@
       "height": 480,
       "origin": "documentary-software-ui-capture",
       "rights_note": "Historical UI documentation under the operator's 2026-11-21 documentary-image authorization. Original interface: Tandy Corporation. Original vendor rights are retained. Captured in the campaign's own emulated guest with synthetic test records and the shipped CARMAINT example after the mandatory mouse-readiness preflight."
+    },
+    {
+      "id": "ui.dos.dialog-input-001.copy-procedure",
+      "path": "dialog-input-001/ui.dos.dialog-input-001.copy-procedure.png",
+      "source_id": "deskmate-visual-dialog-input-001-copy-procedure",
+      "caption": "MS-DOS 5.00 output of the shared delete-then-copy procedure. The destination is removed if present, COPY runs only when it is absent, and the exact line DESKMATE-COPY-OK confirms the result. No overwrite prompt or extra confirmation keystroke appears.",
+      "alt": "MS-DOS 5.00 prompt showing conditional delete and COPY commands, one file copied, and the exact marker line DESKMATE-COPY-OK.",
+      "page_id": "research.dialog-input-001",
+      "section_heading": "DOS copy procedure",
+      "sha256": "43dd4265eceb58b5e43715da8942df2d719c68ac30335ff80debfa600a5c1434",
+      "source_sha256": "43dd4265eceb58b5e43715da8942df2d719c68ac30335ff80debfa600a5c1434",
+      "size": 18162,
+      "width": 720,
+      "height": 400,
+      "origin": "documentary-software-ui-capture",
+      "rights_note": "Historical UI documentation under the operator's 2026-11-21 documentary-image authorization. Original interface: Tandy Corporation and MS-DOS. Original vendor rights are retained. Captured in the campaign's own emulated guest with synthetic test records after the mandatory mouse-readiness preflight."
     }
   ]
 }

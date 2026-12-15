@@ -27,6 +27,7 @@ sys.path.insert(0, str(TOOLS / 'experimental'))
 from deskmate_formats.automation.client import Client  # noqa: E402
 from deskmate_formats.automation.pointer import (  # noqa: E402
     MemoryMouseOracle, Pointer, PointerError)
+import dos_copy  # noqa: E402
 from deskmate_formats.lab import launch as lab_launch  # noqa: E402
 from deskmate_formats.lab import launcher as lab_launcher  # noqa: E402
 from deskmate_formats.lab import resources as lab_resources  # noqa: E402
@@ -202,6 +203,13 @@ def replay(machine, actions, shots, port):
                 records.append({'label': action[1], 'mouse': check})
                 if not check['ok']:
                     raise RuntimeError(f'session mouse readiness failed: {check}')
+            elif kind == 'copycheck':
+                text = client.text() or {}
+                check = dos_copy.copy_check(text.get('lines', []), tag=action[1])
+                records.append({'label': action[2], 'copy_check': check,
+                                'ms': client.status()['ms']})
+                if not check['ok']:
+                    raise RuntimeError(f'copy marker check {action[2]} failed: {check}')
             elif kind == 'shot':
                 label = action[1]
                 observation, png = client.observe(framebuffer=True)

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "campaign": "dialog-input-001",
   "as_of": "2026-12-15",
-  "purpose": "Establish keyboard-only Filer Find and Sort sequences, distinguish disabled controls and prerequisite selection from input-delivery failure, map field-dependent Value controls, and classify the mouse-wheel observation.",
+  "purpose": "Establish keyboard-only Filer Find and Sort sequences, distinguish disabled controls and prerequisite selection from input-delivery failure, map field-dependent Value controls, classify the mouse-wheel observation, and replace blind post-COPY confirmation keystrokes with a verified DOS copy procedure.",
   "authorization": {
     "source": "operator, DIALOG-INPUT-001 campaign instruction, 2026-12-15",
     "scope": "campaign registration, reservations, the existing mouse-ready baseline, native experimentation, troubleshooting, retries, verified release",
@@ -211,6 +211,23 @@
         "shutdown": "verified",
         "release": "released"
       }
+    },
+    {
+      "trial": "probe-copy-procedure",
+      "attempt": "probe-copy-procedure-20261215T074836Z-698863",
+      "reservation": "res-c657fcfed172",
+      "dos_version": "MS-DOS Version 5.00",
+      "action": "delete destination if present; conditional COPY only when absent; exact marker check; DIR and offline SHA-256 comparison",
+      "markers": [
+        "DESKMATE-COPY-OK"
+      ],
+      "saved_sha256": "cf6c6bb627353566c0df74638c4848614564cfca234260e6a264d90ff57a3942",
+      "saved_matches_candidate": true,
+      "emulated_guest_ms": 65831,
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      }
     }
   ],
   "failed_attempts": [
@@ -251,8 +268,47 @@
         "shutdown": "verified",
         "release": "released"
       }
+    },
+    {
+      "trial": "probe-copy-procedure (first attempt)",
+      "attempt": "probe-copy-procedure-20261215T074528Z-669342",
+      "reservation": "res-197074170e6f",
+      "reason": "wait after COPY was too short; typing the next command while floppy I/O was busy lost characters and produced IF NOT EXIST C:-COPY-MISSING and Bad command or file name; the copied bytes nevertheless matched the candidate",
+      "saved_sha256": "cf6c6bb627353566c0df74638c4848614564cfca234260e6a264d90ff57a3942",
+      "saved_matches_candidate": true,
+      "emulated_guest_ms": 61931,
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      }
     }
   ],
+  "copy_procedure": {
+    "defect": "FR-01D and earlier harnesses sent Y followed by Enter after COPY as if DOS 5.00 prompted before overwriting; it does not, so Y became an extra command at the DOS prompt",
+    "shared_helper": "tools/experimental/dos_copy.py",
+    "procedure": [
+      "IF EXIST dest DEL dest",
+      "IF EXIST dest ECHO DESKMATE-COPY-DELETE-FAILED",
+      "IF NOT EXIST dest COPY source dest",
+      "IF NOT EXIST dest ECHO DESKMATE-COPY-MISSING",
+      "IF EXIST dest ECHO DESKMATE-COPY-OK"
+    ],
+    "verification": "require the exact success marker line, reject failure markers and Bad command or file name, then compare the extracted file SHA-256 with the candidate",
+    "dos_version_verified": "MS-DOS Version 5.00",
+    "version_specific_switches": "none; no /Y, XCOPY or MOVE",
+    "other_unconditional_confirmations": "none found in the automation; tools/telecom_lab/serial_files.py uses device COPY with read-only preflight and explicit --recover-guests, not a blind Y/N response",
+    "harnesses_updated": [
+      "experiments/dialog-input-001/probe.py",
+      "experiments/fr01-filer-lifecycle/run_trial.py",
+      "experiments/fr01b-filer-writer-expansion/run_trial.py",
+      "experiments/fr01b-filer-writer-expansion/preflight.py",
+      "experiments/fr01c-filer-index-boundaries/run_trial.py",
+      "experiments/fr01c-filer-index-boundaries/preflight.py",
+      "experiments/fr01d-filer-index-allocation/run_trial.py",
+      "experiments/fr01d-filer-index-allocation/find_trial.py"
+    ],
+    "historical_evidence_unchanged": true
+  },
   "mouse_wheel": {
     "operator_observation": "Fields selector scrolls with the mouse wheel in DOSBox-X on macOS with the installed DOS mouse driver",
     "laboratory_result": "no wheel event can be injected through the supported 86Box automation socket; the Fields selector scrolls with arrow keys",
@@ -298,13 +354,16 @@
     "The Value control is field-specific in width and edit mask; the CARMAINT N field accepted letters in this dialog.",
     "The Fields selector scrolls with arrow keys; PageUp/PageDown did not scroll it in this test.",
     "The mouse-wheel observation is best explained by DOSBox-X wheel-to-key conversion, not by the 1991 driver or DeskMate wheel support.",
-    "The launcher ticket argument bug is fixed in source with a regression test; the installed controller remains at its reviewed digest."
+    "The launcher ticket argument bug is fixed in source with a regression test; the installed controller remains at its reviewed digest.",
+    "MS-DOS 5.00 COPY replaces an existing file without a prompt; the blind Y after COPY was an extraneous command. The shared delete-then-copy helper avoids overwrite prompts and checks explicit markers plus offline bytes.",
+    "The copy action builder must wait long enough after COPY: typing while floppy I/O is busy can overflow the BIOS keyboard buffer and corrupt the next command."
   ],
   "limitations": [
     "One host, one 86Box automation build, one installed controller and one mouse-ready base.",
     "The operator's DOSBox-X observation was not reproduced on macOS; the configuration difference is recorded.",
     "The CARMAINT N field did not reject letters; no numeric-only behavior is claimed.",
     "PageUp and PageDown did not scroll the Fields selector in this test.",
+    "The copy procedure was exercised on MS-DOS 5.00 only; a prompt-enabled DOS version was not available for a direct live comparison.",
     "The installed controller was not redeployed; the source fix was not exercised against the installed build.",
     "One reservation remains uncertain and is retained without attestation or recovery.",
     "No independent reproduction by another party; no full test suite was run."

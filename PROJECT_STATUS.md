@@ -18,7 +18,12 @@ DeskMate wheel API; the 86Box base uses a standard PS/2 mouse and the
 automation protocol has no wheel command. The launcher ticket argument bug is
 fixed in source with a regression test, but the installed controller was not
 redeployed. One reservation remains uncertain and is retained without
-attestation or recovery. See the [reusable keyboard procedure](docs/research/deskmate-dialog-keyboard-procedure.md).
+attestation or recovery. A follow-up correction replaced the unconditional
+`Y` after `COPY` in all floppy-copy harnesses with a shared delete-then-copy
+helper. On MS-DOS 5.00 the cleaned copy sequence produced `DESKMATE-COPY-OK`,
+showed 8,192 bytes in `DIR`, and left the candidate SHA-256 unchanged; older
+FR-01D evidence is unchanged. See the [reusable keyboard procedure](docs/research/deskmate-dialog-keyboard-procedure.md)
+and the [copy procedure](docs/research/graphical-automation-runbook.md#11-dos-file-copies-and-confirmation-prompts).
 
 ## Draw CI selection requalified — 2026-12-14
 

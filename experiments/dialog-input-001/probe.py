@@ -15,6 +15,7 @@ import sys
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import session  # noqa: E402
+import dos_copy  # noqa: E402
 
 FIX = session.FIXTURES
 F7 = session  # concise alias for constants
@@ -42,8 +43,9 @@ def boot_and_open(candidate):
     return [
         ('step', 22000), ('type', 'VER\n'), ('step', 600), ('shot', 'dos'),
         ('floppy', 0, None), ('step', 600),
-        ('type', 'COPY A:\\QRECORD.FIL C:\\DESKMATE\\QRECORD.FIL\n'),
-        ('step', 900), ('type', 'Y\n'), ('step', 1800), ('shot', 'copied'),
+    ] + dos_copy.replace_actions(
+        r'A:\QRECORD.FIL', r'C:\DESKMATE\QRECORD.FIL', shot='copied') + [
+        ('copycheck', None, 'copy-verified'),
         ('type', 'CD \\DESKMATE\n'), ('step', 300),
         ('type', 'MDIAG\n'), ('step', 900), ('mousecheck', 'session-preflight'),
         ('type', 'DESK FILER\n'), ('step', 6000),
@@ -72,8 +74,8 @@ def boot_existing(name):
     return [
         ('step', 22000), ('type', 'VER\n'), ('step', 600), ('shot', 'dos'),
         ('type', 'CD \\DESKMATE\n'), ('step', 300),
-        ('type', f'COPY {name} QRECORD.FIL\n'), ('step', 900),
-        ('type', 'Y\n'), ('step', 1800), ('shot', 'copied'),
+    ] + dos_copy.replace_actions(name, 'QRECORD.FIL', shot='copied') + [
+        ('copycheck', None, 'copy-verified'),
         ('type', 'MDIAG\n'), ('step', 900), ('mousecheck', 'session-preflight'),
         ('type', 'DESK FILER\n'), ('step', 6000),
         ('tap', session.DOWN), ('step', 200), ('tap', session.ENTER),
@@ -105,6 +107,21 @@ def reopen_find():
 
 
 TRIALS = {
+    # Verify the confirmation-free DOS copy replaces an existing base file,
+    # prints its marker, and leaves the copied bytes intact.
+    'probe-copy-procedure': {
+        'candidate': 'qrecord-native-group-21-20261214.fil',
+        'extract': True,
+        'actions': lambda: [
+            ('step', 22000), ('type', 'VER\n'), ('step', 600), ('shot', 'dos'),
+            ('floppy', 0, None), ('step', 600),
+        ] + dos_copy.replace_actions(
+            r'A:\QRECORD.FIL', r'C:\DESKMATE\QRECORD.FIL', shot='copied') + [
+            ('copycheck', None, 'copy-verified'),
+            ('type', 'DIR C:\\DESKMATE\\QRECORD.FIL\n'), ('step', 900),
+            ('shot', 'dir'),
+        ],
+    },
     # Add one record to the empty shipped CARMAINT so Find becomes available.
     'probe-carmaint-add': {
         'extract': True,

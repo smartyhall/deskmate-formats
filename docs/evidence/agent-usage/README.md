@@ -44,6 +44,19 @@ The initial supplemental receipt contract (schema version 1) includes:
   controller was not redeployed. One reservation remains uncertain and is
   retained without attestation or recovery. Token, credit and allowance figures
   remain unknown and absent rather than inferred.
+- [DIALOG-INPUT-001 copy procedure correction](freebuff-dialog-input-001-20261215-copy-procedure.json)
+  — follow-up receipt for the [same campaign](../../research/dialog-input-001-20261215.md#dos-copy-procedure).
+  MS-DOS 5.00 `COPY` overwrites without prompting, so the old unconditional
+  `Y` after `COPY` became an extra DOS command. A shared delete-then-copy
+  helper now uses only built-in DOS commands, requires an exact success marker,
+  rejects failure and bad-command lines, and compares the extracted bytes.
+  Measurements are two cited native sessions (one successful clean check and
+  one retained calibration failure) totaling 127,762 ms of recorded guest
+  time, 13 focused copy tests, and one additional published capture; all
+  floppy-copy experiment harnesses use the shared helper. The older FR-01D
+  receipts, screenshots and reports are unchanged. The procedure was tested on
+  MS-DOS 5.00 only. Token, credit and allowance figures remain unknown and
+  absent rather than inferred.
 - [Draw CI selection requalification](freebuff-ci-opt-005-20261214-requalification.json)
   — receipt for the [CI-OPT-005 campaign](../../research/ci-opt-005-draw-requalification-20261214.md).
   A disposable stacked draft pull request carries one comment-only Draw change

@@ -36,6 +36,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'src'))
 sys.path.insert(0, str(ROOT / 'tools'))
+sys.path.insert(0, str(ROOT / 'tools' / 'experimental'))
 
 _spec = importlib.util.spec_from_file_location(
     'fr01c_run_trial', Path(__file__).with_name('run_trial.py'))
@@ -45,6 +46,7 @@ fr01 = campaign.fr01
 from deskmate_formats.automation.client import Client  # noqa: E402
 from deskmate_formats.automation.pointer import (  # noqa: E402
     MemoryMouseOracle, Pointer, PointerError)
+import dos_copy  # noqa: E402
 
 MDIAG_SHA256 = campaign.MDIAG_SHA256
 EVIDENCE = campaign.NATIVE / 'preflight'
@@ -70,8 +72,10 @@ def patch_actions(image):
     return [
         ('step', 22000), ('type', 'VER\n'), ('step', 600), ('shot', 'dos'),
         ('floppy', 0, str(image)), ('step', 600),
-        ('type', 'COPY A:\\MDIAG.COM C:\\DOS\\MDIAG.COM\n'), ('step', 900),
-        ('type', 'COPY C:\\AUTOEXEC.BAT C:\\AUTOEXEC.ORI\n'), ('step', 700),
+    ] + dos_copy.replace_actions(
+        r'A:\MDIAG.COM', r'C:\DOS\MDIAG.COM', tag='MDIAG') \
+      + dos_copy.replace_actions(
+        r'C:\AUTOEXEC.BAT', r'C:\AUTOEXEC.ORI', tag='AUTOEXEC') + [
         ('type', 'ECHO MOUSE>>C:\\AUTOEXEC.BAT\n'), ('step', 700),
         ('type', 'TYPE C:\\AUTOEXEC.BAT\n'), ('step', 900), ('shot', 'autoexec'),
         ('type', 'VER\n'), ('step', 400), ('shot', 'patched'),

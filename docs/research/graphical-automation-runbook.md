@@ -442,3 +442,53 @@ As...`, `Delete...`, `Setup Printer...`, `Print`, `Exit` (accelerator `Esc`) and
 as text bands; measure them from a fresh frame before using them. Treat Print
 Magic's editor and menu pointer paths as unresolved and use keyboard
 navigation.
+
+## 11. DOS file copies and confirmation prompts
+
+Do not send a confirmation keystroke after ``COPY`` unless the guest has
+actually displayed an overwrite prompt. The laboratory base reports
+``MS-DOS Version 5.00``: its ``COPY`` replaces an existing file without asking,
+so a queued ``Y`` followed by Enter becomes a separate command at the DOS
+prompt. Later DOS versions may prompt before overwriting, where a blind ``Y``
+could answer the wrong prompt.
+
+Use the shared helper ``tools/experimental/dos_copy.py`` instead of writing a
+new ``COPY`` action list. It uses only built-in DOS commands and is not tied to
+a version-specific switch such as ``/Y``:
+
+```text
+IF EXIST dest DEL dest
+IF EXIST dest ECHO DESKMATE-COPY-DELETE-FAILED
+IF NOT EXIST dest COPY source dest
+IF NOT EXIST dest ECHO DESKMATE-COPY-MISSING
+IF EXIST dest ECHO DESKMATE-COPY-OK
+```
+
+``replace_commands`` returns those lines; ``replace_actions`` wraps them as
+``type`` and ``step`` actions for the existing replay loops, with an optional
+``shot``. Always verify the copy: require the exact success marker line from
+``Client.text()['lines']`` with ``copy_check`` or ``copy_succeeded``, reject
+``DESKMATE-COPY-MISSING``, ``DESKMATE-COPY-DELETE-FAILED`` and
+``Bad command or file name``, and compare the extracted file's SHA-256 with the
+source after the guest stops. The DIALOG-INPUT harness uses the ``copycheck``
+action for the in-session check.
+
+The conditional ``COPY`` cannot block on an overwrite prompt because it runs
+only when the destination is absent. If the destination cannot be deleted, the
+marker records that failure and ``COPY`` is skipped. A successful copy also
+sets ``DESKMATE-COPY-OK``; an echoed command line alone is not success.
+
+Do not type the next command while floppy I/O from ``COPY`` is still busy. A
+short delay overflowed the guest BIOS keyboard buffer in a DIALOG-INPUT trial:
+the middle of the next line was lost and DOS displayed ``IF NOT EXIST
+C:-COPY-MISSING`` and ``Bad command or file name``. ``replace_actions`` waits
+5,000 ms after the ``COPY`` line by default (``copy_step_ms``); keep that wait
+or use a longer one when the floppy is slow. The first broken trial copied the
+right bytes but showed the corrupted line; the marker check now rejects
+`Bad command or file name`.
+
+Historical FR-01D evidence is unchanged. The FR-01 and FR-01B/C/D harnesses and
+the DIALOG-INPUT probes now call the shared helper for future replays. The
+earlier unconditional Y pattern was found only in those copy sequences; the
+serial file transfer tool uses device ``COPY`` with a read-only preflight and an
+explicit recovery option, not a blind confirmation.
