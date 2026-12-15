@@ -808,3 +808,5 @@ measure in this section, and the conservative fallback covers them.
 Nothing is merged. Branch protection, required check configuration and merge
 authority are unchanged, and the integration decision stays with the independent
 reviewer.
+
+Revalidated after the Archival Research 009 integration; the documentation closure includes the new archival-research test reader while the selection tiers and contract checks stay in force.
