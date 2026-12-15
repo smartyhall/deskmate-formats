@@ -77,8 +77,9 @@ The initial supplemental receipt contract (schema version 1) includes:
   trial launches on a mouse-ready base: a group fills to 41 tuples and the second
   index page appears at the 165th record. Measurements are sixteen growth
   controls, four writer candidates and one Records-menu contract probe, two
-  preflight sessions, twenty-three launches and twenty-three released reservations
-  with none held, 2,385,740 ms of emulated guest time, fifteen byte-identical
+  preflight sessions, twenty-five launches and twenty-five released reservations
+  with none held: 23 measured sessions with 2,385,740 ms plus two unsuccessful
+  reopening attempts with 120,746 ms, totaling 2,506,486 ms of emulated guest time, fifteen byte-identical
   reproductions of sixteen native control saves, four natively accepted writer
   candidates (two of them navigated across the boundaries, saved, reopened and
   counted unchanged), six fixtures, two captures, 33 writer tests, 16 writer-bound
@@ -108,6 +109,26 @@ The initial supplemental receipt contract (schema version 1) includes:
   its exact digest, navigation used the Records menu only, and the first pair of
   acceptance receipts is retained privately. Token, credit and allowance figures
   remain unknown and absent rather than inferred.
+- [FR-01D sorted routed-index allocation startup](freebuff-format-fr01d-filer-index-allocation-20261214-startup.json),
+  [completion](freebuff-format-fr01d-filer-index-allocation-20261214-completion.json)
+  and [review corrections](freebuff-format-fr01d-filer-index-allocation-20261215-review-corrections.json)
+  — receipts for the [measured sorted index allocation](../../research/filer-index-allocation-20261214.md).
+  The campaign refuted the claim that a declared DATA sort ordinal alone causes
+  20-tuple grouping: saved layouts at 2–41 tuples remain one group, 42 saves as
+  20/22, 62 as 20/20/22, 82 as 20/20/20/22 and 102 adds a second index page. The
+  saved split states are distinguished from the inferred allocation account, and
+  the prefix control is recorded as containing F7Q9 plus PRE00–PRE18 in group 0.
+  Measurements are 33 recorded launches and 33 released reservations with none
+  held: 30 measured sessions at 2,962,024 ms plus the 31,759 ms readiness session,
+  totaling 2,993,783 ms of recorded guest time; two harness failures have guest
+  time unknown, not zero. FR-01C and FR-01D together recorded 25 + 33 = 58 launches
+  and 2,506,486 + 2,993,783 = 5,500,269 ms of recorded guest time. Four native
+  saves, two captures, six sorted-profile tests and the writer DBCOLS guard are
+  published. The review correction integrated `origin/main` (CI-OPT-005) and added
+  the missing evidence, report and test sidecars. Recorded limits: one host, one
+  schema and one declared ordinal; Sort and conditional Find remain blocked at
+  input; the 102-record Count message box rendered empty. Token, credit and
+  allowance figures remain unknown and absent rather than inferred.
 - [Portable test origin isolation](freebuff-ci-opt-004-20261213-completion.json)
   — receipt for the [CI-OPT-004 campaign](../../research/ci-opt-004-test-isolation-20261213.md).
   Two demonstrated portable-test infrastructure deficiencies are corrected: ten test

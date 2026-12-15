@@ -283,6 +283,9 @@ def _groups(data, index_pages):
 
 def _columns(data, table):
     """Read the measured DBCOLS definitions for one table, by declared position."""
+    _refuse(table['columns'] >= 5, 'unsupported_schema',
+            'DBCOLS declares fewer than the five measured schema fields '
+            '(name, owner, position, width, kind)')
     rows = []
     for page in _chain(data, table['data_page']):
         page_rows, _ = _page_rows(data, page, table['columns'])
