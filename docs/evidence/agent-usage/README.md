@@ -32,6 +32,20 @@ The initial supplemental receipt contract (schema version 1) includes:
 
 ## Receipts
 
+- [Draw CI selection requalification](freebuff-ci-opt-005-20261214-requalification.json)
+  — receipt for the [CI-OPT-005 campaign](../../research/ci-opt-005-draw-requalification-20261214.md).
+  A disposable stacked draft pull request carries one comment-only Draw change
+  against the campaign branch, and its ordinary pull-request workflow classifies
+  a `format-isolated` `draw` diff and runs the validated 27 of 174 module closure
+  in all four required contexts: 629 tests each, 31 deployment-script tests, and
+  REUSE, build, wheel install, import/CLI, Ruff and the repository audit green.
+  `tools/check_test_origins.py` reports an `installed` origin for the 174-module
+  inventory and for the reported `test_input_delivery` then `test_preservation`
+  order against a wheel built from the campaign head. The activation record cites
+  pull request #292 and run 49225094455; the withdrawn 2026-12-13 record is kept
+  with a restored marker. Limitation recorded: the exact empty in-process CLI
+  capture named by the withdrawal was not reproduced on this host. No laboratory
+  work, no emulator, no workflow dispatch and no paid review.
 - [FR-01C index boundaries startup](freebuff-format-fr01c-filer-index-boundaries-20261214-startup.json)
   and [completion](freebuff-format-fr01c-filer-index-boundaries-20261214-completion.json)
   — receipts for the [measured Filer index boundaries](../../research/filer-index-boundaries-20261214.md).
