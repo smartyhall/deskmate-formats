@@ -44,7 +44,10 @@ module to any test automatically adds that test to the group's selection.
 
 For `documentation-metadata`, "inert" is measured, not assumed. A docs JSON file
 whose path or file name appears in `src/`, `tools/`, the site build scripts or a
-workflow — including concatenated strings, f-string filename templates, docs
+workflow — including wildcard filename patterns without an explicit `.json`
+extension (such as `report-*` or `archival-*`), repository-root directory
+enumeration (`os.walk`, `os.listdir`, `os.scandir`, `Path.iterdir`) even without a
+filename pattern, concatenated strings, f-string filename templates, docs
 directory or root-JSON scans, and computed or dynamic paths — runs the full suite
 and is not reduced; for example `docs/research/format-readiness-matrix.json`,
 `docs/research/campaign-inventory.json` and the CI evidence files cited by

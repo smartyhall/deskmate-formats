@@ -209,6 +209,23 @@ class EmissionTests(unittest.TestCase):
                 self.assertEqual(manifest["selection"]["mode"], FULL)
                 self.assertEqual(problems(manifest), [])
 
+    def test_documentation_metadata_pattern_can_match_json(self):
+        for pattern in (
+            "report-*",
+            "archival-*",
+            "report-*.json",
+            "*.JSON",
+            "report-?.json",
+            "*.md",
+            "report-*.md",
+            "report-?.txt",
+        ):
+            with self.subTest(pattern=pattern):
+                self.assertEqual(
+                    ci_scope._pattern_can_match_json(pattern),
+                    pattern not in {"*.md", "report-*.md", "report-?.txt"},
+                )
+
     def test_documentation_metadata_indirect_consumers_fall_back(self):
         cases = (
             (
@@ -235,12 +252,72 @@ class EmissionTests(unittest.TestCase):
                 {"docs/research/any.json": True},
             ),
             (
+                "wildcard filename without explicit extension",
+                'from pathlib import Path\n'
+                'for p in Path("docs/research").glob("report-*"):\n'
+                '    pass\n',
+                {
+                    "docs/research/report-2026.json": True,
+                    "docs/research/other.json": False,
+                },
+            ),
+            (
+                "archival wildcard without explicit extension",
+                'from pathlib import Path\n'
+                'for p in Path("docs/research").glob("archival-*"):\n'
+                '    pass\n',
+                {
+                    "docs/research/archival-research-009-reconciliation.json": True,
+                    "docs/research/other.json": False,
+                },
+            ),
+            (
+                "markdown-only wildcard does not consume JSON",
+                'from pathlib import Path\n'
+                'for p in Path("docs/research").glob("*.md"):\n'
+                '    pass\n',
+                {"docs/research/any.json": False},
+            ),
+            (
                 "root JSON scan",
                 'from pathlib import Path\n'
                 'ROOT = Path(__file__).resolve().parents[1]\n'
                 'for p in ROOT.rglob("*.json"):\n'
                 '    pass\n',
                 {"docs/evidence/other.json": True},
+            ),
+            (
+                "root os.walk enumeration",
+                'import os\n'
+                'from pathlib import Path\n'
+                'ROOT = Path(__file__).resolve().parents[1]\n'
+                'for current, dirs, files in os.walk(ROOT):\n'
+                '    pass\n',
+                {"docs/research/any.json": True},
+            ),
+            (
+                "root os.listdir enumeration",
+                'import os\n'
+                'from pathlib import Path\n'
+                'ROOT = Path(__file__).resolve().parents[1]\n'
+                'for name in os.listdir(ROOT):\n'
+                '    pass\n',
+                {"docs/evidence/any.json": True},
+            ),
+            (
+                "implicit-root os.listdir enumeration",
+                'import os\n'
+                'for name in os.listdir():\n'
+                '    pass\n',
+                {"docs/research/any.json": True},
+            ),
+            (
+                "root Path.iterdir enumeration",
+                'from pathlib import Path\n'
+                'ROOT = Path(__file__).resolve().parents[1]\n'
+                'for p in ROOT.iterdir():\n'
+                '    pass\n',
+                {"docs/research/any.json": True},
             ),
             (
                 "unknown computed filename",

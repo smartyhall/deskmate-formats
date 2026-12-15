@@ -756,9 +756,18 @@ def _root_reference(
 def _pattern_can_match_json(pattern: str) -> bool:
     if "json" in pattern.lower():
         return True
-    if any(character in pattern for character in "*?["):
-        return fnmatch.fnmatchcase("probe.json", pattern)
-    return False
+    if not any(character in pattern for character in "*?["):
+        return False
+    # A wildcard can select JSON files without spelling "json": "report-*"
+    # matches "report-1.json" and "archival-*" matches archival JSON names.
+    # Treat it as potentially JSON unless the literal tail fixes a different
+    # file extension.
+    tail = re.split(r"[*?\[]", pattern)[-1]
+    if "." in tail:
+        extension = tail.rsplit(".", 1)[1].lower()
+        if extension and all(character.isalnum() for character in extension):
+            return "json".endswith(extension)
+    return True
 
 
 def _normalise_relative(pattern: str) -> str:
@@ -817,14 +826,20 @@ def _python_rules(path: Path) -> list[tuple[str, str | None]]:
             if name in _SCAN_CALLS:
                 receiver_node: ast.expr | None = None
                 pattern_node: ast.expr | None = None
+                implicit_root = False
                 if isinstance(function, ast.Attribute):
                     receiver_node = function.value
                     if (
                         isinstance(receiver_node, ast.Name)
                         and receiver_node.id == "os"
-                        and node.args
                     ):
-                        receiver_node = node.args[0]
+                        if node.args:
+                            receiver_node = node.args[0]
+                        else:
+                            # listdir() and scandir() default to the current
+                            # directory, which is the checkout root in CI.
+                            receiver_node = None
+                            implicit_root = True
                         pattern_node = None
                     elif node.args and name in {"glob", "rglob", "iglob"}:
                         pattern_node = node.args[0]
@@ -855,13 +870,17 @@ def _python_rules(path: Path) -> list[tuple[str, str | None]]:
                         )
                         if _pattern_can_match_json(candidate_pattern):
                             rules.append((prefix, candidate_pattern))
-                elif pattern is not None and "json" in pattern.lower() and _root_reference(receiver_node, values):
-                    rules.append(("docs", None))
                 elif (
-                    pattern is not None
-                    and _pattern_can_match_json(pattern)
-                    and _root_reference(receiver_node, values)
+                    (implicit_root or _root_reference(receiver_node, values))
+                    and (
+                        pattern is None
+                        or "json" in pattern.lower()
+                        or _pattern_can_match_json(pattern)
+                    )
                 ):
+                    # Repository-root enumeration can reach docs JSON even when
+                    # no filename pattern is given (os.walk, os.listdir,
+                    # os.scandir, Path.iterdir).
                     rules.append(("docs", None))
         tokens = _path_tokens(node, values)
         rules.extend(_rules_from_tokens(tokens))
@@ -889,11 +908,11 @@ def _tooling_rules(root: Path | str) -> tuple[tuple[str, str | None], ...]:
     base = Path(root)
     rules: set[tuple[str, str | None]] = set()
     for relative, text in _tooling_texts(root):
-        lower = text.lower()
-        if "docs" not in text and not (
-            "json" in lower and any(
-                token in text for token in (_SCAN_CALLS | {"glob.", "walk("})
-            )
+        # Parse files that mention docs or perform directory enumeration even
+        # without naming docs or JSON, because a repository-root scan can reach
+        # docs JSON through os.walk/os.listdir/Path.iterdir.
+        if "docs" not in text and not any(
+            token in text for token in (_SCAN_CALLS | {"glob.", "walk("})
         ):
             continue
         if relative.endswith(".py"):
