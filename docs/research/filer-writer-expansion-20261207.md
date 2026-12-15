@@ -509,7 +509,7 @@ profile check or refusal changed, and `deskmate_formats.database` and
 | C3 root and secondary page references | **measured**: chain word and directory ordinal |
 | C4 exact split threshold | **bounded**: 3 rows one page, 175 rows two; 20-tuple rule predicts 81 |
 | C5 ordering or length effect on the split | **unperformed** |
-| D1 record IDs above 255 in Filer | **unperformed**; container-level answer cited from FR-03 |
+| D1 Filer record identifiers beyond the one-byte row framing (the 241st record would need identifier 256) | **unperformed**; container-level answer cited from FR-03 |
 | D2 G22 numeric schema | **unperformed** |
 | D3 cross-version | **unperformed** |
 
@@ -630,4 +630,5 @@ evidence capture, verified shutdown and authorized release — is
 [`fr01b-requalification-20261213.md`](fr01b-requalification-20261213.md).
 A successful run would establish policy-compliant native acceptance for the four
 append shapes; it would not establish the 81-row second-page threshold,
-conditional Find, G22, identifiers above 255 or cross-version behaviour.
+conditional Find, G22, Filer record identifiers beyond the one-byte row framing or
+cross-version behaviour.

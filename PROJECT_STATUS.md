@@ -1,5 +1,49 @@
 # Project status — DeskMate formats
 
+## Draw CI selection requalified — 2026-12-14
+
+The [CI-OPT-005 campaign](docs/research/ci-opt-005-draw-requalification-20261214.md)
+requalified the `draw` format group's reduced CI selection on hosted runners after
+the 2026-12-13 withdrawal. A disposable stacked draft pull request
+([#292](https://github.com/smartyhall/deskmate-formats/pull/292)) carries one
+comment-only change to `src/deskmate_formats/draw.py` against the campaign branch,
+so the ordinary pull-request workflow classified a `format-isolated` `draw` diff:
+27 of 174 portable modules selected, 147 omitted, `629` tests in each of the four
+required contexts (Ubuntu and Windows, Python 3.13 and 3.14), 31 deployment-script
+tests, and REUSE, build, wheel install, import/CLI, Ruff and the repository audit
+green in all four. The full-inventory step was skipped in every context, which is
+the reduction under test.
+
+The failed 2026-12-13 qualification was withdrawn because the closure broke at the
+merged head, not because a Draw test was wrong. CI-OPT-004 removed the import-time
+insertion of `<checkout>/src`, which had made the copy of `deskmate_formats` a test
+imports depend on which module was imported first. This campaign measured the origin
+instead of assuming it: `tools/check_test_origins.py` reports `installed` for the
+174-module inventory and for the reported `test_input_delivery` then
+`test_preservation` order against a wheel built from the campaign head, and the
+27-module closure ran against that installation with 629 tests. The exact empty
+in-process CLI capture named by the withdrawal was not reproduced on this host, and
+the report does not claim it was.
+
+The activation change is the reviewed `HOSTED_QUALIFIED` record for
+`format-isolated:draw` in `tools/ci_scope.py`, citing pull request #292 at
+`87087de` and [run
+49225094455](https://github.com/smartyhall/deskmate-formats/actions/runs/49225094455).
+The record's first value cited the withdrawn run so that the qualification pull
+request could execute a reduced scope at all, because the gate narrows only a
+category that already has a record; the delivered record cites the run it earned,
+and the procedure document now states that step. The withdrawn record stays in
+`WITHDRAWN_QUALIFICATIONS` with its reason, its run and a restored marker, so the
+2026-12-13 decision remains auditable.
+
+Everything else is unchanged: the article tier and the other eight format groups
+still run the whole 174-module inventory and record their closures as withheld
+candidates, `documentation-prose` keeps its record, and the nightly schedule, the
+manual full dispatch, the four required context names, the action pins,
+fail-closed manifest validation and merge governance are untouched. The
+qualification pull request is not merged and this campaign does not merge its own
+work.
+
 ## Portable test origin isolation — 2026-12-13
 
 The [CI-OPT-004 campaign](docs/research/ci-opt-004-test-isolation-20261213.md)
@@ -82,7 +126,8 @@ tuples, the routing key is the ten-byte sort-key prefix of the group's last
 tuple, the final group is sentinel-routed, and no record appears on both pages.
 The exact row count that opens a second page is still only bounded (3 and 175
 rows are measured; the 20-tuple rule predicts 81). Conditional Find, the G22
-numeric schema, Filer IDs above 255 and a cross-version comparison remain
+numeric schema, Filer record identifiers beyond the one-byte row framing (the
+241st record would need identifier 256) and a cross-version comparison remain
 unperformed and are recorded as such. Four synthetic native-saved fixtures are
 published with exact hashes and provenance.
 
@@ -158,12 +203,48 @@ byte or digest. One campaign-local correction was needed: 86Box persists an
 attached floppy path in `86box.cfg`, so the first cold-boot preflight session was
 refused before spawn; the patch action list now ejects the drive and the refused
 attempt is preserved. Every reservation was released after a verified stop and
-`--attest-stopped` was not used: the registry records 9 created and 9 released,
-8 launched and 1 refused before spawn. Results are in
+`--attest-stopped` was not used: the registry records 9 created and 9 released —
+five trial launches, three preflight launches (the first attempt's patch session and
+the second attempt's patch and verify sessions) and one refused preflight attempt —
+with none held. Results are in
 [`docs/research/fr01b-requalification-20261213.md`](docs/research/fr01b-requalification-20261213.md#13-native-requalification-results-2026-12-13)
 and `docs/evidence/fr01b-native-requalification-20261213.json`. Conditional Find,
-the second index page, identifiers above 255 and cross-version behaviour remain
-unmeasured.
+the second index page, record identifiers beyond the one-byte row framing (the
+241st record) and cross-version behaviour remain unmeasured.
+
+## Filer index allocation and rebuild — FR-01C — 2026-12-14
+
+The [FR-01C campaign](docs/research/filer-index-boundaries-20261214.md) replaced an
+inferred rule with a bracketed one. The prior hypothesis — 20 tuples per index
+group, four groups per page and therefore a second index page at the 81st record —
+was **refuted** for the measured profile. Twenty-one native trial launches —
+sixteen growth controls, four writer candidates and one contract probe — on a
+mouse-ready base built from the sealed parent show that a group fills to its **41-slot**
+capacity, that 19, 20 and 21 tuples all stay in one group, and that the second
+index page is allocated at the **165th** record, when four groups of 41 are full;
+79, 80, 81 and 82 records all remain on one index page. The new page is appended
+at the end of the file with a chain word on the first index page, four sentinel
+routing keys and the extent marker moved with it. A descending-insertion control
+keeps insertion order and a six-character-key control moves no boundary, so the
+measured rule needs neither collation nor a fixed key width; every routing key
+stays at the sentinel because this profile declares no sort ordinal.
+
+The [writer](src/deskmate_formats/filer_writer.py) now appends across groups and
+pages as far as that evidence supports, with a bounded internal reader for the
+chained index and identifiers above 127 the shared parser still refuses. It
+reproduces **fifteen of sixteen** native control saves byte for byte (the wide-row
+control is excluded because the guest form truncated its values), and four of its
+candidates were accepted in native Filer 3.05. The 42- and 165-record candidates
+were also navigated across the group and index-page boundaries, saved, reopened
+and counted as 42 of 42 and 165 of 165, with no byte changed. Six specimens,
+sixteen boundary tests and sixteen writer-bound tests, the report, sanitized
+evidence and two count captures are published. Still open: native
+wide-row growth, a table that declares sort ordinals into its DATA index, and
+whether a table beyond 240 live records behaves differently — the row framing
+carries the identifier in one byte, so the 240th record holds identifier 255 and
+a 241st record would need identifier 256. The launcher now shows a visible
+emulator window by default (`--headless` is an explicit choice), and both replay
+implementations connect to the selected automation port rather than a constant.
 
 ## Documentation-aware and format-specific CI selection — 2026-12-10
 
