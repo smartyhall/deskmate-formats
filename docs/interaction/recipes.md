@@ -138,6 +138,30 @@ captures under `website/src/assets/reference/dialog-input-001/`, trials
 `verify-find-equal-kbd`, `verify-find-range-kbd`, `verify-carmaint-find`,
 `probe-carmaint-types`; register observations `OBS-011`–`OBS-014`.
 
+**FR-01E selection-count observations (2026-12-15):** on the mixed 21-record QRECORD
+database, native Find count message boxes reported 3 of 21 for `FTXT_A` equal
+`ALPHA`, 18 for not equal, 6 for `From R020 to R025`, 5 for `Greater or equal
+R024`, and 4 for equal `DUPL`; unsorted and sorted range copies both reported 6
+and saved byte-identically. These counts are consistent with case-insensitive
+equality for `Alpha`, `ALPHA`, and `alpha`, complement inequality, inclusive
+`R020`–`R025` endpoints, collation-wide text comparison covering `R024`, `R025`,
+`R026`, `ZOO`, and `zz`, and all four `DUPL` records; the harness recorded only
+counts, so selected-row membership, endpoint inclusion and comparison routine
+were inferred from counts and candidate values, not enumerated. On the six-row
+CARMAINT example, Date `From 01022026 to 11052026` (mask `01/02/2026` to
+`11/05/2026`) reported 2 of 6 (consistent with inclusive endpoints `CASEA` and
+`CASEB`), and Mileage `Greater or equal` typed `10` reported 3 of 6 (consistent
+with including stored `9`, leaving numeric versus lexical/scaled comparison
+unresolved); selected rows were not enumerated and empty-value `Comments`
+equality did not execute. Find alone, reopened Find and sorted-range Find saved
+the candidate byte-identically. After Find equal `DUPL` reported 4 of 21, Ctrl+E
+added one record (ID 37, 22 records saved) and Ctrl+Delete removed only the
+current record (ID 18, 20 records saved, one `0x44` retired row), showing Find is
+not a bulk filter for these mutations. See
+[FR-01E report](../research/filer-index-reconstruction-20261215.md), captures
+under `website/src/assets/reference/format-fr01e/`, register observation
+`OBS-017`.
+
 ## FILER-SORT-001 — Sort Records
 
 **Status:** qualified on `filer-dialog-305-86box`. The earlier FR-01D empty-order
@@ -192,6 +216,23 @@ document Filer's Sort allocation algorithm.
 for `qrecord-native-sort-42-20261215.fil`, tests
 `tests/portable/test_filer_sorted_profile.py::KeyboardSortSpecimenTest`; register
 observation `OBS-015`.
+
+**FR-01E reconstruction and lifecycle (2026-12-15):** the same 42 ascending
+records sorted natively saved `20/22` with DATA and index pages equal to the
+FR-01D incremental save (directory differs), while descending input reproduced
+the DIALOG-INPUT-001 `21/21` fixture byte-exact; 101 stayed on one page as
+`20/20/20/41`, 102 used pages `7→8` as `20/20/20/20/22`, and 85 descending saved
+one page as `22/21/21/21`. Repeated Sort returned byte-identical input; clearing
+Sort Order restored physical order and sentinel routes but left a native stale
+directory tail refused by the strict reader. Add `R057` saved `20/23` (ID 58),
+editing `R020` to `Z999` saved `19/23` (tuple moved to group 1 end), deletions
+first/middle wrote one `0x44` retired row (`19/22`), deleting the last 22 tuples
+of the 102 save removed index page 8 and saved 80 records as `20/20/40`, and
+re-sorting after add or page deletion was byte-identical. All-`PRE` keys produced
+only the full terminal prefix route; equal `DUPL`/mixed keys reversed input ID
+order. See [FR-01E report](../research/filer-index-reconstruction-20261215.md),
+fixtures `qrecord-explicit-sort-*`/`qrecord-sorted-*`, register observation
+`OBS-016`.
 
 ## SELECTOR-SCROLL-001 — wheel and keyboard navigation
 

@@ -431,6 +431,19 @@
       "source": "docs/research/worksheet-native-20261117.md"
     },
     {
+      "id": "research.filer-index-reconstruction",
+      "slug": "research/filer-index-reconstruction",
+      "title": "Filer index reconstruction, lifecycle and Find count observations",
+      "section": "research",
+      "subsection": "Format experiments",
+      "order": 85,
+      "summary": "Native Filer 3.05 measurements of explicit Sort reconstruction, sorted-index lifecycle changes and Find count observations.",
+      "date": "2026-12-15",
+      "is_hub": false,
+      "role": "dated-research",
+      "source": "docs/research/filer-index-reconstruction-20261215.md"
+    },
+    {
       "id": "evidence.visual-catalog",
       "slug": "evidence/visual-inventory",
       "title": "First private visual-evidence inventory report",

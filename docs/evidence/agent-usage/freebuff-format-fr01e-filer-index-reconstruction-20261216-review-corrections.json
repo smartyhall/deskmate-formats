@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff coding agent (desktop client, local filesystem and shell tools)",
+  "campaign_id": "format-fr01e-filer-index-reconstruction",
+  "checkpoint": "review-corrections",
+  "observed_at_utc": null,
+  "observed_at_note": "Reconstructed: the host date was 2026-12-16 during this correction round, but no verified UTC clock reading was recorded when this checkpoint was written; the timestamp is null rather than inferred.",
+  "git_revision": "e70f6e7a015364bcc4ac4e9ba515012614a8c630",
+  "git_revision_note": "Original campaign base commit; the correction round integrated origin/main including CI-OPT-006 (main commit 3ad76e9). This receipt is committed on the branch it describes, so it cannot contain its own commit.",
+  "execution_mode": "dedicated provider worktree on the existing campaign branch; origin/main integrated; independent review findings corrected with no emulator launch, reservation or native session this round; local portable tests, manifest/evidence/image regeneration, reference-site tests and build, repository audit and REUSE lint only; nothing merged",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools; recorded as unknown rather than inferred.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "Python 3.13.17 on Windows; unittest; make_manifest.py; make_evidence.py; register_images.py; tools/audit_repository.py; tools/check_reference_pages.py; reuse lint; Node.js 26.13.0; npm test; Eleventy 3.1.8; website/scripts/check_generated_site.py",
+    "detail": "The existing private FR-01E trial summaries and shots regenerated the evidence, fixture manifest entry and six capture metadata records; no new native measurement was taken."
+  },
+  "coverage": "FR-01E review-correction round on PR #329: integrated origin/main including CI-OPT-006; marked Find membership, endpoint inclusion, collation and numeric semantics as inferred from observed count message boxes and candidate values; described PRE00-PRE41 as five-byte keys throughout generators and publications; reconciled cumulative accounting to distinguish successful sessions, failed attempts and launches represented in cited records from comprehensive totals; corrected evidence capture inventory to the six registered assets and mapped the report to the generated reference site with manifest-injected figures; corrected alt text and applied serial commas to published captions and generators; repaired the Find table and repository-relative Markdown image embeds; applied software, general-documentation, evidence-JSON and synthetic-fixture license expressions; set unverified UTC receipt timestamps to null; removed controller and private reservation identifiers; forwarded id_limit to retired-row parsing and added a retired-row ID regression; strengthened the subdivision-tail regression to hit the intended guard; distinguished the structurally supported one-byte ID range 16-255 from the highest independently observed native identifier 180 while preserving writer restrictions.",
+  "attribution_limits": "One host and one provider worktree; this correction round adds no native measurements and does not independently reproduce the campaign. The 35 successful measured trials remain FR-01E campaign records; failed launched attempts retain unknown guest time, not zero. Earlier DIALOG-INPUT-001 and FR-01D figures are cited records only, not comprehensive campaign launch totals. Selected-row membership and comparison behavior remain inferred from counts and candidate values rather than observed row enumeration. The generated reference site was built locally on Windows; hosted browser review remains with the integration reviewer. Token, credit and allowance figures were not observable and remain absent rather than inferred.",
+  "status": "correction round complete and handed to independent review on the same branch; not merged",
+  "measurements": [
+    {
+      "name": "native_sessions_this_round",
+      "value": 0,
+      "unit": "launches",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "correction round",
+      "reset_boundary": null
+    },
+    {
+      "name": "reservations_created_this_round",
+      "value": 0,
+      "unit": "reservations",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "correction round",
+      "reset_boundary": null
+    },
+    {
+      "name": "focused_portable_tests_passing",
+      "value": 131,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "correction round",
+      "reset_boundary": null
+    },
+    {
+      "name": "website_tests_passing",
+      "value": 56,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "correction round",
+      "reset_boundary": null
+    },
+    {
+      "name": "published_native_fixtures_checked",
+      "value": 15,
+      "unit": "fixtures",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "correction round",
+      "reset_boundary": null
+    },
+    {
+      "name": "reference_pages_valid",
+      "value": 97,
+      "unit": "pages",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "correction round",
+      "reset_boundary": null
+    },
+    {
+      "name": "generated_site_internal_references_checked",
+      "value": 6627,
+      "unit": "references",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "correction round",
+      "reset_boundary": null
+    },
+    {
+      "name": "documentary_site_images_checked",
+      "value": 217,
+      "unit": "images",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "correction round",
+      "reset_boundary": null
+    }
+  ],
+  "measurement_note": "The 131 portable tests cover the FR-01E reconstruction module plus the boundary, sorted-profile, preservation, writer, example-specimen and reference-page modules. The website suite ran 56 tests; the site built 105 HTML pages with 6,627 internal references and zero issues. The manifest check passed 15 FR-01E specimens, the repository audit passed with 408 application-generated fixtures and 217 documentary site images, and REUSE lint passed 2,825 of 2,825 files. Zero emulator launches and zero reservations were used this round. Token, credit and allowance figures remain unknown and absent rather than inferred.",
+  "private_evidence": "Registry contents, the campaign token file, private receipts, raw captures and machine directories remain outside Git. This correction round published only sanitized summaries, updated metadata, captions and documentation."
+}

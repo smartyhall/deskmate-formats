@@ -307,16 +307,15 @@ class FilerWriterRefusalTest(unittest.TestCase):
 class FilerFixtureRegressionTest(unittest.TestCase):
     """Every committed Filer fixture is classified, never silently accepted."""
 
-    #: The committed application-generated Filer specimens the default profile
-    #: refuses, by name. The index defect is the malformed page chain; the three
-    #: page specimens are measured native files whose record stream outgrows one
-    #: DATA page, which this strict profile does not read. Their structure is
-    #: asserted by test_filer_index_boundaries instead.
+    #: The committed application-generated Filer specimens the Filer profile
+    #: refuses, by name. The index defect is the malformed page chain; the
+    #: explicit-sort clear specimen has the native stale directory tail left by
+    #: clearing Sort Order. FR-01E extended the shared Filer profile over the
+    #: three page-growth specimens, explicit-sort multi-page saves and record
+    #: IDs through 255, so those are accepted here.
     REFUSED = {
         'qrecord-index-defect-20261127.fil': 'unsupported_layout',
-        'qrecord-native-page-164-20261214.fil': 'unsupported_layout',
-        'qrecord-native-page-165-20261214.fil': 'unsupported_layout',
-        'qrecord-native-page-165-w6-20261214.fil': 'unsupported_layout',
+        'qrecord-explicit-sort-clear-42-20261215.fil': 'unsupported_layout',
     }
 
     def test_committed_fixtures_are_each_classified(self):

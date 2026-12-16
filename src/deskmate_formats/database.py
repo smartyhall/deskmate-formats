@@ -102,6 +102,7 @@ class Table:
     retired_rows: tuple[Row, ...] = ()
     index_groups: tuple[IndexGroup, ...] = ()
     data_pages: tuple[int, ...] = ()
+    index_pages: tuple[int, ...] = ()
 
     def token_offset(self, index):
         return self.descriptor_offset + sum(len(t) + 1 for t in self.tokens[:index])
@@ -183,7 +184,6 @@ def _chain(data, start):
 
 
 def _index(data, table, index_pages, id_limit):
-    last_base = index_pages[-1] * PAGE_SIZE
     entries, groups, ids, targets = [], [], set(), set()
     empty_seen = False
     subdivisions = ((page * PAGE_SIZE, group) for page in index_pages for group in range(4))
@@ -194,7 +194,7 @@ def _index(data, table, index_pages, id_limit):
         while cursor < end:
             page, offset, ident = struct.unpack_from('<HHH', data, cursor)
             if (page, offset, ident) == (0, 0, 0):
-                require(base == last_base and not any(data[cursor:end]), 'invalid_index',
+                require(not any(data[cursor:end]), 'invalid_index',
                         'index holes or nonzero subdivision tail', cursor)
                 break
             require(not empty_seen and page in table.data_pages and offset < PAGE_SIZE,
@@ -253,7 +253,7 @@ def _rows(data, table, entries, reserved, page_owners, allow_retired, allow_miss
             else:
                 require(allow_retired and data[cursor] == 0x44, 'unsupported_layout',
                         'unindexed row, overlap or gap; retired rows require opt-in', cursor)
-                row = _row(data, cursor, table.column_count, retired=True)
+                row = _row(data, cursor, table.column_count, retired=True, id_limit=id_limit)
                 retired.append(row)
             cursor = row.end
         require(cursor < limit and data[cursor] == 3 and not any(data[cursor + 1:limit]),
@@ -296,13 +296,21 @@ def _routing(table):
                 'routing prefix disagrees with subdivision endpoint', group.routing_offset)
 
 
-def parse_bytes(source, *, allow_retired=False, max_pages=MAX_PAGES, allow_legacy_filer_schema=False):
+def parse_bytes(source, *, allow_retired=False, max_pages=MAX_PAGES, allow_legacy_filer_schema=False,
+                allow_chained_indexes=False, id_limit=0x80):
     """Read known framing, preserving opaque content; no universal ID/allocation policy.
 
-    Retired-row scanning follows each validated packed-12 data-page chain.
-    Unreferenced pages stay opaque in ``Database.data``; they are not free space.
+    The common profile keeps one index page and IDs below 128. Callers with a
+    bounded measured profile may opt into chained index pages and a wider live
+    ID bound. The Filer profile passes the structurally supported one-byte live
+    ID range 16-255 (``id_limit=0x100``); the highest independently observed
+    native identifier is 180 in the FR-01C 165-record page-growth save.
+    Retired-row scanning follows each validated packed-12 data-page chain and
+    uses the same configured ID bound. Unreferenced pages stay opaque in
+    ``Database.data``; they are not free space.
     """
-    return _parse_snapshot(_snapshot(source, max_pages), allow_retired, allow_legacy_filer_schema)
+    return _parse_snapshot(_snapshot(source, max_pages), allow_retired, allow_legacy_filer_schema,
+                           allow_chained_indexes=allow_chained_indexes, id_limit=id_limit)
 
 
 def inspect_help_directory(source):
@@ -402,7 +410,8 @@ def _parse_snapshot(data, allow_retired, allow_legacy_filer_schema, *, directory
     page_owners = set()
     parsed = []
     for table in tables:
-        table = replace(table, data_pages=_chain(data, table.data_page))
+        table = replace(table, data_pages=_chain(data, table.data_page),
+                        index_pages=index_chains[table.name])
         entries, groups = _index(data, table, index_chains[table.name], id_limit)
         legacy = (allow_legacy_filer_schema and data[:4] == b'\x03FIL'
                   and table.name == 'DBCOLS' and table.column_count == 6)

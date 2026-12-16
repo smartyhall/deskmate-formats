@@ -113,6 +113,43 @@ Both shapes fit the same page layout, so a page holds at most four subdivisions 
 number of tuples per page follows the subdivision-fill policy. **Do not assume one fill
 policy for every Filer table.**
 
+The shared Filer reader profile (FR-01E) accepts chained index pages and the
+structurally supported one-byte record identifier range 16–255 while still rejecting
+nonzero subdivision tails and entries after zero slots. The highest independently
+observed native identifier is 180 in the FR-01C 165-record page-growth saves; identifiers
+181–255 are structurally representable but were not observed in a native save here. The
+strict directory reader still refuses the native shorter/stale descriptor tail left when
+Sort Order is cleared.
+
+### Explicit Sort and maintained indexes
+
+FR-01E explicit Sort measurements (2026-12-15) show that the saved fill policy also
+depends on the pre-sort input order. Sorting the ascending 42-record QRECORD input
+saved `20/22` with route `R034`; DATA page 6 and index page 7 are byte-identical to the
+FR-01D incrementally maintained sorted-42 save (only the directory table order differs).
+Sorting the descending 42-record input reproduced the published DIALOG-INPUT-001
+fixture byte for byte (`21/21`, route `R035`). Sort on 41 records stayed `41`; 101
+ascending records stayed on one page as `20/20/20/41`; 102 records added a second index
+page as `20/20/20/20/22`. Descending 85 records stayed on one page as `22/21/21/21`.
+Repeated Sort with the same key returned the input bytes unchanged in both measured
+layouts. Clearing the Sort Order restored physical order and sentinel routes, but natively
+left a stale nonzero directory tail that the strict shared directory reader still refuses.
+Finite routes equal the ten-byte prefix of the group's terminal tuple key in all measured
+explicit-sort saves; the last populated group is sentinel. For all-`DUPL` keys and the
+mixed key set, explicit Sort reversed equal-key input ID order. No reduced shared-prefix
+route appeared for the measured all-`PRE` five-byte keys. See
+[the FR-01E report](../research/filer-index-reconstruction-20261215.md).
+
+FR-01E lifecycle edits on those explicit-sort saves stayed local in the measured
+cases: adding `R057` appended ID 58 to make groups `20/23`; editing `R020` to
+`Z999` moved the tuple to the end of group 1 and saved `19/23` without
+renumbering; a CARMAINT non-key edit left index order and groups unchanged.
+Deleting a first or middle record wrote a native `0x44` retired-row tombstone at
+the original row offset, removed only its tuple and left IDs untouched; deleting
+the 22 tail records of the 102-record save removed index page 8, shrank the file
+to eight pages and saved 80 records on page 7 as `20/20/40`. Sorting again after
+the add or the page deletion returned byte-identical input bytes.
+
 ## GRAPHICS encoding reference
 
 The [native graphics study](../research/graphics-native-20261117.md)
