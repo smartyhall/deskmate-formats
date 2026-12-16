@@ -2,10 +2,10 @@
 
 For the historical reader-facing index, [browse the application library](application-catalog.md). This page retains the laboratory installation campaigns and their evidence boundaries.
 
-This is the overview for campaigns `application-library-001` and
-`application-library-002`, operator-authorized installation campaigns that
-built reusable historical DeskMate application environments for future
-research. It complements the
+This is the overview for campaigns `application-library-001`,
+`application-library-002`, and `application-library-003`, operator-authorized
+installation campaigns that built reusable historical DeskMate application
+environments for future research. It complements the
 [ecosystem catalog](README.md) and the
 [DeskMate release installation guides](deskmate-installations.md): the release
 guides cover DeskMate itself, while this library covers the third-party and
@@ -46,6 +46,18 @@ page:
 - [Form Finisher 1.01](application-library-form-finisher.md)
 - [Print Magic 1.1, launched only](application-library-print-magic.md)
 
+The third campaign added five environments across games, music, publishing,
+backup, and education, and revisited Print Magic with a working editor
+session. Each new package has its own subordinate page:
+
+- [Solitaire and Poker](application-library-solitaire-poker.md)
+- [Music Studio 3](application-library-music-studio-3.md)
+- [Instant Pages 1.0](application-library-instant-pages.md)
+- [Backup Pro 1.0](application-library-backup-pro.md)
+- [Alge-Blaster Plus 1.3](application-library-alge-blaster-plus.md)
+- [Print Magic 1.1](application-library-print-magic.md) (follow-on session;
+existing guide updated)
+
 ### Second campaign additions
 
 Campaign `application-library-002` used the graphical input facility qualified
@@ -60,15 +72,40 @@ separate so that the 001 states above stay as that campaign recorded them.
 | Print Magic | 1.1 (`pm.zip`) | Native module with artwork and font resources | Manual copy of verified media, native launch, no document; input path unresolved |
 | Express Publisher | 1.00, 001 installation reused | Standalone distribution with bundled runtime | Follow-on clean page, application-written `UNTITLED.EPD` renamed to `SYNTH02.EPD`, verified cold reopen |
 
-In the registry these four new packages carry `installed: false` with
-`manual_copy_installation: true`, which is what separates them from the 001
-entries where the vendor installer reported completion. Each of the five new
+### Third campaign additions
+
+Campaign `application-library-003` explored breadth rather than document
+completion. It installed five new packages from fresh clones of the sealed 001
+host, captured working interfaces and menus, and published 16 representative
+screens across six profiles (the five new packages plus Print Magic). No new
+document was written in this campaign.
+
+| Application | Release observed | Architecture | Qualification |
+| --- | --- | --- | --- |
+| Solitaire and Poker | No release number printed; 1991 component copyrights | Standalone distribution with bundled runtime resources | Manual copy of verified media, native Solitaire and Poker launch, partial functional testing |
+| Music Studio 3 | 3.0 (`disk1.zip` and `disk2.zip`) | Standalone distribution with bundled runtime and sample songs | Manual copy of verified media, native launch, bundled `BOSSA.MSS` opened |
+| Instant Pages | 1.0 (`instant.zip`) | Standalone distribution with bundled runtime and templates | Manual copy of verified media, native launch, bundled invoice template opened |
+| Backup Pro | 1.0 (`bp-720k.zip`) | Standalone distribution with bundled runtime | Vendor installer completed to `C:\BP`, native launch, main window and menus |
+| Alge-Blaster Plus | 1.3 (`program1.zip`, `program2.zip`, `datadisk.zip`) | Standalone education distribution with bundled runtime | Manual copy of verified media, native launch, Example 1 lesson and menus |
+| Print Magic | 1.1 (`pm.zip`), existing 002 baseline reused | Native module with artwork and font resources | Follow-on editor session: text committed to card, File menu and Load Graphic picker; no saved document, disk unchanged |
+
+In the registry the four manual-copy packages from this campaign carry
+`installed: false` with `manual_copy_installation: true`; Backup Pro carries
+`installed: true` because its vendor installer reported completion. Print
+Magic keeps its 002 baseline identity and gains a follow-on observation for the
+003 session. No package in any campaign reached independent canonical
+qualification.
+
+For the second campaign, the registry lists four new packages with
+`installed: false` and `manual_copy_installation: true`, which is what
+separates them from the 001 entries where the vendor installer reported
+completion. Each of the five new
 evironments is a smoke-tested stopped image, not a clean installation;
 [the baseline section](#what-the-002-baselines-represent) records what each one
 contains.
 
-No package in either campaign reached independent canonical qualification. The
-vendor-installer state differs between the campaigns: Application Library 001
+No package in any of these campaigns reached independent canonical
+qualification. The vendor-installer state differs between the campaigns: Application Library 001
 completed the original installation procedures for the DeskMate 03.05.00 host,
 HomeWord II 1.20, Lotus Spreadsheet 1.0, and Express Publisher 1.00, while the
 four newly installed packages in Application Library 002 are manual copies of
@@ -215,6 +252,34 @@ first-launch font files and the synthetic document, with the remainder not
 itemised. All five stopped-image identities are listed in the
 [002 receipts](../evidence/application-library-002/qualification-receipts.json).
 
+### What the 003 baselines represent
+
+The five Application Library 003 environments are also **smoke-tested session
+states, not untouched installations**. Each was cloned from the sealed 001
+host, installed from verified rebuilt media, driven through its working
+screens, and stopped before copying the baseline. None contains a synthetic
+document written by this campaign. The Alge-Blaster Plus image records the
+synthetic first name `ALEX` in its session, though whether the application
+wrote a student record to disk was not verified. The Backup Pro image retains
+the unused `C:\BACKUP` staging copy left by the earlier raw-copy attempt;
+the installed tree is `C:\BP`. The Music Studio image includes the bundled
+sample songs and the full two-disk program tree. Print Magic was not
+reinstalled: campaign 003 cloned the 002 baseline and stopped with disk
+SHA-256 `2d96a7a40b3151b473c4150dd6b8eb8b13a923af1cce2ce5d1e022e49fb9f5e5`,
+identical to the 2026-11-28 baseline, so no new Print Magic baseline was
+created. The stopped images or observed directories hold:
+
+| Baseline | Parent | Directory | Files | Bytes | Session artifacts inside |
+| --- | --- | --- | --- | --- | --- |
+| `applib-003-solitaire-20261215` | `applib-001-host-desk305-20261128` | `C:\SOL` | 25 | 540,699 | none |
+| `applib-003-musicstudio-20261215` | `applib-001-host-desk305-20261128` | `C:\MUSIC` | 43 | 708,569 | none; bundled `BOSSA.MSS` opened without editing |
+| `applib-003-instantpages-20261215` | `applib-001-host-desk305-20261128` | `C:\IPAGES` | 43 root files plus template subdirectories | 446,882 root bytes | none |
+| `applib-003-backuppro-20261215` | `applib-001-host-desk305-20261128` | `C:\BP` | not enumerated in public receipts | not enumerated | unused `C:\BACKUP` staging copy from the earlier raw-copy attempt |
+| `applib-003-algeblaster-20261215` | `applib-001-host-desk305-20261128` | `C:\ALGE` | 123 | 795,169 | synthetic first name `ALEX` entered; student-file persistence not verified |
+
+The 003 stopped-image hashes, parents, and media identities are in the
+[003 receipts](../evidence/application-library-003/qualification-receipts.json).
+
 ## Installation architectures observed
 
 The queue is not homogeneous, and the differences decide which procedure a
@@ -257,6 +322,13 @@ Two packages needed new media before an original installer could run:
   of record, and the working 720 KiB images were rebuilt from their exact file
   contents, not from a different distribution.
 
+Campaign 003 rebuilt 720 KiB FAT12 images from flat file sets for its five new
+packages: Solitaire and Poker (one disk), Music Studio 3 (two disks), Instant
+Pages 1.0 (one disk, retaining its template subdirectories), Backup Pro 1.0
+(one disk), and Alge-Blaster Plus 1.3 (three disks). The same rule applies:
+those working media are disposable inputs, and the private archive bytes
+remain authoritative.
+
 Rebuilt media are disposable inputs, not preservation copies. The original
 archive bytes and their hashes stay authoritative.
 
@@ -268,6 +340,16 @@ runtime did not accept the same statement when it followed device drivers. The
 working configuration placed `FILES=20` first. The exact test is recorded on
 the [Express Publisher page](application-library-express-publisher.md); treat
 it as an observed runtime requirement rather than documented behavior.
+
+Backup Pro 1.0 supplied the campaign's one completed vendor installer:
+`A:\INSTALL` (`DS Backup Installation Program Version 1.02T`) copied the
+standalone tree to `C:\BP` and renamed the source `.RQS` runtime resources to
+`.RRS`. An earlier manual copy left the `.RQS` names and could not start the
+bundled runtime; the vendor installer's rename step is therefore part of the
+qualified procedure. Its text-mode list controls accepted only the extended
+arrow scancodes `0x150` and `0x148`, not the plain `0x50` and `0x48` codes, and
+needed a short delay between taps. The [Backup Pro guide](application-library-backup-pro.md)
+records the full prompt sequence.
 
 ## Input limits in the native dialogs
 
@@ -311,8 +393,8 @@ input-path behaviours, recorded per application:
 - Q&A Write inserted stray characters when the page area was clicked; text
   entry there stays on the keyboard.
 - Print Magic did not respond to socket typing or to pointer menu selection in
-  this session, so it has a launch and no document. The gestures were not
-  repeated.
+  the 002 session, so it had a launch and no document. Campaign 003 later
+  resolved the editor input path through the menu route described below.
 - No per-gesture pointer receipt was retained for these sessions. The pointer
   API can record whether a menu highlight was verified before release, but
   this campaign did not call it with a verification predicate and did not
@@ -328,6 +410,30 @@ remaining graphical follow-on work is to retain per-gesture receipts, to
 re-measure calibration in each application's own video mode, and to test
 whether an installer can be driven to completion through the accessory once
 its menu slot exists.
+
+Campaign 003 added a lighter, keyboard-first path and recorded several
+conventions that also apply to future titles:
+
+- Function-key menu accelerators (`F2` through `F7`) opened application menus
+  in Print Magic, Solitaire and Poker, Music Studio, Instant Pages, Backup Pro,
+  and Alge-Blaster Plus. A mnemonic letter then highlighted the matching menu
+  item, and `Enter` ran it. Print Magic's previously unresolved editor path was
+  resolved this way: `F5` → `s` → `Enter` entered `Start Typing`, and `F4` → `l`
+  → `Enter` opened `Load Graphic`; typing `SYNTHETIC CARD` after clicking the
+  card area and pressing `Enter` committed the synthetic line to the card.
+- The vendor installer in Backup Pro is a separate DOS text-mode interface
+  rather than a DeskMate dialog. Its list controls ignored plain arrow
+  scancodes (`0x50` down, `0x48` up) and responded to the extended scancodes
+  (`0x150` down, `0x148` up), with spacing between taps. It also renamed the
+  installed runtime resources from `.RQS` to `.RRS` as part of the copy.
+- The mouse-ready preflight used `MOUSE` followed by `MDIAG` on each clone.
+  Pointer input selected menu rows and dialog entries in Music Studio, Instant
+  Pages, and Print Magic, while the keyboard route covered the other menus.
+  As in campaign 002, no per-gesture pointer verification receipts were
+  retained, so a verified pre-release highlight is not claimed.
+- The guest system date was set to November 14, 1992, for the displayed
+  Solitaire date line. It is a synthetic presentation setting and is not a
+  document date created by any application.
 
 ## Relationship to the Installation Atlas
 
@@ -358,12 +464,13 @@ then open only the guide for the environment it needs.
 ## Evidence
 
 Sanitized qualification receipts are in
-[`docs/evidence/application-library-001/`](../evidence/application-library-001/README.md)
-and [`docs/evidence/application-library-002/`](../evidence/application-library-002/README.md).
+[`docs/evidence/application-library-001/`](../evidence/application-library-001/README.md),
+[`docs/evidence/application-library-002/`](../evidence/application-library-002/README.md),
+and [`docs/evidence/application-library-003/`](../evidence/application-library-003/README.md).
 They record media hashes, stopped-disk hashes, installed file counts, smoke-test
 observations, and capture inventories without publishing any commercial bytes.
-The second campaign's receipts also record its measured throughput, including
-where emulated time was not captured.
+The second and third campaigns' receipts also record their measured throughput,
+including where emulated time was not captured.
 
 Documentary screenshots from these sessions are published under the project's
 standing documentary-image authorization. They show the applications running
@@ -373,37 +480,41 @@ publishers.
 ## Remaining queue
 
 Verified media awaiting qualification in the private archive, in the order the
-campaign ranked them:
+third campaign ranked them:
 
-- Music Studio 3 for DeskMate.
-- Business Graphs, whose `graphs.zip` extraction produced no stageable
-  directory in the second campaign.
-- First Publisher 2.01 for DeskMate.
-- Outliner.
-- filePro for DeskMate, whose two volume archives were identified but not
-  attached.
-- RightWriter 3.2 for DeskMate.
-- Personal Financial Assistant.
-- The Retail Home Organizer components, kept distinct from the RSX OEM Home
-  Organizer version observed earlier.
-- Workgroup Companion.
-- Macro Companion.
-- Thesaurus Companion.
-- Mavis Beacon Teaches Typing 1.31T, whose installed copy and protected
-  TransCopy media are separate evidence identities.
-- Alge-Blaster Plus 1.3.
-- StudyWare Physics.
-- StudyWare GRE.
-- StudyWare SAT variants.
-- Quicken 2.0 Release 3 (`QDM.zip`), which was never attempted and remains a
-  separate identity from the blocked Release 4 attempt.
+1. First Publisher 2.01 for DeskMate: publishing priority; distinct from Express
+   Publisher and a natural companion to the font resources already qualified.
+2. Outliner: organization priority; a different interaction model from the
+   record and outline tools already explored.
+3. Personal Financial Assistant: finance priority; compare with Quicken 2 and
+   the blocked Release 4 line.
+4. Thesaurus Companion: language reference with a clear content-data research
+   question.
+5. Macro Companion: macro recorder or automation utility; complements the
+   input and menu conventions recorded in campaign 003.
+6. Business Graphs, whose `graphs.zip` extraction produced no stageable
+   directory in the second campaign.
+7. filePro for DeskMate, whose two volume archives were identified but not
+   attached.
+8. RightWriter 3.2 for DeskMate: writing and copy-editing integration.
+9. The Retail Home Organizer components, kept distinct from the RSX OEM Home
+   Organizer version observed earlier.
+10. Workgroup Companion.
+11. Mavis Beacon Teaches Typing 1.31T, whose installed copy and protected
+    TransCopy media are separate evidence identities.
+12. StudyWare Physics.
+13. StudyWare GRE.
+14. StudyWare SAT variants.
+15. Quicken 2.0 Release 3 (`QDM.zip`), which was never attempted and remains a
+    separate identity from the blocked Release 4 attempt.
 
-Five packages left this queue during the second campaign and now have their own
-registry entries: Q&A Write 1.00, MemoryMate 1.0, Form Finisher 1.01, and Print
-Magic 1.1 as new entries, and Express Publisher 1.00 as a follow-on observation
-on its existing entry. Nothing else was dropped: every package that was queued
-after Application Library 001 is either an application entry or one of the
-items above.
+Music Studio 3 and Alge-Blaster Plus 1.3 left this queue during the third
+campaign and now have registry entries. Two further packages from the queue,
+First Publisher 2.01 and Outliner, are promoted ahead of Business Graphs and
+filePro because their media are already verified as flat file sets. Nothing
+was dropped without a registry entry: every package that was queued after
+Application Library 001 is either an application entry or one of the items
+above.
 
 Historically documented titles without acquired media stay in the
 [ecosystem catalog](README.md) and are deliberately not part of this
@@ -424,6 +535,14 @@ threads are:
   in the other.
 - Printer driver and font resources shared between Print Magic, Print
   Companion, First Publisher, and Express Publisher.
+- Backup Pro's bundled runtime, `.RQS` to `.RRS` installation rename, and
+  backup/restore file format on disposable floppy media.
+- Music Studio's bundled sample songs, instrument resources, and playback
+  behavior on the emulated Tandy sound hardware.
+- Alge-Blaster Plus lesson-data files and the student-record behaviour behind
+  a synthetic name entry.
+- Game state and option persistence in Solitaire and Poker, and the role of
+  the small `.ACC` files bundled with its two launchers.
 
 ## Native icons and launcher representations
 
@@ -457,7 +576,12 @@ documentary figure `ui.desktop.home-reconstruction-1992`.
 | Q&A Write | 1.00 | Native module on the host runtime | `QWD` | `.W` short names without a forced extension | Manual copy, letter and cold reopen |
 | MemoryMate | 1.0 | Native module with index and record files | `MEMODM` | `.KEY` index, `.XXT` records | Manual copy, one record, search and reopen |
 | Form Finisher | 1.01 | Native module with form files | `FF` | `.FFD` | Manual copy, one-field form, reopen |
-| Print Magic | 1.1 | Native module with artwork and font resources | `PM` | Not established | Manual copy, launch only |
+| Print Magic | 1.1 | Native module with artwork and font resources | `PM` | Not established | Manual copy, editor text and graphic picker, no saved document |
+| Solitaire and Poker | Release number not printed | Standalone distribution with bundled runtime resources | `SOL`; Game → Run Poker or `POKER` | Not established | Manual copy, Solitaire and Poker initial deals |
+| Music Studio 3 | 3.0 | Standalone distribution with bundled runtime and sample songs | `MUSIC` | `.MSS` songs observed | Manual copy, bundled song opened |
+| Instant Pages | 1.0 | Standalone distribution with bundled runtime and templates | `IP` | `.IPD` templates observed | Manual copy, bundled invoice template opened |
+| Backup Pro | 1.0 | Standalone distribution with bundled runtime | `BP` | Not established | Vendor installer completed (`C:\BP`), main window and menus |
+| Alge-Blaster Plus | 1.3 | Standalone education distribution with bundled runtime | `ALGEBRA` | Lesson data `.ABD` present; format not analysed | Manual copy, Example 1 lesson and menus |
 | Quicken 2 | 2.0 Release 4 | Standalone `INSTALL.COM` with runtime 03.02 | Not installed | `.PDM` | Blocked; program disk 2 missing |
 
 Two distinctions in that table matter for any desktop description.
@@ -465,8 +589,10 @@ Two distinctions in that table matter for any desktop description.
 **Shared runtime versus bundled runtime.** HomeWord II, Lotus Spreadsheet, Q&A Write,
 MemoryMate, Form Finisher, and Print Magic run on the installed `C:\DESKMATE` runtime.
 Express Publisher installs its own copy of the runtime inside `C:\EXPRESS` and starts from
-`EPDM` without a host DeskMate. Quicken 2 would have installed runtime 03.02 of its own; it
-never completed.
+`EPDM` without a host DeskMate. Solitaire and Poker, Music Studio 3, Instant Pages,
+Backup Pro, and Alge-Blaster Plus likewise carry bundled runtime resources in their own
+program directories (`C:\SOL`, `C:\MUSIC`, `C:\IPAGES`, `C:\BP`, and `C:\ALGE`).
+Quicken 2 would have installed runtime 03.02 of its own; it never completed.
 
 **Registration versus file installation.** DeskMate's Desktop → `Install` command writes a
 menu record; it copies no program files.
@@ -509,16 +635,22 @@ graphical procedure remains unqualified.
 - **Registration of the installed titles.** HomeWord II, Lotus Spreadsheet, MemoryMate,
   Form Finisher, and Print Magic were qualified through their own launchers. Whether their
   vendors' installers register a Desktop menu was not measured.
-- **Quicken 2 and Print Magic document flows.** Quicken never installed. Print Magic launched
-  but produced no document, and its editor input path is unresolved.
+- **Quicken 2 and Print Magic document flows.** Quicken never installed. Print Magic's
+  editor input path was resolved in campaign 003, but it still produced no saved
+  document, and printing and cold reopen remain unverified.
 
 ### Representative captures
 
 The profiles and research pages carry the interface figures: `ui.qawrite.reopened-letter`,
 `ui.memorymate.find-result`, `ui.form-finisher.reopened-form`, `ui.homeword2.saved-memo`,
 `ui.lotus-spreadsheet.formula-sheet`, `ui.express-publisher.workspace`,
-`ui.print-companion.card-reopened`, and `ui.evolution.rsx-oem-automatic-house-entry`. Each is
-listed with its provenance in the site image manifest. The
+`ui.print-companion.card-reopened`, and `ui.evolution.rsx-oem-automatic-house-entry`, plus
+campaign 003's sixteen figures for Print Magic, Solitaire and Poker, Music Studio 3,
+Instant Pages, Backup Pro, and Alge-Blaster Plus. Two of those figures show
+bundled vendor sample documents (Music Studio's `BOSSA.MSS` and Instant Pages'
+`BUSINESS\INVOICE1.IPD`), not synthetic test documents; they are contextual
+documentary screenshots with original vendor rights retained. Each is listed with its provenance in
+the site image manifest. The
 [machine-readable registry](application-library-registry.json) remains the authority for
 media hashes, destinations, and qualification states; this section adds only the launch and
 representation view.
@@ -539,5 +671,11 @@ representation view.
   `8de88e3d08f355b7b0e09e77452b714e0132afba56c6b70f40582c01f2a8c2cf`.
 - Lotus Spreadsheet program files dated 1989-09-28 and 1990-09-26 in
   `Lotus-Spreadsheet-for-DeskMate/123disk1.zip`.
+- Campaign 003 private TVDog archives: `DeskMate-Solitaire-Poker/SOL.zip`,
+  `Music-Studio-3-for-DeskMate/disk1.zip`, `disk2.zip`, and `manual.zip`,
+  `Instant-Pages-for-DeskMate/instant.zip`, `Backup-Pro-for-DeskMate/bp-720k.zip`,
+  and `Alge-Blaster-for-DeskMate/program1.zip`, `program2.zip`,
+  `datadisk.zip`, and `manual.zip`. The manuals are private reference copies and
+  are not redistributed.
 - TVDog reference library and acquisition records:
   [tvdog-reference.md](tvdog-reference.md), [acquisitions.md](acquisitions.md).

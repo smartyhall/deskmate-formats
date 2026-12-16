@@ -32,6 +32,24 @@ The initial supplemental receipt contract (schema version 1) includes:
 
 ## Receipts
 
+- [Application library 003 startup](freebuff-application-library-003-20261215-startup.json)
+  and [completion](freebuff-application-library-003-20261215-completion.json)
+  — receipts for the [application library 003 campaign](../../evidence/application-library-003/README.md).
+  Measurements are six package sessions (five new installations plus the Print
+  Magic 1.1 follow-on), five new candidate baselines and one reused unchanged
+  baseline, 103 retained captures and 16 published documentary figures across
+  six profiles and six guides, a registry growing from 8 to 13 application
+  entries, and a website manifest growing from 202 to 218 entries. No synthetic
+  document was created or reopened cold; emulated guest milliseconds and token,
+  credit and allowance figures remain unknown rather than inferred.
+- [Application library 003 integration checkpoint](freebuff-application-library-003-20261216-integration.json)
+  — receipt for the integration with main including PRs #307 and #314. It keeps
+  main's nine concurrent dialog-input-001 figures and the campaign's sixteen
+  figures (227 total), reconciles the integrated coverage counts, corrects
+  bundled-example provenance for BOSSA.MSS and the Instant Pages invoice
+  template, and records repository, website, REUSE and focused browser
+  qualification results. No new emulator session; hosted CI not polled; nothing
+  merged.
 - [Expanded selective CI qualification startup](freebuff-ci-opt-006-20261215-startup.json)
   and [completion](freebuff-ci-opt-006-20261215-completion.json) — receipts for the
   [CI-OPT-006 campaign](../../research/ci-opt-006-expanded-selective-qualification-20261215.md).
