@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "status": "expanded-evidence-catalog",
-  "updated": "2026-11-23",
+  "updated": "2026-12-15",
   "scope": "PC/DOS DeskMate ecosystem, principally 3.x; companion, dedicated and runtime applications distinguished from DOS launcher-only programs, other platform variants and unverified candidates",
   "sources": {
     "rs1990": {
@@ -671,14 +671,14 @@
         "1.1"
       ],
       "media_status": "private-archive-hash-verified",
-      "installation_status": "not-tested-in-demonstrator",
+      "installation_status": "launched-on-disposable-rsx",
       "format_status": "resource-inventory",
       "formats": [
         "PMP",
         "PMF",
         "PMG"
       ],
-      "notes": "Executable gives Epyx 1988 copyright; source readme claims DeskMate 3.00 to 3.02 compatibility. Two historical PMP pages start with PMPAGE and NUL.",
+      "notes": "Executable gives Epyx 1988 copyright; source readme claims DeskMate 3.00 to 3.02 compatibility; application-library registry records Tandy Corporation and the attribution remains unresolved. Two historical PMP pages start with PMPAGE and NUL. Campaign application-library-003 captured editor text committed to a card, the File menu, and the Load Graphic picker; no document was saved.",
       "runtime_markers": [
         "DESKMATE$880901$"
       ]
@@ -701,20 +701,20 @@
         "1.0"
       ],
       "media_status": "private-archive-hash-verified",
-      "installation_status": "not-tested-in-demonstrator",
+      "installation_status": "standalone-install-and-launch-on-disposable-rsx",
       "format_status": "resource-inventory",
       "formats": [
         "IPD"
       ],
-      "notes": "IP.PDM declares 1.0. A hard-disk installer and 125 IPD members are preserved. Product copyright spans 1987 and 1988."
+      "notes": "IP.PDM declares 1.0. A hard-disk installer and 125 IPD members are preserved. Product copyright spans 1987 and 1988. Campaign application-library-003 manually copied the template tree to C:\\IPAGES, launched IP, and opened the bundled BUSINESS\\INVOICE1.IPD without editing or saving."
     },
     {
       "id": "music-studio",
       "title": "The Music Studio",
-      "publisher": null,
+      "publisher": "Activision; developed by Audio Light, Inc.",
       "category": "music",
-      "relationship": "edition-unverified",
-      "evidence_status": "candidate",
+      "relationship": "third-party-with-runtime",
+      "evidence_status": "media-identified",
       "source_ids": [
         "legacy",
         "tvdog",
@@ -722,12 +722,17 @@
         "tvdog-media-music-studio"
       ],
       "catalog_number": null,
-      "versions": [],
-      "media_status": "private-archive-verified-edition-pending",
-      "installation_status": "not-tested-in-demonstrator",
-      "format_status": "not-inventoried",
-      "formats": [],
-      "notes": "Two preserved program ZIPs and a manual ZIP are cataloged by TVDog. Disk 1 includes MSTUDIO.PDM and MUSIC.EXE. Exact product and version attribution remain open."
+      "versions": [
+        "3.0"
+      ],
+      "media_status": "private-archive-hash-verified",
+      "installation_status": "standalone-install-and-launch-on-disposable-rsx",
+      "format_status": "resource-inventory",
+      "formats": [
+        "MSS",
+        "STY"
+      ],
+      "notes": "Private manual names Audio Light, Inc. as developer and Activision as publisher and identifies release 3.0. Disk 1 includes MSTUDIO.PDM and MUSIC.EXE. Campaign application-library-003 manually copied both disks to C:\\MUSIC, launched MUSIC, and opened the bundled BOSSA.MSS song without editing, playback, or saving."
     },
     {
       "id": "typing-tutor",
@@ -750,7 +755,7 @@
     {
       "id": "backup-pro",
       "title": "Backup Pro",
-      "publisher": "Software Toolworks (timer copyright)",
+      "publisher": "The Software Toolworks, Inc. (BP.PDM and timer copyrights); Tandy Corporation wrapper copyrights",
       "category": "backup",
       "relationship": "third-party-with-runtime",
       "evidence_status": "media-identified",
@@ -762,10 +767,10 @@
         "1.0"
       ],
       "media_status": "private-archive-hash-verified",
-      "installation_status": "not-tested",
+      "installation_status": "standalone-install-and-launch-on-disposable-rsx",
       "format_status": "resource-inventory",
       "formats": [],
-      "notes": "BP.PDM declares 1.0 and the timer shows a 1989 copyright. The media includes standalone backup inspection tools.",
+      "notes": "BP.PDM declares 1.0 and the timer shows a 1989 copyright. The media includes standalone backup inspection tools. Campaign application-library-003 completed DS Backup Installation Program Version 1.02T to C:\\BP, launched BP, and captured the main window and Backup and Options menus; no backup or restore job was run.",
       "runtime_markers": [
         "DESKMATE$880901$"
       ]
@@ -773,7 +778,7 @@
     {
       "id": "solitaire-poker",
       "title": "DeskMate Solitaire and Poker bundle",
-      "publisher": null,
+      "publisher": "Star Software Systems, Inc.; Tandy Corporation wrapper copyrights",
       "category": "games",
       "relationship": "third-party-with-runtime",
       "evidence_status": "media-identified",
@@ -783,10 +788,10 @@
       "catalog_number": null,
       "versions": [],
       "media_status": "private-archive-hash-verified",
-      "installation_status": "not-tested",
+      "installation_status": "standalone-install-and-launch-on-disposable-rsx",
       "format_status": "resource-inventory",
       "formats": [],
-      "notes": "Two distinct PDM/EXE pairs with corresponding help files. Component product version and publisher open.",
+      "notes": "Two distinct PDM/EXE pairs with corresponding help files. Component copyright notices carry 1991 and wrapper copyrights name Tandy; no release number is printed. Campaign application-library-003 manually copied 25 members to C:\\SOL, launched SOL, and captured the Klondike deal, the Game menu including Run Poker, and the initial poker hand.",
       "runtime_markers": [
         "DESKMATE$05.00 901001$"
       ],

@@ -72,7 +72,34 @@ The initial supplemental receipt contract (schema version 1) includes:
   97 valid reference pages, 105-page site build with 6,627 internal references and zero
   issues, 15 manifest specimens, repository audit, and REUSE lint. Zero emulator
   or native sessions this round.
+- [FR-01E integration with main including PR #328](freebuff-format-fr01e-filer-index-reconstruction-20261216-integration.json)
+  — checkpoint receipt for merging current main into the same branch. It keeps
+  all 227 main reference-image entries and the six FR-01E figures (233 total),
+  both campaigns' reference-site pages and navigation, and both evidence and
+  attribution record groups. Checks: 131 portable tests, 15 native manifest
+  specimens, 107 valid reference pages, 56 website tests, 115-page site build
+  with 7,855 internal references and zero issues, repository audit with 233
+  documentary images, and REUSE lint. No emulator session was launched and
+  hosted CI is handed to the integration reviewer.
 
+- [Application library 003 startup](freebuff-application-library-003-20261215-startup.json)
+  and [completion](freebuff-application-library-003-20261215-completion.json)
+  — receipts for the [application library 003 campaign](../../evidence/application-library-003/README.md).
+  Measurements are six package sessions (five new installations plus the Print
+  Magic 1.1 follow-on), five new candidate baselines and one reused unchanged
+  baseline, 103 retained captures and 16 published documentary figures across
+  six profiles and six guides, a registry growing from 8 to 13 application
+  entries, and a website manifest growing from 202 to 218 entries. No synthetic
+  document was created or reopened cold; emulated guest milliseconds and token,
+  credit and allowance figures remain unknown rather than inferred.
+- [Application library 003 integration checkpoint](freebuff-application-library-003-20261216-integration.json)
+  — receipt for the integration with main including PRs #307 and #314. It keeps
+  main's nine concurrent dialog-input-001 figures and the campaign's sixteen
+  figures (227 total), reconciles the integrated coverage counts, corrects
+  bundled-example provenance for BOSSA.MSS and the Instant Pages invoice
+  template, and records repository, website, REUSE and focused browser
+  qualification results. No new emulator session; hosted CI not polled; nothing
+  merged.
 - [Expanded selective CI qualification startup](freebuff-ci-opt-006-20261215-startup.json)
   and [completion](freebuff-ci-opt-006-20261215-completion.json) — receipts for the
   [CI-OPT-006 campaign](../../research/ci-opt-006-expanded-selective-qualification-20261215.md).

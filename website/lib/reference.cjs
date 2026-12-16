@@ -387,6 +387,46 @@ function renderSource(entry) {
         "ui.evolution.rsx-oem-automatic-house-entry",
         "ui.evolution.rsx-oem-house-room-lamp-and-fan"
       ]
+    },
+    "applications.profile-print-magic": {
+      "What it looked like": [
+        "ui.print-magic.text-card",
+        "ui.print-magic.file-menu",
+        "ui.print-magic.graphic-picker"
+      ]
+    },
+    "applications.profile-solitaire-poker": {
+      "What it looked like": [
+        "ui.solitaire-poker.solitaire-deal",
+        "ui.solitaire-poker.game-menu",
+        "ui.solitaire-poker.poker-hand"
+      ]
+    },
+    "applications.profile-music-studio-3": {
+      "What it looked like": [
+        "ui.music-studio-3.bossa-score",
+        "ui.music-studio-3.file-menu"
+      ]
+    },
+    "applications.profile-instant-pages": {
+      "What it looked like": [
+        "ui.instant-pages.invoice-template",
+        "ui.instant-pages.draw-menu"
+      ]
+    },
+    "applications.profile-backup-pro": {
+      "What it looked like": [
+        "ui.backup-pro.main-window",
+        "ui.backup-pro.backup-menu",
+        "ui.backup-pro.options-menu"
+      ]
+    },
+    "applications.profile-alge-blaster": {
+      "What it looked like": [
+        "ui.alge-blaster.lesson-example",
+        "ui.alge-blaster.subject-menu",
+        "ui.alge-blaster.activity-menu"
+      ]
     }
   };
   const placements = applicationFigures[entry.id] || {};
@@ -400,7 +440,7 @@ function renderSource(entry) {
   // A placeholder is authored layout, not an image or a historical evidence record.
   // Profiles whose native interface has no reviewed figure yet keep an explicit
   // placeholder rather than borrowing imagery that shows something else.
-  const missingApplicationImages = new Set(["applications.profile-sound","applications.profile-quicken2","applications.profile-print-magic"]);
+  const missingApplicationImages = new Set(["applications.profile-sound","applications.profile-quicken2"]);
   const placeholderHeading = entry.id === "applications.overview" ? "Desktops in everyday use"
     : missingApplicationImages.has(entry.id) ? "What it looked like" : null;
   if (placeholderHeading) {
