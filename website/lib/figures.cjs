@@ -114,17 +114,22 @@ function figureCredit(item) {
   if (item.origin === "historical-advertising-excerpt") {
     if (!/^history\./.test(item.id) ||
         typeof item.source_url !== "string" || !/^https:\/\//.test(item.source_url) ||
-        !["publisher", "publication_title", "page_reference", "attribution", "rights_note"]
+        !["publisher", "publication_title", "publication_date", "page_reference",
+          "attribution", "provenance", "rights_note"]
           .every((key) => typeof item[key] === "string" && item[key].trim()))
       throw new Error("Invalid historical advertising entry " + item.id);
     const source = escapeHtml(item.publisher) + ", " + escapeHtml(item.publication_title) +
       ", " + escapeHtml(item.page_reference);
     return ' <small class="reference-figure-credit">' + escapeHtml(item.attribution) +
       ' <a href="' + escapeHtml(item.source_url) + '" rel="noreferrer">Source: ' + source +
-      '</a>. ' + escapeHtml(item.rights_note) + '</small>';
+      '</a>. ' + escapeHtml(item.rights_note) +
+      ' <span class="reference-figure-provenance">Provenance: ' +
+      escapeHtml(item.provenance) + '</span></small>';
   }
   if (item.origin === "documentary-software-ui-capture" && !/^ui\./.test(item.id))
     throw new Error("Invalid documentary capture entry " + item.id);
+  if (typeof item.rights_note === "string" && item.rights_note.trim())
+    return ' <small class="reference-figure-credit">' + escapeHtml(item.rights_note) + '</small>';
   return ' <small class="reference-figure-credit">Documentary capture of original software; ' +
     'publisher interface rights retained.</small>';
 }

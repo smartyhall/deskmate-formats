@@ -103,11 +103,14 @@ explicitly:
 
 Site figures show the intended proportions without cropping. Activating a
 figure opens an accessible dialog that fits the image to the viewport and keeps
-its intended proportions and pixel rendering; the dialog repeats the caption,
-attribution, provenance and rights note. A separate explicit link opens or
-downloads the original, unmodified PNG, whose manifest hash is unchanged.
-Without JavaScript the figure link opens the original PNG directly. Query
-expected metadata programmatically; do not infer it from a global 4:3 rule.
+its intended proportions and pixel rendering. The dialog repeats the caption
+and any available credit, source link, provenance and rights note; historical
+advertising excerpts include attribution, provenance and rights, while
+documentary figures and the homepage figure include their manifest rights note.
+A separate explicit link opens or downloads the original, unmodified PNG, whose
+manifest hash is unchanged. Without JavaScript the figure link opens the
+original PNG directly. Query expected metadata programmatically; do not infer
+it from a global 4:3 rule.
 
 Routine synthetic-content interface captures and independently authored
 illustrations may be included directly in an image PR under the standing

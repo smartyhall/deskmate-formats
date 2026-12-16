@@ -99,11 +99,22 @@ test("historical advertising renders attribution, source link and rights note", 
   assert.match(html, /href="https:\/\/example\.org\/catalog\.pdf#page=9"/);
   assert.match(html, /Source: Tandy Corporation \/ Radio Shack, 1988 Tandy Computer Catalog, printed p\. 9/);
   assert.match(html, /Third-party historical advertising; publisher rights retained\./);
+  assert.match(html, /Provenance: Synthetic test provenance/);
   assert.match(html, /\$699&quot; price &lt;test&gt;/);
   assert.match(html, /data-figure-viewer/);
   assert.match(html, /data-rendering="smooth"/);
   assert.match(html, /data-aspect-w="742" data-aspect-h="745"/);
   assert.doesNotMatch(html, /--figure-aspect-ratio/);
+}));
+
+test("figure credits preserve manifest rights notes on documentary captures", () => withAsset((dir) => {
+  const html = renderFigureSet([{
+    ...oneImage(),
+    origin: "documentary-software-ui-capture",
+    rights_note: "Historical UI documentation. Original interface: Tandy Corporation.",
+  }], (x) => x, dir);
+  assert.match(html, /Historical UI documentation\. Original interface: Tandy Corporation\./);
+  assert.match(html, /class="reference-figure-credit"/);
 }));
 
 test("incomplete or misclassified historical advertising is rejected", () => withAsset((dir) => {

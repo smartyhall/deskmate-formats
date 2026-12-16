@@ -1,0 +1,152 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff desktop coding agent",
+  "campaign_id": "documentary-aspect-viewer-001",
+  "checkpoint": "integration",
+  "observed_at_utc": "2026-12-16T07:54:18Z",
+  "git_revision": "2bbe16b791398566e61a559f730c0c2ddc3f5835",
+  "git_revision_note": "Merge commit integrating origin/main 6013643. The receipt ships with the correction commit that follows it and cannot contain that commit's own identity.",
+  "execution_mode": "local repository integration and validation in a dedicated worktree on one Windows 10 laboratory host; only this checkout and temporary verification directories outside the project were written; no emulator session; no paid service; hosted CI handed to the integration reviewer",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools. No paid provider was connected, no credits purchased and no additional AI worker launched.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "git; node 26; npm; python; tools/audit_repository.py; reuse lint; website/scripts/check_generated_site.py; qualification browser and qualification harness",
+    "detail": "Main integration, manifest aspect-ratio audit including newly registered figures, viewer credit correction, documentation reconciliation, unit tests, build, repository audit, generated-site check, REUSE lint, dedicated browser viewer regression test and focused qualification rerun."
+  },
+  "coverage": "Merged origin/main 6013643, including the Application Library 003 and FR-01E campaigns, without changing any original reference capture bytes or hashes. All 233 manifest entries were audited: 21 non-square-pixel full-screen captures carry explicit 4:3 display metadata with consistent pixel aspect ratios (12 at 640 x 200, 4 at 640 x 225 and 5 at 720 x 400); 12 entries record intrinsic proportions (8 crops, 3 historical advertising excerpts and 1 synthetic illustration); 200 square-pixel 640 x 480 captures omit the field and keep natural stored proportions. The 22 newly registered entries are all 640 x 480 captures and retain intrinsic natural proportions. The expanded viewer preserves each figure caption, manifest rights note, historical attribution/provenance/source link and the homepage figure rights note. Website README qualification-directory instructions now start from website/ with cd ../qualification. The previously fixed Close-button hover colors remain explicit and contrasting.",
+  "attribution_limits": "No new native or emulator research. Local Firefox verification used a temporary copy of the installed Playwright browser with msvcp140_1.dll copied from an existing runtime cache; no shared browser or system file was modified and the temporary copy was removed. Playwright WebKit is not shipping Safari; no physical device or screen-reader review was performed. Hosted CI status is handed off for independent review. Token, credit and allowance figures remain unknown and absent rather than inferred.",
+  "status": "integration and corrections complete; local checks pass; pushed revision handed off for independent review, hosted CI monitoring and merge decision; not self-merged",
+  "measurements": [
+    {
+      "name": "manifest_images_audited",
+      "value": 233,
+      "unit": "images",
+      "scope": "repository",
+      "semantics": "cumulative",
+      "observed_at": "integration",
+      "reset_boundary": null
+    },
+    {
+      "name": "newly_integrated_manifest_images",
+      "value": 22,
+      "unit": "images",
+      "scope": "integration",
+      "semantics": "delta",
+      "observed_at": "integration",
+      "reset_boundary": null
+    },
+    {
+      "name": "natural_square_pixel_entries",
+      "value": 200,
+      "unit": "images",
+      "scope": "repository",
+      "semantics": "cumulative",
+      "observed_at": "integration",
+      "reset_boundary": null
+    },
+    {
+      "name": "explicit_non_square_display_ratio_entries",
+      "value": 21,
+      "unit": "images",
+      "scope": "repository",
+      "semantics": "cumulative",
+      "observed_at": "integration",
+      "reset_boundary": null
+    },
+    {
+      "name": "explicit_intrinsic_entries",
+      "value": 12,
+      "unit": "images",
+      "scope": "repository",
+      "semantics": "cumulative",
+      "observed_at": "integration",
+      "reset_boundary": null
+    },
+    {
+      "name": "website_unit_tests",
+      "value": 61,
+      "unit": "tests",
+      "scope": "checkpoint",
+      "semantics": "delta",
+      "observed_at": "integration",
+      "reset_boundary": null
+    },
+    {
+      "name": "qualification_unit_tests",
+      "value": 23,
+      "unit": "tests",
+      "scope": "checkpoint",
+      "semantics": "delta",
+      "observed_at": "integration",
+      "reset_boundary": null
+    },
+    {
+      "name": "browser_viewer_checks",
+      "value": 240,
+      "unit": "embedded_and_expanded_observations",
+      "scope": "checkpoint",
+      "semantics": "delta",
+      "observed_at": "integration",
+      "reset_boundary": null
+    },
+    {
+      "name": "browser_viewer_figures",
+      "value": 20,
+      "unit": "figures",
+      "scope": "checkpoint",
+      "semantics": "delta",
+      "observed_at": "integration",
+      "reset_boundary": null
+    },
+    {
+      "name": "focused_qualification_renderings",
+      "value": 45,
+      "unit": "renderings",
+      "scope": "checkpoint",
+      "semantics": "delta",
+      "observed_at": "integration",
+      "reset_boundary": null
+    },
+    {
+      "name": "generated_site_html_pages",
+      "value": 115,
+      "unit": "pages",
+      "scope": "checkpoint",
+      "semantics": "cumulative",
+      "observed_at": "integration",
+      "reset_boundary": null
+    },
+    {
+      "name": "generated_site_internal_references",
+      "value": 7970,
+      "unit": "references",
+      "scope": "checkpoint",
+      "semantics": "cumulative",
+      "observed_at": "integration",
+      "reset_boundary": null
+    },
+    {
+      "name": "generated_site_issues",
+      "value": 0,
+      "unit": "issues",
+      "scope": "checkpoint",
+      "semantics": "cumulative",
+      "observed_at": "integration",
+      "reset_boundary": null
+    },
+    {
+      "name": "reuse_files_compliant",
+      "value": 2861,
+      "unit": "files",
+      "scope": "repository",
+      "semantics": "cumulative",
+      "observed_at": "integration",
+      "reset_boundary": null
+    }
+  ],
+  "measurement_note": "240 browser observations are 20 rendered figures x 3 engines x 2 viewports, checking embedded and expanded states. The 20 figures include the reported non-square examples, cropped captures, 640 x 480 controls, historical advertisements, the homepage figure, one Application Library 003 figure and one FR-01E figure. All three engines were Chromium, Firefox and WebKit at desktop 1280 x 900 and mobile 390 x 844; Chromium desktop also verified an actual downloaded PNG hash. The 45 focused qualification renderings are 5 routes x 3 engines x 3 profiles (desktop, mobile, no-JS) with axe enabled on /, /installation/evolution-atlas/, /history/chronology/, /applications/application-library/print-magic/ and /research/filer-index-reconstruction/. The site build wrote 118 files and copied 547 assets. Original PNGs match origin/main with no byte or hash changes.",
+  "private_evidence": "Temporary browser copies, qualification artifacts and verification screenshots stayed outside Git and were removed. No new private capture evidence was created. Existing private archives, manuals, media, guest disks, installed trees, raw captures, transcripts and baseline manifests remain outside Git."
+}

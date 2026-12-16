@@ -1,7 +1,7 @@
 "use strict";
 const { sections, byId, pageUrl, siteUrl, canonicalFor } = require("../lib/reference.cjs");
 const {
-  escapeHtml, readFigures, displayFor, viewerAttributes, aspectStyle,
+  escapeHtml, readFigures, figureCredit, displayFor, viewerAttributes, aspectStyle,
 } = require("../lib/figures.cjs");
 
 function urlFor(id) {
@@ -23,7 +23,7 @@ function featuredDesktop() {
     '<img src="' + escapeHtml(url) + '" alt="' + escapeHtml(image.alt) +
     '" width="640" height="480" decoding="async"></a>' +
     '<figcaption>Original DeskMate 3.05 desktop, captured in our research lab. ' +
-    'Other versions looked different.</figcaption></figure>';
+    'Other versions looked different.' + figureCredit(image) + '</figcaption></figure>';
 }
 function pathCard(section) {
   return '<section class="home-path"><h3>' + escapeHtml(section.shortTitle) + '</h3>' +

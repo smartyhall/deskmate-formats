@@ -134,22 +134,22 @@ for square-pixel controls such as 640 × 480 VGA captures.
 
 Figures open a lightweight accessible dialog that fits the image to the
 viewport without cropping and keeps intended proportions and pixel rendering.
-The dialog repeats captions, attribution, provenance and rights notes, and
-provides separate explicit links to open or download the original unmodified
-PNG. The figure link itself keeps the original URL, so browsers without
-JavaScript can still open the original file directly. Do not add a global 4:3
-rule for figures; set explicit metadata instead.
+The dialog repeats the figure caption and any available attribution, source
+link, provenance and rights note, including the homepage figure's rights note.
+It also provides separate explicit links to open or download the original
+unmodified PNG. The figure link itself keeps the original URL, so browsers
+without JavaScript can still open the original file directly. Do not add a
+global 4:3 rule for figures; set explicit metadata instead.
 
 Browser regression coverage for embedded and expanded views, non-square-pixel
 modes, cropped captures, 640 × 480 controls and historical excerpts runs in the
 qualification harness across Chromium, Firefox and WebKit at desktop and mobile
-viewports:
+viewports. From `website/`, build the site first with `npm run build`, then
+install the qualification dependencies and browsers as described in
+`qualification/README.md` and run:
 
-    cd qualification
+    cd ../qualification
     npm run test:browser
-
-Build the site first with `npm run build`, then install the qualification
-dependencies and browsers as described in `qualification/README.md`.
 
 ## Editorial style for the public website
 

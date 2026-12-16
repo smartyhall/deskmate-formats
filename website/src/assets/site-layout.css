@@ -42,6 +42,7 @@
    attribution and rights note below the 4.5:1 AA ratio. Subordinate it by
    size (the <small> wrapper), not by lowering contrast. */
 .reference-figure-credit { display: block; margin-top: .25rem; }
+.reference-figure-provenance { display: block; }
 @media print { .reference-figures { display: block; } .reference-figure { break-inside: avoid; margin-bottom: 1rem; } }
 
 /* Accessible image viewer: fits both axes and preserves intended proportions. */

@@ -58,6 +58,14 @@ const CASES = [
     route: "/installation/deskmate-305-ninedisk/",
     ids: ["ui.release-atlas-305ninedisk.banner"],
   },
+  {
+    route: "/applications/application-library/print-magic/",
+    ids: ["ui.print-magic.text-card"],
+  },
+  {
+    route: "/research/filer-index-reconstruction/",
+    ids: ["ui.filer.fr01e-find-ge"],
+  },
 ];
 
 function closeEnough(actual, expected, tolerance = 0.02) {
@@ -120,11 +128,13 @@ function verifyEmbedded(observation, item, viewport, route) {
   } else {
     assert.ok(observation.caption.includes(item.caption), label + ": caption preserved");
   }
+  assert.ok(observation.caption.includes(item.rights_note),
+    label + ": rights note preserved");
   if (item.origin === "historical-advertising-excerpt") {
     assert.ok(observation.caption.includes(item.attribution),
       label + ": attribution preserved");
-    assert.ok(observation.caption.includes(item.rights_note),
-      label + ": rights note preserved");
+    assert.ok(observation.caption.includes(item.provenance),
+      label + ": provenance preserved");
     assert.ok(observation.caption.includes(item.publisher), label + ": publisher preserved");
   }
   assert.ok(new URL(observation.triggerHref).pathname.endsWith(observation.original),
@@ -182,11 +192,13 @@ function verifyExpanded(observation, item, originalHash, viewport, route) {
   } else {
     assert.ok(observation.caption.includes(item.caption), label + ": viewer caption preserved");
   }
+  assert.ok(observation.caption.includes(item.rights_note),
+    label + ": viewer rights note preserved");
   if (item.origin === "historical-advertising-excerpt") {
     assert.ok(observation.caption.includes(item.attribution),
       label + ": viewer attribution preserved");
-    assert.ok(observation.caption.includes(item.rights_note),
-      label + ": viewer rights note preserved");
+    assert.ok(observation.caption.includes(item.provenance),
+      label + ": viewer provenance preserved");
     assert.ok(observation.captionLinks.includes(item.source_url),
       label + ": viewer keeps the original source link");
   }
