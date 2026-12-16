@@ -138,20 +138,26 @@ captures under `website/src/assets/reference/dialog-input-001/`, trials
 `verify-find-equal-kbd`, `verify-find-range-kbd`, `verify-carmaint-find`,
 `probe-carmaint-types`; register observations `OBS-011`–`OBS-014`.
 
-**FR-01E selection semantics (2026-12-15):** on the mixed 21-record QRECORD
-database, `FTXT_A` equal `ALPHA` selected 3 (case-insensitive), not equal 18,
-`From R020 to R025` selected 6 with both endpoints inclusive, `Greater or equal
-R024` selected 5 (`R024`, `R025`, `R026`, `ZOO`, `zz` under the same collation),
-and `DUPL` selected all 4 duplicates; unsorted and sorted range counts agreed.
-On the six-row CARMAINT example Date `From 01022026 to 11052026` (mask
-`01/02/2026` to `11/05/2026`) selected 2 including both endpoints; Mileage
-`Greater or equal` typed `10` selected 3 including stored `9`, so numeric versus
-lexical/scaled comparison is unresolved; empty-value `Comments` equality did
-not execute. Find alone, reopened Find and sorted-range Find saved the candidate
-byte-identically. With four `DUPL` records selected, Ctrl+E added one record
-(ID 37, 22 records saved) and Ctrl+Delete removed only the current record (ID
-18, 20 records saved, one `0x44` retired row), showing Find is not a bulk filter
-for these mutations. See
+**FR-01E selection-count observations (2026-12-15):** on the mixed 21-record QRECORD
+database, native Find count message boxes reported 3 of 21 for `FTXT_A` equal
+`ALPHA`, 18 for not equal, 6 for `From R020 to R025`, 5 for `Greater or equal
+R024`, and 4 for equal `DUPL`; unsorted and sorted range copies both reported 6
+and saved byte-identically. These counts are consistent with case-insensitive
+equality for `Alpha`, `ALPHA`, and `alpha`, complement inequality, inclusive
+`R020`–`R025` endpoints, collation-wide text comparison covering `R024`, `R025`,
+`R026`, `ZOO`, and `zz`, and all four `DUPL` records; the harness recorded only
+counts, so selected-row membership, endpoint inclusion and comparison routine
+were inferred from counts and candidate values, not enumerated. On the six-row
+CARMAINT example, Date `From 01022026 to 11052026` (mask `01/02/2026` to
+`11/05/2026`) reported 2 of 6 (consistent with inclusive endpoints `CASEA` and
+`CASEB`), and Mileage `Greater or equal` typed `10` reported 3 of 6 (consistent
+with including stored `9`, leaving numeric versus lexical/scaled comparison
+unresolved); selected rows were not enumerated and empty-value `Comments`
+equality did not execute. Find alone, reopened Find and sorted-range Find saved
+the candidate byte-identically. After Find equal `DUPL` reported 4 of 21, Ctrl+E
+added one record (ID 37, 22 records saved) and Ctrl+Delete removed only the
+current record (ID 18, 20 records saved, one `0x44` retired row), showing Find is
+not a bulk filter for these mutations. See
 [FR-01E report](../research/filer-index-reconstruction-20261215.md), captures
 under `website/src/assets/reference/format-fr01e/`, register observation
 `OBS-017`.

@@ -25,11 +25,11 @@ ENTRIES = [
         'caption': (
             'Native Filer 3.05 shows the shipped CARMAINT six-row example during the '
             'in-place edit of CASEA row ID 19: Serviced by changed from SVC1 to NEW1. '
-            'The saved file kept sort ordinals [3, 1], group occupancy 6 and the same '
+            'The saved file kept sort ordinals [3, 1], group occupancy 6, and the same '
             'index key and ID order, showing a non-key edit did not move the tuple.'),
         'alt': (
             'CARMAINT Automotive Maintenance and Repair Records form in Filer with '
-            'CASEZ/CASEA car record, car illustration, and the Serviced by field '
+            'the CASEA car record, car illustration, and the Serviced by field '
             'showing NEW1 highlighted.'),
         'section_heading': '2. Record lifecycle under a native sort order',
     },
@@ -39,13 +39,13 @@ ENTRIES = [
         'file': 'ui.filer.fr01e-find-case-equal.png',
         'caption': (
             'Native Filer Find on the mixed 21-record QRECORD database with FTXT_A '
-            'equal ALPHA reports 3 records selected out of 21. The matches are '
-            'Alpha, ALPHA and alpha, showing case-insensitive equality. The saved '
-            'file remained byte-identical.'),
+            'equal ALPHA reports 3 records selected out of 21. The count is consistent '
+            'with case-insensitive equality for Alpha, ALPHA, and alpha, but the selected '
+            'rows were not enumerated. The saved file remained byte-identical.'),
         'alt': (
             'Filer message box over QRECORD reading 3 records are selected out of '
             'the 21 in the file, with the top-left value field showing alpha.'),
-        'section_heading': '3. Selection semantics',
+        'section_heading': '3. Selection semantics and count observations',
     },
     {
         'id': 'ui.filer.fr01e-find-range',
@@ -53,13 +53,13 @@ ENTRIES = [
         'file': 'ui.filer.fr01e-find-range.png',
         'caption': (
             'Native Filer Find on the mixed 21-record QRECORD database with FTXT_A '
-            'From R020 to R025 reports 6 records selected out of 21. All six present '
-            'values R020 through R025 match, establishing inclusive range endpoints '
-            'on this unsorted database; the saved bytes were unchanged.'),
+            'From R020 to R025 reports 6 records selected out of 21. The count is '
+            'consistent with inclusive endpoints and the six present values R020 through '
+            'R025, but the selected rows were not enumerated; the saved bytes were unchanged.'),
         'alt': (
             'Filer message box over QRECORD reading 6 records are selected out of '
-            'the 21 in the file, with R020 shown at top left.'),
-        'section_heading': '3. Selection semantics',
+            'the 21 in the file, with R023 shown at top left.'),
+        'section_heading': '3. Selection semantics and count observations',
     },
     {
         'id': 'ui.filer.fr01e-find-ge',
@@ -67,14 +67,14 @@ ENTRIES = [
         'file': 'ui.filer.fr01e-find-ge.png',
         'caption': (
             'Native Filer Find on the mixed 21-record QRECORD database with FTXT_A '
-            'Greater or equal R024 reports 5 records selected out of 21: R024, '
-            'R025, R026, ZOO and zz. The comparison uses the same text collation '
-            'across the whole field, not only numeric-looking values; saved bytes '
-            'were unchanged.'),
+            'Greater or equal R024 reports 5 records selected out of 21. The count is '
+            'consistent with collation-wide text comparison covering R024, R025, R026, '
+            'ZOO, and zz, but the selected rows and comparison routine were not directly '
+            'observed; saved bytes were unchanged.'),
         'alt': (
             'Filer message box over QRECORD reading 5 records are selected out of '
-            'the 21 in the file, with R024 shown at top left.'),
-        'section_heading': '3. Selection semantics',
+            'the 21 in the file, with ZOO shown at top left.'),
+        'section_heading': '3. Selection semantics and count observations',
     },
     {
         'id': 'ui.filer.fr01e-find-carmaint-numeric',
@@ -82,14 +82,14 @@ ENTRIES = [
         'file': 'ui.filer.fr01e-find-carmaint-numeric.png',
         'caption': (
             'Native Filer Find on the six-row CARMAINT example with Mileage Greater '
-            'or equal and typed value 10 reports 3 records selected out of 6, '
-            'including the record whose stored Mileage is 9. The masked value '
-            'display and count do not establish numeric comparison; the saved file '
-            'was byte-identical.'),
+            'or equal and typed value 10 reports 3 records selected out of 6. The count '
+            'is consistent with including the record whose stored Mileage is 9, but the '
+            'selected rows were not enumerated; the masked value display and count do '
+            'not establish numeric comparison, and the saved file was byte-identical.'),
         'alt': (
             'CARMAINT form behind a Filer message box reading 3 records are selected '
             'out of the 6 in the file, with CASEA visible.'),
-        'section_heading': '3. Selection semantics',
+        'section_heading': '3. Selection semantics and count observations',
     },
     {
         'id': 'ui.filer.fr01e-find-carmaint-date',
@@ -98,13 +98,14 @@ ENTRIES = [
         'caption': (
             'Native Filer Find on the six-row CARMAINT example with Date From '
             '01022026 to 11052026 (the date mask displays 01/02/2026 and '
-            '11/05/2026) reports 2 records selected out of 6: CASEA and CASEB. '
-            'Both endpoint dates match; blank dates and 12/31/2026 do not. Saved '
-            'bytes remained identical.'),
+            '11/05/2026) reports 2 records selected out of 6. The count is consistent '
+            'with including both endpoint dates CASEA and CASEB and excluding blank and '
+            '12/31/2026 values, but the selected rows were not enumerated. Saved bytes '
+            'remained identical.'),
         'alt': (
             'CARMAINT form behind a Filer message box reading 2 records are selected '
             'out of the 6 in the file.'),
-        'section_heading': '3. Selection semantics',
+        'section_heading': '3. Selection semantics and count observations',
     },
 ]
 

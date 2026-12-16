@@ -253,7 +253,7 @@ def _rows(data, table, entries, reserved, page_owners, allow_retired, allow_miss
             else:
                 require(allow_retired and data[cursor] == 0x44, 'unsupported_layout',
                         'unindexed row, overlap or gap; retired rows require opt-in', cursor)
-                row = _row(data, cursor, table.column_count, retired=True)
+                row = _row(data, cursor, table.column_count, retired=True, id_limit=id_limit)
                 retired.append(row)
             cursor = row.end
         require(cursor < limit and data[cursor] == 3 and not any(data[cursor + 1:limit]),
@@ -302,8 +302,11 @@ def parse_bytes(source, *, allow_retired=False, max_pages=MAX_PAGES, allow_legac
 
     The common profile keeps one index page and IDs below 128. Callers with a
     bounded measured profile may opt into chained index pages and a wider live
-    ID bound; the Filer profile uses IDs 16-255. Retired-row scanning follows
-    each validated packed-12 data-page chain. Unreferenced pages stay opaque in
+    ID bound. The Filer profile passes the structurally supported one-byte live
+    ID range 16-255 (``id_limit=0x100``); the highest independently observed
+    native identifier is 180 in the FR-01C 165-record page-growth save.
+    Retired-row scanning follows each validated packed-12 data-page chain and
+    uses the same configured ID bound. Unreferenced pages stay opaque in
     ``Database.data``; they are not free space.
     """
     return _parse_snapshot(_snapshot(source, max_pages), allow_retired, allow_legacy_filer_schema,

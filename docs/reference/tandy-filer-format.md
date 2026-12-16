@@ -113,10 +113,13 @@ Both shapes fit the same page layout, so a page holds at most four subdivisions 
 number of tuples per page follows the subdivision-fill policy. **Do not assume one fill
 policy for every Filer table.**
 
-The shared Filer reader profile (FR-01E) accepts chained index pages and record
-identifiers through 255 while still rejecting nonzero subdivision tails and entries after
-zero slots. The strict directory reader still refuses the native shorter/stale descriptor
-tail left when Sort Order is cleared.
+The shared Filer reader profile (FR-01E) accepts chained index pages and the
+structurally supported one-byte record identifier range 16–255 while still rejecting
+nonzero subdivision tails and entries after zero slots. The highest independently
+observed native identifier is 180 in the FR-01C 165-record page-growth saves; identifiers
+181–255 are structurally representable but were not observed in a native save here. The
+strict directory reader still refuses the native shorter/stale descriptor tail left when
+Sort Order is cleared.
 
 ### Explicit Sort and maintained indexes
 
@@ -132,9 +135,9 @@ Repeated Sort with the same key returned the input bytes unchanged in both measu
 layouts. Clearing the Sort Order restored physical order and sentinel routes, but natively
 left a stale nonzero directory tail that the strict shared directory reader still refuses.
 Finite routes equal the ten-byte prefix of the group's terminal tuple key in all measured
-explicit-sort saves; the last populated group is sentinel. For all-`DUPL` and mixed
-four-byte keys, explicit Sort reversed equal-key input ID order. No reduced shared-prefix
-route appeared for the measured all-`PRE` keys. See
+explicit-sort saves; the last populated group is sentinel. For all-`DUPL` keys and the
+mixed key set, explicit Sort reversed equal-key input ID order. No reduced shared-prefix
+route appeared for the measured all-`PRE` five-byte keys. See
 [the FR-01E report](../research/filer-index-reconstruction-20261215.md).
 
 FR-01E lifecycle edits on those explicit-sort saves stayed local in the measured

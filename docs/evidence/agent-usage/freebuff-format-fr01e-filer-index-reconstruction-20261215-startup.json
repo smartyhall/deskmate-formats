@@ -17,7 +17,7 @@
     "version": "the Freebuff desktop client's chat and status display",
     "detail": "Only the workspace status, the operator's campaign brief and the checked-out project were read. No usage meter, token counter or allowance figure is displayed."
   },
-  "coverage": "Campaign startup: the brief was read, current main including PR #307 was confirmed, the dedicated worktree and branch were created, the campaign was registered with controller ctl-ac560069e7b2, and the DIALOG-INPUT-001 session runner and guarded DOS copy helper were reviewed for reuse. No trial, reservation or guest launch had happened at this checkpoint.",
+  "coverage": "Campaign startup: the brief was read, current main including PR #307 was confirmed, the dedicated worktree and branch were created, the campaign was registered in the private registry, and the DIALOG-INPUT-001 session runner and guarded DOS copy helper were reviewed for reuse. No trial, reservation or guest launch had happened at this checkpoint.",
   "attribution_limits": "One host, one agent session and one operator. Usage meters are not exposed to the agent tools, so no token, credit or allowance figure is recorded; nothing is estimated from a shared account meter.",
   "status": "started; experiments not yet run",
   "measurements": [],

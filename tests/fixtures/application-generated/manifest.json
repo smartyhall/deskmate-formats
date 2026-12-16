@@ -6723,7 +6723,7 @@
       "application": "Tandy DeskMate Filer / Form Setup",
       "version": "DeskMate 3.05.00",
       "experiment": "2026-12-15 FR-01E native index reconstruction and lifecycle measurements",
-      "origin": "Native Filer 3.05 save of a synthetic QRECORD-schema database on a disposable clone of the reused FR-01D mouse-ready base. all 42 keys share the prefix PRE; group 0 PRE00-PRE19 has route PRE19 (the full terminal-field prefix), so no shortened shared-prefix route was observed for this four-byte key.",
+      "origin": "Native Filer 3.05 save of a synthetic QRECORD-schema database on a disposable clone of the reused FR-01D mouse-ready base. all 42 keys share the prefix PRE; group 0 PRE00-PRE19 has route PRE19 (the full terminal-field prefix), so no shortened shared-prefix route was observed for these five-byte keys.",
       "expected_content": "One index page, groups 20/22, route PRE19 then sentinel; all keys PRE00-PRE41",
       "generation_method": "experiments/fr01e-filer-index-reconstruction/run_trial.py sort-prefix-all with keyboard-only Records -> Sort or the measured lifecycle shortcuts. The committed bytes are the extracted DESKMATE/QRECORD.FIL, unmodified.",
       "evidence_class": "Native Filer save of synthetic test records",

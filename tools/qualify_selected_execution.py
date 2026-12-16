@@ -48,6 +48,7 @@ DRAW_SOURCE = "src/deskmate_formats/draw.py"
 TELECOM_TEST = "tests/portable/test_telecom_fatdisk.py"
 PROSE_DOCUMENT = "docs/research/ci-opt-003-selective-testing-20261207.md"
 FALLBACK_PATHS = (CALENDAR_SOURCE, "pyproject.toml")
+REPLAY_CASES = ROOT / "docs/ci/selection-replay-cases.json"
 
 
 def article_source() -> str:
@@ -62,6 +63,18 @@ def article_source() -> str:
     return sources[0]
 
 
+def metadata_document() -> str:
+    """Return the inert metadata path from the reviewed replay cases."""
+    cases = json.loads(REPLAY_CASES.read_text(encoding="utf-8"))["cases"]
+    for case in cases:
+        if case.get("id") != "path-set-inert-documentation-metadata":
+            continue
+        for path in case.get("paths", []):
+            if path.startswith("docs/") and path.endswith(".json"):
+                return path
+    raise SystemExit("no inert documentation metadata path in replay cases")
+
+
 def scenarios() -> list[dict]:
     return [
         {
@@ -72,24 +85,30 @@ def scenarios() -> list[dict]:
         {
             "name": "documentation-article",
             "paths": [article_source()],
-            "expect": "hosted-unqualified",
+            "expect": "selected",
+        },
+        {
+            "name": "documentation-metadata",
+            "paths": [metadata_document()],
+            "expect": "selected",
         },
         {
             "name": "calendar-format",
             "paths": [CALENDAR_SOURCE],
-            "expect": "hosted-unqualified",
+            "expect": "selected",
         },
         {
-            # Draw passed a hosted qualification at 217047b and was withdrawn
-            # again when origin/main a47bb6c made its closure fail one test.
+            # Draw passed a hosted qualification at 217047b, was withdrawn on
+            # 2026-12-13, and was requalified by CI-OPT-005 after the CI-OPT-004
+            # import-origin correction.
             "name": "draw-format",
             "paths": [DRAW_SOURCE],
-            "expect": "hosted-unqualified",
+            "expect": "selected",
         },
         {
             "name": "changed-test-reverse-dependency",
             "paths": [TELECOM_TEST],
-            "expect": "hosted-unqualified",
+            "expect": "selected",
             "required_modules": [
                 "tests.portable.test_telecom_fatdisk",
                 "tests.portable.test_telecom_verify_transfer",

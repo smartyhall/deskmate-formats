@@ -42,7 +42,9 @@ selection rather than on the raw job output.
 # SPDX-License-Identifier: GPL-3.0-or-later
 from __future__ import annotations
 
+import ast
 from datetime import datetime, timezone
+import fnmatch
 import json
 import os
 from pathlib import Path
@@ -90,6 +92,7 @@ DIFF_CATEGORIES = frozenset({
     "site-only",
     "documentation-prose",
     "documentation-article",
+    "documentation-metadata",
     "format-isolated",
     "mixed",
     "non-site",
@@ -103,11 +106,13 @@ UNRESOLVED_CATEGORIES = frozenset({"unknown", "unclassified"})
 REDUCED_CATEGORIES = frozenset({
     "documentation-prose",
     "documentation-article",
+    "documentation-metadata",
     "format-isolated",
 })
 DOCUMENTATION_CATEGORIES = frozenset({
     "documentation-prose",
     "documentation-article",
+    "documentation-metadata",
 })
 
 # The tier each category belongs to. Published so a reviewer reads the reduction
@@ -116,6 +121,7 @@ CATEGORY_TIERS = {
     "site-only": "site-licensing",
     "documentation-prose": "documentation",
     "documentation-article": "documentation",
+    "documentation-metadata": "documentation",
     "format-isolated": "format",
     "mixed": "full-suite",
     "non-site": "full-suite",
@@ -130,6 +136,7 @@ CATEGORY_RULES = {
     "site-only": "site-licensing",
     "documentation-prose": "documentation-consumers",
     "documentation-article": "documentation-consumers",
+    "documentation-metadata": "documentation-consumers",
     "format-isolated": "format-import-closure",
 }
 
@@ -163,6 +170,42 @@ HOSTED_QUALIFIED = {
             "docs/evidence/ci-opt-003-hosted-qualification-20261213.json"
         ),
     },
+    # CI-OPT-006 earned records. Each cites the wave-2 reduced run of its
+    # disposable qualification pull request, executed with the wave-1
+    # full-suite bootstrap run and this activation gate in force. Wave 3
+    # revalidates the delivered records on the final tree.
+    "documentation-article": {
+        "qualified_at": "2026-12-15",
+        "category": "documentation-article",
+        "group": None,
+        "rule": "documentation-consumers",
+        "qualification_pull_request": 297,
+        "head": "bc9c15504487b7175a0b7ae2918db2a896d2d4d6",
+        "workflow_run": (
+            "https://github.com/smartyhall/deskmate-formats/actions/runs/"
+            "49494587016"
+        ),
+        "evidence": (
+            "docs/evidence/"
+            "ci-opt-006-expanded-selective-qualification-20261215.json"
+        ),
+    },
+    "documentation-metadata": {
+        "qualified_at": "2026-12-15",
+        "category": "documentation-metadata",
+        "group": None,
+        "rule": "documentation-consumers",
+        "qualification_pull_request": 298,
+        "head": "7780c10792a232b69d7d04c539ea1a5de5d3d1b8",
+        "workflow_run": (
+            "https://github.com/smartyhall/deskmate-formats/actions/runs/"
+            "49494598335"
+        ),
+        "evidence": (
+            "docs/evidence/"
+            "ci-opt-006-expanded-selective-qualification-20261215.json"
+        ),
+    },
     # Requalified by CI-OPT-005 after the 2026-12-13 withdrawal. The withdrawal
     # was not a property of the Draw tests: CI-OPT-004 removed every import-time
     # insertion of <checkout>/src, so the copy of deskmate_formats a selected
@@ -186,6 +229,135 @@ HOSTED_QUALIFIED = {
         ),
         "evidence": (
             "docs/evidence/ci-opt-005-draw-requalification-20261214.json"
+        ),
+    },
+    # CI-OPT-006 earned format-group records, citing each wave-2 reduced run.
+    "format-isolated:calendar": {
+        "qualified_at": "2026-12-15",
+        "category": "format-isolated",
+        "group": "calendar",
+        "rule": "format-import-closure",
+        "qualification_pull_request": 299,
+        "head": "4aa9b927cfff792b4af590403d33a054969181c3",
+        "workflow_run": (
+            "https://github.com/smartyhall/deskmate-formats/actions/runs/"
+            "49498591243"
+        ),
+        "evidence": (
+            "docs/evidence/"
+            "ci-opt-006-expanded-selective-qualification-20261215.json"
+        ),
+    },
+    "format-isolated:addressbook": {
+        "qualified_at": "2026-12-15",
+        "category": "format-isolated",
+        "group": "addressbook",
+        "rule": "format-import-closure",
+        "qualification_pull_request": 300,
+        "head": "40e284d3ee333f6cfa9b23783c056fc3afde1f23",
+        "workflow_run": (
+            "https://github.com/smartyhall/deskmate-formats/actions/runs/"
+            "49498599106"
+        ),
+        "evidence": (
+            "docs/evidence/"
+            "ci-opt-006-expanded-selective-qualification-20261215.json"
+        ),
+    },
+    "format-isolated:telecom": {
+        "qualified_at": "2026-12-15",
+        "category": "format-isolated",
+        "group": "telecom",
+        "rule": "format-import-closure",
+        "qualification_pull_request": 301,
+        "head": "3271a7bd1027e07163cbe278ff4980f1672d9079",
+        "workflow_run": (
+            "https://github.com/smartyhall/deskmate-formats/actions/runs/"
+            "49494625059"
+        ),
+        "evidence": (
+            "docs/evidence/"
+            "ci-opt-006-expanded-selective-qualification-20261215.json"
+        ),
+    },
+    "format-isolated:filer": {
+        "qualified_at": "2026-12-15",
+        "category": "format-isolated",
+        "group": "filer",
+        "rule": "format-import-closure",
+        "qualification_pull_request": 302,
+        "head": "da11e53dcef85dd3dff96e99134e26895c1a85d3",
+        "workflow_run": (
+            "https://github.com/smartyhall/deskmate-formats/actions/runs/"
+            "49494628596"
+        ),
+        "evidence": (
+            "docs/evidence/"
+            "ci-opt-006-expanded-selective-qualification-20261215.json"
+        ),
+    },
+    "format-isolated:worksheet": {
+        "qualified_at": "2026-12-15",
+        "category": "format-isolated",
+        "group": "worksheet",
+        "rule": "format-import-closure",
+        "qualification_pull_request": 303,
+        "head": "d37b0580ef27aba3eabd6d64f7fcc62acff9dd37",
+        "workflow_run": (
+            "https://github.com/smartyhall/deskmate-formats/actions/runs/"
+            "49494636322"
+        ),
+        "evidence": (
+            "docs/evidence/"
+            "ci-opt-006-expanded-selective-qualification-20261215.json"
+        ),
+    },
+    "format-isolated:text": {
+        "qualified_at": "2026-12-15",
+        "category": "format-isolated",
+        "group": "text",
+        "rule": "format-import-closure",
+        "qualification_pull_request": 304,
+        "head": "093d56447ab99f6c7b081faf32266d5e2579ba87",
+        "workflow_run": (
+            "https://github.com/smartyhall/deskmate-formats/actions/runs/"
+            "49494643017"
+        ),
+        "evidence": (
+            "docs/evidence/"
+            "ci-opt-006-expanded-selective-qualification-20261215.json"
+        ),
+    },
+    "format-isolated:corkboard": {
+        "qualified_at": "2026-12-15",
+        "category": "format-isolated",
+        "group": "corkboard",
+        "rule": "format-import-closure",
+        "qualification_pull_request": 305,
+        "head": "67c66600175c6b359d95b38b18dad6da8670fc0a",
+        "workflow_run": (
+            "https://github.com/smartyhall/deskmate-formats/actions/runs/"
+            "49494653189"
+        ),
+        "evidence": (
+            "docs/evidence/"
+            "ci-opt-006-expanded-selective-qualification-20261215.json"
+        ),
+    },
+    "format-isolated:print-companion": {
+        "qualified_at": "2026-12-15",
+        "category": "format-isolated",
+        "group": "print-companion",
+        "rule": "format-import-closure",
+        "qualification_pull_request": 306,
+        "head": "5f1892a698d3088d573b79b7e1382068842b36cc",
+        "workflow_run": (
+            "https://github.com/smartyhall/deskmate-formats/actions/runs/"
+            "49494660653"
+        ),
+        "evidence": (
+            "docs/evidence/"
+            "ci-opt-006-expanded-selective-qualification-20261215.json"
         ),
     },
 }
@@ -337,6 +509,483 @@ def is_documentation_prose(path: str) -> bool:
     )
 
 
+# Documentation-only changes may carry inert documentary metadata as well as
+# Markdown: structured research metadata and evidence receipts under docs/,
+# REUSE sidecars, and the documentation links in the root README. They must not
+# include JSON or other resources that non-test tooling reads, so the bounded
+# check below refuses any docs JSON whose path or file name appears in source,
+# tool, site-build or workflow code. Test readers stay covered because the
+# dependency graph still selects every test that names the changed path.
+_TOOLING_ROOTS = (
+    "src",
+    "tools",
+    "website/scripts",
+    "website/lib",
+    ".github/workflows",
+)
+_TOOLING_SUFFIXES = frozenset({
+    ".py", ".cjs", ".js", ".mjs", ".yml", ".yaml", ".njk", ".json",
+})
+_TOOLING_TEXT_CACHE: dict[str, list[tuple[str, str]]] = {}
+_TOOLING_RULE_CACHE: dict[str, tuple[tuple[str, str | None], ...]] = {}
+_DOCUMENTATION_JSON_CACHE: dict[tuple[str, str], bool] = {}
+_SCAN_CALLS = frozenset({
+    "glob", "rglob", "iglob", "iterdir", "listdir", "scandir", "walk",
+})
+_PATH_CONSTRUCTORS = frozenset({
+    "Path", "PurePath", "PurePosixPath", "PureWindowsPath", "join", "joinpath",
+})
+
+
+def _tooling_texts(root: Path | str) -> list[tuple[str, str]]:
+    """Return non-test source, tool, site and workflow text once per checkout."""
+    key = str(Path(root).resolve())
+    cached = _TOOLING_TEXT_CACHE.get(key)
+    if cached is not None:
+        return cached
+    base = Path(root)
+    texts: list[tuple[str, str]] = []
+    for relative in _TOOLING_ROOTS:
+        directory = base / relative
+        if not directory.is_dir():
+            continue
+        for path in sorted(directory.rglob("*")):
+            if not path.is_file() or path.suffix not in _TOOLING_SUFFIXES:
+                continue
+            try:
+                text = path.read_text(encoding="utf-8", errors="ignore")
+            except OSError:
+                continue
+            texts.append((path.relative_to(base).as_posix(), text))
+    for path in sorted(base.glob("website/*")):
+        if not path.is_file() or path.suffix not in {".cjs", ".js", ".mjs"}:
+            continue
+        try:
+            text = path.read_text(encoding="utf-8", errors="ignore")
+        except OSError:
+            continue
+        texts.append((path.relative_to(base).as_posix(), text))
+    _TOOLING_TEXT_CACHE[key] = texts
+    return texts
+
+
+def _assignments(tree: ast.Module) -> dict[str, ast.expr]:
+    values: dict[str, ast.expr] = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Assign):
+            for target in node.targets:
+                if isinstance(target, ast.Name):
+                    values[target.id] = node.value
+        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+            if node.value is not None:
+                values[node.target.id] = node.value
+    return values
+
+
+def _string_pattern(
+    node: ast.expr, values: dict[str, ast.expr], seen: frozenset[str] = frozenset(),
+) -> str | None:
+    """Return a literal path pattern with * for computed pieces, if path-like."""
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        return node.value
+    if isinstance(node, ast.Name):
+        if node.id in values and node.id not in seen:
+            resolved = _string_pattern(
+                values[node.id], values, seen | {node.id},
+            )
+            return resolved if resolved is not None else "*"
+        return "*"
+    if isinstance(node, ast.JoinedStr):
+        parts: list[str] = []
+        for value in node.values:
+            if isinstance(value, ast.Constant) and isinstance(value.value, str):
+                parts.append(value.value)
+            else:
+                parts.append("*")
+        return "".join(parts)
+    if isinstance(node, ast.BinOp):
+        if isinstance(node.op, ast.Add):
+            return (
+                (_string_pattern(node.left, values, seen) or "*")
+                + (_string_pattern(node.right, values, seen) or "*")
+            )
+        if isinstance(node.op, ast.Mod):
+            base = _string_pattern(node.left, values, seen)
+            return None if base is None else re.sub(
+                r"%[-+ #0-9.]*[sdifrxX]", "*", base,
+            )
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
+        if node.func.attr == "format":
+            base = _string_pattern(node.func.value, values, seen)
+            return None if base is None else re.sub(r"\{[^{}]*\}", "*", base)
+    return None
+
+
+def _path_tokens(
+    node: ast.expr | None, values: dict[str, ast.expr],
+    seen: frozenset[str] = frozenset(),
+) -> list[str | None] | None:
+    """Split a path expression into literal components and *dynamic* None tokens."""
+    if node is None:
+        return None
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        value = node.value.replace("\\", "/").strip()
+        if value in ("", "."):
+            return []
+        return [part for part in value.split("/") if part and part != "."]
+    if isinstance(node, ast.Name):
+        if node.id in values and node.id not in seen:
+            resolved = _path_tokens(
+                values[node.id], values, seen | {node.id},
+            )
+            return resolved if resolved is not None else [None]
+        return [None]
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):
+        left = _path_tokens(node.left, values, seen)
+        right = _path_tokens(node.right, values, seen)
+        return (left if left is not None else [None]) + (
+            right if right is not None else [None]
+        )
+    if isinstance(node, (ast.JoinedStr, ast.BinOp)) and not (
+        isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div)
+    ):
+        pattern = _string_pattern(node, values, seen)
+        if pattern is None:
+            return [None]
+        return [part for part in pattern.replace("\\", "/").split("/")
+                if part and part != "."]
+    if isinstance(node, ast.Call):
+        function = node.func
+        name = (
+            function.id if isinstance(function, ast.Name)
+            else function.attr if isinstance(function, ast.Attribute) else None
+        )
+        if isinstance(function, ast.Attribute) and function.attr == "format":
+            pattern = _string_pattern(node, values, seen)
+            if pattern is None:
+                return [None]
+            return [part for part in pattern.replace("\\", "/").split("/")
+                    if part and part != "."]
+        if name in {"resolve", "absolute", "expanduser"} and isinstance(
+            function, ast.Attribute,
+        ):
+            return _path_tokens(function.value, values, seen)
+        if name in {"parent", "parents"}:
+            return [None]
+        if name in _PATH_CONSTRUCTORS:
+            if not node.args:
+                return [None]
+            first = node.args[0]
+            if isinstance(first, ast.Name) and first.id in {"__file__", "cwd"}:
+                return [None]
+            if isinstance(first, ast.Call):
+                inner = first.func
+                inner_name = (
+                    inner.id if isinstance(inner, ast.Name)
+                    else inner.attr if isinstance(inner, ast.Attribute)
+                    else None
+                )
+                if inner_name in {"cwd", "getcwd"}:
+                    return [None]
+            tokens = _path_tokens(first, values, seen) or []
+            for extra in node.args[1:]:
+                tokens = tokens + (_path_tokens(extra, values, seen) or [None])
+            return tokens
+        if name in {"join", "joinpath"}:
+            tokens: list[str | None] = []
+            for argument in node.args:
+                tokens.extend(_path_tokens(argument, values, seen) or [None])
+            return tokens
+        if name in {"str", "fspath"} and node.args:
+            pattern = _string_pattern(node, values, seen)
+            if pattern is not None:
+                return [part for part in pattern.replace("\\", "/").split("/")
+                        if part and part != "."]
+        return [None]
+    if isinstance(node, ast.Attribute):
+        if node.attr in {"resolve", "absolute", "expanduser"}:
+            return _path_tokens(node.value, values, seen)
+        if node.attr in {"parent", "parents"}:
+            return [None]
+        return [None]
+    if isinstance(node, ast.Subscript):
+        return _path_tokens(node.value, values, seen)
+    return None
+
+
+def _root_reference(
+    node: ast.expr | None, values: dict[str, ast.expr],
+    seen: frozenset[str] = frozenset(),
+) -> bool:
+    """Return True when an expression resolves to the checkout root."""
+    if node is None:
+        return False
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        return node.value.strip() in ("", ".", "./")
+    if isinstance(node, ast.Name):
+        if node.id in {"__file__", "cwd", "getcwd"}:
+            return True
+        if node.id in values and node.id not in seen:
+            return _root_reference(values[node.id], values, seen | {node.id})
+        return False
+    if isinstance(node, ast.Call):
+        name = (
+            node.func.id if isinstance(node.func, ast.Name)
+            else node.func.attr if isinstance(node.func, ast.Attribute) else None
+        )
+        if name in {"cwd", "getcwd"}:
+            return True
+        if name in {"resolve", "absolute", "expanduser"} and isinstance(
+            node.func, ast.Attribute,
+        ):
+            return _root_reference(node.func.value, values, seen)
+        if name in _PATH_CONSTRUCTORS and node.args:
+            return _root_reference(node.args[0], values, seen)
+        return False
+    if isinstance(node, ast.Attribute):
+        if node.attr in {"resolve", "absolute", "expanduser"}:
+            return _root_reference(node.value, values, seen)
+        if node.attr in {"parent", "parents"}:
+            return _root_reference(node.value, values, seen)
+        return False
+    if isinstance(node, ast.Subscript):
+        return _root_reference(node.value, values, seen)
+    return False
+
+
+def _pattern_can_match_json(pattern: str) -> bool:
+    if "json" in pattern.lower():
+        return True
+    if not any(character in pattern for character in "*?["):
+        return False
+    # A wildcard can select JSON files without spelling "json": "report-*"
+    # matches "report-1.json" and "archival-*" matches archival JSON names.
+    # Treat it as potentially JSON unless the literal tail fixes a different
+    # file extension.
+    tail = re.split(r"[*?\[]", pattern)[-1]
+    if "." in tail:
+        extension = tail.rsplit(".", 1)[1].lower()
+        if extension and all(character.isalnum() for character in extension):
+            return "json".endswith(extension)
+    return True
+
+
+def _normalise_relative(pattern: str) -> str:
+    while pattern.startswith("**/"):
+        pattern = pattern[3:]
+    return pattern
+
+
+def _rules_from_tokens(tokens: list[str | None] | None) -> list[tuple[str, str | None]]:
+    if not tokens or "docs" not in tokens:
+        return []
+    start = tokens.index("docs")
+    rest = tokens[start:]
+    dynamic = [
+        index for index, token in enumerate(rest)
+        if token is None or any(character in token for character in "*?[")
+    ]
+    if not dynamic:
+        full = "/".join(token for token in rest if token is not None)
+        if not full.lower().endswith(".json") or "/" not in full:
+            return []
+        directory, _, basename = full.rpartition("/")
+        return [(directory, basename)]
+    first = dynamic[0]
+    prefix = "/".join(token for token in rest[:first] if token is not None)
+    if not prefix:
+        return []
+    if first < len(rest) - 1:
+        # A wildcard or computed directory component can select any JSON below
+        # the prefix; do not attempt to narrow it.
+        return [(prefix, None)]
+    token = rest[first]
+    pattern = "*" if token is None else token
+    if not _pattern_can_match_json(pattern):
+        return []
+    return [(prefix, _normalise_relative(pattern))]
+
+
+def _python_rules(path: Path) -> list[tuple[str, str | None]]:
+    try:
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+    except (OSError, SyntaxError, UnicodeDecodeError):
+        return []
+    values = _assignments(tree)
+    rules: list[tuple[str, str | None]] = []
+    for node in ast.walk(tree):
+        if not isinstance(node, (ast.BinOp, ast.JoinedStr, ast.Call)):
+            continue
+        if isinstance(node, ast.Call):
+            function = node.func
+            name = (
+                function.id if isinstance(function, ast.Name)
+                else function.attr if isinstance(function, ast.Attribute)
+                else None
+            )
+            if name in _SCAN_CALLS:
+                receiver_node: ast.expr | None = None
+                pattern_node: ast.expr | None = None
+                implicit_root = False
+                if isinstance(function, ast.Attribute):
+                    receiver_node = function.value
+                    if (
+                        isinstance(receiver_node, ast.Name)
+                        and receiver_node.id == "os"
+                    ):
+                        if node.args:
+                            receiver_node = node.args[0]
+                        else:
+                            # listdir() and scandir() default to the current
+                            # directory, which is the checkout root in CI.
+                            receiver_node = None
+                            implicit_root = True
+                        pattern_node = None
+                    elif node.args and name in {"glob", "rglob", "iglob"}:
+                        pattern_node = node.args[0]
+                elif node.args:
+                    receiver_node = node.args[0]
+                receiver = _path_tokens(receiver_node, values)
+                pattern = (
+                    _string_pattern(pattern_node, values)
+                    if pattern_node is not None else None
+                )
+                if pattern is not None and "docs" in pattern.replace("\\", "/"):
+                    rules.extend(_rules_from_tokens(
+                        [part for part in pattern.replace("\\", "/").split("/")
+                         if part and part != "."],
+                    ))
+                elif receiver and "docs" in receiver:
+                    start = receiver.index("docs")
+                    prefix_parts = receiver[start:]
+                    if any(
+                        token is None or any(c in token for c in "*?[")
+                        for token in prefix_parts
+                    ):
+                        rules.append(("docs", None))
+                    else:
+                        prefix = "/".join(token for token in prefix_parts if token)
+                        candidate_pattern = _normalise_relative(
+                            pattern if pattern is not None else "*",
+                        )
+                        if _pattern_can_match_json(candidate_pattern):
+                            rules.append((prefix, candidate_pattern))
+                elif (
+                    (implicit_root or _root_reference(receiver_node, values))
+                    and (
+                        pattern is None
+                        or "json" in pattern.lower()
+                        or _pattern_can_match_json(pattern)
+                    )
+                ):
+                    # Repository-root enumeration can reach docs JSON even when
+                    # no filename pattern is given (os.walk, os.listdir,
+                    # os.scandir, Path.iterdir).
+                    rules.append(("docs", None))
+        tokens = _path_tokens(node, values)
+        rules.extend(_rules_from_tokens(tokens))
+    return rules
+
+
+def _text_rules(texts: list[tuple[str, str]]) -> list[tuple[str, str | None]]:
+    rules: list[tuple[str, str | None]] = []
+    for _source, text in texts:
+        for match in re.finditer(r"[\"'`]([^\"'`]*docs/[^\"'`]*)[\"'`]", text):
+            candidate = match.group(1)
+            if not any(character in candidate for character in "*?${"):
+                continue
+            candidate = re.sub(r"\$\{[^{}]*\}", "*", candidate)
+            parts = [part for part in candidate.split("/") if part and part != "."]
+            rules.extend(_rules_from_tokens(parts))
+    return rules
+
+
+def _tooling_rules(root: Path | str) -> tuple[tuple[str, str | None], ...]:
+    key = str(Path(root).resolve())
+    cached = _TOOLING_RULE_CACHE.get(key)
+    if cached is not None:
+        return cached
+    base = Path(root)
+    rules: set[tuple[str, str | None]] = set()
+    for relative, text in _tooling_texts(root):
+        # Parse files that mention docs or perform directory enumeration even
+        # without naming docs or JSON, because a repository-root scan can reach
+        # docs JSON through os.walk/os.listdir/Path.iterdir.
+        if "docs" not in text and not any(
+            token in text for token in (_SCAN_CALLS | {"glob.", "walk("})
+        ):
+            continue
+        if relative.endswith(".py"):
+            rules.update(_python_rules(base / relative))
+        elif relative.endswith((".js", ".cjs", ".mjs")):
+            rules.update(_text_rules([(relative, text)]))
+    cached = tuple(sorted(
+        rules, key=lambda item: (item[0], item[1] is not None, item[1] or ""),
+    ))
+    _TOOLING_RULE_CACHE[key] = cached
+    return cached
+
+
+def _rule_matches(rule: tuple[str, str | None], path: str) -> bool:
+    prefix, relative = rule
+    if path == prefix or not path.startswith(prefix + "/"):
+        return False
+    if relative is None:
+        return path.endswith(".json")
+    return fnmatch.fnmatchcase(path[len(prefix) + 1:], relative)
+
+
+def documentation_json_consumed(path: str, root: Path | str = Path(".")) -> bool:
+    """Return True when tooling can name, discover or load this docs JSON.
+
+    The check fails closed. A path or file name in source, tool, site-build or
+    workflow code is treated as machine-consumed, even when the reference is
+    only an evidence citation. String concatenation and f-string paths are
+    folded or treated as wildcard patterns; directory scans and dynamically
+    computed docs paths refuse a reduction. Portable test references remain in
+    the dependency graph, which selects every test that reads the changed path.
+    """
+    key = (str(Path(root).resolve()), path)
+    cached = _DOCUMENTATION_JSON_CACHE.get(key)
+    if cached is not None:
+        return cached
+    name = Path(path).name
+    consumed = any(
+        path in text or name in text for _source, text in _tooling_texts(root)
+    )
+    if not consumed:
+        consumed = any(_rule_matches(rule, path) for rule in _tooling_rules(root))
+    if not consumed:
+        candidate = Path(root) / path
+        try:
+            if candidate.is_symlink():
+                consumed = True
+            elif (
+                os.name != "nt" and candidate.is_file()
+                and candidate.stat().st_mode & 0o111
+            ):
+                consumed = True
+        except OSError:
+            consumed = True
+    _DOCUMENTATION_JSON_CACHE[key] = consumed
+    return consumed
+
+
+def is_documentation_metadata(path: str, root: Path | str = Path(".")) -> bool:
+    """Return True for an inert documentation-only or documentary-metadata path."""
+    if is_site_path(path):
+        return False
+    if is_documentation_prose(path):
+        return True
+    if path in ("README.md", "README.md.license"):
+        return True
+    if path.startswith("docs/") and path.endswith(".license"):
+        return True
+    if path.startswith("docs/") and path.endswith(".json"):
+        return not documentation_json_consumed(path, root)
+    return False
+
+
 def _vanished_modules(paths: set[str], root: Path | str) -> list[str]:
     """Return changed source or test modules that do not exist at this revision.
 
@@ -410,6 +1059,31 @@ def classify(paths: set[str] | list[str], root: Path | str = Path(".")) -> dict:
                 "documentation-only diff of Markdown that the reference site "
                 "does not publish; the documentation consumers and the "
                 "repository, publication and selection contracts run"
+            ),
+        }
+    documentation = sorted(
+        path for path in paths if is_documentation_metadata(path, root)
+    )
+    if len(documentation) == len(paths):
+        published = sorted(
+            path for path in documentation
+            if is_documentation_prose(path) and path in page_sources(root)
+        )
+        return {
+            "category": "documentation-metadata",
+            "tier": CATEGORY_TIERS["documentation-metadata"],
+            "group": None,
+            "reason": (
+                "documentation-only diff of Markdown, inert documentary "
+                "metadata, REUSE sidecars or the root README"
+                + (
+                    f", including {len(published)} published documentation "
+                    "source(s)"
+                    if published else ""
+                )
+                + "; the documentation consumers and the repository, "
+                "publication and selection contracts run. JSON or other "
+                "resources that tooling consumes stay outside this rule"
             ),
         }
     vanished = _vanished_modules(paths, root)

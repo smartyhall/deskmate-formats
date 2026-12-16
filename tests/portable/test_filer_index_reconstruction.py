@@ -9,6 +9,7 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
+import re
 import unittest
 
 from deskmate_formats import database, filer
@@ -158,14 +159,20 @@ class ReconstructionSpecimensTest(unittest.TestCase):
                          [['F7Q9'], ['R056'], ['R055']])
 
     def test_nonzero_tail_in_an_earlier_index_page_group_is_still_refused(self):
-        data = bytearray((FILER / 'qrecord-explicit-sort-102-20261215.fil').read_bytes())
-        # First zero slot after 20 entries in page 7 group 0.
+        original = (FILER / 'qrecord-explicit-sort-102-20261215.fil').read_bytes()
+        filer.parse_bytes(original)
+        data = bytearray(original)
+        # First zero slot after 20 entries in page 7 group 0 stays zero; put a
+        # nonzero byte in the following zero slot so only the subdivision-tail
+        # guard can reject the tail.
         slot = 7 * database.PAGE_SIZE + database.INDEX_HEADER_SIZE + 6 * 20
-        self.assertEqual(data[slot:slot + 6], b'\x00' * 6)
-        data[slot] = 1
+        self.assertEqual(data[slot:slot + 12], b'\x00' * 12)
+        data[slot + 6] = 1
         with self.assertRaises(database.DatabaseError) as caught:
             filer.parse_bytes(bytes(data))
         self.assertEqual(caught.exception.code, 'invalid_index')
+        self.assertEqual(caught.exception.offset, slot)
+        self.assertIn('nonzero subdivision tail', str(caught.exception))
 
     def test_page_growth_specimens_now_open_through_shared_reader(self):
         for name, pages in (('qrecord-native-page-164-20261214.fil', (7,)),
@@ -238,6 +245,23 @@ class LifecycleSpecimensTest(unittest.TestCase):
                 self.assertTrue(entry['native_saved'])
                 sidecar = path.with_name(path.name + '.license').read_text(encoding='utf-8')
                 self.assertIn('GPL-3.0-or-later OR CC-BY-4.0', sidecar)
+                if name == 'qrecord-explicit-sort-prefix-42-20261215.fil':
+                    self.assertIn('five-byte keys', entry['origin'])
+                    self.assertNotIn('four-byte', entry['origin'])
+
+    def test_retired_rows_use_the_configured_id_limit(self):
+        original = (FILER / 'qrecord-sorted-delete-first-41-20261215.fil').read_bytes()
+        retired_offset = filer.parse_bytes(original).table('DATA').retired_rows[0].offset
+        mutated = bytearray(original)
+        self.assertEqual(mutated[retired_offset:retired_offset + 2], b'\x44\x10')
+        mutated[retired_offset + 1] = 0xC8  # synthetic retired-row ID 200, not a native observation
+        data = bytes(mutated)
+        accepted = filer.parse_bytes(data).table('DATA')
+        self.assertEqual([(row.record_id, row.retired) for row in accepted.retired_rows],
+                         [(200, True)])
+        with self.assertRaises(database.DatabaseError) as caught:
+            database.parse_bytes(data, allow_retired=True, allow_legacy_filer_schema=True)
+        self.assertEqual(caught.exception.code, 'invalid_record')
 
 
 class EvidenceAndCaptureTest(unittest.TestCase):
@@ -248,13 +272,36 @@ class EvidenceAndCaptureTest(unittest.TestCase):
         self.assertEqual(len(evidence['trials']), 35)
         accounting = evidence['accounting']
         self.assertEqual(accounting['completed_trials'], 35)
+        self.assertEqual(accounting['successful_sessions'], 35)
+        self.assertEqual(accounting['measured_sessions'], 35)
         self.assertEqual(accounting['measured_sessions_ms'], 5566660)
         self.assertEqual(accounting['recorded_launches'], 37)
         self.assertEqual(accounting['failed_sessions'], 2)
         self.assertIsNone(accounting['failed_sessions_guest_ms'])
         self.assertEqual(accounting['reservations_held'], 0)
-        self.assertEqual(accounting['all_three_combined'],
-                         {'recorded_launches': 79, 'recorded_guest_ms': 9092427})
+        dialog = accounting['dialog_input_reference']
+        self.assertEqual((dialog['cited_native_sessions'], dialog['successful_sessions'],
+                          dialog['retained_failed_attempts'], dialog['recorded_guest_ms']),
+                         (9, 6, 3, 531984))
+        fr01d = accounting['fr01d_reference']
+        self.assertEqual((fr01d['recorded_launches'], fr01d['measured_sessions'],
+                          fr01d['readiness_sessions'], fr01d['timed_sessions'],
+                          fr01d['failed_sessions'], fr01d['recorded_guest_ms']),
+                         (33, 30, 1, 31, 2, 2993783))
+        self.assertIsNone(fr01d['failed_sessions_guest_ms'])
+        combined = accounting['dialog_and_fr01d_cited_records_combined']
+        self.assertEqual(combined['recorded_launches_in_cited_records'], 42)
+        self.assertEqual(combined['recorded_guest_ms'], 3525767)
+        combined_all = accounting['all_three_cited_records_combined']
+        self.assertEqual(combined_all['recorded_launches_in_cited_records'], 79)
+        self.assertEqual(combined_all['recorded_guest_ms'], 9092427)
+        self.assertIn('not all launches across the campaigns', combined_all['scope_note'])
+        self.assertIn('not a comprehensive total', combined['scope_note'])
+        self.assertIn('did not enumerate selected rows', evidence['find_observation_basis'])
+        for failed in evidence['failed_attempts']:
+            self.assertNotIn('reservation', failed)
+            self.assertIsNone(failed['guest_time_ms'])
+            self.assertEqual(failed['guest_time_note'], 'unknown, not zero')
         by_name = {trial['trial']: trial for trial in evidence['trials']}
         expected = {
             'find-case-equal': (3, 21), 'find-not-equal': (18, 21),
@@ -268,6 +315,13 @@ class EvidenceAndCaptureTest(unittest.TestCase):
         for name, counts in expected.items():
             observation = by_name[name]['find_observation']
             self.assertEqual((observation['selected'], observation['total']), counts)
+        for name in ('find-case-equal', 'find-not-equal', 'find-range', 'find-ge',
+                     'find-duplicates', 'find-sorted-range', 'find-carmaint-numeric-ge',
+                     'find-carmaint-date-range'):
+            reading = by_name[name]['find_observation']['reading']
+            self.assertIn('count', reading)
+            self.assertTrue('not enumerated' in reading or 'not directly observed' in reading,
+                            name)
         self.assertIsNone(by_name['find-carmaint-blank-comments']['find_observation']['selected'])
         self.assertTrue(by_name['find-case-equal']['saved_equal_to_candidate'])
         self.assertTrue(by_name['find-sorted-range']['saved_equal_to_candidate'])
@@ -289,6 +343,43 @@ class EvidenceAndCaptureTest(unittest.TestCase):
                 self.assertEqual((entry['width'], entry['height']), (640, 480))
                 sidecar = (assets / (entry['path'] + '.license')).read_text(encoding='utf-8')
                 self.assertIn('LicenseRef-DeskMate-Documentary-Capture', sidecar)
+        self.assertIn('Alpha, ALPHA, and alpha', entries['ui.filer.fr01e-find-case-equal']['caption'])
+        self.assertIn('R024, R025, R026, ZOO, and zz', entries['ui.filer.fr01e-find-ge']['caption'])
+        self.assertNotIn('CASEZ', entries['ui.filer.fr01e-carmaint-nonkey-edit']['alt'])
+        self.assertIn('R023', entries['ui.filer.fr01e-find-range']['alt'])
+        self.assertIn('ZOO', entries['ui.filer.fr01e-find-ge']['alt'])
+
+    def test_evidence_capture_inventory_matches_the_six_published_assets(self):
+        evidence = json.loads((ROOT / 'docs' / 'evidence' /
+                               'fr01e-index-reconstruction-20261215.json').read_text(encoding='utf-8'))
+        manifest = json.loads((ROOT / 'website' / 'reference-images.json').read_text(encoding='utf-8'))
+        registered = {entry['id']: entry for entry in manifest['images']
+                      if entry['id'].startswith('ui.filer.fr01e-')}
+        publication = evidence['publication']
+        self.assertEqual(publication['captures'],
+                         'website/src/assets/reference/format-fr01e/')
+        captures = publication['observations']
+        self.assertEqual(len(captures), 6)
+        self.assertEqual({item['id'] for item in captures}, set(registered))
+        for item in captures:
+            expected = 'website/src/assets/reference/' + registered[item['id']]['path']
+            self.assertEqual(item['path'], expected)
+            self.assertTrue((ROOT / item['path']).is_file())
+        report = (ROOT / 'docs' / 'research' /
+                  'filer-index-reconstruction-20261215.md').read_text(encoding='utf-8')
+        embeds = re.findall(r'!\[[^\]]*\]\(([^)]+)\)', report)
+        self.assertEqual(embeds, [
+            '../../website/src/assets/reference/format-fr01e/' + name for name in (
+                'ui.filer.fr01e-carmaint-nonkey-edit.png',
+                'ui.filer.fr01e-find-case-equal.png',
+                'ui.filer.fr01e-find-range.png',
+                'ui.filer.fr01e-find-ge.png',
+                'ui.filer.fr01e-find-carmaint-numeric.png',
+                'ui.filer.fr01e-find-carmaint-date.png')])
+        for embed in embeds:
+            self.assertTrue((ROOT / 'docs' / 'research' / embed).resolve().is_file(), embed)
+        for heading in {entry['section_heading'] for entry in registered.values()}:
+            self.assertIn('## ' + heading + '\n', report)
 
 
 if __name__ == '__main__':

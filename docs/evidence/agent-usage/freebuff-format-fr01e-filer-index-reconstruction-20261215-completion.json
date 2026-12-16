@@ -4,10 +4,10 @@
   "agent": "Freebuff coding agent (desktop client, local filesystem and shell tools)",
   "campaign_id": "format-fr01e-filer-index-reconstruction",
   "checkpoint": "completion",
-  "observed_at_utc": "2026-12-15",
-  "observed_at_note": "Host date 2026-12-15 when the work completed; the exact UTC instant is not exposed to the agent tools.",
+  "observed_at_utc": null,
+  "observed_at_note": "Reconstructed: the host date was 2026-12-15 when the initial campaign work completed, but no verified UTC clock reading was recorded. Later review corrections on 2026-12-16 kept this initial completion checkpoint and its measurements distinct.",
   "git_revision": "e70f6e7a015364bcc4ac4e9ba515012614a8c630",
-  "git_revision_note": "The campaign branch was created from this main-branch merge of PR #307 and has not been rebased. This receipt is committed on the branch it describes, so it cannot contain its own commit.",
+  "git_revision_note": "The campaign branch was created from this main-branch merge of PR #307. It later integrated origin/main during independent review corrections. This receipt is committed on the branch it describes, so it cannot contain its own commit.",
   "execution_mode": "dedicated provider worktree on one Windows 10 laboratory host; branch freebuff/format-fr01e-filer-index-reconstruction; campaign registered with a private token outside Git; the qualified FR-01D mouse-ready base was reused read-only; 35 completed visible-window native trials plus two launched failed attempts under registry reservations on loopback port 8810 (after an initial prelaunch port-8806 conflict); authenticated 86Box automation only; no host input injected, no attestation used and nothing merged",
   "model": null,
   "reasoning_effort": null,
@@ -17,8 +17,8 @@
     "version": "Python 3.13; installed controller provenance preflight; campaign registry; 86Box automation socket and quit receipts; shared guarded FC.EXE DOS copy helper; 7-Zip extraction; unittest; repository audit; REUSE lint",
     "detail": "Session counts and emulated guest time come from the launched sessions' own receipts. File comparisons are SHA-256. Structures are read from committed native saves through the shared bounded Filer reader and the campaign structural wrapper; Find counts are read from native count message boxes."
   },
-  "coverage": "Authorized FR-01E campaign: 35 completed native Filer 3.05 trials (14 reconstruction/builder controls including the explicit-sort 42 ascending/descending, 41, 22, 101, 102, 85 descending, prefix, duplicates, repeated-sort, clear-order, mixed and CARMAINT six-row build; 8 sorted lifecycle trials; 12 Find semantics and state trials; plus the 42-record zigzag control), two launched failed attempts (timed-out sort-41-desc with unknown guest time; first life-edit-key-42 harness error with unknown guest time), shared reader extension for chained index pages, live IDs through 255 and retired rows, 15 published native fixtures with manifest entries and sidecars, six documentary captures, research report, interaction register and recipes updates, readiness matrix update, and sanitized evidence.",
-  "attribution_limits": "One host, one agent session, one automation harness and one controller installation. This is not an independent reproduction by another party. The two failed launched attempts have unknown guest time, not zero; the prelaunch port conflict did not launch and is not counted. Internal sort/rebalance and Find comparison routines are inferred from saved structures and UI counts rather than traced. Token, credit and allowance figures were not observable and are absent rather than inferred.",
+  "coverage": "Authorized FR-01E campaign: 35 completed native Filer 3.05 trials (14 reconstruction/builder controls including the explicit-sort 42 ascending/descending, 41, 22, 101, 102, 85 descending, prefix, duplicates, repeated-sort, clear-order, mixed and CARMAINT six-row build; 8 sorted lifecycle trials; 12 Find count and state trials; plus the 42-record zigzag control), two launched failed attempts (timed-out sort-41-desc with unknown guest time; first life-edit-key-42 harness error with unknown guest time), shared reader extension for chained index pages, structurally supported one-byte IDs 16-255 (highest independently observed native identifier 180) and retired rows, 15 published native fixtures with manifest entries and sidecars, six documentary captures, research report, interaction register and recipes updates, readiness matrix update, and sanitized evidence.",
+  "attribution_limits": "One host, one agent session, one automation harness and one controller installation. This is not an independent reproduction by another party. The two failed launched attempts have unknown guest time, not zero; the prelaunch port conflict did not launch and is not counted. Internal sort/rebalance and Find comparison routines, selected-row membership, endpoint inclusion and collation behavior are inferred from saved structures, count message boxes and candidate values rather than traced or row-enumerated. Token, credit and allowance figures were not observable and are absent rather than inferred.",
   "status": "campaign complete and handed to independent review on its branch; not merged",
   "measurements": [
     {
@@ -94,6 +94,6 @@
       "reset_boundary": null
     }
   ],
-  "measurement_note": "Failed launched sessions' guest time is unknown, not zero, and is not included in the 5,566,660 ms timed total. The 101 focused tests cover the new Filer index reconstruction module plus the existing boundary, sorted-profile, preservation, writer and example-specimen modules. Token, credit and allowance figures remain unknown and absent rather than inferred.",
+  "measurement_note": "These are FR-01E campaign measurements only: 35 successful measured trials and 37 recorded launches, including 2 failed launched attempts whose guest time is unknown, not zero, and is not included in the 5,566,660 ms timed total. The 101 focused tests cover the new Filer index reconstruction module plus the existing boundary, sorted-profile, preservation, writer and example-specimen modules at this initial completion checkpoint. Token, credit and allowance figures remain unknown and absent rather than inferred.",
   "private_evidence": "Campaign token, machine directories, raw captures, receipts and registry contents stay outside Git."
 }

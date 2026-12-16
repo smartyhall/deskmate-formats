@@ -29,17 +29,21 @@ renumbering; a CARMAINT non-key edit left the index unchanged; deleting first
 or middle rows wrote one `0x44` retired-row tombstone and saved `19/22`; deleting
 the 22 tail records of the 102 save removed index page 8, shrank the file to
 eight pages and saved `20/20/40`. Sorting again after add or page deletion was
-byte-identical. Find on 21 mixed records is case-insensitive (`ALPHA` equal
-selected 3; not equal 18), uses inclusive `From… to…` boundaries (6), and
-collation-wide `>=` (5 including `ZOO`/`zz`); duplicates matched 4 and sorted
-and unsorted range results agreed. CARMAINT date-range Find matched both
-endpoint dates (2 of 6); numeric Mileage Find returned 3 of 6, leaving numeric
-versus lexical/scaled comparison unresolved. Empty-value blank equality did not
-execute. Find alone and followed by reopen left bytes unchanged; it did not
-filter later add or bulk-delete: Ctrl+E added one record and Ctrl+Delete removed
-one current record. The shared reader was extended and tested for chained index
-pages, live IDs through 255 and retired rows; no sorted-order writer expansion
-is claimed.
+byte-identical. Find on 21 mixed records reported counts of 3 (`ALPHA` equal),
+18 (not equal), 6 (`R020` to `R025`), 5 (`>= R024`) and 4 (`DUPL`); these counts
+are consistent with case-insensitive equality, complement inequality, inclusive
+endpoints, collation-wide comparison, and duplicate matching, but selected-row
+membership, endpoint inclusion and the comparison routine were inferred from
+the count message boxes and candidate values, not row-enumerated. Sorted and
+unsorted range copies both reported 6. CARMAINT date-range Find reported 2 of 6,
+consistent with inclusive endpoint dates; numeric Mileage Find reported 3 of 6,
+consistent with including stored `9`, leaving numeric versus lexical/scaled
+comparison unresolved. Empty-value blank equality did not execute. Find alone
+and followed by reopen left bytes unchanged; after Find reported 4 selected,
+Ctrl+E added one record and Ctrl+Delete removed one current record. The shared
+reader was extended and tested for chained index pages, the structurally
+supported one-byte ID range 16–255 (highest independently observed native ID
+180), and retired rows; no sorted-order writer expansion is claimed.
 
 ## Scope and reuse
 
@@ -132,7 +136,7 @@ structural reading is from the tolerant campaign reader.
 - `sort-prefix-all` (all 42 keys `PRE00`–`PRE41` share the prefix `PRE`):
   saved `20/22`; group 0 (`PRE00`–`PRE19`) route is the full ten-byte terminal
   prefix `PRE19` + `01` + zero padding. No reduced shared-prefix route was
-  observed for these four-byte keys. Group 1 is sentinel.
+  observed for these five-byte keys. Group 1 is sentinel.
 - `sort-duplicates-all` (42 identical `DUPL` keys): saved `21/21`; group 0
   route is `DUPL` + `01` + padding; IDs are `57..16`, reversing the ascending
   input order. Explicit Sort is not stable for equal keys in this measured
@@ -209,51 +213,57 @@ no automatic rebalance of `Z999` at 23 tuples or of the 40-tuple group on
 re-sort. Internal buffer rewrites are not traced; these are saved-structure
 observations.
 
-## 3. Selection semantics
+## 3. Selection semantics and count observations
 
 All Find trials used the qualified keyboard-only Records → Find sequence on the
-mixed 21-record QRECORD database (unless noted CARMAINT). The count message
-box is the native oracle; the saved file digest is compared with the candidate
-for every trial. The 21 mixed keys are `R023, alpha, DUPL, ZOO, ALPHA, R020, zz,
-Beta, DUPL, R025, aardvark, R022, BETA, R026, Alpha, DUPL, R019, beta, R021,
-DUPL, R024`.
+mixed 21-record QRECORD database (unless noted CARMAINT). The native count message
+box and the saved file digest are observed directly. The harness did not
+enumerate which rows were selected. Candidate-key listings below are inferred
+consistency checks from the observed count and the known candidate values; they
+do not establish exact membership, endpoint inclusion, collation behavior, or the
+internal comparison routine. The 21 mixed keys are `R023, alpha, DUPL, ZOO, ALPHA,
+R020, zz, Beta, DUPL, R025, aardvark, R022, BETA, R026, Alpha, DUPL, R019, beta,
+R021, DUPL, R024`.
 
-| Trial | Candidate / field | Predicate | Native count | Reading |
+| Trial | Candidate / field | Predicate | Observed native count | Inferred reading (membership not enumerated) |
 | --- | --- | --- | ---: | --- |
-| `find-case-equal` | unsorted mixed, `FTXT_A` | Equal `ALPHA` | 3 of 21 | equality is case-insensitive: matches `Alpha`, `ALPHA`, `alpha` |
-| `find-not-equal` | unsorted mixed, `FTXT_A` | Not equal `ALPHA` | 18 of 21 | complement of the case-insensitive equality set |
-| `find-range` | unsorted mixed, `FTXT_A` | From `R020` to `R025` | 6 of 21 | both range endpoints inclusive, matching the six present values `R020`–`R025` |
-| `find-ge` | unsorted mixed, `FTXT_A` | Greater or equal `R024` | 5 of 21 | matches `R024`, `R025`, `R026`, `ZOO`, `zz` under the same collation; predicate is not restricted to numeric-looking strings |
-
-| `find-duplicates` | unsorted mixed, `FTXT_A` | Equal `DUPL` | 4 of 21 | all four duplicate keys selected; saved bytes unchanged |
-| `find-sorted-range` | sorted mixed, `FTXT_A` | From `R020` to `R025` | 6 of 21 | same inclusive range result and byte-identical saved bytes as the unsorted case |
+| `find-case-equal` | unsorted mixed, `FTXT_A` | Equal `ALPHA` | 3 of 21 | count 3 only; consistent with case-insensitive equality for `Alpha`, `ALPHA`, and `alpha` |
+| `find-not-equal` | unsorted mixed, `FTXT_A` | Not equal `ALPHA` | 18 of 21 | count 18 only; consistent with the complement of the case-insensitive equality count |
+| `find-range` | unsorted mixed, `FTXT_A` | From `R020` to `R025` | 6 of 21 | count 6 only; consistent with inclusive endpoints and the six present values `R020`–`R025` |
+| `find-ge` | unsorted mixed, `FTXT_A` | Greater or equal `R024` | 5 of 21 | count 5 only; consistent with collation-wide text comparison covering `R024`, `R025`, `R026`, `ZOO`, and `zz`; comparison routine not directly observed |
+| `find-duplicates` | unsorted mixed, `FTXT_A` | Equal `DUPL` | 4 of 21 | count 4 only; consistent with all four duplicate keys; saved bytes unchanged |
+| `find-sorted-range` | sorted mixed, `FTXT_A` | From `R020` to `R025` | 6 of 21 | count 6 only, same as the unsorted copy; byte-identical saved bytes; selected rows not enumerated |
 
 Empty-value equality (`Comments` Equal with an empty Value) remained in the Find
 dialog and produced no Count message in `find-carmaint-blank-comments`; the saved
 file was byte-identical to the candidate. Blank-value equality is therefore not
 established by an empty Value, while nonblank predicates do execute.
 
-| `find-carmaint-numeric-ge` | CARMAINT six-row, `Mileage` | Greater or equal `10` | 3 of 6 | includes the stored `9` record; typed `10` rendered under a numeric-looking mask (`1.0` glyphs) and the count matches lexical ordering of stored strings `9`, `10`, `100` (or a scaled threshold of 1.0), not numeric >= 10 in stored units |
-| `find-carmaint-date-range` | CARMAINT six-row, `Date` | From `01022026` to `11052026` | 2 of 6 | the date mask displayed `01/02/2026` and `11/05/2026`; both endpoint dates `CASEA` and `CASEB` matched; blank dates and `12/31/2026` did not |
+| Trial | Candidate / field | Predicate | Observed native count | Inferred reading (membership not enumerated) |
+| --- | --- | --- | ---: | --- |
+| `find-carmaint-numeric-ge` | CARMAINT six-row, `Mileage` | Greater or equal `10` | 3 of 6 | count 3 only; consistent with including stored `9`; typed `10` rendered under a numeric-looking mask (`1.0` glyphs), and lexical ordering of stored strings `9`, `10`, `100` (or a scaled threshold of 1.0) versus numeric >= 10 in stored units remains unresolved |
+| `find-carmaint-date-range` | CARMAINT six-row, `Date` | From `01022026` to `11052026` | 2 of 6 | count 2 only; date mask displayed `01/02/2026` and `11/05/2026`; consistent with both endpoint dates `CASEA` and `CASEB` included and blank and `12/31/2026` values excluded |
 
-Find executed on both unsorted and explicitly sorted copies of the mixed
-database gave the same range count and the same inclusive boundaries. No
-multi-predicate combination control was found in this Find dialog; each trial
-tested one predicate. The numeric-field result does not establish numeric
-comparison: the value control's masked rendering and the stored character
-strings leave lexical comparison versus scaled display value unresolved.
+Find executed on both unsorted and explicitly sorted copies of the mixed database
+gave the same observed range count of 6; the selected rows were not enumerated,
+so equal membership is not established. No multi-predicate combination control
+was found in this Find dialog; each trial tested one predicate. The numeric-field
+result does not establish numeric comparison: the value control's masked
+rendering and the stored character strings leave lexical comparison versus
+scaled display value unresolved.
 
-`find-reopen` executed `FTXT_A` equal `DUPL` (4 of 21), then reopened
-Records → Find. The Fields and Operators controls reset to no field and
+`find-reopen` executed `FTXT_A` equal `DUPL` (observed count 4 of 21), then
+reopened Records → Find. The Fields and Operators controls reset to no field and
 `None`, the Value boxes were blank, and the predicate line still showed the
 last predicate (`FTXT_A is equal to`); the saved bytes were identical to the
 candidate. Find state is transient in this measured path.
 
-When Find had selected four `DUPL` records:
+After Find equal `DUPL` reported 4 of 21:
 
 - `find-then-add` pressed Ctrl+E and typed `ZZZZ`. The saved file held 22
   records in one unsorted group; the new ID 37 was appended at the physical and
-  index end after `R024`, not filtered by Find.
+  index end after `R024`, showing that the add was not filtered by Find;
+  selected-row membership before the add was not enumerated.
 - `find-then-delete` pressed Ctrl+Delete and confirmed. Only the current record
   (ID 18, one of the four `DUPL` records) was removed; the save held 20 records
   with one `0x44` retired row, not 17 records. Find selection was not a bulk
@@ -272,9 +282,17 @@ The shared `database.py` reader gained optional `allow_chained_indexes` and
 Help profile. The bounded Filer profile in `filer.py` now opts into:
 
 - chained index pages (`allow_chained_indexes=True`);
-- live record identifiers through 255 (`id_limit=0x100`, matching the one-byte
-  row framing and the writer's 16–255 ID range);
-- `Table.index_pages`, exposing the complete index page chain.
+- the structurally supported one-byte live ID range 16–255 (`id_limit=0x100`,
+  matching the one-byte row framing and the writer's 16–255 ID range);
+- `Table.index_pages`, exposing the complete index page chain;
+- the same configured ID bound for retained `0x44` retired rows, so retired
+  rows are not restricted to the default below-128 bound.
+
+The ID bound describes the one-byte structure, not the highest native identifier
+observed. The highest independently observed native identifier is 180 in the
+FR-01C 165-record page-growth saves; FR-01E's 102-record explicit-sort save
+reaches 117. No native save observed here uses identifiers 181–255, and the
+writer's existing profile and restrictions are unchanged.
 
 The index validator now permits zero tails in non-full groups on earlier index
 pages, because native `sort-102` saves that shape; it still rejects nonzero
@@ -289,7 +307,10 @@ DATA pages 6 and 8), `qrecord-native-page-165-20261214.fil` and
 102 (two pages). The Preservation Workbench now prepares the page-growth
 specimens and the explicit 102-record save through the same bounded Filer
 profile; `test_filer_index_boundaries.py` and `test_preservation.py` were
-updated from "strict reader refuses" to the accepted measurements.
+updated from "strict reader refuses" to the accepted measurements. The bounded
+reader tests also cover a synthetic retired-row ID 200 accepted only by the
+opt-in Filer bound and a corrupted zero tail in the 102-record save that must be
+rejected by the subdivision-tail guard.
 
 The strict directory reader still refuses the native shorter/stale descriptor
 tail produced by clearing Sort Order and by FR-01's CARMAINT sort. That is a
@@ -322,11 +343,20 @@ are therefore 37 (35 completed plus 2 failed); no FR-01E reservation remains
 held, and the older uncertain reservation from DIALOG-INPUT-001 was left
 untouched.
 
-Combined accounting with the cited earlier records: DIALOG-INPUT-001 contributes
-9 native sessions and 531,984 ms; FR-01D contributes 33 recorded launches and
-2,993,783 ms; together with FR-01E's 37 launches and 5,566,660 ms the recorded
-campaign total is 79 launches and 9,092,427 ms of timed guest execution, plus
-the failed sessions whose guest time is unknown rather than zero.
+The cited earlier records distinguish outcomes: DIALOG-INPUT-001 counts 9 cited
+native sessions (6 successful verification/observation sessions and 3 retained
+failed attempts; 531,984 ms recorded guest time) and excludes earlier
+exploratory probes; FR-01D counts 33 recorded launches/releases (30 measured
+sessions plus 1 readiness preflight, with 31 timed sessions and 2 failed attempts
+whose guest time is unknown, not zero; 2,993,783 ms recorded guest time) and
+excludes earlier overwritten launches outside its recorded 33. Summing only the
+launches represented in those cited records gives DIALOG-INPUT-001 + FR-01D = 42
+recorded launches in cited records and 3,525,767 ms; adding FR-01E's 37 recorded
+launches (35 successful/measured sessions plus 2 failed attempts) gives 79
+recorded launches in the three cited records and 9,092,427 ms of timed guest
+execution. These are not comprehensive totals of all launches across the
+campaigns, and failed attempts whose guest time is unknown are excluded from the
+millisecond sums.
 
 ## 6. Limitations and remaining questions
 
@@ -337,12 +367,16 @@ the failed sessions whose guest time is unknown rather than zero.
   ascending/descending pre-sort order produces `20/22` versus `21/21`, and the
   exact internal branch or in-place rebalancing algorithm, remains inferred
   rather than traced in executable code.
-- Routing was measured for four-byte and duplicate keys; a shared prefix
-  longer than the ten-byte routing-prefix construction (for example a field
-  longer than nine bytes with all keys sharing its first nine bytes) remains a
-  separate boundary.
+- Routing was measured for five-byte `PRE` keys and duplicate keys; the mixed
+  key set includes different lengths (`aardvark` has eight characters). A shared
+  prefix longer than the ten-byte routing-prefix construction (for example a
+  field longer than nine bytes with all keys sharing its first nine bytes)
+  remains a separate boundary.
 - Find is a single-predicate dialog in this profile; no Boolean AND/OR
-  combination control was observed.
+  combination control was observed. Selected-row membership, endpoint
+  inclusion, collation behavior and comparison routines are inferred from count
+  message boxes and candidate values; the harness did not enumerate selected
+  rows.
 - Empty-value equality for a blank field did not execute, and the masked
   CARMAINT Mileage Value control rendered typed `10` as `1.0` glyphs while the
   count of 3 included stored `9`; lexical versus scaled numeric comparison is
@@ -352,6 +386,9 @@ the failed sessions whose guest time is unknown rather than zero.
   numeric-only validation remains unqualified.
 - The shared strict directory reader still refuses the native stale tail after
   Sort Order is cleared.
+- The Filer reader's opt-in bound covers the structurally supported one-byte live
+  ID range 16–255; the highest independently observed native identifier is 180,
+  and native identifiers 181–255 remain unobserved.
 - The interrupted first launch attempt of `sort-41-desc` ended after launch
   with guest time unknown, not zero; it was shut down and released. The
   initial port-8806 contention failed before launch and is not counted as a
@@ -401,14 +438,14 @@ harness and helpers are in `experiments/fr01e-filer-index-reconstruction/`.
 Raw captures, machine images, tokens and receipts remain in private evidence
 outside Git.
 
-![CARMAINT non-key edit](/assets/reference/format-fr01e/ui.filer.fr01e-carmaint-nonkey-edit.png)
+![CARMAINT non-key edit](../../website/src/assets/reference/format-fr01e/ui.filer.fr01e-carmaint-nonkey-edit.png)
 
-![Find case-insensitive equality count](/assets/reference/format-fr01e/ui.filer.fr01e-find-case-equal.png)
+![Find case-insensitive equality count](../../website/src/assets/reference/format-fr01e/ui.filer.fr01e-find-case-equal.png)
 
-![Find range count](/assets/reference/format-fr01e/ui.filer.fr01e-find-range.png)
+![Find range count](../../website/src/assets/reference/format-fr01e/ui.filer.fr01e-find-range.png)
 
-![Find greater-or-equal count](/assets/reference/format-fr01e/ui.filer.fr01e-find-ge.png)
+![Find greater-or-equal count](../../website/src/assets/reference/format-fr01e/ui.filer.fr01e-find-ge.png)
 
-![CARMAINT numeric Find count](/assets/reference/format-fr01e/ui.filer.fr01e-find-carmaint-numeric.png)
+![CARMAINT numeric Find count](../../website/src/assets/reference/format-fr01e/ui.filer.fr01e-find-carmaint-numeric.png)
 
-![CARMAINT date range Find count](/assets/reference/format-fr01e/ui.filer.fr01e-find-carmaint-date.png)
+![CARMAINT date range Find count](../../website/src/assets/reference/format-fr01e/ui.filer.fr01e-find-carmaint-date.png)

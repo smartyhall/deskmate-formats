@@ -30,32 +30,32 @@ FIND_OBSERVATIONS = {
     'find-case-equal': {
         'field': 'FTXT_A', 'operator': 'Equal', 'value': 'ALPHA',
         'selected': 3, 'total': 21,
-        'reading': 'case-insensitive equality: Alpha, ALPHA and alpha match',
+        'reading': 'observed count 3 of 21 only; consistent with case-insensitive equality for Alpha, ALPHA, and alpha, but the selected rows were not enumerated',
     },
     'find-not-equal': {
         'field': 'FTXT_A', 'operator': 'Not equal', 'value': 'ALPHA',
         'selected': 18, 'total': 21,
-        'reading': 'complement of the case-insensitive equality set',
+        'reading': 'observed count 18 of 21 only; inferred as the complement of the case-insensitive equality count; selected rows not enumerated',
     },
     'find-range': {
         'field': 'FTXT_A', 'operator': 'From... to...',
         'value': 'R020', 'value2': 'R025', 'selected': 6, 'total': 21,
-        'reading': 'both endpoints inclusive; matches the six present values R020-R025',
+        'reading': 'observed count 6 of 21 only; consistent with inclusive endpoints and the six present values R020-R025; selected rows not enumerated',
     },
     'find-ge': {
         'field': 'FTXT_A', 'operator': 'Greater or equal', 'value': 'R024',
         'selected': 5, 'total': 21,
-        'reading': 'matches R024, R025, R026, ZOO and zz under the same collation; not numeric-only',
+        'reading': 'observed count 5 of 21 only; consistent with collation-wide text comparison covering R024, R025, R026, ZOO, and zz; selected rows and comparison routine not directly observed',
     },
     'find-duplicates': {
         'field': 'FTXT_A', 'operator': 'Equal', 'value': 'DUPL',
         'selected': 4, 'total': 21,
-        'reading': 'all four duplicate keys match',
+        'reading': 'observed count 4 of 21 only; consistent with all four duplicate keys being selected; selected rows not enumerated',
     },
     'find-sorted-range': {
         'field': 'FTXT_A', 'operator': 'From... to...',
         'value': 'R020', 'value2': 'R025', 'selected': 6, 'total': 21,
-        'reading': 'same inclusive count as the unsorted copy; saved bytes byte-identical to input',
+        'reading': 'observed count 6 of 21 only, same as the unsorted copy; saved bytes byte-identical to input; selected rows not enumerated',
     },
     'find-carmaint-blank-comments': {
         'field': 'Comments', 'operator': 'Equal', 'value': '',
@@ -65,12 +65,12 @@ FIND_OBSERVATIONS = {
     'find-carmaint-numeric-ge': {
         'field': 'Mileage', 'operator': 'Greater or equal', 'value': '10',
         'selected': 3, 'total': 6,
-        'reading': 'includes stored Mileage 9; masked typed value displayed 1.0 glyphs; lexical versus scaled numeric comparison unresolved',
+        'reading': 'observed count 3 of 6 only; consistent with including stored Mileage 9; masked typed value displayed 1.0 glyphs; selected rows not enumerated; lexical versus scaled numeric comparison unresolved',
     },
     'find-carmaint-date-range': {
         'field': 'Date', 'operator': 'From... to...',
         'value': '01022026', 'value2': '11052026', 'selected': 2, 'total': 6,
-        'reading': 'date mask displayed 01/02/2026 and 11/05/2026; CASEA and CASEB inclusive; blank and 12/31/2026 excluded',
+        'reading': 'observed count 2 of 6 only; date mask displayed 01/02/2026 and 11/05/2026; consistent with both endpoint dates CASEA and CASEB included and blank and 12/31/2026 excluded; selected rows not enumerated',
     },
     'find-reopen': {
         'field': 'FTXT_A', 'operator': 'Equal', 'value': 'DUPL',
@@ -80,29 +80,48 @@ FIND_OBSERVATIONS = {
     'find-then-add': {
         'field': 'FTXT_A', 'operator': 'Equal', 'value': 'DUPL',
         'selected': 4, 'total': 21,
-        'reading': 'Ctrl+E added ZZZZ as ID 37 at the end of the 21-record unsorted group, saving 22 records; Find did not filter the add',
+        'reading': 'Find count had reported 4 of 21; Ctrl+E added ZZZZ as ID 37 at the end of the 21-record unsorted group, saving 22 records; the add was not filtered by Find; selected rows were not enumerated',
     },
     'find-then-delete': {
         'field': 'FTXT_A', 'operator': 'Equal', 'value': 'DUPL',
         'selected': 4, 'total': 21,
-        'reading': 'Ctrl+Delete removed only current record ID 18, saving 20 records with one 0x44 retired row; not a bulk delete of the four selected records',
+        'reading': 'Find count had reported 4 of 21; Ctrl+Delete removed only current record ID 18, saving 20 records with one 0x44 retired row; not a bulk delete of the selected set, whose membership was not enumerated',
     },
 }
 
-#: Published captures and their read-back meaning.
+FIND_OBSERVATION_BASIS = (
+    'Find trials record the native count message box, the saved file digest, and the '
+    'directly inspected saved structure after mutations. Selected-row membership, '
+    'endpoint inclusion, collation behavior, and numeric comparison semantics are '
+    'inferred from counts and candidate values unless the saved state itself was '
+    'observed; the harness did not enumerate selected rows.')
+
+#: The six published captures, using the registered asset IDs and paths.
 CAPTURES = [
-    {'file': 'carmaint-built-values.png', 'trial': 'build-carmaint-values',
-     'demonstrates': 'the CARMAINT six-row sorted state after adding the CASE rows through the Add form'},
-    {'file': 'find-case-equal.png', 'trial': 'find-case-equal',
-     'demonstrates': 'Find equality count for mixed-case ALPHA'},
-    {'file': 'find-range.png', 'trial': 'find-range',
-     'demonstrates': 'Find inclusive range count for R020 to R025'},
-    {'file': 'find-carmaint-numeric-ge.png', 'trial': 'find-carmaint-numeric-ge',
-     'demonstrates': 'Find numeric Greater or equal count for Mileage 10'},
-    {'file': 'find-carmaint-date-range.png', 'trial': 'find-carmaint-date-range',
-     'demonstrates': 'Find date-mask range count on the CARMAINT example'},
-    {'file': 'sorted-add.png', 'trial': 'life-add-42',
-     'demonstrates': 'the saved post-add sorted QRECORD view'},
+    {'id': 'ui.filer.fr01e-carmaint-nonkey-edit',
+     'path': 'website/src/assets/reference/format-fr01e/ui.filer.fr01e-carmaint-nonkey-edit.png',
+     'trial': 'life-edit-nonkey-carmaint',
+     'demonstrates': 'the CARMAINT form during the in-place Serviced by edit of CASEA row ID 19, with the saved index unchanged'},
+    {'id': 'ui.filer.fr01e-find-case-equal',
+     'path': 'website/src/assets/reference/format-fr01e/ui.filer.fr01e-find-case-equal.png',
+     'trial': 'find-case-equal',
+     'demonstrates': 'Find count message for FTXT_A equal ALPHA on the mixed 21-record QRECORD database'},
+    {'id': 'ui.filer.fr01e-find-range',
+     'path': 'website/src/assets/reference/format-fr01e/ui.filer.fr01e-find-range.png',
+     'trial': 'find-range',
+     'demonstrates': 'Find count message for FTXT_A From R020 to R025 on the mixed 21-record QRECORD database'},
+    {'id': 'ui.filer.fr01e-find-ge',
+     'path': 'website/src/assets/reference/format-fr01e/ui.filer.fr01e-find-ge.png',
+     'trial': 'find-ge',
+     'demonstrates': 'Find count message for FTXT_A Greater or equal R024 on the mixed 21-record QRECORD database'},
+    {'id': 'ui.filer.fr01e-find-carmaint-numeric',
+     'path': 'website/src/assets/reference/format-fr01e/ui.filer.fr01e-find-carmaint-numeric.png',
+     'trial': 'find-carmaint-numeric-ge',
+     'demonstrates': 'Find count message for CARMAINT Mileage Greater or equal typed 10 on the six-row example'},
+    {'id': 'ui.filer.fr01e-find-carmaint-date',
+     'path': 'website/src/assets/reference/format-fr01e/ui.filer.fr01e-find-carmaint-date.png',
+     'trial': 'find-carmaint-date-range',
+     'demonstrates': 'Find count message for CARMAINT Date From 01022026 to 11052026 on the six-row example'},
 ]
 
 #: Sessions that reached launch and then ended without a completed stable
@@ -111,13 +130,11 @@ FAILED_ATTEMPTS = [
     {'trial': 'sort-41-desc', 'kind': 'sort-attempt',
      'reason': 'host command timed out after launch; guest shut down and reservation released with reason',
      'ownership': 'verified shutdown; released in registry',
-     'guest_time_ms': None, 'guest_time_note': 'unknown, not zero',
-     'reservation': 'res-287918d0c217'},
+     'guest_time_ms': None, 'guest_time_note': 'unknown, not zero'},
     {'trial': 'life-edit-key-42 (first attempt)', 'kind': 'edit-key',
      'reason': 'harness ValueError: navigate() was nested as a list in the edit action list; replay raised before extraction',
      'ownership': 'verified shutdown; released in registry',
-     'guest_time_ms': None, 'guest_time_note': 'unknown, not zero',
-     'reservation': 'res-ff81e94d717b'},
+     'guest_time_ms': None, 'guest_time_note': 'unknown, not zero'},
 ]
 
 
@@ -225,9 +242,11 @@ def main():
             'mouse_driver': 'Logitech Mouse Driver V6.00 PS/2',
         },
         'trials': entries,
+        'find_observation_basis': FIND_OBSERVATION_BASIS,
         'failed_attempts': FAILED_ATTEMPTS,
         'accounting': {
             'completed_trials': len(entries),
+            'successful_sessions': len(entries),
             'measured_sessions': measured_count,
             'measured_sessions_ms': measured_ms,
             'failed_sessions': len(FAILED_ATTEMPTS),
@@ -239,23 +258,43 @@ def main():
                 {'reason': 'port 8806 was exclusively reserved by another campaign; reservation failed before launch and the campaign moved to port 8810',
                  'counted_as_launch': False}
             ],
-            'fr01c_dialog_reference': {
-                'completed_native_sessions': 9,
+            'dialog_input_reference': {
+                'cited_native_sessions': 9,
+                'successful_sessions': 6,
+                'retained_failed_attempts': 3,
                 'recorded_guest_ms': 531984,
                 'source': 'docs/evidence/agent-usage/freebuff-dialog-input-001-20261215-completion.json',
+                'note': 'The cited DIALOG-INPUT-001 receipt counts six successful verification/observation sessions and three retained failed attempts, totaling nine cited sessions; earlier exploratory probes are excluded from that record.',
             },
             'fr01d_reference': {
                 'recorded_launches': 33,
+                'measured_sessions': 30,
+                'readiness_sessions': 1,
+                'timed_sessions': 31,
+                'failed_sessions': 2,
+                'failed_sessions_guest_ms': None,
+                'failed_sessions_guest_time': 'unknown, not zero',
                 'recorded_guest_ms': 2993783,
                 'source': 'docs/evidence/fr01d-index-allocation-20261214.json',
+                'note': 'The 33 recorded FR-01D launches/releases are 30 measured sessions plus one readiness preflight (31 timed sessions) and two failed attempts with unknown guest time, not zero; earlier overwritten launches outside the recorded 33 are excluded.',
             },
-            'dialog_and_fr01d_combined': {
-                'recorded_launches': 42,
-                'recorded_guest_ms': 3525767,
+            'dialog_and_fr01d_cited_records_combined': {
+                'recorded_launches_in_cited_records': 9 + 33,
+                'recorded_guest_ms': 531984 + 2993783,
+                'scope_note': 'Sum of the 9 cited DIALOG-INPUT-001 session/launch records (6 successful plus 3 retained failed attempts) and 33 recorded FR-01D launches (31 timed sessions plus 2 failed attempts); this is not a comprehensive total of all launches across the campaigns.',
             },
-            'all_three_combined': {
-                'recorded_launches': 42 + len(entries) + len(FAILED_ATTEMPTS),
-                'recorded_guest_ms': 3525767 + measured_ms,
+            'fr01e_cited_records': {
+                'successful_sessions': len(entries),
+                'failed_attempts': len(FAILED_ATTEMPTS),
+                'recorded_launches_in_cited_records': len(entries) + len(FAILED_ATTEMPTS),
+                'recorded_guest_ms': measured_ms,
+                'failed_attempts_guest_ms': None,
+                'failed_attempts_guest_time': 'unknown, not zero',
+            },
+            'all_three_cited_records_combined': {
+                'recorded_launches_in_cited_records': 9 + 33 + len(entries) + len(FAILED_ATTEMPTS),
+                'recorded_guest_ms': 531984 + 2993783 + measured_ms,
+                'scope_note': 'Sum of FR-01E 37 recorded launches (35 successful/measured sessions plus 2 failed attempts), DIALOG-INPUT-001 9 cited records, and FR-01D 33 recorded launches. It counts only launches represented in those cited records, not all launches across the campaigns; failed attempts with unknown guest time are excluded from the millisecond sum.',
             },
             'reservations_held': 0,
             'unrelated_uncertain_reservation_untouched': True,
@@ -263,7 +302,7 @@ def main():
         'publication': {
             'fixtures': 'tests/fixtures/application-generated/filer/qrecord-explicit-sort-*-20261215.fil and qrecord-sorted-*-20261215.fil',
             'manifest': 'tests/fixtures/application-generated/manifest.json',
-            'captures': 'website/src/assets/reference/fr01e-filer-index-reconstruction/',
+            'captures': 'website/src/assets/reference/format-fr01e/',
             'capture_manifest': 'website/reference-images.json',
             'observations': CAPTURES,
             'grant': 'standing synthetic-research and documentary-image permissions; no commercial media and no personal data',

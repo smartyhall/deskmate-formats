@@ -55,7 +55,7 @@ SPECIMENS = [
      'demonstrates': 'explicit Sort of ascending 102-record input appends a second index page with group 4 holding 22 tuples; an earlier index page can contain non-full group tails',
      'expected': 'Index pages [7, 8], groups 20/20/20/20/22, routes R034, R054, R074, R094, sentinel'},
     {'trial': 'sort-prefix-all', 'published': 'qrecord-explicit-sort-prefix-42-20261215.fil',
-     'demonstrates': 'all 42 keys share the prefix PRE; group 0 PRE00-PRE19 has route PRE19 (the full terminal-field prefix), so no shortened shared-prefix route was observed for this four-byte key',
+     'demonstrates': 'all 42 keys share the prefix PRE; group 0 PRE00-PRE19 has route PRE19 (the full terminal-field prefix), so no shortened shared-prefix route was observed for these five-byte keys',
      'expected': 'One index page, groups 20/22, route PRE19 then sentinel; all keys PRE00-PRE41'},
     {'trial': 'sort-duplicates-all', 'published': 'qrecord-explicit-sort-duplicates-42-20261215.fil',
      'demonstrates': '42 identical DUPL keys save as groups 21/21 with route DUPL; equal-key record IDs are reversed to 57..16 from the ascending input',

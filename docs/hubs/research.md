@@ -30,6 +30,7 @@ including the parts that were later revised.
 - [Text native experiments](../research/text-native-20261117.md)
 - [Native graphics experiments](../research/graphics-native-20261117.md)
 - [Worksheet native experiments](../research/worksheet-native-20261117.md)
+- [Filer index reconstruction, lifecycle and Find count observations](../research/filer-index-reconstruction-20261215.md)
 
 ## Application and system studies
 
@@ -76,6 +77,7 @@ reading order, so the chronology and the section navigation do not disagree.
 - **December 1, 2026** — [DeskMate Telecom: documented manual transfer, and a receive armed past its timeout](../research/deskmate-telecom-006.md)
 - **December 1, 2026** — [DeskMate Telecom 006 documentary crosswalk](../research/deskmate-telecom-006-crosswalk.md)
 - **December 2, 2026** — [DeskMate Telecom 007: synchronized manual transfer, and XMODEM left unqualified](../research/deskmate-telecom-007.md)
+- **December 15, 2026** — [Filer index reconstruction, lifecycle and Find count observations](../research/filer-index-reconstruction-20261215.md)
 
 Three entries in this section carry no run date. The
 [TVDog descriptive directory index review](../ecosystem/tvdog-directory-index-review.md)
