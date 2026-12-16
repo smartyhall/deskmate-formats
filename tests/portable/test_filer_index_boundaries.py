@@ -11,7 +11,7 @@ from pathlib import Path
 import sys
 import unittest
 
-from deskmate_formats import database, filer_writer
+from deskmate_formats import database, filer, filer_writer
 
 ROOT = Path(__file__).resolve().parents[2]
 EXPERIMENT = ROOT / 'experiments/fr01c-filer-index-boundaries'
@@ -185,11 +185,22 @@ class StructureReaderTest(unittest.TestCase):
         widths = {len(entry[0]) for entry in summary['index_order_keys'] if entry[0] != 'F7Q9'}
         self.assertEqual(widths, {6})
 
-    def test_the_shared_strict_reader_still_refuses_a_chained_index(self):
-        with self.assertRaises(database.DatabaseError) as caught:
-            filer_writer.filer.parse_bytes(fixture('qrecord-native-page-165-20261214.fil'))
-        self.assertIn(caught.exception.code, ('unsupported_layout', 'long/unknown '
-                                              'record ID framing'))
+    def test_the_shared_reader_accepts_the_measured_chained_index_and_wide_ids(self):
+        """FR-01E extended the bounded Filer reader over the FR-01C native save."""
+        snapshot = filer.parse_bytes(fixture('qrecord-native-page-165-20261214.fil'))
+        table = snapshot.table('DATA')
+        self.assertEqual(table.record_count, 165)
+        self.assertEqual(table.index_pages, (7, 9))
+        self.assertEqual(table.data_pages, (6, 8))
+        self.assertEqual([len(group.entries) for group in table.index_groups],
+                         [41, 41, 41, 41, 1, 0, 0, 0])
+        self.assertEqual({row.record_id for row in table.rows},
+                         set(range(16, 181)))
+        for name in ('qrecord-native-page-164-20261214.fil',
+                     'qrecord-native-page-165-w6-20261214.fil'):
+            with self.subTest(name=name):
+                filer.parse_bytes(fixture(name))
+
 
 
 class WriterReproductionTest(unittest.TestCase):

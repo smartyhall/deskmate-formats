@@ -109,10 +109,13 @@ class ManifestTest(unittest.TestCase):
 
 
 class NativeStateTest(unittest.TestCase):
-    def test_strict_parser_accepts_the_unsorted_specimens_only(self):
+    def test_shared_reader_accepts_unsorted_and_multi_page_example_specimens(self):
+        # The two shorter sorted descriptors still leave the strict shared
+        # directory reader unable to accept their native stale tail. FR-01E
+        # extended the Filer profile over chained indexes and IDs through 255,
+        # so the 175-record growth specimen now opens too.
         refused = {'carmaint-sort-empty-key-20261129.fil',
-                   'carmaint-sort-serviced-key-20261129.fil',
-                   'carmaint-growth-175-records-20261129.fil'}
+                   'carmaint-sort-serviced-key-20261129.fil'}
         for path in sorted(FIXTURES.glob('*.fil')):
             with self.subTest(name=path.name):
                 if path.name in refused:
@@ -121,6 +124,9 @@ class NativeStateTest(unittest.TestCase):
                     self.assertEqual(caught.exception.code, 'unsupported_layout')
                 else:
                     filer.parse_file(path)
+        growth = filer.parse_file(FIXTURES / 'carmaint-growth-175-records-20261129.fil').table('DATA')
+        self.assertEqual((growth.record_count, growth.index_pages,
+                          max(row.record_id for row in growth.rows)), (175, (9, 15), 190))
 
     def test_three_row_baseline_is_positional(self):
         table = filer.parse_bytes(read(THREE_ROW)).table('DATA')

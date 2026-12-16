@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff coding agent (desktop client, local filesystem and shell tools)",
+  "campaign_id": "format-fr01e-filer-index-reconstruction",
+  "checkpoint": "integration-pr-328",
+  "observed_at_utc": "2026-12-16T07:17:01Z",
+  "observed_at_note": "UTC host clock read with date -u when this integration checkpoint receipt was written.",
+  "git_revision": "23f8e835a07b6eab12f6fbfce1e973092376e027",
+  "git_revision_note": "Current origin/main merged by this checkpoint, including PR #328 (application library 003); the pre-merge FR-01E head was de5d2d4c6cb7da5e6ca1069bfec4b8d1483187d4. This receipt is committed in the merge commit it describes, so it cannot contain that commit's own identifier.",
+  "execution_mode": "existing FR-01E worktree on the campaign branch; integrated origin/main with PR #328, resolved the additive usage-ledger conflict and combined both campaigns' manifests and page maps; local portable, manifest, audit, REUSE and reference-site checks only; no emulator launch, reservation or native session; nothing merged",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools; recorded as unknown rather than inferred.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "Python 3.13.17 on Windows; unittest; make_manifest.py; tools/audit_repository.py; tools/check_reference_pages.py; reuse lint; Node.js 26.13.0; npm test; Eleventy 3.1.8; website/scripts/check_generated_site.py",
+    "detail": "The existing sanitized FR-01E report, evidence, fixtures, generated capture manifest and review-corrections receipt were preserved while current main and PR #328 contributions were merged."
+  },
+  "coverage": "FR-01E integration checkpoint on PR #329 integrating current origin/main including PR #328. Preserves the 227 reference-image entries on main plus the six FR-01E images for 233 total entries, both campaigns' reference-site pages and navigation, evidence, attribution, asset-usage records and documentation. Retains the corrected Find count-versus-inference wording, five-byte PRE descriptions, reconciled launch accounting, six-capture inventory, alt text and serial commas, SPDX expressions, null unverified timestamps, retired-row ID-limit handling, strengthened subdivision-tail regression and reader structural-versus-observed bounds distinction. No new native measurements were taken and no new substantive review findings were present at merge.",
+  "attribution_limits": "One producing host and worktree; this integration pass adds no native measurements and does not independently reproduce either campaign. The FR-01E campaign remains 35 successful measured trials plus 2 failed launched attempts with unknown guest time, not zero (37 recorded launches), with cited earlier records distinguished from comprehensive campaign totals. Find selected-row membership, endpoint inclusion and comparison routines remain inferred from observed count message boxes and candidate values. The generated reference site was built and checked locally on Windows; hosted CI and browser review remain for the independent integration reviewer. Token, credit and allowance figures were not observable and are absent rather than inferred.",
+  "status": "integration complete on the updated PR branch; hosted CI handed off to the integration reviewer; not merged",
+  "measurements": [
+    {
+      "name": "native_sessions_this_round",
+      "value": 0,
+      "unit": "launches",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "integration checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "reservations_created_this_round",
+      "value": 0,
+      "unit": "reservations",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "integration checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "reference_image_manifest_entries",
+      "value": 233,
+      "unit": "images",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "integration checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "focused_portable_tests_passing",
+      "value": 131,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "integration checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "website_tests_passing",
+      "value": 56,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "integration checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "published_native_fixtures_checked",
+      "value": 15,
+      "unit": "fixtures",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "integration checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "reference_pages_valid",
+      "value": 107,
+      "unit": "pages",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "integration checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "generated_site_html_pages",
+      "value": 115,
+      "unit": "pages",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "integration checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "generated_site_internal_references_checked",
+      "value": 7855,
+      "unit": "references",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "integration checkpoint",
+      "reset_boundary": null
+    },
+    {
+      "name": "documentary_site_images_checked",
+      "value": 233,
+      "unit": "images",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "integration checkpoint",
+      "reset_boundary": null
+    }
+  ],
+  "measurement_note": "The merged reference-image manifest has 233 unique entries, including all 227 main entries (with the 16 new PR #328 application-library figures) and the 6 FR-01E figures. The 131 focused portable tests, 15-specimen manifest check, 56 website tests, 107 valid reference pages, 115-page site build with 7,855 internal references and zero issues, repository audit and REUSE lint passed locally. Zero emulator launches and zero reservations were used this round. Hosted CI was not polled at this checkpoint and is owned by the integration reviewer.",
+  "private_evidence": "Raw captures, private trial files, registry contents, campaign tokens and host-local paths remain outside Git. This integration checkpoint publishes only the merge, sanitized receipts, updated documentation and the combined approved public manifests."
+}

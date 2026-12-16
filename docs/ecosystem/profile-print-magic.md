@@ -1,10 +1,10 @@
 # Print Magic
 
-Explore a printing and artwork application; document creation remains unverified. The application library registry identifies **Tandy Corporation** as publisher of the surviving 1.1 release.
+Explore a printing and artwork application through its editor, menu, and graphic picker; saved documents and printed output remain unverified. The application library registry identifies **Tandy Corporation** as publisher of the surviving 1.1 release.
 
 ## What it looked like
 
-A suitable native application screenshot is not yet available for this profile.
+The illustrations below are documentary captures of Print Magic 1.1 with synthetic test text committed to a card in the editor, the File menu open, and the Load Graphic picker displayed. They document the editor's working state, not printed output or saved documents.
 
 ## Versions and installation
 
@@ -12,11 +12,11 @@ Observed or recorded runtime context: **03.05.00 host**. Native DeskMate applica
 
 ## Documents and preservation
 
-Native launch was observed; document creation remains unverified. No general compatibility or independently canonical qualification is implied. The [laboratory installation library](application-library.md) preserves campaign-specific states; consult the detailed guide for document evidence and format leads rather than inferring modern reader or writer support.
+Campaign 003 committed a synthetic line to a card in the editor and opened the Load Graphic dialog, but saved no document; document creation, save, and cold reopen remain unverified. No general compatibility or independently canonical qualification is implied. The [laboratory installation library](application-library.md) preserves campaign-specific states; consult the detailed guide for document evidence and format leads rather than inferring modern reader or writer support.
 
 ## Historical sources and open questions
 
-[Software ecosystem catalog](README.md) · [Application library registry](application-library-registry.json). Publisher attribution and version identification follow the surviving registry; release chronology, developer attribution, packaging, period advertisements, manuals, icons, and broader feature coverage require further source work.
+[Software ecosystem catalog](README.md) · [Application library registry](application-library-registry.json). Publisher attribution and version identification follow the surviving registry; release chronology, developer attribution, packaging, period advertisements, manuals, icons, native document format, and printed output require further source work.
 
 ## Continue
 

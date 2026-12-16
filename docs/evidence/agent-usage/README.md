@@ -47,6 +47,74 @@ The initial supplemental receipt contract (schema version 1) includes:
   renderings with axe all passed. No emulator or native application session ran;
   model, token, credit and allowance figures remain unknown and absent rather
   than inferred.
+- [FR-01E index reconstruction startup](freebuff-format-fr01e-filer-index-reconstruction-20261215-startup.json)
+  and [completion](freebuff-format-fr01e-filer-index-reconstruction-20261215-completion.json)
+  — receipts for the [native index reconstruction, lifecycle and Find campaign](../../research/filer-index-reconstruction-20261215.md).
+  Explicit Sort on ascending 42 records saved DATA and index pages equal to the
+  FR-01D incremental save (`20/22`, route `R034`; directory differed), while
+  descending input reproduced the DIALOG-INPUT-001 `21/21` fixture byte-exact;
+  101 and 102 records bracket the explicit-Sort second page, repeated Sort is
+  byte-idempotent, and clearing Sort Order leaves a native stale tail refused by
+  the strict reader. Lifecycle add/edit/non-key edit/deletes and re-sort,
+  single-predicate Find count message boxes were measured and are consistent
+  with case-insensitive equality, inclusive range, collation-wide `>=`,
+  duplicates, CARMAINT date, and numeric observations; selected-row membership,
+  endpoint inclusion and comparison routines were inferred from counts and
+  candidate values, not enumerated. Find-plus-add/delete effects are also
+  measured. The shared Filer reader accepts chained index pages, the
+  structurally supported one-byte ID range 16-255 (highest independently
+  observed native identifier 180) and retired rows; no sorted writer expansion
+  is claimed. FR-01E measurements are 35 successful measured native trials plus
+  2 failed launched attempts with unknown guest time, not zero (37 recorded
+  launches), 5,566,660 ms recorded guest time, 15 published native fixtures, six
+  published captures, 101 focused laboratory tests at initial completion, and
+  zero FR-01E reservations held. The sanitized evidence distinguishes cited
+  DIALOG-INPUT-001 and FR-01D launch records (42 combined; 79 with FR-01E) from
+  comprehensive campaign totals. Token, credit and allowance figures remain
+  unknown and absent rather than inferred.
+- [FR-01E review corrections](freebuff-format-fr01e-filer-index-reconstruction-20261216-review-corrections.json)
+  — checkpoint receipt for the correction round on
+  [the same report](../../research/filer-index-reconstruction-20261215.md).
+  `origin/main` including CI-OPT-006 is integrated; Find count observations are
+  separated from inferred membership and comparison semantics, PRE keys are
+  described as five bytes, cited launch accounting is reconciled, the capture
+  inventory and alt text match the six registered assets, the report is mapped
+  to the reference site with manifest-injected figures, licence expressions and
+  timestamp privacy findings are corrected, retired rows use the configured ID
+  limit, the subdivision-tail regression reaches its target guard, and the
+  reader distinguishes the structural one-byte ID range 16-255 from the highest
+  observed native identifier 180. Checks: 131 portable tests, 56 website tests,
+  97 valid reference pages, 105-page site build with 6,627 internal references and zero
+  issues, 15 manifest specimens, repository audit, and REUSE lint. Zero emulator
+  or native sessions this round.
+- [FR-01E integration with main including PR #328](freebuff-format-fr01e-filer-index-reconstruction-20261216-integration.json)
+  — checkpoint receipt for merging current main into the same branch. It keeps
+  all 227 main reference-image entries and the six FR-01E figures (233 total),
+  both campaigns' reference-site pages and navigation, and both evidence and
+  attribution record groups. Checks: 131 portable tests, 15 native manifest
+  specimens, 107 valid reference pages, 56 website tests, 115-page site build
+  with 7,855 internal references and zero issues, repository audit with 233
+  documentary images, and REUSE lint. No emulator session was launched and
+  hosted CI is handed to the integration reviewer.
+
+- [Application library 003 startup](freebuff-application-library-003-20261215-startup.json)
+  and [completion](freebuff-application-library-003-20261215-completion.json)
+  — receipts for the [application library 003 campaign](../../evidence/application-library-003/README.md).
+  Measurements are six package sessions (five new installations plus the Print
+  Magic 1.1 follow-on), five new candidate baselines and one reused unchanged
+  baseline, 103 retained captures and 16 published documentary figures across
+  six profiles and six guides, a registry growing from 8 to 13 application
+  entries, and a website manifest growing from 202 to 218 entries. No synthetic
+  document was created or reopened cold; emulated guest milliseconds and token,
+  credit and allowance figures remain unknown rather than inferred.
+- [Application library 003 integration checkpoint](freebuff-application-library-003-20261216-integration.json)
+  — receipt for the integration with main including PRs #307 and #314. It keeps
+  main's nine concurrent dialog-input-001 figures and the campaign's sixteen
+  figures (227 total), reconciles the integrated coverage counts, corrects
+  bundled-example provenance for BOSSA.MSS and the Instant Pages invoice
+  template, and records repository, website, REUSE and focused browser
+  qualification results. No new emulator session; hosted CI not polled; nothing
+  merged.
 - [Expanded selective CI qualification startup](freebuff-ci-opt-006-20261215-startup.json)
   and [completion](freebuff-ci-opt-006-20261215-completion.json) — receipts for the
   [CI-OPT-006 campaign](../../research/ci-opt-006-expanded-selective-qualification-20261215.md).
