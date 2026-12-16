@@ -82,6 +82,9 @@ jobs:
       - name: Install browsers
         working-directory: qualification
         run: npx playwright install --with-deps chromium firefox webkit
+      - name: Test documentary image viewer in browsers
+        working-directory: qualification
+        run: npm run test:browser
       - name: Select pages
         id: pages
         env:
@@ -161,6 +164,9 @@ jobs:
         if: ${{ runner.os != 'Linux' }}
         working-directory: qualification
         run: npx playwright install chromium firefox webkit msedge
+      - name: Test documentary image viewer in browsers
+        working-directory: qualification
+        run: npm run test:browser
       - name: Qualify
         working-directory: qualification
         shell: bash

@@ -29,19 +29,40 @@
   main { width: 100%; }
 }
 
-/* Native VGA evidence: crisp pixels, full-size image link, responsive layout. */
+/* Native evidence: crisp pixels, intended display proportions, responsive layout. */
 .reference-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1.25rem; margin: 1.25rem 0 2rem; }
 .reference-figure { margin: 0; min-width: 0; }
-.reference-figure a { display: block; width: fit-content; max-width: 100%; }
-.reference-figure img { display: block; width: 100%; max-width: 640px; height: auto; aspect-ratio: 4 / 3; image-rendering: pixelated; border: 1px solid currentColor; }
-/* Historical excerpts keep their intrinsic proportions and halftone smoothing. */
-.reference-figure-historical img { aspect-ratio: auto; image-rendering: auto; }
+.reference-figure-open { display: block; width: fit-content; max-width: 100%; }
+.reference-figure img { display: block; width: 100%; max-width: 640px; height: auto; aspect-ratio: var(--figure-aspect-ratio, auto); image-rendering: pixelated; outline: 1px solid currentColor; outline-offset: -1px; }
+/* Historical excerpts and illustrations keep natural proportions and smoothing. */
+.reference-figure-historical img,
+.reference-figure-illustration img { aspect-ratio: auto; image-rendering: auto; }
 .reference-figure figcaption { margin-top: .5rem; max-width: 80ch; line-height: 1.5; }
 /* Body text is #aaaaaa on #0000aa; any opacity on this credit drops the
    attribution and rights note below the 4.5:1 AA ratio. Subordinate it by
    size (the <small> wrapper), not by lowering contrast. */
 .reference-figure-credit { display: block; margin-top: .25rem; }
+.reference-figure-provenance { display: block; }
 @media print { .reference-figures { display: block; } .reference-figure { break-inside: avoid; margin-bottom: 1rem; } }
+
+/* Accessible image viewer: fits both axes and preserves intended proportions. */
+.figure-viewer { width: min(96vw, 72rem); height: min(92vh, 54rem); max-width: 96vw; max-height: 92vh; padding: 0; border: 2px solid currentColor; background: var(--bs-body-bg, #0000aa); color: var(--bs-body-color, #aaaaaa); overflow: hidden; }
+.figure-viewer:not([open]) { display: none; }
+.figure-viewer::backdrop { background: rgba(0, 0, 0, .72); }
+.figure-viewer-panel { display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 0; }
+.figure-viewer-header { display: flex; flex: 0 0 auto; align-items: center; justify-content: space-between; gap: .75rem; padding: .5rem .75rem; border-bottom: 1px solid currentColor; }
+.figure-viewer-title { margin: 0; font-size: 1rem; line-height: 1.3; }
+.figure-viewer-close { flex: 0 0 auto; padding: .2rem .6rem; border: 1px solid currentColor; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.figure-viewer-close:hover { background: var(--bs-body-color, #aaaaaa); color: var(--bs-body-bg, #0000aa); }
+.figure-viewer-stage { display: flex; flex: 1 1 auto; align-items: center; justify-content: center; min-height: 0; padding: .75rem; overflow: auto; background: #000; }
+.figure-viewer-media { flex: 0 0 auto; width: 1px; height: 1px; max-width: 100%; max-height: 100%; }
+.figure-viewer-image { display: block; width: 100%; height: 100%; object-fit: fill; outline: 1px solid currentColor; outline-offset: -1px; image-rendering: pixelated; }
+.figure-viewer-image-smooth { image-rendering: auto; }
+.figure-viewer-info { flex: 0 0 auto; max-height: 40%; overflow-y: auto; padding: .5rem .75rem .75rem; border-top: 1px solid currentColor; line-height: 1.5; }
+.figure-viewer-caption { max-width: 80ch; }
+.figure-viewer-caption .reference-figure-credit { margin-top: .25rem; }
+.figure-viewer-meta { margin: .4rem 0 .25rem; }
+.figure-viewer-links { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin: 0; }
 
 /* Reader-first homepage; presentation complements unmodified BOOTSTRA.386. */
 .home-hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); align-items: start; gap: clamp(1rem, 3vw, 2rem); margin: .4rem 0 2.5rem; }
@@ -50,8 +71,8 @@
 .home-hero-copy p { max-width: 66ch; }
 .home-search-link { display: inline-block; margin: .6rem .2rem; }
 .home-hero-image { margin: 0; min-width: 0; }
-.home-hero-image a { display: block; }
-.home-hero-image img { width: 100%; height: auto; aspect-ratio: 4 / 3; max-width: 640px; border: 1px solid currentColor; image-rendering: pixelated; }
+.home-hero-image-open { display: block; }
+.home-hero-image img { width: 100%; height: auto; aspect-ratio: var(--figure-aspect-ratio, auto); max-width: 640px; outline: 1px solid currentColor; outline-offset: -1px; image-rendering: pixelated; }
 .home-hero-image figcaption { font-size: .9em; line-height: 1.45; margin-top: .5rem; }
 .home-paths { margin-bottom: 2.5rem; }
 .home-path-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; }

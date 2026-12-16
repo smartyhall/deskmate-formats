@@ -32,6 +32,37 @@ The initial supplemental receipt contract (schema version 1) includes:
 
 ## Receipts
 
+- [Documentary aspect ratio viewer completion](freebuff-documentary-aspect-viewer-001-20261216-completion.json)
+  — completion receipt for the reference website documentary screenshot display
+  correction. The manifest audit classified all 211 entries: 21 non-square-pixel
+  full-screen captures (640 × 200, 640 × 225 and 720 × 400) carry explicit 4:3
+  display metadata with consistent pixel aspect ratios; eight crops, three
+  historical advertising excerpts and one synthetic illustration record
+  intrinsic proportions; 178 square-pixel 640 × 480 captures keep natural
+  proportions. The accessible image viewer was verified for 18 figures in
+  embedded and expanded states across Chromium, Firefox and WebKit at desktop
+  and mobile viewports, with explicit original open and download links and
+  unchanged source hashes. Website tests (60), qualification unit tests (23),
+  repository audit, generated-site links, REUSE lint and 27 focused qualification
+  renderings with axe all passed. No emulator or native application session ran;
+  model, token, credit and allowance figures remain unknown and absent rather
+  than inferred.
+- [Documentary aspect ratio viewer integration and review corrections](freebuff-documentary-aspect-viewer-001-20261216-integration.json)
+  — integration and correction receipt after merging `origin/main` including
+  the Application Library 003 and FR-01E campaigns. All 233 manifest entries
+  are audited: 21 non-square-pixel full-screen captures keep explicit 4:3
+  display metadata, 12 crops/excerpts/illustrations keep intrinsic metadata and
+  200 square-pixel 640 × 480 captures, including all 22 newly integrated
+  figures, keep natural proportions without changing any original PNG bytes or
+  hashes. The expanded viewer now preserves manifest rights notes for
+  documentary and homepage figures and historical attribution, provenance,
+  source links and rights notes; the README qualification directory starts
+  from `website/`; the hover-contrast fix remains covered. Checks: 61 website
+  tests, 23 qualification tests, build, repository audit (233 images),
+  115-page generated-site check with 0 issues across 7,970 references, REUSE
+  lint, 240 cross-engine figure observations across 20 figures and 45 focused
+  axe renderings. No emulator or native session ran; hosted CI is handed off
+  for independent review.
 - [FR-01E index reconstruction startup](freebuff-format-fr01e-filer-index-reconstruction-20261215-startup.json)
   and [completion](freebuff-format-fr01e-filer-index-reconstruction-20261215-completion.json)
   — receipts for the [native index reconstruction, lifecycle and Find campaign](../../research/filer-index-reconstruction-20261215.md).

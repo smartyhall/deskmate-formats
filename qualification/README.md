@@ -35,6 +35,25 @@ incomplete with `--require-matrix`, and `2` for a usage error.
 exploratory reporting; it does not permit an empty run or override
 `--require-matrix`. Routine and comprehensive CI use `--require-matrix` without this override; focused dispatch has an explicit opt-in `allow_findings` input. Focused runs retain the full required matrix even with that opt-in.
 
+## Image viewer regression tests
+
+After building `website/_site` and installing browsers, run the dedicated
+browser regression test:
+
+```sh
+npm run test:browser
+```
+
+It exercises documentary figures in embedded and expanded views across
+Chromium, Firefox and WebKit at desktop (1280 × 900) and mobile (390 × 844)
+viewports. Cases include the reported 640 × 200 captures, 640 × 225 and
+720 × 400 non-square-pixel modes, 640 × 480 square-pixel controls, cropped
+dialogs and banners, historical advertising excerpts and the synthetic
+illustration. It also verifies the original PNG hash and separate open and
+download links, keyboard opening and closing, focus return, captions,
+attribution and rights notes. `npm test` remains the dependency-free harness
+unit suite and runs without installed browsers.
+
 ## Engines
 
 | Name | What it actually is |

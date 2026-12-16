@@ -1,6 +1,8 @@
 "use strict";
 const { sections, byId, pageUrl, siteUrl, canonicalFor } = require("../lib/reference.cjs");
-const { escapeHtml, readFigures } = require("../lib/figures.cjs");
+const {
+  escapeHtml, readFigures, figureCredit, displayFor, viewerAttributes, aspectStyle,
+} = require("../lib/figures.cjs");
 
 function urlFor(id) {
   const entry = byId.get(id);
@@ -12,12 +14,16 @@ function featuredDesktop() {
   if (!image || image.width !== 640 || image.height !== 480)
     throw new Error("Approved DeskMate desktop capture is unavailable");
   const url = siteUrl("/assets/reference/" + image.path);
-  return '<figure class="home-hero-image"><a href="' + escapeHtml(url) +
-    '" aria-label="View full-size DeskMate 3.05 desktop screenshot">' +
+  const display = displayFor(image);
+  return '<figure class="home-hero-image" data-figure-id="' + escapeHtml(image.id) + '"' +
+    aspectStyle(display) + '><a class="home-hero-image-open" href="' + escapeHtml(url) +
+    '"' + viewerAttributes(image, url, display) +
+    ' aria-label="Open DeskMate 3.05 desktop screenshot in image viewer: ' +
+    escapeHtml(image.alt) + '">' +
     '<img src="' + escapeHtml(url) + '" alt="' + escapeHtml(image.alt) +
     '" width="640" height="480" decoding="async"></a>' +
     '<figcaption>Original DeskMate 3.05 desktop, captured in our research lab. ' +
-    'Other versions looked different.</figcaption></figure>';
+    'Other versions looked different.' + figureCredit(image) + '</figcaption></figure>';
 }
 function pathCard(section) {
   return '<section class="home-path"><h3>' + escapeHtml(section.shortTitle) + '</h3>' +
