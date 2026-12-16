@@ -1067,6 +1067,7 @@
       "stopped_disk_sha256": "54d573f45f3f0f02835b8f9985b115f39d120d97170029fbdb952b78ebc01f85",
       "smoke_test": {
         "workflow": "Copied both disk trees to C:\\MUSIC, launched MUSIC, opened the File menu, and loaded the bundled BOSSA.MSS song through the Open Song dialog.",
+        "content_origin": "Bundled BOSSA.MSS sample song from the Music Studio 3.0 distribution; vendor-supplied example content, not a synthetic test document.",
         "artifact": null,
         "reopen_verified": false,
         "note": "The loaded score displayed treble and bass staves, key of F, 4/4 meter, tempo 135, and Piano; no score was edited, saved, played back, printed, or reopened cold."
@@ -1149,6 +1150,7 @@
       "stopped_disk_sha256": "78067c0fb084f8a75f2d0bf2e3ac95d47199fad66c0109b02b8b5b1005b0297d",
       "smoke_test": {
         "workflow": "Copied the disk tree with XCOPY A:\\*.* C:\\IPAGES /S /E, launched IP, opened the Draw menu with F4, and opened BUSINESS\\INVOICE1.IPD through the File menu.",
+        "content_origin": "Bundled BUSINESS\\INVOICE1.IPD invoice template from the Instant Pages 1.0 distribution; vendor-supplied template content, not a synthetic test document.",
         "artifact": null,
         "reopen_verified": false,
         "note": "The invoice template displayed; no field was filled, no page edited, and nothing was saved, reopened cold, or printed."
@@ -1336,6 +1338,7 @@
       "stopped_disk_sha256": "426c8d2feb45f80b3bfd370fb5d5b97e4e0c45efa4d0a8e0248a5ce85e6f8c3a",
       "smoke_test": {
         "workflow": "Copied three disks into C:\\ALGE, launched ALGEBRA, entered the synthetic first name ALEX, displayed Example 1 - Adding Integers, and opened the Activity, Subject, and Level menus.",
+        "content_origin": "Bundled Example 1 lesson content; the student name ALEX was synthetic prompt input, and no synthetic test document was present.",
         "artifact": null,
         "reopen_verified": false,
         "note": "No exercise was answered or completed; student-record persistence was not verified, though the baseline session may contain a synthetic name entry for ALEX."

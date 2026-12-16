@@ -4,7 +4,7 @@ Lay out pages and forms with bundled templates. The application library registry
 
 ## What it looked like
 
-The illustrations below are documentary captures of Instant Pages 1.0 with the bundled `BUSINESS\INVOICE1.IPD` template open and the Draw menu displayed. They document the page editor and a bundled form, not filled or saved output.
+The illustrations below are documentary captures of Instant Pages 1.0 with the bundled `BUSINESS\INVOICE1.IPD` template open and the Draw menu displayed. They document the page editor and a bundled form, not filled or saved output. The invoice template is vendor-supplied content from the 1.0 distribution, not a synthetic test document; original interface and template rights remain with Robert P. Plummer and Tandy Corporation.
 
 ## Versions and installation
 

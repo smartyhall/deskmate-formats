@@ -646,7 +646,10 @@ The profiles and research pages carry the interface figures: `ui.qawrite.reopene
 `ui.lotus-spreadsheet.formula-sheet`, `ui.express-publisher.workspace`,
 `ui.print-companion.card-reopened`, and `ui.evolution.rsx-oem-automatic-house-entry`, plus
 campaign 003's sixteen figures for Print Magic, Solitaire and Poker, Music Studio 3,
-Instant Pages, Backup Pro, and Alge-Blaster Plus. Each is listed with its provenance in
+Instant Pages, Backup Pro, and Alge-Blaster Plus. Two of those figures show
+bundled vendor sample documents (Music Studio's `BOSSA.MSS` and Instant Pages'
+`BUSINESS\INVOICE1.IPD`), not synthetic test documents; they are contextual
+documentary screenshots with original vendor rights retained. Each is listed with its provenance in
 the site image manifest. The
 [machine-readable registry](application-library-registry.json) remains the authority for
 media hashes, destinations, and qualification states; this section adds only the launch and

@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff desktop agent",
+  "campaign_id": "dialog-input-001",
+  "checkpoint": "completion",
+  "observed_at_utc": "2026-12-15T07:32:07Z",
+  "git_revision": null,
+  "git_revision_note": "The receipt ships with the commit it describes, so it cannot contain that commit's own identity. The campaign branch and pull request carry it.",
+  "execution_mode": "local desktop agent in one dedicated worktree on the shared laboratory host; only this checkout, its own temporary directories and its private evidence directory were written; no other campaign's worktree, branch, interpreter or process was modified",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools. No paid provider was connected, no credits purchased, no additional AI worker launched, and no runtime was reinstalled globally.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "deskmate_formats.lab receipts and campaign evidence schema 1",
+    "detail": "Nine cited native sessions from the campaign's own private receipts, plus the source-tree launcher regression test."
+  },
+  "coverage": "Keyboard-only Filer Find equality and range, a multi-field CARMAINT equality, keyboard-only Sort, field-dependent Value controls, and the Fields-selector scroll mechanism. Nine cited sessions: six successful verification or observation sessions and three retained failed attempts. Earlier exploratory probes are not summed here.",
+  "attribution_limits": "The operator's DOSBox-X observation is firsthand evidence from a separate emulator configuration; it was not reproduced on macOS. The laboratory result is one 86Box automation build, one installed controller and one mouse-ready base. No direct wheel event was injected because the supported automation protocol has no wheel command.",
+  "status": "completed: keyboard sequences verified, field-dependent controls mapped, wheel origin classified, launcher ticket bug fixed in source with a regression test, and one uncertain reservation retained without attestation or recovery",
+  "measurements": [
+    {
+      "name": "cited_native_sessions",
+      "value": 9,
+      "unit": "sessions",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "cited_emulated_guest_time",
+      "value": 531984,
+      "unit": "milliseconds",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "successful_verification_sessions",
+      "value": 6,
+      "unit": "sessions",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "retained_failed_attempts",
+      "value": 3,
+      "unit": "sessions",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "focused_laboratory_tests",
+      "value": 58,
+      "unit": "tests",
+      "scope": "checkpoint",
+      "semantics": "delta",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "published_captures",
+      "value": 8,
+      "unit": "images",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "completion",
+      "reset_boundary": null
+    }
+  ],
+  "measurement_note": "531,984 ms is the sum of the nine cited receipts: 61,619 + 61,867 + 60,602 + 54,661 + 75,395 + 49,689 + 59,987 + 53,757 + 54,407. It excludes earlier exploratory probes and the uncertain reservation, whose guest time is unknown, not zero. The 58 tests are the two focused laboratory modules run against the source tree.",
+  "private_evidence": "Raw receipts, screenshots, machine images and the campaign registry are retained outside Git under the laboratory private-evidence directory; only the harness, the analysis, the reviewed evidence JSON and these receipts are published."
+}

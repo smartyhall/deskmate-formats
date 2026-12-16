@@ -40,6 +40,7 @@ sys.path.insert(0, str(ROOT / 'tools' / 'experimental'))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import draw_floppy  # noqa: E402
+import dos_copy  # noqa: E402
 
 _fr01_spec = importlib.util.spec_from_file_location(
     'fr01_lifecycle_run_trial', ROOT / 'experiments' / 'fr01-filer-lifecycle' / 'run_trial.py')
@@ -102,9 +103,9 @@ def boot():
 def deliver_sorted_base():
     """Cold boot, replace QRECORD.FIL with the sorted one-record specimen."""
     return [('step', 22000), ('type', 'VER\n'), ('step', 600), ('shot', 'dos'),
-            ('floppy', 0, 'PENDING'), ('step', 600),
-            ('type', 'COPY A:\\SORT1.FIL C:\\DESKMATE\\QRECORD.FIL\n'), ('step', 900),
-            ('type', 'Y\n'), ('step', 1800), ('shot', 'copied-sorted')]
+            ('floppy', 0, 'PENDING'), ('step', 600)] \
+        + dos_copy.replace_actions(
+            r'A:\SORT1.FIL', r'C:\DESKMATE\QRECORD.FIL', tag='SORT', shot='copied-sorted')
 
 
 def open_database(*, suffix=''):
@@ -511,6 +512,9 @@ def replay(machine, actions, shots, port, *, pointer_calibrate=False):
                 records.append({'label': action[1], 'mouse': check})
                 if not check['ok']:
                     raise RuntimeError(f'in-session mouse readiness failed: {check}')
+            elif kind == 'copycheck':
+                records.append(dos_copy.verify_copy(
+                    client, tag=action[1], label=action[2]))
             else:
                 raise ValueError(f'unknown action {kind}')
         status = client.status()

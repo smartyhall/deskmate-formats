@@ -42,6 +42,98 @@ The initial supplemental receipt contract (schema version 1) includes:
   entries, and a website manifest growing from 202 to 218 entries. No synthetic
   document was created or reopened cold; emulated guest milliseconds and token,
   credit and allowance figures remain unknown rather than inferred.
+- [Application library 003 integration checkpoint](freebuff-application-library-003-20261216-integration.json)
+  — receipt for the integration with main including PRs #307 and #314. It keeps
+  main's nine concurrent dialog-input-001 figures and the campaign's sixteen
+  figures (227 total), reconciles the integrated coverage counts, corrects
+  bundled-example provenance for BOSSA.MSS and the Instant Pages invoice
+  template, and records repository, website, REUSE and focused browser
+  qualification results. No new emulator session; hosted CI not polled; nothing
+  merged.
+- [Expanded selective CI qualification startup](freebuff-ci-opt-006-20261215-startup.json)
+  and [completion](freebuff-ci-opt-006-20261215-completion.json) — receipts for the
+  [CI-OPT-006 campaign](../../research/ci-opt-006-expanded-selective-qualification-20261215.md).
+  Ten new hosted records cover `documentation-article`, bounded inert
+  `documentation-metadata` and eight format groups; existing `documentation-prose`
+  and Draw records were revalidated on the initial 178-module inventory. Wave 1
+  full-suite bootstrap runs (2,871 tests per context) and wave 2 reduced runs
+  (19–54 selected modules, 506–1,094 tests per context) led to earned records and
+  wave 3 delivered-record revalidation; a missing Pillow dependency in reduced
+  scopes was fixed and verified, and the 16 earlier qualification/revalidation
+  draft PRs (#297–#306, #309–#310, #311–#313 and #315) were closed by the
+  integration reviewer and not reopened. Runner minutes fell 74.6% and portable test executions 75.0% across the ten
+  new categories in the measured waves. Main including PR #308 was then integrated,
+  growing the inventory to 179 modules; only the three documentation closures
+  changed (adding `test_archival_research_009`) and those three were revalidated
+  hosted (PRs #311–#313: 23/156 article, 23/156 metadata, 24/155 prose; 691, 691
+  and 698 tests per context; all four contexts green). The metadata consumer scan
+  was hardened for concatenated paths, dynamic templates, wildcard patterns
+  without an explicit JSON extension, repository-root directory enumeration,
+  directory scans, computed filenames and executable/ambiguous fallbacks. A
+  disposable metadata-only revalidation PR #315 on frozen base at `c5649c2` (run
+  49637344484) was green in all four contexts with 23 selected and 156 omitted
+  modules, 692 tests per context and the full-inventory step skipped. Local
+  installed-wheel origin check qualified 179 modules in both orders; 121 focused
+  CI tests and 19 replay cases passed. Main including PR #307 was then merged
+  into the campaign branch at `ad1dfb1` (PR #307 merge `e70f6e7`); conflicts in
+  `PROJECT_STATUS.md` and this README kept both CI-OPT-006 and DIALOG-INPUT-001.
+  The integrated portable inventory is 180 modules: `tests.portable.test_dos_copy`
+  was added and no module was removed. Every qualified closure gained only that
+  module (always selected because its computed `spec_from_file_location` load is
+  unresolved), so all twelve categories were revalidated hosted on frozen base
+  `freebuff/ci-opt-006-qual-base-main307` in draft PRs #316–#327 (20–55 selected
+  modules, 537–1,127 tests per context; all four contexts green, manifests valid,
+  full-inventory step skipped; 119.2 runner minutes, 72.0 elapsed minutes). The
+  new Filer fixture and `tools/experimental/dos_copy.py` remain non-site;
+  `test_filer_sorted_profile.py` remains non-site; interaction Markdown remains
+  documentation-prose; `docs/interaction/register.json` remains inert
+  documentation-metadata; `docs/research/format-readiness-matrix.json` stays
+  non-site. Local 180-module tree checks passed: 156 focused tests, 19 of 19
+  replay cases, Ruff, repository audit and REUSE lint; the installed-wheel origin
+  check remains the historical 179-module result. Historical 178/179-module
+  measurements remain distinct. 48 successful hosted evidence runs are recorded.
+  Zero emulator or native sessions; no paid review.
+
+- [DIALOG-INPUT-001 completion](freebuff-dialog-input-001-20261215-completion.json)
+  — receipt for the [native dialog input campaign](../../research/dialog-input-001-20261215.md).
+  Keyboard-only Filer Find equality and range and a completed Sort are verified;
+  the earlier blocked claims were disabled controls, missing field/operator
+  prerequisites, and menu or focus navigation errors. Measurements are nine
+  cited native sessions (six successful verification/observation sessions and
+  three retained failed attempts) totaling 531,984 ms of recorded guest time,
+  eight published captures, and 58 focused laboratory tests. The launcher ticket
+  argument bug is fixed in source with a regression test; the installed
+  controller was not redeployed. One reservation remains uncertain and is
+  retained without attestation or recovery. Token, credit and allowance figures
+  remain unknown and absent rather than inferred.
+- [DIALOG-INPUT-001 copy procedure correction](freebuff-dialog-input-001-20261215-copy-procedure.json)
+  — follow-up receipt for the [same campaign](../../research/dialog-input-001-20261215.md#dos-copy-procedure).
+  MS-DOS 5.00 `COPY` overwrites without prompting, so the old unconditional
+  `Y` after `COPY` became an extra DOS command. A shared delete-then-copy
+  helper now uses only built-in DOS commands, requires an exact success marker,
+  rejects failure and bad-command lines, and compares the extracted bytes.
+  Measurements are two cited native sessions (one successful clean check and
+  one retained calibration failure) totaling 127,762 ms of recorded guest
+  time, 13 focused copy tests, and one additional published capture; all
+  floppy-copy experiment harnesses use the shared helper. The older FR-01D
+  receipts, screenshots and reports are unchanged. The procedure was tested on
+  MS-DOS 5.00 only. Token, credit and allowance figures remain unknown and
+  absent rather than inferred.
+- [DIALOG-INPUT-001 PR #307 integration and review corrections](freebuff-dialog-input-001-20261215-review-corrections.json)
+  — correction receipt for the [same campaign](../../research/dialog-input-001-20261215.md).
+  Integrates main including PR #308, publishes the native keyboard Sort fixture
+  (SHA-256 `47d25e6c…e543e`) with manifest provenance, license and structural
+  tests, puts writable candidate floppy images inside the leased machine
+  directory, replaces the copy helper with a tagged guarded `FC.EXE`/status-file
+  procedure, diagnoses the uncertain reservation without reclaiming it,
+  reconciles FR-01D's 35 unique release IDs, and links the native and archival
+  dialog API evidence in the interaction register and recipes. Measurements are
+  two cited new native sessions (one successful guarded copy and one retained
+  calibration failure; the failed session's guest time is unknown, not zero),
+  134,643 ms of timed guest time, 30 focused tests, and one published native
+  fixture. Ruff, the repository audit, reference-page check and REUSE lint
+  passed. FR-01D recorded guest time remains 2,993,783 ms. Token, credit and
+  allowance figures remain unknown and absent rather than inferred.
 - [Archival research 009 startup](freebuff-archival-research-009-20261215-startup.json)
   and [completion](freebuff-archival-research-009-20261215-completion.json)
   — receipts for the [targeted documentary campaign](../../research/archival-research-009-20261215.md).

@@ -144,9 +144,11 @@ jobs:
       - name: Install built wheel with observer image extra
         if: ${{ steps.selection.outputs.observer == 'true' }}
         run: python tools/install_wheel.py --observer
-      - name: Install optional schema and outline tools
+      - name: Install optional schema, outline and image tools
         if: ${{ steps.selection.outputs.portable == 'true' }}
-        run: python -m pip install "jsonschema>=4.23,<5" "fonttools>=4.55,<5"
+        # check_test_origins imports every portable test module in a reduced
+        # scope too; keep the optional Pillow import available for that probe.
+        run: python -m pip install "jsonschema>=4.23,<5" "fonttools>=4.55,<5" "Pillow>=13.0.0,<14"
       - name: Portable tests only (no lab fixtures; full inventory)
         if: ${{ steps.selection.outputs.mode == 'full-portable-suite' }}
         run: python -m unittest discover -s tests/portable -v

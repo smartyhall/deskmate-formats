@@ -6531,6 +6531,49 @@
         "sentinel",
         "sentinel"
       ]
+    },
+    {
+      "path": "filer/qrecord-native-sort-42-20261215.fil",
+      "size": 8192,
+      "sha256": "47d25e6c1398053de1b732dd5acad571e61551399cbdf7fa450de7903c2e543e",
+      "application": "Tandy DeskMate Filer / Form Setup",
+      "version": "DeskMate 3.05.00",
+      "experiment": "2026-12-15 DIALOG-INPUT-001 keyboard-only Filer Sort",
+      "origin": "Native Filer 3.05 save after the keyboard-only Records > Sort... sequence on the 42-record descending QRECORD input. On a disposable campaign-owned clone of the FR-01D mouse-ready base, the input was copied from A:\\QRECORD.FIL to C:\\DESKMATE\\QRECORD.FIL; Sort was opened with F4, nine Downs and Enter; the previous order was cleared with Tab to CLEAR and Enter; FTXT_A was selected with Down, added with Tab and Enter, and OK was activated with Tab, Tab and Space; Escape then closed Filer and saved. The committed bytes are the extracted DESKMATE/QRECORD.FIL, unmodified. This is the same keyboard-only result reported by verify-sort-kbd2-20261215T072057Z-a4a940.",
+      "expected_content": "One index page, DATA sort ordinal 1, groups 21 and 21, route R035 then the sentinel, index order F7Q9 then R016 up to R056, 42 records",
+      "generation_method": "experiments/dialog-input-001/probe.py verify-sort-kbd2; successful trial verify-sort-kbd2-20261215T072057Z-a4a940 (reservation res-1e9e6abeceea). The private receipt and disk image remain outside Git; the SHA-256-verified extract is committed unchanged.",
+      "evidence_class": "Native Filer save of synthetic test records",
+      "synthetic_data": true,
+      "native_saved": true,
+      "preflight": "The session ran MDIAG and the MemoryMouseOracle live readiness check on the FR-01D mouse-ready base; the check reported two mouse ticks and remained responsive. Keyboard-only Filer input did not use the pointer.",
+      "campaign": "dialog-input-001",
+      "source_path": "filer/qrecord-native-group-42-desc-20261214.fil",
+      "source_sha256": "da5a12943edaecfd48c4cac287173a0f9eb0affa364f02d882cde0891330f6f3",
+      "records_total": 42,
+      "data_sort_ordinals": [
+        1
+      ],
+      "index_tuples": 42,
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        21,
+        21,
+        0,
+        0
+      ],
+      "routing_keys": [
+        "52303335010000000000",
+        "sentinel",
+        "sentinel",
+        "sentinel"
+      ],
+      "sort_keys": "F7Q9, R016 through R056 ascending",
+      "private_evidence_status": "Private receipt and extract preserved outside Git; committed bytes match the recorded SHA-256."
     }
   ]
 }

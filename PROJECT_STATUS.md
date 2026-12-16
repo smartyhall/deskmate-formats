@@ -1,5 +1,137 @@
 # Project status — DeskMate formats
 
+## Expanded selective CI qualified — 2026-12-15
+
+The [CI-OPT-006 campaign](docs/research/ci-opt-006-expanded-selective-qualification-20261215.md)
+qualified the remaining reduced CI categories and integrated current `main`
+including PR #308 (Archival Research 009). Ten new live records in
+`tools/ci_scope.py` cover `documentation-article`, the bounded inert
+`documentation-metadata` tier and the eight isolated format groups that had no
+hosted record (`calendar`, `addressbook`, `telecom`, `filer`, `worksheet`, `text`,
+`corkboard` and `print-companion`); the existing `documentation-prose` and `draw`
+records were revalidated with separate disposable draft pull requests (#309 and
+#310) rather than changed.
+
+Disposable stacked draft pull requests #297–#306 ran the documented provisional
+bootstrap on the initial 178-module inventory: wave 1 ran the full inventory
+(2,871 portable tests per context, all four contexts) and withheld each candidate
+closure; after provisional records activated the gate, wave 2 ran the reduced
+closures with the provisional records in force; earned records cite those wave-2
+runs and wave 3 revalidated the delivered records in force. Calendar and Address
+Book initially failed because a reduced scope did not install Pillow, which
+`test_test_isolation`'s origin probe needs when it imports every portable test
+module; commit `ad1ad0f` installs Pillow with the optional test tools and the
+retries passed. Every reduced run kept the same four required contexts, manifest
+validation, REUSE, wheel build/install, import/CLI check, deployment tests, Ruff
+and repository audit green, while skipping the full-inventory step.
+
+Measured on the ten newly qualified categories from wave 1 to wave 3: runner
+minutes (sum of job durations) fell from 396.8 to 100.9 (−74.6%), matrix runner
+minutes from 394.9 to 99.0 (−74.9%), portable test executions from 114,840 to
+28,688 (−75.0%), and selected closures ran 19–54 of 178 modules with 506–1,094
+tests per context instead of 2,871. `documentation-metadata` classifies inert docs
+JSON only fail-closed: direct and indirect references (folded concatenation,
+f-string filename templates, docs directory scans, repository-root JSON scans,
+computed filenames and dynamic paths) stay full-suite, as do executable or code
+paths mixed with metadata; symlink and executable-bit docs JSON files are refused.
+
+After PR #308 merged (`da2ff39`), the portable inventory grew to 179 modules with
+`test_archival_research_009`. Recomputing all twelve qualified closures showed
+only the three documentation closures changed: article 22→23, metadata 22→23 and
+prose 23→24 selected modules, each adding that test reader; all nine format
+closures kept the same selected modules. Only the three affected categories were
+revalidated hosted on frozen base `freebuff/ci-opt-006-qual-base-main308` at
+`ddd5084` (PRs #311–#313, runs 49629733716, 49629741145 and 49629750220): 691,
+691 and 698 portable tests per context, 31 deployment-script tests, all four
+contexts green, manifests valid and the full-inventory step skipped. A final
+scanner hardening addressed wildcard filename patterns without an explicit
+`.json` extension (`report-*`, `archival-*`) and repository-root directory
+enumeration through `os.walk`, `os.listdir`, `os.scandir` and `Path.iterdir`;
+focused regression cases cover both. The metadata-only revalidation PR #315 on
+frozen base `freebuff/ci-opt-006-qual-base-metadata-edges` at `c5649c2` (run
+49637344484) was green in all four contexts with 23 selected and 156 omitted
+modules, 692 tests per context, 31 deployment-script tests, valid manifests and
+the full-inventory step skipped (11.6 runner minutes, 5.3 elapsed minutes); the
+nine format closures stayed unchanged and were not repeated. Final local checks
+passed: installed-wheel origin verification for 179 modules in inventory and
+reversed order, 55 selection-manifest tests, 81 manifest and workflow tests,
+121 focused CI tests, and 19 of 19 replay cases. The integration reviewer closed disposable qualification and revalidation pull
+requests #297–#306, #309–#310, #311–#313 and #315; their evidence remains
+available and they were not reopened. After PR #307 merged into main at
+`e70f6e7` (head `74f2eb8`), the campaign branch integrated it at `ad1dfb1`,
+resolving conflicts in `PROJECT_STATUS.md` and
+`docs/evidence/agent-usage/README.md` while preserving both CI-OPT-006 and
+DIALOG-INPUT-001. The integrated portable inventory is 180 modules:
+`tests.portable.test_dos_copy` was added and no module was removed. Recomputing
+all twelve qualified closures showed every closure gained only
+`tests.portable.test_dos_copy` (always selected because its computed
+`spec_from_file_location` load is unresolved), so all twelve categories were
+revalidated hosted on frozen base `freebuff/ci-opt-006-qual-base-main307` at
+`ad1dfb1` using disposable draft PRs #316–#327; all four contexts were green,
+manifests valid, 31 deployment-script tests per context and the full-inventory
+step skipped, with 537–1,127 portable tests per context and 119.2 runner
+minutes total. The new Filer fixture and `tools/experimental/dos_copy.py` remain
+non-site/full-suite; `test_filer_sorted_profile.py` remains non-site;
+interaction Markdown remains documentation-prose; `docs/interaction/register.json`
+remains inert documentation-metadata; `docs/research/format-readiness-matrix.json`
+remains non-site. Historical 178-module wave measurements and 179-module main
+#308/metadata-edge measurements remain labeled as historical in the evidence
+JSON. Final local checks on the integrated tree passed: 156 focused tests, 19
+of 19 replay cases, Ruff, repository audit and REUSE lint; the installed-wheel
+origin check remains the historical 179-module result. The twelve new draft PRs
+#316–#327 stay open for the integration reviewer and are not merged; the
+activation, reconciliation and evidence are on
+`freebuff/expanded-selective-ci-qualification-campaign` for independent review.
+The four required context names, branch protection, required checks, action pins,
+nightly full schedule and manual full dispatch are unchanged.
+
+## Native dialog input — DIALOG-INPUT-001 — 2026-12-15
+
+The [DIALOG-INPUT-001 campaign](docs/research/dialog-input-001-20261215.md)
+established keyboard-only Filer Find and Sort sequences and showed that the
+FR-01D blocked claims were disabled controls, missing field/operator
+prerequisites, and menu or focus navigation errors, not input-delivery
+failures. Equality (`FTXT_A` Equal `R020`) reported 1 of 21; range (`FTXT_A`
+From `R020` to `R025`) reported 6 of 21; `Car` Equal `ZULU7Q9` on the
+three-record CARMAINT specimen reported 1 of 3. A keyboard-only Sort produced
+the expected 42-record saved file with sort ordinal `[1]` and two groups of 21
+tuples. Its actual native bytes are published unchanged as
+`tests/fixtures/application-generated/filer/qrecord-native-sort-42-20261215.fil`
+(SHA-256 `47d25e6c1398053de1b732dd5acad571e61551399cbdf7fa450de7903c2e543e`)
+with manifest provenance, a license sidecar and structural regression tests.
+The Value control is field-specific in width and edit mask; the CARMAINT `N`
+field accepted letters in this dialog, so no numeric-only rule is claimed. The
+operator's mouse-wheel observation remains operator-reported; the probable
+mechanism is DOSBox-X host wheel-to-key conversion, not a verified native wheel
+event, the 1991 Logitech driver or a DeskMate wheel API. The 86Box base uses a
+standard PS/2 mouse and the automation protocol has no wheel command. The
+launcher ticket argument bug is fixed in source with a regression test, but the
+installed controller was not redeployed. The uncertain reservation
+`res-73065ac7db79` was diagnosed (no observed process or listener, missing
+launch receipt, descendants not provably stopped) and is retained without
+attestation, recovery or release. A follow-up correction replaced the
+unconditional `Y` after `COPY` in all floppy-copy harnesses with a shared
+guarded helper that requires unique tags, checks missing sources, delete and
+copy failures, `FC.EXE /B` byte comparison and stale markers through a compact
+status file, and retains independent SHA-256 verification. On MS-DOS 5.00 the
+guarded sequence produced its tagged status block and left the candidate SHA-256
+unchanged; older FR-01D evidence is unchanged. The shared action builder now
+appends an immediate tagged `copycheck` action, and every migrated replay loop
+verifies it through `verify_copy` before later guest actions, so failed copies
+or comparisons stop the session (including FR-01B preflight before modifying
+`AUTOEXEC.BAT`). Writable candidate floppy images
+are now written inside the leased machine directory before mounting. FR-01D
+release counts reconcile by unique reservation identity to 35 release IDs (33
+recorded launches/releases plus two earlier overwritten launches without
+surviving timing receipts); recorded guest time remains 2,993,783 ms and
+unknown timings are not invented. The
+[interaction register](docs/interaction/register.json) and
+[recipes](docs/interaction/recipes.md) now record the native Find/Sort
+conventions and cite the [archival dialog and event API reference](docs/research/archival-dialog-event-api-009.md)
+while preserving the operator wheel distinction. See the
+[reusable keyboard procedure](docs/research/deskmate-dialog-keyboard-procedure.md)
+and the [copy procedure](docs/research/graphical-automation-runbook.md#11-dos-file-copies-and-confirmation-prompts).
+
 ## Archival research 009 — 2026-12-15
 
 The [archival research 009 campaign](docs/research/archival-research-009-20261215.md)
@@ -1259,7 +1391,7 @@ the [README](README.md) for commands.
 | Address Book `PERSONAL.ADR` | [Reader](docs/research/addressbook-codec.md) preserves the ten-page/four-table layout, 16 raw contact fields and opaque tables. Empty-to-one writer reproduces **all four** A01–A04 application-produced whole-file SHA-256 hashes using a pinned source template. | 25 fictional contacts were generated in **25 separate one-contact files**, not one populated book. A second insertion, sort/collation rules, additional pages and broad optional field semantics are unverified. |
 | Shared DMDB database structures | [Common structural reader](src/deskmate_formats/database.py) and [cross-application evidence](docs/research/cross-application-db.md) cover page framing, schemas, records and indexes. [Call study](docs/research/database-call-review.md) finds code-backed DMDB binding/call thunks in Calendar, Address Book and Filer. | No universal allocation writer or proven runtime DMDB export binding. Shared call interfaces do not establish identical application policies. |
 | Interchange | [Version-1 semantic Python/JSON contract](docs/interoperability.md), explicit loss reports, source-snapshot IDs and example files are implemented. | No general native edit/delete, lossless reconstruction, stable external UID mapping or CalDAV/CardDAV network synchronization. |
-| Filer | [Native campaign](docs/research/filer-native-20261117.md) covers empty-to-two records, menu changes, editing, deletion, sort configuration and page growth. A new Form Setup schema and its populated version exercise the [bounded inspector](src/deskmate_formats/filer.py). | Conditional Find remains open. Legacy five-field DBCOLS rows and a stale directory tail after Sort fall outside the reader's profile. |
+| Filer | [Native campaign](docs/research/filer-native-20261117.md) covers empty-to-two records, menu changes, editing, deletion, sort configuration and page growth. A new Form Setup schema and its populated version exercise the [bounded inspector](src/deskmate_formats/filer.py). [DIALOG-INPUT-001](docs/research/dialog-input-001-20261215.md) adds keyboard-only Find equality/range and a completed Sort. | Legacy five-field DBCOLS rows and a stale directory tail after Sort fall outside the reader's profile. The CARMAINT `N` field did not reject letters in Find, so numeric-only input is not claimed. |
 | Text | [Native corpus and extractor](docs/research/text-native-20261117.md) cover plain and default-header formatted streams, mixed bold/underline, centering, soft wrap and a multi-cluster document. | Pictures, other layout controls and alternate headers remain open. |
 | 86Box and Observatory | Native authenticated loopback client, held DOS guest evidence, and [Observatory M0/M1](docs/research/observatory-v2-m0-m1.md) read-only publication with [M2](docs/research/observatory-v2-m2.md) opt-in Codex telemetry. Scoped held-canary verification recorded 0 ms guest advance. | No proven unattended service/old-browser acceptance; launcher startup timeout still warrants safe reconciliation [#35](https://github.com/smartyhall/deskmate-formats/issues/35). |
 | Supervisor | [S0](docs/research/codex-supervisor-s0.md) owned protocol/receipts and [installable driver](docs/research/codex-supervisor-operator-driver.md); [real single-turn S0 canary passed](docs/research/codex-supervisor-s0-second-live-result-20261116.md); [S1](docs/research/codex-supervisor-s1.md) trusted Git intake; synthetic-only S2 bridge. Deterministic procedures now bind plan, source, interpreter, modules, resources and recovery, with [process-tree observation semantics](docs/research/process-tree-observation-20261127.md), an [observation/termination-authority boundary](docs/research/termination-authority-20261127.md) (identity-bound members, `pidfd`/process-handle signalling, no tree-wide walks) and a qualified Windows [Job Object experiment](src/deskmate_formats/supervisor/job_object.py). | Native restart/resume and real S2 dispatch remain unverified. A queued task is not execution authority; further live operations require separate authorization. Custody is cooperating-owner only: no OS sandbox, no job-object execution path yet, and a descendant that leaves the recorded session or breaks away is outside the observation. Only an identity-bound member of a kernel-held scope may be signalled, so Windows descendant custody stays `unknown` and its recovery/reclamation require explicit confirmation. A session counts only while its leader record still carries the recorded identity, so a recycled session number grants nothing; a group signal additionally requires custody of the unreaped direct child, and live processes that cannot be bound to the attempt are recorded as `custody: "uncertain"` rather than as cleanup. A candidate's membership is revalidated after its own record is read and against the recorded boot, and the numeric group signal takes the live unreaped child rather than any stored custody value. |

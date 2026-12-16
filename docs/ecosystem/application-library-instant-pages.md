@@ -54,9 +54,14 @@ edit, print, or save it.
 ## Working screens
 
 The published figures show the open invoice template and the Draw menu over
-the untitled editor. The file manager's path display uses an ellipsis for the
-directory portion, so the figure caption names the opened template without
-claiming an untruncated title bar.
+the untitled editor. The invoice template is bundled vendor content from the
+1.0 distribution, not a synthetic test document. The template figure is
+contextual UI documentation published under the operator's documentary-image
+and example-derived research specimen authorizations; original interface and
+template rights remain with Robert P. Plummer and Tandy Corporation. The file
+manager's path display uses an ellipsis for the directory portion, so the
+figure caption names the opened template without claiming an untruncated title
+bar.
 
 ## Limitations
 

@@ -49,6 +49,7 @@ sys.path.insert(0, str(ROOT / 'tools' / 'experimental'))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import draw_floppy  # noqa: E402
+import dos_copy  # noqa: E402
 
 # The qualified FR-01 transport helpers are loaded by path: this module is also
 # called run_trial.py, so an ordinary import would resolve to itself.
@@ -191,9 +192,10 @@ def candidate_actions(name, *, navigation=None, reopen=False, probe=False):
     from a native capture instead of guessed.
     """
     actions = [('step', 22000), ('type', 'VER\n'), ('step', 600), ('shot', 'dos'),
-               ('floppy', 0, 'PENDING'), ('step', 600),
-               (f'type', f'COPY A:\\{name} C:\\DESKMATE\\QRECORD.FIL\n'), ('step', 900),
-               ('type', 'Y\n'), ('step', 1800), ('shot', 'copied'),
+               ('floppy', 0, 'PENDING'), ('step', 600)] \
+        + dos_copy.replace_actions(
+            f'A:\\{name}', r'C:\DESKMATE\QRECORD.FIL', tag='CAND', shot='copied') \
+        + [
                ('type', 'CD \\DESKMATE\n'), ('step', 300),
                ('type', 'MDIAG\n'), ('step', 900),
                ('mousecheck', 'session-preflight'),
@@ -504,6 +506,9 @@ def replay(machine, actions, shots, port):
                 if not check['ok']:
                     raise RuntimeError('in-session mouse readiness failed before the '
                                        f'application action list: {check}')
+            elif kind == 'copycheck':
+                records.append(dos_copy.verify_copy(
+                    client, tag=action[1], label=action[2]))
             else:
                 raise ValueError(f'unknown action {kind}')
         status = client.status()

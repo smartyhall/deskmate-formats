@@ -501,7 +501,7 @@
       "private_media": "retained",
       "native_environment": "installed",
       "native_launch": "qualified",
-      "input_navigation": "qualified: DESK FILER opens the shipped CARMAINT sample and its file picker lists forms; DESK FORMSET creates a new file, which Filer then opens",
+      "input_navigation": "qualified: DESK FILER opens the shipped CARMAINT sample and its file picker lists forms; DESK FORMSET creates a new file, which Filer then opens; DIALOG-INPUT-001 adds keyboard-only Find equality/range and a completed Sort, with field and non-None operator prerequisites and Space to select the focused operator",
       "native_creation": "qualified: DESK FORMSET created QRECORD.FIL; Filer added, edited, sorted, deleted and reopened records, including the F01-F07 row series, a five-insertion page-pressure series and the HU002 form, sort and delete-then-insert series",
       "cold_reopen": "qualified for CARMAINT, QRECORD and the four HU002 specimens",
       "fixtures_committed": [
@@ -530,7 +530,10 @@
         "FR-01D declared-ordinal bracket on a tool-derived sorted profile (DATA descriptor carries sort ordinal 1): saved layouts hold one group at 2, 19, 20, 21, 40 and 41 records; 42 saves 20/22, 61 saves 20/41, 62 saves 20/20/22, 79 saves 20/20/39, 82 saves 20/20/20/22, 101 saves 20/20/20/41 and 102 saves 20/20/20/20/22 across two index pages",
         "FR-01D route controls: F7Q9 plus 41 DUPL saves as 21/21 with route DUPL; F7Q9 plus PRE00-PRE40 saves as 20/22 with group 0 containing F7Q9 and PRE00-PRE18 and route PRE18; every measured finite route equals the ten-byte native prefix of the group's terminal tuple key and the last populated group stays sentinel; route shortening for a group whose keys all share a prefix is unmeasured",
         "FR-01D explicit Sort: opening Sort and confirming an empty Sort Order on a 42-record sorted profile and on the unsorted control added no ordinal and did not re-chunk the index",
-        "FR-01D conditional Find: the dialog opens and a radio needs a focus click plus a selection click; no tested pointer or keyboard path entered predicate text into a value field, so no selected or total count was measured"
+        "FR-01D conditional Find: the dialog opens and a radio needs a focus click plus a selection click; no tested pointer or keyboard path entered predicate text into a value field, so no selected or total count was measured",
+        "DIALOG-INPUT-001 keyboard Find: field Down, Tab/Right to Operators, Up/Down focus, Space select, Tab to Value, type, Enter; FTXT_A Equal R020 reported 1 of 21 and FTXT_A From R020 to R025 reported 6 of 21, with the saved fixture byte-identical",
+        "DIALOG-INPUT-001 keyboard Sort: clear, select field, Add to Sort, Tab twice to OK, Space; the 42-record file saved with sort ordinal 1 and two groups of 21 tuples",
+        "DIALOG-INPUT-001 field-dependent Value controls: CARMAINT Car (K, 22) wide, Date (K, 10) narrow with a date mask, Comments (K, 229) wide, Next Scheduled : (N, 10) narrow and accepting letters; no numeric-only rule observed"
       ],
       "known_tools": {
         "readers": [
@@ -564,10 +567,10 @@
       "unresolved": [
         "LAYOUTS TYPE code placement",
         "GRAPHICS ASCII encoding algorithm",
-        "conditional Find operator has no qualified input path (blocked 2026-11-29; the 2026-11-28 pointer facility is the route)",
+        "whether the CARMAINT N field enforces numeric-only input in another dialog or state (it accepted letters in the measured Find dialog)",
         "what a filled-group split does on a later deletion or insertion into a routed group (the FR-01D saved split is observed after close; the allocation algorithm is inferred)",
         "whether a finite routed group whose keys all share a key prefix shortens the route (the FR-01D s-t042-prefix group 0 also contains F7Q9)",
-        "completed Sort with an explicit key has no qualified input path (blocked 2026-12-14)",
+        "direct mouse-wheel injection in the 86Box laboratory (the supported automation protocol has no wheel command; the Fields selector was verified with arrow keys)",
         "the FR-01D 102-record trial's Count dialog rendered an empty message box, so its 102-record total is structural only",
         "record identifiers above 255 live rows are unmeasured in Filer; the container's two-byte typed ID is established by FR-03",
         "PRINT record/report enablement (#54)"

@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff native desktop agent",
+  "campaign_id": "CI-OPT-006",
+  "checkpoint": "startup",
+  "observed_at_utc": "2026-12-15",
+  "observed_at_note": "Host date 2026-12-15; the exact UTC instant is not exposed to agent tools.",
+  "git_revision": null,
+  "git_revision_note": "The receipt ships with the commit it describes; the branch freebuff/expanded-selective-ci-qualification-campaign and its pull request carry the exact head.",
+  "execution_mode": "native desktop agent; dedicated Git worktree; disposable stacked draft qualification pull requests whose ordinary pull-request workflow runs hosted; no emulator, no native application, no host input injection, no MCP server, no workflow dispatch and no paid review",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools. No paid provider was connected, no credits purchased and no reset redeemed.",
+  "source": {
+    "kind": "agent tool transcripts, command exit statuses, repository state and GitHub CLI observations",
+    "version": "gh CLI 2.103.3; hosted run logs are retained privately during the campaign",
+    "detail": "The campaign started on origin/main b1e8934 (PR #296) with the expanded 178-module portable inventory, and extends the CI-OPT-003/004/005 selection design."
+  },
+  "coverage": "Expanded selective CI qualification: documentation-article tier, a bounded inert documentation-metadata tier, the remaining eight isolated format groups, revalidation of the existing documentation-prose and Draw selections, and hosted evidence for each newly qualified category.",
+  "attribution_limits": "One local host and CPython 3.13.17; Python 3.14 and Ubuntu are hosted only. No laboratory, emulator, native application or private evidence store is used.",
+  "status": "startup checkpoint: classifier and tests updated locally for the bounded documentation-metadata category; hosted qualifications not yet started",
+  "measurements": [
+    {
+      "name": "portable_modules_at_startup",
+      "value": 178,
+      "unit": "modules",
+      "scope": "repository",
+      "semantics": "final",
+      "observed_at": "startup checkout",
+      "reset_boundary": null
+    },
+    {
+      "name": "candidate_reduced_categories",
+      "value": 10,
+      "unit": "categories",
+      "scope": "documentation-article, documentation-metadata and eight unqualified format groups",
+      "semantics": "candidate closures derived locally before hosted qualification",
+      "observed_at": "startup analysis",
+      "reset_boundary": null
+    },
+    {
+      "name": "model_tokens_or_quota",
+      "value": null,
+      "unit": "unknown",
+      "scope": "not observable",
+      "semantics": "no measurement available",
+      "observed_at": null,
+      "reset_boundary": null
+    }
+  ],
+  "notes": [
+    "No workflow was dispatched and no override input was used.",
+    "The campaign uses no native emulator sessions and no private evidence stores from DIALOG-INPUT-001 or Archival Research 009.",
+    "Every new activation record must cite an ordinary pull-request workflow run in all four required contexts."
+  ]
+}

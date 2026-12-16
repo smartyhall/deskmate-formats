@@ -17,6 +17,16 @@
       "kind": "native-observed",
       "locator": "../research/filer-index-allocation-20261214.md",
       "limitations": "Prior campaign's bounded unsuccessful Find/Sort trials; does not establish a generic inability to operate these dialogs."
+    },
+    "dialog": {
+      "kind": "native-observed",
+      "locator": "../research/dialog-input-001-20261215.md",
+      "limitations": "One 86Box automation build, one mouse-ready base, DeskMate 3.05.00 and Filer 3.05, keyboard-only native input. No wheel event can be injected through the 86Box automation protocol."
+    },
+    "archival-dialog-api": {
+      "kind": "documented",
+      "locator": "../research/archival-dialog-event-api-009.md",
+      "limitations": "Page-verified Technical Reference pages and exact shipped headers; no native application or emulator was run; two provisional items remain."
     }
   },
   "profiles": [
@@ -37,6 +47,26 @@
         "guest_os": null,
         "mouse_driver": null,
         "display_mode": null
+      },
+      "ecosystem_id": null
+    },
+    {
+      "id": "filer-dialog-305-86box",
+      "application": "Filer",
+      "edition": "3.05",
+      "deskmate_version": "3.05.00",
+      "runtime_assessment": {
+        "family": "DeskMate",
+        "status": "native-observed",
+        "source": "dialog"
+      },
+      "environment": {
+        "emulator": "86Box automation build",
+        "emulator_version": null,
+        "host_os": "Windows laboratory host",
+        "guest_os": "MS-DOS Version 5.00",
+        "mouse_driver": "Logitech Mouse Driver V6.00 (1991-07-18), PS/2",
+        "display_mode": "640x480 for Filer; text mode for DOS copy checks"
       },
       "ecosystem_id": null
     },
@@ -118,6 +148,14 @@
           "statement": "The operator reports that Find Records can be navigated entirely by keyboard.",
           "source": "operator",
           "limits": "Application release, DeskMate version, emulator version, and mouse driver were not supplied; no raw trace or independent reproduction."
+        },
+        {
+          "id": "OBS-008",
+          "profile": "filer-dialog-305-86box",
+          "statement": "Native Filer 3.05 Find and Sort are fully keyboard operable with verified results. Find equality FTXT_A=R020 reported 1 of 21 and range FTXT_A R020..R025 reported 6 of 21, with saved bytes unchanged. Sort on FTXT_A saved 42 records with DATA sort ordinal [1], groups 21/21 and ascending keys F7Q9, R016-R056 (published fixture SHA-256 47d25e6c1398053de1b732dd5acad571e61551399cbdf7fa450de7903c2e543e). Calendar Find Date also accepted typed digits.",
+          "source": "dialog",
+          "limits": "One 86Box automation build, one mouse-ready base and Filer 3.05 on DeskMate 3.05.00; keyboard-only. Not a universal DeskMate guarantee.",
+          "documentary_context": "archival-dialog-event-api-009.md sections 1-4: DIALOG_BOX.pCmps tab order, Tab/Backtab movement (printed 8-2), dlg_run action/return semantics (printed 8-9), CMP_GO/Return, CMP_CANCEL/Esc and radio column arrow movement. Documentary context only, not native proof."
         }
       ]
     },
@@ -125,7 +163,16 @@
       "id": "ENV-MENU-FOCUS",
       "layer": "environment",
       "description": "Compare menus, accelerators, focus traversal, default acceptance, cancellation, and modal state.",
-      "observations": []
+      "observations": [
+        {
+          "id": "OBS-009",
+          "profile": "filer-dialog-305-86box",
+          "statement": "Native Filer Records menu opens with no item selected. Actionable Down positions are 1 Add, 2 Delete..., 8 Find..., 9 Sort..., 10 Count. Sort tab order is Fields, Add to Sort, OK, CLEAR; after Add, focus returns to Fields, so one Tab lands on Add and two Tabs on OK. Arrow keys move radio focus but do not change the yellow selected dot; Space selects it. An Enter on an unverified menu count deleted a record in a disposable fixture (retained failed attempt).",
+          "source": "dialog",
+          "limits": "Measured on Filer 3.05 Records menu and Sort dialog in one 86Box profile; menu counts and tab orders may differ in other applications.",
+          "documentary_context": "archival-dialog-event-api-009.md sections 1-4: focus order follows pCmps; a focus change alone does not return from dlg_run; buttons toggle with Space when focused; menu bars are kept out of tab order with CMP_NO_TAB; printed 8-1 and 8-6 disagree on the CMP_NO_TAB form (provisional)."
+        }
+      ]
     },
     {
       "id": "CTRL-SELECTOR-WHEEL",
@@ -138,6 +185,14 @@
           "statement": "The operator reports that the Fields selector responds to mouse-wheel navigation and that similar selectors encountered elsewhere also respond; those other applications are not identified.",
           "source": "operator",
           "limits": "Application release, DeskMate version, emulator version, and mouse driver were not supplied; no raw trace or independent reproduction."
+        },
+        {
+          "id": "OBS-010",
+          "profile": "filer-dialog-305-86box",
+          "statement": "Native Filer Fields selector scrolls when Down moves past the visible rows; PageUp and PageDown did not scroll it in this test. No wheel event can be injected through the 86Box automation protocol, whose mouse commands expose dx, dy and buttons only. The base uses standard PS/2 and Logitech Mouse Driver V6.00 (1991) with no wheel support. The operator's DOSBox-X wheel scrolling remains a separate operator-reported observation. The probable mechanism is DOSBox-X host mouse_wheel_key conversion to arrow or PageUp/PageDown keys plus ordinary DeskMate arrow handling; it is not a verified native wheel event and not a DeskMate wheel API.",
+          "source": "dialog",
+          "limits": "The operator observation was not reproduced on macOS. A direct wheel event is unavailable through the supported 86Box socket; the arrow behavior is the practical comparison.",
+          "documentary_context": "archival-dialog-event-api-009.md section 5: Mouse Manager ms_get_status returns device coordinates and an up/down button_state without a wheel axis or button identity. Documentary context only."
         }
       ]
     },
@@ -152,6 +207,14 @@
           "statement": "The operator reports that a field and an operator other than None must be selected before entering a Find value.",
           "source": "operator",
           "limits": "Application release, DeskMate version, emulator version, and mouse driver were not supplied; no raw trace or independent reproduction."
+        },
+        {
+          "id": "OBS-011",
+          "profile": "filer-dialog-305-86box",
+          "statement": "Native Filer Find requires a field and a non-None operator before the Value control accepts text. Down selects fields; Tab or Right moves to the operator group; Up/Down move focus without changing the selected radio, and Space selects the focused operator. From None upward the measured order is From... to..., Greater or equal, Less or equal, Not equal, Equal.",
+          "source": "dialog",
+          "limits": "One Filer 3.05 profile and one-column synthetic QRECORD plus shipped CARMAINT; other controls may use different prerequisites.",
+          "documentary_context": "archival-dialog-event-api-009.md section 2: CMP_RADIOBUTTONS columns are completed left-to-right for arrow movement (printed 4-7, 4-8 and 4-34). Documentary context only."
         }
       ]
     },
@@ -166,6 +229,14 @@
           "statement": "The operator reports that the Value input changes to match the selected field type.",
           "source": "operator",
           "limits": "Application release, DeskMate version, emulator version, and mouse driver were not supplied; no raw trace or independent reproduction."
+        },
+        {
+          "id": "OBS-013",
+          "profile": "filer-dialog-305-86box",
+          "statement": "Native Filer Find Value control is field-specific in width and edit mask: Car and FTXT_A showed wide boxes; Date inserted slashes into typed digits (20261105 displayed 20/26/1105); Comments showed a wide box; Next Scheduled : (kind N) accepted AB followed by 12 and displayed AB12. No numeric-only rejection was observed for the N field in this dialog; the operator claim that input matches field type is narrowed here to width and edit mask.",
+          "source": "dialog",
+          "limits": "Measured on shipped CARMAINT fields in Filer 3.05; no field rejected letters, so numeric-only validation is not claimed.",
+          "documentary_context": "archival-dialog-event-api-009.md section 2: CMP_EDIT width, edit map rectangle, type and format fields; the reference does not establish automatic numeric validation. Documentary context only."
         }
       ]
     },
@@ -180,6 +251,14 @@
           "statement": "The operator reports that the second Value input is available only when From… to… is selected.",
           "source": "operator",
           "limits": "Application release, DeskMate version, emulator version, and mouse driver were not supplied; no raw trace or independent reproduction."
+        },
+        {
+          "id": "OBS-012",
+          "profile": "filer-dialog-305-86box",
+          "statement": "Native Filer Find enables the second Value control only for From... to...; Tab reaches it after the first value. FTXT_A From R020 to R025 reported 6 selected out of 21.",
+          "source": "dialog",
+          "limits": "Measured for FTXT_A Equal/range in one Filer 3.05 profile; boundary inclusivity for other field kinds was not measured.",
+          "documentary_context": "archival-dialog-event-api-009.md sections 1-2: dialog components in pCmps tab order and CMP_EDIT single-line input. Documentary context only."
         }
       ]
     },
@@ -194,6 +273,14 @@
           "statement": "FR-01D did not demonstrate successful native Find operation.",
           "source": "fr",
           "limits": "Prior campaign's bounded unsuccessful Find/Sort trials; does not establish a generic inability to operate these dialogs."
+        },
+        {
+          "id": "OBS-014",
+          "profile": "filer-dialog-305-86box",
+          "statement": "Native Filer Find executed equality FTXT_A=R020 (1 of 21), range FTXT_A R020..R025 (6 of 21) and CARMAINT Car=ZULU7Q9 (1 of 3); saved fixtures were byte-identical. Earlier FR-01D failure was prerequisite and focus navigation, not general Find inoperability.",
+          "source": "dialog",
+          "limits": "One Filer 3.05 profile, QRECORD and CARMAINT only; does not establish Find behavior for other schemas, field kinds or applications.",
+          "documentary_context": "archival-dialog-event-api-009.md sections 1-3: dlg_run, component action codes and EVENT_COMMAND dispatch. Documentary context only."
         }
       ]
     },
@@ -208,6 +295,14 @@
           "statement": "FR-01D did not demonstrate successful native Sort dialog operation.",
           "source": "fr",
           "limits": "Prior campaign's bounded unsuccessful Find/Sort trials; does not establish a generic inability to operate these dialogs."
+        },
+        {
+          "id": "OBS-015",
+          "profile": "filer-dialog-305-86box",
+          "statement": "Native Filer Sort completed from the keyboard on FTXT_A. It saved 42 records with DATA sort ordinal [1], groups 21/21, route R035 and ascending keys F7Q9, R016-R056; published fixture SHA-256 47d25e6c1398053de1b732dd5acad571e61551399cbdf7fa450de7903c2e543e reopens through the shared reader and Preservation Workbench. One Tab after Add landed on Add, added no key and left the file unchanged.",
+          "source": "dialog",
+          "limits": "One Filer 3.05 profile and one one-column K schema; general collation, multiple keys and other releases were not measured.",
+          "documentary_context": "archival-dialog-event-api-009.md sections 2 and 4: CMP_LISTBOX, push button Space/Return activation and EC_GO/EC_CANCEL key commands. Documentary context only."
         }
       ]
     }
@@ -267,6 +362,70 @@
       "disposition": "inconclusive",
       "observations": [
         "OBS-007"
+      ]
+    },
+    {
+      "profile": "filer-dialog-305-86box",
+      "convention": "ENV-KEYBOARD-DIALOG",
+      "disposition": "observed-match",
+      "observations": [
+        "OBS-008"
+      ]
+    },
+    {
+      "profile": "filer-dialog-305-86box",
+      "convention": "ENV-MENU-FOCUS",
+      "disposition": "observed-match",
+      "observations": [
+        "OBS-009"
+      ]
+    },
+    {
+      "profile": "filer-dialog-305-86box",
+      "convention": "CTRL-SELECTOR-WHEEL",
+      "disposition": "observed-variation",
+      "observations": [
+        "OBS-010"
+      ]
+    },
+    {
+      "profile": "filer-dialog-305-86box",
+      "convention": "CTRL-CONDITIONAL-ENABLE",
+      "disposition": "observed-match",
+      "observations": [
+        "OBS-011"
+      ]
+    },
+    {
+      "profile": "filer-dialog-305-86box",
+      "convention": "CTRL-RANGE-SECOND-VALUE",
+      "disposition": "observed-match",
+      "observations": [
+        "OBS-012"
+      ]
+    },
+    {
+      "profile": "filer-dialog-305-86box",
+      "convention": "CTRL-TYPED-VALUE",
+      "disposition": "observed-match",
+      "observations": [
+        "OBS-013"
+      ]
+    },
+    {
+      "profile": "filer-dialog-305-86box",
+      "convention": "APP-FILER-FIND",
+      "disposition": "observed-match",
+      "observations": [
+        "OBS-014"
+      ]
+    },
+    {
+      "profile": "filer-dialog-305-86box",
+      "convention": "APP-FILER-SORT",
+      "disposition": "observed-match",
+      "observations": [
+        "OBS-015"
       ]
     }
   ]

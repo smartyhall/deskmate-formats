@@ -56,8 +56,12 @@ animation resources.
 ## Working screens
 
 The published figures show the Example 1 lesson after entering the synthetic
-name, the open Subject menu, and the open Activity menu. The Level menu is
-retained privately.
+name, the open Subject menu, and the open Activity menu. The Example 1 lesson
+is bundled lesson content, not a synthetic test document; `ALEX` is synthetic
+prompt input. The lesson figure is contextual UI documentation published under
+the operator's documentary-image and example-derived research specimen
+authorizations; original interface and lesson rights remain with Davidson &
+Associates, Inc., and Tandy Corporation. The Level menu is retained privately.
 
 ## Limitations
 

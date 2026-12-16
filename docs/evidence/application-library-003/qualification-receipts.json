@@ -3,7 +3,7 @@
   "campaign": "application-library-003",
   "recorded": "2026-12-15",
   "publication": {
-    "includes": "archive and media hashes, machine configuration, installer observations, stopped-disk hashes, installed counts where observed, synthetic input notes, capture inventory counts, selected figure identities, throughput measurements",
+    "includes": "archive and media hashes, machine configuration, installer observations, stopped-disk hashes, installed counts where observed, synthetic input and bundled-content provenance notes, capture inventory counts, selected figure identities, throughput measurements",
     "excludes": "original archives, rebuilt media, disk images, installed trees, native documents, raw captures, transcripts, driver scripts, baseline manifests, original manuals"
   },
   "emulator": {
@@ -201,6 +201,7 @@
         "menus_observed": ["File F2", "Edit", "Options", "Notation", "Notes & Rests", "Goodies"],
         "file_menu_items": ["New", "Open Song", "Save Song", "Save Song as", "Open Style", "Save Style as", "Save Config", "Print", "Exit", "Run"],
         "song_opened": "C:\\MUSIC\\BOSSA.MSS",
+        "content_origin": "Bundled BOSSA.MSS sample song from the Music Studio 3.0 distribution; vendor-supplied example content, not a synthetic test document.",
         "song_display": "Treble and bass staves with notes, key of F, 4/4 meter, tempo 135, Allegro, Piano instrument.",
         "document": null,
         "playback_tested": false,
@@ -252,6 +253,7 @@
         "menus_observed": ["File F2", "Edit F3", "Draw F4", "Style F5", "Text F6", "Other F7"],
         "draw_menu_items": ["Draw", "Resize box", "Char border", "Grid"],
         "template_opened": "BUSINESS\\INVOICE1.IPD",
+        "content_origin": "Bundled BUSINESS\\INVOICE1.IPD invoice template from the Instant Pages 1.0 distribution; vendor-supplied template content, not a synthetic test document.",
         "template_display": "Invoice template with From, Ship To, Invoice Date, Salesperson, Bill to, Your Order No., Date Shipped, Shipped Via, F.O.B. Point, and Terms fields; title showed C:\\...\\INVOICE1.IPD with the directory truncated by the application.",
         "document": null,
         "cold_reopen": {"verified": false, "reason": "No page was created or saved."}
@@ -360,6 +362,7 @@
         "prompt": "Enter first name?",
         "synthetic_name": "ALEX",
         "lesson_screen": "Example 1 - Adding Integers; problem -2 + (-9); yellow instructional panel with Previous and Next controls.",
+        "content_origin": "Bundled Example 1 lesson content; the student name ALEX was synthetic prompt input, and no synthetic test document was present.",
         "menus_observed": ["File F2", "Activity F3", "Subject F4", "Level F5", "Student Aid F6", "Help"],
         "document": null,
         "exercise_completed": false,

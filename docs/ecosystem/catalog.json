@@ -706,7 +706,7 @@
       "formats": [
         "IPD"
       ],
-      "notes": "IP.PDM declares 1.0. A hard-disk installer and 125 IPD members are preserved. Product copyright spans 1987 and 1988. Campaign application-library-003 manually copied the template tree to C:\\IPAGES, launched IP, and opened BUSINESS\\INVOICE1.IPD without editing or saving."
+      "notes": "IP.PDM declares 1.0. A hard-disk installer and 125 IPD members are preserved. Product copyright spans 1987 and 1988. Campaign application-library-003 manually copied the template tree to C:\\IPAGES, launched IP, and opened the bundled BUSINESS\\INVOICE1.IPD without editing or saving."
     },
     {
       "id": "music-studio",

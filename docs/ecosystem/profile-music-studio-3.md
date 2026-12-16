@@ -4,7 +4,7 @@ Compose and play music on a staff. The application library registry identifies *
 
 ## What it looked like
 
-The illustration below is a documentary capture of Music Studio 3 with the bundled `BOSSA.MSS` song opened in the score editor. It documents the working editor and its bundled sample content, not playback or saved output.
+The illustration below is a documentary capture of Music Studio 3 with the bundled `BOSSA.MSS` song opened in the score editor. It documents the working editor and its bundled sample content, not playback or saved output. `BOSSA.MSS` is vendor-supplied sample content from the 3.0 distribution, not a synthetic test document; original interface and sample-song rights remain with Activision, Audio Light, Inc., and Tandy Corporation.
 
 ## Versions and installation
 

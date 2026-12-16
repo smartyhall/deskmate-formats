@@ -92,6 +92,21 @@ the count rises to `00062` and the index repartitions to `[20,21,21,0]`. SHA-256
 is `b6b8434ea8d05384152e1131fd1526e381ab6c0488126da411da7c7d583d840d`. Both
 files contain only the existing synthetic test contents.
 
+## Filer
+
+The exact `filer/qrecord-native-sort-42-20261215.fil` file is the **native Filer
+3.05 application output** of the keyboard-only `Records → Sort...` sequence from
+DIALOG-INPUT-001. The synthetic input was the published descending 42-record
+`filer/qrecord-native-group-42-desc-20261214.fil` fixture
+(SHA-256 `da5a12943edaecfd48c4cac287173a0f9eb0affa364f02d882cde0891330f6f3`).
+Filer saved DATA sort ordinal 1, two index groups of 21 tuples with route `R035`
+in the first group, and ascending keys `F7Q9`, `R016`–`R056`. The file is
+8,192 bytes and SHA-256
+`47d25e6c1398053de1b732dd5acad571e61551399cbdf7fa450de7903c2e543e`. It is the
+same result reported by trial `verify-sort-kbd2-20261215T072057Z-a4a940` in
+[the dialog-input report](../../../docs/research/dialog-input-001-20261215.md);
+see the manifest for the exact action sequence and limits.
+
 ## Telecommunications 005
 
 The `telecom-005/` files preserve one controlled native transfer experiment.

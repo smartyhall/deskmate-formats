@@ -30,13 +30,14 @@ Print Magic stays as recorded; the registry entry now adds a follow-on working
 session, the guide has been revised, and three figures are published. The
 other 001 and 002 states and baselines are unchanged.
 
-The [ecosystem catalogue](../../ecosystem/catalog.json) was reconciled for the
-six affected products: five previously untested entries now record the observed
-installation and working state, and Music Studio's publisher and version fields
-now follow its surviving manual. Print Magic's publisher attribution differs
-between its executable notice (Epyx) and the application registry (Tandy
-Corporation); the catalogue note records that unresolved question rather than
-hiding it.
+Five [ecosystem catalogue](../../ecosystem/catalog.json) entries were updated:
+Solitaire and Poker, Music Studio, Instant Pages, and Backup Pro now record
+their observed installation and working state, Music Studio's publisher,
+version, and format fields now follow its surviving manual, and Print Magic's
+notes add the 003 working-session observation. Alge-Blaster Plus is not yet a
+catalogue entry. Print Magic's publisher attribution differs between its
+executable notice (Epyx) and the application registry (Tandy Corporation); the
+catalogue note records that unresolved question rather than hiding it.
 
 ## Method summary
 
@@ -88,6 +89,31 @@ after the session. The [baseline section](../../ecosystem/application-library.md
 summarises installed counts, and the chain-of-custody hashes are in
 `baseline_qualification` in the [receipts](qualification-receipts.json).
 
+## Bundled-example screens and publication eligibility
+
+Two published screens show vendor-bundled application documents rather than
+synthetic test documents: `ui.music-studio-3.bossa-score` shows the bundled
+`BOSSA.MSS` sample song from the Music Studio 3.0 distribution, and
+`ui.instant-pages.invoice-template` shows the bundled
+`BUSINESS\INVOICE1.IPD` invoice template from the Instant Pages 1.0
+distribution. The Alge-Blaster Plus lesson screens show the bundled Example 1
+lesson after a synthetic prompt name. Only the Print Magic card editor contains
+synthetic test text (`SYNTHETIC CARD`); no synthetic document was written or
+saved in this campaign.
+
+These captures are contextual documentary UI screenshots, not standalone
+redistributions of bundled documents. They are published under the operator's
+2026-11-21 documentary-image authorization, with embedded vendor-bundled
+example content selected under the operator's 2026-11-29 example-derived
+research specimen authorization. Original interface and bundled-content rights
+remain with Activision and Audio Light, Inc. (Music Studio, with Tandy
+Corporation runtime components), Robert P. Plummer and Tandy Corporation
+(Instant Pages), Davidson & Associates, Inc. and Tandy Corporation
+(Alge-Blaster Plus), and the publishers named in each figure record; they are
+not covered by the project's GPL or Creative Commons offers. The figure
+captions, rights notes, guide prose, receipts, and REUSE sidecars record that
+attribution.
+
 ## Input and installer findings
 
 - **Shared menu convention.** Function-key accelerators (`F2` through `F7`)
@@ -117,18 +143,21 @@ summarises installed counts, and the chain-of-custody hashes are in
 
 ## Coverage before and after
 
-| Measure | Before | After | Change |
-| --- | --- | --- | --- |
-| Application library registry entries | 8 | 13 | +5 new packages; Print Magic entry updated |
-| Registry remaining queue items | 17 | 15 | −2 completed and removed; reordered |
-| Website reference image manifest entries | 202 | 218 | +16 published documentary figures |
-| Application profiles | 15 | 20 | +5 new; Print Magic updated |
-| Laboratory installation guides | 9 | 14 | +5 new; Print Magic updated |
-| Profiles with a capture-pending placeholder | 3 | 2 | Print Magic now illustrated; Sound and Quicken 2 remain placeholders |
-| Ecosystem catalogue entries reconciled | — | 5 | Runtime/status notes updated for the five new products and Print Magic |
+| Measure | Base before 003 | Campaign 003 only | Integrated with main (#307, #314) | Change |
+| --- | --- | --- | --- | --- |
+| Application library registry entries | 8 | 13 | 13 | +5 campaign packages; Print Magic entry updated; concurrent main unchanged |
+| Registry remaining queue items | 17 | 15 | 15 | −2 campaign completions removed; reordered; concurrent main unchanged |
+| Website reference image manifest entries | 202 | 218 | 227 | +16 campaign figures; +9 concurrent DIALOG-INPUT-001 figures from PR #307 |
+| Application profiles | 19 | 24 | 24 | +5 campaign profiles; Print Magic updated; concurrent main unchanged |
+| Laboratory installation guides | 9 | 14 | 14 | +5 campaign guides; Print Magic updated; concurrent main unchanged |
+| Profiles with a capture-pending placeholder | 3 | 2 | 2 | Print Magic now illustrated; Sound and Quicken 2 remain placeholders; concurrent main unchanged |
+| Ecosystem catalogue entries reconciled | — | 5 | 5 | Four campaign products plus Print Magic updated; Alge-Blaster Plus is not in the catalogue |
+| Staged reference pages in page map | 96 | 106 | 106 | +10 campaign pages; concurrent main unchanged |
 
 Captures retained across the campaign totaled 103; 16 were selected and
-published. Five new private baselines were preserved and one existing Print
+published. The shared website manifest now holds 227 entries: 202 from the 003
+base, nine concurrent DIALOG-INPUT-001 captures from main, and this campaign's
+sixteen. Five new private baselines were preserved and one existing Print
 Magic baseline was reused unchanged. New figures are listed with hashes,
 dimensions, rights notes, captions, and alt text in
 [`website/reference-images.json`](../../../website/reference-images.json) and
@@ -178,26 +207,49 @@ Alge-Blaster Plus lesson-data structure, Solitaire and Poker state and option
 persistence, Print Magic save and print output, and the relationship between
 Instant Pages templates and Form Finisher or Print Companion layouts.
 
+## Integration with main (PRs #307 and #314)
+
+The PR #328 branch was merged with current main (`3ad76e9`, including PR #307
+DIALOG-INPUT-001 and PR #314 CI-OPT-006) on 2026-12-16. Only
+`docs/evidence/agent-usage/README.md` and `website/reference-images.json`
+conflicted; both sides were kept. The shared reference manifest retains main's
+nine dialog-input-001 figures alongside this campaign's sixteen (227 total),
+and the shared usage ledger keeps both campaigns' receipts. The 003 receipts
+and completed qualifications remain historical; this integration adds no
+emulator session and preserves the Print Magic publisher uncertainty, candidate
+baseline qualifications, and documented limitations.
+
 ## Checks run for this campaign
 
-- `python tools/check_reference_pages.py`: 106 valid staged pages, including the
-  five new guides; exit status 0.
-- Website `npm test`: 56 of 56 tests passed after installing the declared
-  dependencies in this worktree; `npm run build` wrote 117 files and copied
-  515 assets, and all 16 new figures were present in the built HTML for the
-  application pages.
-- `python tools/audit_repository.py`: passed, 5,594 source files and 218
-  documentary site images checked, with 392 fixtures, 11 example-derived
-  specimens, 31 listening WAVs, 558 Draw artifacts, 10 faxback assets, and 4
-  synthetic JSONL fixtures accepted.
-- `reuse lint`: compliant with REUSE 3.3, 2,799 of 2,799 files carrying
+The campaign-only checkpoint on 2026-12-15 reported 106 valid staged pages, 56
+of 56 website tests, a build writing 117 files and copying 515 assets, the
+repository audit passing with 5,594 source files and 218 site images, and REUSE
+compliant with 2,799 of 2,799 files. Those numbers remain the campaign-only
+record; the integrated revision was validated again on 2026-12-16 with main
+including PRs #307 and #314:
+
+- `python tools/check_reference_pages.py`: 106 valid staged pages, exit status
+  0 (concurrent main did not change the staged page map).
+- Website `npm test`: 56 of 56 tests passed; `npm run build` wrote 117 files and
+  copied 533 assets, and all 16 campaign figures were present in the built HTML.
+- `python tools/audit_repository.py`: passed, 5,644 source files and 227
+  documentary site images checked, with 393 application-generated fixtures, 11
+  example-derived specimens, 31 listening WAVs, 558 Draw artifacts, 10 faxback
+  assets, and 4 synthetic JSONL fixtures accepted.
+- `reuse lint`: compliant with REUSE 3.3, 2,824 of 2,824 files carrying
   copyright and license information.
+- Browser qualification: 56 of 56 renderings passed across Chromium and WebKit
+  at desktop and mobile profiles with axe enabled, covering the application
+  library overview, the application catalogue, and the six changed profiles and
+  six changed guides (14 routes); no serious or critical axe violation was
+  reported. The qualification harness tests passed 23 of 23. Firefox was not
+  included in this local run.
 - `git diff --check`: clean.
 
 The focused pytest modules could not be run locally because pytest is not
 installed in the default Python interpreter; the repository page checker,
-website tests, site build, repository audit, and REUSE lint covered the changed
-publication files. Browser-driven visual review was not run in this campaign.
+website tests, site build, repository audit, REUSE lint, and browser
+qualification covered the changed publication files.
 
 ## Publication status
 

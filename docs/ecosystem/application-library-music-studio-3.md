@@ -63,8 +63,13 @@ score, run playback, print, or verify the bundled runtime release banner.
 ## Working screens
 
 The published figures show the loaded `BOSSA.MSS` score and the File menu over
-a blank score. The Open Song dialog appears in the retained private captures
-but is not published.
+a blank score. `BOSSA.MSS` is bundled vendor sample content from the 3.0
+distribution, not a synthetic test document. The score figure is contextual UI
+documentation published under the operator's documentary-image and
+example-derived research specimen authorizations; original interface and
+sample-song rights remain with Activision, Audio Light, Inc., and Tandy
+Corporation. The Open Song dialog appears in the retained private captures but
+is not published.
 
 ## Limitations
 
