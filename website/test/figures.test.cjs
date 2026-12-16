@@ -232,4 +232,8 @@ test("shared viewer dialog and styles honor figure proportions without fixed 4:3
   assert.doesNotMatch(css, /\.reference-figure[^{]*\{[^}]*aspect-ratio:\s*4\s*\/\s*3/);
   assert.doesNotMatch(css, /\.home-hero-image[^{]*\{[^}]*aspect-ratio:\s*4\s*\/\s*3/);
   assert.match(css, /figcaption/);
+  assert.match(css,
+    /\.figure-viewer-close:hover\s*\{[^}]*background:\s*var\(--bs-body-color,\s*#aaaaaa\)/);
+  assert.doesNotMatch(css,
+    /\.figure-viewer-close:hover\s*\{[^}]*background:\s*currentColor/);
 });
