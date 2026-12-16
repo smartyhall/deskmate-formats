@@ -1,5 +1,90 @@
 # Project status — DeskMate formats
 
+## Expanded selective CI qualified — 2026-12-15
+
+The [CI-OPT-006 campaign](docs/research/ci-opt-006-expanded-selective-qualification-20261215.md)
+qualified the remaining reduced CI categories and integrated current `main`
+including PR #308 (Archival Research 009). Ten new live records in
+`tools/ci_scope.py` cover `documentation-article`, the bounded inert
+`documentation-metadata` tier and the eight isolated format groups that had no
+hosted record (`calendar`, `addressbook`, `telecom`, `filer`, `worksheet`, `text`,
+`corkboard` and `print-companion`); the existing `documentation-prose` and `draw`
+records were revalidated with separate disposable draft pull requests (#309 and
+#310) rather than changed.
+
+Disposable stacked draft pull requests #297–#306 ran the documented provisional
+bootstrap on the initial 178-module inventory: wave 1 ran the full inventory
+(2,871 portable tests per context, all four contexts) and withheld each candidate
+closure; after provisional records activated the gate, wave 2 ran the reduced
+closures with the provisional records in force; earned records cite those wave-2
+runs and wave 3 revalidated the delivered records in force. Calendar and Address
+Book initially failed because a reduced scope did not install Pillow, which
+`test_test_isolation`'s origin probe needs when it imports every portable test
+module; commit `ad1ad0f` installs Pillow with the optional test tools and the
+retries passed. Every reduced run kept the same four required contexts, manifest
+validation, REUSE, wheel build/install, import/CLI check, deployment tests, Ruff
+and repository audit green, while skipping the full-inventory step.
+
+Measured on the ten newly qualified categories from wave 1 to wave 3: runner
+minutes (sum of job durations) fell from 396.8 to 100.9 (−74.6%), matrix runner
+minutes from 394.9 to 99.0 (−74.9%), portable test executions from 114,840 to
+28,688 (−75.0%), and selected closures ran 19–54 of 178 modules with 506–1,094
+tests per context instead of 2,871. `documentation-metadata` classifies inert docs
+JSON only fail-closed: direct and indirect references (folded concatenation,
+f-string filename templates, docs directory scans, repository-root JSON scans,
+computed filenames and dynamic paths) stay full-suite, as do executable or code
+paths mixed with metadata; symlink and executable-bit docs JSON files are refused.
+
+After PR #308 merged (`da2ff39`), the portable inventory grew to 179 modules with
+`test_archival_research_009`. Recomputing all twelve qualified closures showed
+only the three documentation closures changed: article 22→23, metadata 22→23 and
+prose 23→24 selected modules, each adding that test reader; all nine format
+closures kept the same selected modules. Only the three affected categories were
+revalidated hosted on frozen base `freebuff/ci-opt-006-qual-base-main308` at
+`ddd5084` (PRs #311–#313, runs 49629733716, 49629741145 and 49629750220): 691,
+691 and 698 portable tests per context, 31 deployment-script tests, all four
+contexts green, manifests valid and the full-inventory step skipped. A final
+scanner hardening addressed wildcard filename patterns without an explicit
+`.json` extension (`report-*`, `archival-*`) and repository-root directory
+enumeration through `os.walk`, `os.listdir`, `os.scandir` and `Path.iterdir`;
+focused regression cases cover both. The metadata-only revalidation PR #315 on
+frozen base `freebuff/ci-opt-006-qual-base-metadata-edges` at `c5649c2` (run
+49637344484) was green in all four contexts with 23 selected and 156 omitted
+modules, 692 tests per context, 31 deployment-script tests, valid manifests and
+the full-inventory step skipped (11.6 runner minutes, 5.3 elapsed minutes); the
+nine format closures stayed unchanged and were not repeated. Final local checks
+passed: installed-wheel origin verification for 179 modules in inventory and
+reversed order, 55 selection-manifest tests, 81 manifest and workflow tests,
+121 focused CI tests, and 19 of 19 replay cases. The integration reviewer closed disposable qualification and revalidation pull
+requests #297–#306, #309–#310, #311–#313 and #315; their evidence remains
+available and they were not reopened. After PR #307 merged into main at
+`e70f6e7` (head `74f2eb8`), the campaign branch integrated it at `ad1dfb1`,
+resolving conflicts in `PROJECT_STATUS.md` and
+`docs/evidence/agent-usage/README.md` while preserving both CI-OPT-006 and
+DIALOG-INPUT-001. The integrated portable inventory is 180 modules:
+`tests.portable.test_dos_copy` was added and no module was removed. Recomputing
+all twelve qualified closures showed every closure gained only
+`tests.portable.test_dos_copy` (always selected because its computed
+`spec_from_file_location` load is unresolved), so all twelve categories were
+revalidated hosted on frozen base `freebuff/ci-opt-006-qual-base-main307` at
+`ad1dfb1` using disposable draft PRs #316–#327; all four contexts were green,
+manifests valid, 31 deployment-script tests per context and the full-inventory
+step skipped, with 537–1,127 portable tests per context and 119.2 runner
+minutes total. The new Filer fixture and `tools/experimental/dos_copy.py` remain
+non-site/full-suite; `test_filer_sorted_profile.py` remains non-site;
+interaction Markdown remains documentation-prose; `docs/interaction/register.json`
+remains inert documentation-metadata; `docs/research/format-readiness-matrix.json`
+remains non-site. Historical 178-module wave measurements and 179-module main
+#308/metadata-edge measurements remain labeled as historical in the evidence
+JSON. Final local checks on the integrated tree passed: 156 focused tests, 19
+of 19 replay cases, Ruff, repository audit and REUSE lint; the installed-wheel
+origin check remains the historical 179-module result. The twelve new draft PRs
+#316–#327 stay open for the integration reviewer and are not merged; the
+activation, reconciliation and evidence are on
+`freebuff/expanded-selective-ci-qualification-campaign` for independent review.
+The four required context names, branch protection, required checks, action pins,
+nightly full schedule and manual full dispatch are unchanged.
+
 ## Native dialog input — DIALOG-INPUT-001 — 2026-12-15
 
 The [DIALOG-INPUT-001 campaign](docs/research/dialog-input-001-20261215.md)

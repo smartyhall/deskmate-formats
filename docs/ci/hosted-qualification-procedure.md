@@ -11,7 +11,17 @@ Activation is a reviewed code change, not a side effect of classifying a diff.
 ```python
 HOSTED_QUALIFIED = {
     "documentation-prose": {...},
+    "documentation-article": {...},
+    "documentation-metadata": {...},
+    "format-isolated:calendar": {...},
+    "format-isolated:addressbook": {...},
+    "format-isolated:telecom": {...},
     "format-isolated:draw": {...},
+    "format-isolated:filer": {...},
+    "format-isolated:worksheet": {...},
+    "format-isolated:text": {...},
+    "format-isolated:corkboard": {...},
+    "format-isolated:print-companion": {...},
 }
 ```
 
@@ -40,12 +50,17 @@ not by a dispatched job:
 4. Never merge it. It is evidence, not a deliverable.
 
 The categories and groups are named in `tools/ci_test_dependencies.py`
-(`ISOLATED_GROUPS`) and in `tools/ci_scope.py`. As of 2026-12-14 the qualified
-set is `documentation-prose` and `format-isolated:draw`; `draw` passed on
-2026-12-13, was withdrawn when the merged head broke its closure, and was
+(`ISOLATED_GROUPS`) and in `tools/ci_scope.py`. As of 2026-12-15 the qualified
+set is `documentation-prose`, `documentation-article`, `documentation-metadata`
+and all nine format groups (`calendar`, `addressbook`, `telecom`, `draw`,
+`filer`, `worksheet`, `text`, `corkboard` and `print-companion`). `draw` passed
+on 2026-12-13, was withdrawn when the merged head broke its closure, and was
 requalified by CI-OPT-005 after the import-origin defect behind that failure was
-corrected. Its withdrawn record is kept in `WITHDRAWN_QUALIFICATIONS` as history.
-See [the CI-OPT-005 evidence](../evidence/ci-opt-005-draw-requalification-20261214.json)
+corrected; its withdrawn record is kept in `WITHDRAWN_QUALIFICATIONS` as history.
+CI-OPT-006 qualified the article tier, the bounded inert metadata tier and the
+other eight format groups, and revalidated the existing prose and Draw records.
+See [the CI-OPT-006 evidence](../evidence/ci-opt-006-expanded-selective-qualification-20261215.json),
+[the CI-OPT-005 evidence](../evidence/ci-opt-005-draw-requalification-20261214.json)
 and [the earlier runs](../evidence/ci-opt-003-hosted-qualification-20261213.json).
 
 **Qualifying a category that has no record yet.** The gate narrows only a
@@ -89,12 +104,20 @@ qualification. Use the bootstrap sequence instead, on a draft pull request only:
 
 The prohibition is on the claim, not on the sequence: a provisional record states
 what the full-suite run did, a delivered record states what the reduced run did,
-and neither may be described as the other.
+and neither may be described as the other. CI-OPT-006 exercised this bootstrap
+sequence for ten categories and found that a reduced scope needs Pillow for
+`test_test_isolation`'s origin probe; the workflow now installs Pillow with the
+other optional test tools for every portable scope. See the
+[CI-OPT-006 report](../research/ci-opt-006-expanded-selective-qualification-20261215.md).
 
 Passing the procedure is necessary but not sufficient. The reduction must also be
 safe at the head that carries it. Re-qualify a category when `main` is integrated
 and the group's own tests change, and withdraw the record if its selected scope
-stops passing.
+stops passing. When a merged change alters only some qualified closures,
+revalidate only the affected categories hosted and record the closure delta in
+the evidence. CI-OPT-006 revalidated three documentation categories after PR #308
+added a new archival research test reader; the nine format closures were
+unchanged and were not rerun.
 
 ## 2. Inspect the classifier job
 

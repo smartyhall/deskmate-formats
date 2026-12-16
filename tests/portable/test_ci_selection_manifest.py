@@ -100,24 +100,285 @@ class EmissionTests(unittest.TestCase):
         self.assertEqual(
             article["classification"]["tier"], "documentation",
         )
-        # Both tiers derive the same documentation closure. Only the prose tier
-        # has a hosted qualification record, so the article tier runs the whole
-        # suite and records the closure it withheld.
-        self.assertEqual(article["selection"]["mode"], FULL)
-        self.assertEqual(
-            article["selection"]["qualification"]["status"],
-            "awaiting-hosted-qualification",
-        )
-        self.assertEqual(
-            article["selection"]["qualification"]["candidate"]["modules"],
-            prose["selection"]["modules"],
-        )
+        # Both tiers derive the same documentation closure. The article tier
+        # narrows only when its own hosted record exists; otherwise it runs the
+        # whole suite and records that same closure as a withheld candidate.
+        if "documentation-article" in ci_scope.HOSTED_QUALIFIED:
+            self.assertEqual(article["selection"]["mode"], SELECTED)
+            self.assertEqual(
+                article["selection"]["qualification"]["status"],
+                "hosted-qualified",
+            )
+            self.assertEqual(
+                article["selection"]["modules"], prose["selection"]["modules"],
+            )
+        else:
+            self.assertEqual(article["selection"]["mode"], FULL)
+            self.assertEqual(
+                article["selection"]["qualification"]["status"],
+                "awaiting-hosted-qualification",
+            )
+            self.assertEqual(
+                article["selection"]["qualification"]["candidate"]["modules"],
+                prose["selection"]["modules"],
+            )
         self.assertTrue(
             article["qualification_scope"]["reference_browser_qualification"][
                 "trigger_expected"
             ]
         )
         self.assertEqual(problems(article), [])
+
+    def test_documentation_metadata_is_bounded_to_inert_documentation(self):
+        paths = {
+            ARTICLE_PATH,
+            "docs/evidence/86box-guest-canary.json",
+            "docs/evidence/86box-guest-canary.json.license",
+            "docs/research/ci-opt-003-selective-testing-20261207.md.license",
+            "README.md",
+        }
+        manifest = build(paths)
+        classification = manifest["classification"]
+        self.assertEqual(classification["category"], "documentation-metadata")
+        self.assertEqual(classification["tier"], "documentation")
+        self.assertIsNone(classification["group"])
+        selection = manifest["selection"]
+        qualification = selection["qualification"]
+        if "documentation-metadata" in ci_scope.HOSTED_QUALIFIED:
+            self.assertEqual(selection["mode"], SELECTED)
+            self.assertEqual(qualification["status"], "hosted-qualified")
+            modules = selection["modules"]
+        else:
+            self.assertEqual(selection["mode"], FULL)
+            self.assertEqual(
+                qualification["status"], "awaiting-hosted-qualification",
+            )
+            modules = qualification["candidate"]["modules"]
+        self.assertIn("tests.portable.test_repository_audit", modules)
+        self.assertIn("tests.portable.test_reference_pages", modules)
+        self.assertIn("tests.portable.test_ci_scope", modules)
+        self.assertLess(len(modules), 40)
+        self.assertEqual(problems(manifest), [])
+
+    def test_documentation_metadata_selects_test_readers_of_inert_data(self):
+        manifest = build({"docs/evidence/historical-utility-qualification-001.json"})
+        self.assertEqual(
+            manifest["classification"]["category"], "documentation-metadata",
+        )
+        selection = manifest["selection"]
+        modules = (
+            selection["modules"] if selection["mode"] == SELECTED
+            else selection["qualification"]["candidate"]["modules"]
+        )
+        self.assertIn("tests.portable.test_historical_utility_fixtures", modules)
+        self.assertEqual(problems(manifest), [])
+
+    def test_consumed_documentation_json_keeps_the_full_suite(self):
+        for path in (
+            "docs/research/format-readiness-matrix.json",
+            "docs/research/campaign-inventory.json",
+            "docs/evidence/ci-opt-003-hosted-qualification-20261213.json",
+        ):
+            with self.subTest(path=path):
+                manifest = build({path})
+                self.assertEqual(manifest["classification"]["category"], "non-site")
+                self.assertEqual(manifest["selection"]["mode"], FULL)
+                self.assertEqual(
+                    manifest["selection"]["qualification"]["status"],
+                    "not-reduced",
+                )
+                self.assertEqual(problems(manifest), [])
+
+    def test_documentation_metadata_does_not_absorb_code_or_governance(self):
+        for paths in (
+            {PROSE_PATH, CODE_PATH},
+            {"README.md", "LICENSING.md"},
+            {"docs/evidence/86box-guest-canary.json", "tools/ci_scope.py"},
+            {"docs/evidence/historical-utility-qualification-001.json",
+             "docs/tools/update.py"},
+            {"docs/tools/update.py"},
+            {"docs/run.sh"},
+            {"docs/artifact.exe"},
+        ):
+            with self.subTest(paths=sorted(paths)):
+                manifest = build(paths)
+                self.assertIn(
+                    manifest["classification"]["category"],
+                    ("non-site", "mixed"),
+                )
+                self.assertEqual(manifest["selection"]["mode"], FULL)
+                self.assertEqual(problems(manifest), [])
+
+    def test_documentation_metadata_pattern_can_match_json(self):
+        for pattern in (
+            "report-*",
+            "archival-*",
+            "report-*.json",
+            "*.JSON",
+            "report-?.json",
+            "*.md",
+            "report-*.md",
+            "report-?.txt",
+        ):
+            with self.subTest(pattern=pattern):
+                self.assertEqual(
+                    ci_scope._pattern_can_match_json(pattern),
+                    pattern not in {"*.md", "report-*.md", "report-?.txt"},
+                )
+
+    def test_documentation_metadata_indirect_consumers_fall_back(self):
+        cases = (
+            (
+                "concatenated path",
+                'from pathlib import Path\n'
+                'P = Path("docs/research") / ("data-" + "set.json")\n',
+                {"docs/research/data-set.json": True},
+            ),
+            (
+                "f-string filename pattern",
+                'from pathlib import Path\n'
+                'for i in range(2):\n'
+                '    p = Path("docs/evidence") / f"run-{i}.json"\n',
+                {
+                    "docs/evidence/run-1.json": True,
+                    "docs/evidence/other.json": False,
+                },
+            ),
+            (
+                "directory scan",
+                'from pathlib import Path\n'
+                'for p in Path("docs/research").rglob("*.json"):\n'
+                '    pass\n',
+                {"docs/research/any.json": True},
+            ),
+            (
+                "wildcard filename without explicit extension",
+                'from pathlib import Path\n'
+                'for p in Path("docs/research").glob("report-*"):\n'
+                '    pass\n',
+                {
+                    "docs/research/report-2026.json": True,
+                    "docs/research/other.json": False,
+                },
+            ),
+            (
+                "archival wildcard without explicit extension",
+                'from pathlib import Path\n'
+                'for p in Path("docs/research").glob("archival-*"):\n'
+                '    pass\n',
+                {
+                    "docs/research/archival-research-009-reconciliation.json": True,
+                    "docs/research/other.json": False,
+                },
+            ),
+            (
+                "markdown-only wildcard does not consume JSON",
+                'from pathlib import Path\n'
+                'for p in Path("docs/research").glob("*.md"):\n'
+                '    pass\n',
+                {"docs/research/any.json": False},
+            ),
+            (
+                "root JSON scan",
+                'from pathlib import Path\n'
+                'ROOT = Path(__file__).resolve().parents[1]\n'
+                'for p in ROOT.rglob("*.json"):\n'
+                '    pass\n',
+                {"docs/evidence/other.json": True},
+            ),
+            (
+                "root os.walk enumeration",
+                'import os\n'
+                'from pathlib import Path\n'
+                'ROOT = Path(__file__).resolve().parents[1]\n'
+                'for current, dirs, files in os.walk(ROOT):\n'
+                '    pass\n',
+                {"docs/research/any.json": True},
+            ),
+            (
+                "root os.listdir enumeration",
+                'import os\n'
+                'from pathlib import Path\n'
+                'ROOT = Path(__file__).resolve().parents[1]\n'
+                'for name in os.listdir(ROOT):\n'
+                '    pass\n',
+                {"docs/evidence/any.json": True},
+            ),
+            (
+                "implicit-root os.listdir enumeration",
+                'import os\n'
+                'for name in os.listdir():\n'
+                '    pass\n',
+                {"docs/research/any.json": True},
+            ),
+            (
+                "root Path.iterdir enumeration",
+                'from pathlib import Path\n'
+                'ROOT = Path(__file__).resolve().parents[1]\n'
+                'for p in ROOT.iterdir():\n'
+                '    pass\n',
+                {"docs/research/any.json": True},
+            ),
+            (
+                "unknown computed filename",
+                'from pathlib import Path\n'
+                'def load(name):\n'
+                '    return Path("docs/research") / name\n',
+                {"docs/research/any.json": True},
+            ),
+            (
+                "direct literal",
+                'DATA = "docs/research/direct.json"\n',
+                {"docs/research/direct.json": True},
+            ),
+        )
+        for label, source, expectations in cases:
+            with self.subTest(label=label), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                (root / "tools").mkdir()
+                (root / "tools" / "consumer.py").write_text(
+                    source, encoding="utf-8",
+                )
+                for path, consumed in expectations.items():
+                    self.assertEqual(
+                        ci_scope.documentation_json_consumed(path, root),
+                        consumed,
+                        path,
+                    )
+                    self.assertEqual(
+                        ci_scope.is_documentation_metadata(path, root),
+                        not consumed,
+                        path,
+                    )
+
+    def test_documentation_metadata_refuses_dynamic_evidence_discovery(self):
+        # The sampling-coverage tool discovers iteration receipts through an
+        # f-string under docs/evidence. That family stays full-suite while an
+        # unrelated evidence receipt and an inert research JSON remain bounded.
+        fallback = build({
+            "docs/evidence/quiet-host-001-iteration-1.public.json",
+        })
+        self.assertEqual(fallback["selection"]["mode"], FULL)
+        self.assertEqual(problems(fallback), [])
+        for path in (
+            "docs/evidence/quiet-host-001-comparison-20261129.json",
+            "docs/research/archival-research-009-reconciliation.json",
+        ):
+            with self.subTest(path=path):
+                manifest = build({path})
+                self.assertEqual(
+                    manifest["classification"]["category"],
+                    "documentation-metadata",
+                )
+                self.assertEqual(manifest["selection"]["mode"], SELECTED)
+                self.assertEqual(problems(manifest), [])
+        archival = build({
+            "docs/research/archival-research-009-reconciliation.json",
+        })
+        self.assertIn(
+            "tests.portable.test_archival_research_009",
+            archival["selection"]["modules"],
+        )
 
     def test_prose_and_article_mixed_is_an_article(self):
         manifest = build({PROSE_PATH, ARTICLE_PATH})
@@ -189,25 +450,32 @@ class EmissionTests(unittest.TestCase):
     def test_format_group_without_a_hosted_record_keeps_the_full_suite(self):
         # The classifier still derives the Calendar closure, but no hosted run
         # has exercised that group, so the required context runs everything and
-        # the manifest records the selection it withheld.
-        manifest = build({CODE_PATH})
-        selection = manifest["selection"]
-        self.assertEqual(manifest["classification"]["group"], "calendar")
-        self.assertEqual(selection["mode"], FULL)
-        self.assertEqual(
-            selection["qualification"]["status"],
-            "awaiting-hosted-qualification",
-        )
-        self.assertEqual(selection["qualification"]["key"], "format-isolated:calendar")
-        candidate = selection["qualification"]["candidate"]
-        self.assertIn("tests.portable.test_calendar", candidate["modules"])
-        self.assertEqual(
-            sorted(candidate["modules"] + candidate["omitted"]),
-            ci_scope.portable_modules(ROOT),
-        )
-        self.assertTrue(manifest["checks"]["observer_suite"])
-        self.assertTrue(manifest["checks"]["mcp_suite"])
-        self.assertEqual(problems(manifest), [])
+        # the manifest records the selection it withheld. The record is patched
+        # out rather than assumed absent, because the delivered set changes as
+        # groups are qualified and what must stay true is what a missing record
+        # does to a selection.
+        with mock.patch.dict(ci_scope.HOSTED_QUALIFIED, clear=True):
+            manifest = build({CODE_PATH})
+            selection = manifest["selection"]
+            self.assertEqual(manifest["classification"]["group"], "calendar")
+            self.assertEqual(selection["mode"], FULL)
+            self.assertEqual(
+                selection["qualification"]["status"],
+                "awaiting-hosted-qualification",
+            )
+            self.assertEqual(
+                selection["qualification"]["key"],
+                "format-isolated:calendar",
+            )
+            candidate = selection["qualification"]["candidate"]
+            self.assertIn("tests.portable.test_calendar", candidate["modules"])
+            self.assertEqual(
+                sorted(candidate["modules"] + candidate["omitted"]),
+                ci_scope.portable_modules(ROOT),
+            )
+            self.assertTrue(manifest["checks"]["observer_suite"])
+            self.assertTrue(manifest["checks"]["mcp_suite"])
+            self.assertEqual(problems(manifest), [])
 
     def test_qualified_categories_record_their_hosted_run(self):
         qualification = build({PROSE_PATH})["selection"]["qualification"]
@@ -476,15 +744,19 @@ class RejectionTests(unittest.TestCase):
     def test_selected_selection_requires_a_hosted_record(self):
         # The Calendar closure exists, but claiming it as the executed scope is
         # refused: only a recorded hosted qualification may narrow a context.
-        manifest = clone(build({CODE_PATH}))
-        candidate = manifest["selection"]["qualification"]["candidate"]
-        manifest["selection"].update({
-            "mode": SELECTED, "full": False, "rule": candidate["rule"],
-            "modules": candidate["modules"], "omitted": candidate["omitted"],
-            "command": ci_scope.SELECTION_RUNNER, "discovery": None,
-        })
-        manifest["checks"].update({"observer_suite": False, "mcp_suite": False})
-        self.assert_rejected(manifest, "requires a hosted qualification record")
+        with mock.patch.dict(ci_scope.HOSTED_QUALIFIED, clear=True):
+            manifest = clone(build({CODE_PATH}))
+            candidate = manifest["selection"]["qualification"]["candidate"]
+            manifest["selection"].update({
+                "mode": SELECTED, "full": False, "rule": candidate["rule"],
+                "modules": candidate["modules"],
+                "omitted": candidate["omitted"],
+                "command": ci_scope.SELECTION_RUNNER, "discovery": None,
+            })
+            manifest["checks"].update({
+                "observer_suite": False, "mcp_suite": False,
+            })
+            self.assert_rejected(manifest, "requires a hosted qualification record")
 
     def test_hosted_record_must_cite_its_run_and_head(self):
         manifest = clone(build({PROSE_PATH}))
@@ -498,9 +770,13 @@ class RejectionTests(unittest.TestCase):
         self.assert_rejected(manifest, "not a known state")
 
     def test_withheld_candidate_must_stay_recorded(self):
-        manifest = clone(build({CODE_PATH}))
-        manifest["selection"]["qualification"]["candidate"] = None
-        self.assert_rejected(manifest, "candidate")
+        # Patch out the hosted records so Calendar is withheld regardless of
+        # which groups have already been qualified; the withheld candidate must
+        # remain recorded rather than disappear into a selected mode.
+        with mock.patch.dict(ci_scope.HOSTED_QUALIFIED, clear=True):
+            manifest = clone(build({CODE_PATH}))
+            manifest["selection"]["qualification"]["candidate"] = None
+            self.assert_rejected(manifest, "candidate")
 
     def test_mandatory_checks_cannot_be_switched_off(self):
         manifest = clone(build({PROSE_PATH}))
