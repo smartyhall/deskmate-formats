@@ -95,8 +95,28 @@
       <a href="{{ '/assets/vendor/bootstra386/ATTRIBUTION.txt' | siteurl }}">Theme attribution</a>.</p>
     </footer>
   </div>
+  <dialog id="figure-viewer" class="figure-viewer" aria-labelledby="figure-viewer-title">
+    <div class="figure-viewer-panel">
+      <header class="figure-viewer-header">
+        <h2 id="figure-viewer-title" class="figure-viewer-title">Image viewer</h2>
+        <button type="button" class="figure-viewer-close">Close</button>
+      </header>
+      <div class="figure-viewer-stage">
+        <div class="figure-viewer-media"></div>
+      </div>
+      <div class="figure-viewer-info">
+        <div class="figure-viewer-caption"></div>
+        <p class="figure-viewer-meta"></p>
+        <p class="figure-viewer-links">
+          <a class="figure-viewer-original" target="_blank" rel="noopener">Open original PNG</a>
+          <a class="figure-viewer-download" download>Download original PNG</a>
+        </p>
+      </div>
+    </div>
+  </dialog>
   <script defer src="{{ '/assets/vendor/bootstra386/js/bootstrap.bundle.min.js' | siteurl }}"></script>
   <script defer src="{{ '/assets/vendor/bootstra386/js/bootstrap-386.js' | siteurl }}"></script>
+  <script defer src="{{ '/assets/image-viewer.js' | siteurl }}"></script>
   <script>
     // The theme injects a decorative cursor element (#cursor386) directly into
     // the body, outside every landmark. It is purely visual, so it is hidden

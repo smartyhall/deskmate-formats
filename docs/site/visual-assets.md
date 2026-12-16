@@ -85,6 +85,30 @@ The **public** record, once cleared, should contain:
 - Immutable evidence reference and review decision, **without private paths,
   credentials, personal data or full raw captures**.
 
+### Display proportions and the image viewer
+
+Stored `width` and `height` describe the PNG pixels. They are not always the
+intended historical display proportions. The manifest records that distinction
+explicitly:
+
+- `display_aspect_ratio: "4:3"` with a matching `pixel_aspect_ratio` describes
+  a full-screen capture from a non-square-pixel mode. Current examples are
+  640 × 200 (`5:12`), 640 × 225 (`15:32`) and 720 × 400 (`20:27`). The ratios
+  describe the historical 4:3 display and must agree with the stored pixels.
+- `display_aspect_ratio: "intrinsic"` records that the stored proportions are
+  the intended display proportions. Use it for cropped dialogs and banners,
+  historical advertising excerpts and synthetic illustrations.
+- An omitted field uses the intrinsic stored proportions, as for square-pixel
+  640 × 480 VGA captures.
+
+Site figures show the intended proportions without cropping. Activating a
+figure opens an accessible dialog that fits the image to the viewport and keeps
+its intended proportions and pixel rendering; the dialog repeats the caption,
+attribution, provenance and rights note. A separate explicit link opens or
+downloads the original, unmodified PNG, whose manifest hash is unchanged.
+Without JavaScript the figure link opens the original PNG directly. Query
+expected metadata programmatically; do not infer it from a global 4:3 rule.
+
 Routine synthetic-content interface captures and independently authored
 illustrations may be included directly in an image PR under the standing
 operator authorization, after inspecting pixels and checking provenance.

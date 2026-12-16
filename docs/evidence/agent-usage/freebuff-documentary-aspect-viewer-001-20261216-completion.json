@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff desktop agent",
+  "campaign_id": "documentary-aspect-viewer-001",
+  "checkpoint": "completion",
+  "observed_at_utc": "2026-12-16T02:40:54Z",
+  "git_revision": null,
+  "git_revision_note": "The receipt ships with the commit it describes, so it cannot contain that commit's own identity. The campaign branch and pull request carry it.",
+  "execution_mode": "local desktop agent in one dedicated worktree on the shared laboratory host; only this checkout, its own temporary directories and the temporary browser verification directory were written; no other campaign's worktree, branch, interpreter, emulator or process was modified",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools. No paid provider was connected, no credits purchased and no additional AI worker launched.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "deskmate reference website tests and qualification harness",
+    "detail": "Repository manifest audit, Node unit tests, build, repository audit, generated-site link check, REUSE lint, dedicated Playwright image-viewer regression test and focused qualification rerun."
+  },
+  "coverage": "All 211 entries in website/reference-images.json were classified from stored dimensions, origin and transformations. Explicit 4:3 display metadata with consistent pixel aspect ratios covers 21 non-square-pixel full-screen captures: 12 at 640 x 200 (5:12), 4 at 640 x 225 (15:32) and 5 at 720 x 400 (20:27). Explicit intrinsic display metadata covers eight cropped screenshots, three historical advertising excerpts and one synthetic illustration; 178 square-pixel 640 x 480 captures keep natural stored proportions. Browser checks covered 18 figures in embedded and expanded views across Chromium, Firefox and WebKit at desktop (1280 x 900) and mobile (390 x 844) viewports.",
+  "attribution_limits": "The local host lacks msvcp140_1.dll for Playwright Firefox; local Firefox verification used a temporary copy of the installed browser with that DLL copied from an existing runtime cache. No shared browser installation or system file was modified. CI installs browser dependencies normally. Playwright WebKit is not shipping Safari, and no physical device or screen-reader review was performed.",
+  "status": "completed: documentary figure proportions are explicitly annotated, the shared accessible image viewer replaces direct-image viewing with separate original open and download links, captions and attribution are preserved, and automated website and cross-engine browser regression checks pass",
+  "measurements": [
+    {
+      "name": "manifest_images_audited",
+      "value": 211,
+      "unit": "images",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "explicit_non_square_display_ratio_entries",
+      "value": 21,
+      "unit": "images",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "explicit_intrinsic_entries",
+      "value": 12,
+      "unit": "images",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "website_unit_tests",
+      "value": 60,
+      "unit": "tests",
+      "scope": "checkpoint",
+      "semantics": "delta",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "qualification_unit_tests",
+      "value": 23,
+      "unit": "tests",
+      "scope": "checkpoint",
+      "semantics": "delta",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "browser_viewer_checks",
+      "value": 216,
+      "unit": "embedded_and_expanded_observations",
+      "scope": "checkpoint",
+      "semantics": "delta",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "focused_qualification_renderings",
+      "value": 27,
+      "unit": "renderings",
+      "scope": "checkpoint",
+      "semantics": "delta",
+      "observed_at": "completion",
+      "reset_boundary": null
+    }
+  ],
+  "measurement_note": "216 browser observations are 18 figures x 3 engines x 2 viewports, each checking embedded and expanded states. The 27 focused qualification renderings are Chromium, Firefox and WebKit across desktop, mobile and no-JS profiles on /, /installation/evolution-atlas/ and /history/chronology/ with axe enabled. The repository audit checked 211 published site images, the generated-site link check found 0 issues across 6,628 internal references, and REUSE lint reported 2,795 of 2,795 files with copyright and licensing information.",
+  "private_evidence": "Temporary verification screenshots and qualification artifacts stay outside Git; only the website code, manifest metadata, tests, documentation and this receipt are published."
+}

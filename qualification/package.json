@@ -5,6 +5,7 @@
   "description": "Cross-engine visual and accessibility qualification harness for the DeskMate reference site and other project interfaces",
   "scripts": {
     "test": "node --test test/*.test.cjs",
+    "test:browser": "node --test test/browser/*.test.cjs",
     "qualify": "node cli.cjs"
   },
   "devDependencies": {

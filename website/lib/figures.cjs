@@ -4,11 +4,104 @@ const fs = require("node:fs");
 const path = require("node:path");
 const manifestPath = path.join(__dirname, "..", "reference-images.json");
 const assetRoot = path.join(__dirname, "..", "src", "assets", "reference");
+const RATIO_PATTERN = /^([1-9]\d*):([1-9]\d*)$/;
+const SMOOTH_ORIGINS = new Set([
+  "historical-advertising-excerpt",
+  "synthetic-project-illustration",
+  "publisher-distributed-illustration",
+]);
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, (c) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   }[c]));
+}
+function parseRatio(value, label, id) {
+  const match = typeof value === "string" ? RATIO_PATTERN.exec(value) : null;
+  if (!match) throw new Error("Invalid " + label + " for illustrated-reference entry " + id);
+  const width = Number(match[1]);
+  const height = Number(match[2]);
+  if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width <= 0 || height <= 0)
+    throw new Error("Invalid " + label + " for illustrated-reference entry " + id);
+  return { width, height };
+}
+function gcd(left, right) {
+  let a = left, b = right;
+  while (b) [a, b] = [b, a % b];
+  return a;
+}
+function reducedRatio(width, height) {
+  const divisor = gcd(width, height);
+  return { width: width / divisor, height: height / divisor };
+}
+/**
+ * Separate stored pixel dimensions from intended historical display proportions.
+ * A manifest entry may declare `display_aspect_ratio: "4:3"` (with an optional
+ * consistent `pixel_aspect_ratio`) for non-square-pixel graphics and text modes,
+ * or `display_aspect_ratio: "intrinsic"` for cropped captures, illustrations
+ * and historical excerpts. Omitting it uses the stored proportions (square VGA
+ * controls and other natural images).
+ */
+function displayFor(item) {
+  if (!Number.isInteger(item.width) || !Number.isInteger(item.height) ||
+      item.width <= 0 || item.height <= 0)
+    throw new Error("Invalid illustrated-reference entry " + item.id);
+  const pixelAspect = item.pixel_aspect_ratio === undefined
+    ? null : parseRatio(item.pixel_aspect_ratio, "pixel aspect ratio", item.id);
+  const explicitIntrinsic = item.display_aspect_ratio === "intrinsic";
+  let declared = null;
+  if (item.display_aspect_ratio !== undefined && !explicitIntrinsic)
+    declared = parseRatio(item.display_aspect_ratio, "display aspect ratio", item.id);
+  if (explicitIntrinsic && pixelAspect && pixelAspect.width !== pixelAspect.height)
+    throw new Error("Intrinsic display aspect ratio conflicts with non-square pixels for " +
+      "illustrated-reference entry " + item.id);
+  if (declared && pixelAspect) {
+    const derived = (item.width * pixelAspect.width) / (item.height * pixelAspect.height);
+    const expected = declared.width / declared.height;
+    if (Math.abs(derived - expected) > 1e-9 * Math.max(1, expected))
+      throw new Error("Inconsistent display and pixel aspect ratios for illustrated-reference entry " +
+        item.id);
+  }
+  let display = declared;
+  if (!display && pixelAspect && pixelAspect.width !== pixelAspect.height) {
+    const derived = reducedRatio(item.width * pixelAspect.width,
+      item.height * pixelAspect.height);
+    display = { width: derived.width, height: derived.height };
+  }
+  const aspect = display
+    ? reducedRatio(display.width, display.height)
+    : reducedRatio(item.width, item.height);
+  const smooth = SMOOTH_ORIGINS.has(item.origin);
+  return {
+    aspectWidth: aspect.width,
+    aspectHeight: aspect.height,
+    displayAspectRatio: display ? aspect.width + ":" + aspect.height : null,
+    pixelAspectRatio: pixelAspect
+      ? pixelAspect.width + ":" + pixelAspect.height : null,
+    cssAspectRatio: display ? aspect.width + " / " + aspect.height : null,
+    pixelated: !smooth,
+    viewerTitle: item.origin === "historical-advertising-excerpt"
+      ? "Historical excerpt viewer"
+      : smooth ? "Illustration viewer" : "Screenshot viewer",
+    viewerKind: item.origin === "historical-advertising-excerpt"
+      ? "historical excerpt" : smooth ? "illustration" : "screenshot",
+  };
+}
+function aspectStyle(display) {
+  return display.cssAspectRatio
+    ? ' style="--figure-aspect-ratio: ' + display.cssAspectRatio + '"' : "";
+}
+function viewerAttributes(item, url, display = displayFor(item)) {
+  return ' data-figure-viewer data-figure-id="' + escapeHtml(item.id) +
+    '" data-original="' + escapeHtml(url) +
+    '" data-original-width="' + item.width +
+    '" data-original-height="' + item.height +
+    '" data-aspect-w="' + display.aspectWidth +
+    '" data-aspect-h="' + display.aspectHeight +
+    '" data-rendering="' + (display.pixelated ? "pixelated" : "smooth") +
+    '" data-viewer-title="' + escapeHtml(display.viewerTitle) +
+    '"' + (display.displayAspectRatio
+      ? ' data-display-ratio="' + escapeHtml(display.displayAspectRatio) + '"' : "");
 }
 function readFigures() {
   if (!fs.existsSync(manifestPath)) return [];
@@ -39,22 +132,26 @@ function renderFigureSet(items, siteUrl, assets = assetRoot) {
   const figures = items.map((item) => {
     if (!/^[a-z0-9][a-z0-9_.\/-]*\.png$/.test(item.path) ||
         item.path.split("/").includes("..") ||
-        !Number.isInteger(item.width) || !Number.isInteger(item.height) ||
-        item.width <= 0 || item.height <= 0 ||
         typeof item.alt !== "string" || !item.alt.trim() ||
         typeof item.caption !== "string" || !item.caption.trim() ||
         (item.loading !== undefined && !["lazy", "eager"].includes(item.loading)))
       throw new Error("Invalid illustrated-reference entry " + item.id);
+    const display = displayFor(item);
     const filename = path.join(assets, item.path);
     if (!fs.existsSync(filename))
       throw new Error("Missing approved illustrated-reference PNG " + item.path);
     const url = siteUrl("/assets/reference/" + item.path);
-    const label = item.origin === "historical-advertising-excerpt"
-      ? "View full-size historical excerpt" : "View full-size screenshot";
-    const className = item.origin === "historical-advertising-excerpt"
-      ? "reference-figure reference-figure-historical" : "reference-figure";
-    return '<figure class="' + className + '">' +
-      '<a href="' + escapeHtml(url) + '" aria-label="' + label + '">' +
+    const historical = item.origin === "historical-advertising-excerpt";
+    const illustration = SMOOTH_ORIGINS.has(item.origin) && !historical;
+    const label = "Open " + display.viewerKind + " in image viewer: " + item.alt;
+    const className = "reference-figure" +
+      (historical ? " reference-figure-historical"
+        : illustration ? " reference-figure-illustration" : "");
+    return '<figure class="' + className + '" data-figure-id="' + escapeHtml(item.id) + '"' +
+      aspectStyle(display) + '>' +
+      '<a class="reference-figure-open" href="' + escapeHtml(url) + '"' +
+      viewerAttributes(item, url, display) +
+      ' aria-label="' + escapeHtml(label) + '">' +
       '<img src="' + escapeHtml(url) + '" alt="' + escapeHtml(item.alt) +
       '" width="' + item.width + '" height="' + item.height +
       '" loading="' + (item.loading ?? "lazy") + '" decoding="async"></a>' +
@@ -103,4 +200,7 @@ function injectFigures(tokens, pageId, items, siteUrl, assets = assetRoot) {
     );
   }
 }
-module.exports = { escapeHtml, readFigures, figureCredit, renderFigureSet, injectFigures };
+module.exports = {
+  escapeHtml, readFigures, figureCredit, renderFigureSet, injectFigures,
+  displayFor, aspectStyle, viewerAttributes,
+};

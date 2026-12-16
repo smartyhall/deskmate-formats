@@ -32,6 +32,21 @@ The initial supplemental receipt contract (schema version 1) includes:
 
 ## Receipts
 
+- [Documentary aspect ratio viewer completion](freebuff-documentary-aspect-viewer-001-20261216-completion.json)
+  — completion receipt for the reference website documentary screenshot display
+  correction. The manifest audit classified all 211 entries: 21 non-square-pixel
+  full-screen captures (640 × 200, 640 × 225 and 720 × 400) carry explicit 4:3
+  display metadata with consistent pixel aspect ratios; eight crops, three
+  historical advertising excerpts and one synthetic illustration record
+  intrinsic proportions; 178 square-pixel 640 × 480 captures keep natural
+  proportions. The accessible image viewer was verified for 18 figures in
+  embedded and expanded states across Chromium, Firefox and WebKit at desktop
+  and mobile viewports, with explicit original open and download links and
+  unchanged source hashes. Website tests (60), qualification unit tests (23),
+  repository audit, generated-site links, REUSE lint and 27 focused qualification
+  renderings with axe all passed. No emulator or native application session ran;
+  model, token, credit and allowance figures remain unknown and absent rather
+  than inferred.
 - [Expanded selective CI qualification startup](freebuff-ci-opt-006-20261215-startup.json)
   and [completion](freebuff-ci-opt-006-20261215-completion.json) — receipts for the
   [CI-OPT-006 campaign](../../research/ci-opt-006-expanded-selective-qualification-20261215.md).

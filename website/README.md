@@ -123,6 +123,34 @@ On systems where `python3` is not the command name, invoke
 `scripts/vendor_bootstra.py` with your Python 3 interpreter before the
 Eleventy build.
 
+## Documentary figures and the image viewer
+
+Manifest `width` and `height` are stored PNG pixels. Optional
+`display_aspect_ratio` and matching `pixel_aspect_ratio` fields record intended
+historical display proportions for non-square-pixel full-screen modes, while
+`"intrinsic"` records natural proportions for crops, illustrations and
+historical advertising excerpts. An omitted field uses the stored proportions
+for square-pixel controls such as 640 × 480 VGA captures.
+
+Figures open a lightweight accessible dialog that fits the image to the
+viewport without cropping and keeps intended proportions and pixel rendering.
+The dialog repeats captions, attribution, provenance and rights notes, and
+provides separate explicit links to open or download the original unmodified
+PNG. The figure link itself keeps the original URL, so browsers without
+JavaScript can still open the original file directly. Do not add a global 4:3
+rule for figures; set explicit metadata instead.
+
+Browser regression coverage for embedded and expanded views, non-square-pixel
+modes, cropped captures, 640 × 480 controls and historical excerpts runs in the
+qualification harness across Chromium, Firefox and WebKit at desktop and mobile
+viewports:
+
+    cd qualification
+    npm run test:browser
+
+Build the site first with `npm run build`, then install the qualification
+dependencies and browsers as described in `qualification/README.md`.
+
 ## Editorial style for the public website
 
 Use the **Oxford (serial) comma** in public-facing articles, historical
