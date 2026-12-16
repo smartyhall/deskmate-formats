@@ -32,6 +32,24 @@ The initial supplemental receipt contract (schema version 1) includes:
 
 ## Receipts
 
+- [Laboratory storage consolidation and reclamation completion](freebuff-laboratory-storage-consolidation-and-reclamation-20261216-completion.json)
+  — completion receipt for actual lab storage housekeeping on the Windows lab
+  volume. Initial free space was 86,000,676,864 bytes (80.09 GiB) and final
+  free space was 141,175,828,480 bytes (131.48 GiB), a measured increase of
+  55,175,151,616 bytes (51.39 GiB). Four restore-test working/extraction disks
+  were removed after archive or checkpoint verification, three unique Win98
+  continuation disks were compressed to verified 7z archives (full extracted
+  SHA-256 matched each original before expanded removal), 305 disposable
+  54,525,952-byte machine working images were removed, 101 merged clean
+  worktrees were removed after moving 18 unusual ignored `local-results`
+  directories (1.22 GiB) byte-exact into private storage, and 2,947
+  private-evidence build/cache directories (1.87 GiB) were removed. Original
+  media, sealed baselines, authoritative checkpoints, unmerged/ambiguous
+  resources and the primary checkout were retained. Added reusable classified
+  inventory/apply tooling, synthetic tests (5 new; 15 focused tests passed),
+  lifecycle guidance and campaign-closeout updates; Ruff and REUSE lint passed.
+  Zero emulator launches and zero reservations occurred; model, token, credit
+  and allowance figures remain unknown and absent rather than inferred.
 - [Documentary aspect ratio viewer completion](freebuff-documentary-aspect-viewer-001-20261216-completion.json)
   — completion receipt for the reference website documentary screenshot display
   correction. The manifest audit classified all 211 entries: 21 non-square-pixel

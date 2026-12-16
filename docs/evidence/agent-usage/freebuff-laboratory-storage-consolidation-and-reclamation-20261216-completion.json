@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff coding agent (desktop client, local filesystem and shell tools)",
+  "campaign_id": "laboratory-storage-consolidation-and-reclamation",
+  "checkpoint": "completion",
+  "observed_at_utc": "2026-12-16T12:46:00Z",
+  "observed_at_note": "UTC host clock read after all cleanup steps and before the completion receipt was written.",
+  "git_revision": "2326e1c4dda4b4a53e35357f8ba13fd50501479d",
+  "git_revision_note": "Base revision before this campaign's documentation, tooling and tests were committed. This receipt is committed in the same change it describes, so it cannot contain that change's own commit identifier.",
+  "execution_mode": "existing campaign worktree on branch freebuff/laboratory-storage-consolidation-and-reclamation; local inventory, verified filesystem cleanup, private journaling, synthetic tests, Ruff and REUSE checks only; no emulator launch, reservation or native session; nothing merged or pushed from the agent side",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools; recorded as unknown rather than inferred.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "Python 3.13.17 on Windows; 7-Zip; git; df -B1; unittest; Ruff; reuse lint",
+    "detail": "Private cleanup journal, Win98 archive verification receipts, preserved-local-results manifest and machine inventory were collected locally; only aggregate sanitised findings are published."
+  },
+  "coverage": "Full laboratory storage consolidation on the lab Windows C: volume. Initial free space 86,000,676,864 bytes (80.09 GiB); final free space 141,175,828,480 bytes (131.48 GiB); measured net increase 55,175,151,616 bytes (51.39 GiB). Removed 4 restore-test working/extraction disks, archived and verified 3 unique restore-test continuation disks, removed 305 disposable 54,525,952-byte machine working images, removed 101 merged clean worktrees after preserving 18 local-results directories (1.22 GiB) in private storage, and removed 2,947 private-evidence build/cache directories (1.87 GiB). Retained original media, baselines, authoritative checkpoints, unmerged/ambiguous resources and the primary checkout.",
+  "attribution_limits": "One host and worktree. Duplicate restore-test working disks were compared using seven dispersed 2 MiB samples per 4 GiB image plus source receipts, not full-disk hashes; this is a bounded comparison and is reported as such. Unique continuation disks were verified by 7z archive test and full extracted-member SHA-256 against the original full-disk digest. Free-space growth includes cluster-allocation effects and external lab activity; logical category totals are kept separately. Three compressed archives and preserved local-results remain in private storage. Token, credit, model and allowance figures were not observable and are absent rather than inferred.",
+  "status": "completion checkpoint written on the campaign branch; local checks passed; hosted CI and independent review remain; not merged",
+  "measurements": [
+    {"name": "initial_lab_volume_free_bytes", "value": 86000676864, "unit": "bytes", "scope": "lab-volume", "semantics": "absolute", "observed_at": "before cleanup", "reset_boundary": null},
+    {"name": "final_lab_volume_free_bytes", "value": 141175828480, "unit": "bytes", "scope": "lab-volume", "semantics": "absolute", "observed_at": "completion", "reset_boundary": null},
+    {"name": "net_lab_volume_free_increase_bytes", "value": 55175151616, "unit": "bytes", "scope": "lab-volume", "semantics": "delta", "observed_at": "completion", "reset_boundary": null},
+    {"name": "restore_test_roundtrip_extraction_disks_removed", "value": 1, "unit": "disks", "scope": "campaign", "semantics": "delta", "observed_at": "completion", "reset_boundary": null},
+    {"name": "restore_test_duplicate_working_disks_removed", "value": 3, "unit": "disks", "scope": "campaign", "semantics": "delta", "observed_at": "completion", "reset_boundary": null},
+    {"name": "restore_test_unique_disks_archived_and_expanded_removed", "value": 3, "unit": "disks", "scope": "campaign", "semantics": "delta", "observed_at": "completion", "reset_boundary": null},
+    {"name": "machine_working_disks_removed", "value": 305, "unit": "disks", "scope": "campaign", "semantics": "delta", "observed_at": "completion", "reset_boundary": null},
+    {"name": "merged_clean_worktrees_removed", "value": 101, "unit": "worktrees", "scope": "campaign", "semantics": "delta", "observed_at": "completion", "reset_boundary": null},
+    {"name": "local_results_directories_preserved", "value": 18, "unit": "directories", "scope": "campaign", "semantics": "delta", "observed_at": "completion", "reset_boundary": null},
+    {"name": "private_evidence_cache_directories_removed", "value": 2947, "unit": "directories", "scope": "campaign", "semantics": "delta", "observed_at": "completion", "reset_boundary": null},
+    {"name": "focused_tests_passing", "value": 15, "unit": "tests", "scope": "campaign", "semantics": "absolute", "observed_at": "completion", "reset_boundary": null},
+    {"name": "emulator_launches", "value": 0, "unit": "launches", "scope": "campaign", "semantics": "delta", "observed_at": "completion", "reset_boundary": null}
+  ],
+  "measurement_note": "Free-space metrics are host-volume resource observations, not provider usage. Logical file-length sums by category are published in docs/evidence/lab-maintenance-003.json and differ from measured free space because of cluster allocation and 1.22 GiB of moved-but-retained local-results. Token, credit, model and allowance figures are unknown and absent.",
+  "private_evidence": "Exact private paths, inventories, cleanup plans, cleanup journal, archives and preserved local-results remain outside Git. This receipt publishes only aggregate counts, sanitised digests and dispositions."
+}
