@@ -36,20 +36,27 @@ The initial supplemental receipt contract (schema version 1) includes:
   — completion receipt for actual lab storage housekeeping on the Windows lab
   volume. Initial free space was 86,000,676,864 bytes (80.09 GiB) and final
   free space was 141,175,828,480 bytes (131.48 GiB), a measured increase of
-  55,175,151,616 bytes (51.39 GiB). Four restore-test working/extraction disks
-  were removed after archive or checkpoint verification, three unique Win98
-  continuation disks were compressed to verified 7z archives (full extracted
-  SHA-256 matched each original before expanded removal), 305 disposable
-  54,525,952-byte machine working images were removed, 101 merged clean
-  worktrees were removed after moving 18 unusual ignored `local-results`
-  directories (1.22 GiB) byte-exact into private storage, and 2,947
-  private-evidence build/cache directories (1.87 GiB) were removed. Original
-  media, sealed baselines, authoritative checkpoints, unmerged/ambiguous
-  resources and the primary checkout were retained. Added reusable classified
-  inventory/apply tooling, synthetic tests (5 new; 15 focused tests passed),
-  lifecycle guidance and campaign-closeout updates; Ruff and REUSE lint passed.
-  Zero emulator launches and zero reservations occurred; model, token, credit
-  and allowance figures remain unknown and absent rather than inferred.
+  55,175,151,616 bytes (51.39 GiB). One restore-test round-trip extraction disk
+  was removed after archive verification; three restore-test working disks
+  duplicating checkpoints were removed after bounded sampled comparisons (seven
+  dispersed 2 MiB segments per 4 GiB image plus source receipts, not full-disk
+  hashes); three unique Win98 continuation disks were compressed to verified 7z
+  archives (full extracted-member SHA-256 matched each original before expanded
+  removal); 305 disposable 54,525,952-byte machine working images were removed;
+  101 merged clean worktrees were removed after moving 18 unusual ignored
+  `local-results` directories (1.22 GiB) into private storage and checking
+  their file counts and total bytes (not full content hashes); and 2,947
+  private-evidence build/cache directories (1.87 GiB) were removed. Gross
+  removed logical bytes were 55,928,381,130; after retained archive bytes and
+  relocated `local-results`, the net logical total was 53,999,184,338 bytes
+  (50.29 GiB), with the 1,175,967,278-byte difference from measured free space
+  not isolated. Original media, sealed baselines, authoritative checkpoints,
+  unmerged/ambiguous resources and the primary checkout were retained. Added
+  reusable classified inventory/apply tooling, synthetic tests (13 new; 23
+  focused tests passed), lifecycle guidance and campaign-closeout updates; Ruff
+  and REUSE lint passed. Zero emulator launches and zero reservations occurred;
+  model, token, credit and allowance figures remain unknown and absent rather
+  than inferred.
 - [Documentary aspect ratio viewer completion](freebuff-documentary-aspect-viewer-001-20261216-completion.json)
   — completion receipt for the reference website documentary screenshot display
   correction. The manifest audit classified all 211 entries: 21 non-square-pixel

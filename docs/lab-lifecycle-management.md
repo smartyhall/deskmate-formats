@@ -55,15 +55,23 @@ python tools/lab_housekeeping.py apply <private-plan.json> \
   --seven-zip <path-to-7z> --apply
 ```
 
-Inventory mode is read-only. It accepts explicit roots only, skips reparse
-points and symlinks as boundaries, classifies files into lifecycle categories
-and can confirm duplicate candidates by file content hash within a byte budget.
+Inventory mode is read-only. It accepts explicit roots only, deduplicates
+overlapping roots, skips reparse points and symlinks as boundaries, classifies
+files into lifecycle categories and can confirm duplicate candidates by file
+content hash within a byte budget; failed attempts still consume budget.
 Apply mode refuses paths outside `--allow-root`, refuses root deletion and
 reparse points, checks `expected_bytes` and `expected_sha256`, verifies ZIP or
-7z archives before removing expanded files, and checks that a worktree is
-registered, unlocked, clean and merged before removal. A worktree with unusual
-ignored files is refused unless the plan sets `allow_unusual_ignored` after
-those files were preserved.
+7z archive integrity and confirms archive member content matches the expanded
+file or tree before removal, and rejects plans whose removal targets would
+delete a required recovery archive. For a multi-member archive removing one
+file, set `archive.member` to the relevant member name. It checks that a
+worktree is registered, unlocked, clean and merged into an integration base
+before removal; if no default integration branch exists, the plan must provide
+`base`. Git subprocesses ignore inherited repository-location environment
+variables. Apply mode measures free space on the target filesystem, validates
+the journal before deleting anything, and records intent and completion (or
+failure) rows. A worktree with unusual ignored files is refused unless the plan
+sets `allow_unusual_ignored` after those files were preserved.
 
 ## Routine campaign closeout
 

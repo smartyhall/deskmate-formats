@@ -29,6 +29,12 @@ REGENERABLE_PREFIXES = (
     "build/", "dist/", "website/_site/", "website/node_modules/", "qualification/node_modules/",
     "website/src/assets/vendor/", "src/deskmate_formats.egg-info/", ".review/",
 )
+GIT_REPOSITORY_ENV = {
+    "GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_INDEX_FILE",
+    "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_NAMESPACE",
+    "GIT_PREFIX", "GIT_SUPER_PREFIX", "GIT_CEILING_DIRECTORIES", "GIT_GRAFT_FILE",
+    "GIT_SHALLOW_FILE",
+}
 
 
 def classify(path):
@@ -87,40 +93,59 @@ def _allocated_summary(files):
 
 def inventory(roots, allocation, min_duplicate_bytes=1 << 20, hash_duplicates=False, hash_budget=0):
     """Scan explicit roots, classify files, and optionally confirm duplicates by SHA-256."""
-    roots = [Path(os.path.abspath(str(root))) for root in roots]
-    if not roots:
+    explicit = []
+    seen_roots = set()
+    for root in roots:
+        candidate = Path(os.path.abspath(str(root)))
+        key = _norm(candidate)
+        if key not in seen_roots:
+            seen_roots.add(key)
+            explicit.append(candidate)
+    if not explicit:
         raise ValueError("At least one explicit root is required")
-    files, gaps, directories = [], [], 0
+    # Skip nested roots already covered by an explicit ancestor root.
+    roots = [
+        root for root in explicit
+        if not any(_norm(root) != _norm(other) and _is_within(root, [other]) for other in explicit)
+    ]
+    files, gaps, directories, seen_files = [], [], 0, set()
     for root in roots:
         report = storage.scan(root, allocation)
         directories += report["directories"]
         for gap in report["gaps"]:
             gaps.append({"root": str(root), "path": gap["path"], "reason": gap["reason"]})
         for row in report["files"]:
+            key = _norm(row["path"])
+            if key in seen_files:
+                continue
+            seen_files.add(key)
             files.append({**row, "category": classify(row["path"])})
     groups = {}
     for row in files:
         if row["logical_bytes"] >= min_duplicate_bytes:
             groups.setdefault(row["logical_bytes"], []).append(row)
     candidates = [rows for rows in groups.values() if len(rows) > 1]
-    confirmed, unhashed, budget = [], 0, hash_budget
+    confirmed, unhashed_groups, budget = [], 0, hash_budget
     for rows in candidates:
         if not hash_duplicates:
-            unhashed += 1
+            unhashed_groups += 1
             continue
+        complete = True
         by_hash = {}
         for row in rows:
             if hash_budget and row["logical_bytes"] > budget:
-                unhashed += 1
-                continue
-            try:
-                digest = storage.bounded_hash(Path(row["path"]), row["logical_bytes"])["sha256"]
-            except (OSError, ValueError):
-                unhashed += 1
+                complete = False
                 continue
             if hash_budget:
                 budget -= row["logical_bytes"]
+            try:
+                digest = storage.bounded_hash(Path(row["path"]), row["logical_bytes"])["sha256"]
+            except (OSError, ValueError):
+                complete = False
+                continue
             by_hash.setdefault(digest, []).append(row["path"])
+        if not complete:
+            unhashed_groups += 1
         for digest, paths in by_hash.items():
             if len(paths) > 1:
                 confirmed.append({"sha256": digest, "logical_bytes": rows[0]["logical_bytes"],
@@ -137,7 +162,7 @@ def inventory(roots, allocation, min_duplicate_bytes=1 << 20, hash_duplicates=Fa
         "roots": [str(root) for root in roots], "files": files, "directories": directories,
         "gaps": gaps, "candidates_by_size": candidates,
         "confirmed_duplicates_by_content": confirmed,
-        "unhashed_candidate_groups": unhashed,
+        "unhashed_candidate_groups": unhashed_groups,
     }
     summary = {
         "schema": SCHEMA, "generated_at": catalog["generated_at"], "roots": len(roots),
@@ -146,7 +171,7 @@ def inventory(roots, allocation, min_duplicate_bytes=1 << 20, hash_duplicates=Fa
         **_allocated_summary(files), "categories": dict(sorted(categories.items())),
         "gaps": len(gaps), "duplicate_candidate_groups_by_size": len(candidates),
         "confirmed_duplicate_groups_by_sha256": len(confirmed),
-        "unhashed_candidate_groups": unhashed,
+        "unhashed_candidate_groups": unhashed_groups,
         "hash_budget_bytes": hash_budget,
     }
     return catalog, summary
@@ -157,8 +182,65 @@ def _file_sha256(path):
     return storage.bounded_hash(Path(path), size)["sha256"]
 
 
-def verify_archive(archive, expected_sha256=None, seven_zip=None):
-    """Verify archive checksum and member integrity before deleting an expanded copy."""
+def _seven_zip_path(seven_zip):
+    executable = seven_zip or os.environ.get("SEVEN_ZIP")
+    if not executable:
+        raise ValueError("7z archive verification requires --seven-zip or SEVEN_ZIP")
+    return executable
+
+
+def _zip_members(archive):
+    members = []
+    with zipfile.ZipFile(archive) as bundle:
+        bad = bundle.testzip()
+        if bad is not None:
+            raise ValueError(f"ZIP member failed integrity check: {bad}")
+        for info in bundle.infolist():
+            if info.is_dir():
+                continue
+            digest = hashlib.sha256()
+            with bundle.open(info) as stream:
+                for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                    digest.update(chunk)
+            members.append((info.filename, info.file_size, digest.hexdigest()))
+    return members
+
+
+def _seven_zip_members(archive, seven_zip=None):
+    executable = _seven_zip_path(seven_zip)
+    test = subprocess.run([executable, "t", "-bd", str(archive)], capture_output=True, text=True)
+    if test.returncode != 0:
+        raise ValueError(f"7z integrity test failed for {archive}: {test.stdout[-200:]}")
+    listing = subprocess.run([executable, "l", "-slt", "-ba", str(archive)], capture_output=True, text=True)
+    if listing.returncode != 0:
+        raise ValueError(f"7z listing failed for {archive}: {listing.stderr[-200:]}")
+    names, current = [], {}
+    for line in [*listing.stdout.splitlines(), ""]:
+        if not line.strip():
+            if current.get("Path") and current.get("Folder") != "+":
+                names.append(current["Path"])
+            current = {}
+        elif " = " in line:
+            key, value = line.split(" = ", 1)
+            current[key.strip()] = value.strip()
+    members = []
+    for name in names:
+        process = subprocess.Popen(
+            [executable, "x", "-so", "-bd", str(archive), name],
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        )
+        digest, size = hashlib.sha256(), 0
+        for chunk in iter(lambda: process.stdout.read(1024 * 1024), b""):
+            digest.update(chunk)
+            size += len(chunk)
+        error = process.stderr.read()
+        if process.wait() != 0:
+            raise ValueError(f"7z extraction failed for {archive} member {name}: {error[-200:]!r}")
+        members.append((name, size, digest.hexdigest()))
+    return members
+
+
+def _verify_archive(archive, expected_sha256=None, seven_zip=None):
     archive = Path(os.path.abspath(str(archive)))
     storage.validate_path(archive)
     if not stat.S_ISREG(os.lstat(storage.native_path(archive)).st_mode):
@@ -168,29 +250,76 @@ def verify_archive(archive, expected_sha256=None, seven_zip=None):
         raise ValueError(f"Archive SHA-256 mismatch: {archive}")
     suffix = archive.suffix.lower()
     if suffix == ".zip":
-        with zipfile.ZipFile(archive) as bundle:
-            bad = bundle.testzip()
-            if bad is not None:
-                raise ValueError(f"ZIP member failed integrity check: {bad}")
+        members = _zip_members(archive)
     elif suffix == ".7z":
-        executable = seven_zip or os.environ.get("SEVEN_ZIP")
-        if not executable:
-            raise ValueError("7z archive verification requires --seven-zip or SEVEN_ZIP")
-        result = subprocess.run([executable, "t", "-bd", str(archive)], capture_output=True, text=True)
-        if result.returncode != 0:
-            raise ValueError(f"7z integrity test failed for {archive}: {result.stdout[-200:]}")
+        members = _seven_zip_members(archive, seven_zip)
     else:
         raise ValueError(f"Unsupported archive type for verification: {archive}")
-    return digest
+    return digest, members
+
+
+def verify_archive(archive, expected_sha256=None, seven_zip=None):
+    """Verify archive checksum and member integrity before deleting an expanded copy."""
+    return _verify_archive(archive, expected_sha256, seven_zip)[0]
+
+
+def _normal_member_name(name):
+    return name.replace("\\", "/").lstrip("/").removeprefix("./")
+
+
+def _verify_file_correspondence(file_path, members, archive_spec):
+    path = Path(file_path)
+    digest = _file_sha256(path)
+    size = os.stat(storage.native_path(path)).st_size
+    expected_member = archive_spec.get("member_sha256")
+    if expected_member and digest.lower() != expected_member.lower():
+        raise ValueError(f"Archive member SHA-256 does not match expanded file: {path}")
+    requested = archive_spec.get("member")
+    normalized = [_normal_member_name(name) for name, _, _ in members]
+    if requested:
+        wanted = _normal_member_name(str(requested))
+        matches = [member for member, name in zip(members, normalized) if name == wanted]
+        if len(matches) != 1:
+            raise ValueError(f"Archive member not found: {requested}")
+        chosen = matches[0]
+    else:
+        basename = path.name
+        matches = [member for member, name in zip(members, normalized) if name.rsplit("/", 1)[-1] == basename]
+        if len(matches) == 1:
+            chosen = matches[0]
+        elif len(members) == 1:
+            chosen = members[0]
+        else:
+            raise ValueError(f"Archive has multiple members; set archive member for {path}")
+    name, member_size, member_digest = chosen
+    if member_size != size or member_digest.lower() != digest.lower():
+        raise ValueError(f"Archive member does not match expanded file: {path} ({name})")
+
+
+def _verify_tree_correspondence(tree_files, members):
+    normalized = [(_normal_member_name(name), size, digest) for name, size, digest in members]
+    for relative, file_path in tree_files.items():
+        candidates = [
+            item for item in normalized
+            if item[0] == relative or item[0].endswith("/" + relative)
+        ]
+        if len(candidates) != 1:
+            raise ValueError(f"Archive member missing or ambiguous for expanded file: {relative}")
+        name, member_size, member_digest = candidates[0]
+        digest = _file_sha256(file_path)
+        size = os.stat(storage.native_path(file_path)).st_size
+        if member_size != size or member_digest.lower() != digest.lower():
+            raise ValueError(f"Archive member does not match expanded file: {file_path} ({name})")
 
 
 def _boundary(path):
     return storage.is_boundary(os.lstat(storage.native_path(path)))
 
 
-def _measure_tree(path):
-    total, count = 0, 0
-    pending = [str(path)]
+def _tree_files(path):
+    total, files = 0, {}
+    root = str(path)
+    pending = [root]
     while pending:
         current = pending.pop()
         if _boundary(current):
@@ -204,8 +333,14 @@ def _measure_tree(path):
                     pending.append(child)
                 elif entry.is_file(follow_symlinks=False):
                     total += entry.stat(follow_symlinks=False).st_size
-                    count += 1
-    return total, count
+                    relative = os.path.relpath(child, root).replace("\\", "/")
+                    files[relative] = Path(child)
+    return total, files
+
+
+def _measure_tree(path):
+    total, files = _tree_files(path)
+    return total, len(files)
 
 
 def _unlink(path):
@@ -223,8 +358,18 @@ def _rmtree(path):
     shutil.rmtree(storage.native_path(path), onexc=retry)
 
 
+def _git_environment():
+    env = os.environ.copy()
+    for key in list(env):
+        if key.upper() in GIT_REPOSITORY_ENV:
+            env.pop(key, None)
+    return env
+
+
 def _git(path, *args, check=True):
-    result = subprocess.run(["git", "-C", str(path), *args], capture_output=True, text=True)
+    result = subprocess.run(
+        ["git", "-C", str(path), *args], capture_output=True, text=True, env=_git_environment()
+    )
     if check and result.returncode != 0:
         raise ValueError(result.stderr.strip() or f"git {' '.join(args)} failed")
     return result
@@ -242,7 +387,7 @@ def _default_base(main_root):
     for ref in ("origin/main", "main"):
         if _git(main_root, "rev-parse", "--verify", "--quiet", ref, check=False).returncode == 0:
             return ref
-    return "HEAD"
+    raise ValueError("No default integration branch (origin/main or main); provide an explicit base")
 
 
 def _unusual_ignored(path):
@@ -292,7 +437,11 @@ def check_worktree(path, base=None, allow_unusual_ignored=False):
     if locked:
         raise ValueError(f"Worktree is locked: {path}")
     base = base or _default_base(main_root)
-    if _git(path, "merge-base", "--is-ancestor", "HEAD", base, check=False).returncode != 0:
+    head = _git(path, "rev-parse", "HEAD").stdout.strip()
+    resolved = _git(main_root, "rev-parse", "--verify", "--quiet", f"{base}^{{commit}}", check=False)
+    if resolved.returncode != 0 or not resolved.stdout.strip():
+        raise ValueError(f"Integration base cannot be resolved in repository: {base}")
+    if _git(main_root, "merge-base", "--is-ancestor", head, resolved.stdout.strip(), check=False).returncode != 0:
         raise ValueError(f"Worktree branch is not merged into {base}: {path}")
     unusual = _unusual_ignored(path)
     if unusual and not allow_unusual_ignored:
@@ -331,23 +480,27 @@ def _prepare(action, allowed_roots, seven_zip):
             archive_path = Path(os.path.abspath(str(archive["path"])))
             if not _is_within(archive_path, allowed_roots):
                 raise ValueError(f"Archive outside allowed roots: {archive_path}")
-            archive_sha = verify_archive(archive_path, archive.get("sha256"), seven_zip)
+            archive_sha, members = _verify_archive(archive_path, archive.get("sha256"), seven_zip)
+            _verify_file_correspondence(path, members, archive)
         return {"action": kind, "path": str(path), "bytes": meta.st_size, "archive": archive,
                 "archive_sha256": archive_sha}
     if kind == "remove_tree":
         if not stat.S_ISDIR(meta.st_mode):
             raise ValueError(f"Expected directory: {path}")
-        total, count = _measure_tree(path)
+        total, files = _tree_files(path)
         expected = action.get("expected_bytes")
         if expected is not None and total != int(expected):
             raise ValueError(f"Tree size mismatch for {path}: {total} != {expected}")
         archive = action.get("archive")
+        archive_sha = None
         if archive:
             archive_path = Path(os.path.abspath(str(archive["path"])))
             if not _is_within(archive_path, allowed_roots):
                 raise ValueError(f"Archive outside allowed roots: {archive_path}")
-            verify_archive(archive_path, archive.get("sha256"), seven_zip)
-        return {"action": kind, "path": str(path), "bytes": total, "files": count, "archive": archive}
+            archive_sha, members = _verify_archive(archive_path, archive.get("sha256"), seven_zip)
+            _verify_tree_correspondence(files, members)
+        return {"action": kind, "path": str(path), "bytes": total, "files": len(files),
+                "archive": archive, "archive_sha256": archive_sha}
     if kind == "remove_worktree":
         main_root, base, unusual = check_worktree(
             path, action.get("base"), bool(action.get("allow_unusual_ignored", False))
@@ -359,7 +512,32 @@ def _prepare(action, allowed_roots, seven_zip):
 
 
 def _free_bytes(path):
-    return shutil.disk_usage(str(Path(path).anchor or Path(path))).free
+    return shutil.disk_usage(str(path)).free
+
+
+def _validate_archive_survival(actions):
+    targets, archives = [], []
+    for action in actions:
+        if not isinstance(action, dict):
+            continue
+        kind = action.get("action")
+        if kind in {"remove_file", "remove_tree", "remove_worktree"} and action.get("path"):
+            targets.append(Path(os.path.abspath(str(action["path"]))))
+        archive = action.get("archive")
+        if archive:
+            if not isinstance(archive, dict) or not archive.get("path"):
+                raise ValueError(f"Archive needs a path: {action.get('path')}")
+            archives.append(Path(os.path.abspath(str(archive["path"]))))
+    for archive_path in archives:
+        for target in targets:
+            if _is_within(archive_path, [target]):
+                raise ValueError(f"Required recovery archive would be removed by the plan: {archive_path}")
+
+
+def _journal_write(stream, row):
+    stream.write(json.dumps(row) + "\n")
+    stream.flush()
+    os.fsync(stream.fileno())
 
 
 def run_plan(plan, allowed_roots, apply=False, journal=None, seven_zip=None):
@@ -370,37 +548,63 @@ def run_plan(plan, allowed_roots, apply=False, journal=None, seven_zip=None):
     actions = plan.get("actions") if isinstance(plan, dict) else plan
     if not isinstance(actions, list) or not actions:
         raise ValueError("Plan needs a non-empty actions list")
+    _validate_archive_survival(actions)
     prepared = [_prepare(action, allowed, seven_zip) for action in actions]
     results = []
-    for action, item in zip(actions, prepared):
-        row = {"action": item["action"], "path": item["path"], "bytes": item["bytes"],
-               "status": "validated"}
-        if apply:
-            before = _free_bytes(item["path"])
-            if item["action"] == "remove_file":
-                _unlink(item["path"])
-            elif item["action"] == "remove_tree":
-                storage.validate_path(Path(item["path"]))
-                _rmtree(item["path"])
-            elif item["action"] == "remove_worktree":
-                main_root = item["main_root"]
-                _git(main_root, "worktree", "remove", "--force", item["path"])
-                _git(main_root, "worktree", "prune")
-                if os.path.exists(item["path"]):
-                    raise ValueError(f"Worktree still exists after removal: {item['path']}")
-            row["status"] = "removed"
-            row["free_before"] = before
-            row["free_after"] = _free_bytes(item["path"])
-            row["time"] = datetime.now(UTC).isoformat()
-            if journal:
-                journal_path = Path(journal)
-                journal_path.parent.mkdir(parents=True, exist_ok=True)
-                with journal_path.open("a", encoding="utf-8") as stream:
-                    stream.write(json.dumps({**row, "category": action.get("category"),
-                                             "reason": action.get("reason")}) + "\n")
-        else:
-            row["status"] = "would-remove"
-        results.append(row)
+    journal_stream = None
+    try:
+        if apply and journal:
+            journal_path = Path(os.path.abspath(str(journal)))
+            journal_path.parent.mkdir(parents=True, exist_ok=True)
+            journal_stream = journal_path.open("a", encoding="utf-8")
+        for action, item in zip(actions, prepared):
+            row = {"action": item["action"], "path": item["path"], "bytes": item["bytes"],
+                   "status": "validated"}
+            base = {"action": item["action"], "path": item["path"], "bytes": item["bytes"],
+                    "category": action.get("category"), "reason": action.get("reason")}
+            if "files" in item:
+                base["files"] = item["files"]
+            if apply:
+                if journal_stream:
+                    _journal_write(journal_stream, {
+                        **base, "status": "intent", "time": datetime.now(UTC).isoformat(),
+                    })
+                target_parent = Path(item["path"]).parent
+                before = _free_bytes(target_parent)
+                try:
+                    if item["action"] == "remove_file":
+                        _unlink(item["path"])
+                    elif item["action"] == "remove_tree":
+                        storage.validate_path(Path(item["path"]))
+                        _rmtree(item["path"])
+                    elif item["action"] == "remove_worktree":
+                        main_root = item["main_root"]
+                        _git(main_root, "worktree", "remove", "--force", item["path"])
+                        _git(main_root, "worktree", "prune")
+                        if os.path.exists(item["path"]):
+                            raise ValueError(f"Worktree still exists after removal: {item['path']}")
+                except Exception as exc:
+                    if journal_stream:
+                        _journal_write(journal_stream, {
+                            **base, "status": "failed", "error": str(exc),
+                            "time": datetime.now(UTC).isoformat(),
+                        })
+                    raise
+                row["status"] = "removed"
+                row["free_before"] = before
+                row["free_after"] = _free_bytes(target_parent)
+                row["time"] = datetime.now(UTC).isoformat()
+                if journal_stream:
+                    _journal_write(journal_stream, {
+                        **base, "status": "removed", "free_before": row["free_before"],
+                        "free_after": row["free_after"], "time": row["time"],
+                    })
+            else:
+                row["status"] = "would-remove"
+            results.append(row)
+    finally:
+        if journal_stream:
+            journal_stream.close()
     return results
 
 

@@ -12,7 +12,7 @@
     "final_free_gib": 131.48,
     "net_free_increase_bytes": 55175151616,
     "net_free_increase_gib": 51.39,
-    "note": "Observed free-space increase is authoritative. Logical category sums differ slightly because of cluster allocation and because 1.22 GiB of ignored local-results was moved to private storage rather than freed."
+    "note": "Observed free-space increase is authoritative. Gross removed logical bytes are 55,928,381,130; retained archive bytes (623,453,788) and relocated preserved local-results (1,305,743,004) give a net logical total of 53,999,184,338 bytes (50.29 GiB). The 1,175,967,278-byte difference from measured free space is not isolated; cluster rounding of removed small files and external lab activity may contribute, and neither was measured."
   },
   "categories": [
     {
@@ -29,7 +29,7 @@
       "logical_bytes": 12884852736,
       "gib": 12.0,
       "disposition": "removed; checkpoint receipts and metadata retained",
-      "verification": "identical sizes and matching SHA-256 on seven dispersed 2 MiB sampled segments per 4 GiB image; source receipts retained; bounded comparison limitation recorded"
+      "verification": "bounded sampled comparison: identical sizes and matching SHA-256 on seven dispersed 2 MiB segments per 4 GiB image, plus retained source receipts; not a full-disk hash. Distinct from the full extracted-member SHA-256 verification used for the three unique continuation archives."
     },
     {
       "category": "restore-test-unique-state",
@@ -70,7 +70,7 @@
         "directories": 18,
         "bytes": 1305743004,
         "gib": 1.22,
-        "verification": "moved byte-exact to private storage; file counts and bytes matched with long-path-aware scan; all 18 marked verified"
+        "verification": "moved to private storage; file counts and total bytes compared with long-path-aware scan; all 18 marked verified; individual files were not content-hash verified or content-reviewed"
       }
     },
     {
@@ -86,8 +86,11 @@
     "gross_removed_logical_gib": 52.09,
     "retained_archive_bytes": 623453788,
     "relocated_preserved_local_results_bytes": 1305743004,
+    "net_logical_bytes": 53999184338,
+    "net_logical_gib": 50.29,
     "net_free_increase_bytes": 55175151616,
-    "net_free_increase_gib": 51.39
+    "net_free_increase_gib": 51.39,
+    "unexplained_free_over_net_logical_bytes": 1175967278
   },
   "counts": {
     "machine_image_files_before": 422,
@@ -96,6 +99,14 @@
     "machine_working_images_remaining_gib_approx": 7.37,
     "registered_worktrees_before": 135,
     "registered_worktrees_after": 34,
+    "remaining_worktree_categories": {
+      "main_checkout": 1,
+      "current_campaign_worktree": 1,
+      "detached_verification_checkouts": 12,
+      "unmerged_branch_worktrees_excluding_current": 19,
+      "dirty_merged_antigravity_worktree": 1
+    },
+    "temporary_ci_opt_006_worktrees_within_unmerged": 13,
     "restore_test_expanded_working_disks_removed": 4,
     "restore_test_unique_disks_archived_and_expanded_removed": 3,
     "local_results_directories_preserved": 18,
@@ -110,14 +121,14 @@
     {"consumer": "original media and archives", "approx_gib": 0.61, "reason": "acquired historical media; keep"},
     {"consumer": "tool builds", "approx_gib": 0.45, "reason": "automation and instrumented audio builds retained pending review"},
     {"consumer": "restore-test workspaces", "approx_gib": 0.58, "reason": "three verified 7z archives plus metadata"},
-    {"consumer": "remaining worktrees", "approx_gib": null, "reason": "main checkout, current worktree, 12 detached verification checkouts, 19 unmerged branches, 13 temporary CI qualification worktrees (~0.83 GiB) and one dirty merged antigravity worktree"}
+    {"consumer": "remaining worktrees", "approx_gib": null, "reason": "34 registrations: 1 main checkout, 1 current campaign worktree, 12 detached verification checkouts, 19 other worktrees on branches unmerged into main (6 standing campaign branches and 13 temporary CI qualification worktrees, ~0.83 GiB) and 1 dirty merged antigravity worktree"}
   ],
   "unresolved": [
     "Private-evidence large files (~17.0 GiB; 315 files >=20 MiB) need per-file provenance, duplication and evidence-value review before deletion or compression.",
     "Merged dirty antigravity supervisor_locking_investigation worktree (3,669 status entries) was not removed.",
-    "Nineteen unmerged branches/worktrees and thirteen temporary ci-opt-006 qualification worktrees remain; their working machines were deferred.",
+    "Nineteen registered worktrees on branches unmerged into main remain (six standing campaign branches and thirteen temporary ci-opt-006 qualification worktrees), plus twelve detached verification checkouts; their working machines were deferred.",
     "Atlas, DeskMate 302/303/305, RSX OEM/AOL 13, SDK dialog, print companion, help profile, graphical-input, installer-navigation and application-library machines were kept as installed-state or unresolved resources.",
-    "Preserved local-results (18 directories) were moved and scan-verified but not content-reviewed.",
+    "Preserved local-results (18 directories) were moved to private storage and checked by file count and total bytes; individual files were not content-hash verified or content-reviewed.",
     "restore-tests/00-win98se-stock contains 17 zero-byte files and occupies no measurable space."
   ],
   "verification": {
@@ -125,13 +136,16 @@
     "active_registry_leases": 0,
     "hard_links_used_for_mutable_disks": false,
     "worktree_guard": "merged, tracked-clean and unlocked checked; unusual ignored paths preserved in private storage first",
-    "duplicate_restore_test_check": "seven dispersed 2 MiB samples per 4 GiB image plus receipts; bounded check, not full hash",
-    "unique_restore_test_check": "7z t plus full extracted-member SHA-256 equals original full-disk SHA-256 before expanded deletion"
+    "duplicate_restore_test_check": "bounded sampled comparison: seven dispersed 2 MiB segments per 4 GiB image plus receipts; not a full-disk hash",
+    "unique_restore_test_check": "full SHA-256 archive round-trip: 7z t plus full extracted-member SHA-256 equals original full-disk SHA-256 before expanded deletion",
+    "local_results_check": "file counts and total bytes matched with long-path-aware scan; not a full content-hash comparison"
   },
   "tooling": {
     "tool": "tools/lab_housekeeping.py",
     "tests": "tests/portable/test_lab_housekeeping.py",
-    "focused_tests_passing": 15,
+    "test_count": 13,
+    "focused_tests_passing": 23,
+    "review_corrections": "2026-12-17 tooling and documentation corrections; no live cleanup repeated",
     "focused_test_command": "PYTHONPATH=src python -m unittest tests.portable.test_lab_housekeeping tests.portable.test_lab_storage",
     "ruff": "passed for new tool and tests",
     "reuse_lint": "passed",
