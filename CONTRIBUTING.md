@@ -128,6 +128,38 @@ mutable disks or publish private paths, images or restricted evidence.
 report sanitized totals in the handoff. Use `tools/lab_housekeeping.py` for
 classified inventory and explicit apply-mode cleanup.
 
+### Local verification before push
+
+Operator decision: 2026-12-18. Applies to all producers, including correction
+rounds. Verify the final combined branch diff against the intended base,
+not just the last edit. Before publishing or updating a PR:
+
+- For executable code (including experiment scripts), tooling, packaging,
+  fixtures or test infrastructure, run the complete portable inventory
+  with `python -m unittest discover -s tests/portable -v` in one process.
+  Follow the full path in `.github/workflows/ci.yml` on an available local
+  platform: use a clean environment, build and install the current wheel,
+  check installation and use the workflow dependencies and extras. Do not
+  substitute an editable install, forced source path, focused tests or a
+  reduced CI selection. Include applicable packaging and integration checks.
+- For website or publication changes, run `python tools/check_reference_pages.py`
+  and, in `website/`, install locked dependencies with `npm ci`, then run
+  `npm test` and `npm run build`. Check affected generated pages and links.
+  Apply both sets of requirements when scopes overlap.
+- For every change run `python tools/audit_repository.py`, `python -m reuse lint`,
+  `git diff --check` against the base and applicable static checks, including
+  `python -m ruff check src tests/portable tools` for Python changes.
+
+Fix failures locally and rerun affected checks, including full discovery
+after relevant fixes. Do not weaken tests or identity checks to obtain a pass.
+If time or environment prevents completion, save a recoverable checkpoint
+with the revision, commands, outcomes, log locations and next step. Resume
+before normal PR publication; report genuine blockers rather than using a
+push as the first full test run. This does not prevent required preservation
+of research evidence. Record actual platforms, interpreter versions, skips
+and untested coverage at handoff. Hosted CI still verifies the full configured
+matrix independently; this policy does not require every platform locally.
+
 ### Producer handoff and CI ownership
 
 Operator decision: 2026-11-27. Applies to Codex, Freebuff, delegated agents,
