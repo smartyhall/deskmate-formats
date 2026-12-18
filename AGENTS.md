@@ -74,6 +74,13 @@ the general rules below supplement them, not expand their grants.
   governance or authority, material unresolved regressions, or disputed
   publication boundaries. This does not authorize ChatGPT to merge its own
   work, including delegated work, or enlarge any other agent's authority.
+- Before a PR push (including corrections), follow the
+  [local verification requirements](CONTRIBUTING.md#local-verification-before-push).
+  Run full portable discovery for code, tooling, packaging, fixture or test
+  changes; run full website tests and build for publication changes. Apply
+  both when scopes overlap. Run audit, REUSE and applicable static checks.
+  Fix failures locally; checkpoint unfinished verification for resumption
+  rather than handing it to hosted CI.
 - Producer handoff rather than CI polling (operator decision 2026-11-27):
   after local verification, push the exact checkpoint, open/update the PR,
   confirm expected CI was triggered when observable, and provide the
