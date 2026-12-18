@@ -3,8 +3,8 @@
   "campaign": "application-library-004",
   "recorded": "2026-12-17",
   "publication": {
-    "includes": "archive and media hashes, machine configuration, installer observations, stopped-disk and configuration hashes, installed counts where observed, synthetic input and bundled-content provenance notes, capture inventory counts, selected figure identities, throughput measurements",
-    "excludes": "original archives, rebuilt media, disk images, installed trees, native documents, raw captures, transcripts, driver scripts, baseline manifests, original manuals"
+    "includes": "archive and media hashes, machine configuration, installer observations, stopped-disk and configuration hashes, installed counts where observed, synthetic input and bundled-content provenance notes, capture inventory counts, selected figure identities, throughput measurements, published synthetic fixture paths and hashes",
+    "excludes": "original archives, rebuilt media, disk images, installed trees, native documents not selected as published fixtures, raw captures, transcripts, driver scripts, baseline manifests, original manuals"
   },
   "emulator": {
     "name": "86Box",
@@ -39,8 +39,8 @@
     "keyboard_conventions_observed": [
       "Function-key menu accelerators and mnemonic letters opened menus across the eight qualified sessions: filePro Access menu, RightWriter analysis, Business Graphs data entry, Personal Financial Assistant Finance menus, Outliner Create F4, Home Organizer selector, Macros Options F2, and Thesaurus Edit F3.",
       "Business Graphs accepted synthetic data-grid values before opening the bundled GRFDEMO1.GRF sample.",
-      "Outliner saved a synthetic outline through its Save dialog as C:\\OUTLINER\\LAUNCH.OUT (882 bytes listed in DIR); a later typed LAUNCH opened the bundled LANGUAGE.OUT instead.",
-      "Macro Companion recorded the synthetic macro key Alt+C and description OPEN CALC, producing the listing ALTC OPEN CALC DESKTOP.PDM.",
+      "Outliner saved a synthetic outline through its Save dialog as C:\\OUTLINER\\LAUNCH.OUT (882 bytes); a first relaunch typing only LAUNCH opened the bundled LANGUAGE.OUT, and a later disposable-clone cold reopen using the full filename LAUNCH.OUT displayed the saved synthetic outline.",
+      "Macro Companion recorded the synthetic macro key Alt+C and description OPEN CALC, producing the listing ALTC OPEN CALC DESKTOP.PDM and a 48-byte persisted C:\\DESKMATE\\MACROS.DAT record.",
       "The installed-copy Mavis Beacon attempt terminated with code 5037 before an interactive working screen appeared."
     ],
     "receipts_retained": {
@@ -147,7 +147,18 @@
       "figures_published": 20
     },
     "host_capture_span_total_minutes": 54.0,
-    "comparison": "Campaigns 001, 002, and 003 used different capture cadences, package scopes, and host spans; no speed improvement is claimed."
+    "comparison": "Campaigns 001, 002, and 003 used different capture cadences, package scopes, and host spans; no speed improvement is claimed.",
+    "review_correction_sessions": {
+      "note": "A disposable Outliner reopen verification session ran on 2026-12-18 and retained 17 frames. It is separate from the eight qualified package sessions and the Mavis Beacon attempts; host span was not calculated for this session.",
+      "sessions": [
+        {
+          "session": "outliner-reopen",
+          "captures": 17,
+          "host_span_minutes": null,
+          "emulated_ms_at_exit": null
+        }
+      ]
+    }
   },
   "receipts": [
     {
@@ -493,12 +504,22 @@
         ],
         "outline": "Synthetic outline Quarterly Launch Plan > Product Launch > Engineering > Firmware freeze and Beta test.",
         "save_route": "Saved as LAUNCH; DIR listed C:\\OUTLINER\\LAUNCH.OUT at 882 bytes; OUTLINER.CFG 424 bytes.",
-        "reopen_attempt": "After relaunch, typing LAUNCH in the Open dialog opened bundled LANGUAGE.OUT instead; cold reopen of LAUNCH.OUT was not verified.",
-        "content_origin": "Synthetic outline LAUNCH.OUT; bundled LANGUAGE.OUT sample displayed after relaunch.",
-        "document": "C:\\OUTLINER\\LAUNCH.OUT (882 bytes listed; bytes not extracted from stopped image)",
+        "reopen_attempt": "The first relaunch typing only LAUNCH in the Open dialog opened bundled LANGUAGE.OUT. A later disposable-clone cold reopen entered the full filename LAUNCH.OUT and displayed the saved synthetic outline with window title C:\\OUTLINER\\LAUNCH.OUT.",
+        "content_origin": "Synthetic outline LAUNCH.OUT; bundled LANGUAGE.OUT sample displayed in the original relaunch; LAUNCH.OUT reopened natively in a disposable clone.",
+        "document": "C:\\OUTLINER\\LAUNCH.OUT (882 bytes; extracted offline to tests/fixtures/application-generated/outliner/launch-20261217.out; SHA-256 9019194ce3933705799c79ed0393364210f0ad134d825d0e93fec903fbfc4b7b)",
         "cold_reopen": {
-          "verified": false,
-          "reason": "The relaunch opened bundled LANGUAGE.OUT instead of LAUNCH.OUT."
+          "verified": true,
+          "method": "Disposable clone of applib-004-outliner-20261217; launched Outliner, opened the full filename LAUNCH.OUT, and observed window title C:\\OUTLINER\\LAUNCH.OUT with the saved five-entry hierarchy.",
+          "capture": "sessions/outliner-reopen/captures/017-reopened.png",
+          "clone_extracted_sha256": "9019194ce3933705799c79ed0393364210f0ad134d825d0e93fec903fbfc4b7b",
+          "clone_removed_after_verification": true,
+          "note": "The original relaunch typing only LAUNCH opened bundled LANGUAGE.OUT; the Open-dialog matching rule was not determined."
+        },
+        "published_fixture": {
+          "path": "tests/fixtures/application-generated/outliner/launch-20261217.out",
+          "size": 882,
+          "sha256": "9019194ce3933705799c79ed0393364210f0ad134d825d0e93fec903fbfc4b7b",
+          "manifest": "tests/fixtures/application-generated/manifest.json"
         }
       },
       "captures": {
@@ -643,12 +664,19 @@
         "listing_initial": "Macro Listing showed NO MACROS and Options_F2.",
         "add_macro": "Options F2 -> Add...; synthetic description OPEN CALC, key Alt+C, target Desktop; recording prompt Press ALT-F1 to end macro; resulting listing showed ALTC OPEN CALC DESKTOP.PDM in DESKTOP.PDM.",
         "playback_tested": false,
-        "storage_note": "The \\MACROS.DAT file referenced by DMMACRO.ACC was not independently inspected.",
+        "storage_note": "C:\\DESKMATE\\MACROS.DAT was found in the stopped baseline (48 bytes, SHA-256 23b77e2306866598a4fbe131e6d6e241dc94cd1daf5afb32566952d10cb24418) and extracted offline to tests/fixtures/application-generated/macros/open-calc-20261217.dat; it contains the synthetic Alt+C, OPEN CALC and DESKTOP.PDM record text. Record layout was not analysed.",
         "content_origin": "Synthetic macro definition entered in the campaign session.",
         "document": null,
         "cold_reopen": {
           "verified": false,
-          "reason": "No macro playback or storage-file reopen was verified."
+          "reason": "No macro playback or storage-file reopen was verified; the storage file was extracted offline."
+        },
+        "storage_artifact": {
+          "path": "C:\\DESKMATE\\MACROS.DAT",
+          "bytes": 48,
+          "sha256": "23b77e2306866598a4fbe131e6d6e241dc94cd1daf5afb32566952d10cb24418",
+          "fixture": "tests/fixtures/application-generated/macros/open-calc-20261217.dat",
+          "note": "Synthetic macro definition storage found in the preserved applib-004-macros-20261217 image; playback remains unverified."
         }
       },
       "captures": {
@@ -775,7 +803,7 @@
   "baseline_qualification": {
     "kind": "smoke-tested stopped session images",
     "clean_install_state_preserved": false,
-    "note": "Eight new baselines were preserved as smoke-tested session images. Only the Outliner baseline contains a synthetic document written by the application (LAUNCH.OUT, 882 bytes); the RightWriter baseline may contain a reported TEST.out that was not independently verified. Mavis Beacon produced no baseline. Trial clones for bgraphs, pfa, and the Mavis attempt sessions were not preserved.",
+    "note": "Eight new baselines were preserved as smoke-tested session images. The Outliner baseline contains the synthetic document LAUNCH.OUT (882 bytes), extracted offline and cold-reopen verified from a disposable clone; the Macro Companion baseline also contains the synthetic macro storage file C:\\DESKMATE\\MACROS.DAT (48 bytes), extracted offline. Both files are published as fixtures. The RightWriter baseline may contain a reported TEST.out that was not independently verified. Mavis Beacon produced no baseline. Trial clones for bgraphs, pfa, and the Mavis attempt sessions were not preserved.",
     "baselines": [
       {
         "baseline": "applib-004-filepro-20261217",
@@ -833,7 +861,7 @@
         "directory": "C:\\OUTLINER",
         "files": 8,
         "bytes": 221563,
-        "session_notes": "Vendor-installed tree plus synthetic LAUNCH.OUT 882 bytes and OUTLINER.CFG 424 bytes; cold reopen not verified.",
+        "session_notes": "Vendor-installed tree plus synthetic LAUNCH.OUT 882 bytes (published fixture) and OUTLINER.CFG 424 bytes; cold reopen verified in a disposable clone.",
         "manifest": "baselines/applib-004-outliner-20261217/baseline-manifest.json",
         "manifest_published": false
       },
@@ -857,7 +885,7 @@
         "directory": "C:\\DESKMATE",
         "files": null,
         "bytes": null,
-        "session_notes": "Vendor install upgraded shared C:\\DESKMATE help and setup components; one synthetic macro listed; playback and \\MACROS.DAT not verified.",
+        "session_notes": "Vendor install upgraded shared C:\\DESKMATE help and setup components; one synthetic macro listed; MACROS.DAT 48 bytes (published fixture) extracted offline; playback not verified.",
         "manifest": "baselines/applib-004-macros-20261217/baseline-manifest.json",
         "manifest_published": false
       },
@@ -873,7 +901,17 @@
         "manifest": "baselines/applib-004-thesaurus-20261217/baseline-manifest.json",
         "manifest_published": false
       }
-    ]
+    ],
+    "outliner_cold_reopen_verification": {
+      "verified": true,
+      "parent_baseline": "applib-004-outliner-20261217",
+      "parent_image_sha256": "a2410da4ff905b6f265d4ae3faf2aea57db6325bc7d20411cacb3af1b1b5c996",
+      "method": "Disposable clone of the preserved baseline launched Outliner and opened C:\\OUTLINER\\LAUNCH.OUT by full filename; window title and five-entry hierarchy matched the saved synthetic outline.",
+      "reopened_fixture": "tests/fixtures/application-generated/outliner/launch-20261217.out",
+      "fixture_sha256": "9019194ce3933705799c79ed0393364210f0ad134d825d0e93fec903fbfc4b7b",
+      "captures_retained": 17,
+      "disposable_clone_removed": true
+    }
   },
   "published_figures": [
     "ui.filepro.homeinventory",
@@ -896,5 +934,54 @@
     "ui.macros.macro-listing",
     "ui.thesaurus.lookup",
     "ui.thesaurus.substituted"
-  ]
+  ],
+  "review_correction": {
+    "recorded": "2026-12-18",
+    "scope": "Focused independent-review correction for PR #332: offline extraction and publication of synthetic native fixtures, disposable-clone Outliner cold-reopen verification, Macro Companion storage artifact recovery, evidence reconciliation, origin/main integration including laboratory lifecycle guidance, and laboratory closeout.",
+    "new_application_installations": false,
+    "survey_expanded": false,
+    "main_integration": {
+      "merged_main_commit": "692de8d",
+      "note": "Merged origin/main including laboratory lifecycle management guidance after the campaign base 2326e1c4dda4b4a53e35357f8ba13fd50501479d; campaign material was preserved."
+    }
+  },
+  "published_fixtures": [
+    {
+      "path": "tests/fixtures/application-generated/outliner/launch-20261217.out",
+      "size": 882,
+      "sha256": "9019194ce3933705799c79ed0393364210f0ad134d825d0e93fec903fbfc4b7b",
+      "source_guest_path": "C:\\OUTLINER\\LAUNCH.OUT",
+      "baseline": "applib-004-outliner-20261217",
+      "synthetic_data": true,
+      "native_saved": true,
+      "cold_reopen_verified": true,
+      "rights": "GPL-3.0-or-later OR CC-BY-4.0"
+    },
+    {
+      "path": "tests/fixtures/application-generated/macros/open-calc-20261217.dat",
+      "size": 48,
+      "sha256": "23b77e2306866598a4fbe131e6d6e241dc94cd1daf5afb32566952d10cb24418",
+      "source_guest_path": "C:\\DESKMATE\\MACROS.DAT",
+      "baseline": "applib-004-macros-20261217",
+      "synthetic_data": true,
+      "native_saved": true,
+      "cold_reopen_verified": false,
+      "rights": "GPL-3.0-or-later OR CC-BY-4.0"
+    }
+  ],
+  "laboratory_closeout": {
+    "disposable_clone": "applib-004-outliner-reopen",
+    "machine_removed": true,
+    "reservation_released": "res-2b977175cd91",
+    "captures_preserved": 17,
+    "transcript_preserved": true,
+    "machine_metadata_preserved": true,
+    "recorded_in_private_evidence": true,
+    "free_bytes_before": 136174931968,
+    "free_bytes_after": 136229457920,
+    "free_delta_bytes": 54525952,
+    "free_space_method": "Python shutil.disk_usage on C:/ immediately before and after removal; other host activity may affect the delta.",
+    "preserved_baselines_untouched": true,
+    "outliner_baseline_image_sha256": "a2410da4ff905b6f265d4ae3faf2aea57db6325bc7d20411cacb3af1b1b5c996"
+  }
 }

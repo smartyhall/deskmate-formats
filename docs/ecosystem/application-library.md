@@ -116,8 +116,10 @@ qualification.
 Campaign `application-library-004` broadened coverage to eight more priorities
 from the queue and tested the installed-copy Mavis Beacon package without
 qualifying it. It published 20 representative screens across eight new profiles
-and eight new guides, and preserved eight new candidate baselines. One synthetic
-outline was saved; no cold reopen was verified.
+and eight new guides, and preserved eight new candidate baselines. The Outliner
+session saved one synthetic outline, later cold-reopen verified from a
+disposable clone, and the Macro Companion session persisted one synthetic macro
+record; both files are published as byte-exact fixtures.
 
 | Application | Release observed | Architecture | Qualification |
 | --- | --- | --- | --- |
@@ -125,9 +127,9 @@ outline was saved; no cold reopen was verified.
 | RightWriter | 3.2 (April 1989) | Native module with bundled runtime resources and batch installer | Vendor installer completed to `C:\RWRITER`; native launch; bundled `TEST.DOC` analyzed, reported `TEST.out` not verified |
 | Business Graphs | 1.04 (7/24/1990) | Compressed `.SML` distribution with Star installer and `UNCMP.EXE` | Manual copy and decompression in `C:\BGRAPH`; demo, synthetic data grid, bundled `GRFDEMO1.GRF` sample |
 | Personal Financial Assistant | 1.04 (9/12/1991) | Compressed `.SML` distribution with Star installer and `UNCMP.EXE` | Manual copy and decompression in `C:\PFA`; Loan Payment calculator |
-| Outliner | 1.05 (8/21/1990) | Compressed `.SML` distribution with Star installer and `UNCMP.EXE` | Vendor installer completed to `C:\OUTLINER`; synthetic `LAUNCH.OUT` saved; bundled `LANGUAGE.OUT` opened |
+| Outliner | 1.05 (8/21/1990) | Compressed `.SML` distribution with Star installer and `UNCMP.EXE` | Vendor installer completed to `C:\OUTLINER`; synthetic `LAUNCH.OUT` saved and cold-reopen verified; bundled `LANGUAGE.OUT` opened after partial-name entry |
 | Retail Home Organizer | Retail; release not printed | Native modules with shared runtime and `TOOLSLCT.PDM` selector | Manual union copy of three retail disks in `C:\HOME`; selector, CookBook recipe card, Expense Itemizer |
-| Macro Companion | Release not printed | Native accessory installed into shared `C:\DESKMATE` | Vendor installer completed; Desktop accessory route; synthetic Alt+C macro listed; playback not verified |
+| Macro Companion | Release not printed | Native accessory installed into shared `C:\DESKMATE` | Vendor installer completed; Desktop accessory route; synthetic Alt+C macro listed and `\MACROS.DAT` extracted as fixture; playback not verified |
 | Thesaurus Companion | Release not printed | Resource and dictionary files copied into host `C:\DESKMATE` | Manual copy replacing host `DMTHES.RES` stub; Text Thesaurus lookup and substitution |
 | Mavis Beacon Teaches Typing | 1.31T installed copy | Installed-copy ZIP; copy-protected distribution unavailable | Blocked: code 5037 hardware-configuration error on RSX VGA; no baseline |
 
@@ -329,10 +331,13 @@ The 003 stopped-image hashes, parents, and media identities are in the
 The eight Application Library 004 environments are also **smoke-tested session
 states, not untouched installations**. Each was cloned from the sealed 001 host,
 installed or copied from verified rebuilt media, driven through its working
-screens, and stopped before preserving the baseline. Only the Outliner image
-contains a synthetic document written by this campaign (`LAUNCH.OUT`, 882
-bytes). The RightWriter image may contain a reported `TEST.out` that was not
-independently verified. Mavis Beacon produced no baseline. The early trial
+screens, and stopped before preserving the baseline. The Outliner image
+contains the synthetic document `LAUNCH.OUT` (882 bytes), extracted offline and
+cold-reopen verified from a disposable clone; the Macro Companion image also
+contains the synthetic macro record `C:\DESKMATE\MACROS.DAT` (48 bytes),
+extracted offline. Both files are published under
+`tests/fixtures/application-generated/`. The RightWriter image may contain a
+reported `TEST.out` that was not independently verified. Mavis Beacon produced no baseline. The early trial
 clones for Business Graphs and Personal Financial Assistant were replaced by
 the qualified sessions and were not preserved. The stopped images hold:
 
@@ -342,9 +347,9 @@ the qualified sessions and were not preserved. The stopped images hold:
 | `applib-004-rightwriter-20261217` | `applib-001-host-desk305-20261128` | `C:\RWRITER` | 18 | 690,821 | vendor-installed; reported `TEST.out` not independently verified |
 | `applib-004-bgraphs2-20261217` | `applib-001-host-desk305-20261128` | `C:\BGRAPH` | 26 | 599,911 | manual copy decompressed with `UNCMP.EXE`; no graph saved |
 | `applib-004-pfa2-20261217` | `applib-001-host-desk305-20261128` | `C:\PFA` | 14 | 389,037 | manual copy decompressed with `UNCMP.EXE`; no data saved |
-| `applib-004-outliner-20261217` | `applib-001-host-desk305-20261128` | `C:\OUTLINER` | 8 | 221,563 | synthetic `LAUNCH.OUT` 882 bytes and `OUTLINER.CFG` 424 bytes |
+| `applib-004-outliner-20261217` | `applib-001-host-desk305-20261128` | `C:\OUTLINER` | 8 | 221,563 | synthetic `LAUNCH.OUT` 882 bytes (published fixture, cold-reopen verified) and `OUTLINER.CFG` 424 bytes |
 | `applib-004-homeorg-20261217` | `applib-001-host-desk305-20261128` | `C:\HOME` | 58 | 1,307,483 | union manual copy of three retail disks; no record saved |
-| `applib-004-macros-20261217` | `applib-001-host-desk305-20261128` | `C:\DESKMATE` | shared tree; not enumerated | shared tree; not enumerated | shared help and setup components upgraded; synthetic macro listed; playback not verified |
+| `applib-004-macros-20261217` | `applib-001-host-desk305-20261128` | `C:\DESKMATE` | shared tree; not enumerated | shared tree; not enumerated | shared help and setup components upgraded; synthetic macro listed; `MACROS.DAT` 48 bytes (published fixture); playback not verified |
 | `applib-004-thesaurus-20261217` | `applib-001-host-desk305-20261128` | `C:\DESKMATE` | shared tree; not enumerated | shared tree; not enumerated | host `DMTHES.RES` stub replaced and backed up as `DMTHES.OLD`; unsaved Text substitution |
 
 The 004 stopped-image and configuration hashes, parents, and media identities are
@@ -476,10 +481,10 @@ records the full prompt sequence.
   distribution media were not available.
 - **Menu and dialog conventions.** Function-key accelerators and mnemonic
   letters reached the principal menus across all eight qualified titles. Typing
-  `LAUNCH` in Outliner's Save dialog wrote `LAUNCH.OUT` at 882 bytes, but typing
-  `LAUNCH` in the later Open dialog opened the bundled `LANGUAGE.OUT` instead,
-  so cold reopen of the new outline was not verified. No per-gesture pointer
-  receipt was retained.
+  `LAUNCH` in Outliner's Save dialog wrote `LAUNCH.OUT` at 882 bytes; typing
+  only `LAUNCH` in the later Open dialog opened the bundled `LANGUAGE.OUT`,
+  while a disposable-clone reopen entering the full filename `LAUNCH.OUT`
+  displayed the saved outline. No per-gesture pointer receipt was retained.
 
 ## Input limits in the native dialogs
 
@@ -666,11 +671,11 @@ threads are:
 - `.GRF` chart files and `.SML` compression across Business Graphs, Personal
   Financial Assistant, and Outliner.
 - Outliner `.OUT` structure and why its Open dialog opened `LANGUAGE.OUT` when
-  `LAUNCH` was typed.
+  only `LAUNCH` was typed.
 - Retail Home Organizer `.DB` and `.COL` storage and its relation to the RSX OEM
   Home Organizer edition.
-- Macro Companion `\MACROS.DAT` storage, playback, and shared `C:\DESKMATE`
-  component upgrades.
+- Macro Companion `\MACROS.DAT` record layout and playback, and shared
+  `C:\DESKMATE` component upgrades.
 - Thesaurus Companion `DICT.SYN` and `THES.RES` resources compared with the host
   `DICT.SPL` and the alternate 03.05 Thesaurus.
 - Mavis Beacon's hardware-configuration check and copy protection, if original
@@ -718,9 +723,9 @@ documentary figure `ui.desktop.home-reconstruction-1992`.
 | RightWriter | 3.2 | Native module with bundled runtime resources | `RIGHT` | `.DOC` input, reported `.OUT` output, `.DCT` resources | Vendor installer completed; bundled TEST.DOC analyzed; reported TEST.out not verified |
 | Business Graphs | 1.04 | Compressed distribution with Star installer and UNCMP.EXE | `DESK GRAPH.PDM` | `.GRF` charts observed | Manual copy and decompression; demo, synthetic data grid, bundled GRFDEMO1.GRF opened |
 | Personal Financial Assistant | 1.04 | Compressed distribution with Star installer and UNCMP.EXE | `DESK PFA.PDM` | `.PDM` module; `PFA.DAT` present | Manual copy and decompression; one synthetic loan calculation |
-| Outliner | 1.05 | Compressed distribution with Star installer and UNCMP.EXE | `DESK OUTLINER.PDM` | `.OUT` outlines observed | Vendor installer completed; synthetic LAUNCH.OUT saved, cold reopen not verified |
+| Outliner | 1.05 | Compressed distribution with Star installer and UNCMP.EXE | `DESK OUTLINER.PDM` | `.OUT` outlines observed | Vendor installer completed; synthetic LAUNCH.OUT saved and cold-reopen verified |
 | Home Organizer (retail) | Release not printed | Native modules with shared runtime and TOOLSLCT.PDM selector | `DESK TOOLSLCT.PDM` | `.DB`, `.COL`, `.PDM` present | Manual union copy; selector, CookBook recipe card, Expense Itemizer opened |
-| Macro Companion | Release not printed | Native accessory installed into host C:\DESKMATE | Desktop F10 → More... → Installed Accessories → Macros | `\MACROS.DAT` referenced, not inspected | Vendor installer completed; one synthetic macro listed; playback not verified |
+| Macro Companion | Release not printed | Native accessory installed into host C:\DESKMATE | Desktop F10 → More... → Installed Accessories → Macros | `\MACROS.DAT` recovered (48 bytes, synthetic fixture) | Vendor installer completed; one synthetic macro listed and stored; playback not verified |
 | Thesaurus Companion | Release not printed | Resources copied into host C:\DESKMATE | Text → Edit → Thesaurus | `.SYN`, `.RES` present | Manual copy replacing host stub; lookup and substitution in unsaved Text |
 | Mavis Beacon Teaches Typing | 1.31T | Installed-copy ZIP; copy-protected distribution unavailable | `MAVIS` (attempted) | Not established | Blocked: error code 5037 on RSX VGA; no baseline |
 | Quicken 2 | 2.0 Release 4 | Standalone `INSTALL.COM` with runtime 03.02 | Not installed | `.PDM` | Blocked; program disk 2 missing |

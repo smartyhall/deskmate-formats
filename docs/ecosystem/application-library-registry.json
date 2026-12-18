@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "campaign": "application-library-001",
-  "updated": "2026-12-17",
+  "updated": "2026-12-18",
   "description": "Reusable DeskMate application environments qualified during campaigns application-library-001, application-library-002, application-library-003, and application-library-004. Commercial media, installed program trees, disk images, ROMs and raw captures are private; this file records opaque identifiers, hashes and observations only.",
   "evidence_page": "docs/evidence/application-library-001/README.md",
   "overview": "docs/ecosystem/application-library.md",
@@ -1792,7 +1792,7 @@
         "native_launch": true,
         "partial_functional_testing": true,
         "native_document_creation": true,
-        "cold_reopen": false,
+        "cold_reopen": true,
         "candidate_baseline": true,
         "independent_canonical": false
       },
@@ -1800,26 +1800,27 @@
       "baseline": "applib-004-outliner-20261217",
       "stopped_disk_sha256": "a2410da4ff905b6f265d4ae3faf2aea57db6325bc7d20411cacb3af1b1b5c996",
       "smoke_test": {
-        "workflow": "Ran DESK A:\\INSTALL.PDM to C:\\OUTLINER, created the synthetic outline Quarterly Launch Plan / Product Launch / Engineering / Firmware freeze / Beta test, saved as C:\\OUTLINER\\LAUNCH.OUT, relaunched Outliner, and opened the bundled LANGUAGE.OUT sample.",
-        "content_origin": "Synthetic outline saved as LAUNCH.OUT; bundled LANGUAGE.OUT sample displayed after relaunch.",
+        "workflow": "Ran DESK A:\\INSTALL.PDM to C:\\OUTLINER, created the synthetic outline Quarterly Launch Plan / Product Launch / Engineering / Firmware freeze / Beta test, saved as C:\\OUTLINER\\LAUNCH.OUT, relaunched Outliner, and opened the bundled LANGUAGE.OUT sample when only LAUNCH was typed; a later disposable clone reopened the full filename LAUNCH.OUT and displayed the saved synthetic outline.",
+        "content_origin": "Synthetic outline saved as LAUNCH.OUT (published fixture); bundled LANGUAGE.OUT sample displayed in the original relaunch; LAUNCH.OUT cold-reopen verified in a disposable clone.",
         "artifact": "C:\\OUTLINER\\LAUNCH.OUT",
         "bytes": 882,
-        "sha256": null,
-        "reopen_verified": false,
-        "note": "The directory listed LAUNCH.OUT at 882 bytes after saving; on relaunch the Open dialog opened LANGUAGE.OUT when LAUNCH was typed, so cold reopen of LAUNCH.OUT was not verified. Its bytes were not extracted from the stopped image."
+        "sha256": "9019194ce3933705799c79ed0393364210f0ad134d825d0e93fec903fbfc4b7b",
+        "reopen_verified": true,
+        "note": "Offline extraction recovered the exact 882-byte LAUNCH.OUT (published fixture). A disposable clone reopened it natively with window title C:\\OUTLINER\\LAUNCH.OUT and the five-entry hierarchy. The original relaunch typing only LAUNCH opened bundled LANGUAGE.OUT; the matching rule was not determined.",
+        "fixture": "tests/fixtures/application-generated/outliner/launch-20261217.out"
       },
       "native_formats": [
         ".OUT outline documents observed (LAUNCH.OUT, LANGUAGE.OUT, DESKBOOK.OUT)"
       ],
       "existing_research": "Ecosystem catalog entry; TVDog reference library and outlndoc.zip notes.",
       "research_opportunities": [
-        "Examine .OUT files for level records, topic text and formatting, and compare LAUNCH.OUT with LANGUAGE.OUT.",
+        "Examine the published LAUNCH.OUT fixture and compare its .OUT level records, topic text and formatting with LANGUAGE.OUT.",
         "Determine why the Open dialog matched LANGUAGE.OUT when LAUNCH was typed.",
         "Test exporting an outline to DeskMate Text or another word processor."
       ],
       "blockers": [],
       "limitations": [
-        "LAUNCH.OUT was saved but not verified by a cold reopen; relaunch opened the bundled LANGUAGE.OUT instead.",
+        "The first relaunch typing only LAUNCH opened the bundled LANGUAGE.OUT; the Open-dialog matching rule was not determined.",
         "Only one short outline and one sample were displayed; moving levels and printing were not exercised.",
         ".OUT structure and OUTLINER.CFG were not analysed.",
         "LANGUAGE.OUT and DESKBOOK.OUT are vendor-supplied sample content."
@@ -2005,18 +2006,28 @@
       "smoke_test": {
         "workflow": "Installed with DESK A:\\INSTALL.PDM from macros-disk1b.img after accepting C:\\DESKMATE and declining the AUTOEXEC PATH change; launched Desktop, opened F10 More Installed Accessories Macros, used Options F2 Add, entered synthetic description OPEN CALC with Alt+C and Desktop, and observed ALTC OPEN CALC DESKTOP.PDM in the Macro Listing.",
         "content_origin": "Synthetic macro definition entered in the campaign session.",
-        "artifact": null,
+        "artifact": "C:\\DESKMATE\\MACROS.DAT",
         "reopen_verified": false,
-        "note": "Playback was not verified; the \\MACROS.DAT storage file referenced by DMMACRO.ACC was not independently inspected."
+        "note": "Playback was not verified. Offline extraction recovered C:\\DESKMATE\\MACROS.DAT (48 bytes), containing the synthetic Alt+C, OPEN CALC and DESKTOP.PDM record text; the record layout was not analysed.",
+        "bytes": 48,
+        "sha256": "23b77e2306866598a4fbe131e6d6e241dc94cd1daf5afb32566952d10cb24418",
+        "fixture": "tests/fixtures/application-generated/macros/open-calc-20261217.dat",
+        "storage_artifact": {
+          "path": "C:\\DESKMATE\\MACROS.DAT",
+          "bytes": 48,
+          "sha256": "23b77e2306866598a4fbe131e6d6e241dc94cd1daf5afb32566952d10cb24418",
+          "fixture": "tests/fixtures/application-generated/macros/open-calc-20261217.dat",
+          "note": "Synthetic macro definition storage; playback and record layout not verified."
+        }
       },
       "native_formats": [
-        "\\MACROS.DAT referenced by DMMACRO.ACC; not inspected",
+        "\\MACROS.DAT recovered (48 bytes; published synthetic fixture); record layout not analysed",
         ".ACC accessory",
         ".RES and .HLP resources"
       ],
       "existing_research": "Ecosystem catalog entry; TVDog reference library.",
       "research_opportunities": [
-        "Inspect \\MACROS.DAT and determine the binary format for key, pointer, timing and application records.",
+        "Analyse the published \\MACROS.DAT fixture and determine the binary format for key, pointer, timing and application records.",
         "Verify playback of a synthetic macro on a clean relaunch.",
         "Compare DMMACRO.ACC and upgraded help/setup files with host 03.05.00 originals.",
         "Test how the accessory menu registration is stored and whether other accessories use the same route."
@@ -2024,7 +2035,7 @@
       "blockers": [],
       "limitations": [
         "Only one macro was defined, and macro playback was not verified.",
-        "\\MACROS.DAT was not independently inspected.",
+        "\\MACROS.DAT was recovered and published as a 48-byte synthetic fixture, but its record layout was not analysed.",
         "Installer upgraded shared C:\\DESKMATE components in the disposable clone; only that baseline reflects the upgrade.",
         "Release number and accessory publisher notice are not printed in inspected files.",
         "Help and task-switching behavior were not tested."

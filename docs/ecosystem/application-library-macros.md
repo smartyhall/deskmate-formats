@@ -19,7 +19,7 @@ Macro Companion is a DeskMate accessory that records and plays back keyboard and
 | Launcher | Desktop `F10` → `More...` → `Installed Accessories` → `Macros` → OK |
 | Baseline | `applib-004-macros-20261217` (private, candidate) |
 | Stopped disk SHA-256 | `46d12fb500ead31f43c196bc7c3f236ab11e00ffc8a9f2b3b5681ffda4ad5fa1` |
-| Qualification | Vendor installer completed, native accessory launch, synthetic macro defined |
+| Qualification | Vendor installer completed, native accessory launch, synthetic macro defined and storage file extracted |
 
 ## Installation
 
@@ -45,7 +45,7 @@ The `F2` Options menu lists `Add... Ctrl+A`, `Delete Ctrl+D`, `Redefine... Ctrl+
 - Key definition: key `c`, `Alt` selected
 - Application: `Desktop` selected
 
-The recording prompt read `Recording all key strokes and mouse clicks. Press ALT-F1 to end macro.` The Desktop Text icon and Enter were then used to open Text; the macro was ended and the Macro Listing showed `ALTC OPEN CALC    DESKTOP.PDM`. A later replay attempt did not visibly change the screen and is not claimed as a playback qualification. The application's `DMMACRO.ACC` strings reference `\MACROS.DAT`; whether this session's macro was written to that file was not independently checked.
+The recording prompt read `Recording all key strokes and mouse clicks. Press ALT-F1 to end macro.` The Desktop Text icon and Enter were then used to open Text; the macro was ended and the Macro Listing showed `ALTC OPEN CALC    DESKTOP.PDM`. A later replay attempt did not visibly change the screen and is not claimed as a playback qualification. Offline extraction of the stopped baseline found `C:\DESKMATE\MACROS.DAT` (48 bytes, SHA-256 `23b77e2306866598a4fbe131e6d6e241dc94cd1daf5afb32566952d10cb24418`) containing the synthetic `Alt+C`, `OPEN CALC`, and `DESKTOP.PDM` record text. The exact bytes are published as [`tests/fixtures/application-generated/macros/open-calc-20261217.dat`](../../tests/fixtures/application-generated/macros/open-calc-20261217.dat) with an entry in the [fixture manifest](../../tests/fixtures/application-generated/manifest.json); the record layout was not analysed.
 
 ## Working screens
 
@@ -54,14 +54,14 @@ The figures show the Add Macro dialog and the resulting Macro Listing entry. The
 ## Limitations
 
 - Only one macro was defined, and macro playback was not verified.
-- The macro's storage file `\MACROS.DAT` was not independently inspected.
+- The storage file `\MACROS.DAT` was recovered and published as a 48-byte synthetic fixture, but its binary record layout was not analysed.
 - The installer upgraded shared `C:\DESKMATE` components in the clone; only that disposable baseline reflects the upgrade.
 - The release number and accessory publisher notice are not printed in the inspected files.
 - Help and task-switching behavior were not tested.
 
 ## Research opportunities
 
-- Inspect `\MACROS.DAT` and determine the binary format for key, pointer, timing, and application records.
+- Analyse the published `\MACROS.DAT` fixture and determine the binary format for key, pointer, timing, and application records.
 - Verify playback of a synthetic macro on a clean relaunch.
 - Compare the installed `DMMACRO.ACC` and upgraded help/setup files with the host 03.05.00 originals.
 - Test how the accessory menu registration is stored and whether other accessories use the same route.

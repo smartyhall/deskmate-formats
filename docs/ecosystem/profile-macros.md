@@ -12,7 +12,7 @@ Observed runtime context: **vendor-installed accessory in `C:\DESKMATE`**, reach
 
 ## Documents and preservation
 
-One synthetic macro was defined and listed; playback and the referenced `\MACROS.DAT` storage file were not independently verified. The [laboratory installation library](application-library.md) preserves the campaign-specific state; consult the guide for format leads.
+One synthetic macro was defined and listed, and the stopped baseline contained a 48-byte `C:\DESKMATE\MACROS.DAT` storage file with the synthetic `Alt+C`, `OPEN CALC`, and `DESKTOP.PDM` record text. The exact bytes are published as [`macros/open-calc-20261217.dat`](../../tests/fixtures/application-generated/macros/open-calc-20261217.dat) (SHA-256 `23b77e2306866598a4fbe131e6d6e241dc94cd1daf5afb32566952d10cb24418`). Playback was not verified and the record layout was not analysed. The [laboratory installation library](application-library.md) preserves the campaign-specific state; consult the guide for format leads.
 
 ## Historical sources and open questions
 

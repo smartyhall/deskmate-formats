@@ -12,7 +12,7 @@ Observed runtime context: **vendor-installed native DeskMate Companion in `C:\OU
 
 ## Documents and preservation
 
-A synthetic outline was saved as `C:\OUTLINER\LAUNCH.OUT` (882 bytes); a cold reopen of that file was not verified because the relaunch opened the bundled `LANGUAGE.OUT`. No outline-format compatibility is claimed. The [laboratory installation library](application-library.md) preserves the campaign-specific state; consult the guide for format leads.
+A synthetic outline was saved as `C:\OUTLINER\LAUNCH.OUT` (882 bytes). Offline extraction recovered the exact bytes, and a disposable clone of the preserved baseline reopened the outline natively, showing the saved hierarchy with window title `C:\OUTLINER\LAUNCH.OUT`. The exact file is published as [`outliner/launch-20261217.out`](../../tests/fixtures/application-generated/outliner/launch-20261217.out) (SHA-256 `9019194ce3933705799c79ed0393364210f0ad134d825d0e93fec903fbfc4b7b`); the earlier relaunch with only `LAUNCH` typed had opened the bundled `LANGUAGE.OUT`. No outline-format compatibility is claimed and `.OUT` structure was not analysed. The [laboratory installation library](application-library.md) preserves the campaign-specific state; consult the guide for format leads.
 
 ## Historical sources and open questions
 

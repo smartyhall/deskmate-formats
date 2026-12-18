@@ -69,20 +69,55 @@ on inspected files and are recorded as unknown rather than inferred.
 | RightWriter 3.2 | Vendor `INSTALL.BAT` completed from `A:` to `C:\RWRITER` | Yes | Launch screen; analysis of bundled `TEST.DOC` with reported indices and marked-up copy name | Reported `TEST.out`; not independently verified | `applib-004-rightwriter-20261217` |
 | Business Graphs 1.04 | Manual copy + `UNCMP.EXE` decompression in `C:\BGRAPH` | Yes | Built-in demonstration; synthetic data grid; bundled `GRFDEMO1.GRF` sample chart | None | `applib-004-bgraphs2-20261217` |
 | Personal Financial Assistant 1.04 | Manual copy + `UNCMP.EXE` decompression in `C:\PFA` | Yes | Finance menus; Loan Payment calculator showing synthetic payment `$1,349.73` | None | `applib-004-pfa2-20261217` |
-| Outliner 1.05 | Vendor `INSTALL.PDM` completed to `C:\OUTLINER` | Yes | Create menu; synthetic outline; bundled `LANGUAGE.OUT` sample | `LAUNCH.OUT`, 882 bytes; cold reopen not verified | `applib-004-outliner-20261217` |
+| Outliner 1.05 | Vendor `INSTALL.PDM` completed to `C:\OUTLINER` | Yes | Create menu; synthetic outline; bundled `LANGUAGE.OUT` sample | `LAUNCH.OUT`, 882 bytes; cold reopen verified | `applib-004-outliner-20261217` |
 | Retail Home Organizer | Manual union copy of three retail disks into `C:\HOME` | Yes | Selector; CookBook; bundled Summer Fruit Bowl recipe card; Expense Itemizer | None | `applib-004-homeorg-20261217` |
-| Macro Companion | Vendor `INSTALL.PDM` completed to `C:\DESKMATE` | Yes | Desktop accessory route; Add Macro dialog; synthetic macro listing | None verified; playback not verified | `applib-004-macros-20261217` |
+| Macro Companion | Vendor `INSTALL.PDM` completed to `C:\DESKMATE` | Yes | Desktop accessory route; Add Macro dialog; synthetic macro listing | `MACROS.DAT`, 48 bytes; playback not verified | `applib-004-macros-20261217` |
 | Thesaurus Companion | Manual copy of three resources into `C:\DESKMATE` | Yes (host Text) | Thesaurus lookup for `plan`; substitution of `expression` | None; Text document unsaved | `applib-004-thesaurus-20261217` |
 | Mavis Beacon 1.31T | Attempted installed-copy copy to `C:\MAVIS`; blocked | No | Error code 5037 on launch | None | None |
 
-Only the Outliner session wrote a synthetic document (`LAUNCH.OUT`, 882 bytes),
-and its cold reopen was not verified. The RightWriter result screen reported
+The Outliner session wrote a synthetic outline (`LAUNCH.OUT`, 882 bytes), and
+the Macro Companion session wrote a synthetic macro record
+(`C:\DESKMATE\MACROS.DAT`, 48 bytes). Both files were extracted offline from the
+preserved stopped images and published byte-for-byte as fixtures under
+`tests/fixtures/application-generated/`; a disposable clone of the Outliner
+baseline reopened `LAUNCH.OUT` natively. The RightWriter result screen reported
 writing `C:\RWRITER\TEST.out`; that file was not independently listed or
 inspected. No package reached independent canonical qualification. Four vendor
 installers completed (filePro, RightWriter, Outliner, Macro Companion), with
 filePro requiring a manual runtime supplement; four packages were manual copies
 (Business Graphs, Personal Financial Assistant, Home Organizer, Thesaurus
 Companion).
+
+## Published synthetic native fixtures
+
+Offline FAT16 extraction from the preserved stopped images recovered two files
+created by synthetic campaign input:
+
+- `tests/fixtures/application-generated/outliner/launch-20261217.out` — 882
+  bytes, SHA-256
+  `9019194ce3933705799c79ed0393364210f0ad134d825d0e93fec903fbfc4b7b`, extracted
+  from `C:\OUTLINER\LAUNCH.OUT` in `applib-004-outliner-20261217`. Its bytes
+  contain the synthetic outline `Quarterly Launch Plan` → `Product Launch` →
+  `Engineering` → `Firmware freeze` and `Beta test`, plus the application's
+  fixed `Outline`, `Heading`, `Subheading`, `Topic`, and `Subtopic` labels. A
+  disposable clone of the preserved baseline reopened the same bytes natively:
+  entering the full filename `LAUNCH.OUT` in the Open dialog opened
+  `C:\OUTLINER\LAUNCH.OUT`, the window title showed that path, and the
+  five-entry hierarchy displayed as saved. The clone image was stopped and its
+  extracted `LAUNCH.OUT` matched the fixture hash.
+- `tests/fixtures/application-generated/macros/open-calc-20261217.dat` — 48
+  bytes, SHA-256
+  `23b77e2306866598a4fbe131e6d6e241dc94cd1daf5afb32566952d10cb24418`, extracted
+  from `C:\DESKMATE\MACROS.DAT` in `applib-004-macros-20261217`. It contains the
+  synthetic macro record for `Alt+C`, `OPEN CALC`, and `DESKTOP.PDM`, plus
+  fixed application record bytes. Playback remains unverified and the record
+  layout was not analysed.
+
+Both files contain only synthetic campaign input and fixed application record
+metadata. They are published byte-for-byte with manifest entries and REUSE
+sidecars; the preserved baselines were not modified. Bundled Outliner samples
+(`LANGUAGE.OUT`, `DESKBOOK.OUT`) and other Macro Companion installed resources
+were not published.
 
 ## Baselines are smoke-tested session states
 
@@ -94,7 +129,12 @@ Assistant, and the Mavis attempts were replaced or abandoned and are not
 preserved baselines. Their released trial machine directories (`bgraphs`,
 `pfa`, `mavis`, and `mavis2`) were removed on 2026-12-18 after their captures,
 transcripts, and machine metadata were preserved in private evidence; the eight
-qualified baseline directories were not touched. The [baseline section](../../ecosystem/application-library.md#what-the-004-baselines-represent)
+qualified baseline directories were not touched. The disposable
+`outliner-reopen` clone used to verify the native cold reopen was also stopped
+and removed on 2026-12-18 after its captures, transcript, launch receipt, and
+machine metadata were preserved; the preserved Outliner baseline image hash
+remained `a2410da4ff905b6f265d4ae3faf2aea57db6325bc7d20411cacb3af1b1b5c996`.
+The [baseline section](../../ecosystem/application-library.md#what-the-004-baselines-represent)
 summarises installed counts and directories; the chain-of-custody hashes are in
 `baseline_qualification` in the [receipts](qualification-receipts.json).
 
@@ -127,7 +167,9 @@ research specimen authorization. Original interface and bundled-content rights
 remain with the publishers named in each figure record and the project's
 figure rights notes; they are not covered by the project's GPL or Creative
 Commons offers. The figure captions, rights notes, guide prose, receipts, and
-REUSE sidecars record that attribution.
+REUSE sidecars record that attribution. The two extracted synthetic files are
+published as byte-exact application-generated fixtures under the snapshot
+publication policy, not under the bundled-example grant.
 
 ## Input and installer findings
 
@@ -153,15 +195,19 @@ REUSE sidecars record that attribution.
   failed with `Bad command or file name` because the batch file expects
   `FILETEST.EXE` from `A:`. Changing to `A:` and running `INSTALL C:\RWRITER`
   completed across disks 1, 2, and 1, producing 18 files and 690,821 bytes.
-- **Outliner installer and save behaviour.** Outliner's Star installer
+- **Outliner installer, save, and reopen behaviour.** Outliner's Star installer
   completed to `C:\OUTLINER` when each file was accepted with Enter and the
   destination changed; it skipped DeskMate 88 resources. Four files were
   installed (`OUTLINER.PDM` 101,778; `DESKBOOK.OUT` 14,340; `LANGUAGE.OUT`
   11,979; `OUTLINER.HLP` 92,160). The synthetic outline saved as
   `C:\OUTLINER\LAUNCH.OUT` (882 bytes) and `OUTLINER.CFG` (424 bytes), and the
-  directory then held 8 files and 221,563 bytes. After relaunch, typing `LAUNCH`
-  in the Open dialog opened bundled `LANGUAGE.OUT` instead, so cold reopen of
-  `LAUNCH.OUT` was not verified.
+  directory then held 8 files and 221,563 bytes. After relaunch, typing only
+  `LAUNCH` in the Open dialog opened bundled `LANGUAGE.OUT`. Offline extraction
+  recovered the exact 882-byte `LAUNCH.OUT` (SHA-256
+  `9019194ce3933705799c79ed0393364210f0ad134d825d0e93fec903fbfc4b7b`), and a
+  disposable clone reopened the file natively when the full filename
+  `LAUNCH.OUT` was entered; the window title showed `C:\OUTLINER\LAUNCH.OUT`
+  and the five-entry hierarchy displayed as saved.
 - **Outliner, Business Graphs, and Personal Financial Assistant share a
   compressed Star package.** Their disk images carry `.SML` files, `INSTALL.DAT`
   identifying Product/version, and `UNCMP.EXE`. Business Graphs identifies
@@ -176,7 +222,10 @@ REUSE sidecars record that attribution.
   upgrade, declined the PATH `AUTOEXEC` change, and reported
   `The Macro Companion has been installed.` The macro `OPEN CALC` assigned
   `Alt+C` was recorded and shown as `ALTC OPEN CALC DESKTOP.PDM` in the Macro
-  Listing; playback and the referenced `\MACROS.DAT` file were not verified.
+  Listing. Offline extraction found `C:\DESKMATE\MACROS.DAT` (48 bytes,
+  SHA-256 `23b77e2306866598a4fbe131e6d6e241dc94cd1daf5afb32566952d10cb24418`)
+  containing the synthetic `Alt+C`, `OPEN CALC`, and `DESKTOP.PDM` record text;
+  playback and the record layout were not verified or analysed.
 - **Retail Home Organizer is a three-disk union copy.** All three retail disks
   carry an identical `TOOLSLCT.PDM` and shared runtime files. Their `INSTALL.PDM`
   is the general DeskMate system installer and was not used. Copying the union
@@ -269,8 +318,9 @@ not collected at exit and is recorded as null.
 Package sessions: 8 qualified. New installations completed: 8 (four vendor
 installers, one of them with a manual runtime supplement, and four manual
 copies). Native launches: 8. Documents created: 1 (Outliner `LAUNCH.OUT`).
-Cold reopens verified: 0. Candidate baselines preserved: 8. Published figures:
-20. Blocked package attempts: 1 package across 2 sessions. No improvement
+Persistent macro records created: 1 (Macro Companion `C:\DESKMATE\MACROS.DAT`,
+48 bytes). Cold reopens verified: 1 (Outliner `LAUNCH.OUT`, from a disposable
+clone). Candidate baselines preserved: 8. Published figures: 20. Blocked package attempts: 1 package across 2 sessions. No improvement
 percentage is claimed against earlier campaigns because their capture cadences,
 scope, and waits differed.
 
@@ -293,38 +343,52 @@ and `MAILLIST` database formats, RightWriter `.OUT` markup and `.DCT` rule
 files, `.GRF` charts and `.SML` compression shared by three Star packages,
 Outliner `.OUT` structure and its Open-dialog matching, Home Organizer `.DB`
 and `.COL` storage compared with the RSX OEM edition, Macro Companion
-`\MACROS.DAT` storage and playback, Thesaurus `DICT.SYN`/`THES.RES` compared
+`\MACROS.DAT` record layout and playback, Thesaurus `DICT.SYN`/`THES.RES` compared
 with host `DICT.SPL`, and Mavis Beacon's hardware-configuration requirement if
 original media become available.
 
 ## Checks run for this campaign
 
-Validation ran on 2026-12-18 in the campaign worktree against the final file
-set:
+Validation ran on 2026-12-18 in the campaign worktree after the review
+correction and origin/main integration against the final file set:
 
-- `python tools/check_reference_pages.py` — 123 valid pages, exit 0.
+- `python -m unittest tests.portable.test_application_library_004_fixtures tests.portable.test_repository_audit` — 51 tests passed, including the new portable fixture-integrity and path-specific audit tests, exit 0.
+- `python tools/check_reference_pages.py` — 123 valid staged pages, exit 0.
 - `cd website && npm test` — 61 tests passed, exit 0.
 - `cd website && npm run build` — 134 files written and 587 assets copied,
   exit 0.
-- `python tools/audit_repository.py` — passed with 5800 source files and 253
-  documentary site images, exit 0.
-- `reuse lint` — 2902 of 2902 files compliant, exit 0.
+- `python tools/audit_repository.py` — passed with 5820 source files, 410
+  application-generated fixtures checked, and 253 documentary site images,
+  exit 0.
+- `reuse lint` — 2912 of 2912 files compliant, exit 0.
 - `git diff --check` — clean, exit 0.
 - Built-page figure check — all 20 campaign figures appear on both their
   profile page and their guide page with 640 × 480 dimensions, 4:3 aspect
   metadata (`data-aspect-w="4"` and `data-aspect-h="3"`), no
   `display_aspect_ratio` manifest override, non-empty captions, and figure
   credits.
-- Trial-machine cleanup — the four released trial machine directories were
+- Fixture extraction and reopen — both synthetic files matched their manifest
+  sizes and SHA-256 hashes, the Outliner fixture reopened natively from a
+  disposable clone with a matching extracted hash, and the Macro Companion
+  storage record was recovered from the preserved stopped image.
+- Main integration — merged origin/main commit `692de8d`, including the
+  laboratory lifecycle management guidance, without losing campaign material.
+- Laboratory closeout — the four released trial machine directories were
   removed after captures, transcripts, and machine metadata were preserved in
-  private evidence; the eight qualified baseline directories remained intact.
+  private evidence; the disposable `outliner-reopen` clone was stopped,
+  released, and removed after preserving 17 frames, its transcript, launch
+  receipt, and machine metadata. The eight qualified baseline directories
+  remained intact, and no campaign reservation remained held.
 
 ## Publication status
 
 - Published: this README, the receipts JSON, eight new application guides, eight
   new application profiles, the updated application library overview, catalogue,
   registry, page-map, figure placement, twenty manifest-listed PNGs with REUSE
-  sidecars, and startup and completion usage receipts.
+  sidecars, two synthetic native-format fixtures with manifest entries and REUSE
+  sidecars (`outliner/launch-20261217.out` and
+  `macros/open-calc-20261217.dat`), and startup, completion, and review-correction
+  usage receipts.
 - Private: original ZIP archives, manuals, rebuilt media, stopped disk images,
-  installed program trees, raw captures, transcripts, driver scripts, and
-  baseline manifests.
+  installed program trees, other native documents and installed resources, raw
+  captures, transcripts, driver scripts, and baseline manifests.

@@ -148,19 +148,23 @@ The initial supplemental receipt contract (schema version 1) includes:
   entries, and a website manifest growing from 202 to 218 entries. No synthetic
   document was created or reopened cold; emulated guest milliseconds and token,
   credit and allowance figures remain unknown rather than inferred.
-- [Application library 004 startup](freebuff-application-library-004-20261217-startup.json)
-  and [completion](freebuff-application-library-004-20261217-completion.json)
+- [Application library 004 startup](freebuff-application-library-004-20261217-startup.json),
+  [completion](freebuff-application-library-004-20261217-completion.json)
+  and [review corrections](freebuff-application-library-004-20261218-review-corrections.json)
   — receipts for the [application library 004 campaign](../../evidence/application-library-004/README.md).
   Measurements are eight qualified package sessions (four completed vendor
   installers including filePro's manual runtime supplement, and four manual
   copies), eight new candidate baselines, 173 retained captures and 20 published
   documentary figures across eight profiles and eight guides, a registry growing
   from 13 to 21 application entries, a website manifest growing from 233 to 253
-  entries, and staged pages growing from 107 to 123. One synthetic outline was
-  saved and no cold reopen was verified; two Mavis Beacon installed-copy attempts
-  were blocked by error code 5037 and produced no baseline. Emulated guest
-  milliseconds and token, credit and allowance figures remain unknown rather than
-  inferred.
+  entries, and staged pages growing from 107 to 123. The Outliner session saved
+  one synthetic outline and the Macro Companion session one synthetic macro
+  record; the review-correction pass extracted both byte-for-byte into published
+  fixtures, verified a native Outliner cold reopen from a disposable clone,
+  merged main's laboratory lifecycle guidance, and removed the disposable clone
+  after preserving its evidence. Two Mavis Beacon installed-copy attempts were
+  blocked by error code 5037 and produced no baseline. Emulated guest milliseconds
+  and token, credit and allowance figures remain unknown rather than inferred.
 - [Application library 003 integration checkpoint](freebuff-application-library-003-20261216-integration.json)
   — receipt for the integration with main including PRs #307 and #314. It keeps
   main's nine concurrent dialog-input-001 figures and the campaign's sixteen

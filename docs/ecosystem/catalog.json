@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "status": "expanded-evidence-catalog",
-  "updated": "2026-12-17",
+  "updated": "2026-12-18",
   "scope": "PC/DOS DeskMate ecosystem, principally 3.x; companion, dedicated and runtime applications distinguished from DOS launcher-only programs, other platform variants and unverified candidates",
   "sources": {
     "rs1990": {
@@ -613,7 +613,7 @@
       "formats": [
         "OUT"
       ],
-      "notes": "TVDog identifies outliner.zip and outlndoc.zip. INSTALL.DAT names Outliner 1.05 (8/21/1990). Campaign 004 ran the vendor installer to C:\\OUTLINER (four files; DeskMate 88 resources skipped), saved synthetic LAUNCH.OUT (882 bytes), and opened bundled LANGUAGE.OUT after relaunch; cold reopen of LAUNCH.OUT was not verified."
+      "notes": "TVDog identifies outliner.zip and outlndoc.zip. INSTALL.DAT names Outliner 1.05 (8/21/1990). Campaign 004 ran the vendor installer to C:\\OUTLINER (four files; DeskMate 88 resources skipped) and saved synthetic LAUNCH.OUT (882 bytes). The file was extracted offline, published as a synthetic fixture, and cold-reopen verified from a disposable baseline clone; bundled LANGUAGE.OUT was opened after the original partial-name relaunch."
     },
     {
       "id": "thesaurus",
@@ -656,7 +656,7 @@
       "formats": [
         "DAT"
       ],
-      "notes": "TVDog identifies macros.zip as the DeskMate Macro Companion. Campaign 004 completed DESK A:\\INSTALL.PDM into C:\\DESKMATE after correcting the rebuilt disk label to match LABEL.LBL, opened Macros through F10 More Installed Accessories, and defined a synthetic Alt+C macro named OPEN CALC; playback and \\MACROS.DAT storage were not verified."
+      "notes": "TVDog identifies macros.zip as the DeskMate Macro Companion. Campaign 004 completed DESK A:\\INSTALL.PDM into C:\\DESKMATE after correcting the rebuilt disk label to match LABEL.LBL, opened Macros through F10 More Installed Accessories, and defined a synthetic Alt+C macro named OPEN CALC. The stopped baseline contained a 48-byte C:\\DESKMATE\\MACROS.DAT record with the synthetic entry, extracted and published as a fixture; playback was not verified."
     },
     {
       "id": "home-organizer",

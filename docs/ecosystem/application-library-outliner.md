@@ -19,7 +19,7 @@ Outliner is a DeskMate Companion that writes and arranges hierarchical outlines.
 | Launcher | `DESK OUTLINER.PDM` from `C:\OUTLINER` |
 | Baseline | `applib-004-outliner-20261217` (private, candidate) |
 | Stopped disk SHA-256 | `a2410da4ff905b6f265d4ae3faf2aea57db6325bc7d20411cacb3af1b1b5c996` |
-| Qualification | Vendor installer completed, native launch, synthetic outline saved |
+| Qualification | Vendor installer completed, native launch, synthetic outline saved and cold-reopen verified |
 
 ## Installation
 
@@ -38,7 +38,7 @@ The campaign created an outline named `Quarterly Launch Plan`, then used the Cre
 - Topic: `Firmware freeze`
 - Topic: `Beta test`
 
-File → Save as wrote `LAUNCH.OUT` to `C:\OUTLINER`; the DOS directory showed `LAUNCH.OUT` at 882 bytes, plus an `OUTLINER.CFG` of 424 bytes. The application was then exited and relaunched. In the Open dialog, typing `LAUNCH` selected and opened the bundled `LANGUAGE.OUT` instead, so the bundled language-family outline was displayed. Cold reopen of `LAUNCH.OUT` itself was not verified.
+File → Save as wrote `LAUNCH.OUT` to `C:\OUTLINER`; the DOS directory showed `LAUNCH.OUT` at 882 bytes, plus an `OUTLINER.CFG` of 424 bytes. The application was then exited and relaunched. In the Open dialog, typing only `LAUNCH` selected and opened the bundled `LANGUAGE.OUT` instead, so the bundled language-family outline was displayed. Offline extraction later recovered the exact `LAUNCH.OUT` bytes (SHA-256 `9019194ce3933705799c79ed0393364210f0ad134d825d0e93fec903fbfc4b7b`), and a disposable clone of the preserved baseline reopened that document: entering the full filename `LAUNCH.OUT` opened the outline with the window title `C:\OUTLINER\LAUNCH.OUT` and the saved five-entry hierarchy. The extracted bytes are published as [`tests/fixtures/application-generated/outliner/launch-20261217.out`](../../tests/fixtures/application-generated/outliner/launch-20261217.out) with an entry in the [fixture manifest](../../tests/fixtures/application-generated/manifest.json).
 
 ## Working screens
 
@@ -46,7 +46,7 @@ The figures show the Create menu, the synthetic outline hierarchy, and the bundl
 
 ## Limitations
 
-- The synthetic outline was saved but not verified by a cold reopen; the relaunch opened the bundled `LANGUAGE.OUT` instead.
+- The first relaunch with only `LAUNCH` typed opened the bundled `LANGUAGE.OUT`; reopening the saved outline worked when the full filename `LAUNCH.OUT` was entered, but the Open-dialog matching rule was not determined.
 - Only one short outline and one sample were displayed. Editing, moving levels, and printing were not exercised.
 - `.OUT` structure and the application's configuration format were not analysed.
 - The `LANGUAGE.OUT` and `DESKBOOK.OUT` contents belong to the distribution.
