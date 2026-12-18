@@ -103,6 +103,31 @@ and identifiers outside Git. Collect sanitized usage receipts per the
 Do not label agent inference as native observation or credit an unobserved
 agent with another agent's evidence.
 
+### Routine storage closeout
+
+Operator direction 2026-12-16: perform routine laboratory storage cleanup at
+campaign closeout, or at the earliest safe stop. Follow the retention rules and
+verified workflow in
+[laboratory lifecycle management](docs/lab-lifecycle-management.md).
+
+- A successfully completed restore test should not ordinarily leave a full
+expanded machine behind indefinitely. Keep workspace metadata and the
+authoritative checkpoint, or compress a unique continuation state and verify
+the archive before deleting the expanded image.
+- Remove completed restore-test expanded disks when a verified checkpoint or
+archive remains; remove disposable working disks of merged experimental trials
+while keeping their metadata and receipts.
+- Remove clean, unlocked worktrees whose branch is merged, after preserving
+unusual ignored evidence (including `local-results/`) in private storage.
+- Remove disposable caches, virtual environments, build trees and redundant
+extraction directories when no active campaign uses them.
+- Keep original media, sealed baselines, checkpoints, active resources,
+unmerged or ambiguous machines and the primary checkout. Never hard-link
+mutable disks or publish private paths, images or restricted evidence.
+- Record the plan, measurements, hashes and disposition in private records and
+report sanitized totals in the handoff. Use `tools/lab_housekeeping.py` for
+classified inventory and explicit apply-mode cleanup.
+
 ### Producer handoff and CI ownership
 
 Operator decision: 2026-11-27. Applies to Codex, Freebuff, delegated agents,
