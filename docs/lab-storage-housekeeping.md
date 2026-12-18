@@ -1,5 +1,12 @@
 # Standing secondary workstream: laboratory storage inventory
 
+Operator direction 2026-12-16 makes routine consolidation and reclamation an
+active campaign closeout responsibility. See
+[laboratory lifecycle management](lab-lifecycle-management.md) and
+`tools/lab_housekeeping.py`. The 2026-11-23 inventory-only rules below remain
+the provenance baseline; destructive cleanup now follows the explicit-plan and
+verification rules in the lifecycle guide.
+
 Operator direction 2026-11-23. Immediate dedicated campaign:
 [issue #169](https://github.com/smartyhall/deskmate-formats/issues/169).
 This complements [archival format coverage](archive-format-coverage.md),
