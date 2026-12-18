@@ -63,6 +63,32 @@ The initial supplemental receipt contract (schema version 1) includes:
   lint, 240 cross-engine figure observations across 20 figures and 45 focused
   axe renderings. No emulator or native session ran; hosted CI is handed off
   for independent review.
+- [FR-01F selected comparisons startup](freebuff-format-fr01f-filer-selected-records-20261217-startup.json),
+  [reconciliation checkpoint](freebuff-format-fr01f-filer-selected-records-20261217-checkpoint.json)
+  and [completion](freebuff-format-fr01f-filer-selected-records-20261217-completion.json)
+  — receipts for the [Filer 3.05 selected-record membership and typed comparison campaign](../../research/filer-selected-comparisons-20261217.md).
+  35 native trials enumerated actual Find membership with keyboard-only
+  Ctrl+First/Next/Previous/Last and separated membership from count and display
+  order for text, K-column numeric-looking, kind-N numeric and Date comparisons;
+  six probes qualified field-dependent Value controls, the second From...to...
+  value, predicate commit, Tab traversal, None+Enter, required-value validation
+  and masked letter rejection. The campaign published five native fixtures
+  (including native IDs 16-255 and 12- and 14-byte shared-prefix routes), 11
+  documentary captures (244 images total), and bounded stale-directory-tail
+  acceptance in the Filer reader while the default reader stays strict; no
+  sorted writer expansion is claimed. General selection/navigation and
+  Value-control conventions are promoted to the shared interaction register,
+  with Filer-specific masks, operators and dialog findings kept distinct.
+  Measurements are 35 measured native trials, 36 recorded launches including
+  one failed orphaned launch with unknown guest time (not zero; excluded from
+  the 5,929,578 ms total), 5 native fixtures, 11 captures, 142 focused portable
+  tests, 61 website tests, a 116-page generated site with 8,087 references and
+  zero issues, repository audit, REUSE lint and readiness validation. Reusable
+  baseline fr01f-mouse-ready-20261217 is registered with provenance and
+  reconstruction; 58 disposable machine directories were reclaimed after
+  evidence extraction. Port-allocation contention and orphaned-emulator
+  recovery are preserved for a later tooling improvement. Token, credit and
+  allowance figures remain unknown and absent rather than inferred.
 - [FR-01E index reconstruction startup](freebuff-format-fr01e-filer-index-reconstruction-20261215-startup.json)
   and [completion](freebuff-format-fr01e-filer-index-reconstruction-20261215-completion.json)
   — receipts for the [native index reconstruction, lifecycle and Find campaign](../../research/filer-index-reconstruction-20261215.md).

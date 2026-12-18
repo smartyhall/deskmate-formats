@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff coding agent (desktop client, local filesystem and shell tools)",
+  "campaign_id": "format-fr01f-filer-selected-records",
+  "checkpoint": "completion",
+  "observed_at_utc": "2026-12-18T07:03:27Z",
+  "git_revision": "2326e1c4dda4b4a53e35357f8ba13fd50501479d",
+  "git_revision_note": "The campaign branch was created from this main-branch revision. This receipt is committed on the branch it describes, so it cannot contain its own commit.",
+  "execution_mode": "dedicated provider worktree on one Windows 10 laboratory host; branch freebuff/format-fr01f-filer-selected-records; private campaign token outside Git; fresh mouse-ready base built from sealed applib-001-host-desk305-20261128 and registered as reusable baseline fr01f-mouse-ready-20261217; 35 native trials completed across 36 emulator launches; one orphaned failed launch recovered; disposable machine copies reclaimed after evidence extraction",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools; recorded as unknown rather than inferred.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "Python 3.13.17 on Windows; unittest; make_manifest.py; make_evidence.py; register_images.py; tools/audit_repository.py; tools/check_reference_pages.py; tools/verify_format_readiness.py; reuse lint; Ruff; Node.js 26.13.0; npm test; Eleventy 3.1.8; website/scripts/check_generated_site.py",
+    "detail": "Evidence JSON: docs/evidence/fr01f-selected-comparisons-20261217.json. Private trial receipts, raw screenshots, extracted saves and registry state remain outside Git."
+  },
+  "coverage": "Authorized FR-01F campaign on Filer 3.05: reconciled 35 completed native trials (24 Find comparison and selected-membership trials, 6 interaction probes, 3 sort and index-stress trials, 2 add and membership sort trials) from 37 receipts (35 trial receipts plus 2 preflight receipts); directly enumerated selected-record membership with keyboard-only Ctrl+First/Next/Previous/Last after Find, distinguishing selection membership from message-box counts and display order for text, K-column numeric-looking, kind-N numeric and Date comparisons on the 13-row CARMAINT form; qualified field-dependent Value controls, the second From...to... value and predicate commit, operator Tab traversal, None plus Enter, required-value validation and letter-mask filtering in Mileage and Next Scheduled; saved 5 published native fixtures (16-record sorted membership, 42-record long-prefix and split-prefix routes, 240 live records covering native IDs 16-255, and the 13-row CARMAINT comparison build); registered 11 documentary captures (244 reference images total); extended the Filer reader with bounded stale-directory-tail acceptance while keeping the default shared reader strict; documented long shared-prefix routing, native IDs 16-255 and stale-tail boundaries; promoted generally applicable selection/navigation and Value-control conventions into shared interaction documentation while keeping Filer masks, operators and dialog-specific findings in application conventions; registered reusable baseline fr01f-mouse-ready-20261217 with provenance manifest and reconstruction procedure; reclaimed 58 disposable machine directories after preserving evidence; preserved the observed port-allocation contention and orphaned-emulator recovery for a later tooling improvement without a controller redesign. Checks: 142 focused portable tests, 5 native manifest specimens, 108 valid staged reference pages, 61 website tests, 116-page generated site with 8,087 internal references and zero issues, repository audit passing (5,774 source files, 412 application-generated fixtures, 12 example-derived specimens, 244 documentary site images), REUSE lint compliant (2,888 files), Ruff clean and readiness validation passing. Token, credit and allowance figures remain unknown and absent rather than inferred.",
+  "attribution_limits": "One host, one agent session interrupted and resumed, one automation harness and one controller installation. This is not an independent reproduction by another party. One launched attempt (the orphaned first cmp-next-ge session) failed with unknown guest time, not zero, and is excluded from the measured guest-time total; prelaunch retries that produced no receipt are not counted as launches. Token, credit and allowance figures are not exposed to the agent tools and remain unknown rather than inferred.",
+  "status": "campaign complete and handed to independent review on its branch; not merged",
+  "measurements": [
+    {
+      "name": "native_trials_completed",
+      "value": 35,
+      "unit": "trials",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "native_measured_sessions",
+      "value": 35,
+      "unit": "sessions",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "emulated_guest_time",
+      "value": 5929578,
+      "unit": "ms",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "emulator_launches",
+      "value": 36,
+      "unit": "launches",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "failed_launched_sessions",
+      "value": 1,
+      "unit": "sessions",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "published_native_fixtures",
+      "value": 5,
+      "unit": "fixtures",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "published_documentary_captures",
+      "value": 11,
+      "unit": "captures",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "focused_laboratory_tests",
+      "value": 142,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "reusable_baselines_registered",
+      "value": 1,
+      "unit": "baselines",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "disposable_machine_copies_reclaimed",
+      "value": 58,
+      "unit": "directories",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "completion",
+      "reset_boundary": null
+    }
+  ],
+  "measurement_note": "These are FR-01F campaign measurements only: 35 successful measured trials and 36 recorded launches, including 1 failed launched attempt whose guest time is unknown, not zero, and is not included in the 5,929,578 ms total. The 142 focused portable tests cover the FR-01F selected-comparisons module plus the index-reconstruction, index-boundary, sorted-profile, preservation, writer, example-specimen and reference-page modules. The website suite ran 61 tests; the generated site built 116 HTML pages with 8,087 internal references and zero issues. Token, credit and allowance figures remain unknown and absent rather than inferred.",
+  "private_evidence": "Campaign token, machine directories, raw captures, receipts and registry contents stay outside Git. The registered reusable baseline is retained at C:/DeskMateLab/baselines/fr01f-mouse-ready-20261217 with baseline-manifest.json; private trial evidence is preserved at C:/DeskMateLab/private-evidence/fr01f-filer-selected-records."
+}

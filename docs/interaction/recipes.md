@@ -58,6 +58,19 @@ independent byte check.
 | Execute an operation with Enter | Predicate line or resulting state is visible; wait at least 3,000 ms for Find | Confirm screen text or saved bytes, not just dialog dismissal |
 | Close and save with Esc | Filer closes and saves when Esc closes the application | Extract the latest image; compare saved hash and structure |
 
+**FR-01F shared dialog convention observations (2026-12-17):** native Filer
+Find probes confirmed that Tab moves from Fields/Operators through enabled
+Value controls and then OK and CLEAR; the second Value is reachable only for
+`From... to...`; the predicate line commits typed Value text when focus leaves
+the Value control; an empty required Value (a blank range second bound or a
+blank masked numeric Value) is rejected with `You must enter a value in the
+edit field.`; and Enter with operator `None` selected closes the dialog
+without executing a predicate or showing a Count box. These are general
+candidates for modal dialog behavior (focus order, commit-on-leave, required
+Value validation, default-button activation), measured on one Filer 3.05
+profile only; Filer-specific masks, operator order and field labels remain
+application behavior. Register observations `OBS-018`–`OBS-020`.
+
 **Documentary context (not native proof):** `DIALOG_BOX.pCmps` gives the Tab
 order; Tab moves down and Backtab up; a focus change alone does not return from
 `dlg_run`; `dlg_run` returns the component return code while
@@ -162,6 +175,31 @@ not a bulk filter for these mutations. See
 under `website/src/assets/reference/format-fr01e/`, register observation
 `OBS-017`.
 
+**FR-01F direct membership and comparison findings (2026-12-17):** after Find,
+keyboard-only `Ctrl+First`, `Ctrl+Next`, `Ctrl+Previous` and `Ctrl+Last`
+traverse only selected records, skip nonselected rows and saturate at both ends
+without wrapping. On the 16-record membership fixture, `FTXT_A` Greater or
+equal `T09` reported 8 of 16 and enumerated membership `T09`–`T16` in physical
+order `T11,T14,T09,T12,T15,T13,T16,T10`; on the natively sorted save the same
+membership traversed in sorted order `T09`–`T16`. Record membership, Count and
+display order are distinct. On the 13-row CARMAINT comparison save, directly
+enumerated membership established that K-column text is case-insensitive,
+inclusive and blank-below-nonblank; masked numeric-looking K columns Mileage
+and Cost compare raw stored strings lexically (Greater or equal `10` selected
+`R02`–`R10` including stored `2`, `5`, `9`; Less or equal `20` included `100`
+and `1000`; range `10`–`20` selected `2`, `10`, `20`, `100`, `1000`, `11`);
+kind N `Next Scheduled :` compares numerically and inclusively (Greater or
+equal `10` selected `10`, `20`, `100`, `200`, `1000`, `11`; range `10`–`20`
+selected `10`, `20`, `11`); and Date with its MM/DD/YYYY mask compares raw
+stored MMDDYYYY strings lexically, not chronologically (`<= 01022026` included
+`01012027` and `01012028`; `>= 01012027` included `01022026` and `12312026`;
+range `01012027`–`12312027` included 2026 rows and 2028-01-01; equal endpoints
+selected `R02` only). Every Find left the saved bytes unchanged. Tab order and
+validation probes are recorded above. See
+[FR-01F report](../research/filer-selected-comparisons-20261217.md), captures
+under `website/src/assets/reference/format-fr01f/`, register observations
+`OBS-018`–`OBS-022`.
+
 ## FILER-SORT-001 — Sort Records
 
 **Status:** qualified on `filer-dialog-305-86box`. The earlier FR-01D empty-order
@@ -233,6 +271,24 @@ only the full terminal prefix route; equal `DUPL`/mixed keys reversed input ID
 order. See [FR-01E report](../research/filer-index-reconstruction-20261215.md),
 fixtures `qrecord-explicit-sort-*`/`qrecord-sorted-*`, register observation
 `OBS-016`.
+
+**FR-01F long-prefix, ID and stale-tail boundaries (2026-12-17):** explicit
+Sort of 42 keys sharing a 12-byte prefix (`ABCDEFGHIJKL00`–`41`) saved groups
+`20/22` with group 0 route `41424344454647484901` (first nine key bytes
+`ABCDEFGHI` + `01`); 42 keys with shared nine-byte prefix `SHAREDPRE` and
+differing tenth byte A–E saved `20/22` with route `53484152454450524501`
+(`SHAREDPRE` + `01`), so later key bytes do not enter the route and the shared
+reader's ten-byte `index_prefix` matches. Native Filer opened a 230-record
+candidate with IDs 16–245, added ten records `N01`–`N10` through Ctrl+E and
+saved 240 live records with every one-byte ID 16–255 contiguous (groups
+`41/41/41/41/41/35/0/0`, DATA pages `[6, 8]`, index pages `[7, 9]`, next-ID
+token `00272` from candidate `00246`; counter rule not traced). The shared
+Filer profile now accepts the bounded native stale directory residue left
+when Sort Order is cleared (`02 03` or decimal ordinal tokens separated by
+`01` ending `01 02 03`); the default shared profile remains strict and refuses
+arbitrary or malformed tails. The writer is unchanged. See
+[FR-01F report](../research/filer-selected-comparisons-20261217.md), register
+observation `OBS-023`.
 
 ## SELECTOR-SCROLL-001 — wheel and keyboard navigation
 

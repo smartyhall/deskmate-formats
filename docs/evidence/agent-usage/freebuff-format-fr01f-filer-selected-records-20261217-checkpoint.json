@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff coding agent (desktop client, local filesystem and shell tools)",
+  "campaign_id": "format-fr01f-filer-selected-records",
+  "checkpoint": "reconciliation-checkpoint",
+  "observed_at_utc": "2026-12-18T06:58:16Z",
+  "git_revision": "2326e1c4dda4b4a53e35357f8ba13fd50501479d",
+  "git_revision_note": "Campaign base commit; this receipt is committed on the branch it describes and cannot contain its own commit.",
+  "execution_mode": "dedicated provider worktree on one Windows 10 laboratory host; branch freebuff/format-fr01f-filer-selected-records; resumed interrupted checkpoint after native probe workers had finished; no emulator launch, reservation or experiment rerun this round; cleanup and final validation executed locally",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools; recorded as unknown rather than inferred.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "Python 3.13.17 on Windows; unittest; make_manifest.py; tools/audit_repository.py; tools/check_reference_pages.py; tools/verify_format_readiness.py; reuse lint; Ruff; Node.js 26.13.0; npm test; Eleventy 3.1.8; website/scripts/check_generated_site.py",
+    "detail": "Private evidence under C:/DeskMateLab/private-evidence/fr01f-filer-selected-records was reconciled before cleanup; machine directories and registry state remain outside Git."
+  },
+  "coverage": "Interrupted-session reconciliation after the native probe workers finished: recovered 35 trial JSONs, 37 receipts (35 trial receipts plus preflight patch and verify receipts), 35 extracted QRECORD.FIL saves and 57 screenshot directories from private evidence; confirmed all six interaction probes were already captured and inspected (Tab traversal through From...to... and GE controls, GE has no second Value, None plus Enter closes without validation, blank second range value gives the required-value message, letter input is rejected from masked Mileage, letter input keeps only digits in masked Next Scheduled), so no experiment or probe was rerun; confirmed no probe worker or emulator process remained and no FR-01F hold or reservation was held (only the stale DIALOG-INPUT-001 reservation res-73065ac7db79 remained untouched); registered reusable mouse-ready baseline fr01f-mouse-ready-20261217 and reclaimed 58 disposable machine directories under machines/fr01f-local after preserving evidence; reconciled output into the evidence JSON, research report and interaction register; prepared the branch for final checks, commit and independent review.",
+  "attribution_limits": "One host, one provider worktree, one interrupted-and-resumed agent session and one automation harness. The recovered native sessions were produced earlier in this same campaign; this round ran no native session and adds no native measurements. Token, credit and allowance figures are not exposed to the agent tools and remain unknown rather than inferred.",
+  "status": "reconciliation, baseline registration, cleanup and publication preparation complete; handed to independent review on its branch; not merged",
+  "measurements": [
+    {
+      "name": "native_sessions_this_round",
+      "value": 0,
+      "unit": "launches",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "reconciliation",
+      "reset_boundary": null
+    },
+    {
+      "name": "reservations_created_this_round",
+      "value": 0,
+      "unit": "reservations",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "reconciliation",
+      "reset_boundary": null
+    },
+    {
+      "name": "native_trials_recovered",
+      "value": 35,
+      "unit": "trials",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "reconciliation",
+      "reset_boundary": null
+    },
+    {
+      "name": "interaction_probes_recovered",
+      "value": 6,
+      "unit": "probes",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "reconciliation",
+      "reset_boundary": null
+    },
+    {
+      "name": "reusable_baselines_registered",
+      "value": 1,
+      "unit": "baselines",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "reconciliation",
+      "reset_boundary": null
+    },
+    {
+      "name": "disposable_machine_copies_reclaimed",
+      "value": 58,
+      "unit": "directories",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "reconciliation",
+      "reset_boundary": null
+    }
+  ],
+  "measurement_note": "The 35 trials and 6 probes are recovered campaign outputs, not new guest sessions this round. The 58 removed directories were the disposable trial, preflight and parent clones under machines/fr01f-local after the qualified baseline was moved to baselines/fr01f-mouse-ready-20261217. Token, credit and allowance figures remain unknown and absent rather than inferred.",
+  "private_evidence": "Private trial receipts, raw captures, tokens, registry contents and machine directories remain outside Git; only sanitized summaries, metadata and documentation are committed."
+}

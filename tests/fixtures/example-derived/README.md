@@ -1,9 +1,10 @@
 # Example-derived Filer specimens
 
 CARMAINT is the Automotive Maintenance and Repair Records example database
-shipped with DeskMate. These eleven specimens are native saves of that
-document, published so the 2026-11-29 Filer lifecycle findings can be
-checked independently rather than taken on the report's word.
+shipped with DeskMate. These twelve specimens are native saves of that
+document, published so the 2026-11-29 Filer lifecycle findings and the
+2026-12-17 FR-01F comparison findings can be checked independently rather
+than taken on the report's word.
 
 - **Source.** `DESKMATE\CARMAINT.FIL` from the DeskMate 3.05 Tandy 1000 RSX
   installation, as copied on the disposable campaign clones.
@@ -44,8 +45,11 @@ expected structure. `filer/` holds the files and their REUSE sidecars.
 | `carmaint-insert-equal-after-delete-20261129.fil` | G18B | delete, then equal-length insert | New row at 0x2037; freed span not reused |
 | `carmaint-insert-longer-after-delete-20261129.fil` | G19B | delete, then 56-byte insert | New row at 0x2037; freed span still not reused |
 | `carmaint-growth-175-records-20261129.fil` | G17/G20 | 172 records added | 175 rows over DATA pages 8, 14, 16, 17 and index pages 9 and 15 |
+| `carmaint-fr01f-comparison-13-20261217.fil` | FR-01F build | ten synthetic comparison rows added (`R01`-`R10`) | 13 rows, IDs 16-28, Car-order index, DATA sort ordinals [3, 1]; stored values exercise text, numeric-looking K columns, kind N and Date comparisons |
 
-The strict shared parser accepts the unsorted specimens and refuses the two
-G12 files and the 175-record file: that refusal is the measured native state
-(`unsupported_layout`), not a defect in the specimens. The tests read those
-three with a small tolerant reader instead.
+The shared Filer profile accepts every specimen, including the two G12
+files with their bounded native stale directory tail and the 175-record
+multi-page save; the default shared profile remains strict and refuses the
+three shorter or wider shapes. Tests that need descriptor tokens or index
+entries without the shared profile use a small tolerant helper for those
+cases.
