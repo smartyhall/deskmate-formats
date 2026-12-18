@@ -91,8 +91,15 @@ The initial supplemental receipt contract (schema version 1) includes:
 - [FR-01F selected comparisons startup](freebuff-format-fr01f-filer-selected-records-20261217-startup.json),
   [reconciliation checkpoint](freebuff-format-fr01f-filer-selected-records-20261217-checkpoint.json),
   [completion](freebuff-format-fr01f-filer-selected-records-20261217-completion.json)
-  and [independent-review correction](freebuff-format-fr01f-filer-selected-records-20261218-correction.json)
+  [independent-review correction](freebuff-format-fr01f-filer-selected-records-20261218-correction.json)
+  and [CI import-isolation correction](freebuff-format-fr01f-filer-selected-records-20261218-ci-correction.json)
   — receipts for the [Filer 3.05 selected-record membership and typed comparison campaign](../../research/filer-selected-comparisons-20261217.md).
+  The CI correction restricted the FR-01F runner and preflight checkout bootstrap to
+  direct script execution, restored the full import path in the portable harness
+  test loader on every exit, and added three import-isolation regression tests
+  without changing the provenance preflight; the complete portable inventory ran
+  2,970 tests, with only two host-plugin-dependent perf-harness failures that pass
+  when the host user-site hook is disabled.
   The campaign recorded 37 native trials across 38 launches: 35 original trials
   and 2 focused 2026-12-18 backward-navigation follow-up trials. The follow-up
   merged current main (PR #331 laboratory lifecycle guidance), reused the

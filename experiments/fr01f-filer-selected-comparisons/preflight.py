@@ -23,9 +23,12 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-sys.path.insert(0, str(ROOT / 'src'))
-sys.path.insert(0, str(ROOT / 'tools'))
-sys.path.insert(0, str(ROOT / 'tools' / 'experimental'))
+# Only a direct script run bootstraps the checkout. Importing this harness as a
+# module must not move the package origin or leak the checkout onto sys.path.
+if __name__ == '__main__':
+    sys.path.insert(0, str(ROOT / 'src'))
+    sys.path.insert(0, str(ROOT / 'tools'))
+    sys.path.insert(0, str(ROOT / 'tools' / 'experimental'))
 
 import dos_copy  # noqa: E402
 

@@ -5,12 +5,14 @@ evidence record directly. They pin the direct membership observations, typed
 comparison results, long-prefix routes, record IDs through 255, bounded
 stale-tail acceptance and publication metadata.
 """
+from collections import Counter
 import hashlib
 import importlib.util
 import json
 from pathlib import Path
 import re
 import sys
+import tempfile
 import unittest
 
 from deskmate_formats import database, filer
@@ -344,17 +346,99 @@ class EvidenceTest(unittest.TestCase):
         self.assertIn('lower-bound saturation was directly observed', obs)
 
 
+EXPERIMENT = ROOT / 'experiments' / 'fr01f-filer-selected-comparisons'
+TOOLS_EXPERIMENTAL = ROOT / 'tools' / 'experimental'
+
+
+def load_experiment_module(name, path):
+    """Load an FR-01F experiment script without leaking its import path.
+
+    The scripts bootstrap the checkout for a direct script run. Loading one as
+    a module must not leave the checkout or tools directories on the shared
+    path, whether the load succeeds or fails.
+    """
+    original = list(sys.path)
+    try:
+        sys.path.insert(0, str(EXPERIMENT))
+        sys.path.insert(0, str(TOOLS_EXPERIMENTAL))
+        spec = importlib.util.spec_from_file_location(f'fr01f_{name}_test', path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+    finally:
+        sys.path[:] = original
+
+
+def load_experiment(name):
+    return load_experiment_module(name, EXPERIMENT / f'{name}.py')
+
+
+def added_path_entries(before, after):
+    remaining = Counter(before)
+    added = []
+    for entry in after:
+        if remaining[entry]:
+            remaining[entry] -= 1
+        else:
+            added.append(entry)
+    return added
+
+
+def inside(path, base):
+    try:
+        Path(path).resolve().relative_to(base.resolve())
+        return True
+    except ValueError:
+        return False
+
+
+class ImportIsolationTest(unittest.TestCase):
+    """Loading the FR-01F harness cannot move the run's package origin."""
+
+    def test_loading_the_harness_restores_the_import_path(self):
+        before = list(sys.path)
+        module = load_experiment('run_trial')
+        self.assertIsNotNone(module)
+        self.assertEqual(sys.path, before)
+
+    def test_loading_the_harness_does_not_add_the_checkout_source(self):
+        source = ROOT / 'src'
+        origin = sys.modules['deskmate_formats'].__file__
+        for name in ('run_trial', 'preflight'):
+            with self.subTest(script=name):
+                saved = list(sys.path)
+                try:
+                    sys.path.insert(0, str(EXPERIMENT))
+                    sys.path.insert(0, str(TOOLS_EXPERIMENTAL))
+                    spec = importlib.util.spec_from_file_location(
+                        f'fr01f_{name}_probe', EXPERIMENT / f'{name}.py')
+                    module = importlib.util.module_from_spec(spec)
+                    spec.loader.exec_module(module)
+                    added = added_path_entries(saved, sys.path)
+                    self.assertEqual(
+                        [entry for entry in added if inside(entry, source)], [])
+                    self.assertEqual(sys.modules['deskmate_formats'].__file__, origin)
+                finally:
+                    sys.path[:] = saved
+
+    def test_loader_restores_the_path_when_import_fails(self):
+        before = list(sys.path)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'broken_harness.py'
+            path.write_text(
+                'import sys\n'
+                'from pathlib import Path\n'
+                'sys.path.insert(0, str(Path(__file__).resolve().parent))\n'
+                'raise RuntimeError("intentionally broken harness")\n',
+                encoding='utf-8')
+            with self.assertRaisesRegex(RuntimeError, 'intentionally broken'):
+                load_experiment_module('broken_harness', path)
+        self.assertEqual(sys.path, before)
+
+
 class BackwardNavigationHarnessTest(unittest.TestCase):
     def test_backward_trials_include_full_traversal_and_extra_previous(self):
-        experiments = ROOT / 'experiments' / 'fr01f-filer-selected-comparisons'
-        sys.path.insert(0, str(experiments))
-        try:
-            spec = importlib.util.spec_from_file_location(
-                'fr01f_run_trial_test', experiments / 'run_trial.py')
-            module = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(module)
-        finally:
-            sys.path.remove(str(experiments))
+        module = load_experiment('run_trial')
         expected = {
             'membership-backward-unsorted': ['T16', 'T13', 'T15', 'T12', 'T09',
                                              'T14', 'T11'],
