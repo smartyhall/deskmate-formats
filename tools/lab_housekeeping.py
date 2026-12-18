@@ -515,7 +515,7 @@ def _free_bytes(path):
     return shutil.disk_usage(str(path)).free
 
 
-def _validate_archive_survival(actions):
+def _validate_archive_survival(actions, journal=None):
     targets, archives = [], []
     for action in actions:
         if not isinstance(action, dict):
@@ -532,6 +532,11 @@ def _validate_archive_survival(actions):
         for target in targets:
             if _is_within(archive_path, [target]):
                 raise ValueError(f"Required recovery archive would be removed by the plan: {archive_path}")
+    if journal is not None:
+        journal_path = Path(os.path.abspath(str(journal)))
+        for target in targets:
+            if _is_within(journal_path, [target]):
+                raise ValueError(f"Journal destination would be removed by the plan: {journal_path}")
 
 
 def _journal_write(stream, row):
@@ -548,7 +553,7 @@ def run_plan(plan, allowed_roots, apply=False, journal=None, seven_zip=None):
     actions = plan.get("actions") if isinstance(plan, dict) else plan
     if not isinstance(actions, list) or not actions:
         raise ValueError("Plan needs a non-empty actions list")
-    _validate_archive_survival(actions)
+    _validate_archive_survival(actions, journal)
     prepared = [_prepare(action, allowed, seven_zip) for action in actions]
     results = []
     journal_stream = None

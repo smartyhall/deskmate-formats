@@ -143,9 +143,9 @@
   "tooling": {
     "tool": "tools/lab_housekeeping.py",
     "tests": "tests/portable/test_lab_housekeeping.py",
-    "test_count": 13,
-    "focused_tests_passing": 23,
-    "review_corrections": "2026-12-17 tooling and documentation corrections; no live cleanup repeated",
+    "test_count": 14,
+    "focused_tests_passing": 24,
+    "review_corrections": "2026-12-17 and 2026-12-18 tooling and documentation corrections, including journal survival validation; no live cleanup repeated",
     "focused_test_command": "PYTHONPATH=src python -m unittest tests.portable.test_lab_housekeeping tests.portable.test_lab_storage",
     "ruff": "passed for new tool and tests",
     "reuse_lint": "passed",

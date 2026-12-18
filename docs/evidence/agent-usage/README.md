@@ -52,7 +52,7 @@ The initial supplemental receipt contract (schema version 1) includes:
   (50.29 GiB), with the 1,175,967,278-byte difference from measured free space
   not isolated. Original media, sealed baselines, authoritative checkpoints,
   unmerged/ambiguous resources and the primary checkout were retained. Added
-  reusable classified inventory/apply tooling, synthetic tests (13 new; 23
+  reusable classified inventory/apply tooling, synthetic tests (14 new; 24
   focused tests passed), lifecycle guidance and campaign-closeout updates; Ruff
   and REUSE lint passed. Zero emulator launches and zero reservations occurred;
   model, token, credit and allowance figures remain unknown and absent rather

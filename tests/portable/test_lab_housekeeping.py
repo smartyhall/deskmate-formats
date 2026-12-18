@@ -284,6 +284,59 @@ class HousekeepingTests(unittest.TestCase):
         self.assertTrue(expanded.exists())
         self.assertTrue(nested_archive.exists())
 
+    def test_plan_rejects_journal_removed_by_action_or_containing_target(self):
+        allowed = self.root / "allowed"
+        disposable = self.write("allowed/other.bin", b"keep")
+        journal = self.write("allowed/journal.jsonl", b"existing\n")
+        direct_plan = {"actions": [
+            {"action": "remove_file", "path": str(disposable)},
+            {"action": "remove_file", "path": str(journal)},
+        ]}
+        with self.assertRaisesRegex(ValueError, "Journal destination"):
+            lab_housekeeping.run_plan(direct_plan, [allowed], apply=True, journal=journal)
+        self.assertTrue(disposable.exists())
+        self.assertEqual(journal.read_bytes(), b"existing\n")
+
+        tree = allowed / "tree"
+        tree_journal = tree / "journal.jsonl"
+        self.write("allowed/tree/data.bin", b"data")
+        tree_plan = {"actions": [
+            {"action": "remove_file", "path": str(disposable)},
+            {"action": "remove_tree", "path": str(tree)},
+        ]}
+        with self.assertRaisesRegex(ValueError, "Journal destination"):
+            lab_housekeeping.run_plan(tree_plan, [allowed], apply=True, journal=tree_journal)
+        self.assertTrue(disposable.exists())
+        self.assertTrue((tree / "data.bin").exists())
+        self.assertFalse(tree_journal.exists())
+
+        repo, git = self.make_repo()
+        worktree = self.root / "feature-wt"
+        git(repo, "worktree", "add", "-b", "feature", str(worktree), "main")
+        (worktree / "feature.txt").write_text("feature\n", encoding="utf-8")
+        git(worktree, "add", "feature.txt")
+        git(worktree, "commit", "-m", "feature")
+        git(repo, "merge", "--ff-only", "feature")
+        worktree_journal = worktree / "journal.jsonl"
+        worktree_plan = {"actions": [
+            {"action": "remove_worktree", "path": str(worktree), "base": "main"},
+        ]}
+        with self.assertRaisesRegex(ValueError, "Journal destination"):
+            lab_housekeeping.run_plan(worktree_plan, [self.root], apply=True,
+                                      journal=worktree_journal)
+        self.assertTrue(worktree.exists())
+        self.assertFalse(worktree_journal.exists())
+
+        survivor = self.root / "surviving-journal.jsonl"
+        result = lab_housekeeping.run_plan(
+            {"actions": [{"action": "remove_tree", "path": str(tree)}]},
+            [allowed], apply=True, journal=survivor,
+        )
+        self.assertEqual(result[0]["status"], "removed")
+        self.assertFalse(tree.exists())
+        rows = [json.loads(line) for line in survivor.read_text(encoding="utf-8").splitlines()]
+        self.assertEqual([row["status"] for row in rows], ["intent", "removed"])
+
     def test_journal_validated_before_deletion_and_records_intent_and_completion(self):
         allowed = self.root / "allowed"
         target = self.write("allowed/disposable.bin", b"data")

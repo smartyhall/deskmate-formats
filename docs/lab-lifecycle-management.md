@@ -68,9 +68,10 @@ file, set `archive.member` to the relevant member name. It checks that a
 worktree is registered, unlocked, clean and merged into an integration base
 before removal; if no default integration branch exists, the plan must provide
 `base`. Git subprocesses ignore inherited repository-location environment
-variables. Apply mode measures free space on the target filesystem, validates
-the journal before deleting anything, and records intent and completion (or
-failure) rows. A worktree with unusual ignored files is refused unless the plan
+variables. Apply mode measures free space on the target filesystem, rejects a journal
+destination that any removal action would delete directly or through a
+containing directory or worktree, validates the journal before deleting
+anything, and records intent and completion (or failure) rows. A worktree with unusual ignored files is refused unless the plan
 sets `allow_unusual_ignored` after those files were preserved.
 
 ## Routine campaign closeout
