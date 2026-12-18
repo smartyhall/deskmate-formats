@@ -1,0 +1,155 @@
+{
+  "schema": "deskmate-lab-maintenance/1",
+  "campaign": "laboratory-storage-consolidation-and-reclamation",
+  "branch": "freebuff/laboratory-storage-consolidation-and-reclamation",
+  "observed": "2026-12-16 UTC host clock and local filesystem measurements; private journal records exact timestamps per action",
+  "scope": "Actual laboratory storage consolidation: verified removal of duplicate restore-test disks and round-trip extraction, compressed archival of three unique Win98 continuation disks with archive and full SHA-256 verification, removal of 305 disposable working machine disks, 101 merged clean worktrees after preserving unusual ignored local-results in private storage, and 2,947 disposable private-evidence build/cache directories. No emulator was launched; no original media, sealed baseline, authoritative checkpoint, active/unmerged resource or primary checkout was removed.",
+  "volume": "Windows lab C: volume, measured with df -B1 before and after",
+  "space": {
+    "initial_free_bytes": 86000676864,
+    "initial_free_gib": 80.09,
+    "final_free_bytes": 141175828480,
+    "final_free_gib": 131.48,
+    "net_free_increase_bytes": 55175151616,
+    "net_free_increase_gib": 51.39,
+    "note": "Observed free-space increase is authoritative. Gross removed logical bytes are 55,928,381,130; retained archive bytes (623,453,788) and relocated preserved local-results (1,305,743,004) give a net logical total of 53,999,184,338 bytes (50.29 GiB). The 1,175,967,278-byte difference from measured free space is not isolated; cluster rounding of removed small files and external lab activity may contribute, and neither was measured."
+  },
+  "categories": [
+    {
+      "category": "restore-test-roundtrip-extraction",
+      "count": 1,
+      "logical_bytes": 4294950912,
+      "gib": 4.0,
+      "disposition": "removed after archive verification",
+      "verification": "machine.7z passed 7z t (18 files, 2 folders); archive SHA-256 884ec9d6cf295402891d05b188aa5de4c6f591e34e51216fe7782b9363384845; prior full disk SHA-256 304d2aa7...281a156"
+    },
+    {
+      "category": "restore-test-working-disk",
+      "count": 3,
+      "logical_bytes": 12884852736,
+      "gib": 12.0,
+      "disposition": "removed; checkpoint receipts and metadata retained",
+      "verification": "bounded sampled comparison: identical sizes and matching SHA-256 on seven dispersed 2 MiB segments per 4 GiB image, plus retained source receipts; not a full-disk hash. Distinct from the full extracted-member SHA-256 verification used for the three unique continuation archives."
+    },
+    {
+      "category": "restore-test-unique-state",
+      "count": 3,
+      "logical_bytes_original": 12884852736,
+      "archive_bytes": 623453788,
+      "net_bytes": 12261398948,
+      "net_gib": 11.42,
+      "disposition": "lossless 7z archives retained in restore-test workspaces; expanded disks removed",
+      "verification": "each archive passed 7z t and full extracted-member SHA-256 matched the original full-disk SHA-256",
+      "archives": [
+        {"name": "semantics", "archive_bytes": 207888200, "sha256": "094aad9cae5e1a1d837be378b05cc2243d1c157723ec1b597a1a16aeb425a7f6", "archive_t": "ok", "sha256_match": true},
+        {"name": "dm-music-resume", "archive_bytes": 207670349, "sha256": "7ba4286e84b2a56f387f76327b4bfba4041e81d937a1a9428e135dbdc1baf5df", "archive_t": "ok", "sha256_match": true},
+        {"name": "midimapper", "archive_bytes": 207895239, "sha256": "109cc2c9290ecae39032e3b09e973ecd50816e9d07f71a2f9026bafcb65e4d1b", "archive_t": "ok", "sha256_match": true}
+      ]
+    },
+    {
+      "category": "merged-trial-working-disk",
+      "count": 189,
+      "logical_bytes": 10305404928,
+      "gib": 9.6,
+      "disposition": "54,525,952-byte working images removed; configuration, NVRAM, launch receipts, logs and 1.44 MiB candidate floppies retained"
+    },
+    {
+      "category": "completed-experiment-working-disk",
+      "count": 116,
+      "logical_bytes": 6325010432,
+      "gib": 5.89,
+      "disposition": "54,525,952-byte working clones removed; metadata and receipts retained"
+    },
+    {
+      "category": "merged-clean-worktree",
+      "count": 101,
+      "logical_bytes": 7228833511,
+      "gib": 6.73,
+      "disposition": "removed only when merged, tracked-clean and unlocked",
+      "preserved_local_results": {
+        "directories": 18,
+        "bytes": 1305743004,
+        "gib": 1.22,
+        "verification": "moved to private storage; file counts and total bytes compared with long-path-aware scan; all 18 marked verified; individual files were not content-hash verified or content-reviewed"
+      }
+    },
+    {
+      "category": "private-evidence-disposable-build-cache",
+      "count": 2947,
+      "logical_bytes": 2004475875,
+      "gib": 1.87,
+      "disposition": "virtual environments, build/dist output, node_modules, egg-info and bytecode caches removed; private audit records and upstream interpreter evidence excluded"
+    }
+  ],
+  "totals": {
+    "gross_removed_logical_bytes": 55928381130,
+    "gross_removed_logical_gib": 52.09,
+    "retained_archive_bytes": 623453788,
+    "relocated_preserved_local_results_bytes": 1305743004,
+    "net_logical_bytes": 53999184338,
+    "net_logical_gib": 50.29,
+    "net_free_increase_bytes": 55175151616,
+    "net_free_increase_gib": 51.39,
+    "unexplained_free_over_net_logical_bytes": 1175967278
+  },
+  "counts": {
+    "machine_image_files_before": 422,
+    "machine_image_files_removed": 305,
+    "machine_image_files_remaining": 117,
+    "machine_working_images_remaining_gib_approx": 7.37,
+    "registered_worktrees_before": 135,
+    "registered_worktrees_after": 34,
+    "remaining_worktree_categories": {
+      "main_checkout": 1,
+      "current_campaign_worktree": 1,
+      "detached_verification_checkouts": 12,
+      "unmerged_branch_worktrees_excluding_current": 19,
+      "dirty_merged_antigravity_worktree": 1
+    },
+    "temporary_ci_opt_006_worktrees_within_unmerged": 13,
+    "restore_test_expanded_working_disks_removed": 4,
+    "restore_test_unique_disks_archived_and_expanded_removed": 3,
+    "local_results_directories_preserved": 18,
+    "private_evidence_cache_directories_removed": 2947
+  },
+  "retained_consumers": [
+    {"consumer": "private evidence", "approx_gib": 25.4, "reason": "research outputs, journals, source captures, SQLite catalogs/snapshots, evidence trial images (315 files >=20 MiB totalling ~17.0 GiB) and preserved local-results; detail review deferred"},
+    {"consumer": "Win98 checkpoints", "approx_gib": 16.4, "reason": "authoritative sealed installation and research checkpoints"},
+    {"consumer": "lab machines", "approx_gib": 7.4, "reason": "4.0 GiB original provisioning disk, installed-application machines with baselines, and unmerged/ambiguous campaign machines"},
+    {"consumer": "TVDog mirror", "approx_gib": 2.28, "reason": "protected reference mirror"},
+    {"consumer": "baselines", "approx_gib": 0.71, "reason": "sealed qualified baselines"},
+    {"consumer": "original media and archives", "approx_gib": 0.61, "reason": "acquired historical media; keep"},
+    {"consumer": "tool builds", "approx_gib": 0.45, "reason": "automation and instrumented audio builds retained pending review"},
+    {"consumer": "restore-test workspaces", "approx_gib": 0.58, "reason": "three verified 7z archives plus metadata"},
+    {"consumer": "remaining worktrees", "approx_gib": null, "reason": "34 registrations: 1 main checkout, 1 current campaign worktree, 12 detached verification checkouts, 19 other worktrees on branches unmerged into main (6 standing campaign branches and 13 temporary CI qualification worktrees, ~0.83 GiB) and 1 dirty merged antigravity worktree"}
+  ],
+  "unresolved": [
+    "Private-evidence large files (~17.0 GiB; 315 files >=20 MiB) need per-file provenance, duplication and evidence-value review before deletion or compression.",
+    "Merged dirty antigravity supervisor_locking_investigation worktree (3,669 status entries) was not removed.",
+    "Nineteen registered worktrees on branches unmerged into main remain (six standing campaign branches and thirteen temporary ci-opt-006 qualification worktrees), plus twelve detached verification checkouts; their working machines were deferred.",
+    "Atlas, DeskMate 302/303/305, RSX OEM/AOL 13, SDK dialog, print companion, help profile, graphical-input, installer-navigation and application-library machines were kept as installed-state or unresolved resources.",
+    "Preserved local-results (18 directories) were moved to private storage and checked by file count and total bytes; individual files were not content-hash verified or content-reviewed.",
+    "restore-tests/00-win98se-stock contains 17 zero-byte files and occupies no measurable space."
+  ],
+  "verification": {
+    "active_emulator_processes_observed": 0,
+    "active_registry_leases": 0,
+    "hard_links_used_for_mutable_disks": false,
+    "worktree_guard": "merged, tracked-clean and unlocked checked; unusual ignored paths preserved in private storage first",
+    "duplicate_restore_test_check": "bounded sampled comparison: seven dispersed 2 MiB segments per 4 GiB image plus receipts; not a full-disk hash",
+    "unique_restore_test_check": "full SHA-256 archive round-trip: 7z t plus full extracted-member SHA-256 equals original full-disk SHA-256 before expanded deletion",
+    "local_results_check": "file counts and total bytes matched with long-path-aware scan; not a full content-hash comparison"
+  },
+  "tooling": {
+    "tool": "tools/lab_housekeeping.py",
+    "tests": "tests/portable/test_lab_housekeeping.py",
+    "test_count": 14,
+    "focused_tests_passing": 24,
+    "review_corrections": "2026-12-17 and 2026-12-18 tooling and documentation corrections, including journal survival validation; no live cleanup repeated",
+    "focused_test_command": "PYTHONPATH=src python -m unittest tests.portable.test_lab_housekeeping tests.portable.test_lab_storage",
+    "ruff": "passed for new tool and tests",
+    "reuse_lint": "passed",
+    "guidance": ["docs/lab-lifecycle-management.md", "docs/lab-storage-housekeeping.md", "docs/research/lab-storage-inventory.md", "CONTRIBUTING.md"]
+  },
+  "private_evidence": "Exact private paths, inventories, plans, journals, archives and preserved outputs remain outside Git. Published results are aggregate counts, sizes, hashes and dispositions only."
+}

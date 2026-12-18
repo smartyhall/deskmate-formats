@@ -1,5 +1,10 @@
 # Read-only laboratory storage inventory
 
+For classified inventories and verified cleanup plans, use
+[`tools/lab_housekeeping.py`](../../tools/lab_housekeeping.py) with the
+[lifecycle management guide](../lab-lifecycle-management.md). The original
+read-only allocation inventory tool below remains unchanged.
+
 Use [`tools/lab_storage.py`](../../tools/lab_storage.py) with Python 3.13 or
 newer. Keep its JSON in a dedicated private directory outside source control.
 The catalog contains absolute paths. Start with named project-owned roots,
