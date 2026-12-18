@@ -149,8 +149,9 @@ The initial supplemental receipt contract (schema version 1) includes:
   document was created or reopened cold; emulated guest milliseconds and token,
   credit and allowance figures remain unknown rather than inferred.
 - [Application library 004 startup](freebuff-application-library-004-20261217-startup.json),
-  [completion](freebuff-application-library-004-20261217-completion.json)
-  and [review corrections](freebuff-application-library-004-20261218-review-corrections.json)
+  [completion](freebuff-application-library-004-20261217-completion.json),
+  [review corrections](freebuff-application-library-004-20261218-review-corrections.json)
+  and [controller CI correction](freebuff-application-library-004-20261218-controller-ci-correction.json)
   — receipts for the [application library 004 campaign](../../evidence/application-library-004/README.md).
   Measurements are eight qualified package sessions (four completed vendor
   installers including filePro's manual runtime supplement, and four manual
@@ -163,7 +164,11 @@ The initial supplemental receipt contract (schema version 1) includes:
   fixtures, verified a native Outliner cold reopen from a disposable clone,
   merged main's laboratory lifecycle guidance, and removed the disposable clone
   after preserving its evidence. Two Mavis Beacon installed-copy attempts were
-  blocked by error code 5037 and produced no baseline. Emulated guest milliseconds
+  blocked by error code 5037 and produced no baseline. The controller CI correction
+  reviewed the synchronized packaged audit mirror and updated the FR-01B controller
+  gate's single reviewed post-installation digest to `1c51567c…`; the complete
+  2,959-test portable inventory ran locally with 40 skips and the four recorded
+  host-specific failures. Emulated guest milliseconds
   and token, credit and allowance figures remain unknown rather than inferred.
 - [Application library 003 integration checkpoint](freebuff-application-library-003-20261216-integration.json)
   — receipt for the integration with main including PRs #307 and #314. It keeps

@@ -350,17 +350,24 @@ original media become available.
 ## Checks run for this campaign
 
 Validation ran on 2026-12-18 in the campaign worktree after the review
-correction and origin/main integration against the final file set:
+correction and origin/main integration against the final file set, and again
+after the controller CI correction:
 
+- `PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 PYTHONUTF8=1 python -m unittest discover -s tests/portable -v` — complete portable inventory: 2,959 tests in 2262.9 s, 40 skipped, 4 failures. All four are recorded local host conditions, not regressions from this correction: two `test_perf_harness.PackagePathOrderingTests` cases, `test_supervisor_driver.DriverTests.test_owner_termination_leaves_permanent_fence_and_read_only_restart`, and `test_filer_writer_expansion.ControllerGateTest.test_an_unapproved_installation_is_never_reported_as_verified`, which on this host compares the checkout with the older approved `a47bb6c` installation and sees main's newer `database.py`, `filer.py` and `lab/launch.py`; hosted CI installs a wheel from the head.
+- `PYTHONPATH=src python -m unittest discover -s tests/portable -p test_filer_index_boundaries.py -v` — 16 tests passed, including the reviewed post-installation digest pin.
+- Controller allowance — the packaged audit mirror `src/deskmate_formats/supervisor/repository_audit.py` was synchronized byte-for-byte with `tools/audit_repository.py` for the path-specific Outliner `.out` and Macro Companion `.dat` fixture allowlist (SHA-256 `1c51567c4abd237caa94f1d90bde5657f2159ef698b951a74cc5ef71de12f5a1`; previously accepted digest `827b2ed3c7d282db999a257a2ba005748d6a10f5d85fbfc226dd382304d6ea77`). After review of that diff, `REVIEWED_POST_INSTALLATION_MERGES` in `experiments/fr01b-filer-writer-expansion/controller_gate.py` pins the new exact digest; the module remains outside the execution closure and any other digest is refused.
+- `cmp tools/audit_repository.py src/deskmate_formats/supervisor/repository_audit.py` — byte-identical.
 - `python -m unittest tests.portable.test_application_library_004_fixtures tests.portable.test_repository_audit` — 51 tests passed, including the new portable fixture-integrity and path-specific audit tests, exit 0.
 - `python tools/check_reference_pages.py` — 123 valid staged pages, exit 0.
 - `cd website && npm test` — 61 tests passed, exit 0.
 - `cd website && npm run build` — 134 files written and 587 assets copied,
   exit 0.
-- `python tools/audit_repository.py` — passed with 5820 source files, 410
+- `python tools/audit_repository.py` — passed with 5822 source files after the
+  controller CI correction receipt was added (5820 before it), 410
   application-generated fixtures checked, and 253 documentary site images,
   exit 0.
-- `reuse lint` — 2912 of 2912 files compliant, exit 0.
+- `reuse lint` — 2913 of 2913 files compliant after the controller CI correction
+  receipt was added (2912 before it), exit 0.
 - `git diff --check` — clean, exit 0.
 - Built-page figure check — all 20 campaign figures appear on both their
   profile page and their guide page with 640 × 480 dimensions, 4:3 aspect
@@ -388,7 +395,7 @@ correction and origin/main integration against the final file set:
   sidecars, two synthetic native-format fixtures with manifest entries and REUSE
   sidecars (`outliner/launch-20261217.out` and
   `macros/open-calc-20261217.dat`), and startup, completion, and review-correction
-  usage receipts.
+  usage receipts, including the controller CI correction receipt.
 - Private: original ZIP archives, manuals, rebuilt media, stopped disk images,
   installed program trees, other native documents and installed resources, raw
   captures, transcripts, driver scripts, and baseline manifests.
