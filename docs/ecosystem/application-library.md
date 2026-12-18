@@ -3,7 +3,8 @@
 For the historical reader-facing index, [browse the application library](application-catalog.md). This page retains the laboratory installation campaigns and their evidence boundaries.
 
 This is the overview for campaigns `application-library-001`,
-`application-library-002`, and `application-library-003`, operator-authorized
+`application-library-002`, `application-library-003`, and
+`application-library-004`, operator-authorized
 installation campaigns that built reusable historical DeskMate application
 environments for future research. It complements the
 [ecosystem catalog](README.md) and the
@@ -58,6 +59,20 @@ session. Each new package has its own subordinate page:
 - [Print Magic 1.1](application-library-print-magic.md) (follow-on session;
 existing guide updated)
 
+The fourth campaign added eight environments across databases, writing,
+charting, finance, outlining, home organization, automation, and reference, and
+attempted one installed-copy package that remained blocked. Each new package
+has its own subordinate page:
+
+- [filePro](application-library-filepro.md)
+- [RightWriter 3.2](application-library-rightwriter.md)
+- [Business Graphs 1.04](application-library-business-graphs.md)
+- [Personal Financial Assistant 1.04](application-library-financial-assistant.md)
+- [Outliner 1.05](application-library-outliner.md)
+- [Retail Home Organizer](application-library-home-organizer.md)
+- [Macro Companion](application-library-macros.md)
+- [Thesaurus Companion](application-library-thesaurus.md)
+
 ### Second campaign additions
 
 Campaign `application-library-002` used the graphical input facility qualified
@@ -95,6 +110,35 @@ In the registry the four manual-copy packages from this campaign carry
 Magic keeps its 002 baseline identity and gains a follow-on observation for the
 003 session. No package in any campaign reached independent canonical
 qualification.
+
+### Fourth campaign additions
+
+Campaign `application-library-004` broadened coverage to eight more priorities
+from the queue and tested the installed-copy Mavis Beacon package without
+qualifying it. It published 20 representative screens across eight new profiles
+and eight new guides, and preserved eight new candidate baselines. One synthetic
+outline was saved; no cold reopen was verified.
+
+| Application | Release observed | Architecture | Qualification |
+| --- | --- | --- | --- |
+| filePro | Runtime banner 03.03.01; product version not displayed | Native module on host runtime; two-volume vendor installer plus manual runtime supplement | Vendor installer completed to `C:\FPDM`; runtime files copied manually; native launch and bundled `HOMEINV` workspace |
+| RightWriter | 3.2 (April 1989) | Native module with bundled runtime resources and batch installer | Vendor installer completed to `C:\RWRITER`; native launch; bundled `TEST.DOC` analyzed, reported `TEST.out` not verified |
+| Business Graphs | 1.04 (7/24/1990) | Compressed `.SML` distribution with Star installer and `UNCMP.EXE` | Manual copy and decompression in `C:\BGRAPH`; demo, synthetic data grid, bundled `GRFDEMO1.GRF` sample |
+| Personal Financial Assistant | 1.04 (9/12/1991) | Compressed `.SML` distribution with Star installer and `UNCMP.EXE` | Manual copy and decompression in `C:\PFA`; Loan Payment calculator |
+| Outliner | 1.05 (8/21/1990) | Compressed `.SML` distribution with Star installer and `UNCMP.EXE` | Vendor installer completed to `C:\OUTLINER`; synthetic `LAUNCH.OUT` saved; bundled `LANGUAGE.OUT` opened |
+| Retail Home Organizer | Retail; release not printed | Native modules with shared runtime and `TOOLSLCT.PDM` selector | Manual union copy of three retail disks in `C:\HOME`; selector, CookBook recipe card, Expense Itemizer |
+| Macro Companion | Release not printed | Native accessory installed into shared `C:\DESKMATE` | Vendor installer completed; Desktop accessory route; synthetic Alt+C macro listed; playback not verified |
+| Thesaurus Companion | Release not printed | Resource and dictionary files copied into host `C:\DESKMATE` | Manual copy replacing host `DMTHES.RES` stub; Text Thesaurus lookup and substitution |
+| Mavis Beacon Teaches Typing | 1.31T installed copy | Installed-copy ZIP; copy-protected distribution unavailable | Blocked: code 5037 hardware-configuration error on RSX VGA; no baseline |
+
+In the registry the four manual-copy packages (Business Graphs, Personal
+Financial Assistant, Retail Home Organizer, Thesaurus Companion) carry
+`installed: false` with `manual_copy_installation: true`. filePro carries
+`installed: true` for its completed vendor installer, with a recorded manual
+runtime supplement; RightWriter, Outliner, and Macro Companion carry
+`installed: true`. Mavis Beacon has no registry application entry because no
+installation was qualified; its two attempts are recorded in the
+[004 receipts](../evidence/application-library-004/README.md).
 
 For the second campaign, the registry lists four new packages with
 `installed: false` and `manual_copy_installation: true`, which is what
@@ -280,6 +324,32 @@ created. The stopped images or observed directories hold:
 The 003 stopped-image hashes, parents, and media identities are in the
 [003 receipts](../evidence/application-library-003/qualification-receipts.json).
 
+### What the 004 baselines represent
+
+The eight Application Library 004 environments are also **smoke-tested session
+states, not untouched installations**. Each was cloned from the sealed 001 host,
+installed or copied from verified rebuilt media, driven through its working
+screens, and stopped before preserving the baseline. Only the Outliner image
+contains a synthetic document written by this campaign (`LAUNCH.OUT`, 882
+bytes). The RightWriter image may contain a reported `TEST.out` that was not
+independently verified. Mavis Beacon produced no baseline. The early trial
+clones for Business Graphs and Personal Financial Assistant were replaced by
+the qualified sessions and were not preserved. The stopped images hold:
+
+| Baseline | Parent | Directory | Files | Bytes | Session artifacts inside |
+| --- | --- | --- | --- | --- | --- |
+| `applib-004-filepro-20261217` | `applib-001-host-desk305-20261128` | `C:\FPDM` | 39 | 1,096,500 | vendor core plus manual runtime supplement; `C:\DESKMATE\FILEPRO.CFG` 33 bytes |
+| `applib-004-rightwriter-20261217` | `applib-001-host-desk305-20261128` | `C:\RWRITER` | 18 | 690,821 | vendor-installed; reported `TEST.out` not independently verified |
+| `applib-004-bgraphs2-20261217` | `applib-001-host-desk305-20261128` | `C:\BGRAPH` | 26 | 599,911 | manual copy decompressed with `UNCMP.EXE`; no graph saved |
+| `applib-004-pfa2-20261217` | `applib-001-host-desk305-20261128` | `C:\PFA` | 14 | 389,037 | manual copy decompressed with `UNCMP.EXE`; no data saved |
+| `applib-004-outliner-20261217` | `applib-001-host-desk305-20261128` | `C:\OUTLINER` | 8 | 221,563 | synthetic `LAUNCH.OUT` 882 bytes and `OUTLINER.CFG` 424 bytes |
+| `applib-004-homeorg-20261217` | `applib-001-host-desk305-20261128` | `C:\HOME` | 58 | 1,307,483 | union manual copy of three retail disks; no record saved |
+| `applib-004-macros-20261217` | `applib-001-host-desk305-20261128` | `C:\DESKMATE` | shared tree; not enumerated | shared tree; not enumerated | shared help and setup components upgraded; synthetic macro listed; playback not verified |
+| `applib-004-thesaurus-20261217` | `applib-001-host-desk305-20261128` | `C:\DESKMATE` | shared tree; not enumerated | shared tree; not enumerated | host `DMTHES.RES` stub replaced and backed up as `DMTHES.OLD`; unsaved Text substitution |
+
+The 004 stopped-image and configuration hashes, parents, and media identities are
+in the [004 receipts](../evidence/application-library-004/qualification-receipts.json).
+
 ## Installation architectures observed
 
 The queue is not homogeneous, and the differences decide which procedure a
@@ -296,6 +366,17 @@ future agent needs:
 - **File-set distribution without a factory disk layout.** HomeWord II arrived
   as a 7-Zip set of extracted 5.25-inch 360 KiB disks; the working media were
   rebuilt from the same file contents.
+- **Compressed `.SML` distribution with Star installer and `UNCMP.EXE`.**
+  Business Graphs, Personal Financial Assistant, and Outliner arrive as `.SML`
+  files with a Star installer and a bundled decompressor. The installer
+  completed for Outliner; it stalled at the first copy step for Business Graphs
+  and Personal Financial Assistant, where copying the rebuilt floppy and running
+  `UNCMP.EXE` qualified the package.
+- **Native accessory installed into the shared host tree.** Macro Companion
+  installs into `C:\DESKMATE` through the DeskMate installer and upgrades shared
+  help and setup components.
+- **Resource-copy companion into the host.** Thesaurus Companion has no vendor
+  installer; three files overwrite a host stub in `C:\DESKMATE`.
 
 The DeskMate Desktop's own `Install` command is not one of these architectures,
 because it installs nothing. It reads the floppy's `DESKTOPD.CFG`, adds that
@@ -329,6 +410,13 @@ Pages 1.0 (one disk, retaining its template subdirectories), Backup Pro 1.0
 those working media are disposable inputs, and the private archive bytes
 remain authoritative.
 
+Campaign 004 rebuilt 720 KiB FAT12 images from its private archive file sets.
+filePro used two volumes, RightWriter rebuilt three 360 KiB originals as 720 KiB
+images, and Home Organizer used three retail disks. The Macro Companion's first
+rebuild was rejected by the vendor installer for a master disk-label mismatch;
+rebuilding with the FAT label `MACRO ACCES` from `LABEL.LBL`'s master name
+`MACRO ACCESSORY` passed the check.
+
 Rebuilt media are disposable inputs, not preservation copies. The original
 archive bytes and their hashes stay authoritative.
 
@@ -350,6 +438,48 @@ qualified procedure. Its text-mode list controls accepted only the extended
 arrow scancodes `0x150` and `0x148`, not the plain `0x50` and `0x48` codes, and
 needed a short delay between taps. The [Backup Pro guide](application-library-backup-pro.md)
 records the full prompt sequence.
+
+### Campaign 004 installer and runtime conventions
+
+- **Four vendor installers completed, four packages were manual copies.**
+  filePro, RightWriter, Outliner, and Macro Companion completed their vendor
+  installers; Business Graphs, Personal Financial Assistant, Home Organizer,
+  and Thesaurus Companion were manually copied. filePro is a hybrid: its vendor
+  installer wrote the core tree and `FILEPRO.CFG` but omitted runtime interpreter
+  files, which were copied from volume 1 into `C:\FPDM`.
+- **RightWriter's batch installer depends on the current drive.** Running
+  `INSTALL` from `C:` produced `Bad command or file name` because the installer
+  looks for `FILETEST.EXE` outside the batch directory. Changing to `A:` and
+  running `INSTALL C:\RWRITER` completed across disks 1, 2, and 1.
+- **Star `.SML` installers.** Business Graphs and Personal Financial Assistant
+  stalled at `Copying File: Graph.pdm` and `Copying File: Pfa.pdm`, respectively.
+  Outliner's installer completed when each file was accepted with Enter and the
+  destination changed to `C:\OUTLINER`; it skipped DeskMate 88 resources.
+- **Disk-label check.** Macro Companion's `INSTALL.PDM` rejected a rebuilt disk
+  whose label did not match `LABEL.LBL`'s master name `MACRO ACCESSORY`; the
+  corrected FAT label `MACRO ACCES` passed. The installed message was
+  `The Macro Companion has been installed.`
+- **Shared host tree updates.** Macro Companion upgraded shared help and setup
+  components in `C:\DESKMATE`. Thesaurus Companion replaced the host's
+  1,704-byte `DMTHES.RES` stub with an 18,718-byte resource, keeping the host
+  `DICT.SPL` and a backup of the stub as `DMTHES.OLD`; both remain in separate
+  disposable baselines.
+- **Retail Home Organizer has no product installer on the examined disks.** The
+  kitchen/install disk's `INSTALL.PDM` is the general DeskMate system installer
+  and was not used. Each of the three retail disks carries the same
+  `TOOLSLCT.PDM` and shared runtime files; copying their union into `C:\HOME`
+  qualified the selector, CookBook, recipe card, and Expense Itemizer.
+- **Mavis Beacon installed copy was blocked.** `MAVIS.PDM` is version 1.31T. On
+  the RSX VGA clone `MAVIS` terminated with code 5037 reporting that it was
+  installed for a different hardware configuration; retrying with the host
+  `DESK.EXE` and copied `DMVS*.RES` produced the same error. Copy-protected
+  distribution media were not available.
+- **Menu and dialog conventions.** Function-key accelerators and mnemonic
+  letters reached the principal menus across all eight qualified titles. Typing
+  `LAUNCH` in Outliner's Save dialog wrote `LAUNCH.OUT` at 882 bytes, but typing
+  `LAUNCH` in the later Open dialog opened the bundled `LANGUAGE.OUT` instead,
+  so cold reopen of the new outline was not verified. No per-gesture pointer
+  receipt was retained.
 
 ## Input limits in the native dialogs
 
@@ -466,11 +596,12 @@ then open only the guide for the environment it needs.
 Sanitized qualification receipts are in
 [`docs/evidence/application-library-001/`](../evidence/application-library-001/README.md),
 [`docs/evidence/application-library-002/`](../evidence/application-library-002/README.md),
-and [`docs/evidence/application-library-003/`](../evidence/application-library-003/README.md).
+ [`docs/evidence/application-library-003/`](../evidence/application-library-003/README.md),
+and [`docs/evidence/application-library-004/`](../evidence/application-library-004/README.md).
 They record media hashes, stopped-disk hashes, installed file counts, smoke-test
 observations, and capture inventories without publishing any commercial bytes.
-The second and third campaigns' receipts also record their measured throughput,
-including where emulated time was not captured.
+The second, third, and fourth campaigns' receipts also record their measured
+throughput, including where emulated time was not captured.
 
 Documentary screenshots from these sessions are published under the project's
 standing documentary-image authorization. They show the applications running
@@ -479,42 +610,27 @@ publishers.
 
 ## Remaining queue
 
-Verified media awaiting qualification in the private archive, in the order the
-third campaign ranked them:
+Verified media awaiting qualification in the private archive, in the order left
+after the fourth campaign:
 
 1. First Publisher 2.01 for DeskMate: publishing priority; distinct from Express
    Publisher and a natural companion to the font resources already qualified.
-2. Outliner: organization priority; a different interaction model from the
-   record and outline tools already explored.
-3. Personal Financial Assistant: finance priority; compare with Quicken 2 and
-   the blocked Release 4 line.
-4. Thesaurus Companion: language reference with a clear content-data research
-   question.
-5. Macro Companion: macro recorder or automation utility; complements the
-   input and menu conventions recorded in campaign 003.
-6. Business Graphs, whose `graphs.zip` extraction produced no stageable
-   directory in the second campaign.
-7. filePro for DeskMate, whose two volume archives were identified but not
-   attached.
-8. RightWriter 3.2 for DeskMate: writing and copy-editing integration.
-9. The Retail Home Organizer components, kept distinct from the RSX OEM Home
-   Organizer version observed earlier.
-10. Workgroup Companion.
-11. Mavis Beacon Teaches Typing 1.31T, whose installed copy and protected
-    TransCopy media are separate evidence identities.
-12. StudyWare Physics.
-13. StudyWare GRE.
-14. StudyWare SAT variants.
-15. Quicken 2.0 Release 3 (`QDM.zip`), which was never attempted and remains a
-    separate identity from the blocked Release 4 attempt.
+2. Workgroup Companion.
+3. StudyWare Physics.
+4. StudyWare GRE.
+5. StudyWare SAT variants.
+6. Quicken 2.0 Release 3 (`QDM.zip`), a separate identity from the blocked
+   Release 4 attempt.
+7. Mavis Beacon Teaches Typing 1.31T: blocked in campaign 004. The installed-copy
+   attempt terminated with code 5037 on the RSX VGA clone, and copy-protected
+   distribution media were unavailable.
 
-Music Studio 3 and Alge-Blaster Plus 1.3 left this queue during the third
-campaign and now have registry entries. Two further packages from the queue,
-First Publisher 2.01 and Outliner, are promoted ahead of Business Graphs and
-filePro because their media are already verified as flat file sets. Nothing
-was dropped without a registry entry: every package that was queued after
-Application Library 001 is either an application entry or one of the items
-above.
+Business Graphs, filePro, RightWriter, Home Organizer, Outliner, Thesaurus
+Companion, Macro Companion, and Personal Financial Assistant left this queue
+during the fourth campaign and now have registry entries and baselines. Nothing
+was dropped: every package queued after Application Library 001 is either an
+application entry or one of the items above. Mavis Beacon remains queued as
+blocked rather than qualified.
 
 Historically documented titles without acquired media stay in the
 [ecosystem catalog](README.md) and are deliberately not part of this
@@ -541,8 +657,24 @@ threads are:
   behavior on the emulated Tandy sound hardware.
 - Alge-Blaster Plus lesson-data files and the student-record behaviour behind
   a synthetic name entry.
-- Game state and option persistence in Solitaire and Poker, and the role of
-  the small `.ACC` files bundled with its two launchers.
+- Game state and option persistence in Solitaire and Poker, and the role of the
+  small `.ACC` files bundled with its two launchers.
+- filePro's `HOMEINV` and `MAILLIST` database, screen, report, and index files,
+  and how the 03.03.01 runtime reads them.
+- RightWriter's reported `.OUT` markup, `.DCT` rule and dictionary files, and
+  document interchange with DeskMate Text, HomeWord II, and Q&A Write.
+- `.GRF` chart files and `.SML` compression across Business Graphs, Personal
+  Financial Assistant, and Outliner.
+- Outliner `.OUT` structure and why its Open dialog opened `LANGUAGE.OUT` when
+  `LAUNCH` was typed.
+- Retail Home Organizer `.DB` and `.COL` storage and its relation to the RSX OEM
+  Home Organizer edition.
+- Macro Companion `\MACROS.DAT` storage, playback, and shared `C:\DESKMATE`
+  component upgrades.
+- Thesaurus Companion `DICT.SYN` and `THES.RES` resources compared with the host
+  `DICT.SPL` and the alternate 03.05 Thesaurus.
+- Mavis Beacon's hardware-configuration check and copy protection, if original
+  distribution media become available.
 
 ## Native icons and launcher representations
 
@@ -582,6 +714,15 @@ documentary figure `ui.desktop.home-reconstruction-1992`.
 | Instant Pages | 1.0 | Standalone distribution with bundled runtime and templates | `IP` | `.IPD` templates observed | Manual copy, bundled invoice template opened |
 | Backup Pro | 1.0 | Standalone distribution with bundled runtime | `BP` | Not established | Vendor installer completed (`C:\BP`), main window and menus |
 | Alge-Blaster Plus | 1.3 | Standalone education distribution with bundled runtime | `ALGEBRA` | Lesson data `.ABD` present; format not analysed | Manual copy, Example 1 lesson and menus |
+| filePro | Runtime 03.03.01; product version not displayed | Native module on host runtime; vendor core plus manual runtime files | `FILEPRO` | `HOMEINV` and `MAILLIST` sample databases (format not analysed) | Vendor installer completed with manual runtime supplement; HOMEINV and MAIN screen viewed |
+| RightWriter | 3.2 | Native module with bundled runtime resources | `RIGHT` | `.DOC` input, reported `.OUT` output, `.DCT` resources | Vendor installer completed; bundled TEST.DOC analyzed; reported TEST.out not verified |
+| Business Graphs | 1.04 | Compressed distribution with Star installer and UNCMP.EXE | `DESK GRAPH.PDM` | `.GRF` charts observed | Manual copy and decompression; demo, synthetic data grid, bundled GRFDEMO1.GRF opened |
+| Personal Financial Assistant | 1.04 | Compressed distribution with Star installer and UNCMP.EXE | `DESK PFA.PDM` | `.PDM` module; `PFA.DAT` present | Manual copy and decompression; one synthetic loan calculation |
+| Outliner | 1.05 | Compressed distribution with Star installer and UNCMP.EXE | `DESK OUTLINER.PDM` | `.OUT` outlines observed | Vendor installer completed; synthetic LAUNCH.OUT saved, cold reopen not verified |
+| Home Organizer (retail) | Release not printed | Native modules with shared runtime and TOOLSLCT.PDM selector | `DESK TOOLSLCT.PDM` | `.DB`, `.COL`, `.PDM` present | Manual union copy; selector, CookBook recipe card, Expense Itemizer opened |
+| Macro Companion | Release not printed | Native accessory installed into host C:\DESKMATE | Desktop F10 → More... → Installed Accessories → Macros | `\MACROS.DAT` referenced, not inspected | Vendor installer completed; one synthetic macro listed; playback not verified |
+| Thesaurus Companion | Release not printed | Resources copied into host C:\DESKMATE | Text → Edit → Thesaurus | `.SYN`, `.RES` present | Manual copy replacing host stub; lookup and substitution in unsaved Text |
+| Mavis Beacon Teaches Typing | 1.31T | Installed-copy ZIP; copy-protected distribution unavailable | `MAVIS` (attempted) | Not established | Blocked: error code 5037 on RSX VGA; no baseline |
 | Quicken 2 | 2.0 Release 4 | Standalone `INSTALL.COM` with runtime 03.02 | Not installed | `.PDM` | Blocked; program disk 2 missing |
 
 Two distinctions in that table matter for any desktop description.
@@ -646,7 +787,9 @@ The profiles and research pages carry the interface figures: `ui.qawrite.reopene
 `ui.lotus-spreadsheet.formula-sheet`, `ui.express-publisher.workspace`,
 `ui.print-companion.card-reopened`, and `ui.evolution.rsx-oem-automatic-house-entry`, plus
 campaign 003's sixteen figures for Print Magic, Solitaire and Poker, Music Studio 3,
-Instant Pages, Backup Pro, and Alge-Blaster Plus. Two of those figures show
+Instant Pages, Backup Pro, and Alge-Blaster Plus, and campaign 004's twenty figures
+for filePro, RightWriter, Business Graphs, Personal Financial Assistant, Outliner,
+Home Organizer, Macro Companion, and Thesaurus Companion. Two of the 003 figures show
 bundled vendor sample documents (Music Studio's `BOSSA.MSS` and Instant Pages'
 `BUSINESS\INVOICE1.IPD`), not synthetic test documents; they are contextual
 documentary screenshots with original vendor rights retained. Each is listed with its provenance in
@@ -677,5 +820,13 @@ representation view.
   and `Alge-Blaster-for-DeskMate/program1.zip`, `program2.zip`,
   `datadisk.zip`, and `manual.zip`. The manuals are private reference copies and
   are not redistributed.
+- Campaign 004 private TVDog archives: `wares/FilePro-for-DeskMate/volume1.zip`,
+  `volume2.zip`, and `filpman.zip`; `wares/RightWriter 3.2 for DeskMate (5.25).7z`;
+  `wares/DeskMate-Business-Graphs/graphs.zip` and `grafnote.zip`; `deskmate/pfa.zip`;
+  `deskmate/outliner.zip` and `outlndoc.zip`; `deskmate/macros.zip`;
+  `deskmate/thes.zip` and `thesman.zip`; `wares/DeskMate-Home-Organizer/finance_disk.zip`,
+  `kitchen_install_disk.zip`, and `personal_disk.zip`; and
+  `wares/Mavis-Beacon-for-DeskMate/installed_version.zip`. Manuals and notes are
+  private reference copies and are not redistributed.
 - TVDog reference library and acquisition records:
   [tvdog-reference.md](tvdog-reference.md), [acquisitions.md](acquisitions.md).

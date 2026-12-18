@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "status": "expanded-evidence-catalog",
-  "updated": "2026-12-15",
+  "updated": "2026-12-17",
   "scope": "PC/DOS DeskMate ecosystem, principally 3.x; companion, dedicated and runtime applications distinguished from DOS launcher-only programs, other platform variants and unverified candidates",
   "sources": {
     "rs1990": {
@@ -428,12 +428,14 @@
         "tvdog-media-filepro"
       ],
       "catalog_number": "25-1334",
-      "versions": [],
+      "versions": [
+        "03.03.01 runtime"
+      ],
       "media_status": "private-archive-hash-verified",
-      "installation_status": "not-tested-in-demonstrator",
-      "format_status": "not-inventoried",
+      "installation_status": "installed-and-launched-on-disposable-rsx",
+      "format_status": "resource-inventory",
       "formats": [],
-      "notes": "FILEPRO.PDM identifies filePro for DeskMate and The Small Computer Company. FILEPRO.EXE identifies runtime 03.03.01. Product version and Professional edition equivalence remain open."
+      "notes": "FILEPRO.PDM identifies filePro for DeskMate and The Small Computer Company. FILEPRO.EXE identifies runtime 03.03.01. Campaign 004 completed the two-volume vendor installer to C:\\FPDM, supplemented omitted runtime files from volume 1, launched FILEPRO, and captured the bundled HOMEINV workspace and MAIN screen. Product version and Professional edition equivalence remain open."
     },
     {
       "id": "quicken",
@@ -484,7 +486,7 @@
     {
       "id": "rightwriter",
       "title": "RightWriter",
-      "publisher": "RightSoft",
+      "publisher": "RightSoft, Inc.",
       "category": "writing-assistance",
       "relationship": "native-deskmate-application",
       "evidence_status": "media-identified",
@@ -497,10 +499,14 @@
         "3.2"
       ],
       "media_status": "private-archive-hash-verified",
-      "installation_status": "not-tested-in-demonstrator",
-      "format_status": "not-inventoried",
-      "formats": [],
-      "notes": "RIGHT.PDM inside the disk-image set identifies RightSoft and version 3.2, April 1989."
+      "installation_status": "standalone-install-and-launch-on-disposable-rsx",
+      "format_status": "resource-inventory",
+      "formats": [
+        "DOC",
+        "OUT",
+        "DCT"
+      ],
+      "notes": "RIGHT.PDM identifies RightSoft and version 3.2, April 1989. Campaign 004 completed INSTALL.BAT from three rebuilt disks into C:\\RWRITER, launched RIGHT, and analyzed the bundled TEST.DOC sample; the result screen reported a marked-up TEST.out copy, which was not independently verified. No user document was saved."
     },
     {
       "id": "home-lawyer",
@@ -540,8 +546,8 @@
     },
     {
       "id": "financial-assistant",
-      "title": "Financial Assistant",
-      "publisher": null,
+      "title": "Personal Financial Assistant",
+      "publisher": "Star Software Systems, Inc.",
       "category": "finance",
       "relationship": "companion",
       "evidence_status": "documented",
@@ -550,17 +556,22 @@
         "tvdog-index-desk"
       ],
       "catalog_number": "25-1366",
-      "versions": [],
+      "versions": [
+        "1.04"
+      ],
       "media_status": "private-archive-hash-verified",
-      "installation_status": "not-tested-in-demonstrator",
-      "format_status": "not-inventoried",
-      "formats": [],
-      "notes": "TVDog identifies pfa.zip as Personal Financial Assistant. The inventory includes PFA.SML, PFADAT.SML, and PFAHLP.SML. The link between the archive edition and printed SKU remains open."
+      "installation_status": "manual-copy-and-launch-on-disposable-rsx",
+      "format_status": "resource-inventory",
+      "formats": [
+        "PDM",
+        "DAT"
+      ],
+      "notes": "TVDog identifies pfa.zip as Personal Financial Assistant; INSTALL.DAT names Financial Assistant 1.04 (9/12/1991) and the installer carries a Star Software Systems 1991 copyright. Campaign 004 manually copied and decompressed the distribution to C:\\PFA after the vendor installer stalled, launched Fin Asst, and computed a payment of 1,349.73 for synthetic inputs. The link between the archive edition and printed SKU remains open."
     },
     {
       "id": "business-graphs",
       "title": "Business Graphs",
-      "publisher": null,
+      "publisher": "Star Software Systems, Inc.",
       "category": "graphics",
       "relationship": "companion",
       "evidence_status": "documented",
@@ -569,17 +580,22 @@
         "tvdog-media-business-graphs"
       ],
       "catalog_number": "25-1363",
-      "versions": [],
+      "versions": [
+        "1.04"
+      ],
       "media_status": "private-archive-verified-edition-pending",
-      "installation_status": "not-tested-in-demonstrator",
-      "format_status": "not-inventoried",
-      "formats": [],
-      "notes": "TVDog preserves graphs.zip and grafnote.zip. The program ZIP has INSTALL.PDM and SML payloads. Verify the payload title, version, and runtime."
+      "installation_status": "manual-copy-and-launch-on-disposable-rsx",
+      "format_status": "resource-inventory",
+      "formats": [
+        "GRF",
+        "SML"
+      ],
+      "notes": "TVDog preserves graphs.zip and grafnote.zip. INSTALL.DAT names Business Graphs 1.04 (7/24/1990) and the installer carries Star Software Systems copyrights. Campaign 004 qualified a manual copy with UNCMP.EXE decompression in C:\\BGRAPH after the vendor installer stalled, and captured the built-in demonstration, synthetic data grid, and bundled GRFDEMO1.GRF sample chart."
     },
     {
       "id": "outliner",
       "title": "The Outliner",
-      "publisher": null,
+      "publisher": "Star Software Systems, Inc.",
       "category": "writing",
       "relationship": "companion",
       "evidence_status": "documented",
@@ -588,12 +604,16 @@
         "tvdog-index-desk"
       ],
       "catalog_number": "25-1364",
-      "versions": [],
+      "versions": [
+        "1.05"
+      ],
       "media_status": "private-archive-hash-verified",
-      "installation_status": "not-tested-in-demonstrator",
-      "format_status": "not-inventoried",
-      "formats": [],
-      "notes": "TVDog identifies outliner.zip and a separate notes PDF. The package contains OUTLIN88.SML and OUTLIN89.SML. Runtime differences and export formats remain open."
+      "installation_status": "installed-and-launched-on-disposable-rsx",
+      "format_status": "resource-inventory",
+      "formats": [
+        "OUT"
+      ],
+      "notes": "TVDog identifies outliner.zip and outlndoc.zip. INSTALL.DAT names Outliner 1.05 (8/21/1990). Campaign 004 ran the vendor installer to C:\\OUTLINER (four files; DeskMate 88 resources skipped), saved synthetic LAUNCH.OUT (882 bytes), and opened bundled LANGUAGE.OUT after relaunch; cold reopen of LAUNCH.OUT was not verified."
     },
     {
       "id": "thesaurus",
@@ -609,15 +629,18 @@
       "catalog_number": "25-1365",
       "versions": [],
       "media_status": "private-archive-hash-verified",
-      "installation_status": "not-tested-in-demonstrator",
-      "format_status": "not-inventoried",
-      "formats": [],
-      "notes": "TVDog identifies thes.zip and a separate manual. The archive contains DICT.SYN, DMTHES.RES, and THES.RES."
+      "installation_status": "manual-copy-and-launch-on-disposable-rsx",
+      "format_status": "resource-inventory",
+      "formats": [
+        "SYN",
+        "RES"
+      ],
+      "notes": "TVDog identifies thes.zip and thesman.zip. Campaign 004 copied DMTHES.RES, DICT.SYN, and THES.RES into C:\\DESKMATE replacing the 1,704-byte stub, then looked up and substituted a synonym in DeskMate Text. No publisher notice or release number is printed on the inspected files."
     },
     {
       "id": "macros",
-      "title": "Macros",
-      "publisher": null,
+      "title": "Macro Companion",
+      "publisher": "Tandy Corporation (DeskMate setup launcher copyright)",
       "category": "automation",
       "relationship": "companion",
       "evidence_status": "documented",
@@ -628,15 +651,17 @@
       "catalog_number": "25-1361",
       "versions": [],
       "media_status": "private-archive-hash-verified",
-      "installation_status": "not-tested-in-demonstrator",
-      "format_status": "not-inventoried",
-      "formats": [],
-      "notes": "TVDog identifies macros.zip as the Macro Companion. Its members include DMMACRO.ACC, DMMACRO.RES, and DMMACRO.HLP."
+      "installation_status": "installed-and-launched-on-disposable-rsx",
+      "format_status": "resource-inventory",
+      "formats": [
+        "DAT"
+      ],
+      "notes": "TVDog identifies macros.zip as the DeskMate Macro Companion. Campaign 004 completed DESK A:\\INSTALL.PDM into C:\\DESKMATE after correcting the rebuilt disk label to match LABEL.LBL, opened Macros through F10 More Installed Accessories, and defined a synthetic Alt+C macro named OPEN CALC; playback and \\MACROS.DAT storage were not verified."
     },
     {
       "id": "home-organizer",
       "title": "DeskMate Home Organizer",
-      "publisher": "Tandy",
+      "publisher": "Tandy Corporation",
       "category": "household",
       "relationship": "companion",
       "evidence_status": "documented",
@@ -648,10 +673,14 @@
       "catalog_number": "25-1370",
       "versions": [],
       "media_status": "private-archive-verified-edition-pending",
-      "installation_status": "oem-rsx-native-observed-retail-untested",
-      "format_status": "not-inventoried",
-      "formats": [],
-      "notes": "The three preserved disk sets share an identical TOOLSLCT.PDM. Retail SKU and completeness remain open. The separate RSX OEM edition was observed opening the selector and Collections."
+      "installation_status": "manual-copy-and-launch-on-disposable-rsx",
+      "format_status": "resource-inventory",
+      "formats": [
+        "DB",
+        "COL",
+        "PDM"
+      ],
+      "notes": "The three preserved retail disk sets share identical TOOLSLCT.PDM and runtime files; their INSTALL.PDM is the general DeskMate system installer. Campaign 004 copied the union of the three retail disks into C:\\HOME, launched TOOLSLCT.PDM, and opened the selector, CookBook, bundled Summer Fruit Bowl recipe card, and Expense Itemizer. Retail SKU and completeness remain open; the separate RSX OEM edition was observed earlier opening the selector and Collections."
     },
     {
       "id": "print-magic",
@@ -1448,10 +1477,10 @@
         "1.31T"
       ],
       "media_status": "private-archive-hash-verified",
-      "installation_status": "not-tested",
+      "installation_status": "installed-copy-blocked-on-disposable-rsx",
       "format_status": "not-inventoried",
       "formats": [],
-      "notes": "The installed-copy ZIP contains MAVIS.PDM 1.31T and a launcher with runtime banner 03.03.01. TVDog describes copy protection and TransCopy hardware for the distribution disks."
+      "notes": "The installed-copy ZIP contains MAVIS.PDM 1.31T and a launcher with runtime banner 03.03.01. TVDog describes copy protection and TransCopy hardware for the distribution disks. Campaign 004 copied the installed tree to C:\\MAVIS and launched MAVIS on the Tandy 1000 RSX VGA clone, which terminated with code 5037 stating the program was installed for a different hardware configuration; a retry with host DESK.EXE and copied DMVS*.RES produced the same error. Copy-protected distribution media were unavailable, so no installation or baseline was qualified."
     },
     {
       "id": "convert-mac-sound",

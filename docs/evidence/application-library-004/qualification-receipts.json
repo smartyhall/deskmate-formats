@@ -1,0 +1,900 @@
+{
+  "schema_version": 1,
+  "campaign": "application-library-004",
+  "recorded": "2026-12-17",
+  "publication": {
+    "includes": "archive and media hashes, machine configuration, installer observations, stopped-disk and configuration hashes, installed counts where observed, synthetic input and bundled-content provenance notes, capture inventory counts, selected figure identities, throughput measurements",
+    "excludes": "original archives, rebuilt media, disk images, installed trees, native documents, raw captures, transcripts, driver scripts, baseline manifests, original manuals"
+  },
+  "emulator": {
+    "name": "86Box",
+    "version": "7.0",
+    "build": "automation build",
+    "sha256": "e7e1244588ea721aa239564a43fa2636611ae965ea8431672fdc06d8c12c280d",
+    "control": "authenticated loopback automation socket only",
+    "production_executable_modified": false,
+    "visible_window": true
+  },
+  "machine_profile": {
+    "id": "tandy1000rsx-dos500",
+    "profile": "tandy1000rsx",
+    "processor": "i386SX 25 MHz",
+    "memory_kib": 4096,
+    "floppy": "fdd_01_type = 35_2hd",
+    "hard_disk_bytes": 54525952,
+    "operating_system": "Tandy MS-DOS 5.00",
+    "parent_baseline": "rsx-dos5-pristine-20261104",
+    "campaign_parent": "applib-001-host-desk305-20261128",
+    "campaign_parent_disk_sha256": "cd530f8f9cbb7fd550d5af69632bdb0480d5eca0a5426c654bcb58d40cb32e41"
+  },
+  "graphical_input": {
+    "resident_driver": "MOUSE loaded from the DOS command line in each clone",
+    "diagnostic": "MDIAG 1.00",
+    "diagnostic_disk": {
+      "name": "tools-disk.img",
+      "bytes": 737280,
+      "sha256": "71053a933c0153bcbc15ffb3a872840828649ec30592c627a3d8ac1d7ade5f67",
+      "members": 1
+    },
+    "keyboard_conventions_observed": [
+      "Function-key menu accelerators and mnemonic letters opened menus across the eight qualified sessions: filePro Access menu, RightWriter analysis, Business Graphs data entry, Personal Financial Assistant Finance menus, Outliner Create F4, Home Organizer selector, Macros Options F2, and Thesaurus Edit F3.",
+      "Business Graphs accepted synthetic data-grid values before opening the bundled GRFDEMO1.GRF sample.",
+      "Outliner saved a synthetic outline through its Save dialog as C:\\OUTLINER\\LAUNCH.OUT (882 bytes listed in DIR); a later typed LAUNCH opened the bundled LANGUAGE.OUT instead.",
+      "Macro Companion recorded the synthetic macro key Alt+C and description OPEN CALC, producing the listing ALTC OPEN CALC DESKTOP.PDM.",
+      "The installed-copy Mavis Beacon attempt terminated with code 5037 before an interactive working screen appeared."
+    ],
+    "receipts_retained": {
+      "per_gesture_pointer_receipts": false,
+      "highlight_verification_before_release": "not established for any gesture in this campaign"
+    },
+    "guest_date_setting": null
+  },
+  "timing": {
+    "note": "Host elapsed time is measured between the first and last retained capture of a session and includes emulator start-up and in-session waits. Emulated guest time was not collected at exit in these sessions and is recorded as null rather than inferred. Host capture mtimes date from 2026-12-17; exact UTC campaign start and stop instants are unknown to agent tools.",
+    "sessions": [
+      {
+        "session": "outliner",
+        "captures": 43,
+        "host_span_minutes": 18.1,
+        "emulated_ms_at_exit": null
+      },
+      {
+        "session": "bgraphs2",
+        "captures": 31,
+        "host_span_minutes": 7.4,
+        "emulated_ms_at_exit": null
+      },
+      {
+        "session": "pfa2",
+        "captures": 15,
+        "host_span_minutes": 2.2,
+        "emulated_ms_at_exit": null
+      },
+      {
+        "session": "filepro",
+        "captures": 20,
+        "host_span_minutes": 6.8,
+        "emulated_ms_at_exit": null
+      },
+      {
+        "session": "rightwriter",
+        "captures": 15,
+        "host_span_minutes": 3.6,
+        "emulated_ms_at_exit": null
+      },
+      {
+        "session": "macros",
+        "captures": 30,
+        "host_span_minutes": 8.3,
+        "emulated_ms_at_exit": null
+      },
+      {
+        "session": "thesaurus",
+        "captures": 8,
+        "host_span_minutes": 4.1,
+        "emulated_ms_at_exit": null
+      },
+      {
+        "session": "homeorg",
+        "captures": 11,
+        "host_span_minutes": 3.5,
+        "emulated_ms_at_exit": null
+      }
+    ],
+    "failed_attempts": [
+      {
+        "session": "mavis",
+        "captures": 17,
+        "host_span_minutes": 4.5,
+        "emulated_ms_at_exit": null
+      },
+      {
+        "session": "mavis2",
+        "captures": 8,
+        "host_span_minutes": 4.9,
+        "emulated_ms_at_exit": null
+      }
+    ],
+    "retired_trial_clones": {
+      "note": "Early trial clones from verified media were replaced by the qualified sessions and are not preserved baselines: bgraphs (16 captures, 1.4 min) and pfa (6 captures, 1.4 min). Frames from these and the Mavis attempts are excluded from the 173 retained frames of the eight qualified sessions.",
+      "sessions": [
+        {
+          "session": "bgraphs",
+          "captures": 16,
+          "host_span_minutes": 1.4
+        },
+        {
+          "session": "pfa",
+          "captures": 6,
+          "host_span_minutes": 1.4
+        }
+      ]
+    },
+    "totals": {
+      "package_sessions": 8,
+      "new_packages_installed_or_copied": 8,
+      "vendor_installer_completions": 4,
+      "manual_copy_installations": 4,
+      "hybrid_runtime_supplement_installations": 1,
+      "reused_baselines": 0,
+      "native_launches": 8,
+      "documents_created": 1,
+      "cold_reopens_verified": 0,
+      "candidate_baselines_preserved": 8,
+      "blocked_packages": 1,
+      "blocked_attempts": 2,
+      "captures_retained": 173,
+      "figures_published": 20
+    },
+    "host_capture_span_total_minutes": 54.0,
+    "comparison": "Campaigns 001, 002, and 003 used different capture cadences, package scopes, and host spans; no speed improvement is claimed."
+  },
+  "receipts": [
+    {
+      "id": "receipt.filepro.030301",
+      "kind": "application",
+      "product": "filePro for DeskMate",
+      "publisher": "The Small Computer Company; launcher copyright 1984, 1989 Tandy Corporation",
+      "observed_release": "Runtime banner Version 03.03.01; product version not displayed",
+      "campaign_baseline": "applib-004-filepro-20261217",
+      "parent_baseline": "applib-001-host-desk305-20261128",
+      "stopped_disk_sha256": "c8341ca2dfcb45ab4161f4c6e1009dd03ee2927de52211c490764f420c4fc522",
+      "archives": [
+        {
+          "path": "wares/FilePro-for-DeskMate/volume1.zip",
+          "bytes": 285090,
+          "sha256": "dd6800e59a684807868762a2e8137c6e3ac40878dd1b378508801e3401e35613"
+        },
+        {
+          "path": "wares/FilePro-for-DeskMate/volume2.zip",
+          "bytes": 315178,
+          "sha256": "cda08dbb46f447f95aac280dd424d90de514f93a731522dbf0c584bdc53edadd"
+        },
+        {
+          "path": "wares/FilePro-for-DeskMate/filpman.zip",
+          "bytes": 4564929,
+          "sha256": "9f82821dc8755ae20dc4ea98a66294d9a5457ffad570e63727fb5bac45712935",
+          "redistributed": false,
+          "note": "Private manual reference copy; not used for the qualified install beyond identification."
+        }
+      ],
+      "media": [
+        {
+          "name": "filepro-disk1",
+          "bytes": 737280,
+          "sha256": "9136f35f32b7bad935d81356f616e34b6b1c9ce6750a3058654508760babaa56",
+          "members": 32,
+          "geometry": "720 KiB FAT12"
+        },
+        {
+          "name": "filepro-disk2",
+          "bytes": 737280,
+          "sha256": "e2808850cc033f10656b5b5de923b87d0d41168a45145ba7ff6236bbb8ce715d",
+          "members": 20,
+          "geometry": "720 KiB FAT12"
+        }
+      ],
+      "installation": {
+        "vendor_installer_completed": true,
+        "manual_copy": false,
+        "runtime_supplement": true,
+        "installer": "DESK A:\\INSTALL.PDM across the two volumes",
+        "destination": "C:\\FPDM",
+        "launcher": "FILEPRO",
+        "installed_files": 39,
+        "installed_bytes": 1096500,
+        "note": "Vendor installer reported filePro installation complete and Creating configuration file... (C:\\DESKMATE\\FILEPRO.CFG, 33 bytes). Runtime interpreter files omitted by the installer were then copied manually from volume 1 with COPY A:*.* C:\\FPDM."
+      },
+      "workflow": {
+        "native_launch": true,
+        "title_bar": "filePro - HOMEINV",
+        "access_menu_items": [
+          "Inquire",
+          "Update",
+          "Add / Report",
+          "Import...",
+          "Export...",
+          "User menu..."
+        ],
+        "screen_opened": "MAIN Home Inventory System with bundled sample record Television 03/05/86 349.95 LR FGT-32344.",
+        "content_origin": "Bundled HOMEINV sample database from the distribution; one screen edit was discarded by answering NO at the save prompt.",
+        "document": null,
+        "cold_reopen": {
+          "verified": false,
+          "reason": "No document was saved."
+        }
+      },
+      "captures": {
+        "retained": 20,
+        "session": "sessions/filepro/captures",
+        "published_figures": [
+          "ui.filepro.homeinventory",
+          "ui.filepro.access-menu",
+          "ui.filepro.home-inventory-screen"
+        ]
+      }
+    },
+    {
+      "id": "receipt.rightwriter.320",
+      "kind": "application",
+      "product": "RightWriter 3.2 for DeskMate",
+      "publisher": "RightSoft, Inc.",
+      "observed_release": "3.2 (April 1989)",
+      "campaign_baseline": "applib-004-rightwriter-20261217",
+      "parent_baseline": "applib-001-host-desk305-20261128",
+      "stopped_disk_sha256": "b42704dd03d12d9c2a8ea8cd0819012c0a57641f60e88791391a37b007b43175",
+      "archives": [
+        {
+          "path": "wares/RightWriter 3.2 for DeskMate (5.25).7z",
+          "bytes": 396792,
+          "sha256": "2f64ffa86cc9798677f3965968be115c40e2c3c4fcee871a1426a55dfe443a1d"
+        }
+      ],
+      "media": [
+        {
+          "name": "rightwriter-disk1",
+          "bytes": 737280,
+          "sha256": "91aca05de561de5b797e5563d55907a6ee6f447aacff084ce732873f62f92fa9",
+          "members": 10,
+          "geometry": "720 KiB FAT12"
+        },
+        {
+          "name": "rightwriter-disk2",
+          "bytes": 737280,
+          "sha256": "6879f195b2c4baccc09e748779eee5253ddb43aa67dacdfef7df2f063a7faf5f",
+          "members": 13,
+          "geometry": "720 KiB FAT12"
+        },
+        {
+          "name": "rightwriter-disk3",
+          "bytes": 737280,
+          "sha256": "bc51e5ec97758c29be5c6cd9e20b219ad3d7658b232dd1392c88cffe567a437f",
+          "members": 1,
+          "geometry": "720 KiB FAT12",
+          "note": "DMSETUP.ACC only; not installed by the qualified procedure."
+        }
+      ],
+      "installation": {
+        "vendor_installer_completed": true,
+        "manual_copy": false,
+        "installer": "A:\\INSTALL.BAT (run from the A: prompt), swapping disk 2 then disk 1 as prompted",
+        "destination": "C:\\RWRITER",
+        "launcher": "RIGHT",
+        "installed_files": 18,
+        "installed_bytes": 690821,
+        "note": "Running INSTALL from C: failed with Bad command or file name because FILETEST.EXE was not found outside A:; the qualified procedure changed to A: and ran INSTALL C:\\RWRITER."
+      },
+      "workflow": {
+        "native_launch": true,
+        "launch_display": "RightWriter 3.2 menu screen, April 1989, Copyright 1989 RightSoft, Inc.",
+        "analysis_route": "Ctrl+A opened Analyze document; the bundled TEST.DOC sample was accepted with output C:\\RWRITER\\TEST.out.",
+        "analysis_result": {
+          "words": 54,
+          "unique_words": 45,
+          "analyzed_words": 54,
+          "readability_index": 5.23,
+          "strength_index": 0.0,
+          "descriptive_index": 0.5,
+          "jargon_index": 0.0
+        },
+        "content_origin": "Bundled TEST.DOC sample from the RightWriter distribution.",
+        "document": "C:\\RWRITER\\TEST.out (reported by the analysis result screen; not independently verified)",
+        "cold_reopen": {
+          "verified": false,
+          "reason": "The reported marked-up output was not independently listed, inspected, or reopened."
+        }
+      },
+      "captures": {
+        "retained": 15,
+        "session": "sessions/rightwriter/captures",
+        "published_figures": [
+          "ui.rightwriter.overview",
+          "ui.rightwriter.analysis-result"
+        ]
+      }
+    },
+    {
+      "id": "receipt.business-graphs.104",
+      "kind": "application",
+      "product": "Business Graphs (DeskMate Companion)",
+      "publisher": "Star Software Systems, Inc.; Microsoft runtime copyright 1990",
+      "observed_release": "1.04 (7/24/1990)",
+      "campaign_baseline": "applib-004-bgraphs2-20261217",
+      "parent_baseline": "applib-001-host-desk305-20261128",
+      "stopped_disk_sha256": "2deaf7cf47b02051d7c2307da54efd66b0669d134414a95fa91416d89e00ccc7",
+      "archives": [
+        {
+          "path": "wares/DeskMate-Business-Graphs/graphs.zip",
+          "bytes": 267825,
+          "sha256": "9e80e9d7f2d0f3b8e846825c3d7bab21533b85e8be26abc051128669a909785c"
+        },
+        {
+          "path": "wares/DeskMate-Business-Graphs/grafnote.zip",
+          "bytes": 252445,
+          "sha256": "9bfcdb3a2f2ba29d761cefb3e0d1862f282ff15177db8c3011c751b52fece192",
+          "redistributed": false,
+          "note": "Private notes; not redistributed."
+        }
+      ],
+      "media": [
+        {
+          "name": "businessgraphs-disk1",
+          "bytes": 737280,
+          "sha256": "758b47b04add21670149932427e80f479341cd7c033cefa66d05125e7b42dd26",
+          "members": 16,
+          "geometry": "720 KiB FAT12"
+        }
+      ],
+      "installation": {
+        "vendor_installer_completed": false,
+        "manual_copy": true,
+        "installer_attempt": "DESK A:\\INSTALL.PDM stalled at Copying File: Graph.pdm and did not advance on Enter, Escape, or Space.",
+        "copy_command": "COPY A:\\*.* C:\\BGRAPH, then UNCMP.EXE decompression",
+        "destination": "C:\\BGRAPH",
+        "launcher": "DESK GRAPH.PDM",
+        "installed_files": 26,
+        "installed_bytes": 599911,
+        "note": "ARCHIVE.DAT size 267,371 and Graph.pdm 155,280; all 16 media members copied and decompressed with the supplied UNCMP.EXE; 26 files present afterwards."
+      },
+      "workflow": {
+        "native_launch": true,
+        "demo": "Built-in Business Graphs demonstration cycled through sample charts.",
+        "data_grid": "Synthetic values entered across five series and twelve rows, including 12, 80, 55, 40, and 90.",
+        "sample_chart_opened": "GRFDEMO1.GRF bundled sample graph.",
+        "content_origin": "Built-in demonstration and bundled GRFDEMO1.GRF sample; data-grid values are synthetic.",
+        "document": null,
+        "cold_reopen": {
+          "verified": false,
+          "reason": "No graph was saved."
+        }
+      },
+      "captures": {
+        "retained": 31,
+        "session": "sessions/bgraphs2/captures",
+        "published_figures": [
+          "ui.business-graphs.demo",
+          "ui.business-graphs.data-grid",
+          "ui.business-graphs.sample-chart"
+        ]
+      }
+    },
+    {
+      "id": "receipt.financial-assistant.104",
+      "kind": "application",
+      "product": "Personal Financial Assistant (DeskMate Companion)",
+      "publisher": "Star Software Systems, Inc. (installer copyright 1991)",
+      "observed_release": "1.04 (9/12/1991)",
+      "campaign_baseline": "applib-004-pfa2-20261217",
+      "parent_baseline": "applib-001-host-desk305-20261128",
+      "stopped_disk_sha256": "ec5ad15fcdfbe0cb26e9547eb74d6b10a2fe273ca7b5f68a228809b32137b7e3",
+      "archives": [
+        {
+          "path": "deskmate/pfa.zip",
+          "bytes": 152172,
+          "sha256": "75d1c5f8520a89f05981c4f1a20cb8b223f7e6da3ea5f256718252b84c8328ee"
+        }
+      ],
+      "media": [
+        {
+          "name": "pfa-disk1",
+          "bytes": 737280,
+          "sha256": "db845706d22db39d8eee2a2c64df9e1631339670cd05e2109a5d2d5753520dfd",
+          "members": 9,
+          "geometry": "720 KiB FAT12"
+        }
+      ],
+      "installation": {
+        "vendor_installer_completed": false,
+        "manual_copy": true,
+        "installer_attempt": "DESK A:\\INSTALL.PDM stalled at Copying File: Pfa.pdm and did not advance.",
+        "copy_command": "COPY A:\\*.* C:\\PFA, then UNCMP.EXE decompression",
+        "destination": "C:\\PFA",
+        "launcher": "DESK PFA.PDM",
+        "installed_files": 14,
+        "installed_bytes": 389037,
+        "note": "PFA.PDM 123,804, PFA.DAT 2,386, and PFA.HLP 63,488 present after decompression."
+      },
+      "workflow": {
+        "native_launch": true,
+        "title_bar": "Fin Asst",
+        "menus_observed": [
+          "File",
+          "Yield",
+          "Interest",
+          "Loans",
+          "Cash Flow",
+          "Misc"
+        ],
+        "loan_payment": "Synthetic inputs: 150,000 at 10.30%, 30 years, 12 payments per year; observed payment $1,349.73; dialog cancelled without saving.",
+        "content_origin": "Synthetic financial calculator inputs; no data file was saved.",
+        "document": null,
+        "cold_reopen": {
+          "verified": false,
+          "reason": "No calculation was saved."
+        }
+      },
+      "captures": {
+        "retained": 15,
+        "session": "sessions/pfa2/captures",
+        "published_figures": [
+          "ui.financial-assistant.loans-menu",
+          "ui.financial-assistant.loan-payment"
+        ]
+      }
+    },
+    {
+      "id": "receipt.outliner.105",
+      "kind": "application",
+      "product": "Outliner (DeskMate Companion)",
+      "publisher": "Star Software Systems, Inc.; Microsoft runtime copyright 1990",
+      "observed_release": "1.05 (8/21/1990)",
+      "campaign_baseline": "applib-004-outliner-20261217",
+      "parent_baseline": "applib-001-host-desk305-20261128",
+      "stopped_disk_sha256": "a2410da4ff905b6f265d4ae3faf2aea57db6325bc7d20411cacb3af1b1b5c996",
+      "archives": [
+        {
+          "path": "deskmate/outliner.zip",
+          "bytes": 218532,
+          "sha256": "08b7380db508a5e4af8627963e1357bf2c7574b6fbc5033e53b483dc4be5b707"
+        },
+        {
+          "path": "deskmate/outlndoc.zip",
+          "bytes": 247146,
+          "sha256": "3fa23f117f8c3508aa4964696561179708843e41fa682b0ab804a6e56afc1875",
+          "redistributed": false,
+          "note": "Private notes; not redistributed."
+        }
+      ],
+      "media": [
+        {
+          "name": "outliner-disk1",
+          "bytes": 737280,
+          "sha256": "6eab1f851fa40f8e3e4abf35d98d2e49fc4639af222034f936d66c88b70da08a",
+          "members": 12,
+          "geometry": "720 KiB FAT12"
+        }
+      ],
+      "installation": {
+        "vendor_installer_completed": true,
+        "manual_copy": false,
+        "installer": "DESK A:\\INSTALL.PDM; destination changed to C:\\OUTLINER; one file per Enter; DeskMate 88 resources skipped",
+        "destination": "C:\\OUTLINER",
+        "launcher": "DESK OUTLINER.PDM",
+        "installed_files": 8,
+        "installed_bytes": 221563,
+        "note": "Installer wrote OUTLINER.PDM 101,778, DESKBOOK.OUT 14,340, LANGUAGE.OUT 11,979, and OUTLINER.HLP 92,160; directory listing after saving showed 8 files and 221,563 bytes including OUTLINER.CFG and LAUNCH.OUT."
+      },
+      "workflow": {
+        "native_launch": true,
+        "menus_observed": [
+          "File F2",
+          "Create F4",
+          "View F6"
+        ],
+        "outline": "Synthetic outline Quarterly Launch Plan > Product Launch > Engineering > Firmware freeze and Beta test.",
+        "save_route": "Saved as LAUNCH; DIR listed C:\\OUTLINER\\LAUNCH.OUT at 882 bytes; OUTLINER.CFG 424 bytes.",
+        "reopen_attempt": "After relaunch, typing LAUNCH in the Open dialog opened bundled LANGUAGE.OUT instead; cold reopen of LAUNCH.OUT was not verified.",
+        "content_origin": "Synthetic outline LAUNCH.OUT; bundled LANGUAGE.OUT sample displayed after relaunch.",
+        "document": "C:\\OUTLINER\\LAUNCH.OUT (882 bytes listed; bytes not extracted from stopped image)",
+        "cold_reopen": {
+          "verified": false,
+          "reason": "The relaunch opened bundled LANGUAGE.OUT instead of LAUNCH.OUT."
+        }
+      },
+      "captures": {
+        "retained": 43,
+        "session": "sessions/outliner/captures",
+        "published_figures": [
+          "ui.outliner.create-menu",
+          "ui.outliner.outline",
+          "ui.outliner.language-sample"
+        ]
+      }
+    },
+    {
+      "id": "receipt.home-organizer.retail",
+      "kind": "application",
+      "product": "DeskMate Home Organizer (retail three-disk set)",
+      "publisher": "Tandy Corporation",
+      "observed_release": "Retail edition; release number not printed on examined screens",
+      "campaign_baseline": "applib-004-homeorg-20261217",
+      "parent_baseline": "applib-001-host-desk305-20261128",
+      "stopped_disk_sha256": "f52a278de3ba13466f0b403c4637bfd281575b39753dd110226ee66027e72c62",
+      "archives": [
+        {
+          "path": "wares/DeskMate-Home-Organizer/finance_disk.zip",
+          "bytes": 289540,
+          "sha256": "b6cc17c6d5ceb200d0f8d2a87258f19df20d8db9fa2b5dc900bdc99ad954bc93"
+        },
+        {
+          "path": "wares/DeskMate-Home-Organizer/kitchen_install_disk.zip",
+          "bytes": 306036,
+          "sha256": "c82cfc496f97851ecd69b59b338f9c5a3fbb61ede1805c33536fdfc48bec29f4"
+        },
+        {
+          "path": "wares/DeskMate-Home-Organizer/personal_disk.zip",
+          "bytes": 291438,
+          "sha256": "749acdc0c9c83240ce1cea8b11ed05161a453b0e0fa800b3a66cfbc1c950f0a2"
+        }
+      ],
+      "media": [
+        {
+          "name": "ho-finance-disk1",
+          "bytes": 737280,
+          "sha256": "be6790d86925bee780304a4ec3e24ed00bc5a58a67733afc3334cb87beb7e8a2",
+          "members": 24,
+          "geometry": "720 KiB FAT12"
+        },
+        {
+          "name": "ho-kitchen-disk1",
+          "bytes": 737280,
+          "sha256": "5f6f498f4506b382d7d634bc4b7d9219189cd43cd6d2f4f9477e370637b631fa",
+          "members": 25,
+          "geometry": "720 KiB FAT12",
+          "note": "Includes campaign MDIAG.COM; 25 media members."
+        },
+        {
+          "name": "ho-personal-disk1",
+          "bytes": 737280,
+          "sha256": "db4f8586c584c74c0221b653a7808bedc26e349acee5515892dc41eda753a779",
+          "members": 33,
+          "geometry": "720 KiB FAT12"
+        }
+      ],
+      "installation": {
+        "vendor_installer_completed": false,
+        "manual_copy": true,
+        "installer_note": "The kitchen/install disk carries INSTALL.PDM, which is the general DeskMate system installer, not a Home Organizer installer; it was not used.",
+        "copy_command": "Copy of the union of the three rebuilt retail disks into C:\\HOME",
+        "destination": "C:\\HOME",
+        "launcher": "DESK TOOLSLCT.PDM",
+        "installed_files": 58,
+        "installed_bytes": 1307483,
+        "note": "Union copy: 58 unique files and 1,307,483 bytes including 13 PDM files totaling 459,620 bytes; shared runtime and help resources included."
+      },
+      "workflow": {
+        "native_launch": true,
+        "selector": "TOOLSLCT selector with Personal, Kitchen, and Financial columns and a description panel.",
+        "cookbook": "CookBook opened; Summer Fruit Bowl (Serves 20) selected; View Recipe opened the recipe card.",
+        "expense_itemizer": "Expense Itemizer opened from the home icon; answered NO PASSWORD at the first-launch prompt; a November 1992 workbook appeared with categories and Recipe Card, Bar Chart, and Pie Chart options.",
+        "content_origin": "Bundled CookBook sample recipe Summer Fruit Bowl; no record was entered or saved.",
+        "document": null,
+        "cold_reopen": {
+          "verified": false,
+          "reason": "No record was saved."
+        }
+      },
+      "captures": {
+        "retained": 11,
+        "session": "sessions/homeorg/captures",
+        "published_figures": [
+          "ui.home-organizer.selector",
+          "ui.home-organizer.cookbook",
+          "ui.home-organizer.recipe-card"
+        ]
+      }
+    },
+    {
+      "id": "receipt.macros.companion",
+      "kind": "application",
+      "product": "Macro Companion",
+      "publisher": "Tandy Corporation (DeskMate setup launcher copyright 1984, 1989 Tandy Corporation); accessory modules carry no publisher notice",
+      "observed_release": "Release number not printed",
+      "campaign_baseline": "applib-004-macros-20261217",
+      "parent_baseline": "applib-001-host-desk305-20261128",
+      "stopped_disk_sha256": "46d12fb500ead31f43c196bc7c3f236ab11e00ffc8a9f2b3b5681ffda4ad5fa1",
+      "archives": [
+        {
+          "path": "deskmate/macros.zip",
+          "bytes": 207197,
+          "sha256": "c48145e80e8a3188d6aa1709c1c18d139de0da0c62e67ece4f24f16f6775f34b"
+        }
+      ],
+      "media": [
+        {
+          "name": "macros-disk1",
+          "bytes": 737280,
+          "sha256": "787e6b56279365574550f41fd64d5f201cfffa55c2cf2b7a6284e243284c4329",
+          "members": 22,
+          "geometry": "720 KiB FAT12",
+          "note": "First rebuild; installer rejected its volume label."
+        },
+        {
+          "name": "macros-disk1b",
+          "bytes": 737280,
+          "sha256": "2d236ebf7e976778911003bb5b6be14da4a0099f5a0fa2bc169e645db8cab219",
+          "members": 22,
+          "geometry": "720 KiB FAT12",
+          "note": "FAT volume label corrected to MACRO ACCES from LABEL.LBL master name MACRO ACCESSORY; used for the qualified install."
+        }
+      ],
+      "installation": {
+        "vendor_installer_completed": true,
+        "manual_copy": false,
+        "installer": "DESK A:\\INSTALL.PDM from macros-disk1b.img",
+        "destination": "C:\\DESKMATE",
+        "launcher": "Desktop F10 -> More... -> Installed Accessories -> Macros -> OK",
+        "installed_files": null,
+        "installed_bytes": null,
+        "note": "First media rebuild was rejected for a master disk label mismatch. Corrected label MACRO ACCES matched LABEL.LBL master name MACRO ACCESSORY. Installer accepted C:\\DESKMATE, accepted the shared setup/help component upgrade, declined the PATH AUTOEXEC change, and reported The Macro Companion has been installed."
+      },
+      "workflow": {
+        "native_launch": true,
+        "listing_initial": "Macro Listing showed NO MACROS and Options_F2.",
+        "add_macro": "Options F2 -> Add...; synthetic description OPEN CALC, key Alt+C, target Desktop; recording prompt Press ALT-F1 to end macro; resulting listing showed ALTC OPEN CALC DESKTOP.PDM in DESKTOP.PDM.",
+        "playback_tested": false,
+        "storage_note": "The \\MACROS.DAT file referenced by DMMACRO.ACC was not independently inspected.",
+        "content_origin": "Synthetic macro definition entered in the campaign session.",
+        "document": null,
+        "cold_reopen": {
+          "verified": false,
+          "reason": "No macro playback or storage-file reopen was verified."
+        }
+      },
+      "captures": {
+        "retained": 30,
+        "session": "sessions/macros/captures",
+        "published_figures": [
+          "ui.macros.add-macro",
+          "ui.macros.macro-listing"
+        ]
+      }
+    },
+    {
+      "id": "receipt.thesaurus.companion",
+      "kind": "application",
+      "product": "Thesaurus Companion",
+      "publisher": "Not printed on inspected files; distributed as a DeskMate Companion",
+      "observed_release": "Release number not printed",
+      "campaign_baseline": "applib-004-thesaurus-20261217",
+      "parent_baseline": "applib-001-host-desk305-20261128",
+      "stopped_disk_sha256": "b15c1345cec869b68ae014a735cd64725179ed14c171030aa6ea86f9a5d93a6b",
+      "archives": [
+        {
+          "path": "deskmate/thes.zip",
+          "bytes": 299169,
+          "sha256": "3577315588d816a2800ce7592df9641e27bc380f67db633f0571987a33dcefae"
+        },
+        {
+          "path": "deskmate/thesman.zip",
+          "bytes": 1133279,
+          "sha256": "99d1eb09d701166d105a2bda98319841f38a2add0f96a335c2ec6c68d7b6114f",
+          "redistributed": false,
+          "note": "Private manual PDF; not redistributed."
+        }
+      ],
+      "media": [
+        {
+          "name": "thesaurus-disk1",
+          "bytes": 737280,
+          "sha256": "49cbf1c09c983456ef9b28f0649542e8aa7342c2ade402cd0ace3cd8c638eb69",
+          "members": 4,
+          "geometry": "720 KiB FAT12",
+          "note": "Includes campaign MDIAG.COM; four media members."
+        }
+      ],
+      "installation": {
+        "vendor_installer_completed": false,
+        "manual_copy": true,
+        "copy_note": "Host C:\\DESKMATE had a 1,704-byte DMTHES.RES stub and DICT.SPL 127,169 bytes. Host DMTHES.RES was backed up as DMTHES.OLD; DMTHES.RES 18,718, DICT.SYN 327,488, and THES.RES 6,040 were copied from the rebuilt floppy. Host DICT.SPL remained in place.",
+        "destination": "C:\\DESKMATE",
+        "launcher": "Desktop -> Text; type a word; Edit F3 -> Thesaurus... -> Enter",
+        "installed_files": null,
+        "installed_bytes": null
+      },
+      "workflow": {
+        "native_launch": true,
+        "route": "DeskMate Text Edit F3 menu -> Thesaurus... -> Lookup dialog.",
+        "lookup": "Synthetic sentence contained plan; lookup for plan showed grouped nouns including expression.",
+        "substitution": "Selected expression and substituted it, producing quick report expression in the Text document.",
+        "content_origin": "Synthetic sentence typed in DeskMate Text; host Text interface belongs to DeskMate.",
+        "document": null,
+        "cold_reopen": {
+          "verified": false,
+          "reason": "The edited Text document was not saved."
+        }
+      },
+      "captures": {
+        "retained": 8,
+        "session": "sessions/thesaurus/captures",
+        "published_figures": [
+          "ui.thesaurus.lookup",
+          "ui.thesaurus.substituted"
+        ]
+      }
+    }
+  ],
+  "blocked_attempts": [
+    {
+      "id": "attempt.mavis-beacon.131t",
+      "kind": "blocked-application",
+      "product": "Mavis Beacon Teaches Typing for DeskMate",
+      "publisher": "The Software Toolworks",
+      "observed_release": "1.31T",
+      "archive": {
+        "path": "wares/Mavis-Beacon-for-DeskMate/installed_version.zip",
+        "bytes": 445716,
+        "sha256": "f6cf1312b2d46ce18e4442369cd53f3080766b26fd74cc907499912889668a4c"
+      },
+      "media": [
+        {
+          "name": "mavis-disk1",
+          "bytes": 737280,
+          "sha256": "53f8a70d8a6823624948a5b09457290ba63b481a548ed843ee92c40250b39bc6",
+          "members": 11,
+          "geometry": "720 KiB FAT12"
+        },
+        {
+          "name": "mavis-disk2",
+          "bytes": 737280,
+          "sha256": "37705abbcb1d484734e97bd1ad1272bcc71df000b6a2baf321e0457a8da3734d",
+          "members": 5,
+          "geometry": "720 KiB FAT12"
+        }
+      ],
+      "files_observed": "MAVIS.PDM 143,849 bytes identifies Version 1.31T with Toolworks copyright.",
+      "attempts": [
+        {
+          "session": "mavis",
+          "captures": 17,
+          "host_span_minutes": 4.5,
+          "method": "Copied the installed-copy tree to C:\\MAVIS and launched MAVIS on the RSX VGA clone."
+        },
+        {
+          "session": "mavis2",
+          "captures": 8,
+          "host_span_minutes": 4.9,
+          "method": "Retried using host DESK.EXE with copied DMVS*.RES resources."
+        }
+      ],
+      "observed_error": "Program terminated: code 5037. The program was installed for a different hardware configuration. Please reinstall from your original distribution disks. [CONTINUE]",
+      "outcome": "blocked; no installation qualified and no baseline preserved. Copy-protected original distribution media were unavailable.",
+      "published_figures": []
+    }
+  ],
+  "baseline_qualification": {
+    "kind": "smoke-tested stopped session images",
+    "clean_install_state_preserved": false,
+    "note": "Eight new baselines were preserved as smoke-tested session images. Only the Outliner baseline contains a synthetic document written by the application (LAUNCH.OUT, 882 bytes); the RightWriter baseline may contain a reported TEST.out that was not independently verified. Mavis Beacon produced no baseline. Trial clones for bgraphs, pfa, and the Mavis attempt sessions were not preserved.",
+    "baselines": [
+      {
+        "baseline": "applib-004-filepro-20261217",
+        "parent": "applib-001-host-desk305-20261128",
+        "image_sha256": "c8341ca2dfcb45ab4161f4c6e1009dd03ee2927de52211c490764f420c4fc522",
+        "configuration_sha256": "3c3cd133c867f980389213e260d20d80caa5041f46a6be4ed0c9fc65f8bc4d80",
+        "directory": "C:\\FPDM",
+        "files": 39,
+        "bytes": 1096500,
+        "session_notes": "Vendor core plus manual runtime supplement; C:\\DESKMATE\\FILEPRO.CFG 33 bytes; no document saved.",
+        "manifest": "baselines/applib-004-filepro-20261217/baseline-manifest.json",
+        "manifest_published": false
+      },
+      {
+        "baseline": "applib-004-rightwriter-20261217",
+        "parent": "applib-001-host-desk305-20261128",
+        "image_sha256": "b42704dd03d12d9c2a8ea8cd0819012c0a57641f60e88791391a37b007b43175",
+        "configuration_sha256": "8d61552d57f9fc8ea276791e3bbc8b91c75a2acb54c60f3dc526b0b4c505e5cc",
+        "directory": "C:\\RWRITER",
+        "files": 18,
+        "bytes": 690821,
+        "session_notes": "Vendor-installed tree; C:\\RWRITER\\TEST.out reported by the analysis screen but not independently verified.",
+        "manifest": "baselines/applib-004-rightwriter-20261217/baseline-manifest.json",
+        "manifest_published": false
+      },
+      {
+        "baseline": "applib-004-bgraphs2-20261217",
+        "parent": "applib-001-host-desk305-20261128",
+        "image_sha256": "2deaf7cf47b02051d7c2307da54efd66b0669d134414a95fa91416d89e00ccc7",
+        "configuration_sha256": "799425ca2825e796693d334f053afd495e218f3cf149221690ee2e99d112fe02",
+        "directory": "C:\\BGRAPH",
+        "files": 26,
+        "bytes": 599911,
+        "session_notes": "Manual copy decompressed with UNCMP.EXE; demo, synthetic grid input, bundled GRFDEMO1.GRF opened; no graph saved.",
+        "manifest": "baselines/applib-004-bgraphs2-20261217/baseline-manifest.json",
+        "manifest_published": false
+      },
+      {
+        "baseline": "applib-004-pfa2-20261217",
+        "parent": "applib-001-host-desk305-20261128",
+        "image_sha256": "ec5ad15fcdfbe0cb26e9547eb74d6b10a2fe273ca7b5f68a228809b32137b7e3",
+        "configuration_sha256": "2b92196ec114c8deacac5b0a93ee9f0387d2ea5d148d28f9ab77032a0067bb71",
+        "directory": "C:\\PFA",
+        "files": 14,
+        "bytes": 389037,
+        "session_notes": "Manual copy decompressed with UNCMP.EXE; one synthetic loan-payment calculation cancelled; no data saved.",
+        "manifest": "baselines/applib-004-pfa2-20261217/baseline-manifest.json",
+        "manifest_published": false
+      },
+      {
+        "baseline": "applib-004-outliner-20261217",
+        "parent": "applib-001-host-desk305-20261128",
+        "image_sha256": "a2410da4ff905b6f265d4ae3faf2aea57db6325bc7d20411cacb3af1b1b5c996",
+        "configuration_sha256": "b5abd2c6c25dcc9ee1995f6149e7865b00439e34067894d7a9c7d8c87419cf6a",
+        "directory": "C:\\OUTLINER",
+        "files": 8,
+        "bytes": 221563,
+        "session_notes": "Vendor-installed tree plus synthetic LAUNCH.OUT 882 bytes and OUTLINER.CFG 424 bytes; cold reopen not verified.",
+        "manifest": "baselines/applib-004-outliner-20261217/baseline-manifest.json",
+        "manifest_published": false
+      },
+      {
+        "baseline": "applib-004-homeorg-20261217",
+        "parent": "applib-001-host-desk305-20261128",
+        "image_sha256": "f52a278de3ba13466f0b403c4637bfd281575b39753dd110226ee66027e72c62",
+        "configuration_sha256": "8c08fd268dd61eb0de04c448934def00e6d4eee0a61877ba82f1fcafd62a900b",
+        "directory": "C:\\HOME",
+        "files": 58,
+        "bytes": 1307483,
+        "session_notes": "Union manual copy of three retail disks; selector, CookBook recipe card, and Expense Itemizer opened; no record saved.",
+        "manifest": "baselines/applib-004-homeorg-20261217/baseline-manifest.json",
+        "manifest_published": false
+      },
+      {
+        "baseline": "applib-004-macros-20261217",
+        "parent": "applib-001-host-desk305-20261128",
+        "image_sha256": "46d12fb500ead31f43c196bc7c3f236ab11e00ffc8a9f2b3b5681ffda4ad5fa1",
+        "configuration_sha256": "02ed2c8a223d9637d791ea77d2c2015da6a72920eb8b11db0a15f2140556ff99",
+        "directory": "C:\\DESKMATE",
+        "files": null,
+        "bytes": null,
+        "session_notes": "Vendor install upgraded shared C:\\DESKMATE help and setup components; one synthetic macro listed; playback and \\MACROS.DAT not verified.",
+        "manifest": "baselines/applib-004-macros-20261217/baseline-manifest.json",
+        "manifest_published": false
+      },
+      {
+        "baseline": "applib-004-thesaurus-20261217",
+        "parent": "applib-001-host-desk305-20261128",
+        "image_sha256": "b15c1345cec869b68ae014a735cd64725179ed14c171030aa6ea86f9a5d93a6b",
+        "configuration_sha256": "28c939825d28318ba98f80d0c1bd6fe83b4466a655ac4a46e4d62cb2841824bd",
+        "directory": "C:\\DESKMATE",
+        "files": null,
+        "bytes": null,
+        "session_notes": "Host DMTHES.RES stub replaced and backed up as DMTHES.OLD; one lookup and substitution in unsaved Text; host DICT.SPL retained.",
+        "manifest": "baselines/applib-004-thesaurus-20261217/baseline-manifest.json",
+        "manifest_published": false
+      }
+    ]
+  },
+  "published_figures": [
+    "ui.filepro.homeinventory",
+    "ui.filepro.access-menu",
+    "ui.filepro.home-inventory-screen",
+    "ui.rightwriter.overview",
+    "ui.rightwriter.analysis-result",
+    "ui.business-graphs.demo",
+    "ui.business-graphs.data-grid",
+    "ui.business-graphs.sample-chart",
+    "ui.financial-assistant.loans-menu",
+    "ui.financial-assistant.loan-payment",
+    "ui.outliner.create-menu",
+    "ui.outliner.outline",
+    "ui.outliner.language-sample",
+    "ui.home-organizer.selector",
+    "ui.home-organizer.cookbook",
+    "ui.home-organizer.recipe-card",
+    "ui.macros.add-macro",
+    "ui.macros.macro-listing",
+    "ui.thesaurus.lookup",
+    "ui.thesaurus.substituted"
+  ]
+}
