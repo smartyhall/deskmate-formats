@@ -238,6 +238,15 @@ def find_actions(spec):
         actions += navigate(CTRL_LAST, 'nav-last', delay=700)
         actions += navigate(CTRL_NEXT, 'nav-next-after-last', delay=700)
         actions += navigate(CTRL_PREVIOUS, 'nav-prev-after-last', delay=700)
+    if spec.get('navigation') == 'membership-backward':
+        # Explicit lower-bound evidence: Ctrl+First then Ctrl+Previous, then the
+        # complete backward traversal from Ctrl+Last with extra Previous steps
+        # beyond the first selected record.
+        actions += navigate(CTRL_FIRST, 'nav-first', delay=700)
+        actions += navigate(CTRL_PREVIOUS, 'nav-prev-after-first', delay=700)
+        actions += navigate(CTRL_LAST, 'nav-last', delay=700)
+        for index in range(1, spec.get('backward_steps', 10) + 1):
+            actions += navigate(CTRL_PREVIOUS, f'nav-back-{index:02d}')
     if spec.get('after_find') == 'reopen':
         actions += open_find() + [('shot', 'reopened-find')]
     actions += close_and_save()
@@ -303,6 +312,16 @@ TRIALS['membership-sorted-find'] = {
     'kind': 'find', 'candidate': ('saved', 'membership-sort'),
     'field_index': 1, 'operator': 'ge', 'value': 'T09',
     'navigation': 'membership', 'next_steps': 10, 'prev_steps': 4,
+}
+TRIALS['membership-backward-unsorted'] = {
+    'kind': 'find', 'candidate': ('build', 'membership-16'),
+    'field_index': 1, 'operator': 'ge', 'value': 'T09',
+    'navigation': 'membership-backward', 'backward_steps': 10,
+}
+TRIALS['membership-backward-sorted'] = {
+    'kind': 'find', 'candidate': ('saved', 'membership-sort'),
+    'field_index': 1, 'operator': 'ge', 'value': 'T09',
+    'navigation': 'membership-backward', 'backward_steps': 10,
 }
 TRIALS['sort-prefix-long'] = {
     'kind': 'sort', 'candidate': ('build', 'prefix-long-42'),

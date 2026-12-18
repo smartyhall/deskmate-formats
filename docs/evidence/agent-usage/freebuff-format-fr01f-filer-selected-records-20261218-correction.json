@@ -1,0 +1,179 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff coding agent (desktop client, local filesystem and shell tools)",
+  "campaign_id": "format-fr01f-filer-selected-records",
+  "checkpoint": "independent-review-correction",
+  "observed_at_utc": "2026-12-18T12:43:05Z",
+  "git_revision": "63529fb5019111cc7ac6464416bf2cbce7100fe5",
+  "git_revision_note": "Branch checkpoint after merging origin/main 692de8de96b802ee40d93aa981dc5ee81896471e and before this correction commit; the receipt is committed on the branch it describes and cannot contain its own commit.",
+  "execution_mode": "dedicated provider worktree on one Windows 10 laboratory host; branch freebuff/format-fr01f-filer-selected-records; PR #333; existing reusable baseline fr01f-mouse-ready-20261217 copied to a disposable working base with verified image and config hashes and baseline-manifest.json removed; two focused backward-navigation native trials run sequentially on loopback port 8899 with keyboard-only automation; current main merged at 692de8d; disposable working copies removed with tools/lab_housekeeping.py under the laboratory lifecycle guide; no unrelated FR-01F trial repeated; nothing merged",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools; recorded as unknown rather than inferred.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "Python 3.13.17 on Windows; unittest; make_manifest.py; make_evidence.py; register_images.py; tools/lab_housekeeping.py; tools/audit_repository.py; tools/check_reference_pages.py; tools/verify_format_readiness.py; reuse lint; Ruff; Node.js 26.13.0; npm test; Eleventy 3.1.8; website/scripts/check_generated_site.py",
+    "detail": "Private evidence under C:/DeskMateLab/private-evidence/fr01f-filer-selected-records was preserved and reconciled; the registered baseline at C:/DeskMateLab/baselines/fr01f-mouse-ready-20261217 was retained unchanged."
+  },
+  "coverage": "Independent-review correction for PR #333 on the existing FR-01F branch. Inspected the membership navigation sequences in experiments/fr01f-filer-selected-comparisons/run_trial.py, the trial definitions and make_evidence.py; extended the harness with explicit membership-backward actions (Ctrl+First followed by Ctrl+Previous, then Ctrl+Last followed by ten Ctrl+Previous presses) and two focused trial definitions; ran membership-backward-unsorted and membership-backward-sorted on the retained baseline copied to a disposable working base without rerunning the original 35 trials. Observed Count message 8 of 16 on both fixtures. Unsorted: Ctrl+First T11 then Ctrl+Previous stayed on T11; Ctrl+Last T10 then previous presses traversed T16,T13,T15,T12,T09,T14,T11 and stayed on T11 on presses 8-10. Sorted: Ctrl+First T09 then Ctrl+Previous stayed on T09; Ctrl+Last T16 then previous presses traversed T15,T14,T13,T12,T11,T10,T09 and stayed on T09 on presses 8-10. Both saves stayed byte-identical to their candidates. Reconciled the sanitized evidence record (37 trials, 38 recorded launches, 6,268,220 ms measured guest time, 13 captures), research report, interaction register OBS-021, recipes, keyboard procedure, readiness matrix, page map, PROJECT_STATUS, figure captions, website reference manifest (246 images total), tests and new 2026-12-18 documentary captures. Added regression coverage for backward sequence completeness and extra Previous steps. Merged current main (692de8d, PR #331 laboratory lifecycle guidance), preserved other campaigns' contributions, and reclaimed the three disposable working copies (working base and two trial clones) after preserving receipts, screenshots and extracted saves. Focused checks passed: 164 portable tests, Ruff, make_manifest check, readiness validation, 108 staged reference pages, 61 website tests, generated site build (116 HTML pages, 8,091 internal references, 0 issues), repository audit and REUSE lint.",
+  "attribution_limits": "One host, one provider worktree, one automation harness, one baseline and one Filer 3.05 profile. Only the two focused backward-navigation trials ran this round; the original 35 trials were not repeated. Backward traversal and lower-bound saturation were measured only on the two 16-record membership fixtures. Token, credit and allowance figures are not exposed to agent tools and remain unknown rather than inferred.",
+  "status": "independent-review correction complete and pushed to PR #333; handed to independent review; not merged",
+  "measurements": [
+    {
+      "name": "native_sessions_this_round",
+      "value": 2,
+      "unit": "launches",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "independent-review-correction",
+      "reset_boundary": null
+    },
+    {
+      "name": "reservations_created_this_round",
+      "value": 2,
+      "unit": "reservations",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "independent-review-correction",
+      "reset_boundary": null
+    },
+    {
+      "name": "follow_up_trials_completed",
+      "value": 2,
+      "unit": "trials",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "independent-review-correction",
+      "reset_boundary": null
+    },
+    {
+      "name": "follow_up_emulated_guest_time",
+      "value": 338642,
+      "unit": "ms",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "independent-review-correction",
+      "reset_boundary": null
+    },
+    {
+      "name": "campaign_native_trials_total",
+      "value": 37,
+      "unit": "trials",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "independent-review-correction",
+      "reset_boundary": null
+    },
+    {
+      "name": "campaign_measured_sessions",
+      "value": 37,
+      "unit": "sessions",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "independent-review-correction",
+      "reset_boundary": null
+    },
+    {
+      "name": "campaign_emulated_guest_time",
+      "value": 6268220,
+      "unit": "ms",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "independent-review-correction",
+      "reset_boundary": null
+    },
+    {
+      "name": "campaign_recorded_launches",
+      "value": 38,
+      "unit": "launches",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "independent-review-correction",
+      "reset_boundary": null
+    },
+    {
+      "name": "published_documentary_captures_added",
+      "value": 2,
+      "unit": "captures",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "independent-review-correction",
+      "reset_boundary": null
+    },
+    {
+      "name": "published_documentary_captures_total",
+      "value": 13,
+      "unit": "captures",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "independent-review-correction",
+      "reset_boundary": null
+    },
+    {
+      "name": "reference_images_total",
+      "value": 246,
+      "unit": "images",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "independent-review-correction",
+      "reset_boundary": null
+    },
+    {
+      "name": "disposable_machine_directories_reclaimed",
+      "value": 3,
+      "unit": "directories",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "independent-review-correction",
+      "reset_boundary": null
+    },
+    {
+      "name": "disposable_machine_bytes_reclaimed",
+      "value": 166546568,
+      "unit": "bytes",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "independent-review-correction",
+      "reset_boundary": null
+    },
+    {
+      "name": "focused_portable_tests",
+      "value": 164,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "independent-review-correction",
+      "reset_boundary": null
+    },
+    {
+      "name": "website_tests",
+      "value": 61,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "independent-review-correction",
+      "reset_boundary": null
+    },
+    {
+      "name": "generated_site_pages",
+      "value": 116,
+      "unit": "pages",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "independent-review-correction",
+      "reset_boundary": null
+    },
+    {
+      "name": "generated_site_internal_references",
+      "value": 8091,
+      "unit": "references",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "independent-review-correction",
+      "reset_boundary": null
+    }
+  ],
+  "measurement_note": "The two follow-up trials each measured 169,321 ms of emulated guest time (338,642 ms total), adding to the original 35 trials and 5,929,578 ms for 37 measured sessions and 6,268,220 ms. The campaign's single failed orphaned cmp-next-ge attempt remains counted separately with unknown guest time, not zero, for 38 recorded launches. The three reclaimed directories were the disposable working base and the two trial clones under machines/fr01f-local; private receipts, 27 screenshots per trial and extracted saves remain preserved and the registered baseline remains unchanged. Focused portable tests exclude the local pre-existing test_filer_writer_expansion controller-installation digest check, which fails on this host because the checkout database.py differs from the older approved installed controller and was not changed by this correction. Token, credit and allowance figures remain unknown and absent rather than inferred.",
+  "private_evidence": "Private trial JSONs, receipts, screenshots, extracted saves, cleanup plan and cleanup journal remain outside Git under C:/DeskMateLab/private-evidence/fr01f-filer-selected-records. The registered reusable baseline remains at C:/DeskMateLab/baselines/fr01f-mouse-ready-20261217 with its manifest and verified hashes."
+}

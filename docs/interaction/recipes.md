@@ -175,14 +175,25 @@ not a bulk filter for these mutations. See
 under `website/src/assets/reference/format-fr01e/`, register observation
 `OBS-017`.
 
-**FR-01F direct membership and comparison findings (2026-12-17):** after Find,
-keyboard-only `Ctrl+First`, `Ctrl+Next`, `Ctrl+Previous` and `Ctrl+Last`
-traverse only selected records, skip nonselected rows and saturate at both ends
-without wrapping. On the 16-record membership fixture, `FTXT_A` Greater or
-equal `T09` reported 8 of 16 and enumerated membership `T09`–`T16` in physical
-order `T11,T14,T09,T12,T15,T13,T16,T10`; on the natively sorted save the same
-membership traversed in sorted order `T09`–`T16`. Record membership, Count and
-display order are distinct. On the 13-row CARMAINT comparison save, directly
+**FR-01F direct membership and comparison findings (2026-12-17; backward
+follow-up 2026-12-18):** after Find, keyboard-only `Ctrl+First`, `Ctrl+Next`,
+`Ctrl+Previous` and `Ctrl+Last` traverse only selected records, skip nonselected
+rows and saturate at both ends without wrapping. On the 16-record membership
+fixture, `FTXT_A` Greater or equal `T09` reported 8 of 16 and forward traversal
+enumerated membership `T09`–`T16` in physical order
+`T11,T14,T09,T12,T15,T13,T16,T10`; on the natively sorted save the same
+membership traversed in sorted order `T09`–`T16`. Dedicated backward follow-up
+trials exercised `Ctrl+First` followed by `Ctrl+Previous` and ten
+`Ctrl+Previous` presses from `Ctrl+Last`. On the unsorted fixture `Ctrl+First`
+showed `T11` and `Ctrl+Previous` stayed on `T11`; from `Ctrl+Last` `T10` the
+previous presses traversed `T16,T13,T15,T12,T09,T14,T11` (the complete set in
+reverse order) and stayed on `T11` on the eighth, ninth and tenth presses. On
+the sorted save `Ctrl+First` showed `T09` and `Ctrl+Previous` stayed on `T09`;
+from `Ctrl+Last` `T16` the previous presses traversed `T15,T14,T13,T12,T11,T10,T09`
+and stayed on `T09` on the three extra presses. Lower-bound saturation was
+directly observed on both fixtures without wrapping. Record membership, Count,
+forward/backward traversal order and display order are distinct. On the 13-row
+CARMAINT comparison save, directly
 enumerated membership established that K-column text is case-insensitive,
 inclusive and blank-below-nonblank; masked numeric-looking K columns Mileage
 and Cost compare raw stored strings lexically (Greater or equal `10` selected

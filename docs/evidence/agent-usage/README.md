@@ -89,29 +89,40 @@ The initial supplemental receipt contract (schema version 1) includes:
   axe renderings. No emulator or native session ran; hosted CI is handed off
   for independent review.
 - [FR-01F selected comparisons startup](freebuff-format-fr01f-filer-selected-records-20261217-startup.json),
-  [reconciliation checkpoint](freebuff-format-fr01f-filer-selected-records-20261217-checkpoint.json)
-  and [completion](freebuff-format-fr01f-filer-selected-records-20261217-completion.json)
+  [reconciliation checkpoint](freebuff-format-fr01f-filer-selected-records-20261217-checkpoint.json),
+  [completion](freebuff-format-fr01f-filer-selected-records-20261217-completion.json)
+  and [independent-review correction](freebuff-format-fr01f-filer-selected-records-20261218-correction.json)
   — receipts for the [Filer 3.05 selected-record membership and typed comparison campaign](../../research/filer-selected-comparisons-20261217.md).
-  35 native trials enumerated actual Find membership with keyboard-only
-  Ctrl+First/Next/Previous/Last and separated membership from count and display
-  order for text, K-column numeric-looking, kind-N numeric and Date comparisons;
-  six probes qualified field-dependent Value controls, the second From...to...
-  value, predicate commit, Tab traversal, None+Enter, required-value validation
-  and masked letter rejection. The campaign published five native fixtures
-  (including native IDs 16-255 and 12- and 14-byte shared-prefix routes), 11
-  documentary captures (244 images total), and bounded stale-directory-tail
-  acceptance in the Filer reader while the default reader stays strict; no
-  sorted writer expansion is claimed. General selection/navigation and
-  Value-control conventions are promoted to the shared interaction register,
-  with Filer-specific masks, operators and dialog findings kept distinct.
-  Measurements are 35 measured native trials, 36 recorded launches including
-  one failed orphaned launch with unknown guest time (not zero; excluded from
-  the 5,929,578 ms total), 5 native fixtures, 11 captures, 142 focused portable
-  tests, 61 website tests, a 116-page generated site with 8,087 references and
-  zero issues, repository audit, REUSE lint and readiness validation. Reusable
-  baseline fr01f-mouse-ready-20261217 is registered with provenance and
-  reconstruction; 58 disposable machine directories were reclaimed after
-  evidence extraction. Port-allocation contention and orphaned-emulator
+  The campaign recorded 37 native trials across 38 launches: 35 original trials
+  and 2 focused 2026-12-18 backward-navigation follow-up trials. The follow-up
+  merged current main (PR #331 laboratory lifecycle guidance), reused the
+  registered baseline, and directly observed Ctrl+First followed by
+  Ctrl+Previous and full reverse traversal from Ctrl+Last with three additional
+  Previous presses beyond the first selected record on the unsorted and
+  natively sorted 16-record fixtures: lower-bound saturation stayed on T11 and
+  T09 respectively without wrapping. The campaign enumerated selected-record
+  membership with keyboard-only Ctrl+First/Next/Previous/Last and separated
+  membership, count, traversal order and display order for text, K-column
+  numeric-looking, kind-N numeric and Date comparisons; six probes qualified
+  field-dependent Value controls, the second From...to... value, predicate
+  commit, Tab traversal, None+Enter, required-value validation and masked letter
+  rejection. It published five native fixtures (including native IDs 16-255 and
+  12- and 14-byte shared-prefix routes), 13 documentary captures (246 images
+  total), and bounded stale-directory-tail acceptance in the Filer reader while
+  the default reader stays strict; no sorted writer expansion is claimed.
+  General selection/navigation and Value-control conventions are promoted to the
+  shared interaction register, with Filer-specific masks, operators and dialog
+  findings kept distinct. Measurements are 37 measured native trials totaling
+  6,268,220 ms (the original 5,929,578 ms plus 338,642 ms for the two 2026-12-18
+  trials), 38 recorded launches including one failed orphaned launch with unknown
+  guest time (not zero; excluded from the total), 5 native fixtures, 13 captures,
+  164 focused portable tests, 61 website tests, a 116-page generated site with
+  8,091 references and zero issues, repository audit, REUSE lint and readiness
+  validation. Reusable baseline fr01f-mouse-ready-20261217 is registered with
+  provenance and reconstruction; 58 disposable machine directories were reclaimed
+  after the original campaign and 3 follow-up working copies (166,546,568 bytes)
+  were reclaimed with the laboratory housekeeping tool after the correction while
+  the baseline was retained. Port-allocation contention and orphaned-emulator
   recovery are preserved for a later tooling improvement. Token, credit and
   allowance figures remain unknown and absent rather than inferred.
 - [FR-01E index reconstruction startup](freebuff-format-fr01e-filer-index-reconstruction-20261215-startup.json)

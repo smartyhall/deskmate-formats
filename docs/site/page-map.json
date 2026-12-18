@@ -450,7 +450,7 @@
       "section": "research",
       "subsection": "Format experiments",
       "order": 86,
-      "summary": "Direct enumeration of Filer Find selected-record membership, text, numeric and date comparison semantics, interaction probes and routing, ID and stale-tail boundaries.",
+      "summary": "Direct enumeration of Filer Find selected-record membership, forward and backward traversal with lower-bound saturation, text, numeric and date comparison semantics, interaction probes and routing, ID and stale-tail boundaries.",
       "date": "2026-12-17",
       "is_hub": false,
       "role": "dated-research",

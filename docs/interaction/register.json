@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "status": "provisional-research-scaffold",
-  "updated": "2026-12-17",
+  "updated": "2026-12-18",
   "sources": {
     "operator": {
       "kind": "operator-reported",
@@ -302,9 +302,9 @@
         {
           "id": "OBS-021",
           "profile": "filer-dialog-305-86box",
-          "statement": "After native Filer Find selected 8 of 16 records, keyboard Ctrl+First, Ctrl+Next, Ctrl+Previous and Ctrl+Last traversed only selected records, skipped the eight nonselected rows, and saturated at the first and last selected record without wrapping. On the unsorted save traversal followed physical selected order T11,T14,T09,T12,T15,T13,T16,T10; on the natively sorted save it followed sorted order T09-T16. Selected membership (T09-T16) and the Count message (8 of 16) were distinct from candidate display order.",
+          "statement": "After native Filer Find selected 8 of 16 records, keyboard Ctrl+First, Ctrl+Next, Ctrl+Previous and Ctrl+Last traversed only selected records and skipped the eight nonselected rows. On the unsorted save forward traversal followed physical selected order T11,T14,T09,T12,T15,T13,T16,T10 and saturated at T10; a dedicated 2026-12-18 backward follow-up directly observed Ctrl+First T11 followed by Ctrl+Previous staying on T11, and Ctrl+Last T10 followed by ten Ctrl+Previous presses traversing T16,T13,T15,T12,T09,T14,T11 (the complete set in reverse order) and staying on T11 on the eighth, ninth and tenth presses. On the natively sorted save forward traversal followed T09-T16 and saturated at T16; the backward follow-up directly observed Ctrl+First T09 followed by Ctrl+Previous staying on T09, and Ctrl+Last T16 followed by ten Ctrl+Previous presses traversing T15,T14,T13,T12,T11,T10,T09 and staying on T09 on the three extra presses. Backward traversal was the exact reverse of forward order on both fixtures, and lower-bound saturation was directly observed without wrapping. Selected membership (T09-T16) and the Count message (8 of 16) were distinct from candidate display order.",
           "source": "fr01f",
-          "limits": "Measured on Filer 3.05 Records -> Find with keyboard-only navigation; the traversal keys are Filer-specific, while the general candidate convention is that selection membership, count and navigation order must be recorded separately."
+          "limits": "Measured on Filer 3.05 Records -> Find with keyboard-only navigation on the two 16-record membership fixtures; the traversal keys are Filer-specific, while the general candidate convention is that selection membership, count and forward/backward navigation order must be recorded separately."
         }
       ]
     },

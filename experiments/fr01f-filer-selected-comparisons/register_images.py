@@ -60,9 +60,12 @@ ENTRIES = [
         'file': 'ui.filer.fr01f-membership-last.png',
         'caption': (
             'Ctrl+Last after the same unsorted Find showed selected record T10. '
-            'Ctrl+Next at the last selected record stayed on T10 and Ctrl+Previous '
-            'at the first selected record stayed on T11: selected-set traversal '
-            'saturates at both ends and does not wrap.'),
+            'In the original trial Ctrl+Next at T10 stayed on T10; the dedicated '
+            '2026-12-18 backward trial observed Ctrl+Last T10 followed by ten '
+            'Ctrl+Previous presses traversing T16, T13, T15, T12, T09, T14 and T11 '
+            'and then staying on T11 for the eighth, ninth and tenth presses, and '
+            'Ctrl+First T11 followed by Ctrl+Previous also staying on T11. Selected-set '
+            'traversal saturates at both ends and does not wrap.'),
         'alt': (
             'Filer record view with T10 in the top-left value field and the '
             'First, Next, Prev and Last buttons along the bottom.'),
@@ -75,13 +78,51 @@ ENTRIES = [
         'caption': (
             'On the natively sorted 16-record save with the same Find FTXT_A '
             'Greater or equal T09 (8 of 16), Ctrl+First showed T09 and Ctrl+Next '
-            'visited T09, T10, T11, T12, T13, T14, T15, T16. The selected '
-            'membership matched the unsorted pilot, but traversal followed the '
-            'sorted index/display order; the saved bytes stayed identical to the '
-            'sorted candidate.'),
+            'visited T09 through T16. The dedicated 2026-12-18 backward trial '
+            'observed Ctrl+First T09 then Ctrl+Previous staying on T09, and Ctrl+Last '
+            'T16 then ten Ctrl+Previous presses traversing T15 through T09 and staying '
+            'on T09. The selected membership matched the unsorted pilot, but traversal '
+            'followed sorted index/display order; saved bytes matched the sorted '
+            'candidate.'),
         'alt': (
             'Filer record view with T09 in the top-left value field on the '
             'sorted QRECORD database.'),
+        'section_heading': MEMBERSHIP_HEADING,
+    },
+    {
+        'id': 'ui.filer.fr01f-membership-backward-lower-bound',
+        'trial': 'membership-backward-unsorted', 'shot': 'nav-back-08.png',
+        'file': 'ui.filer.fr01f-membership-backward-lower-bound.png',
+        'caption': (
+            'Dedicated backward-navigation trial on the unsorted 16-record fixture '
+            'with Find FTXT_A Greater or equal T09 (8 of 16). Ctrl+Last showed T10; '
+            'seven Ctrl+Previous presses traversed T16, T13, T15, T12, T09, T14 and '
+            'the first selected record T11; this eighth press beyond the first stayed '
+            'on T11, as did the ninth and tenth presses and Ctrl+First followed by '
+            'Ctrl+Previous. The selected set was visited in reverse physical selected '
+            'order and the lower bound did not wrap.'),
+        'alt': (
+            'Filer record view with T11 in the top-left value field after repeated '
+            'Ctrl+Previous traversal from Ctrl+Last on the unsorted QRECORD '
+            'database.'),
+        'section_heading': MEMBERSHIP_HEADING,
+    },
+    {
+        'id': 'ui.filer.fr01f-membership-sorted-backward-lower-bound',
+        'trial': 'membership-backward-sorted', 'shot': 'nav-back-08.png',
+        'file': 'ui.filer.fr01f-membership-sorted-backward-lower-bound.png',
+        'caption': (
+            'Dedicated backward-navigation trial on the natively sorted 16-record save '
+            'with Find FTXT_A Greater or equal T09 (8 of 16). Ctrl+Last showed T16; '
+            'seven Ctrl+Previous presses traversed T15, T14, T13, T12, T11, T10 and '
+            'the first selected record T09; this eighth press beyond the first stayed '
+            'on T09, as did the ninth and tenth presses and Ctrl+First followed by '
+            'Ctrl+Previous. The selected set was visited in reverse sorted order and '
+            'the lower bound did not wrap.'),
+        'alt': (
+            'Filer record view with T09 in the top-left value field after repeated '
+            'Ctrl+Previous traversal from Ctrl+Last on the sorted QRECORD '
+            'database.'),
         'section_heading': MEMBERSHIP_HEADING,
     },
     {
@@ -213,7 +254,7 @@ def main():
         data = source.read_bytes()
         target = ASSETS / spec['file']
         target.write_bytes(data)
-        target.with_name(target.name + '.license').write_text(SIDECAR, encoding='utf-8')
+        target.with_name(target.name + '.license').write_bytes(SIDECAR.encode('utf-8'))
         width, height = int.from_bytes(data[16:20], 'big'), int.from_bytes(data[20:24], 'big')
         entry = {
             'id': spec['id'],

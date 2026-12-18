@@ -98,12 +98,18 @@ them as `OBS-018`–`OBS-020`.
   byte-identical.
 - To count selected records, open Records and use ten Downs, then Enter.
   Confirm the message text, not only the presence of a message box.
-- Filer observation (FR-01F): after Find, keyboard `Ctrl+First`, `Ctrl+Next`,
-  `Ctrl+Previous` and `Ctrl+Last` traverse only selected records, skipping
-  nonselected rows and saturating at both ends without wrapping. Selected
-  membership, Count and navigation/display order must be recorded separately;
-  on a natively sorted save traversal follows sorted order. The traversal keys
-  are Filer-specific; the general convention is recorded as
+- Filer observation (FR-01F, with 2026-12-18 backward follow-up): after Find,
+  keyboard `Ctrl+First`, `Ctrl+Next`, `Ctrl+Previous` and `Ctrl+Last` traverse
+  only selected records, skipping nonselected rows and saturating at both ends
+  without wrapping. Forward traversal followed physical selected order
+  `T11,T14,T09,T12,T15,T13,T16,T10` on the unsorted fixture and `T09`–`T16` on
+  the natively sorted save. The follow-up directly exercised `Ctrl+First`
+  followed by `Ctrl+Previous` (stayed on the first selected record `T11` or
+  `T09`) and ten `Ctrl+Previous` presses from `Ctrl+Last`, which traversed the
+  complete set in reverse order and stayed on the first selected record on the
+  eighth, ninth and tenth presses. Selected membership, Count and
+  forward/backward navigation and display order must be recorded separately.
+  The traversal keys are Filer-specific; the general convention is recorded as
   `ENV-SELECTED-SET-NAVIGATION` in the interaction register.
 
 ## Sort Records

@@ -6,9 +6,11 @@ comparison results, long-prefix routes, record IDs through 255, bounded
 stale-tail acceptance and publication metadata.
 """
 import hashlib
+import importlib.util
 import json
 from pathlib import Path
 import re
+import sys
 import unittest
 
 from deskmate_formats import database, filer
@@ -186,22 +188,22 @@ class EvidenceTest(unittest.TestCase):
     def test_evidence_accounting_trials_and_probes(self):
         record = evidence()
         self.assertEqual(record['campaign'], 'format-fr01f-filer-selected-records')
-        self.assertEqual(len(record['trials']), 35)
+        self.assertEqual(len(record['trials']), 37)
         accounting = record['accounting']
-        self.assertEqual(accounting['completed_trials'], 35)
-        self.assertEqual(accounting['successful_sessions'], 35)
-        self.assertEqual(accounting['measured_sessions'], 35)
-        self.assertEqual(accounting['measured_sessions_ms'], 5929578)
+        self.assertEqual(accounting['completed_trials'], 37)
+        self.assertEqual(accounting['successful_sessions'], 37)
+        self.assertEqual(accounting['measured_sessions'], 37)
+        self.assertEqual(accounting['measured_sessions_ms'], 6268220)
         self.assertEqual(accounting['failed_sessions'], 1)
-        self.assertEqual(accounting['recorded_launches'], 36)
+        self.assertEqual(accounting['recorded_launches'], 38)
         self.assertIsNone(accounting['failed_sessions_guest_ms'])
         self.assertEqual(accounting['failed_sessions_guest_time'], 'unknown, not zero')
         self.assertEqual(accounting['reservations_held'], 0)
         self.assertTrue(accounting['unrelated_uncertain_reservation_untouched'])
         by_name = {t['trial']: t for t in record['trials']}
-        self.assertEqual(sum(1 for t in record['trials'] if t['kind'] == 'find'), 24)
+        self.assertEqual(sum(1 for t in record['trials'] if t['kind'] == 'find'), 26)
         self.assertEqual(sum(1 for t in record['trials'] if t['kind'] == 'probe'), 6)
-        self.assertEqual(sum(1 for t in record['trials'] if 'find_observation' in t), 24)
+        self.assertEqual(sum(1 for t in record['trials'] if 'find_observation' in t), 26)
         self.assertEqual(sum(1 for t in record['trials'] if 'probe_observation' in t), 6)
         self.assertEqual(sum(1 for t in record['trials'] if 'index_observation' in t), 4)
         for trial in record['trials']:
@@ -213,6 +215,38 @@ class EvidenceTest(unittest.TestCase):
                          ['T11', 'T14', 'T09', 'T12', 'T15', 'T13', 'T16', 'T10'])
         self.assertEqual(by_name['membership-sorted-find']['find_observation']['membership'],
                          [f'T{i:02d}' for i in range(9, 17)])
+        backward = {
+            'membership-backward-unsorted': (['T16', 'T13', 'T15', 'T12', 'T09',
+                                              'T14', 'T11'], 'T11', 'T10'),
+            'membership-backward-sorted': (['T15', 'T14', 'T13', 'T12', 'T11',
+                                            'T10', 'T09'], 'T09', 'T16'),
+        }
+        for name, (cycle, first, last) in backward.items():
+            with self.subTest(trial=name):
+                observation = by_name[name]['find_observation']
+                self.assertEqual(observation['count_text'],
+                                 '8 records are selected out of the 16 in the file.')
+                self.assertEqual((observation['selected'], observation['total']), (8, 16))
+                self.assertEqual(observation['selected_membership'],
+                                 [f'T{i:02d}' for i in range(9, 17)])
+                self.assertEqual(observation['ctrl_first'], first)
+                self.assertEqual(observation['ctrl_previous_after_first'], first)
+                self.assertEqual(observation['ctrl_last'], last)
+                self.assertEqual(observation['backward_traversal_order'],
+                                 [last] + cycle)
+                self.assertEqual(observation['previous_steps'], cycle + [first] * 3)
+                self.assertEqual(observation['previous_steps_to_first'], 7)
+                self.assertEqual(observation['extra_previous_steps_after_first'], 3)
+                self.assertEqual(observation['previous_saturates_at'], first)
+                self.assertTrue(observation['previous_after_first_saturated'])
+        follow_up = record['follow_up']
+        self.assertEqual(follow_up['date'], '2026-12-18')
+        self.assertEqual(follow_up['trials'],
+                         ['membership-backward-unsorted', 'membership-backward-sorted'])
+        self.assertFalse(follow_up['unrelated_trials_rerun'])
+        self.assertEqual(follow_up['accounting_delta'], {
+            'completed_trials': 2, 'measured_sessions_ms': 338642,
+            'recorded_launches': 2, 'published_captures': 2})
         self.assertEqual(by_name['cmp-mileage-ge']['find_observation']['membership'],
                          [f'R{i:02d}' for i in range(2, 11)])
         self.assertEqual(by_name['cmp-next-range']['find_observation']['membership'],
@@ -255,7 +289,7 @@ class EvidenceTest(unittest.TestCase):
         manifest = json.loads((ROOT / 'website' / 'reference-images.json').read_text(encoding='utf-8'))
         entries = {entry['id']: entry for entry in manifest['images']
                    if entry['id'].startswith('ui.filer.fr01f-')}
-        self.assertEqual(len(entries), 11)
+        self.assertEqual(len(entries), 13)
         assets = ROOT / 'website' / 'src' / 'assets' / 'reference'
         for entry in entries.values():
             with self.subTest(entry=entry['id']):
@@ -280,7 +314,7 @@ class EvidenceTest(unittest.TestCase):
         report_path = ROOT / 'docs' / 'research' / 'filer-selected-comparisons-20261217.md'
         report = report_path.read_text(encoding='utf-8')
         embeds = re.findall(r'!\[[^\]]*\]\(([^)]+)\)', report)
-        self.assertEqual(len(embeds), 11)
+        self.assertEqual(len(embeds), 13)
         for embed in embeds:
             self.assertTrue((ROOT / 'docs' / 'research' / embed).resolve().is_file(), embed)
         for heading in {entry['section_heading'] for entry in entries.values()}:
@@ -304,6 +338,51 @@ class EvidenceTest(unittest.TestCase):
                             a['convention'] == 'ENV-SELECTED-SET-NAVIGATION' and
                             'OBS-021' in a['observations']
                             for a in register['assessments']))
+        obs = observations['OBS-021']['statement']
+        self.assertIn('Ctrl+First T11 followed by Ctrl+Previous staying on T11', obs)
+        self.assertIn('Ctrl+First T09 followed by Ctrl+Previous staying on T09', obs)
+        self.assertIn('lower-bound saturation was directly observed', obs)
+
+
+class BackwardNavigationHarnessTest(unittest.TestCase):
+    def test_backward_trials_include_full_traversal_and_extra_previous(self):
+        experiments = ROOT / 'experiments' / 'fr01f-filer-selected-comparisons'
+        sys.path.insert(0, str(experiments))
+        try:
+            spec = importlib.util.spec_from_file_location(
+                'fr01f_run_trial_test', experiments / 'run_trial.py')
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+        finally:
+            sys.path.remove(str(experiments))
+        expected = {
+            'membership-backward-unsorted': ['T16', 'T13', 'T15', 'T12', 'T09',
+                                             'T14', 'T11'],
+            'membership-backward-sorted': ['T15', 'T14', 'T13', 'T12', 'T11',
+                                           'T10', 'T09'],
+        }
+        for name, cycle in expected.items():
+            with self.subTest(trial=name):
+                trial = module.TRIALS[name]
+                self.assertEqual(trial['kind'], 'find')
+                self.assertEqual(trial['navigation'], 'membership-backward')
+                self.assertEqual(trial['field_index'], 1)
+                self.assertEqual((trial['operator'], trial['value']), ('ge', 'T09'))
+                self.assertEqual(trial['backward_steps'], 10)
+                self.assertGreater(trial['backward_steps'], len(cycle))
+                actions = module.find_actions(trial)
+                nav = []
+                for index, action in enumerate(actions):
+                    if action[0] != 'mod':
+                        continue
+                    self.assertEqual(actions[index + 2][0], 'shot')
+                    nav.append((action[2], actions[index + 2][1]))
+                self.assertEqual(nav, [
+                    (module.CTRL_FIRST, 'nav-first'),
+                    (module.CTRL_PREVIOUS, 'nav-prev-after-first'),
+                    (module.CTRL_LAST, 'nav-last'),
+                ] + [(module.CTRL_PREVIOUS, f'nav-back-{index:02d}')
+                     for index in range(1, trial['backward_steps'] + 1)])
 
 
 if __name__ == '__main__':

@@ -39,9 +39,11 @@ FIND_OBSERVATIONS = {
         'membership': ['T11', 'T14', 'T09', 'T12', 'T15', 'T13', 'T16', 'T10'],
         'display_order': ['T07', 'T02', 'T11', 'T05', 'T14', 'T01', 'T09', 'T12',
                           'T04', 'T15', 'T06', 'T03', 'T13', 'T08', 'T16', 'T10'],
-        'next_saturates_at': 'T10', 'previous_saturates_at': 'T11',
+        'next_saturates_at': 'T10',
+        'previous_saturates_at': 'T11',
+        'previous_saturation_trial': 'membership-backward-unsorted',
         'directly_observed_membership': True,
-        'reading': 'Selected membership is T09-T16 (8 of 16) traversed in physical selected order T11,T14,T09,T12,T15,T13,T16,T10; Ctrl+Next and Ctrl+Previous skip nonselected rows and do not wrap at either end. Display order is the candidate physical order, distinct from selection membership and count.',
+        'reading': 'Selected membership is T09-T16 (8 of 16) traversed forward in physical selected order T11,T14,T09,T12,T15,T13,T16,T10; Ctrl+Next and Ctrl+Previous skip nonselected rows and Ctrl+Next saturated at T10 in this trial. The dedicated 2026-12-18 follow-up membership-backward-unsorted observed the complete backward traversal from Ctrl+Last and direct Ctrl+Previous saturation at T11. Display order is the candidate physical order, distinct from selection membership and count.',
     },
     'membership-sorted-find': {
         'fixture': 'membership-sort native save',
@@ -51,10 +53,54 @@ FIND_OBSERVATIONS = {
         'membership': ['T09', 'T10', 'T11', 'T12', 'T13', 'T14', 'T15', 'T16'],
         'display_order': ['T01', 'T02', 'T03', 'T04', 'T05', 'T06', 'T07', 'T08',
                           'T09', 'T10', 'T11', 'T12', 'T13', 'T14', 'T15', 'T16'],
-        'next_saturates_at': 'T16', 'previous_saturates_at': 'T09',
+        'next_saturates_at': 'T16',
+        'previous_saturates_at': 'T09',
+        'previous_saturation_trial': 'membership-backward-sorted',
         'saved_equal_to_candidate': True,
         'directly_observed_membership': True,
-        'reading': 'On the natively sorted 16-record membership save, Find GE T09 selects the same eight T09-T16 membership as the unsorted pilot, but Ctrl+Next traverses T09,T10,T11,T12,T13,T14,T15,T16 in sorted index/display order. Membership, count and display order are distinct; saved bytes remained byte-identical to the sorted candidate.',
+        'reading': 'On the natively sorted 16-record membership save, Find GE T09 selects the same eight T09-T16 membership as the unsorted pilot, but Ctrl+Next traverses T09,T10,T11,T12,T13,T14,T15,T16 in sorted index/display order and saturated at T16 in this trial. The dedicated 2026-12-18 follow-up membership-backward-sorted observed the complete backward traversal from Ctrl+Last and direct Ctrl+Previous saturation at T09. Membership, count and display order are distinct; saved bytes remained byte-identical to the sorted candidate.',
+    },
+    'membership-backward-unsorted': {
+        'fixture': 'membership-16',
+        'field': 'FTXT_A', 'operator': 'Greater or equal', 'value': 'T09',
+        'selected': 8, 'total': 16,
+        'count_text': '8 records are selected out of the 16 in the file.',
+        'selected_membership': ['T09', 'T10', 'T11', 'T12', 'T13', 'T14', 'T15', 'T16'],
+        'membership': ['T10', 'T16', 'T13', 'T15', 'T12', 'T09', 'T14', 'T11'],
+        'backward_traversal_order': ['T10', 'T16', 'T13', 'T15', 'T12', 'T09', 'T14', 'T11'],
+        'ctrl_first': 'T11',
+        'ctrl_previous_after_first': 'T11',
+        'ctrl_last': 'T10',
+        'previous_steps': ['T16', 'T13', 'T15', 'T12', 'T09', 'T14', 'T11',
+                           'T11', 'T11', 'T11'],
+        'previous_steps_to_first': 7,
+        'extra_previous_steps_after_first': 3,
+        'previous_saturates_at': 'T11',
+        'previous_after_first_saturated': True,
+        'saved_equal_to_candidate': True,
+        'directly_observed_membership': True,
+        'reading': 'Dedicated 2026-12-18 backward-navigation follow-up on the unsorted 16-record fixture. Count message 8 of 16. Ctrl+First showed T11 and a following Ctrl+Previous stayed on T11. Ctrl+Last showed T10; ten Ctrl+Previous presses showed T16, T13, T15, T12, T09, T14, T11 (the complete eight-record selected set in reverse of the forward order) and then stayed on T11 on the eighth, ninth and tenth presses beyond the first selected record. The lower bound saturated at the first selected record without wrapping; membership, backward traversal order, count message and display order were recorded separately.',
+    },
+    'membership-backward-sorted': {
+        'fixture': 'membership-sort native save',
+        'field': 'FTXT_A', 'operator': 'Greater or equal', 'value': 'T09',
+        'selected': 8, 'total': 16,
+        'count_text': '8 records are selected out of the 16 in the file.',
+        'selected_membership': ['T09', 'T10', 'T11', 'T12', 'T13', 'T14', 'T15', 'T16'],
+        'membership': ['T16', 'T15', 'T14', 'T13', 'T12', 'T11', 'T10', 'T09'],
+        'backward_traversal_order': ['T16', 'T15', 'T14', 'T13', 'T12', 'T11', 'T10', 'T09'],
+        'ctrl_first': 'T09',
+        'ctrl_previous_after_first': 'T09',
+        'ctrl_last': 'T16',
+        'previous_steps': ['T15', 'T14', 'T13', 'T12', 'T11', 'T10', 'T09',
+                           'T09', 'T09', 'T09'],
+        'previous_steps_to_first': 7,
+        'extra_previous_steps_after_first': 3,
+        'previous_saturates_at': 'T09',
+        'previous_after_first_saturated': True,
+        'saved_equal_to_candidate': True,
+        'directly_observed_membership': True,
+        'reading': 'Dedicated 2026-12-18 backward-navigation follow-up on the natively sorted 16-record membership save. Count message 8 of 16. Ctrl+First showed T09 and a following Ctrl+Previous stayed on T09. Ctrl+Last showed T16; ten Ctrl+Previous presses showed T15, T14, T13, T12, T11, T10, T09 (the complete eight-record selected set in reverse sorted order) and then stayed on T09 on the eighth, ninth and tenth presses beyond the first selected record. The lower bound saturated at the first selected record without wrapping; membership, backward traversal order, count message and display order were recorded separately.',
     },
     'cmp-text-eq': {
         'field': 'Serviced by:', 'operator': 'Equal', 'value': 'ALPHA',
@@ -358,8 +404,14 @@ FIND_OBSERVATION_BASIS = (
     'the selected records with keyboard-only Ctrl+First, Ctrl+Next, Ctrl+Previous, '
     'and Ctrl+Last captures on the CARMAINT or membership-16 fixture; the unique '
     'captured Car/key identifiers establish membership directly, separate from '
-    'the candidate display order and count. Saved bytes were compared by SHA-256; '
-    'the internal comparison routine itself was not traced.')
+    'the candidate display order and count. The 2026-12-18 follow-up trials '
+    'membership-backward-unsorted and membership-backward-sorted additionally '
+    'captured Ctrl+First followed by Ctrl+Previous, then Ctrl+Last followed by '
+    'ten Ctrl+Previous presses through the complete eight-record selected set and '
+    'three further presses beyond the first selected record, so lower-bound '
+    'saturation was observed directly and not inferred from forward symmetry. '
+    'Saved bytes were compared by SHA-256; the internal comparison routine itself '
+    'was not traced.')
 
 #: The published documentary captures, filled after register_images.py selects
 #: the representative images.
@@ -380,6 +432,14 @@ CAPTURES = [
      'path': 'website/src/assets/reference/format-fr01f/ui.filer.fr01f-membership-sorted-first.png',
      'trial': 'membership-sorted-find',
      'demonstrates': 'Ctrl+First selected record T09 on the natively sorted 16-record save with the same Find'},
+    {'id': 'ui.filer.fr01f-membership-backward-lower-bound',
+     'path': 'website/src/assets/reference/format-fr01f/ui.filer.fr01f-membership-backward-lower-bound.png',
+     'trial': 'membership-backward-unsorted',
+     'demonstrates': 'After Ctrl+Last T10 and eight Ctrl+Previous presses from the complete unsorted selected set, the current record stayed at the first selected record T11'},
+    {'id': 'ui.filer.fr01f-membership-sorted-backward-lower-bound',
+     'path': 'website/src/assets/reference/format-fr01f/ui.filer.fr01f-membership-sorted-backward-lower-bound.png',
+     'trial': 'membership-backward-sorted',
+     'demonstrates': 'After Ctrl+Last T16 and eight Ctrl+Previous presses from the complete natively sorted selected set, the current record stayed at the first selected record T09'},
     {'id': 'ui.filer.fr01f-compare-text-range',
      'path': 'website/src/assets/reference/format-fr01f/ui.filer.fr01f-compare-text-range.png',
      'trial': 'cmp-text-range',
@@ -512,9 +572,24 @@ def main():
     record = {
         'schema_version': 1,
         'campaign': 'format-fr01f-filer-selected-records',
-        'as_of': '2026-12-17',
+        'as_of': '2026-12-18',
         'branch': 'freebuff/format-fr01f-filer-selected-records',
         'base_commit': '2326e1c4dda4b4a53e35357f8ba13fd50501479d',
+        'follow_up': {
+            'date': '2026-12-18',
+            'trigger': 'independent review of PR #333 requested direct native evidence for backward saturation at the first selected record',
+            'scope': 'dedicated backward selected-set navigation and lower-bound saturation on the unsorted and natively sorted 16-record membership fixtures',
+            'trials': ['membership-backward-unsorted', 'membership-backward-sorted'],
+            'base_reuse': 'retained reusable baseline fr01f-mouse-ready-20261217 copied to a disposable working base; image SHA-256 53ff39c492b8929c2b1b163704190a27533bf0c4a5d20f74dff7af7b33b43eb2 and config SHA-256 39f83906156d7aabc1cbabfaf0769788dbbc3da5fa069edfd2ee798898b35d47 verified; no preflight rebuild',
+            'main_integration': 'merged origin/main 692de8d (PR #331 laboratory lifecycle guidance) before the follow-up trials; disposable working copies reclaimed after evidence extraction under docs/lab-lifecycle-management.md',
+            'unrelated_trials_rerun': False,
+            'accounting_delta': {
+                'completed_trials': 2,
+                'measured_sessions_ms': 338642,
+                'recorded_launches': 2,
+                'published_captures': 2,
+            },
+        },
         'purpose': 'Enumerate selected Find membership directly, measure typed text/numeric/date comparison semantics, qualify Find interaction conventions and long-prefix, high-ID and stale-tail index boundaries',
         'reuse': {
             'base': 'fresh FR-01F mouse-ready campaign base built from the sealed DeskMate 3.05 host baseline, reused read-only by every trial',

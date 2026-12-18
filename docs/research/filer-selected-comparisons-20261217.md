@@ -9,6 +9,14 @@ selected records that earlier campaigns inferred only from Count message
 boxes, resolves the masked text and date comparison question, and measures
 the remaining routing, identifier and stale-tail index boundaries.
 
+A 2026-12-18 follow-up correction for independent review merged current main
+at `692de8d` (PR #331 laboratory lifecycle guidance) and added two focused
+backward-navigation trials on the existing branch. It exercised
+Ctrl+First followed by Ctrl+Previous and a complete backward traversal from
+Ctrl+Last with extra Previous steps beyond the first selected record on both
+the unsorted and natively sorted 16-record membership fixtures. The original
+35 trials were not repeated.
+
 Matrix campaign `format-fr01f-filer-selected-records`; readiness row
 `filer.030500`.
 
@@ -27,12 +35,18 @@ candidate through the shared guarded `FC.EXE` DOS copy helper, ran the
 keyboard-only Records → Find, Sort or Ctrl+E actions, stopped the guest,
 extracted `DESKMATE/QRECORD.FIL` and compared SHA-256.
 
-The campaign ran 35 measured visible sessions sequentially on loopback port
-8899: 24 Find trials (2 membership, 22 CARMAINT comparison), 6 interaction
-probes, 3 native Sort trials and 2 Ctrl+E Add trials. The earlier batch port or
-concurrency conflicts failed before launch and are not counted as launches; one
-orphaned emulator attempt is recorded separately in section 7. Full accounting
-and trial hashes are in
+The campaign ran 37 measured visible sessions sequentially on loopback port
+8899: 26 Find trials (4 membership and backward-navigation trials, 22 CARMAINT
+comparison), 6 interaction probes, 3 native Sort trials and 2 Ctrl+E Add
+trials. The original 35 trials ran on 2026-12-17; the 2026-12-18 follow-up
+added only `membership-backward-unsorted` and `membership-backward-sorted`.
+For the follow-up, the retained reusable baseline
+`fr01f-mouse-ready-20261217` was copied to the campaign working base
+location, its image and configuration SHA-256 values were verified, and
+`baseline-manifest.json` was removed before use; no preflight was rebuilt. The
+earlier batch port or concurrency conflicts failed before launch and are not
+counted as launches; one orphaned emulator attempt is recorded separately in
+section 7. Full accounting and trial hashes are in
 `docs/evidence/fr01f-selected-comparisons-20261217.json`.
 
 Direct membership was collected with keyboard-only Ctrl+First, Ctrl+Next,
@@ -51,24 +65,50 @@ order (IDs 16–31).
 
 | Trial | Candidate | Find predicate | Count | Direct selected membership | Traversal order |
 | --- | --- | --- | ---: | --- | --- |
-| `membership-pilot` | unsorted 16-record fixture | `FTXT_A` Greater or equal `T09` | 8 of 16 | `T09`–`T16` (8) | `T11, T14, T09, T12, T15, T13, T16, T10` |
+| `membership-pilot` | unsorted 16-record fixture | `FTXT_A` Greater or equal `T09` | 8 of 16 | `T09`–`T16` (8) | forward `T11, T14, T09, T12, T15, T13, T16, T10` |
 | `membership-sort` | native Sort on `FTXT_A` | none | — | saved candidate | sorted index `T01`–`T16` |
-| `membership-sorted-find` | `membership-sort` native save | `FTXT_A` Greater or equal `T09` | 8 of 16 | `T09`–`T16` (8) | `T09, T10, T11, T12, T13, T14, T15, T16` |
+| `membership-sorted-find` | `membership-sort` native save | `FTXT_A` Greater or equal `T09` | 8 of 16 | `T09`–`T16` (8) | forward `T09, T10, T11, T12, T13, T14, T15, T16` |
+| `membership-backward-unsorted` | unsorted 16-record fixture | `FTXT_A` Greater or equal `T09` | 8 of 16 | `T09`–`T16` (8) | backward from `T10`: `T16, T13, T15, T12, T09, T14, T11` |
+| `membership-backward-sorted` | `membership-sort` native save | `FTXT_A` Greater or equal `T09` | 8 of 16 | `T09`–`T16` (8) | backward from `T16`: `T15, T14, T13, T12, T11, T10, T09` |
 
-On the unsorted pilot, Ctrl+Next and Ctrl+Previous skip the eight nonselected
-records, and the traversal saturates at both ends: Ctrl+Next at `T10` stays on
-`T10` and Ctrl+Previous at `T11` stays on `T11`; there is no wrap. Selection
-membership (8 unique records), the Count message (8 of 16), and the candidate
-display order are three distinct facts.
+On the unsorted pilot, Ctrl+First and Ctrl+Next traverse only selected records,
+skip the eight nonselected rows, and repeated Ctrl+Next at `T10` stays on
+`T10`; there is no wrap. Selection membership (8 unique records), the Count
+message (8 of 16), and the candidate display order are distinct facts.
+
+Two dedicated 2026-12-18 trials observed the backward direction and lower
+bound directly instead of assuming symmetry with forward navigation:
+
+- **`membership-backward-unsorted`:** Count message 8 of 16. Ctrl+First showed
+  `T11`; a following Ctrl+Previous stayed on `T11`. Ctrl+Last showed `T10`;
+  ten Ctrl+Previous presses returned `T16, T13, T15, T12, T09, T14, T11` (all
+  eight selected records in reverse of the forward order) and then stayed on
+  `T11` for the eighth, ninth and tenth presses. The first selected record was
+  reached on the seventh Previous press; three further presses beyond it all
+  stayed on `T11`. There was no wrap to the last selected record.
+- **`membership-backward-sorted`:** Count message 8 of 16 on the natively sorted
+  save. Ctrl+First showed `T09`; a following Ctrl+Previous stayed on `T09`.
+  Ctrl+Last showed `T16`; ten Ctrl+Previous presses returned `T15, T14, T13,
+  T12, T11, T10, T09` (all eight selected records in reverse sorted order) and
+  then stayed on `T09` for the eighth, ninth and tenth presses. The first
+  selected record was reached on the seventh Previous press; three further
+  presses beyond it all stayed on `T09`. There was no wrap.
+
+On both fixtures the observed backward traversal was the exact reverse of the
+observed forward traversal, and lower-bound saturation was directly observed.
+Membership (the same eight keys), Count message (8 of 16), forward and backward
+traversal order, and candidate or sorted display order remain separate facts.
 
 Native Sort on the 16 unique keys saved 16 records with DATA sort ordinal
 `[1]`, keys `T01`–`T16`, index record IDs `21, 17, 27, 24, 19, 26, 16, 29, 22,
 31, 18, 23, 28, 20, 25, 30`, one group of 16 and sentinel routes (SHA-256
 `fc46515e9c3d73fd93308487f47f730ec12dc2754ca9143d92d2973ed93c1dab`). The
 same Find on this sorted save selected the same eight-key membership, but
-Ctrl+First showed `T09` and Ctrl+Next followed sorted index/display order. The
-sorted Find saved byte-identically to its candidate. Record identity, display
-order and selection membership therefore stay distinct under Sort.
+Ctrl+First showed `T09` and Ctrl+Next followed sorted index/display order; the
+2026-12-18 backward follow-up traversed that order in reverse and saturated at
+`T09`. The sorted Find and backward follow-up saved byte-identically to their
+candidates. Record identity, display order and selection membership therefore
+stay distinct under Sort.
 
 ![Find count on the unsorted membership fixture](../../website/src/assets/reference/format-fr01f/ui.filer.fr01f-membership-count.png)
 
@@ -77,6 +117,10 @@ order and selection membership therefore stay distinct under Sort.
 ![Ctrl+Last selected T10 on the unsorted fixture](../../website/src/assets/reference/format-fr01f/ui.filer.fr01f-membership-last.png)
 
 ![Ctrl+First selected T09 on the sorted fixture](../../website/src/assets/reference/format-fr01f/ui.filer.fr01f-membership-sorted-first.png)
+
+![Eight Ctrl+Previous presses from Ctrl+Last stayed at T11 on the unsorted fixture](../../website/src/assets/reference/format-fr01f/ui.filer.fr01f-membership-backward-lower-bound.png)
+
+![Eight Ctrl+Previous presses from Ctrl+Last stayed at T09 on the sorted fixture](../../website/src/assets/reference/format-fr01f/ui.filer.fr01f-membership-sorted-backward-lower-bound.png)
 
 ### 2.1 CARMAINT comparison fixture
 
@@ -221,7 +265,9 @@ documented control order, Space selects a radio, Enter activates the default
 button, required Value controls reject blank submission with a message,
 predicate text commits on focus leave) from Filer-specific behavior (the
 Records menu positions, operator labels and order, field-dependent masks,
-`None` closing without execution and Ctrl+First/Next/Previous/Last traversal).
+`None` closing without execution and Ctrl+First/Next/Previous/Last traversal,
+including the directly observed backward order and lower-bound saturation in
+section 2).
 The shared interaction register records the general conventions as
 environment/control observations and the Filer results under
 `APP-FILER-FIND`; the procedure and recipe documents mark the same boundary.
@@ -307,7 +353,12 @@ driver identity, the cold-boot verification result and the reconstruction
 procedure. Future storage cleanup must retain it across campaign completion;
 a mutable trial clone can be made from it after removing
 `baseline-manifest.json`. Rebuild from the sealed parent with
-`experiments/fr01f-filer-selected-comparisons/preflight.py`.
+`experiments/fr01f-filer-selected-comparisons/preflight.py`. The 2026-12-18
+follow-up copied the registered baseline to a disposable working base,
+verified the image and configuration hashes above, ran the two focused trials
+and removed the disposable copies under
+[the laboratory lifecycle guide](../lab-lifecycle-management.md); the
+baseline itself was not modified.
 
 Tooling observations for a later bounded improvement:
 
@@ -347,19 +398,25 @@ Tooling observations for a later bounded improvement:
   were not exhausted.
 - The bounded stale-tail rule accepts only the observed native residue forms;
   other native residue shapes were not observed.
+- Forward and backward selected-set traversal and lower-bound saturation were
+  measured only on the two 16-record membership fixtures; other selected-set
+  sizes and other keyboards or applications were not measured.
 - PRINT/report enablement (#54) remains out of scope.
 
 ## 9. Evidence, publication and accounting
 
 The sanitized record is
-`docs/evidence/fr01f-selected-comparisons-20261217.json`: 35 completed native
-trial entries with hashes, structures, direct Find memberships, probe
-observations, index observations, reusable baseline metadata and tooling
-observations. The campaign recorded 35 measured visible sessions totaling
-5,929,578 ms of emulated guest time and one failed launched attempt
-(`cmp-next-ge` orphaned first attempt, guest time unknown, not zero), for 36
-recorded launches. Prelaunch port/concurrency refusals did not launch and are
-not counted as launches. No FR-01F reservation remains held.
+`docs/evidence/fr01f-selected-comparisons-20261217.json`: 37 completed native
+trial entries with hashes, structures, direct Find memberships, backward
+navigation observations, probe observations, index observations, reusable
+baseline metadata and tooling observations. The campaign recorded 37 measured
+visible sessions totaling 6,268,220 ms of emulated guest time and one failed
+launched attempt (`cmp-next-ge` orphaned first attempt, guest time unknown,
+not zero), for 38 recorded launches. The original 35 sessions totaled
+5,929,578 ms; the two 2026-12-18 follow-up sessions added 338,642 ms
+(169,321 ms each). There are 39 receipts: 37 trial receipts and 2 preflight
+receipts. Prelaunch port/concurrency refusals did not launch and are not
+counted as launches. No FR-01F reservation remains held.
 
 Published fixtures (all with manifest entries and REUSE sidecars):
 
@@ -369,7 +426,7 @@ Published fixtures (all with manifest entries and REUSE sidecars):
 - `tests/fixtures/application-generated/filer/qrecord-native-id255-240-20261217.fil`
 - `tests/fixtures/example-derived/filer/carmaint-fr01f-comparison-13-20261217.fil`
 
-Eleven representative captures are published under
+Thirteen representative captures are published under
 `website/src/assets/reference/format-fr01f/` and registered in
 `website/reference-images.json`:
 
@@ -377,6 +434,8 @@ Eleven representative captures are published under
 - `ui.filer.fr01f-membership-first.png`
 - `ui.filer.fr01f-membership-last.png`
 - `ui.filer.fr01f-membership-sorted-first.png`
+- `ui.filer.fr01f-membership-backward-lower-bound.png`
+- `ui.filer.fr01f-membership-sorted-backward-lower-bound.png`
 - `ui.filer.fr01f-compare-text-range.png`
 - `ui.filer.fr01f-compare-mileage-ge.png`
 - `ui.filer.fr01f-compare-next-ge.png`
@@ -387,4 +446,8 @@ Eleven representative captures are published under
 
 The reproducible harness and helpers are in
 `experiments/fr01f-filer-selected-comparisons/`. Raw captures, machine images,
-tokens and receipts remain in private evidence outside Git.
+tokens and receipts remain in private evidence outside Git. The 2026-12-18
+follow-up usage receipt
+`docs/evidence/agent-usage/freebuff-format-fr01f-filer-selected-records-20261218-correction.json`
+records the two added trials; the 2026-12-17 startup, reconciliation checkpoint
+and completion receipts remain as their historical checkpoints.
