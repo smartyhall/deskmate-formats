@@ -444,6 +444,19 @@
       "source": "docs/research/filer-index-reconstruction-20261215.md"
     },
     {
+      "id": "research.filer-selected-comparisons",
+      "slug": "research/filer-selected-comparisons",
+      "title": "Filer selected-record membership, typed comparisons and index boundaries",
+      "section": "research",
+      "subsection": "Format experiments",
+      "order": 86,
+      "summary": "Direct enumeration of Filer Find selected-record membership, forward and backward traversal with lower-bound saturation, text, numeric and date comparison semantics, interaction probes and routing, ID and stale-tail boundaries.",
+      "date": "2026-12-17",
+      "is_hub": false,
+      "role": "dated-research",
+      "source": "docs/research/filer-selected-comparisons-20261217.md"
+    },
+    {
       "id": "evidence.visual-catalog",
       "slug": "evidence/visual-inventory",
       "title": "First private visual-evidence inventory report",

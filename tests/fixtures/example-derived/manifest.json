@@ -63,7 +63,7 @@
       "application": "Tandy DeskMate Filer",
       "version": "DeskMate 3.05.00 (Tandy 1000 RSX release)",
       "experiment": "2026-11-29 FR-01 Filer lifecycle and allocator campaign",
-      "evidence_class": "native example-document specimen; sorted descriptor refused by the shared parser",
+      "evidence_class": "native example-document specimen; bounded shorter descriptor accepted by the Filer profile",
       "synthetic_data": false,
       "third_party_content": true,
       "vendor_notice": "CARMAINT is the Automotive Maintenance and Repair Records example document distributed with DeskMate. Its GRAPHICS section retains the original card artwork and its LAYOUTS section retains the original form layout; Tandy Corporation retains all rights and this project does not relicense them.",
@@ -74,7 +74,7 @@
       "size": 14336,
       "sha256": "0137e9372944038d36d066cf1a102865bbf7acd2de7ff200d26939851fc35f99",
       "origin": "CARMAINT.FIL extracted with 7-Zip from the stopped disposable guest disk of trial g12-sort-serviced; the extracted digest equals the guest digest.",
-      "expected_content": "Rows, offsets and IDs unchanged; index reordered to physical order (16, 17, 18); the DATA descriptor loses its trailing sort ordinals and the directory tail becomes non-zero (4 stale bytes). Both are the native shorter-descriptor state that the shared parser refuses.",
+      "expected_content": "Rows, offsets and IDs unchanged; index reordered to physical order (16, 17, 18); the DATA descriptor loses its trailing sort ordinals and the directory tail becomes non-zero (4 stale bytes). This is the native shorter-descriptor state that the FR-01F Filer profile accepts through its bounded stale-tail rule; the default shared profile still refuses it.",
       "modifications": "Sort invoked with the key list cleared (empty sort order) and applied.",
       "parent": "filer/carmaint-three-row-car-sorted-20261129.fil",
       "source_sha256": "9e3d4d4a307438c01c85c2a34f6a9de8957af2e6d1043a3aea2d2d01e92a3c21"
@@ -83,7 +83,7 @@
       "application": "Tandy DeskMate Filer",
       "version": "DeskMate 3.05.00 (Tandy 1000 RSX release)",
       "experiment": "2026-11-29 FR-01 Filer lifecycle and allocator campaign",
-      "evidence_class": "native example-document specimen; sorted descriptor refused by the shared parser",
+      "evidence_class": "native example-document specimen; bounded shorter descriptor accepted by the Filer profile",
       "synthetic_data": false,
       "third_party_content": true,
       "vendor_notice": "CARMAINT is the Automotive Maintenance and Repair Records example document distributed with DeskMate. Its GRAPHICS section retains the original card artwork and its LAYOUTS section retains the original form layout; Tandy Corporation retains all rights and this project does not relicense them.",
@@ -94,7 +94,7 @@
       "size": 14336,
       "sha256": "08f688979101ed36da4aada208780bc563b41d793bc63bf15c4cbab8beed7cde",
       "origin": "CARMAINT.FIL extracted with 7-Zip from the stopped disposable guest disk of trial g12-serviced-applied; the extracted digest equals the guest digest.",
-      "expected_content": "Rows, offsets and IDs unchanged; index reversed to (18, 17, 16) while record bytes stay put; the DATA descriptor keeps eight tokens ending \"9\", \"4\" and the directory tail is non-zero (2 stale bytes), the native shorter-descriptor state the shared parser refuses.",
+      "expected_content": "Rows, offsets and IDs unchanged; index reversed to (18, 17, 16) while record bytes stay put; the DATA descriptor keeps eight tokens ending \"9\", \"4\" and the directory tail is non-zero (2 stale bytes), the native shorter-descriptor state that the FR-01F Filer profile accepts through its bounded stale-tail rule; the default shared profile still refuses it.",
       "modifications": "Sort invoked with Serviced by as the sole key and applied.",
       "parent": "filer/carmaint-three-row-car-sorted-20261129.fil",
       "source_sha256": "9e3d4d4a307438c01c85c2a34f6a9de8957af2e6d1043a3aea2d2d01e92a3c21"
@@ -214,10 +214,43 @@
       "size": 18432,
       "sha256": "fe1378d994351e9a219035eebd9cb776d3b7165ced0dc90099c01bed3cc54201",
       "origin": "CARMAINT.FIL extracted with 7-Zip from the stopped disposable guest disk of trial g17-growth; the extracted digest equals the guest digest.",
-      "expected_content": "175 records with IDs 16 to 190 and next-ID token 191; the DATA chain grows from page 8 to pages 8, 14, 16 and 17; 56 rows fit on each of the first three pages and 7 on the last; the index needs page 9 (80 tuples) and page 15 (95 tuples) in key-routed groups. The shared parser refuses the two index pages by design.",
+      "expected_content": "175 records with IDs 16 to 190 and next-ID token 191; the DATA chain grows from page 8 to pages 8, 14, 16 and 17; 56 rows fit on each of the first three pages and 7 on the last; the index needs page 9 (80 tuples) and page 15 (95 tuples) in key-routed groups. The shared Filer profile accepts both chained index pages and the IDs through 190; the default shared profile keeps its one-page default.",
       "modifications": "172 short records were added natively to the three-row file.",
       "parent": "filer/carmaint-three-row-20261129.fil",
       "source_sha256": "66f8e28b82631ba2211db27665bde0c447e73e99d63b555c854311577ff8c340"
+    },
+    {
+      "application": "Tandy DeskMate Filer",
+      "version": "DeskMate 3.05.00 (Tandy 1000 RSX release)",
+      "experiment": "2026-12-17 FR-01F selected-record membership and typed comparisons",
+      "evidence_class": "native example-document specimen; synthetic comparison rows added",
+      "synthetic_data": false,
+      "third_party_content": true,
+      "vendor_notice": "CARMAINT is the Automotive Maintenance and Repair Records example document distributed with DeskMate. Its GRAPHICS section retains the original card artwork and its LAYOUTS section retains the original form layout; Tandy Corporation retains all rights and this project does not relicense them.",
+      "source_document": "DESKMATE\\CARMAINT.FIL as shipped in the DeskMate 3.05 installation.",
+      "native_opened": true,
+      "native_saved": true,
+      "path": "filer/carmaint-fr01f-comparison-13-20261217.fil",
+      "size": 14336,
+      "sha256": "87bcaa18da3f49ef24536f7f9030e51ee894b559cee9aadda2c29d1916e2c9ea",
+      "origin": "Native Filer 3.05 save of the shipped CARMAINT document with synthetic comparison rows added through Ctrl+E. three shipped CARMAINT rows plus ten synthetic comparison rows with unique Car IDs R01-R10, case-varied Serviced by values, distinguishing Date and numeric strings, and Comments ONE-TEN. The extracted digest equals the guest digest.",
+      "expected_content": "13 records in physical order ZULU7Q9, ALFA2, MIKE7Q9, R01-R10 with IDs 16-28; Car-order index; DATA sort ordinals [3, 1]",
+      "modifications": "Ten synthetic rows added through the native form (Car R01-R10, Comments ONE-TEN).",
+      "parent": "filer/carmaint-three-row-20261129.fil",
+      "source_sha256": "66f8e28b82631ba2211db27665bde0c447e73e99d63b555c854311577ff8c340",
+      "campaign": "format-fr01f-filer-selected-records",
+      "records_total": 13,
+      "index_pages": [
+        9
+      ],
+      "data_pages": [
+        8
+      ],
+      "data_sort_ordinals": [
+        3,
+        1
+      ],
+      "strict_reader": "accepted"
     }
   ]
 }

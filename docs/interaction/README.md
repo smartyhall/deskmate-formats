@@ -38,6 +38,12 @@ retains the earlier blocked attempts as history. The operator-reported
 DOSBox-X wheel behavior and the probable DOSBox-X wheel-to-key mechanism are
 kept distinct from verified native keyboard behavior.
 
+The FR-01F report records directly enumerated Filer Find membership, typed
+comparison semantics and dialog interaction probes as
+[observations](register.json) `OBS-018`–`OBS-023`; it distinguishes general
+dialog and selection conventions from Filer-specific masks, operators and
+traversal keys.
+
 ## Taxonomy and evidence
 
 | Layer | Questions to record |

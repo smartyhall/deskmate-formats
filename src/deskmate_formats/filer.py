@@ -10,23 +10,27 @@ from . import database, filer_graphics
 def parse_bytes(source):
     """Return the common database snapshot, including any retained 0x44 rows.
 
-    The bounded Filer profile reads chained index pages and the structurally
-    supported one-byte live row ID range 16-255 (``id_limit=0x100``). The
-    highest independently observed native identifier is 180 in FR-01C's
-    165-record page-growth save; FR-01E's explicitly sorted 102-record save
-    reaches 117. Native identifiers from 181 to 255 are not independently
-    observed here. Retired ``0x44`` rows use the same configured ID bound.
+    The bounded Filer profile reads chained index pages, the structurally
+    supported one-byte live row ID range 16-255 (``id_limit=0x100``), and the
+    bounded native directory residue left when Sort Order is cleared. Native
+    Filer 3.05 saved 240 live records using every one-byte identifier from 16
+    through 255 in FR-01F. Retired ``0x44`` rows use the same configured ID
+    bound.
     """
     return _filer(database.parse_bytes(source, allow_retired=True,
                                        allow_legacy_filer_schema=True,
-                                       allow_chained_indexes=True, id_limit=0x100))
+                                       allow_chained_indexes=True,
+                                       allow_stale_directory_tail=True,
+                                       id_limit=0x100))
 
 
 def parse_file(path):
     """Read a bounded Filer snapshot from disk."""
     return _filer(database.parse_file(path, allow_retired=True,
                                       allow_legacy_filer_schema=True,
-                                      allow_chained_indexes=True, id_limit=0x100))
+                                      allow_chained_indexes=True,
+                                      allow_stale_directory_tail=True,
+                                      id_limit=0x100))
 
 
 def _filer(snapshot):

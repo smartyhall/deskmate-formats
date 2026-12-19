@@ -134,6 +134,25 @@ class HelpDirectory:
     tail: bytes
 
 
+def _stale_directory_tail(tail):
+    """Match native shorter-descriptor residue left after clearing Sort Order.
+
+    Native Sort removes trailing sort ordinals from the DATA descriptor and
+    leaves the old descriptor bytes beyond the new 0x03 marker in place. The
+    observed residue is either the old terminator/marker ``02 03`` or one or
+    more prior decimal ordinal tokens separated by ``01`` and followed by
+    ``01 02 03``. Arbitrary nonzero directory tails remain refused.
+    """
+    if tail == b'\x02\x03':
+        return True
+    if not tail.endswith(b'\x01\x02\x03'):
+        return False
+    body = tail[:-3]
+    tokens = body.split(b'\x01')
+    return all(token and all(48 <= byte <= 57 for byte in token)
+               for token in tokens)
+
+
 def _directory(data):
     cursor, limit, result, names = PAGE_SIZE, 2 * PAGE_SIZE, [], set()
     while cursor < limit and data[cursor] != 3:
@@ -297,20 +316,22 @@ def _routing(table):
 
 
 def parse_bytes(source, *, allow_retired=False, max_pages=MAX_PAGES, allow_legacy_filer_schema=False,
-                allow_chained_indexes=False, id_limit=0x80):
+                allow_chained_indexes=False, allow_stale_directory_tail=False, id_limit=0x80):
     """Read known framing, preserving opaque content; no universal ID/allocation policy.
 
     The common profile keeps one index page and IDs below 128. Callers with a
-    bounded measured profile may opt into chained index pages and a wider live
-    ID bound. The Filer profile passes the structurally supported one-byte live
-    ID range 16-255 (``id_limit=0x100``); the highest independently observed
-    native identifier is 180 in the FR-01C 165-record page-growth save.
-    Retired-row scanning follows each validated packed-12 data-page chain and
-    uses the same configured ID bound. Unreferenced pages stay opaque in
-    ``Database.data``; they are not free space.
+    bounded measured profile may opt into chained index pages, a wider live ID
+    bound and the measured native shorter-descriptor residue left when Sort
+    Order is cleared. The Filer profile passes the structurally supported
+    one-byte live ID range 16-255 (``id_limit=0x100``). Retired-row scanning
+    follows each validated packed-12 data-page chain and uses the same
+    configured ID bound. Unreferenced pages stay opaque in ``Database.data``;
+    they are not free space.
     """
     return _parse_snapshot(_snapshot(source, max_pages), allow_retired, allow_legacy_filer_schema,
-                           allow_chained_indexes=allow_chained_indexes, id_limit=id_limit)
+                           allow_chained_indexes=allow_chained_indexes,
+                           allow_stale_directory_tail=allow_stale_directory_tail,
+                           id_limit=id_limit)
 
 
 def inspect_help_directory(source):
@@ -388,13 +409,15 @@ def _check_header_links(data):
 
 
 def _parse_snapshot(data, allow_retired, allow_legacy_filer_schema, *, directory_check=None,
-                    allow_chained_indexes=False, id_limit=0x80):
+                    allow_chained_indexes=False, allow_stale_directory_tail=False,
+                    id_limit=0x80):
     from dataclasses import replace
     tables, marker = _directory(data)
     if directory_check is not None:
         directory_check(data, tables, marker)
     else:
-        require(not any(data[marker + 1:2 * PAGE_SIZE]),
+        tail = data[marker + 1:2 * PAGE_SIZE].rstrip(b'\x00')
+        require(not tail or (allow_stale_directory_tail and _stale_directory_tail(tail)),
                 'unsupported_layout', 'missing directory marker or nonzero tail', marker)
     _check_header_links(data)
     reserved = {0, 1}

@@ -113,13 +113,18 @@ Both shapes fit the same page layout, so a page holds at most four subdivisions 
 number of tuples per page follows the subdivision-fill policy. **Do not assume one fill
 policy for every Filer table.**
 
-The shared Filer reader profile (FR-01E) accepts chained index pages and the
+The shared Filer reader profile (FR-01E/FR-01F) accepts chained index pages and the
 structurally supported one-byte record identifier range 16–255 while still rejecting
-nonzero subdivision tails and entries after zero slots. The highest independently
-observed native identifier is 180 in the FR-01C 165-record page-growth saves; identifiers
-181–255 are structurally representable but were not observed in a native save here. The
-strict directory reader still refuses the native shorter/stale descriptor tail left when
-Sort Order is cleared.
+nonzero subdivision tails and entries after zero slots. FR-01F opened a 230-record
+candidate in native Filer and added ten records, saving 240 live records with every
+one-byte identifier from 16 through 255 present and no gaps; the highest independently
+observed native identifier is therefore 255. The saved DATA next-ID token after those
+adds reads `00272` (it was `00246` in the 230-record candidate); the reason for that
+counter value is not traced. The Filer profile also accepts the bounded native
+shorter-descriptor residue left when Sort Order is cleared: either `02 03` or one or
+more ASCII decimal ordinal tokens separated by `01` and ending `01 02 03`. The default
+shared directory profile remains strict and refuses every nonzero tail; arbitrary or
+malformed residues are still refused by both.
 
 ### Explicit Sort and maintained indexes
 
@@ -133,7 +138,9 @@ ascending records stayed on one page as `20/20/20/41`; 102 records added a secon
 page as `20/20/20/20/22`. Descending 85 records stayed on one page as `22/21/21/21`.
 Repeated Sort with the same key returned the input bytes unchanged in both measured
 layouts. Clearing the Sort Order restored physical order and sentinel routes, but natively
-left a stale nonzero directory tail that the strict shared directory reader still refuses.
+left a stale nonzero directory tail. FR-01F accepts that bounded native residue in the
+Filer profile while the default shared directory profile still refuses it; see
+[the FR-01F report](../research/filer-selected-comparisons-20261217.md).
 Finite routes equal the ten-byte prefix of the group's terminal tuple key in all measured
 explicit-sort saves; the last populated group is sentinel. For all-`DUPL` keys and the
 mixed key set, explicit Sort reversed equal-key input ID order. No reduced shared-prefix

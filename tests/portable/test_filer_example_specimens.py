@@ -1,9 +1,10 @@
 """Published CARMAINT specimens: lifecycle findings and section preservation.
 
 The specimens are native saves of the example document shipped with DeskMate.
-The strict parser accepts the unsorted ones and refuses the two sorted files and
-the 175-record file by design; those three are read here with a small tolerant
-reader so the measured native state can still be asserted.
+The bounded Filer reader accepts the unsorted saves, the multi-page 175-record
+save and the two shorter-descriptor sorted saves with their bounded native
+stale tail; a small tolerant helper reads descriptor tokens and index entries
+so the measured native state can still be asserted.
 """
 from pathlib import Path
 import hashlib
@@ -92,7 +93,7 @@ class ManifestTest(unittest.TestCase):
         manifest = json.loads((ROOT / 'manifest.json').read_text(encoding='utf-8'))
         self.assertEqual(manifest['rights_basis'],
                          'LicenseRef-Third-Party-Tandy-Example-Document')
-        self.assertEqual(len(manifest['fixtures']), 11)
+        self.assertEqual(len(manifest['fixtures']), 12)
         for entry in manifest['fixtures']:
             with self.subTest(name=entry['path']):
                 path = ROOT / entry['path']
@@ -109,21 +110,13 @@ class ManifestTest(unittest.TestCase):
 
 
 class NativeStateTest(unittest.TestCase):
-    def test_shared_reader_accepts_unsorted_and_multi_page_example_specimens(self):
-        # The two shorter sorted descriptors still leave the strict shared
-        # directory reader unable to accept their native stale tail. FR-01E
-        # extended the Filer profile over chained indexes and IDs through 255,
-        # so the 175-record growth specimen now opens too.
-        refused = {'carmaint-sort-empty-key-20261129.fil',
-                   'carmaint-sort-serviced-key-20261129.fil'}
+    def test_shared_reader_accepts_unsorted_sorted_and_multi_page_specimens(self):
+        # The Filer profile opts into chained indexes, IDs through 255 and the
+        # bounded native shorter-descriptor residue (02 03 or decimal ordinal
+        # tokens ending 01 02 03). All example-derived specimens now open.
         for path in sorted(FIXTURES.glob('*.fil')):
             with self.subTest(name=path.name):
-                if path.name in refused:
-                    with self.assertRaises(database.DatabaseError) as caught:
-                        filer.parse_file(path)
-                    self.assertEqual(caught.exception.code, 'unsupported_layout')
-                else:
-                    filer.parse_file(path)
+                filer.parse_file(path)
         growth = filer.parse_file(FIXTURES / 'carmaint-growth-175-records-20261129.fil').table('DATA')
         self.assertEqual((growth.record_count, growth.index_pages,
                           max(row.record_id for row in growth.rows)), (175, (9, 15), 190))

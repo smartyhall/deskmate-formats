@@ -55,19 +55,38 @@ guess.
 Measured Find order from `None` upward: `From... to...`, `Greater or equal`,
 `Less or equal`, `Not equal`, `Equal`.
 
+Filer observation (FR-01F): pressing Enter in the Operators group while
+operator `None` is selected dismissed the dialog back to the record view
+without a predicate or Count message. Check the selected radio before Enter;
+focus alone does not select it.
+
 ## Value controls
 
 - A field must be selected and an operator other than `None` must be selected
   before the Value control accepts text.
-- `Tab` reaches the first enabled Value control.
+- `Tab` reaches the first enabled Value control, then the second Value only
+  when `From... to...` is selected, then the OK button, then CLEAR. With
+  `Greater or equal`, Tab went from the first Value to OK and then CLEAR.
 - The control is field-specific. Its width follows the field width, and a
-  field can apply an edit mask. The CARMAINT `Date` field inserted slashes
-  into typed digits; the `Next Scheduled :` `N` field accepted letters in the
-  measured dialog.
-- The second Value control is enabled only for `From... to...`; `Tab` reaches
-  it after the first value.
+  field can apply an edit mask. In the FR-01F probes the CARMAINT `Date` field
+  inserted slashes into typed digits (`01022026` displayed `01/02/2026`),
+  Cost displayed a currency mask, Mileage displayed `,  1.0` for typed `10`
+  and rejected letters `AB` leaving the field blank, and `Next Scheduled :`
+  (kind `N`) rejected letters `A` and `B` from typed `AB12` while keeping
+  digits `1` and `2` displayed as ` 1.2`.
+- The predicate line updates when focus leaves a Value control, not on every
+  keystroke. Check the line after leaving the last Value and before executing.
+- Required Values are validated on Enter: a blank second Value for
+  `From... to...` or a blank masked numeric Value after rejected letters
+  produced `You must enter a value in the edit field.` A valid nonblank mask
+  value, such as Next Scheduled : ` 1.2`, executed the Find.
 - Type at a measured pace and take a screenshot of the predicate line before
   executing.
+
+These focus, commit-on-leave and required-value rules are candidate shared
+modal-dialog conventions measured on one Filer 3.05 profile; the masks and
+field-specific filtering remain application behavior. The register records
+them as `OBS-018`–`OBS-020`.
 
 ## Executing and verifying
 
@@ -79,6 +98,19 @@ Measured Find order from `None` upward: `From... to...`, `Greater or equal`,
   byte-identical.
 - To count selected records, open Records and use ten Downs, then Enter.
   Confirm the message text, not only the presence of a message box.
+- Filer observation (FR-01F, with 2026-12-18 backward follow-up): after Find,
+  keyboard `Ctrl+First`, `Ctrl+Next`, `Ctrl+Previous` and `Ctrl+Last` traverse
+  only selected records, skipping nonselected rows and saturating at both ends
+  without wrapping. Forward traversal followed physical selected order
+  `T11,T14,T09,T12,T15,T13,T16,T10` on the unsorted fixture and `T09`–`T16` on
+  the natively sorted save. The follow-up directly exercised `Ctrl+First`
+  followed by `Ctrl+Previous` (stayed on the first selected record `T11` or
+  `T09`) and ten `Ctrl+Previous` presses from `Ctrl+Last`, which traversed the
+  complete set in reverse order and stayed on the first selected record on the
+  eighth, ninth and tenth presses. Selected membership, Count and
+  forward/backward navigation and display order must be recorded separately.
+  The traversal keys are Filer-specific; the general convention is recorded as
+  `ENV-SELECTED-SET-NAVIGATION` in the interaction register.
 
 ## Sort Records
 
