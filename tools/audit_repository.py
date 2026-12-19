@@ -49,6 +49,14 @@ DATA_EXT = {'.cal', '.cln', '.adr', '.fil', '.pcl', '.doc', '.fig', '.wks', '.sn
 EXPRESS_PUBLISHER_EPD = {
     'express-publisher/fr07c-saved-page.epd',
 }
+#: Outliner native outlines and Macro Companion storage use .out and .dat,
+#: extensions no other fixture uses. Path-specific, like .epd and .bin.
+OUTLINER_OUT = {
+    'outliner/launch-20261217.out',
+}
+MACRO_COMPANION_DAT = {
+    'macros/open-calc-20261217.dat',
+}
 
 #: Exact native-transfer specimens whose guest names end in .bin. Path-specific:
 #: an unreviewed .bin elsewhere remains an unexpected fixture extension.
@@ -180,7 +188,8 @@ TELEMETRY_FIXTURES = {
 BAD_EXT = {'.exe', '.com', '.dll', '.img', '.ima', '.iso', '.zip', '.7z',
            '.png', '.pdf', '.pdm', '.res', '.r89', '.hlp',
            '.tut', '.nvr', '.rom', '.vhd', '.vhdx', '.hdi', '.raw', '.token', '.wav', '.mid',
-           '.ff1', '.otf', '.ttf', '.prn', '.hds', '.db', '.dbf', '.col', '.crd', '.not', '.per', '.ntg'} | DATA_EXT
+           '.ff1', '.otf', '.ttf', '.prn', '.hds', '.db', '.dbf', '.col', '.crd', '.not', '.per', '.ntg',
+           '.out', '.dat'} | DATA_EXT
 PATTERNS = {
     'host Windows user path': r'(?i)[a-z]:[\\/]Users[\\/]',
     'host POSIX user path': r'/(?:home|Users)/[^/\s]+',
@@ -503,7 +512,8 @@ def fixture_manifest():
                 and name not in MARKER_FF1
                 and name not in SYNTHETIC_NOTE_STORAGE and name not in SYNTHETIC_PRINT_COMPANION
                 and name not in SYNTHETIC_MID and name not in SYNTHETIC_HDS
-                and name not in TELECOM_TRANSFER_BIN and name not in EXPRESS_PUBLISHER_EPD):
+                and name not in TELECOM_TRANSFER_BIN and name not in EXPRESS_PUBLISHER_EPD
+                and name not in OUTLINER_OUT and name not in MACRO_COMPANION_DAT):
             raise ValueError('unexpected fixture extension: ' + name)
         if (FIXTURE_DIR / name).as_posix() in index or not re.fullmatch(r'[0-9a-f]{64}', str(item.get('sha256', ''))):
             raise ValueError('duplicate or invalid fixture digest: ' + name)

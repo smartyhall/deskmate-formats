@@ -92,13 +92,17 @@ PERMITTED_DIFFERENCES = ('filer_writer.py',)
 
 #: A reviewed merge that landed after the approved installation was built.
 #: CI-OPT-004 (PR #289) stopped a packaged module from inserting the checkout on
-#: ``sys.path`` at import. The module is not part of this route's execution
-#: closure, so it cannot change what a launch runs, but its bytes differ from the
-#: installation. It may differ only at exactly this digest, so an arbitrary edit
-#: is still refused; the Filer writer remains the only campaign difference.
+#: ``sys.path`` at import. Application library 004 (PR #332) later synchronized
+#: the same packaged audit mirror with the canonical tool to carry its
+#: path-specific Outliner ``.out`` and Macro Companion ``.dat`` fixture allowlist.
+#: The module is not part of this route's execution closure, so it cannot change
+#: what a launch runs, but its bytes differ from the installation. It may differ
+#: only at exactly this reviewed digest, so a stale copy, another revision or an
+#: arbitrary edit is still refused; the Filer writer remains the only campaign
+#: difference.
 REVIEWED_POST_INSTALLATION_MERGES = {
     'supervisor/repository_audit.py':
-        '827b2ed3c7d282db999a257a2ba005748d6a10f5d85fbfc226dd382304d6ea77',
+        '1c51567c4abd237caa94f1d90bde5657f2159ef698b951a74cc5ef71de12f5a1',
 }
 
 #: Checks the provenance report must have passed, by name.

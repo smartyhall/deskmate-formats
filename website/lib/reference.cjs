@@ -427,6 +427,58 @@ function renderSource(entry) {
         "ui.alge-blaster.subject-menu",
         "ui.alge-blaster.activity-menu"
       ]
+    },
+    "applications.profile-filepro": {
+      "What it looked like": [
+        "ui.filepro.homeinventory",
+        "ui.filepro.access-menu",
+        "ui.filepro.home-inventory-screen"
+      ]
+    },
+    "applications.profile-rightwriter": {
+      "What it looked like": [
+        "ui.rightwriter.overview",
+        "ui.rightwriter.analysis-result"
+      ]
+    },
+    "applications.profile-business-graphs": {
+      "What it looked like": [
+        "ui.business-graphs.demo",
+        "ui.business-graphs.data-grid",
+        "ui.business-graphs.sample-chart"
+      ]
+    },
+    "applications.profile-financial-assistant": {
+      "What it looked like": [
+        "ui.financial-assistant.loans-menu",
+        "ui.financial-assistant.loan-payment"
+      ]
+    },
+    "applications.profile-outliner": {
+      "What it looked like": [
+        "ui.outliner.create-menu",
+        "ui.outliner.outline",
+        "ui.outliner.language-sample"
+      ]
+    },
+    "applications.profile-home-organizer": {
+      "What it looked like": [
+        "ui.home-organizer.selector",
+        "ui.home-organizer.cookbook",
+        "ui.home-organizer.recipe-card"
+      ]
+    },
+    "applications.profile-macros": {
+      "What it looked like": [
+        "ui.macros.add-macro",
+        "ui.macros.macro-listing"
+      ]
+    },
+    "applications.profile-thesaurus": {
+      "What it looked like": [
+        "ui.thesaurus.lookup",
+        "ui.thesaurus.substituted"
+      ]
     }
   };
   const placements = applicationFigures[entry.id] || {};

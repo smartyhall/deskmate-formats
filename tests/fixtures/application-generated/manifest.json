@@ -7232,6 +7232,34 @@
       "strict_reader": "accepted",
       "source_path": "filer/qrecord-sorted-delete-page-80-20261215.fil",
       "source_sha256": "2c25d0ad257c9a59c4042e50298005e98b9ab7514073b81cecdd5b5086819ce8"
+    },
+    {
+      "path": "outliner/launch-20261217.out",
+      "size": 882,
+      "sha256": "9019194ce3933705799c79ed0393364210f0ad134d825d0e93fec903fbfc4b7b",
+      "application": "DeskMate Companion: Outliner",
+      "version": "1.05 (8/21/1990) with DeskMate host 03.05.00",
+      "experiment": "Application Library 004 Outliner 1.05 synthetic outline session",
+      "origin": "Native File > Save as of the synthetic Quarterly Launch Plan outline typed in Outliner 1.05; extracted offline from C:\\OUTLINER\\LAUNCH.OUT in the stopped preserved session image without modifying the baseline. Reopened natively from a disposable clone: the window title showed C:\\OUTLINER\\LAUNCH.OUT and the saved five-entry hierarchy displayed.",
+      "expected_content": "882-byte native .OUT file containing the fixed level labels Outline, Heading, Subheading, Topic and Subtopic, and the synthetic outline Quarterly Launch Plan > Product Launch > Engineering > Firmware freeze and Beta test.",
+      "generation_method": "Offline FAT16 extraction of C:\\OUTLINER\\LAUNCH.OUT from the preserved applib-004-outliner-20261217 stopped image (private lab storage).",
+      "evidence_class": "Native Outliner 1.05 Save as of synthetic typed outline; cold reopen verified on a disposable baseline clone",
+      "synthetic_data": true,
+      "native_saved": true
+    },
+    {
+      "path": "macros/open-calc-20261217.dat",
+      "size": 48,
+      "sha256": "23b77e2306866598a4fbe131e6d6e241dc94cd1daf5afb32566952d10cb24418",
+      "application": "Macro Companion",
+      "version": "Release number not printed; installed into DeskMate host 03.05.00",
+      "experiment": "Application Library 004 Macro Companion synthetic macro session",
+      "origin": "Native Options > Add... recorded macro with synthetic description OPEN CALC, key Alt+C and target Desktop; extracted offline from C:\\DESKMATE\\MACROS.DAT in the stopped preserved session image without modifying the baseline.",
+      "expected_content": "48-byte native macro record whose text fields include the key text ALT+C, description OPEN CALC and target DESKTOP.PDM, plus fixed application record bytes; no personal or bundled sample content.",
+      "generation_method": "Offline FAT16 extraction of C:\\DESKMATE\\MACROS.DAT from the preserved applib-004-macros-20261217 stopped image (private lab storage).",
+      "evidence_class": "Native Macro Companion storage of a synthetic macro definition; playback not verified",
+      "synthetic_data": true,
+      "native_saved": true
     }
   ]
 }

@@ -91,6 +91,24 @@ class FixtureAuditTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'unexpected fixture extension'):
             self.audit()
 
+    def test_application_library_004_out_and_dat_are_path_specific(self):
+        for name in ('outliner/launch-20261217.out', 'macros/open-calc-20261217.dat'):
+            with self.subTest(name=name):
+                fixture = Path(__file__).resolve().parents[2] / audit_repository.FIXTURE_DIR / name
+                data = fixture.read_bytes()
+                target = self.base / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(data)
+                self.manifest([self.entry(name, data)])
+                self.assertEqual(self.audit()['application_generated_fixtures_checked'], 1)
+                target.write_bytes(data[:-1] + b'x')
+                with self.assertRaisesRegex(ValueError, 'fixture digest or size mismatch'):
+                    self.audit()
+                self.manifest([self.entry('unreviewed/' + target.name, data)])
+                with self.assertRaisesRegex(ValueError, 'unexpected fixture extension'):
+                    self.audit()
+                target.unlink()
+
     def test_only_manifested_fil2dbf_export_is_allowed(self):
         name = audit_repository.SYNTHETIC_DBF
         fixture = Path(__file__).resolve().parents[2] / audit_repository.FIXTURE_DIR / name
