@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff coding agent (desktop client, local filesystem and shell tools)",
+  "campaign_id": "application-library-004",
+  "checkpoint": "controller-ci-correction",
+  "observed_at_utc": "2026-12-18",
+  "observed_at_note": "Host date 2026-12-18; exact UTC instant unknown to agent tools.",
+  "git_revision": "HEAD of freebuff/deskmate-application-library-survey after controller CI correction",
+  "git_revision_note": "A receipt cannot contain the commit it is committed in; the PR body names the exact corrected head.",
+  "execution_mode": "Focused CI correction in a dedicated provider worktree on one Windows 10 laboratory host; local shell tools and Python source runs; no emulator session; no hosted CI polled; nothing merged",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools; recorded as unknown rather than inferred.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "python 3.13; unittest discovery; cmp; sha256sum; tools/audit_repository.py; ruff; reuse lint; git diff --check",
+    "detail": "Full local portable inventory and focused digests of the packaged audit mirror and controller gate."
+  },
+  "coverage": "Narrow CI correction for DeskMate PR #332 on branch freebuff/deskmate-application-library-survey: all four hosted portable contexts failed test_filer_index_boundaries.ControllerAllowanceTest.test_the_reviewed_merge_module_is_pinned_to_its_digest after the first audit synchronization changed the packaged audit mirror. The affected module is src/deskmate_formats/supervisor/repository_audit.py. Its reviewed diff from the previously accepted version 827b2ed3c7d282db999a257a2ba005748d6a10f5d85fbfc226dd382304d6ea77 to 1c51567c4abd237caa94f1d90bde5657f2159ef698b951a74cc5ef71de12f5a1 only adds the path-specific Outliner .out and Macro Companion .dat fixture allowlist and keeps the import-isolation logic and audit behavior unchanged. The reviewed post-installation allowance in experiments/fr01b-filer-writer-expansion/controller_gate.py was updated to the new exact digest, with the test assertion and refusal of other digests preserved. No other manifest, packaged copy or digest pin referenced the file; tools/audit_repository.py and the packaged mirror remain byte-identical. The complete portable inventory was run locally.",
+  "attribution_limits": "One Windows 10 host, one interpreter and source-path invocation (PYTHONPATH=src, not an installed wheel). Hosted CI was not polled. Four full-inventory failures are recorded local host conditions and are not attributed to this correction: two test_perf_harness.PackagePathOrderingTests cases, test_supervisor_driver.DriverTests.test_owner_termination_leaves_permanent_fence_and_read_only_restart, and test_filer_writer_expansion.ControllerGateTest.test_an_unapproved_installation_is_never_reported_as_verified, where this host's approved a47bb6c installation precedes main's newer database.py, filer.py and lab/launch.py changes. Token, credit and allowance figures are not observable and are absent rather than inferred.",
+  "status": "controller CI correction complete; full portable inventory run; handed off for independent review, not merged, hosted CI not polled",
+  "measurements": [
+    {"name": "complete_portable_tests", "value": 2959, "unit": "tests", "scope": "checkout", "semantics": "cumulative", "observed_at": "controller-ci-correction", "reset_boundary": null},
+    {"name": "complete_portable_failures", "value": 4, "unit": "tests", "scope": "checkout", "semantics": "cumulative", "observed_at": "controller-ci-correction", "reset_boundary": null},
+    {"name": "complete_portable_skipped", "value": 40, "unit": "tests", "scope": "checkout", "semantics": "cumulative", "observed_at": "controller-ci-correction", "reset_boundary": null},
+    {"name": "complete_portable_seconds", "value": 2262.86, "unit": "seconds", "scope": "checkout", "semantics": "cumulative", "observed_at": "controller-ci-correction", "reset_boundary": null},
+    {"name": "focused_boundary_tests", "value": 16, "unit": "tests", "scope": "checkout", "semantics": "cumulative", "observed_at": "controller-ci-correction", "reset_boundary": null}
+  ],
+  "measurement_note": "The complete portable inventory ran as PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 PYTHONUTF8=1 python -m unittest discover -s tests/portable -v: 2,959 tests in 2262.860 s, 40 skipped and 4 failures, all recorded host conditions. The focused test_filer_index_boundaries.py run passed 16 tests including the reviewed digest control. Model, token, credit and allowance metrics were not observable.",
+  "checks": {
+    "focused_boundary_tests": "16 tests passed, exit 0",
+    "complete_portable_inventory": "2,959 tests in 2262.860 s; 40 skipped; 4 failures, all recorded host-specific or local-installation conditions, exit 1",
+    "audit_mirror_identity": "cmp tools/audit_repository.py src/deskmate_formats/supervisor/repository_audit.py identical; both SHA-256 1c51567c4abd237caa94f1d90bde5657f2159ef698b951a74cc5ef71de12f5a1",
+    "repository_audit": "passed; 5822 source files, 410 application-generated fixtures, 253 documentary site images, exit 0",
+    "ruff": "all checks passed, exit 0",
+    "reuse_lint": "2913 / 2913 files compliant, exit 0",
+    "git_diff_check": "clean, exit 0",
+    "fixture_and_audit_tests": "3 fixture tests and 48 repository audit tests passed, exit 0"
+  },
+  "private_evidence": "No new private evidence; the reviewed source diff and byte identity are in Git."
+}

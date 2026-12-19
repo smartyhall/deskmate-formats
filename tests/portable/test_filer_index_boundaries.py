@@ -58,10 +58,11 @@ class ControllerAllowanceTest(unittest.TestCase):
     """The approved installation stays the executed controller after #289.
 
     CI-OPT-004 changed one packaged module after the reviewed installation was
-    built. That module is not in the execution closure, so it cannot change what
-    a launch runs, but its bytes differ from the installation. The gate may
-    accept it only at the exact reviewed digest, and the campaign's writer stays
-    the only permitted difference.
+    built, and application library 004 later synchronized its fixture allowlist.
+    That module is not in the execution closure, so it cannot change what a
+    launch runs, but its bytes differ from the installation. The gate may accept
+    it only at the exact reviewed digest, and the campaign's writer stays the
+    only permitted difference.
     """
 
     @classmethod
