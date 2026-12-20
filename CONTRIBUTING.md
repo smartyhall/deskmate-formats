@@ -139,9 +139,18 @@ not just the last edit. Before publishing or updating a PR:
   with `python -m unittest discover -s tests/portable -v` in one process.
   Follow the full path in `.github/workflows/ci.yml` on an available local
   platform: use a clean environment, build and install the current wheel,
-  check installation and use the workflow dependencies and extras. Do not
-  substitute an editable install, forced source path, focused tests or a
-  reduced CI selection. Include applicable packaging and integration checks.
+  check installation and use the workflow dependencies and extras. Alpenpod is
+  the primary Linux producer qualification environment; its `deskmate-formats`
+  profile covers both supported Python versions, clean installed-artifact
+  verification, static analysis, packaging, licensing and repository audits,
+  website checks, tests, build and browser qualification. Use the
+  [Alpenpod producer qualification procedure](docs/ci/alpenpod-producer-qualification.md)
+  and submit the exact committed revision before pushing:
+  `alpenpod submit deskmate-formats --repo <checkout> --revision HEAD`. You may
+  use another available local platform when appropriate, especially for
+  Windows-specific changes. Do not substitute an editable install, forced
+  source path, focused tests or a reduced CI selection. Include applicable
+  packaging and integration checks.
 - For website or publication changes, run `python tools/check_reference_pages.py`
   and, in `website/`, install locked dependencies with `npm ci`, then run
   `npm test` and `npm run build`. Check affected generated pages and links.
@@ -149,6 +158,47 @@ not just the last edit. Before publishing or updating a PR:
 - For every change run `python tools/audit_repository.py`, `python -m reuse lint`,
   `git diff --check` against the base and applicable static checks, including
   `python -m ruff check src tests/portable tools` for Python changes.
+
+### Division of responsibility and receipts
+
+- **Alpenpod** performs complete portable Linux qualification (both supported
+  Python versions), clean installed-artifact verification, applicable static
+  analysis, packaging, licensing and repository audits, website build/tests and
+  browser qualification, and machine-readable exact-revision receipts.
+- **Windows research VM** performs native DeskMate experiments using the
+  established 86Box facilities, Windows-specific controller, emulator, process
+  and deployment verification, and targeted platform-specific regression
+  testing where relevant.
+- **GitHub Actions** performs independent authoritative cross-platform
+  qualification with the existing branch protection and required checks.
+
+Do not make Windows full-inventory qualification mandatory when equivalent
+complete producer qualification succeeded on Alpenpod, unless the change
+specifically requires Windows verification. Alpenpod changes where
+qualification occurs; it does not reduce coverage.
+
+Before handoff, associate the evidence with the exact final candidate:
+`alpenpod receipt JOB_ID --repo <checkout> --revision HEAD`. A compact handoff
+records repository and qualified commit, job ID, profile and image identity,
+overall result, test totals and skipped tests, applicable Windows-specific
+verification, and limitations or environmental findings. A receipt for an
+earlier revision does not qualify later executable changes; exit 2 means the
+receipt is stale and the candidate must be requalified. Record Windows VM
+verification with `--windows-verification TEXT` when applicable.
+
+Documentation-only changes following a successful qualification may be assessed
+under this policy with appropriately scoped checks: repository audit, REUSE
+lint, `git diff --check`, and publication checks when affected. Record the
+assessment and state which commit was fully qualified. If a documentation path
+is executable input, a fixture or runtime configuration, requalify completely.
+
+Windows host interpreter findings documented in the
+[campaign environment procedure](docs/research/campaign-environment-procedure.md#windows-host-artifacts-during-local-verification)
+are environmental, not repository defects: venv redirector processes, user-site
+import hooks, isolated interpreter `PYTHONPATH` behavior, and runtime DLL lookup
+in sanitized subprocess environments. Use `PYTHONNOUSERSITE=1
+PYTHONDONTWRITEBYTECODE=1 PYTHONUTF8=1` for Windows verification. Do not modify
+production code or weaken tests for these host artifacts.
 
 Fix failures locally and rerun affected checks, including full discovery
 after relevant fixes. Do not weaken tests or identity checks to obtain a pass.

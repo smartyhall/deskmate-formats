@@ -81,6 +81,32 @@ the general rules below supplement them, not expand their grants.
   both when scopes overlap. Run audit, REUSE and applicable static checks.
   Fix failures locally; checkpoint unfinished verification for resumption
   rather than handing it to hosted CI.
+- Local qualification platform and Alpenpod (operator decision 2026-12-20):
+  Alpenpod is the primary Linux producer qualification environment and the
+  Windows research VM remains the native experimentation environment. Alpenpod
+  runs complete portable Linux qualification on both supported Python versions,
+  clean installed-artifact verification, static analysis, packaging, licensing
+  and repository audits, website build/tests/browser qualification, and emits
+  machine-readable exact-revision receipts. The Windows research VM covers
+  native 86Box experiments, Windows-specific controller/emulator/process and
+  deployment verification, and targeted platform-specific regressions. GitHub
+  Actions remains independent authoritative cross-platform verification with
+  existing branch protection and required checks. Alpenpod changes where
+  qualification occurs; it must not reduce coverage. Documentation-only changes
+  use appropriately scoped verification. Do not require Windows full-inventory
+  qualification when equivalent complete producer qualification succeeded on
+  Alpenpod unless the change specifically requires Windows verification. A
+  successful receipt for an earlier revision must not silently qualify later
+  executable changes. Follow the
+  [Alpenpod producer qualification procedure](docs/ci/alpenpod-producer-qualification.md)
+  and record the compact receipt handoff.
+- Windows interpreter findings: host artifacts documented in
+  [campaign environment procedure](docs/research/campaign-environment-procedure.md#windows-host-artifacts-during-local-verification)
+  (venv redirector processes, user-site import hooks, isolated interpreter
+  `PYTHONPATH` behavior and runtime DLL lookup) are environmental, not
+  repository defects. Use `PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1
+  PYTHONUTF8=1` for Windows verification. Do not modify production code or
+  weaken tests to accommodate them.
 - Producer handoff rather than CI polling (operator decision 2026-11-27):
   after local verification, push the exact checkpoint, open/update the PR,
   confirm expected CI was triggered when observable, and provide the
