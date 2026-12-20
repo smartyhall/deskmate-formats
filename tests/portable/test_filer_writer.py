@@ -308,14 +308,11 @@ class FilerFixtureRegressionTest(unittest.TestCase):
     """Every committed Filer fixture is classified, never silently accepted."""
 
     #: The committed application-generated Filer specimens the Filer profile
-    #: refuses, by name. The index defect is the malformed page chain; the
-    #: explicit-sort clear specimen has the native stale directory tail left by
-    #: clearing Sort Order. FR-01E extended the shared Filer profile over the
-    #: three page-growth specimens, explicit-sort multi-page saves and record
-    #: IDs through 255, so those are accepted here.
+    #: refuses, by name. The index defect is the malformed page chain. FR-01F
+    #: accepted the bounded native stale directory residue on the explicit-sort
+    #: clear specimen; malformed tails stay refused.
     REFUSED = {
         'qrecord-index-defect-20261127.fil': 'unsupported_layout',
-        'qrecord-explicit-sort-clear-42-20261215.fil': 'unsupported_layout',
     }
 
     def test_committed_fixtures_are_each_classified(self):
@@ -331,18 +328,20 @@ class FilerFixtureRegressionTest(unittest.TestCase):
         self.assertEqual(refused, self.REFUSED)
         self.assertGreater(len(seen), 20)
 
-    def test_shorter_sorted_descriptor_stays_rejected(self):
-        """Synthetic reproduction of the native 3.05 sorted-descriptor shape.
+    def test_only_the_bounded_native_stale_tail_shape_is_accepted(self):
+        """Native shorter descriptors leave a bounded residue; other tails fail.
 
-        Native Sort drops the descriptor's trailing ordinals and leaves the
-        previous terminator and marker in place, so the directory tail is no
-        longer zero. The shared parser's default profile is deliberately not
-        widened for this shape, and the writer never emits it.
+        The Filer profile accepts the measured native residues (02 03, or prior
+        decimal ordinal tokens ending 01 02 03). The default shared profile
+        stays strict, and arbitrary nonzero tails remain refused.
         """
-        native = bytearray(load('one'))
-        end = native.index(b'\x01\x02', 0x440)
-        variant = bytearray(native)
-        variant[end + 2] = 0x02
+        clear = bytearray((FIXTURES / 'qrecord-explicit-sort-clear-42-20261215.fil').read_bytes())
+        self.assertTrue(filer.parse_bytes(bytes(clear)))
         with self.assertRaises(database.DatabaseError) as caught:
-            filer.parse_bytes(bytes(variant))
+            database.parse_bytes(bytes(clear), allow_retired=True, allow_legacy_filer_schema=True)
+        self.assertEqual(caught.exception.code, 'unsupported_layout')
+        bad = bytearray(clear)
+        bad[0x46B:0x46D] = b'X\x03'
+        with self.assertRaises(database.DatabaseError) as caught:
+            filer.parse_bytes(bytes(bad))
         self.assertEqual(caught.exception.code, 'unsupported_layout')

@@ -241,12 +241,10 @@ class GraphicsPreservationTest(unittest.TestCase):
     def test_filer_native_records_and_card_graphics(self):
         # The controlled dangling locator is covered by a strict rejection test.
         # FR-01E extended the Filer reader over native multi-page indexes and
-        # live IDs above 127, so the three page-growth specimens now open too.
-        # Clearing Sort Order natively leaves a stale directory tail; the strict
-        # directory reader still refuses that separate shorter-descriptor shape.
+        # live IDs above 127. FR-01F accepted the bounded native stale directory
+        # tail after clearing Sort Order, so only the index defect stays refused.
         refused = {
             'qrecord-index-defect-20261127.fil',
-            'qrecord-explicit-sort-clear-42-20261215.fil',
         }
         for name in sorted(refused):
             with self.subTest(refused=name):

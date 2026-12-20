@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff coding agent (desktop client, local filesystem and shell tools)",
+  "campaign_id": "format-fr01f-filer-selected-records",
+  "checkpoint": "ci-import-isolation-correction",
+  "observed_at_utc": "2026-12-18T13:56:03Z",
+  "git_revision": "3c5f1fe4282fafe8428722b05cb06ddbbe56061f",
+  "git_revision_note": "Branch checkpoint corrected by this commit; the receipt is committed on the branch it describes and cannot contain its own commit.",
+  "execution_mode": "dedicated provider worktree on one Windows 10 laboratory host; branch freebuff/format-fr01f-filer-selected-records; PR #333; no emulator launch, native trial or private-evidence change; built wheel installed into a disposable temporary virtual environment with system packages to match the CI install step; complete portable inventory run once; nothing merged",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools; recorded as unknown rather than inferred.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "Python 3.13.17 on Windows; unittest; python -m build --wheel; Ruff; repository audit; REUSE lint",
+    "detail": "The entire complete portable inventory and focused probes ran against a wheel built from this branch. No shared installation, baseline, registry reservation or private evidence was modified."
+  },
+  "coverage": "CI import-isolation correction for PR #333. The FR-01F runner and preflight scripts inserted checkout src, tools and tools/experimental on sys.path at module import time. The new portable harness test imported run_trial.py and removed only its own experiments directory entry, leaving the checkout src entry ahead of the installed package and causing test_lab_provenance no_shadow_installation to fail when the full suite ran in discovery order. The runner and preflight now bootstrap the checkout only for direct script execution (if __name__ == '__main__'), preserving standalone execution and run_trial.py --list. The portable test loader adds its needed experiment and tools directories inside a try/finally that restores the complete original sys.path on success and exceptional exit. Three regression tests cover path restoration, absence of checkout src insertion while loading run_trial and preflight, package-origin preservation, and restoration after a failing import. The provenance preflight and shadow-installation detection were not changed. Focused FR-01F tests (14), test_lab_provenance (27) and the FR-01F import paths passed with the built wheel. The complete portable inventory using python -m unittest discover -s tests/portable -v ran 2,970 tests with 40 skipped and 2 failures in test_perf_harness.PackagePathOrderingTests caused by this host's user-site setuptools distutils meta-path finder; all 18 PackagePathOrderingTests pass with PYTHONNOUSERSITE=1, which removes that host hook and matches the clean CI interpreter. Ruff passed.",
+  "attribution_limits": "One host, one provider worktree, one built wheel and one temporary virtual environment. The full inventory ran on CPython 3.13.17 only; CI also runs Python 3.14 and Linux. The two environment-sensitive perf-harness failures were isolated and rerun without the host user-site hook rather than repeating the 2,970-test inventory. Token, credit and allowance figures are not exposed to agent tools and remain unknown rather than inferred.",
+  "status": "CI import-isolation correction complete and pushed to PR #333; handed to independent review; not merged",
+  "measurements": [
+    {
+      "name": "complete_portable_tests_discovered",
+      "value": 2970,
+      "unit": "tests",
+      "scope": "checkout",
+      "semantics": "absolute",
+      "observed_at": "ci-import-isolation-correction",
+      "reset_boundary": null
+    },
+    {
+      "name": "fr01f_portable_module_tests",
+      "value": 14,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "ci-import-isolation-correction",
+      "reset_boundary": null
+    },
+    {
+      "name": "import_isolation_regression_tests_added",
+      "value": 3,
+      "unit": "tests",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "ci-import-isolation-correction",
+      "reset_boundary": null
+    },
+    {
+      "name": "native_sessions_this_round",
+      "value": 0,
+      "unit": "launches",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "ci-import-isolation-correction",
+      "reset_boundary": null
+    }
+  ],
+  "measurement_note": "The complete portable inventory was run once in discovery order against the built branch wheel. Two failures were reported, both in test_perf_harness.PackagePathOrderingTests because the host user-site setuptools distutils precedence hook installs an extra meta-path finder; the 18 tests in that class passed when PYTHONNOUSERSITE=1 removed the host hook. No native FR-01F trial was repeated and campaign trial totals remain 37 trials, 38 recorded launches, 6,268,220 ms measured guest time and 13 captures. Token, credit and allowance figures remain unknown and absent rather than inferred.",
+  "private_evidence": "No new private evidence was created. Existing private evidence under C:/DeskMateLab/private-evidence/fr01f-filer-selected-records and the registered baseline at C:/DeskMateLab/baselines/fr01f-mouse-ready-20261217 were not modified."
+}

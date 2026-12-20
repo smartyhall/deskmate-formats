@@ -325,6 +325,40 @@ paths to counts, and drops keys it does not know instead of publishing them by
 default. A receipt can still contain ordinary prose; read it before publishing.
 Raw receipts, pip logs and the synthetic checkouts stay private.
 
+## Windows host artifacts during local verification
+
+Observed during FR-01F integration verification on Windows with Python 3.13.17.
+These are host-environment artifacts, not repository defects. No tests or
+production code were changed for them.
+
+* **Venv redirector.** A standard Windows `venv` writes a small launcher stub at
+  `Scripts/python.exe` instead of the base interpreter. CPU-sampling tests that
+  inspect a child process can read the stub instead of the Python process. In
+  repeated checks `test_lab_capacity` failed 11 of 20 times with the redirector
+  and 0 of 20 times with a real interpreter. Workaround: replace
+  `Scripts/python.exe` with a copy of the base `python.exe`, and copy the base
+  runtime DLLs beside it (`python313.dll`, `python3.dll`, `vcruntime140.dll`,
+  `vcruntime140_1.dll`). Put no other files in that copy. The environment still
+  uses its own `pyvenv.cfg` and installed wheel.
+* **User-site import hook.** A host user-site finder (observed as
+  `_distutils_hack`) can change package-path ordering. Run verification with
+  `PYTHONNOUSERSITE=1` so the host user site is not loaded.
+* **Isolated interpreter selection.** An isolated child (`python -I`) ignores
+  `PYTHONPATH`. Launching the base interpreter with `PYTHONPATH=src` therefore
+  cannot steer that child to the checkout. Run inside the environment with the
+  real interpreter and the built wheel installed, so both parent and isolated
+  child import the same installation.
+* **Runtime DLL lookup without `PATH`.** A sanitized supervisor child may have
+  no `PATH` in its environment. When the interpreter is a real `python.exe`
+  copied into `Scripts/`, Windows resolves its runtime DLLs from the executable
+  directory, not from `PATH`. Copy the runtime DLLs beside the interpreter as
+  above.
+
+Suggested clean-run environment:
+`PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1 PYTHONUTF8=1`. Confirm that the
+parent and isolated children both import the installed wheel, and do not treat a
+workaround as permission to reproduce it in repository code or tests.
+
 ## Maintenance
 
 * The mechanism is standard-library only. Its tests are portable: they build two

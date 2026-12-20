@@ -2,8 +2,8 @@
 
 The tests read committed native Filer saves directly. They pin the explicit
 Sort outcomes, the multi-page reader extension, equal-key ordering, the
-cleared-order stale-tail refusal and the lifecycle mutations published by the
-campaign.
+bounded cleared-order stale-tail acceptance and the lifecycle mutations
+published by the campaign.
 """
 import hashlib
 import importlib.util
@@ -143,11 +143,24 @@ class ReconstructionSpecimensTest(unittest.TestCase):
         self.assertGreater(ids['Alpha'], ids['ALPHA'])
         self.assertGreater(ids['ALPHA'], ids['alpha'])
 
-    def test_clearing_sort_order_leaves_native_stale_tail_and_physical_order(self):
+    def test_clearing_sort_order_leaves_bounded_native_stale_tail_and_physical_order(self):
         path = FILER / 'qrecord-explicit-sort-clear-42-20261215.fil'
         data = path.read_bytes()
+        # The shorter descriptor overwrites the trailing sort ordinal and leaves
+        # the old terminator/marker residue 02 03 after the new marker.
+        self.assertEqual(data[0x46A:0x46D], b'\x03\x02\x03')
+        table = filer.parse_bytes(data).table('DATA')
+        self.assertEqual(table.tokens[8:], ())
+        self.assertEqual(table.record_count, 42)
+        self.assertEqual(tuple(len(group.entries) for group in table.index_groups),
+                         (41, 1, 0, 0))
+        self.assertTrue(all(group.routing_key == SENTINEL for group in table.index_groups))
+        keys = [row.fields[0].decode('ascii') for row in table.rows]
+        self.assertEqual(keys[:3], ['F7Q9', 'R056', 'R055'])
+        self.assertEqual(keys[-1], 'R016')
+        # The shared reader keeps strict rejection unless the Filer profile opts in.
         with self.assertRaises(database.DatabaseError) as caught:
-            filer.parse_bytes(data)
+            database.parse_bytes(data, allow_retired=True, allow_legacy_filer_schema=True)
         self.assertEqual(caught.exception.code, 'unsupported_layout')
         self.assertEqual(caught.exception.offset, 0x46A)
         summary = structure.summary(data)
@@ -157,6 +170,24 @@ class ReconstructionSpecimensTest(unittest.TestCase):
         self.assertTrue(all(group['sentinel'] for group in summary['group_ranges'].values()))
         self.assertEqual(summary['index_order_keys'][:3],
                          [['F7Q9'], ['R056'], ['R055']])
+
+    def test_stale_directory_tail_accepts_only_native_descriptor_residue(self):
+        clear = (FILER / 'qrecord-explicit-sort-clear-42-20261215.fil').read_bytes()
+        variant = bytearray(clear)
+        tail = b'1\x012\x01\x02\x03'
+        variant[0x46B:0x480] = bytes(0x480 - 0x46B)
+        variant[0x46B:0x46B + len(tail)] = tail
+        filer.parse_bytes(bytes(variant))
+        for bad in (b'\x01\x02\x03', b'X\x02\x03', b'1\x01X\x01\x02\x03',
+                    b'1\x01\x02\x03\x00\x01'):
+            with self.subTest(tail=bad):
+                changed = bytearray(clear)
+                changed[0x46B:0x480] = bytes(0x480 - 0x46B)
+                changed[0x46B:0x46B + len(bad)] = bad
+                with self.assertRaises(database.DatabaseError) as caught:
+                    filer.parse_bytes(bytes(changed))
+                self.assertEqual(caught.exception.code, 'unsupported_layout')
+                self.assertEqual(caught.exception.offset, 0x46A)
 
     def test_nonzero_tail_in_an_earlier_index_page_group_is_still_refused(self):
         original = (FILER / 'qrecord-explicit-sort-102-20261215.fil').read_bytes()
