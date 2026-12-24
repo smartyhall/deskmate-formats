@@ -81,23 +81,33 @@ the general rules below supplement them, not expand their grants.
   both when scopes overlap. Run audit, REUSE and applicable static checks.
   Fix failures locally; checkpoint unfinished verification for resumption
   rather than handing it to hosted CI.
-- Local qualification platform and Alpenpod (operator decision 2026-12-20):
+- Local qualification platform and Alpenpod (operator decision 2026-12-20;
+  receipt validation strengthened 2026-12-24):
   Alpenpod is the primary Linux producer qualification environment and the
   Windows research VM remains the native experimentation environment. Alpenpod
   runs complete portable Linux qualification on both supported Python versions,
   clean installed-artifact verification, static analysis, packaging, licensing
   and repository audits, website build/tests/browser qualification, and emits
-  machine-readable exact-revision receipts. The Windows research VM covers
-  native 86Box experiments, Windows-specific controller/emulator/process and
-  deployment verification, and targeted platform-specific regressions. GitHub
-  Actions remains independent authoritative cross-platform verification with
-  existing branch protection and required checks. Alpenpod changes where
-  qualification occurs; it must not reduce coverage. Documentation-only changes
-  use appropriately scoped verification. Do not require Windows full-inventory
-  qualification when equivalent complete producer qualification succeeded on
-  Alpenpod unless the change specifically requires Windows verification. A
-  successful receipt for an earlier revision must not silently qualify later
-  executable changes. Follow the
+  machine-readable exact-revision receipts with normalized repository identity
+  and expected-profile validation. The Windows research VM covers native 86Box
+  experiments, Windows-specific controller/emulator/process and deployment
+  verification, and targeted platform-specific regressions. GitHub Actions
+  remains independent authoritative cross-platform verification with existing
+  branch protection and required checks. Alpenpod changes where qualification
+  occurs; it must not reduce coverage. Documentation-only changes use
+  appropriately scoped verification after a successful qualification. Do not
+  require Windows full-inventory qualification when equivalent complete producer
+  qualification succeeded on Alpenpod unless the change specifically requires
+  Windows verification; record applicable Windows-specific verification
+  separately. Qualify the exact committed revision. Validate the final candidate
+  against the repository identity, exact revision and expected qualification
+  profile; a smoke or synthetic job cannot satisfy full qualification even for
+  the same commit, and a successful receipt for an earlier revision must not
+  silently qualify later executable changes. Historical receipts remain readable,
+  but short-name-only historical identity is insufficient for a validated
+  repository match. The procedure depends on the accepted Alpenpod client with
+  these validation options; do not require commands or validation behavior
+  unavailable in the accepted client. Follow the
   [Alpenpod producer qualification procedure](docs/ci/alpenpod-producer-qualification.md)
   and record the compact receipt handoff.
 - Windows interpreter findings: host artifacts documented in

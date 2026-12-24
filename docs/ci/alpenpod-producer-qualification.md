@@ -10,12 +10,15 @@ independent cross-platform verification environment.
 This procedure changes where local qualification occurs. It does not reduce the
 substantive coverage required by the
 [local verification policy](../../CONTRIBUTING.md#local-verification-before-push).
+It requires an accepted Alpenpod client that supports normalized repository
+identity and expected-profile receipt validation; do not require commands or
+validation behavior unavailable in the accepted client.
 
 ## Division of responsibility
 
 | Environment | Responsibility |
 | --- | --- |
-| **Alpenpod** | Complete portable Linux qualification using both supported Python versions (3.13 and 3.14); clean installed-wheel verification and import/CLI checks; applicable static analysis, packaging, licensing and repository audits; website checks, tests, build and browser qualification; machine-readable exact-revision receipts. |
+| **Alpenpod** | Complete portable Linux qualification using both supported Python versions (3.13 and 3.14); clean installed-wheel verification and import/CLI checks; applicable static analysis, packaging, licensing and repository audits; website checks, tests, build and browser qualification; machine-readable exact-revision receipts with normalized repository identity and expected-profile validation. |
 | **Windows research VM** | Native DeskMate experiments using the established 86Box facilities; Windows-specific controller, emulator, process and deployment verification; targeted platform-specific regression testing where relevant. |
 | **GitHub Actions** | Independent authoritative cross-platform qualification; existing branch protection and required checks; independent verification of the published revision. |
 
@@ -33,7 +36,7 @@ alpenpod submit deskmate-formats --repo <checkout> --revision HEAD
 alpenpod status JOB_ID
 alpenpod logs JOB_ID --tail 100
 alpenpod results JOB_ID --summary
-alpenpod receipt JOB_ID --repo <checkout> --revision HEAD
+alpenpod receipt JOB_ID --repo <checkout> --revision HEAD --profile deskmate-formats
 ```
 
 1. Commit the candidate revision locally. The client resolves `--revision` to a
@@ -47,7 +50,10 @@ alpenpod receipt JOB_ID --repo <checkout> --revision HEAD
 4. On failure, read the failed step and logs, correct the defect locally, and
    submit the corrected revision. Do not weaken tests, skip steps or use an
    editable install or source override.
-5. Before handoff, run `receipt` against the final candidate revision. Commit
+5. Before handoff, run `receipt` against the final candidate checkout with
+   `--revision HEAD --profile deskmate-formats` (optionally `--profile-hash`
+   to pin the verified profile snapshot). It validates exact revision,
+   normalized repository identity and expected qualification profile. Commit
    and push only after the applicable qualification succeeds.
 
 Use `alpenpod test` only for short convenience runs. Long qualification runs must
@@ -66,17 +72,67 @@ A compact producer handoff records:
 - Applicable Windows-specific verification.
 - Relevant limitations or environmental findings.
 
-`alpenpod receipt JOB_ID --repo <checkout> --revision HEAD` prints this form and
-checks the candidate revision. Exit 0 means qualification succeeded and the
-commit matches; exit 1 means the job did not succeed; exit 2 means the receipt
-is **stale** because the candidate revision changed; exit 3 means the job was not
-found. `--json` gives the machine-readable form, and
-`--windows-verification TEXT` records a Windows VM check in the handoff.
+The complete producer handoff check is:
 
-A successful receipt for an earlier revision must not silently qualify later
-executable changes. Any later executable commit needs a new qualification job.
-`--windows-verification` is the place to record separate Windows VM evidence; it
-does not turn a Linux receipt into a Windows qualification.
+```bash
+alpenpod receipt JOB_ID --repo <checkout> --revision HEAD --profile deskmate-formats
+```
+
+`--profile-hash HASH` optionally pins the expected profile snapshot. The
+receipt reports these checks separately in human and `--json` output:
+
+- **Job execution:** `result` and `job_succeeded`.
+- **Exact revision:** `candidate_commit`, `revision_match`,
+  `receipt_matches_candidate` and `stale`.
+- **Repository identity:** normalized credential-free `repository_identity` and
+  `candidate_repository_identity`, plus `repository_identity_status` (`match`,
+  `mismatch`, `historical-name-only`, `insufficient` or `not-checked`) and
+  `repository_match`. HTTPS and SSH remotes, with or without `.git`, normalize to
+  the same `host/owner/repo` identity across ordinary checkouts and linked
+  worktrees; local directory names and repository basenames alone are not
+  identities.
+- **Expected profile:** `expected_profile`, `profile_match`,
+  `expected_profile_hash` and `profile_hash_match`.
+- **Overall suitability:** `qualification_suitable`, true only when the job
+  succeeded and every requested check passed.
+
+Exit codes:
+
+- `0`: all requested validations passed and the candidate is suitable.
+- `1`: the job did not succeed, transport failed, or the repository/revision
+  could not be resolved.
+- `2`: **stale** receipt; the candidate revision changed.
+- `3`: job not found.
+- `4`: repository identity mismatch or insufficient identity.
+- `5`: expected qualification profile or profile hash mismatch.
+- `6`: result not yet available.
+
+`--windows-verification TEXT` records a Windows VM check in the handoff. A
+successful receipt for an earlier revision must not silently qualify later
+executable changes; any later executable commit needs a new qualification job.
+`--windows-verification` does not turn a Linux receipt into a Windows
+qualification.
+
+A successful `smoke` or `synthetic-*` job cannot satisfy complete DeskMate
+qualification even when it tested the same commit: `--profile deskmate-formats`
+rejects it with exit 5. Requalify the candidate under the `deskmate-formats`
+profile.
+
+Historical receipts recorded only the short repository name and no normalized
+identity. They remain readable for inspection with `alpenpod receipt JOB_ID`
+(without validation flags); validation against a candidate reports
+`repository_identity_status: historical-name-only`, sets `repository_match` to
+false and exits 4. Requalify with the current client to obtain a validated
+identity. Archived receipts remain retrievable by job ID after job cleanup.
+
+## Integration dependency
+
+This procedure depends on the accepted Alpenpod implementation: the producer
+integration client and host that record normalized repository identity and
+support `receipt --profile` and `--profile-hash` validation. Do not require
+`--profile`, `--profile-hash`, repository-identity fields or exit codes 4-6 from
+an older client. Update to the accepted Alpenpod client before relying on this
+procedure.
 
 ## Documentation-only changes following qualification
 
@@ -133,7 +189,9 @@ them.
   listener or additional orchestration service is introduced.
 - Use `alpenpod cleanup` to keep caches, images, job records and artifacts
   bounded. Cleanup removes only Alpenpod-owned resources and preserves unrelated
-  workloads such as Commodore Lab containers.
+  workloads such as Commodore Lab containers. Archived receipts in
+  `~/alpenpod/receipts/<job_id>.json` remain retrievable for `results` and
+  `receipt` after job cleanup.
 
 See the Alpenpod repository documentation (`docs/producer-workflow.md`,
 `docs/governance.md` and `docs/operations.md`) for host-side details and the

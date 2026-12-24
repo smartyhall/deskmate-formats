@@ -1,9 +1,11 @@
 # Hosted qualification procedure for a reduced selection
 
 Local Linux producer qualification uses Alpenpod; see
-[Alpenpod producer qualification](alpenpod-producer-qualification.md). This
-document covers hosted reduction qualification and does not replace required
-hosted checks.
+[Alpenpod producer qualification](alpenpod-producer-qualification.md). Complete
+producer qualification requires the `deskmate-formats` profile receipt with a
+validated repository identity, exact candidate revision and expected profile.
+This document covers hosted reduction qualification and does not replace
+required hosted checks.
 
 A reduced selection narrows a *required* context, so it may not be activated just
 because the classifier can compute it. This procedure is how one category earns

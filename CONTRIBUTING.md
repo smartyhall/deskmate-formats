@@ -152,9 +152,16 @@ not just the last edit. Before publishing or updating a PR:
   source path, focused tests or a reduced CI selection. Include applicable
   packaging and integration checks.
 - For website or publication changes, run `python tools/check_reference_pages.py`
-  and, in `website/`, install locked dependencies with `npm ci`, then run
-  `npm test` and `npm run build`. Check affected generated pages and links.
-  Apply both sets of requirements when scopes overlap.
+  and install website dependencies using the repository's supported arrangement:
+  use `npm ci` when a committed `package-lock.json` exists; otherwise use the
+  established pinned install procedure used by the reference workflows,
+  `npm install --no-audit --no-fund --ignore-scripts` in `website/` (the
+  repository currently has no committed lockfile and pins direct
+  `devDependencies` in `website/package.json`). Then run `npm test` and
+  `npm run build`. Do not commit a generated `package-lock.json` or other
+  incidental dependency artifacts; check `git status` after installation. Check
+  affected generated pages and links. Apply both sets of requirements when
+  scopes overlap.
 - For every change run `python tools/audit_repository.py`, `python -m reuse lint`,
   `git diff --check` against the base and applicable static checks, including
   `python -m ruff check src tests/portable tools` for Python changes.
@@ -164,7 +171,8 @@ not just the last edit. Before publishing or updating a PR:
 - **Alpenpod** performs complete portable Linux qualification (both supported
   Python versions), clean installed-artifact verification, applicable static
   analysis, packaging, licensing and repository audits, website build/tests and
-  browser qualification, and machine-readable exact-revision receipts.
+  browser qualification, and machine-readable exact-revision receipts with
+  normalized repository identity and expected-profile validation.
 - **Windows research VM** performs native DeskMate experiments using the
   established 86Box facilities, Windows-specific controller, emulator, process
   and deployment verification, and targeted platform-specific regression
@@ -178,13 +186,26 @@ specifically requires Windows verification. Alpenpod changes where
 qualification occurs; it does not reduce coverage.
 
 Before handoff, associate the evidence with the exact final candidate:
-`alpenpod receipt JOB_ID --repo <checkout> --revision HEAD`. A compact handoff
-records repository and qualified commit, job ID, profile and image identity,
-overall result, test totals and skipped tests, applicable Windows-specific
-verification, and limitations or environmental findings. A receipt for an
-earlier revision does not qualify later executable changes; exit 2 means the
-receipt is stale and the candidate must be requalified. Record Windows VM
-verification with `--windows-verification TEXT` when applicable.
+`alpenpod receipt JOB_ID --repo <checkout> --revision HEAD --profile deskmate-formats`
+(optionally `--profile-hash` to pin a verified profile snapshot). The receipt
+separately reports job execution, exact candidate revision match, normalized
+repository identity match, expected qualification profile match and overall
+qualification suitability. A compact handoff records repository name and
+normalized repository identity with the exact qualified commit, job ID, profile
+and image identity, overall result, test totals and skipped tests, applicable
+Windows-specific verification, and limitations or environmental findings. A
+receipt for an earlier revision does not qualify later executable changes;
+exit 2 means the receipt is stale and the candidate must be requalified. Exit 4
+means repository identity mismatch or insufficient identity; exit 5 means
+expected profile or profile-hash mismatch; exit 6 means the result is not yet
+available. A successful smoke or synthetic job cannot satisfy complete DeskMate
+qualification even when it tested the same commit. Historical receipts stay
+readable for inspection (`alpenpod receipt JOB_ID`), but short-name-only
+historical identity is insufficient for a validated repository match and
+requires requalification. The procedure depends on the accepted Alpenpod client
+implementing these validation options; do not require commands unavailable in
+the accepted client. Record Windows VM verification with
+`--windows-verification TEXT` when applicable.
 
 Documentation-only changes following a successful qualification may be assessed
 under this policy with appropriately scoped checks: repository audit, REUSE
