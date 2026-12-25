@@ -1,0 +1,68 @@
+test_attribute_byte_mapping (__main__.TestAttributes) ... FAIL
+test_cli_malformed_image_no_traceback (__main__.TestBoundaries) ... FAIL
+test_disk_name_32_chars (__main__.TestBoundaries) ... FAIL
+test_lsn0_entry_not_treated_as_fd (__main__.TestBoundaries) ... FAIL
+test_cyclic_directory_reference (__main__.TestDirectories) ... ok
+test_dot_and_dotdot_entries (__main__.TestDirectories) ... ok
+test_duplicate_reference_same_dir (__main__.TestDirectories) ... ok
+test_multiple_files (__main__.TestDirectories) ... ok
+test_nested_directories (__main__.TestDirectories) ... ok
+test_empty_file (__main__.TestFiles) ... ok
+test_filename_decoding (__main__.TestFiles) ... ok
+test_fragmented_file (__main__.TestFiles) ... ok
+test_minimal_valid_fs (__main__.TestMinimal) ... ok
+test_invalid_sector_reference (__main__.TestRobustness) ... ok
+test_invalid_segment_lsn (__main__.TestRobustness) ... ok
+test_truncated_image (__main__.TestRobustness) ... ok
+
+======================================================================
+FAIL: test_attribute_byte_mapping (__main__.TestAttributes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/michaelhall/Documents/GitHub/docs/research/coco-deskmate-os9-001/qualification/deepseek/test_os9_rbf_inventory.py", line 249, in test_attribute_byte_mapping
+    self.assertEqual(s, "-------r")
+AssertionError: '------' != '-------r'
+- ------
++ -------r
+?       ++
+
+
+======================================================================
+FAIL: test_cli_malformed_image_no_traceback (__main__.TestBoundaries)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/michaelhall/Documents/GitHub/docs/research/coco-deskmate-os9-001/qualification/deepseek/test_os9_rbf_inventory.py", line 288, in test_cli_malformed_image_no_traceback
+    rc = prod.main([p])
+ValueError: LSN 0 outside image
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/michaelhall/Documents/GitHub/docs/research/coco-deskmate-os9-001/qualification/deepseek/test_os9_rbf_inventory.py", line 290, in test_cli_malformed_image_no_traceback
+    self.fail("reader raised an exception out of main()")
+AssertionError: reader raised an exception out of main()
+
+======================================================================
+FAIL: test_disk_name_32_chars (__main__.TestBoundaries)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/michaelhall/Documents/GitHub/docs/research/coco-deskmate-os9-001/qualification/deepseek/test_os9_rbf_inventory.py", line 276, in test_disk_name_32_chars
+    self.assertEqual(meta["disk_name_dd_nam"],
+AssertionError: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ12345' != 'ABCDEFGHIJKLMNOPQRSTUVWXYZ123456'
+- ABCDEFGHIJKLMNOPQRSTUVWXYZ12345
++ ABCDEFGHIJKLMNOPQRSTUVWXYZ123456
+?                                +
+
+
+======================================================================
+FAIL: test_lsn0_entry_not_treated_as_fd (__main__.TestBoundaries)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/michaelhall/Documents/GitHub/docs/research/coco-deskmate-os9-001/qualification/deepseek/test_os9_rbf_inventory.py", line 267, in test_lsn0_entry_not_treated_as_fd
+    self.assertNotIn("/ZERO", names)
+AssertionError: '/ZERO' unexpectedly found in {'/ZERO', '(identification sector)'}
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.050s
+
+FAILED (failures=4)
