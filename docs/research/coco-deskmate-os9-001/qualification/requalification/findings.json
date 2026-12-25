@@ -1,0 +1,39 @@
+{
+  "schema": "deskmate-formats/requalification-findings/v1",
+  "campaign": "FP-Q008",
+  "reviewed_commit": "c563cd00a8e2abdf11084e3ae81fad80c5f35d99",
+  "findings": [
+    {
+      "id": "COCO-RQ-F001",
+      "severity": "LOW",
+      "title": "Private FP-Q007 Alpenpod execution record was left at an intermediate state",
+      "category": "reporting-discrepancy",
+      "affected_file": "docs/research/coco-deskmate-os9-001/remediation/particle/alpenpod-validation.md (committed copy is accurate); private FP-Q007 alpenpod-execution.md shows a2 as QUEUED",
+      "relevant_commit": "c563cd00a8e2abdf11084e3ae81fad80c5f35d99",
+      "description": "The committed alpenpod-validation.md correctly records job a2 as 14 passed / 1 failed / 2 skipped. The private campaign record (FP-Q007/alpenpod-execution.md) still shows a2 as QUEUED with 'Result to be appended below', which is inconsistent with the committed result and with the job-a2-export.tar.gz artifact.",
+      "reproduction": "Compare ~/Documents/DeskMate-Lab/FP-Q007/alpenpod-execution.md (a2 = QUEUED) with job-a2-export.tar.gz result.json (status failed, 14 passed, 1 failed, 2 skipped).",
+      "expected": "Private execution record reflects the final job disposition.",
+      "observed": "Private record stalled at QUEUED; committed copy is accurate.",
+      "evidence": "job-a2-export.tar.gz/result.json: 17 steps; portable failed; deployment and research-structure skipped.",
+      "impact": "Traceability only; does not affect the reviewed evidence.",
+      "recommended_correction": "Update the private FP-Q007 execution record to the final disposition.",
+      "blocks_integration": false
+    },
+    {
+      "id": "COCO-RQ-F002",
+      "severity": "INFORMATIONAL",
+      "title": "FP-Q007 did not retain the per-test macOS portable log, limiting identity-level reproduction of the 81->41 error delta",
+      "category": "evidence-limitation",
+      "affected_file": "private FP-Q007 validation (no retained unittest-portable.log)",
+      "relevant_commit": "c563cd00a8e2abdf11084e3ae81fad80c5f35d99",
+      "description": "FP-Q006 retained logs/unittest-portable.log with per-test identities. FP-Q007 retained only aggregate counts (2974/51/41/113). The 40-error reduction is attributable to canonical TMPDIR, but the identity-level comparison cannot be reproduced from retained FP-Q007 logs.",
+      "reproduction": "FP-Q006 logs exist at FP-Q006/logs/unittest-portable.log; FP-Q007 workspace has no per-test log.",
+      "expected": "Per-test portable log retained for comparison.",
+      "observed": "Only aggregate counts retained; repository change is docs-only, so environment (TMPDIR) is the only plausible cause.",
+      "evidence": "git diff 0696c67..c563cd0 touches only docs/research/coco-deskmate-os9-001; FP-Q006 completion-report.md attributes 89 tests to TMPDIR symlink.",
+      "impact": "Investigation depth only.",
+      "recommended_correction": "Retain per-test logs for future scalar-diff investigations.",
+      "blocks_integration": false
+    }
+  ]
+}

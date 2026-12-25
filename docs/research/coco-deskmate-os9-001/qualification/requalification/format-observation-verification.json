@@ -1,0 +1,61 @@
+{
+  "schema": "deskmate-formats/format-observation-verification/v1",
+  "campaign": "FP-Q008",
+  "sources": [
+    "qualification/deepseek/format_preliminary.json",
+    "report.md sections 7.2"
+  ],
+  "pic": {
+    "reported_count": 40,
+    "by_distribution": {
+      "1987": 38,
+      "1985": 2
+    },
+    "per_disk": {
+      "DM3DATA1": 10,
+      "DM3DATA2": 10,
+      "DM3DATA3": 10,
+      "DM3DATA4": 6,
+      "DM3DATA5": 2,
+      "DMDATA1": 1,
+      "DMDATA2": 1
+    },
+    "observed_sizes": [
+      14224
+    ],
+    "unique_content_hashes": 27,
+    "unique_vs_occurrences_note": "40 occurrences; 27 unique content hashes.",
+    "suffix_claim": "No common suffix across all unique pictures; shared suffixes occur only in subsets.",
+    "verification_status": "Consistent with committed format_preliminary.json and report wording; raw media not reacquired.",
+    "significance_assessment": "Report explicitly bounds this as a sample census, not a format specification; does not overstate."
+  },
+  "fil": {
+    "files_examined": [
+      {
+        "disk": "DESKMATE.DSK",
+        "path": "/Sample.FIL",
+        "size": 717,
+        "header3_be": 358,
+        "marker_range_observed": "0x81-0x83, 0xFF"
+      },
+      {
+        "disk": "DMDATA2.DSK",
+        "path": "/CCclub.FIL",
+        "size": 2377,
+        "header3_be": 2018,
+        "marker_range_observed": "0x80-0x8A, 0xFF"
+      },
+      {
+        "disk": "DSKMATE2.DSK",
+        "path": "/Sample.fil",
+        "size": 738,
+        "header3_be": 379,
+        "marker_range_observed": "0x80-0x83, 0xFF"
+      }
+    ],
+    "marker_range_statement": "Report bounds the observed high-bit markers to 0x80-0x8A and explicitly states they are a byte-value census, not proven record semantics.",
+    "header_value_statement": "Report states the three-byte big-endian leading values (379, 358) for the two Sample files and calls it plausibly a data-area length, not a confirmed field.",
+    "verification_status": "Consistent with committed format_preliminary.json; semantics remain hypotheses.",
+    "runtime_evidence": "None. No emulator was used; absence of runtime evidence is explicit."
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "schema": "deskmate-formats/requalification-validation/v1",
+  "campaign": "FP-Q008",
+  "commit": "c563cd00a8e2abdf11084e3ae81fad80c5f35d99",
+  "environment": {
+    "python": "3.13.18",
+    "ruff": "0.17.8",
+    "reuse": "6.3.0",
+    "pytest": "9.2.0",
+    "path": "~/Documents/DeskMate-Lab/environments/deskmate-dev/"
+  },
+  "results": [
+    {
+      "check": "original qualification tests",
+      "command": "python -m pytest .../qualification/deepseek/test_os9_rbf_inventory.py -q",
+      "result": "16 passed",
+      "status": "PASS"
+    },
+    {
+      "check": "producer remediation tests",
+      "command": "python -m pytest .../remediation/particle/test_os9_rbf_remediation.py -q",
+      "result": "26 passed",
+      "status": "PASS"
+    },
+    {
+      "check": "independent requalification tests",
+      "command": "python -m pytest .../requalification/independent-tests/test_independent_requalification.py -q",
+      "result": "18 passed",
+      "status": "PASS"
+    },
+    {
+      "check": "git diff --check",
+      "command": "git diff --check c563cd0",
+      "result": "clean",
+      "status": "PASS"
+    },
+    {
+      "check": "python compileall",
+      "command": "python -m compileall -q <reader> <independent tests>",
+      "result": "ok",
+      "status": "PASS"
+    },
+    {
+      "check": "ruff",
+      "command": "python -m ruff check src tests/portable tools",
+      "result": "All checks passed!",
+      "status": "PASS"
+    },
+    {
+      "check": "repository audit",
+      "command": "python tools/audit_repository.py",
+      "result": "status passed, 5947 source files checked",
+      "status": "PASS"
+    },
+    {
+      "check": "REUSE lint",
+      "command": "python -m reuse lint",
+      "result": "compliant after adding sidecars",
+      "status": "PASS"
+    },
+    {
+      "check": "deployment tests",
+      "command": "python -m unittest discover -s deployment/windows10/tests",
+      "result": "31 tests OK (1 skipped)",
+      "status": "PASS"
+    },
+    {
+      "check": "macOS portable (prior campaigns)",
+      "command": "python -m unittest discover -s tests/portable -v",
+      "result": "FP-Q006 2974/51F/81E/113S; FP-Q007 2974/51F/41E/113S; delta 40 errors attributed to canonical TMPDIR; repo diff is docs-only",
+      "status": "PASS WITH LIMITATIONS"
+    }
+  ],
+  "alpenpod_job": "PENDING_UPDATE"
+}

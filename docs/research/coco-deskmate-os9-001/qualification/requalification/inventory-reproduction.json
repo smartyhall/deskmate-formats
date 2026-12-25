@@ -1,0 +1,72 @@
+{
+  "schema": "deskmate-formats/inventory-reproduction/v1",
+  "campaign": "FP-Q008",
+  "committed_csv": "docs/research/coco-deskmate-os9-001/distribution-media-inventory.csv",
+  "reproduced": {
+    "physical_lines": 80,
+    "header_lines": 1,
+    "data_records": 79,
+    "counts_per_image": {
+      "DESKMATE.DSK": 35,
+      "DSKMATE1.DSK": 22,
+      "DSKMATE2.DSK": 22
+    },
+    "columns": [
+      "image",
+      "path",
+      "fd_lsn",
+      "attributes",
+      "is_directory",
+      "size_bytes",
+      "data_segments"
+    ]
+  },
+  "original_vs_remediated": {
+    "original_commit": "917ee46f5305084a6549318fb6d509b09db5c683",
+    "remediated_commit": "c563cd00a8e2abdf11084e3ae81fad80c5f35d99",
+    "original_data_records": 79,
+    "remediated_data_records": 79,
+    "stable_identity": [
+      "image",
+      "path"
+    ],
+    "identity_sets_identical": true,
+    "non_attribute_differences": 0,
+    "changed_column": [
+      "attributes"
+    ],
+    "conclusion": "80 is the header-inclusive physical line count; 79 is the data-record count. Scope unchanged; only the attributes column was corrected."
+  },
+  "media_identity_reported": {
+    "note": "Vendor media was not reacquired in this campaign; these are the committed values from qualification/deepseek/media_verification.json and are internally consistent with the assignment's previously reported CRC32s.",
+    "DESKMATE.DSK": {
+      "crc32": "b467a8cb",
+      "sha1": "38376b074a40158e606be7a0da7d2c2804dc0d58",
+      "sha256": "a584f55a58f0e9e26dcc7927bb4deb2bdc77f04cb46151afdb3afe3febbf3b7d",
+      "size": 161280
+    },
+    "DSKMATE1.DSK": {
+      "crc32": "c24535a7",
+      "sha1": "96febcb8b9d4a3d2d0a0c0d0a3a7d0e0e4bd1a63",
+      "sha256": "ccb68d4166d58115d2034d600994534ec2b41fa036fb2f8f08d85372674031dd"
+    },
+    "DSKMATE2.DSK": {
+      "crc32": "0af29e0d",
+      "sha256": "ba2a566e1f64300dd167f252fbe148aeff6c492342f742afab4adbec24d305bf"
+    },
+    "crc32_all_match_previously_reported": true
+  },
+  "unexamined_variants": {
+    "count": 2,
+    "status": "Accepted limitation; not reacquired.",
+    "variants": [
+      "DeskMate 3 media variant: Hi-Res Joystick Interface",
+      "DeskMate 3 media variant: 360K OS-9"
+    ]
+  },
+  "attribute_spot_check": {
+    "method": "Independent 8-bit FAP mapping d,s,e,w,r,e,w,r (0x80..0x01) applied to the CSV attributes column.",
+    "cmds_directory_0xBF": "d-ewrewr",
+    "verified": true
+  }
+}
