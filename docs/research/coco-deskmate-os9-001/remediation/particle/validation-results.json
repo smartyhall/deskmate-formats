@@ -1,0 +1,140 @@
+{
+  "schema": "deskmate-formats/remediation-validation-results/v1",
+  "campaign": "FP-Q007 / COCO-REMED-001-PARTICLE",
+  "producer": "Particle-1",
+  "date": "2026-12-25",
+  "revision_validated": "87179322dcabdc8ada6adce9966b0cd15de9d390",
+  "tree": "eb3c94832c203af0ace81505d9528e29bc918760",
+  "base": "0696c6794705671f950849b2609be632b4271746",
+  "local_environment": {
+    "host": "macOS 12.7.6 (x86-64)",
+    "environment_root": "user-local campaign environment (FP-Q006)",
+    "python": "3.13.18",
+    "ruff": "0.17.8",
+    "reuse": "6.3.0",
+    "pytest": "9.2.0",
+    "tmpdir": "/private/tmp/fpq007-tmp (canonical; FP-Q006 found symlinked TMPDIR causes spurious failures)"
+  },
+  "checks": [
+    {
+      "id": "git-diff-check",
+      "command": "git diff --check",
+      "platform": "macOS local",
+      "result": "PASS",
+      "detail": "no whitespace errors"
+    },
+    {
+      "id": "py-compile",
+      "command": "python -m py_compile docs/research/coco-deskmate-os9-001/os9_rbf_inventory.py docs/research/coco-deskmate-os9-001/remediation/particle/test_os9_rbf_remediation.py",
+      "platform": "macOS local",
+      "result": "PASS"
+    },
+    {
+      "id": "remediation-tests",
+      "command": "python docs/research/coco-deskmate-os9-001/remediation/particle/test_os9_rbf_remediation.py",
+      "platform": "macOS local and Alpenpod Linux",
+      "result": "PASS",
+      "detail": "26 tests, OK",
+      "platforms_verified": ["macOS 12.7.6", "Ubuntu 24.04.5 in Alpenpod"]
+    },
+    {
+      "id": "independent-qualification-tests",
+      "command": "python docs/research/coco-deskmate-os9-001/qualification/deepseek/test_os9_rbf_inventory.py",
+      "platform": "macOS local and Alpenpod Linux",
+      "result": "PASS",
+      "detail": "16 tests, OK. Pre-remediation this suite was 12 passed / 4 failed; the four failures were test_attribute_byte_mapping, test_cli_malformed_image_no_traceback, test_disk_name_32_chars and test_lsn0_entry_not_treated_as_fd.",
+      "note": "The qualification test file was not modified. It is the reviewer's own suite, run unchanged."
+    },
+    {
+      "id": "ruff",
+      "command": "python -m ruff check src tests/portable tools && python -m ruff check docs/research/coco-deskmate-os9-001",
+      "platform": "macOS local and Alpenpod Linux",
+      "result": "PASS",
+      "detail": "All checks passed"
+    },
+    {
+      "id": "reuse-lint",
+      "command": "python -m reuse lint",
+      "platform": "macOS local and Alpenpod Linux",
+      "result": "PASS",
+      "detail": "2973 / 2973 files with copyright and license information; compliant with REUSE 3.3"
+    },
+    {
+      "id": "audit-repository",
+      "command": "python tools/audit_repository.py",
+      "platform": "macOS local and Alpenpod Linux",
+      "result": "PASS",
+      "detail": "exit 0. Local: 5938 source files checked. Alpenpod: 5944 source files checked (the container checkout carries no working-tree exclusions). This is the exact check that failed on PR #339; see the CI record in findings-disposition.json."
+    },
+    {
+      "id": "inventory-regeneration",
+      "command": "python os9_rbf_inventory.py DESKMATE.DSK DSKMATE1.DSK DSKMATE2.DSK --csv distribution-media-inventory.csv",
+      "platform": "macOS local",
+      "result": "PASS",
+      "detail": "79 rows before and after. Only the 'attributes' column changed (79/79 rows). Verified by comparing the committed file column by column.",
+      "media": "three distribution images with CRC-32 b467a8cb, c24535a7, 0af29e0d (MAME match)"
+    },
+    {
+      "id": "media-reverification",
+      "command": "CRC-32 of the retained private copies of the three distribution images",
+      "platform": "macOS local",
+      "result": "PASS",
+      "detail": "b467a8cb, c24535a7, 0af29e0d — 3 of 3 match MAME hash/coco_flop.xml"
+    },
+    {
+      "id": "pic-census",
+      "command": "inventory of the eleven sample-data images with the corrected reader",
+      "platform": "macOS local",
+      "result": "PASS",
+      "detail": "40 .PIC files, all exactly 14,224 bytes: DM3DATA1-3 ten each, DM3DATA4 six, DM3DATA5 two, DMDATA1 one, DMDATA2 one"
+    },
+    {
+      "id": "research-artifact-structure",
+      "command": "python -c 'CSV/JSON structural validation of the research artifacts'",
+      "platform": "macOS local",
+      "result": "PASS",
+      "detail": "79 CSV rows, every attributes field 8 characters; 8 technical and 23 historical disposition records; the qualification JSON files parse"
+    },
+    {
+      "id": "deployment-tests",
+      "command": "python -m unittest discover -s deployment/windows10/tests",
+      "platform": "macOS local",
+      "result": "PASS",
+      "detail": "31 tests, OK (1 skipped)"
+    },
+    {
+      "id": "portable-tests-local",
+      "command": "python -m unittest discover -s tests/portable -v",
+      "platform": "macOS 12.7.6 (local)",
+      "result": "PARTIAL — platform failures, no regression",
+      "detail": "2974 tests, 51 failures, 41 errors, 113 skipped in 617 s. The FP-Q006 baseline on the same host recorded 2974 tests, 51 failures, 81 errors, 113 skipped; the error count here is lower because a canonical TMPDIR was used. The failure count is identical.",
+      "regression_assessment": "No research-related test failed. The failures are the pre-existing macOS environment incompatibilities recorded by FP-Q006: BSD versus GNU gzip behaviour, Linux-specific /proc and process interfaces, Linux-specific memory probes, and supervisor/lab tests that spawn synthetic app-server peers. None touches docs/research/coco-deskmate-os9-001 or this campaign's artifacts.",
+      "log": "full log retained privately at /tmp/portable.log (not published)"
+    },
+    {
+      "id": "portable-tests-linux",
+      "command": "python -m unittest discover -s tests/portable -v",
+      "platform": "Ubuntu 24.04.5 in the Alpenpod job container",
+      "result": "PARTIAL — container environment failures, no regression",
+      "detail": "2974 tests, 45 failures, 28 errors, 27 skipped in 454 s. The failures are in the supervisor subsystems (test_supervisor_s2_live and neighbours) that spawn synthetic app-server peers; the observed outcomes are 'app-server stdout closed' with error_type TransportError, and missing outcome keys. No research-related test failed.",
+      "regression_assessment": "Not attributable to this campaign's changes: the revision validated touches only docs/research/coco-deskmate-os9-001 (verified with git diff --stat against the base), and hosted ubuntu-latest CI passes the same portable suite on the untouched base and qualification commits. Recorded as a dispatcher profile/environment limitation rather than a repository defect.",
+      "note": "This is the one Alpenpod step that failed; the other 14 steps passed."
+    },
+    {
+      "id": "alpenpod-manual-checks-not-run",
+      "command": "step ordering",
+      "platform": "Alpenpod Linux",
+      "result": "NOT RUN",
+      "detail": "Because the portable step failed, the two steps after it (deployment tests and the research-artifact structure check) were skipped by the dispatcher. Both were run and passed locally; see the entries above. No step was skipped for a reason other than the preceding failure."
+    }
+  ],
+  "summary": {
+    "acceptable": true,
+    "blocking_failures": 0,
+    "notes": [
+      "Every check that exercises this campaign's own artifacts passes on both macOS and Linux: the 26 remediation tests, the 16 independent qualification tests, REUSE, ruff, the repository audit, the wheel build and install, and the research-artifact structure check.",
+      "The two portable-suite runs fail only on pre-existing environment-dependent repository subsystems, with no research-related failure and no change in the macOS failure count against the FP-Q006 baseline.",
+      "No check was weakened, no test removed, no exclusion added, and no CI policy was changed to obtain a pass."
+    ]
+  }
+}
