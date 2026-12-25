@@ -1,0 +1,105 @@
+{
+  "files": {
+    "DESKMATE.DSK": {
+      "crc32": "b467a8cb",
+      "sha1": "38376b074a40158e606be7a0da7d2c2804dc0d58",
+      "sha256": "a584f55a58f0e9e26dcc7927bb4deb2bdc77f04cb46151afdb3afe3febbf3b7d",
+      "size": 161280
+    },
+    "DM3DATA1.DSK": {
+      "crc32": "d92d7bfe",
+      "sha1": "2530ef0d466ac7d8839030fd085a75ef021c41a6",
+      "sha256": "5c0a3154cb66a1a686cc20cf9736b79df3052949373b33bbbf26420b189921ad",
+      "size": 161280
+    },
+    "DM3DATA2.DSK": {
+      "crc32": "08eae6d4",
+      "sha1": "577855f08005cda1ffbc5357cc81af34ede9feb4",
+      "sha256": "20676c36474a59162fbcf14a79a404428ccc039abf5040bacab39946929bd39a",
+      "size": 161280
+    },
+    "DM3DATA3.DSK": {
+      "crc32": "7434dbce",
+      "sha1": "4aa9d10f7a5b84cf024b945dfccfe8973c07c890",
+      "sha256": "863ae169166ebc1d656a5768fef68c19bad9af04463b7f3b3f15e241ec9a9630",
+      "size": 161280
+    },
+    "DM3DATA4.DSK": {
+      "crc32": "f9bc85f4",
+      "sha1": "aef174ca9e83b48a1a8db312d2b443a80821b6d7",
+      "sha256": "555ecf6ddea1340002af4dfca0872a8b9c385ca5fa0221f6a2c8bc6032d0484c",
+      "size": 161280
+    },
+    "DM3DATA5.DSK": {
+      "crc32": "a7336355",
+      "sha1": "bce7bddfecfdb5cbdce39f90d38c552f623c68e1",
+      "sha256": "51f78e704d4e632cee9cce29551fb99ed89261548524587073ae21a056f9ed00",
+      "size": 161280
+    },
+    "DM3DATA6.DSK": {
+      "crc32": "1853f686",
+      "sha1": "59793b220f5c2adb38594083bbc57ff935521fbe",
+      "sha256": "de9d14b6b492ccbc8fcf6b84cda125c1b0c9dca85839712bd7994ce1c2b521bc",
+      "size": 161280
+    },
+    "DM3DATA7.DSK": {
+      "crc32": "463a22ec",
+      "sha1": "ed936bd31def0b0ff83be7aea30c4a0554912639",
+      "sha256": "6b8789fad9a2a6af15097c895b856a529a2f152585a926e0c10dd8783b9764eb",
+      "size": 161280
+    },
+    "DM3DATA8.DSK": {
+      "crc32": "d94fa80c",
+      "sha1": "05e96b937003d226008a5f10c479d67926770f7b",
+      "sha256": "1f7cd23c7629bfa1e7365b709469585760dbc764523af62f234c47313609442b",
+      "size": 161280
+    },
+    "DM3DATA9.DSK": {
+      "crc32": "811ffea8",
+      "sha1": "f6b20f0980339b0357122415466d78fc7a3ed19d",
+      "sha256": "ecdb47e7ecda549a8db902e56756f1c2e2bd2bf989bcade1e2269f15f0e64b10",
+      "size": 161280
+    },
+    "DMDATA1.DSK": {
+      "crc32": "19320d33",
+      "sha1": "bce1dff71d278c151b008dc2947dab4290a13be7",
+      "sha256": "46cf90365f6bd562f5ffb6c0523d86861734e8bf568c010da5651a7d86b38987",
+      "size": 161280
+    },
+    "DMDATA2.DSK": {
+      "crc32": "9b9c0ff3",
+      "sha1": "2c2417d6d1d80d4d943d4724e66e5127c9ff1dbe",
+      "sha256": "a021fb42f6fd85c1f615b4a18d3e8621915226082464616c56e4c8f204b506e9",
+      "size": 161280
+    },
+    "DMDATA3.DSK": {
+      "crc32": "70fdc82f",
+      "sha1": "f02b8b28f64fa3cc25efa69e3105ef85e306c02d",
+      "sha256": "077e59a48df9a056e936e72db3dfa7a9ffc70afb093b49833ce719312e05d5d0",
+      "size": 161280
+    },
+    "DMDATA4.DSK": {
+      "crc32": "9b7d1e69",
+      "sha1": "7c1614030c4ed34418f6d6aa13d8e32b0c5f1ff2",
+      "sha256": "2a1a2c32622ab12c13e0d3ad69c35c5a07d3fb2c5ce202defbef172bc8e7c13e",
+      "size": 161280
+    },
+    "DSKMATE1.DSK": {
+      "crc32": "c24535a7",
+      "sha1": "c0a294af0bb594f3af52163b70aef5d313d0b0fb",
+      "sha256": "ccb68d4166d58115d2034d600994534ec2b41fa036fb2f8f08d85372674031dd",
+      "size": 161280
+    },
+    "DSKMATE2.DSK": {
+      "crc32": "0af29e0d",
+      "sha1": "934d1d0a3664dbb21da3682a805a067ac07b1530",
+      "sha256": "ba2a566e1f64300dd167f252fbe148aeff6c492342f742afab4adbec24d305bf",
+      "size": 161280
+    }
+  },
+  "mame_match": {
+    "DESKMATE.DSK": "MATCH",
+    "DSKMATE1.DSK": "MATCH",
+    "DSKMATE2.DSK": "MATCH"
+  }
+}
