@@ -18,6 +18,37 @@ Evidence classes used throughout:
 - **[I]** inference drawn here, not directly witnessed.
 - **[?]** competing or unverified claim.
 
+## Revision status
+
+The original text of this report was qualified twice, independently, at
+immutable commit `917ee46f5305084a6549318fb6d509b09db5c683`:
+
+- technical qualification — `COCO-QUAL-001-DEEPSEEK`, PR #339
+  (`qualification/deepseek/`);
+- historical and documentary qualification — `COCO-QUAL-003-DEEPSEEK`, PR #340
+  (`qualification/deepseek-historical/`).
+
+This revision applies the corrections those qualifications identified. The
+findings, their dispositions and the validation performed are recorded in
+[`remediation/particle/`](remediation/particle/remediation-report.md). The
+qualification artifacts themselves are unmodified and remain the independent
+record; nothing in this revision alters or endorses them.
+
+Changed in this revision: `.PIC` sample counts and their scope (§1, §7.2); the
+`.FIL` marker range and its limits (§1, §7.2); the printer baud-rate wording,
+now presented as three distinct source claims rather than one range (§2.3,
+§4.1); the 1985 loading sequence and the 1985 manual's equipment wording,
+which are now read from rendered manual pages rather than left as inference
+(§3, §4.1); removal of the unsupported intensifier "strongly recommended" in
+favour of the manual's own word (§3, §4.2); and the accompanying change to the
+`attributes` column of `distribution-media-inventory.csv`, which follows the
+correction of the OS-9 attribute-byte rendering in `os9_rbf_inventory.py`.
+
+The reader's scope changed in the same revision: it now states and enforces a
+single media profile (raw, 256-byte-sector OS-9 RBF) and reports malformed or
+truncated input as a diagnostic with a nonzero exit status instead of an
+uncaught traceback.
+
 ## 1. Executive summary
 
 Two DeskMate products exist for the Color Computer lineage, and both are
@@ -45,10 +76,14 @@ Findings established in this session:
    `OS-9 LEVEL ONE VR. 02.00.00` and a flat `/CMDS` directory of
    `DM*` modules plus `STARTUP` and `CONFIG.RES` [V].
 5. **Data files are OS-9 files distinguished by extension** (`.DOC` text,
-   `.PIC` paint, `.FIL` filer) [V]. Every `.PIC` file seen is exactly
-   14,224 bytes [V]; every `.FIL` file examined shows a `0x81…0x83` field
-   marker scheme terminated by `0xFF` [V]. These are the strongest leads for
-   format work, and the reason for the recommended next assignment.
+   `.PIC` paint, `.FIL` filer) [V]. Every `.PIC` file on the vendor
+   sample-data disks examined — 40 files: 38 across the 1987 data disks and 2
+   across the 1985 data disks — is exactly 14,224 bytes [V]. The three `.FIL`
+   files examined carry a high-bit field-marker scheme of `0x80…0x8A`
+   terminated by `0xFF` [V]. These are the strongest leads for format work,
+   and the reason for the recommended next assignment. Both are **structural
+   observations, not a decoded format**: no `.PIC` internal layout and no
+   `.FIL` marker semantics have been established.
 6. **Emulator candidates** are MAME (`coco`, `coco3`, `coco3h`, `coco3p`) and
    XRoar. XRoar is the more automation-friendly option on this host
    (`-type` scripted keyboard input, GDB target, traps, snapshots, scriptable
@@ -106,11 +141,62 @@ date on the product.
 
 Documented differences from DeskMate 1.0 [V]: a two-disk set with Ledger on
 disk 1; 40/80-column display switching in Text, Ledger and Telecom; XMODEM in
-addition to XON/XOFF; printer rates 300–9600 baud instead of 600/1200; a trash
-can icon; the `@` key replaced by `ALT` and `CLEAR` replaced by `CTRL`;
-Index Cards renamed Filer, with automatic conversion of Index Card files.
+addition to XON/XOFF; a trash can icon; the `@` key replaced by `ALT` and
+`CLEAR` replaced by `CTRL`; Index Cards renamed Filer, with automatic
+conversion of Index Card files.
 
-### 2.4 Outer boundaries
+**Printer speed requires care, because the sources do not agree.** They
+answer three different questions and are recorded separately rather than
+reconciled into one range:
+
+- **DeskMate 1.0, 1986 magazine review** [V]: "the user can only select two
+  printer Baud rates — 600 or 1200", given by a reviewer with an Okidata 92
+  who found the restriction a complaint. This is a *ceiling on choices*, not a
+  specification of supported devices.
+- **DeskMate 3, 1987 magazine review** [V]: "under the printer configuration
+  function you can now set the printer for between 300 and 9600 baud (with
+  DeskMate 1.0 you could only choose 600 or 1200 baud)", which the same
+  review attributes to "a feature of OS-9 Level II". This is a *range as a
+  reviewer expressed it*.
+- **DeskMate 3 manual, printer configuration page** [V]: "DeskMate can use
+  600, 1200, 2400, 4800, or 9600 baud rate settings" — an *enumerated list of
+  the settings the program offers*, and one that does **not** include 300.
+
+The manual's enumeration and the review's range therefore differ at the low
+end (600 versus 300), and neither is arithmetically wrong: one lists the
+selectable settings, the other summarises them loosely. The manual is the
+product's own specification and is the stronger authority for what the
+program offers; the reviewer's figure is retained as a contemporary claim
+rather than corrected away. Separately, the *Telecom* baud rate is an
+explicitly open setting in the manual ("Set the Baud Rate to the transmission
+speed that your service uses"), constrained by the modem or RS-232 device in
+use, and is not the same setting as the printer rate.
+
+Nothing here resolves which speeds a particular printer supported: the manual
+refers the reader to "the owner's manual for your printer".
+
+### 2.4 What a date in this report means
+
+Several distinct facts are easy to conflate, so each is labelled separately
+and none is inferred from another:
+
+| Kind of date | DeskMate 1.0 (26-3259) | DeskMate 3 (26-3262) |
+| --- | --- | --- |
+| Product introduction | "In the fall of 1985, Tandy introduced DeskMate" [V, 1987 retrospective] | — |
+| Announcement | a *Rainbow* review and a Radio Shack advertisement, April 1986 [V] | — |
+| Commercial availability | April 1986 review lists it "available in Radio Shack stores nationwide" [V] | "In December of 1986, DeskMate 3 … became available" [V, 1987 retrospective] |
+| Manual publication | 1985 manual (image-only scan, otherwise undated in the parts read) [V] | 1987 printing [V] |
+| Copyright date | not read from the manual [—] | not read from the manual [—] |
+| Catalogue year | MAME software list gives 1985 [V, community catalogue] | MAME software list gives 1987 [V, community catalogue] |
+| Media revision | `DESKMATE.DSK`, CRC-32 `b467a8cb` [V] | `DSKMATE1.DSK` / `DSKMATE2.DSK`, CRC-32 `c24535a7` / `0af29e0d` [V] |
+
+The December 1986 availability statement and the 1987 printing are therefore
+not competing dates; they answer different questions. No primary Tandy
+document stating an introduction or availability date was read here, so the
+1986 date remains a contemporary magazine's claim [V as a quotation, not as a
+verified Tandy statement].
+
+### 2.5 Outer boundaries
 
 The Color Computer line is not the only non-x86 lineage: the 1994 community
 program register cited by the repository also names a Model IV DeskMate [V].
@@ -128,9 +214,9 @@ correction of emphasis to the existing registry note.
 | Documented date | 1985; "fall of 1985" [V] | Dec 1986 availability [?]; 1987 printing [V] |
 | Machines | CoCo 1/2 (MAME `compatibility` = `COCO,COCO3`) [V] | CoCo 3 only (`COCO3`) [V]; a retrospective notes DeskMate 1.0 also runs on the CoCo 3 [V] |
 | Minimum RAM | 64K [V, review + MAME comment] | 128K [V, manual] |
-| Drives | one (second recommended) [V] | one; two strongly recommended [V] |
+| Drives | one (second recommended) [V] | one; a second drive "recommended" [V] |
 | Operating system | OS-9 Level One, bundled enough to run [V] | OS-9 Level Two, on disk 1 [V] |
-| Boot sequence | not directly verified [I] | Disk Extended Colour BASIC 2.1, type `DOS`, OS-9 copyright screen, DeskMate title screen [V] |
+| Boot sequence | `DOS` from Disk Extended Color BASIC, then OS-9 copyright message, DeskMate title screen, date and time prompt [V, 1985 manual p. 5] | Disk Extended Colour BASIC 2.1, type `DOS`, OS-9 copyright screen, DeskMate title screen [V] |
 | Modules | `/CMDS/DMmenu`, `DMapps`, `DMcaln`, `DMcards`, `DMledger`, `DMpaint`, `DMterm`, `DMTEXT`, `DMalt`, `DMdrv`, `DMprn`, `DMcal`, `DMtim`, `DMdsp`, `DMopt`, `DMhelp`, `DMdskini`, `DMbackup` + `.hlp` [V] | `/cmds/{DESK,DMMENU,DMALT,DMLEDGER,DMCALN,DMCARDS,DMPAINT,DMTERM,DMTEXT,SHELL,AUTOEX,DMAPPS,ACCDATA,DMHELP,DMDSKINI,DMBACKUP,FORMAT,RENAME,DMTIM,DMload}` [V] |
 | Sample data on media | `Sample.FIL` [V] | `Sample.fil` (disk 2) [V] |
 | Media images verified | 1 image, CRC-32 `b467a8cb` [V] | 2 images, CRC-32 `c24535a7`, `0af29e0d` [V] |
@@ -138,7 +224,10 @@ correction of emphasis to the existing registry note.
 
 The matrix is deliberately sparse in the DeskMate 1.0 row: its printed manual
 is held as an image-only scan with no text layer (see §13), so its own
-requirement statements were not read directly.
+requirement statements were not read directly. Individual pages of that scan
+were later rendered and read (see §4.1); the RAM and drive figures in the
+DeskMate 1.0 row still rest on the 1986 review and the MAME software-list
+comment, because no page consulted states them.
 
 ## 4. Operating system and hardware requirements
 
@@ -158,9 +247,34 @@ requirement statements were not read directly.
 - Input: joystick or mouse; cursor keys also work.
 - Telecom needs an RS-232 Program Pak (not the built-in RS-232 port), hence a
   Multi-Pak Interface, hence a modem.
-- Printer: 600 or 1200 baud only; Radio Shack graphics printers named for
-  Paint; no non-Tandy printer configuration.
+- Printer: 600 or 1200 baud only [V, 1986 review]; Radio Shack graphics
+  printers named for Paint; no non-Tandy printer configuration.
 - DeskMate 1.0 is not copy-protected [V].
+
+**What the 1985 printed manual itself establishes.** The 1985 manual is an
+image-only scan, but individual pages were rendered and read during the
+qualification and again during this remediation (2026-12-25). Those pages
+[V, 1985 manual p. 5] establish the loading sequence
+and the equipment wording below, and nothing more:
+
+- "Connect any 'optional' equipment you're using, such as a mouse, joystick,
+  or printer, to the computer." The manual therefore treats mouse, joystick
+  and printer as optional, and points to Chapter 18, "Telecom", for
+  "information on setting up necessary communications equipment".
+- Loading: "Place the DeskMate diskette in Drive 0, and close the drive door.
+  Type `DOS` [ENTER]. If you have Disk Extended Basic, see Appendix G. In a
+  few seconds, you'll see the OS-9 copyright message, followed by DeskMate's
+  title screen, and then a date and time prompt." The manual's Appendix G is
+  headed "Starting OS-9 from BASIC" (p. 174) — the same bootstrap role as
+  Appendix F in the DeskMate 3 manual.
+- The same page assumes a machine that displays `Disk Extended Color BASIC
+  v.r. / Copyright (C) 19xx by Tandy / Under License from Microsoft`, and
+  offers a reset-button retry rather than a hardware checklist.
+- **Not established from the manual:** no page consulted states a RAM figure,
+  a required number of disk drives, or a monitor requirement. The 64K and
+  single-drive figures for DeskMate 1.0 therefore remain sourced to the 1986
+  review and the MAME software-list comment, and are *not* upgraded to direct
+  manual verification.
 
 ### 4.2 DeskMate 3, 1987 [V]
 
@@ -170,9 +284,17 @@ From the manual's "To use DeskMate, you need":
 - "Color Monitor or Standard TV set (color recommended)"; the 80-column
   option is unavailable on a TV set and requires a color monitor.
 
+The manual's own wording is "recommended", not "strongly recommended"; the
+second drive appears both in that requirement sentence and again under "To
+add to DeskMate's versatility, you can add"; the manual goes on to describe the
+single-drive swap procedure, so the second drive is an option rather than a
+requirement. (An earlier draft of this report wrote "strongly recommended";
+the qualifier was editorial and has been removed.)
+
 Optional: joystick or mouse, second disk drive, any printer with a serial
-port (daisy-wheel printers cannot print Paint pictures). Telecom additionally
-requires a standard modem, an RS-232 Program Pak, and a Multi-Pak Interface.
+port ("You cannot use a Daisy Wheel printer for printing pictures you create
+with the Paint application"). Telecom additionally requires a standard modem,
+an RS-232 Program Pak, and a Multi-Pak Interface.
 
 Disk Extended Colour BASIC 2.1 is required to type `DOS`; Appendix F of the
 manual supplies a BASIC bootstrap for machines without it, and Appendix B is
@@ -298,7 +420,7 @@ Access date for all online items: 2026-12-23 (local; 2026-12-24 UTC).
     Kenneth Udut, 20-SEP-1994.
     `http://ftp.oldskool.org/pub/tvdog/tandy1000/deskmate/dm_progs.txt`
     Covers only the x86/Model 4 lineage. Its CoCo relevance is the admission
-    quoted in §2.4.
+    quoted in §2.5.
 12. **NitrOS-9 ToolShed** (`os9`, `decb`, `rma`, `rlink`, `rdump`).
     `https://github.com/nitros9project/toolshed`, manual at
     `https://toolshed.sourceforge.net/ToolShed.html`. `os9` reads OS-9 RBF
@@ -364,16 +486,27 @@ extracted inventory is committed as
    in-file header) is not established. OS-9 offers per-file attribute bits
    and a data-permission byte, which the observed
    `-sewpr`/`---wp-` differences hint at but do not prove.
-3. **All `.PIC` files are the same size. [V]** Seven Paint files on a 1987
-   sample data disk and one on a 1985 sample disk are each exactly 14,224
-   bytes, including files clearly depicting different pictures. A fixed-size
+3. **All `.PIC` files are the same size. [V]** Every Paint file on the
+   vendor sample-data disks is exactly 14,224 bytes: **40 files in total, 38
+   across the 1987 data disks and 2 across the 1985 data disks**. Per-disk
+   counts are `DM3DATA1`–`DM3DATA3` 10 each, `DM3DATA4` 6, `DM3DATA5` 2, and
+   `DMDATA1`/`DMDATA2` 1 each; the remaining data disks carry none.
+   **Sample scope:** this is a count over those eleven sample-data images,
+   not over the distribution images (which contain no `.PIC` files) and not
+   over any `.PIC` file that may exist elsewhere; it is also not a claim
+   about all `.PIC` files that DeskMate could ever have written. A fixed-size
    record implies no per-file header of variable length; a fixed 14,224 =
    0x3790 does not equal any obvious CoCo 3 screen size (256×192 at 2bpp is
    12,288; 320×200 at 4bpp is 32,000). **[I]** 14,224 may be an image area
    plus a fixed trailer: the final ~90 bytes of two different pictures are
-   byte-identical, while the preceding data differs. Whether that trailer is
-   palette data, a pattern set, or a defect in my reading is unresolved. This
-   is the single most tractable next experiment (see §12).
+   byte-identical, while the preceding data differs. Across the wider sample
+   there is *no* common suffix shared by all pictures — long shared suffixes
+   occur in subsets (for example `DMDATA1/colors.PIC` and
+   `DMDATA2/recogniz.PIC` share a 480-byte tail, and most pairs share at
+   least 64 bytes), so the "~90 bytes" figure describes a subset, not a
+   constant. Whether that trailer is palette data, a pattern set, or a defect
+   in my reading is unresolved. This is the single most tractable next
+   experiment (see §12).
 4. **`.FIL` files show an explicit field-marker scheme. [V]** In the 1987
    `Sample.fil` the bytes read
    `00 01 7b | 81 "Cunningham" 82 "Andrea" 83 "May 17" ff | 81 "Davis" … ff`.
@@ -385,6 +518,20 @@ extracted inventory is committed as
    DeskMate Filer/address-book work already in this repository — a concrete
    cross-lineage comparison, and a candidate answer to the "Index Card files
    are converted automatically" claim in the 1987 retrospective.
+
+   **Bound the claim in two directions.** First, `0x81`–`0x83` is not the
+   whole marker range: `CCclub.FIL` on the 1985 data disks contains the
+   high-bit field markers `0x80`, `0x81`, `0x82`, `0x83`, `0x84`, `0x85`,
+   `0x86`, `0x88` and `0x8A`, so any general rule must allow markers beyond
+   the three birthday-card fields of the Sample files [V]. Second, that
+   wider range is a *byte-value census*, not a proven marker structure: the
+   same files also contain high bytes well outside it (`0x98`, `0xA4`,
+   `0xBC`, …), and nothing in this campaign distinguishes a marker byte from
+   a data byte with the same value. The three `.FIL` files examined all open
+   with a three-byte big-endian value — `00 01 7b` (379) in the 1987
+   `Sample.fil`, `00 01 66` (358) in the 1985 `Sample.FIL` — which is
+   plausibly a data-area length and is **not** a confirmed field. The marker
+   semantics therefore remain a hypothesis.
 5. **Programs are OS-9 modules. [I]** The `DM*` files are 0.4–23 KB with OS-9
    attributes and are invoked by name; they are almost certainly OS-9
    executable modules with a module header and (for the larger ones) a
@@ -721,3 +868,25 @@ manual, four disk archives (16 images) and a PDF text extractor.
   only text, CSV and one original script.
 - **Not verified:** any emulator run; the repository's `audit_repository.py`
   and `reuse lint` checks; the two uninspected DeskMate 3 variants.
+
+### 15.1 Verification of the revision described above
+
+Re-checked while applying the qualifications (2026-12-25), against the local
+copies of the same public media:
+
+- the three distribution images were re-hashed and again match the MAME
+  `coco_flop.xml` CRC-32 values (`b467a8cb`, `c24535a7`, `0af29e0d`);
+- the `.PIC` census in §7.2(3) was re-derived from the eleven sample-data
+  images with the corrected reader: 38 files on the 1987 disks, 2 on the 1985
+  disks, all 14,224 bytes;
+- the `.FIL` contents in §7.2(4) were extracted again and compared byte for
+  byte with the quoted records;
+- the 1985 manual pages quoted in §4.1 were re-rendered and read directly;
+- `distribution-media-inventory.csv` was regenerated from the three images
+  and differs from the committed version in the `attributes` column only.
+- The independent qualification test suite in
+  `qualification/deepseek/test_os9_rbf_inventory.py` now passes in full, as do
+  the remediation tests in `remediation/particle/`.
+
+Still not verified: any emulator run, and the two uninspected DeskMate 3 media
+variants.

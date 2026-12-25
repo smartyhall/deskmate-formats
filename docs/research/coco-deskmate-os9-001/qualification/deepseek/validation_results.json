@@ -12,7 +12,7 @@
     {
       "name": "repository identity and producer commit",
       "status": "PASS",
-      "detail": "toplevel=/Users/michaelhall/Documents/GitHub; origin=https://github.com/smartyhall/deskmate-formats.git; producer 917ee46 exists and is HEAD of research/coco-recon-001-freepi"
+      "detail": "toplevel=<REPOSITORY>; origin=https://github.com/smartyhall/deskmate-formats.git; producer 917ee46 exists and is HEAD of research/coco-recon-001-freepi"
     },
     {
       "name": "git diff --check (producer baseline..producer)",
