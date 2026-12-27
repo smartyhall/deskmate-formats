@@ -77,3 +77,42 @@ research code it exercises are identical to the immutable remediation commit.
 ## 3. Job record
 
 (Updated after submission — see `validation-results.json`.)
+
+### Job job-20261225-coco-requal-001-deepseek-b1 — result
+
+Submitted: 2026-12-27T07:36:51Z. State: **failed** at `portable`
+(`failure_reason: step_failed`), elapsed 414 s, 17 passed / 1 failed / 0 skipped.
+
+| Step | Result |
+| --- | --- |
+| identity | passed |
+| qualification-scope (diff vs c563cd0 = 28 qualification-only files) | passed |
+| installed-environment | passed |
+| install-tools | passed |
+| git-diff-check | passed |
+| compile | passed |
+| focused-remediation-tests | passed (26) |
+| independent-qualification-tests | passed (16) |
+| independent-requalification-tests | passed (18) |
+| reuse | passed |
+| ruff | passed |
+| audit | passed |
+| build | passed |
+| install-wheel | passed |
+| check-install | passed |
+| deployment | passed (31, 1 skipped) |
+| research-structure | passed (json=6 csv=12) |
+| portable | **failed** (2 F / 28 E / 121 S, ran 2954) |
+
+The `qualification-scope` step confirmed the only difference from the immutable
+remediation commit `c563cd0` is the 28 added requalification files, all under
+`qualification/requalification/`. The reader/research code is unchanged.
+
+The portable step again failed in unchanged supervisor test modules (28
+errors, matching the FP-Q007 container 28 errors). This bounded job omitted the
+optional-dependency install step, so its failure count differs from FP-Q007's
+container run; the failure remains an environment limitation, not a regression.
+
+Evidence retained: `~/Documents/DeskMate-Lab/FP-Q008/logs/alpenpod-b1.log`,
+`~/Documents/DeskMate-Lab/FP-Q008/alpenpod/job-b1-export.tar.gz` not fetched
+(host streamed results/logs).
