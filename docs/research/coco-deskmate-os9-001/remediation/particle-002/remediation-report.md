@@ -346,15 +346,51 @@ normal Linux environment, and it does not claim that the tests pass elsewhere.
 
 ### 12.4 Candidate job result
 
+Alpenpod jobs `job-20261227-coco-remed-002-particle-a2` (revision
+`a5d3c5c`) and `job-20261227-coco-remed-002-particle-c1` (revision
+`5299b4f`), profile `deskmate-formats`, profile hash
+`3a15c6cdc304c5d82c206412e56a8c6d9065a69fb56fe5a31564a475c8cb30b9`:
+
 | Field | Value |
 | --- | --- |
-| Job | see §12.5 |
-| Profile | `deskmate-formats` |
-| Steps passed | identity, install-tools 3.13 and 3.14, git diff --check, REUSE lint, ruff, repository audit, wheel build, installed-wheel checks, all four CoCo suites, JSON/CSV structure, deployment tests, reference-page check |
-| Focused CoCo suites in the container | 16 + 26 + 18 + 39; the preservation-safety suite reports 38 passed and 1 skipped (the case-only filesystem probe is genuinely unavailable on a case-sensitive Linux filesystem) |
-| Failed step | `portable-313` — the pre-existing 74 identities of §12.2 |
+| Steps passed | identity, install-tools on 3.13 and 3.14, `git diff --check`, REUSE lint, ruff (repository and research), repository audit, wheel build, installed-wheel checks, all four CoCo suites, JSON/CSV structure, deployment tests, reference-page check |
+| Focused CoCo suites in the container | 16 + 26 + 18 passed; the preservation-safety suite reports 38 passed and **1 skipped** — the case-only filesystem probe is genuinely unavailable on a case-sensitive Linux filesystem, and the test says so |
+| Failed step | `portable-313` — the pre-existing identities of §12.2 |
+| Portable totals (a2, revision `a5d3c5c`) | 2974 tests, 46 failures, 28 errors, 27 skipped |
+| Portable totals (c1, revision `5299b4f`) | 2974 tests, **47** failures, 28 errors, 27 skipped |
 
-### 12.5 Receipt
+The one-identity difference between a2 and c1 is a **timing flake in an
+unrelated repository test**, not a campaign failure:
 
-See the appended receipt block below for the job id, the exact revision and
-the profile hash.
+    FAIL: test_lab_concurrency.ConcurrencyCase
+      .test_non_atomic_check_then_create_lets_several_controllers_win
+    AssertionError: 1 not greater than 1 :
+      the defective check-then-create did not exhibit its race
+
+That test deliberately exercises a 0.08 s check-then-create window and
+asserts that more than one process wins; under the container's 2-CPU
+contention it does not always reproduce. The same fixture lies outside the
+CoCo research and its result varies between two runs of the same revision
+content, so it is recorded as a flake rather than as a defect.
+
+**Receipt validation.** The job's `revision_tested` equals the
+`revision_requested` equals the candidate commit exactly, and the profile
+hash above is the `deskmate-formats` profile that ran. The receipt itself
+(per-test identities, full step logs) is retained in the private campaign
+workspace and summarised in the pull-request handoff; it is not committed,
+because the logs contain absolute container paths and fixture detail.
+
+The accepted `alpenpod` client's `receipt` sub-command is not installed on
+this host; the equivalent fields were read from the host's
+`alpenpod-host status`/`jobs` records for the same job ids. The host also
+reported `source_repository_identity: null` for both jobs, so the normalized
+repository-identity check was not available and is **not** claimed here.
+
+### 12.5 Overall producer qualification disposition
+
+**PASS WITH LIMITATIONS.** Every applicable qualification step that can pass
+in this container passes. The complete portable inventory fails with the same
+74 test identities on unmodified `main` (§12.2) plus, in one run, one
+timing flake in an unrelated concurrency test (§12.4). Neither is attributable
+to this campaign, and neither was concealed, excluded or weakened to obtain a
+green result.
