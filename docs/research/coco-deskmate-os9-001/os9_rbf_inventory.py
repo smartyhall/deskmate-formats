@@ -9,7 +9,9 @@ DeskMate distribution media can be recorded reproducibly.
 
 Scope and limits
 ----------------
-* Reads only. The image is opened ``rb`` and never modified.
+* Reads only. The image is opened ``rb`` and never modified. This is a
+  whole-operation guarantee, not merely a property of how source images are
+  opened: see `Preservation guarantee`_ below.
 * Understands the RBF identification sector, file-descriptor segments and
   32-byte directory entries, as laid out by the ToolShed/NitrOS-9 headers
   (``include/os9path.h`` at nitros9project/toolshed, consulted 2026-12-23).
@@ -65,13 +67,44 @@ Verified 2026-12-25 against the NitrOS-9 ``ATTR`` command documentation
 implementation uses the literal template ``--ewrewr`` with index 0 = ``d`` and
 index 1 = ``s``), and the ``dsewrewr`` line printed by MAME's ``os9 id``.
 
+Preservation guarantee
+---------------------
+No invocation of this utility may modify, truncate, replace or delete a
+supplied source image. Three mechanisms enforce that, together covering the
+whole command line rather than the source-image open alone:
+
+* Every image is read completely before any output is produced, so a source
+  image is never reopened once output writing begins.
+* Before an output file is created, its identity is compared with every one of
+  the supplied images -- by resolved real path (identical paths, ````./```` and
+  absolute aliases, symbolic links in any directory component, case-only
+  differences on a case-insensitive filesystem) and by device/inode through
+  ``os.stat`` (hard links, and any other name for the same file). A CSV path
+  that aliases any image -- including the second or last of several -- is refused
+  with a diagnostic, and ``--overwrite`` does not lift that refusal.
+* The CSV is created **exclusively**: an existing output file is never opened
+  or truncated. With ``--overwrite`` the replacement is written to a temporary
+  file in the destination directory and moved into place with ``os.replace``,
+  which replaces the directory entry instead of writing through an existing
+  inode, so even a hard link created at the output path after the identity
+  check cannot be written through.
+
+Residual limitations, stated plainly: the guarantee covers this utility's own
+process. A path swapped under it by a concurrent writer in the window between
+the identity check and the exclusive create is still refused by the exclusive
+create, and ``--overwrite`` cannot damage a source image through an aliased
+inode because it never writes through one at all. What it does not do is lock
+the source images against other programs, or defend an output directory that
+another process is actively deleting.
+
 Usage
 -----
-    python3 os9_rbf_inventory.py IMAGE [IMAGE ...] [--csv out.csv]
+    python3 os9_rbf_inventory.py IMAGE [IMAGE ...] [--csv out.csv] [--overwrite]
 """
 
 import argparse
 import csv
+import os
 import sys
 
 SECTOR = 256
@@ -219,13 +252,9 @@ class _Counters:
         }
 
 
-def walk(img, dir_fd_lsn, prefix, rows, counters, limit_entries=4096, visited=None):
-    if visited is None:
-        visited = set()
-    if dir_fd_lsn in visited:
-        return
-    visited.add(dir_fd_lsn)
-    att, size, segments = file_descriptor(img, dir_fd_lsn)
+def _directory_entries(img, dir_fd_lsn, counters, limit_entries):
+    """Names and LSNs of one directory's entries, as (name, lsn) pairs."""
+    _att, _size, segments = file_descriptor(img, dir_fd_lsn)
     entries = []
     for seg_lsn, seg_num in segments:
         for offset in range(seg_num):
@@ -245,7 +274,33 @@ def walk(img, dir_fd_lsn, prefix, rows, counters, limit_entries=4096, visited=No
                     entries.append((name, lsn))
                 if len(entries) >= limit_entries:
                     break
-    for name, lsn in entries:
+    return entries
+
+
+def walk(img, dir_fd_lsn, prefix, rows, counters, limit_entries=4096, visited=None):
+    """Depth-first pre-order listing of ``dir_fd_lsn`` and its subdirectories.
+
+    An explicit frame stack is used rather than recursion: a malformed image
+    can describe a directory chain thousands of levels deep, and Python's
+    recursion limit would turn that into a ``RecursionError`` traceback -- a
+    controlled diagnostic is required instead. The traversal order and the
+    omitting counters are unchanged from the recursive form. ``visited`` still
+    bounds the walk, so a cycle in the directory graph terminates.
+    """
+    if visited is None:
+        visited = set()
+    if dir_fd_lsn in visited:
+        return
+    visited.add(dir_fd_lsn)
+    frames = [[_directory_entries(img, dir_fd_lsn, counters, limit_entries), 0, prefix]]
+    while frames:
+        frame = frames[-1]
+        entries, index, dir_prefix = frame
+        if index >= len(entries):
+            frames.pop()
+            continue
+        frame[1] = index + 1
+        name, lsn = entries[index]
         # LSN 0 is the identification sector, never a file descriptor, and any
         # reference outside the image is unusable. Count and skip both rather
         # than emitting a phantom entry.
@@ -258,7 +313,7 @@ def walk(img, dir_fd_lsn, prefix, rows, counters, limit_entries=4096, visited=No
             counters.invalid_entry_references += 1
             continue
         is_dir = bool(child_att & 0x80)
-        path = prefix + "/" + name
+        path = dir_prefix + "/" + name
         rows.append(
             {
                 "path": path,
@@ -269,8 +324,14 @@ def walk(img, dir_fd_lsn, prefix, rows, counters, limit_entries=4096, visited=No
                 "data_segments": len(child_segs),
             }
         )
-        if is_dir:
-            walk(img, lsn, path, rows, counters, limit_entries, visited)
+        if is_dir and lsn not in visited:
+            visited.add(lsn)
+            try:
+                child_entries = _directory_entries(img, lsn, counters, limit_entries)
+            except ImageError:
+                counters.invalid_entry_references += 1
+                continue
+            frames.append([child_entries, 0, path])
 
 
 def inventory(path):
@@ -306,10 +367,86 @@ def inventory(path):
     return meta, rows
 
 
+def _alias_of_source(output, images):
+    """Return the image that ``output`` aliases, or ``None``.
+
+    Two independent tests, because either alone misses a real case:
+
+    * resolved real paths, which catches identical paths, relative and absolute
+      spellings of one path, symbolic links (including a symlinked parent
+      directory) and case-only differences on a case-insensitive filesystem;
+    * ``os.stat`` device/inode identity, which catches hard links -- names that
+      share no path component with the image yet refer to the same file -- and
+      disagrees with nothing the first test finds.
+    """
+    target = os.path.realpath(output)
+    try:
+        out_id = os.stat(output)
+    except OSError:
+        out_id = None
+    for image in images:
+        if os.path.normcase(os.path.realpath(image)) == os.path.normcase(target):
+            return image
+        if out_id is not None:
+            try:
+                image_id = os.stat(image)
+            except OSError:
+                continue
+            if (image_id.st_dev, image_id.st_ino) == (out_id.st_dev, out_id.st_ino):
+                return image
+    return None
+
+
+def _write_csv(output, fields, rows, overwrite):
+    """Create the CSV without ever writing through an existing inode.
+
+    Raises OSError (including FileExistsError) for a refused or failed write.
+    """
+    directory = os.path.dirname(os.path.abspath(output)) or "."
+    temporary = None
+    handle = None
+    if overwrite:
+        # Replace the directory entry; never open the destination for writing.
+        fd, temporary = _mkstemp(directory)
+        handle = os.fdopen(fd, "w", newline="")
+    else:
+        handle = open(output, "x", newline="")
+    try:
+        writer = csv.DictWriter(handle, fieldnames=fields, lineterminator="\n")
+        writer.writeheader()
+        for row in rows:
+            writer.writerow(row)
+        handle.close()
+        handle = None
+        if temporary is not None:
+            os.replace(temporary, output)
+            temporary = None
+    finally:
+        if handle is not None:
+            handle.close()
+        if temporary is not None:
+            try:
+                os.unlink(temporary)
+            except OSError:
+                pass
+
+
+def _mkstemp(directory):
+    import tempfile
+
+    return tempfile.mkstemp(prefix=".os9_rbf_inventory.", suffix=".tmp", dir=directory)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("images", nargs="+")
     parser.add_argument("--csv", help="write all rows to this CSV file")
+    parser.add_argument(
+        "--overwrite",
+        action="store_true",
+        help="replace an existing CSV output instead of refusing; a source "
+        "image is never replaced, whichever spelling the path has",
+    )
     args = parser.parse_args(argv)
 
     all_rows = []
@@ -359,11 +496,30 @@ def main(argv=None):
             "size_bytes",
             "data_segments",
         ]
-        with open(args.csv, "w", newline="") as fh:
-            writer = csv.DictWriter(fh, fieldnames=fields, lineterminator="\n")
-            writer.writeheader()
-            for row in all_rows:
-                writer.writerow(row)
+        aliased = _alias_of_source(args.csv, args.images)
+        if aliased is not None:
+            print(
+                "error: refusing to write %s: it is the source image %s. A "
+                "source image is never modified; choose a CSV path that is "
+                "not a name for any supplied image." % (args.csv, aliased),
+                file=sys.stderr,
+            )
+            return 3
+        try:
+            _write_csv(args.csv, fields, all_rows, args.overwrite)
+        except FileExistsError:
+            print(
+                "error: refusing to write %s: the path already exists. Pass "
+                "--overwrite to replace an existing CSV output." % args.csv,
+                file=sys.stderr,
+            )
+            return 3
+        except OSError as exc:
+            print(
+                "error: could not write %s: %s" % (args.csv, exc.strerror or exc),
+                file=sys.stderr,
+            )
+            return 3
         print("wrote %s" % args.csv)
 
     if failures:
