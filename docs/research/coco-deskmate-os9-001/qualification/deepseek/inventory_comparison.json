@@ -1,0 +1,7 @@
+{
+  "committed_rows": 79,
+  "csv_rerun_exact_match": true,
+  "note": "Attributes differ by design (producer uses non-standard 6-char mapping); structural fields are compared here.",
+  "rerun_rows": 79,
+  "structural_diffs": []
+}

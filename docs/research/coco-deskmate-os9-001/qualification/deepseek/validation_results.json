@@ -1,0 +1,84 @@
+{
+  "host": {
+    "os": "macOS",
+    "python": "3.9.6",
+    "python_path": "/usr/bin/python3",
+    "other_python_interpreters": [],
+    "pytest": "not installed",
+    "reuse_module": "not installed",
+    "emulators": "none found on PATH"
+  },
+  "checks": [
+    {
+      "name": "repository identity and producer commit",
+      "status": "PASS",
+      "detail": "toplevel=<REPOSITORY>; origin=https://github.com/smartyhall/deskmate-formats.git; producer 917ee46 exists and is HEAD of research/coco-recon-001-freepi"
+    },
+    {
+      "name": "git diff --check (producer baseline..producer)",
+      "status": "PASS",
+      "detail": "no whitespace errors"
+    },
+    {
+      "name": "py_compile os9_rbf_inventory.py",
+      "status": "PASS",
+      "detail": "compiled under Python 3.9.6"
+    },
+    {
+      "name": "tools/audit_repository.py",
+      "status": "BLOCKED",
+      "detail": "AttributeError: 'PosixPath' object has no attribute 'is_junction' (Python 3.12 API) at src/deskmate_formats/supervisor/draw_comparison_audit.py:39; interpreter is 3.9.6"
+    },
+    {
+      "name": "reuse lint",
+      "status": "BLOCKED",
+      "detail": "reuse module is not installed and no alternative interpreter is available"
+    },
+    {
+      "name": "repository test suite (pytest)",
+      "status": "NOT RUN",
+      "detail": "pytest is not installed on the host"
+    },
+    {
+      "name": "emulator qualification (XRoar/MAME)",
+      "status": "NOT RUN",
+      "detail": "no emulator or CoCo ROM images installed/available"
+    },
+    {
+      "name": "media checksum verification vs MAME coco_flop.xml",
+      "status": "PASS",
+      "detail": "3/3 distribution images match size, CRC-32 and SHA-1"
+    },
+    {
+      "name": "committed inventory reproduction",
+      "status": "PASS",
+      "detail": "fresh producer run matches committed CSV exactly (79 rows)"
+    },
+    {
+      "name": "independent parser structural reconcile",
+      "status": "PASS",
+      "detail": "0 structural diffs (paths, FD LSNs, sizes, segment counts, directory flags)"
+    },
+    {
+      "name": "qualification test suite",
+      "status": "FAIL",
+      "detail": "12 passed / 4 failed of 16 tests (see test_results.txt)"
+    },
+    {
+      "name": "producer REUSE sidecars present",
+      "status": "PASS",
+      "detail": "all six producer-added files have .license sidecars"
+    }
+  ],
+  "qualification_tests": {
+    "total": 16,
+    "passed": 12,
+    "failed": 4,
+    "failed_names": [
+      "test_attribute_byte_mapping",
+      "test_cli_malformed_image_no_traceback",
+      "test_disk_name_32_chars",
+      "test_lsn0_entry_not_treated_as_fd"
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+source_id,title,url,type,accessed_or_verified,used_for,notes
+1,DeskMate 3 manual (Tandy),https://colorcomputerarchive.com/repo/Documents/Manuals/Applications/Deskmate%203%20(Tandy).pdf,primary manual OCR,2026-12-25,requirements OS-9 statements file extensions conversion,Bracketed by producer URL; text extraction verified locally
+2,DeskMate manual (Tandy 1985),https://colorcomputerarchive.com/repo/Documents/Manuals/Applications/Deskmate%20(Tandy).pdf,primary manual image-only,2026-12-25,requirements and boot sequence via page renders,193 pages zero text layer; pages rendered locally
+3,DeskMate Quick Reference (Tandy),https://colorcomputerarchive.com/repo/Documents/Manuals/Applications/DeskMate%20Quick%20Reference%20Quide%20(Tandy).pdf,primary image-only,2026-12-25,image-only confirmation,2 pages zero substantive text
+4,The Rainbow April 1986,https://archive.org/download/rainbowmagazine-1986-04/The_Rainbow_Magazine_04_1986_djvu.txt,contemporary periodical,2026-12-25,review pp.198-199 and advert,Verified quotes and price
+5,The Rainbow May 1986,https://archive.org/download/rainbowmagazine-1986-05/The_Rainbow_Magazine_05_1986_djvu.txt,contemporary periodical,2026-12-25,DOC extension and transfer statement,Verified quotes
+6,The Rainbow December 1987,https://archive.org/download/rainbowmagazine-1987-12/The_Rainbow_Magazine_12_1987_djvu.txt,contemporary periodical,2026-12-25,DeskMate 3 retrospective p.129,Verified quotes; OCR year typo noted
+7,Tandy catalog numbers,https://colorcomputerarchive.com/repo/Documents/Catalogs/Radio%20Shack/Tandy%20Catalog%20Numbers.txt,price list,2026-12-25,26-3259 price; absence of 26-3262,Line 821 verified
+8,MAME software list coco_flop.xml,https://raw.githubusercontent.com/mamedev/mame/master/hash/coco_flop.xml,emulator catalogue,2026-12-25,serial numbers years compatibility CRCs,Verified exact entries
+9,CoCo Archive disk index,https://colorcomputerarchive.com/repo/Disks/Applications/,archive index,2026-12-25,located media and variants,Variants remain uninspected
+10,DeskMate media archive,https://colorcomputerarchive.com/repo/Disks/Applications/Deskmate%20(Tandy).zip,public media,2026-12-25,re-derived inventory and media claims,Re-acquired into private workspace
+11,DeskMate 3 media archive,https://colorcomputerarchive.com/repo/Disks/Applications/Deskmate%203%20(Tandy)%20(Coco%203).zip,public media,2026-12-25,re-derived inventory and media claims,Re-acquired into private workspace
+12,1994 DeskMate program register,http://ftp.oldskool.org/pub/tvdog/tandy1000/deskmate/dm_progs.txt,contemporary listing,2026-12-25,family scope and CoCo gap,Only mentions CoCo as unknown
+13,Producer report,docs/research/coco-deskmate-os9-001/report.md,subject document,2026-12-25,claims under qualification,Read in full; not modified
+14,Producer inventory script,docs/research/coco-deskmate-os9-001/os9_rbf_inventory.py,subject tool,2026-12-25,re-run against public media,Output matches committed CSV
+15,Producer media inventory,docs/research/coco-deskmate-os9-001/distribution-media-inventory.csv,subject artifact,2026-12-25,reconciliation target,Reproduced identically
+16,Installation registry,docs/ecosystem/deskmate-installation-registry.json,repository governance data,2026-12-25,registry reconciliation,Two entries reviewed; not modified
+17,Campaign inventory,docs/research/campaign-inventory.json,repository metadata,2026-12-25,checked for campaign registration,No COCO-RECON entry found
