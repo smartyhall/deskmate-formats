@@ -457,6 +457,19 @@
       "source": "docs/research/filer-selected-comparisons-20261217.md"
     },
     {
+      "id": "research.filer-identifier-lifecycle",
+      "slug": "research/filer-identifier-lifecycle",
+      "title": "Filer record identifier lifecycle, next-ID token and index maintenance",
+      "section": "research",
+      "subsection": "Format experiments",
+      "order": 87,
+      "summary": "Native Filer 3.05 observation of the 241st and 481st records, 15-bit row headers, the block identifier allocator and next-ID token, retired-row tombstones and additions after deletion, plus sorted-index and selected-set mutation trials.",
+      "date": "2026-12-27",
+      "is_hub": false,
+      "role": "dated-research",
+      "source": "docs/research/filer-identifier-lifecycle-20261227.md"
+    },
+    {
       "id": "evidence.visual-catalog",
       "slug": "evidence/visual-inventory",
       "title": "First private visual-evidence inventory report",

@@ -101,11 +101,19 @@ page. A full DATA page continues on a newly appended page, and each page keeps i
 `0x03` row-stream terminator. The published boundary specimens and their digests are in
 [the FR-01C report](../research/filer-index-boundaries-20261214.md).
 
-A tuple names its row with a two-byte record identifier, but the row framing itself carries
-that identifier in **one byte**. The measured profile numbers its first record 16, so it
-can hold at most 240 live records (identifiers 16 to 255); a 241st record would need
-identifier 256, which the row framing cannot store. That is a limit of the identifier
-width, not a limit of 255 live rows.
+A tuple names its row with a two-byte little-endian record identifier, and the live row
+header is **two big-endian bytes**: a first byte `0x80 | (id >> 8)` followed by
+`id & 0xFF`. The measured profile numbers its first record 16 and fills the first
+240-slot block with identifiers 16–255; the next 240 slots use 272–511 (the low sixteen
+identifiers of each 256-ID block are skipped), then 528–767. FR-01G natively accepted a
+241st record at ID 272 (header `81 10`) and a 481st record at ID 528 (header `82 10`).
+The 15-bit row header supports IDs 16–32767. This is the framing limit, not a measured
+practical database capacity; no table/page exhaustion trial was run. The range holds
+32,752 distinct identifiers. The measured allocator skips the low 16 identifiers of
+each 256-ID block, so its blocks cover 30,720 live slots before the next block would
+exceed `0x7fff`. Native FR-01G trials observed identifiers 16–255, 272–511 and 528,
+and independently established 481 live records in one save. Do not read the 15-bit
+framing range as native support for 32,752 live records.
 
 The 175-record CARMAINT specimen, whose DATA descriptor declares sort ordinals, instead
 shows 20 tuples per subdivision with a finite routing key on every closed subdivision.
@@ -113,18 +121,33 @@ Both shapes fit the same page layout, so a page holds at most four subdivisions 
 number of tuples per page follows the subdivision-fill policy. **Do not assume one fill
 policy for every Filer table.**
 
-The shared Filer reader profile (FR-01E/FR-01F) accepts chained index pages and the
-structurally supported one-byte record identifier range 16–255 while still rejecting
-nonzero subdivision tails and entries after zero slots. FR-01F opened a 230-record
-candidate in native Filer and added ten records, saving 240 live records with every
-one-byte identifier from 16 through 255 present and no gaps; the highest independently
-observed native identifier is therefore 255. The saved DATA next-ID token after those
-adds reads `00272` (it was `00246` in the 230-record candidate); the reason for that
-counter value is not traced. The Filer profile also accepts the bounded native
-shorter-descriptor residue left when Sort Order is cleared: either `02 03` or one or
-more ASCII decimal ordinal tokens separated by `01` and ending `01 02 03`. The default
-shared directory profile remains strict and refuses every nonzero tail; arbitrary or
-malformed residues are still refused by both.
+The shared Filer reader profile (FR-01E/FR-01F/FR-01G) accepts chained index pages and
+the 15-bit live and retired record identifier range 16–32767 (`id_limit=0x8000`) while
+still rejecting nonzero subdivision tails and entries after zero slots. The opt-in
+writer is narrower: it validates and emits only the measured allocator sequence within
+that range and refuses identifiers above `0x7fff`. FR-01F opened a
+230-record candidate in native Filer and added ten records, saving 240 live records with
+identifiers 16–255 all present and no gaps. FR-01G then opened that 240-record save and
+natively added a 241st record at ID 272, and opened a writer-built 480-record candidate
+(IDs 16–255 and 272–511) and added a 481st record at ID 528. For zero-based live ordinal
+*n*, the measured allocator is `0x100 * (n // 0xF0) + 0x10 + (n % 0xF0)`.
+
+The DATA descriptor's numeric tokens on this profile are live count, retired-row count
+and next-identifier cursor. The next-ID token is the next fresh identifier to assign,
+not a live count: it was `00272` for 240 live records, became `00273` after adding ID
+272, stayed `00272` across one or two deletions, and advanced to `00529` after adding ID
+528 to 481 records. Token5 counted the retained `0x44` retired rows (001/002) on the
+measured saves. The earlier FR-01F transition `00246 -> 00272` after ten additions is
+explained by those additions reaching live ordinal 240 and advancing the cursor past
+ID 255 to the next block start 272, not by an operation-count formula. Deleting first,
+middle or last records on the 240/241 profile wrote a `0x44` retired-row tombstone at
+the original row offset, removed only its index tuple, did not renumber live IDs and did
+not reuse the retired IDs for the next addition; the new row used the next cursor ID.
+The Filer profile also accepts the bounded native shorter-descriptor residue left when
+Sort Order is cleared: either `02 03` or more ASCII decimal ordinal tokens separated by
+`01` and ending `01 02 03`. The default shared directory profile remains strict and
+refuses every nonzero tail and wide ID; arbitrary or malformed residues are still
+refused by both.
 
 ### Explicit Sort and maintained indexes
 
@@ -151,8 +174,11 @@ FR-01E lifecycle edits on those explicit-sort saves stayed local in the measured
 cases: adding `R057` appended ID 58 to make groups `20/23`; editing `R020` to
 `Z999` moved the tuple to the end of group 1 and saved `19/23` without
 renumbering; a CARMAINT non-key edit left index order and groups unchanged.
-Deleting a first or middle record wrote a native `0x44` retired-row tombstone at
-the original row offset, removed only its tuple and left IDs untouched; deleting
+Deleting a first, middle or last record wrote a native `0x44` retired-row tombstone at
+the original row offset, removed only its tuple and left IDs untouched; FR-01G later
+confirmed on 239–241-record saves that token5 counts retired rows, additions after
+deletion allocate the next cursor ID (272) rather than reusing a retired ID, and the
+next-ID token does not roll back; deleting
 the 22 tail records of the 102-record save removed index page 8, shrank the file
 to eight pages and saved 80 records on page 7 as `20/20/40`. Sorting again after
 the add or the page deletion returned byte-identical input bytes.

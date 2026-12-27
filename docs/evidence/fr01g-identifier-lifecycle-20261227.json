@@ -1,0 +1,2295 @@
+{
+  "schema_version": 1,
+  "campaign": "format-fr01g-filer-identifier-lifecycle",
+  "as_of": "2026-12-27",
+  "branch": "freebuff/filer-record-identifier-lifecycle-research",
+  "base_commit": "5a6a7524456c38d6d36531ca8c9cfa3bd018b494",
+  "purpose": "Measure Filer 3.05 record-identifier exhaustion and reuse, the DATA next-ID token rule, deletion tombstones, sorted-index maintenance with duplicate composite keys, and selected-set mutation after a matching-field edit.",
+  "reuse": {
+    "base": "qualified FR-01F mouse-ready baseline fr01f-mouse-ready-20261217 copied to fr01g-mouse-base with the manifest removed for mutable use",
+    "interaction": "FR-01E/FR-01F keyboard-only Records, Sort, Find, Add, Delete and Ctrl+First/Next/Last routes; FR-01F visible session runner and guarded FC.EXE DOS copy helper",
+    "preflight": "FR-01F mouse-ready preflight retained; no preflight rebuild",
+    "interaction_requalification_performed": false
+  },
+  "environment": {
+    "application": "Tandy DeskMate Filer / Form Setup 3.05",
+    "desktop": "DeskMate 3.05.00",
+    "guest_os": "MS-DOS 5.00",
+    "emulator": "86Box automation build",
+    "window": "visible",
+    "host_os": "Windows laboratory host",
+    "mouse_driver": "Logitech Mouse Driver V6.00 PS/2"
+  },
+  "trials": [
+    {
+      "trial": "add241",
+      "kind": "add",
+      "spec": {
+        "kind": "add",
+        "candidate": [
+          "fixture",
+          "qrecord-native-id255-240-20261217.fil"
+        ],
+        "value": "X01"
+      },
+      "candidate": [
+        "fixture",
+        "qrecord-native-id255-240-20261217.fil"
+      ],
+      "candidate_sha256": "06483c57830372d1afe08fb79bb188d8fbe8c9ee732d9b214586ea7d90fca9b3",
+      "records": 241,
+      "data_tokens": [
+        "T",
+        "DATA",
+        "6",
+        "01",
+        "00241",
+        "000",
+        "00273",
+        "7"
+      ],
+      "next_id_token": 273,
+      "retired_row_count": 0,
+      "retired_rows": [],
+      "data_pages": [
+        6,
+        8
+      ],
+      "index_pages": [
+        7,
+        9
+      ],
+      "group_occupancy": [
+        41,
+        41,
+        41,
+        41,
+        41,
+        36,
+        0,
+        0
+      ],
+      "physical_id_sample": {
+        "first": [
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25
+        ],
+        "last": [
+          247,
+          248,
+          249,
+          250,
+          251,
+          252,
+          253,
+          254,
+          255,
+          272
+        ]
+      },
+      "size": 10240,
+      "sha256": "82781c6b528338b39c625d23f0bc6769a4bf1eee7d638360c44f560172bde606",
+      "saved_equal_to_candidate": false,
+      "window": "visible",
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      },
+      "emulated_guest_ms": 151767,
+      "structure_error": null,
+      "index_order_ids_sample": {
+        "first": [
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23
+        ],
+        "last": [
+          249,
+          250,
+          251,
+          252,
+          253,
+          254,
+          255,
+          272
+        ]
+      },
+      "index_order_keys_sample": {
+        "first": [
+          [
+            "F7Q9"
+          ],
+          [
+            "R016"
+          ],
+          [
+            "R017"
+          ],
+          [
+            "R018"
+          ],
+          [
+            "R019"
+          ]
+        ],
+        "last": [
+          [
+            "N07"
+          ],
+          [
+            "N08"
+          ],
+          [
+            "N09"
+          ],
+          [
+            "N10"
+          ],
+          [
+            "X01"
+          ]
+        ]
+      }
+    },
+    {
+      "trial": "carmaint-add-dups",
+      "kind": "add-carmaint",
+      "spec": {
+        "kind": "add-carmaint",
+        "candidate": [
+          "example",
+          "carmaint-fr01f-comparison-13-20261217.fil"
+        ],
+        "rows": [
+          [
+            "R01",
+            "01032026",
+            "alpha",
+            "10",
+            "10",
+            "10",
+            "DUPONE"
+          ],
+          [
+            "R01",
+            "01042026",
+            "ALPHA",
+            "20",
+            "20",
+            "20",
+            "DUPTWO"
+          ],
+          [
+            "R01",
+            "01032026",
+            "beta",
+            "30",
+            "30",
+            "30",
+            "DUPTHREE"
+          ]
+        ]
+      },
+      "candidate": [
+        "example",
+        "carmaint-fr01f-comparison-13-20261217.fil"
+      ],
+      "candidate_sha256": "87bcaa18da3f49ef24536f7f9030e51ee894b559cee9aadda2c29d1916e2c9ea",
+      "records": 16,
+      "data_tokens": [
+        "T",
+        "DATA",
+        "8",
+        "07",
+        "00016",
+        "000",
+        "00032",
+        "9",
+        "3",
+        "1"
+      ],
+      "next_id_token": 32,
+      "retired_row_count": 0,
+      "retired_rows": [],
+      "data_pages": [
+        8
+      ],
+      "index_pages": [
+        9
+      ],
+      "group_occupancy": [
+        16,
+        0,
+        0,
+        0
+      ],
+      "physical_id_sample": [
+        17,
+        18,
+        19,
+        31,
+        29,
+        30,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        16
+      ],
+      "size": 14336,
+      "sha256": "cc8ebb61337b5de6916ac0ab137929e67962bebaa412a317b676be60988cb915",
+      "saved_equal_to_candidate": false,
+      "window": "visible",
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      },
+      "emulated_guest_ms": 170143,
+      "structure_error": null,
+      "index_order_ids": [
+        17,
+        18,
+        19,
+        31,
+        29,
+        30,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        16
+      ],
+      "index_order_keys": [
+        [
+          "",
+          "",
+          "ALFA2",
+          "BAY2",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          "MIKE7Q9",
+          "CCC3",
+          "",
+          "",
+          ""
+        ],
+        [
+          "01012026",
+          "0",
+          "R01",
+          "alpha",
+          "ONE",
+          "0",
+          "0"
+        ],
+        [
+          "01032026",
+          "30",
+          "R01",
+          "beta",
+          "DUPTHREE",
+          "30",
+          "30"
+        ],
+        [
+          "01032026",
+          "10",
+          "R01",
+          "alpha",
+          "DUPONE",
+          "10",
+          "10"
+        ],
+        [
+          "01042026",
+          "20",
+          "R01",
+          "ALPHA",
+          "DUPTWO",
+          "20",
+          "20"
+        ],
+        [
+          "01022026",
+          "2",
+          "R02",
+          "ALPHA",
+          "TWO",
+          "2",
+          "2"
+        ],
+        [
+          "11052026",
+          "9",
+          "R03",
+          "Alpha",
+          "THREE",
+          "9",
+          "9"
+        ],
+        [
+          "12312026",
+          "10",
+          "R04",
+          "aLPHA",
+          "FOUR",
+          "10",
+          "10"
+        ],
+        [
+          "01012027",
+          "20",
+          "R05",
+          "beta",
+          "FIVE",
+          "20",
+          "20"
+        ],
+        [
+          "02032027",
+          "100",
+          "R06",
+          "BETA",
+          "SIX",
+          "100",
+          "100"
+        ],
+        [
+          "12312027",
+          "200",
+          "R07",
+          "Beta",
+          "SEVEN",
+          "200",
+          "200"
+        ],
+        [
+          "01022027",
+          "1000",
+          "R08",
+          "aardvark",
+          "EIGHT",
+          "1000",
+          "1000"
+        ],
+        [
+          "05062027",
+          "5",
+          "R09",
+          "ZOO",
+          "NINE",
+          "5",
+          "5"
+        ],
+        [
+          "01012028",
+          "11",
+          "R10",
+          "zz",
+          "TEN",
+          "11",
+          "11"
+        ],
+        [
+          "",
+          "",
+          "ZULU7Q9",
+          "SHOP7Q9",
+          "",
+          "",
+          ""
+        ]
+      ]
+    },
+    {
+      "trial": "del-first-add",
+      "kind": "delete",
+      "spec": {
+        "kind": "delete",
+        "candidate": [
+          "fixture",
+          "qrecord-native-id255-240-20261217.fil"
+        ],
+        "position": "first",
+        "then_add": "NEWX"
+      },
+      "candidate": [
+        "fixture",
+        "qrecord-native-id255-240-20261217.fil"
+      ],
+      "candidate_sha256": "06483c57830372d1afe08fb79bb188d8fbe8c9ee732d9b214586ea7d90fca9b3",
+      "records": 240,
+      "data_tokens": [
+        "T",
+        "DATA",
+        "6",
+        "01",
+        "00240",
+        "001",
+        "00273",
+        "7"
+      ],
+      "next_id_token": 273,
+      "retired_row_count": 1,
+      "retired_rows": [
+        {
+          "id": 16,
+          "offset": 6144,
+          "fields": [
+            "F7Q9"
+          ]
+        }
+      ],
+      "data_pages": [
+        6,
+        8
+      ],
+      "index_pages": [
+        7,
+        9
+      ],
+      "group_occupancy": [
+        40,
+        41,
+        41,
+        41,
+        41,
+        36,
+        0,
+        0
+      ],
+      "physical_id_sample": {
+        "first": [
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26
+        ],
+        "last": [
+          247,
+          248,
+          249,
+          250,
+          251,
+          252,
+          253,
+          254,
+          255,
+          272
+        ]
+      },
+      "size": 10240,
+      "sha256": "e61c295d1de7e5c95e49a92408017ee905bcae86aa718587ddaa1ac50e8018f1",
+      "saved_equal_to_candidate": false,
+      "window": "visible",
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      },
+      "emulated_guest_ms": 154338,
+      "structure_error": null,
+      "index_order_ids_sample": {
+        "first": [
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24
+        ],
+        "last": [
+          249,
+          250,
+          251,
+          252,
+          253,
+          254,
+          255,
+          272
+        ]
+      },
+      "index_order_keys_sample": {
+        "first": [
+          [
+            "R016"
+          ],
+          [
+            "R017"
+          ],
+          [
+            "R018"
+          ],
+          [
+            "R019"
+          ],
+          [
+            "R020"
+          ]
+        ],
+        "last": [
+          [
+            "N07"
+          ],
+          [
+            "N08"
+          ],
+          [
+            "N09"
+          ],
+          [
+            "N10"
+          ],
+          [
+            "NEWX"
+          ]
+        ]
+      }
+    },
+    {
+      "trial": "del-first-two",
+      "kind": "delete",
+      "spec": {
+        "kind": "delete",
+        "candidate": [
+          "fixture",
+          "qrecord-native-id255-240-20261217.fil"
+        ],
+        "position": "first",
+        "repeats": 2
+      },
+      "candidate": [
+        "fixture",
+        "qrecord-native-id255-240-20261217.fil"
+      ],
+      "candidate_sha256": "06483c57830372d1afe08fb79bb188d8fbe8c9ee732d9b214586ea7d90fca9b3",
+      "records": 238,
+      "data_tokens": [
+        "T",
+        "DATA",
+        "6",
+        "01",
+        "00238",
+        "002",
+        "00272",
+        "7"
+      ],
+      "next_id_token": 272,
+      "retired_row_count": 2,
+      "retired_rows": [
+        {
+          "id": 16,
+          "offset": 6144,
+          "fields": [
+            "F7Q9"
+          ]
+        },
+        {
+          "id": 17,
+          "offset": 6152,
+          "fields": [
+            "R016"
+          ]
+        }
+      ],
+      "data_pages": [
+        6,
+        8
+      ],
+      "index_pages": [
+        7,
+        9
+      ],
+      "group_occupancy": [
+        39,
+        41,
+        41,
+        41,
+        41,
+        35,
+        0,
+        0
+      ],
+      "physical_id_sample": {
+        "first": [
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27
+        ],
+        "last": [
+          246,
+          247,
+          248,
+          249,
+          250,
+          251,
+          252,
+          253,
+          254,
+          255
+        ]
+      },
+      "size": 10240,
+      "sha256": "31497cd014fd0084aaadac4828f2f6b0541d693c1a6e273e0955bef18302ee37",
+      "saved_equal_to_candidate": false,
+      "window": "visible",
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      },
+      "emulated_guest_ms": 152416,
+      "structure_error": null,
+      "index_order_ids_sample": {
+        "first": [
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25
+        ],
+        "last": [
+          248,
+          249,
+          250,
+          251,
+          252,
+          253,
+          254,
+          255
+        ]
+      },
+      "index_order_keys_sample": {
+        "first": [
+          [
+            "R017"
+          ],
+          [
+            "R018"
+          ],
+          [
+            "R019"
+          ],
+          [
+            "R020"
+          ],
+          [
+            "R021"
+          ]
+        ],
+        "last": [
+          [
+            "N06"
+          ],
+          [
+            "N07"
+          ],
+          [
+            "N08"
+          ],
+          [
+            "N09"
+          ],
+          [
+            "N10"
+          ]
+        ]
+      }
+    },
+    {
+      "trial": "del-first",
+      "kind": "delete",
+      "spec": {
+        "kind": "delete",
+        "candidate": [
+          "fixture",
+          "qrecord-native-id255-240-20261217.fil"
+        ],
+        "position": "first"
+      },
+      "candidate": [
+        "fixture",
+        "qrecord-native-id255-240-20261217.fil"
+      ],
+      "candidate_sha256": "06483c57830372d1afe08fb79bb188d8fbe8c9ee732d9b214586ea7d90fca9b3",
+      "records": 239,
+      "data_tokens": [
+        "T",
+        "DATA",
+        "6",
+        "01",
+        "00239",
+        "001",
+        "00272",
+        "7"
+      ],
+      "next_id_token": 272,
+      "retired_row_count": 1,
+      "retired_rows": [
+        {
+          "id": 16,
+          "offset": 6144,
+          "fields": [
+            "F7Q9"
+          ]
+        }
+      ],
+      "data_pages": [
+        6,
+        8
+      ],
+      "index_pages": [
+        7,
+        9
+      ],
+      "group_occupancy": [
+        40,
+        41,
+        41,
+        41,
+        41,
+        35,
+        0,
+        0
+      ],
+      "physical_id_sample": {
+        "first": [
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26
+        ],
+        "last": [
+          246,
+          247,
+          248,
+          249,
+          250,
+          251,
+          252,
+          253,
+          254,
+          255
+        ]
+      },
+      "size": 10240,
+      "sha256": "4453842ee77c7313eb5d5877449299552c2b0c27c9059c48ad7b709d82f290f2",
+      "saved_equal_to_candidate": false,
+      "window": "visible",
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      },
+      "emulated_guest_ms": 149946,
+      "structure_error": null,
+      "index_order_ids_sample": {
+        "first": [
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24
+        ],
+        "last": [
+          248,
+          249,
+          250,
+          251,
+          252,
+          253,
+          254,
+          255
+        ]
+      },
+      "index_order_keys_sample": {
+        "first": [
+          [
+            "R016"
+          ],
+          [
+            "R017"
+          ],
+          [
+            "R018"
+          ],
+          [
+            "R019"
+          ],
+          [
+            "R020"
+          ]
+        ],
+        "last": [
+          [
+            "N06"
+          ],
+          [
+            "N07"
+          ],
+          [
+            "N08"
+          ],
+          [
+            "N09"
+          ],
+          [
+            "N10"
+          ]
+        ]
+      }
+    },
+    {
+      "trial": "del-id255-add",
+      "kind": "delete",
+      "spec": {
+        "kind": "delete",
+        "candidate": [
+          "fixture",
+          "qrecord-native-id255-240-20261217.fil"
+        ],
+        "position": "last",
+        "then_add": "NEWX"
+      },
+      "candidate": [
+        "fixture",
+        "qrecord-native-id255-240-20261217.fil"
+      ],
+      "candidate_sha256": "06483c57830372d1afe08fb79bb188d8fbe8c9ee732d9b214586ea7d90fca9b3",
+      "records": 240,
+      "data_tokens": [
+        "T",
+        "DATA",
+        "6",
+        "01",
+        "00240",
+        "001",
+        "00273",
+        "7"
+      ],
+      "next_id_token": 273,
+      "retired_row_count": 1,
+      "retired_rows": [
+        {
+          "id": 255,
+          "offset": 9079,
+          "fields": [
+            "N10"
+          ]
+        }
+      ],
+      "data_pages": [
+        6,
+        8
+      ],
+      "index_pages": [
+        7,
+        9
+      ],
+      "group_occupancy": [
+        41,
+        41,
+        41,
+        41,
+        41,
+        35,
+        0,
+        0
+      ],
+      "physical_id_sample": {
+        "first": [
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25
+        ],
+        "last": [
+          246,
+          247,
+          248,
+          249,
+          250,
+          251,
+          252,
+          253,
+          254,
+          272
+        ]
+      },
+      "size": 10240,
+      "sha256": "51d6ad4df3b34df6686a944713805bdcbf9fd3416781c82a3420092d44c26231",
+      "saved_equal_to_candidate": false,
+      "window": "visible",
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      },
+      "emulated_guest_ms": 154338,
+      "structure_error": null,
+      "index_order_ids_sample": {
+        "first": [
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23
+        ],
+        "last": [
+          248,
+          249,
+          250,
+          251,
+          252,
+          253,
+          254,
+          272
+        ]
+      },
+      "index_order_keys_sample": {
+        "first": [
+          [
+            "F7Q9"
+          ],
+          [
+            "R016"
+          ],
+          [
+            "R017"
+          ],
+          [
+            "R018"
+          ],
+          [
+            "R019"
+          ]
+        ],
+        "last": [
+          [
+            "N06"
+          ],
+          [
+            "N07"
+          ],
+          [
+            "N08"
+          ],
+          [
+            "N09"
+          ],
+          [
+            "NEWX"
+          ]
+        ]
+      }
+    },
+    {
+      "trial": "del-id255",
+      "kind": "delete",
+      "spec": {
+        "kind": "delete",
+        "candidate": [
+          "fixture",
+          "qrecord-native-id255-240-20261217.fil"
+        ],
+        "position": "last"
+      },
+      "candidate": [
+        "fixture",
+        "qrecord-native-id255-240-20261217.fil"
+      ],
+      "candidate_sha256": "06483c57830372d1afe08fb79bb188d8fbe8c9ee732d9b214586ea7d90fca9b3",
+      "records": 239,
+      "data_tokens": [
+        "T",
+        "DATA",
+        "6",
+        "01",
+        "00239",
+        "001",
+        "00272",
+        "7"
+      ],
+      "next_id_token": 272,
+      "retired_row_count": 1,
+      "retired_rows": [
+        {
+          "id": 255,
+          "offset": 9079,
+          "fields": [
+            "N10"
+          ]
+        }
+      ],
+      "data_pages": [
+        6,
+        8
+      ],
+      "index_pages": [
+        7,
+        9
+      ],
+      "group_occupancy": [
+        41,
+        41,
+        41,
+        41,
+        41,
+        34,
+        0,
+        0
+      ],
+      "physical_id_sample": {
+        "first": [
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25
+        ],
+        "last": [
+          245,
+          246,
+          247,
+          248,
+          249,
+          250,
+          251,
+          252,
+          253,
+          254
+        ]
+      },
+      "size": 10240,
+      "sha256": "a33f7881e18adac4fda6759d98523f52b94e8167f237e65e9e506350faa1683f",
+      "saved_equal_to_candidate": false,
+      "window": "visible",
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      },
+      "emulated_guest_ms": 149946,
+      "structure_error": null,
+      "index_order_ids_sample": {
+        "first": [
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23
+        ],
+        "last": [
+          247,
+          248,
+          249,
+          250,
+          251,
+          252,
+          253,
+          254
+        ]
+      },
+      "index_order_keys_sample": {
+        "first": [
+          [
+            "F7Q9"
+          ],
+          [
+            "R016"
+          ],
+          [
+            "R017"
+          ],
+          [
+            "R018"
+          ],
+          [
+            "R019"
+          ]
+        ],
+        "last": [
+          [
+            "N05"
+          ],
+          [
+            "N06"
+          ],
+          [
+            "N07"
+          ],
+          [
+            "N08"
+          ],
+          [
+            "N09"
+          ]
+        ]
+      }
+    },
+    {
+      "trial": "del-middle-add-2",
+      "kind": "delete",
+      "spec": {
+        "kind": "delete",
+        "candidate": [
+          "fixture",
+          "qrecord-native-id255-240-20261217.fil"
+        ],
+        "position": "middle",
+        "next_count": 20,
+        "nav_delay": 450,
+        "then_add": "NEWM"
+      },
+      "candidate": [
+        "fixture",
+        "qrecord-native-id255-240-20261217.fil"
+      ],
+      "candidate_sha256": "06483c57830372d1afe08fb79bb188d8fbe8c9ee732d9b214586ea7d90fca9b3",
+      "records": 240,
+      "data_tokens": [
+        "T",
+        "DATA",
+        "6",
+        "01",
+        "00240",
+        "001",
+        "00273",
+        "7"
+      ],
+      "next_id_token": 273,
+      "retired_row_count": 1,
+      "retired_rows": [
+        {
+          "id": 36,
+          "offset": 6304,
+          "fields": [
+            "R035"
+          ]
+        }
+      ],
+      "data_pages": [
+        6,
+        8
+      ],
+      "index_pages": [
+        7,
+        9
+      ],
+      "group_occupancy": [
+        40,
+        41,
+        41,
+        41,
+        41,
+        36,
+        0,
+        0
+      ],
+      "physical_id_sample": {
+        "first": [
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25
+        ],
+        "last": [
+          247,
+          248,
+          249,
+          250,
+          251,
+          252,
+          253,
+          254,
+          255,
+          272
+        ]
+      },
+      "size": 10240,
+      "sha256": "a618a8652e91acace141f8a38d130d601643215f580ea861ac9b0acd8526294c",
+      "saved_equal_to_candidate": false,
+      "window": "visible",
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      },
+      "emulated_guest_ms": 163998,
+      "structure_error": null,
+      "index_order_ids_sample": {
+        "first": [
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23
+        ],
+        "last": [
+          249,
+          250,
+          251,
+          252,
+          253,
+          254,
+          255,
+          272
+        ]
+      },
+      "index_order_keys_sample": {
+        "first": [
+          [
+            "F7Q9"
+          ],
+          [
+            "R016"
+          ],
+          [
+            "R017"
+          ],
+          [
+            "R018"
+          ],
+          [
+            "R019"
+          ]
+        ],
+        "last": [
+          [
+            "N07"
+          ],
+          [
+            "N08"
+          ],
+          [
+            "N09"
+          ],
+          [
+            "N10"
+          ],
+          [
+            "NEWM"
+          ]
+        ]
+      }
+    },
+    {
+      "trial": "sel-edit-nomatch",
+      "kind": "find-edit",
+      "spec": {
+        "kind": "find-edit",
+        "candidate": [
+          "fixture",
+          "qrecord-sorted-membership-16-20261217.fil"
+        ],
+        "field_index": 1,
+        "operator": "ge",
+        "value": "T09",
+        "old_length": 3,
+        "new_value": "T01",
+        "next_steps": 9
+      },
+      "candidate": [
+        "fixture",
+        "qrecord-sorted-membership-16-20261217.fil"
+      ],
+      "candidate_sha256": "fc46515e9c3d73fd93308487f47f730ec12dc2754ca9143d92d2973ed93c1dab",
+      "records": 16,
+      "data_tokens": [
+        "T",
+        "DATA",
+        "6",
+        "01",
+        "00016",
+        "000",
+        "00032",
+        "7",
+        "1"
+      ],
+      "next_id_token": 32,
+      "retired_row_count": 0,
+      "retired_rows": [],
+      "data_pages": [
+        6
+      ],
+      "index_pages": [
+        7
+      ],
+      "group_occupancy": [
+        16,
+        0,
+        0,
+        0
+      ],
+      "physical_id_sample": [
+        22,
+        21,
+        17,
+        27,
+        24,
+        19,
+        26,
+        16,
+        29,
+        31,
+        18,
+        23,
+        28,
+        20,
+        25,
+        30
+      ],
+      "size": 8192,
+      "sha256": "ac38c6029f57b1624a248a77e7efa76daffdbecbbd3d602bde396fcb0ed736d0",
+      "saved_equal_to_candidate": false,
+      "window": "visible",
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      },
+      "emulated_guest_ms": 174164,
+      "structure_error": null,
+      "index_order_ids": [
+        22,
+        21,
+        17,
+        27,
+        24,
+        19,
+        26,
+        16,
+        29,
+        31,
+        18,
+        23,
+        28,
+        20,
+        25,
+        30
+      ],
+      "index_order_keys": [
+        [
+          "T01"
+        ],
+        [
+          "T01"
+        ],
+        [
+          "T02"
+        ],
+        [
+          "T03"
+        ],
+        [
+          "T04"
+        ],
+        [
+          "T05"
+        ],
+        [
+          "T06"
+        ],
+        [
+          "T07"
+        ],
+        [
+          "T08"
+        ],
+        [
+          "T10"
+        ],
+        [
+          "T11"
+        ],
+        [
+          "T12"
+        ],
+        [
+          "T13"
+        ],
+        [
+          "T14"
+        ],
+        [
+          "T15"
+        ],
+        [
+          "T16"
+        ]
+      ]
+    },
+    {
+      "trial": "sort-after-del-first",
+      "kind": "sort",
+      "spec": {
+        "kind": "sort",
+        "candidate": [
+          "saved",
+          "del-first"
+        ],
+        "field_index": 1
+      },
+      "candidate": [
+        "saved",
+        "del-first"
+      ],
+      "candidate_sha256": "4453842ee77c7313eb5d5877449299552c2b0c27c9059c48ad7b709d82f290f2",
+      "records": 239,
+      "data_tokens": [
+        "T",
+        "DATA",
+        "6",
+        "01",
+        "00239",
+        "001",
+        "00272",
+        "7",
+        "1"
+      ],
+      "next_id_token": 272,
+      "retired_row_count": 1,
+      "retired_rows": [
+        {
+          "id": 16,
+          "offset": 6144,
+          "fields": [
+            "F7Q9"
+          ]
+        }
+      ],
+      "data_pages": [
+        6,
+        8
+      ],
+      "index_pages": [
+        7,
+        9,
+        10
+      ],
+      "group_occupancy": [
+        30,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        29,
+        0
+      ],
+      "physical_id_sample": {
+        "first": [
+          246,
+          247,
+          248,
+          249,
+          250,
+          251,
+          252,
+          253,
+          254,
+          255
+        ],
+        "last": [
+          236,
+          237,
+          238,
+          239,
+          240,
+          241,
+          242,
+          243,
+          244,
+          245
+        ]
+      },
+      "size": 11264,
+      "sha256": "f59a2ca93679fbdf9a1fdd3d74cdd8d689ef0b2123301efd52b729bf02a9ce52",
+      "saved_equal_to_candidate": false,
+      "window": "visible",
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      },
+      "emulated_guest_ms": 155570,
+      "structure_error": null,
+      "index_order_ids_sample": {
+        "first": [
+          246,
+          247,
+          248,
+          249,
+          250,
+          251,
+          252,
+          253
+        ],
+        "last": [
+          238,
+          239,
+          240,
+          241,
+          242,
+          243,
+          244,
+          245
+        ]
+      },
+      "index_order_keys_sample": {
+        "first": [
+          [
+            "N01"
+          ],
+          [
+            "N02"
+          ],
+          [
+            "N03"
+          ],
+          [
+            "N04"
+          ],
+          [
+            "N05"
+          ]
+        ],
+        "last": [
+          [
+            "R240"
+          ],
+          [
+            "R241"
+          ],
+          [
+            "R242"
+          ],
+          [
+            "R243"
+          ],
+          [
+            "R244"
+          ]
+        ]
+      }
+    },
+    {
+      "trial": "sort-id255",
+      "kind": "sort",
+      "spec": {
+        "kind": "sort",
+        "candidate": [
+          "fixture",
+          "qrecord-native-id255-240-20261217.fil"
+        ],
+        "field_index": 1
+      },
+      "candidate": [
+        "fixture",
+        "qrecord-native-id255-240-20261217.fil"
+      ],
+      "candidate_sha256": "06483c57830372d1afe08fb79bb188d8fbe8c9ee732d9b214586ea7d90fca9b3",
+      "records": 240,
+      "data_tokens": [
+        "T",
+        "DATA",
+        "6",
+        "01",
+        "00240",
+        "000",
+        "00272",
+        "7",
+        "1"
+      ],
+      "next_id_token": 272,
+      "retired_row_count": 0,
+      "retired_rows": [],
+      "data_pages": [
+        6,
+        8
+      ],
+      "index_pages": [
+        7,
+        9,
+        10
+      ],
+      "group_occupancy": [
+        30,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        30,
+        0
+      ],
+      "physical_id_sample": {
+        "first": [
+          16,
+          246,
+          247,
+          248,
+          249,
+          250,
+          251,
+          252,
+          253,
+          254
+        ],
+        "last": [
+          236,
+          237,
+          238,
+          239,
+          240,
+          241,
+          242,
+          243,
+          244,
+          245
+        ]
+      },
+      "size": 11264,
+      "sha256": "fd8ae4317e037fb54e103907f19d6ef46e664684a1abbd648653c2fb2482d2ea",
+      "saved_equal_to_candidate": false,
+      "window": "visible",
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      },
+      "emulated_guest_ms": 155570,
+      "structure_error": null,
+      "index_order_ids_sample": {
+        "first": [
+          16,
+          246,
+          247,
+          248,
+          249,
+          250,
+          251,
+          252
+        ],
+        "last": [
+          238,
+          239,
+          240,
+          241,
+          242,
+          243,
+          244,
+          245
+        ]
+      },
+      "index_order_keys_sample": {
+        "first": [
+          [
+            "F7Q9"
+          ],
+          [
+            "N01"
+          ],
+          [
+            "N02"
+          ],
+          [
+            "N03"
+          ],
+          [
+            "N04"
+          ]
+        ],
+        "last": [
+          [
+            "R240"
+          ],
+          [
+            "R241"
+          ],
+          [
+            "R242"
+          ],
+          [
+            "R243"
+          ],
+          [
+            "R244"
+          ]
+        ]
+      }
+    },
+    {
+      "trial": "total239-add1",
+      "kind": "add",
+      "spec": {
+        "kind": "add",
+        "candidate": [
+          "build",
+          "total-239"
+        ],
+        "value": "X01"
+      },
+      "candidate": [
+        "build",
+        "total-239"
+      ],
+      "candidate_sha256": "c84f8a0c771977019571015dc7adf1f0bd45c552d1c66f175b1d2510d496e5e2",
+      "records": 240,
+      "data_tokens": [
+        "T",
+        "DATA",
+        "6",
+        "01",
+        "00240",
+        "000",
+        "00272",
+        "7"
+      ],
+      "next_id_token": 272,
+      "retired_row_count": 0,
+      "retired_rows": [],
+      "data_pages": [
+        6,
+        8
+      ],
+      "index_pages": [
+        7,
+        9
+      ],
+      "group_occupancy": [
+        41,
+        41,
+        41,
+        41,
+        41,
+        35,
+        0,
+        0
+      ],
+      "physical_id_sample": {
+        "first": [
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25
+        ],
+        "last": [
+          246,
+          247,
+          248,
+          249,
+          250,
+          251,
+          252,
+          253,
+          254,
+          255
+        ]
+      },
+      "size": 10240,
+      "sha256": "465ce9e046c18b227890109a901499dbe321c9fdc480f7f8fb5bb4ae8a0631cf",
+      "saved_equal_to_candidate": false,
+      "window": "visible",
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      },
+      "emulated_guest_ms": 151767,
+      "structure_error": null,
+      "index_order_ids_sample": {
+        "first": [
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23
+        ],
+        "last": [
+          248,
+          249,
+          250,
+          251,
+          252,
+          253,
+          254,
+          255
+        ]
+      },
+      "index_order_keys_sample": {
+        "first": [
+          [
+            "F7Q9"
+          ],
+          [
+            "R016"
+          ],
+          [
+            "R017"
+          ],
+          [
+            "R018"
+          ],
+          [
+            "R019"
+          ]
+        ],
+        "last": [
+          [
+            "R250"
+          ],
+          [
+            "R251"
+          ],
+          [
+            "R252"
+          ],
+          [
+            "R253"
+          ],
+          [
+            "X01"
+          ]
+        ]
+      }
+    },
+    {
+      "trial": "writer-total480-add1",
+      "kind": "add",
+      "spec": {
+        "kind": "add",
+        "candidate": [
+          "build",
+          "total-480"
+        ],
+        "value": "W01"
+      },
+      "candidate": [
+        "build",
+        "total-480"
+      ],
+      "candidate_sha256": "e6c9584b7337584dfc555fa691b7a60d5738a6a1f11c2324e540c6baeecb78c8",
+      "records": 481,
+      "data_tokens": [
+        "T",
+        "DATA",
+        "6",
+        "01",
+        "00481",
+        "000",
+        "00529",
+        "7"
+      ],
+      "next_id_token": 529,
+      "retired_row_count": 0,
+      "retired_rows": [],
+      "data_pages": [
+        6,
+        8,
+        10,
+        12
+      ],
+      "index_pages": [
+        7,
+        9,
+        11
+      ],
+      "group_occupancy": [
+        41,
+        41,
+        41,
+        41,
+        41,
+        41,
+        41,
+        41,
+        41,
+        41,
+        41,
+        30
+      ],
+      "physical_id_sample": {
+        "first": [
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25
+        ],
+        "last": [
+          503,
+          504,
+          505,
+          506,
+          507,
+          508,
+          509,
+          510,
+          511,
+          528
+        ]
+      },
+      "size": 13312,
+      "sha256": "1954ce8bee1f3015e1db427e653cae756dcd8519445d8b7ab2e38c88420f69fe",
+      "saved_equal_to_candidate": false,
+      "window": "visible",
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      },
+      "emulated_guest_ms": 151767,
+      "structure_error": null,
+      "index_order_ids_sample": {
+        "first": [
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23
+        ],
+        "last": [
+          505,
+          506,
+          507,
+          508,
+          509,
+          510,
+          511,
+          528
+        ]
+      },
+      "index_order_keys_sample": {
+        "first": [
+          [
+            "F7Q9"
+          ],
+          [
+            "R016"
+          ],
+          [
+            "R017"
+          ],
+          [
+            "R018"
+          ],
+          [
+            "R019"
+          ]
+        ],
+        "last": [
+          [
+            "R491"
+          ],
+          [
+            "R492"
+          ],
+          [
+            "R493"
+          ],
+          [
+            "R494"
+          ],
+          [
+            "W01"
+          ]
+        ]
+      }
+    },
+    {
+      "trial": "writer-total481-count",
+      "kind": "reopen-count",
+      "spec": {
+        "kind": "reopen-count",
+        "candidate": [
+          "saved",
+          "writer-total480-add1"
+        ]
+      },
+      "candidate": [
+        "saved",
+        "writer-total480-add1"
+      ],
+      "candidate_sha256": "1954ce8bee1f3015e1db427e653cae756dcd8519445d8b7ab2e38c88420f69fe",
+      "records": 481,
+      "data_tokens": [
+        "T",
+        "DATA",
+        "6",
+        "01",
+        "00481",
+        "000",
+        "00529",
+        "7"
+      ],
+      "next_id_token": 529,
+      "retired_row_count": 0,
+      "retired_rows": [],
+      "data_pages": [
+        6,
+        8,
+        10,
+        12
+      ],
+      "index_pages": [
+        7,
+        9,
+        11
+      ],
+      "group_occupancy": [
+        41,
+        41,
+        41,
+        41,
+        41,
+        41,
+        41,
+        41,
+        41,
+        41,
+        41,
+        30
+      ],
+      "physical_id_sample": {
+        "first": [
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25
+        ],
+        "last": [
+          503,
+          504,
+          505,
+          506,
+          507,
+          508,
+          509,
+          510,
+          511,
+          528
+        ]
+      },
+      "size": 13312,
+      "sha256": "1954ce8bee1f3015e1db427e653cae756dcd8519445d8b7ab2e38c88420f69fe",
+      "saved_equal_to_candidate": true,
+      "window": "visible",
+      "ownership": {
+        "shutdown": "verified",
+        "release": "released"
+      },
+      "emulated_guest_ms": 152178,
+      "structure_error": null,
+      "index_order_ids_sample": {
+        "first": [
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23
+        ],
+        "last": [
+          505,
+          506,
+          507,
+          508,
+          509,
+          510,
+          511,
+          528
+        ]
+      },
+      "index_order_keys_sample": {
+        "first": [
+          [
+            "F7Q9"
+          ],
+          [
+            "R016"
+          ],
+          [
+            "R017"
+          ],
+          [
+            "R018"
+          ],
+          [
+            "R019"
+          ]
+        ],
+        "last": [
+          [
+            "R491"
+          ],
+          [
+            "R492"
+          ],
+          [
+            "R493"
+          ],
+          [
+            "R494"
+          ],
+          [
+            "W01"
+          ]
+        ]
+      }
+    }
+  ],
+  "accounting": {
+    "completed_trials": 14,
+    "successful_sessions": 14,
+    "measured_sessions": 14,
+    "measured_sessions_ms": 2187908,
+    "failed_sessions": 0,
+    "failed_sessions_guest_ms": null,
+    "recorded_launches": 14,
+    "recorded_guest_ms": 2187908,
+    "prelaunch_conflicts": [
+      {
+        "reason": "the laboratory global concurrency limit of 3 was held by two uncertain reservations (including the abandoned DIALOG-INPUT-001 reservation res-73065ac7db79 left untouched) and another campaign running one emulator; trials were retried sequentially on loopback port 8901 and launched when a slot freed",
+        "counted_as_launch": false
+      }
+    ],
+    "reservations_held": 0,
+    "unrelated_uncertain_reservations_untouched": true
+  },
+  "reusable_baseline": {
+    "id": "fr01f-mouse-ready-20261217",
+    "classification": "reusable qualified mouse-ready research baseline reused read-only; copied to disposable working base",
+    "image_sha256": "53ff39c492b8929c2b1b163704190a27533bf0c4a5d20f74dff7af7b33b43eb2",
+    "config_sha256": "39f83906156d7aabc1cbabfaf0769788dbbc3da5fa069edfd2ee798898b35d47"
+  },
+  "publication": {
+    "fixtures": "tests/fixtures/application-generated/filer/qrecord-*-20261227.fil and tests/fixtures/example-derived/filer/carmaint-fr01g-dups-16-20261227.fil",
+    "manifest": "tests/fixtures/application-generated/manifest.json and tests/fixtures/example-derived/manifest.json",
+    "captures": "website/src/assets/reference/format-fr01g/",
+    "capture_manifest": "website/reference-images.json",
+    "observations": [
+      "ui.filer.fr01g-delete-first-confirm",
+      "ui.filer.fr01g-add-after-delete",
+      "ui.filer.fr01g-delete-middle-confirm",
+      "ui.filer.fr01g-count-481",
+      "ui.filer.fr01g-selected-edit-count",
+      "ui.filer.fr01g-carmaint-duplicate-key",
+      "ui.filer.fr01g-sort-240",
+      "ui.filer.fr01g-sort-after-delete"
+    ],
+    "evidence_record": "docs/evidence/fr01g-identifier-lifecycle-20261227.json",
+    "grant": "standing synthetic-research, example-derived and documentary-image permissions"
+  },
+  "discarded_attempts": [
+    {
+      "trial": "del-middle-add",
+      "reason": "queued navigation at 120 ms per step outran the Filer screen; the save showed a partly edited row and an anomalous index tuple and was excluded from semantic evidence",
+      "private_retention": "native/invalid-trials and native/invalid-saved",
+      "replacement": "del-middle-add-2 with 20 steps at 450 ms"
+    }
+  ]
+}

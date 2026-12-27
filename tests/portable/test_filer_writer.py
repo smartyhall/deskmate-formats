@@ -294,14 +294,114 @@ class FilerWriterRefusalTest(unittest.TestCase):
         self.assertEqual(len(source), 10240)
         self.assertEqual(database.page_link(source, 10), 0xFFF)
 
-    def test_record_identifiers_stop_at_the_one_byte_framing(self):
+    def test_record_identifiers_cross_to_the_second_block_at_272(self):
+        """FR-01G: the 241st native record is ID 0x0110 (272), token 273.
+
+        IDs 16-255 fill the first block; the low sixteen identifiers of the
+        next 256-ID block are skipped. The 240-record candidate token 272 and
+        the native 241st record at 272 were measured on 2026-12-27.
+        """
+        self.assertEqual(
+            [filer_writer.record_id_for_ordinal(n)
+             for n in (0, 238, 239, 240, 241, 478, 479, 480)],
+            [16, 254, 255, 272, 273, 510, 511, 528])
         source = load('empty')
         for number in range(240):
             source = filer_writer.append_record(
                 source, [f'{number:03d}'], index_position=number)
+        table = filer.parse_bytes(source).table('DATA')
+        self.assertEqual((table.record_count, table.next_id_candidate), (240, 272))
+        grown = filer_writer.append_record(source, ['ZZZ'], index_position=240)
+        table = filer.parse_bytes(grown).table('DATA')
+        self.assertEqual(table.record_count, 241)
+        self.assertEqual(table.next_id_candidate, 273)
+        self.assertEqual(table.rows[239].record_id, 255)
+        self.assertEqual(table.rows[240].record_id, 272)
+        self.assertEqual(table.rows[239].raw[:2], b'\x80\xff')
+        self.assertEqual(table.rows[240].raw[:2], b'\x81\x10')
+        self.assertEqual(table.entries[-1].record_id, 272)
+        self.assertEqual((table.entries[-1].page, table.entries[-1].record_id),
+                         (8, 272))
+        self.assertEqual(table.rows[240].offset, 0x2292)
+        self.assertEqual(table.index_groups[-1].routing_key, database.INDEX_SENTINEL)
+        for ordinal in (0, 239, 240, 479, 480):
+            ident = filer_writer.record_id_for_ordinal(ordinal)
+            with self.subTest(ordinal=ordinal, ident=ident):
+                _, encoded = filer_writer.encode_row(ident, [b'K'], filer_writer._profile(source)['columns'])
+                self.assertEqual(len(encoded), 1)
         with self.assertRaises(filer_writer.FilerWriteError) as caught:
-            filer_writer.append_record(source, ['ZZZ'], index_position=240)
+            filer_writer.encode_row(0x8000, [b'K'], filer_writer._profile(source)['columns'])
         self.assertEqual(caught.exception.code, 'unsupported_record_id')
+        with self.assertRaises(filer_writer.FilerWriteError) as caught:
+            filer_writer.record_id_for_ordinal(-1)
+        self.assertEqual(caught.exception.code, 'unsupported_record_id')
+
+    def test_extended_identifier_framing_and_source_consistency(self):
+        source = (FIXTURES / 'qrecord-native-add241-241-20261227.fil').read_bytes()
+        columns = filer_writer._profile(source)['columns']
+        for ident, header in ((0x00FF, b'\x80\xff'), (0x0100, b'\x81\x00'),
+                              (0x0110, b'\x81\x10'), (0x7FFF, b'\xff\xff')):
+            with self.subTest(ident=ident):
+                row, _ = filer_writer.encode_row(ident, ['K'], columns)
+                self.assertEqual(row[:2], header)
+        self.assertEqual(filer_writer.record_id_for_ordinal(30719), 0x7FFF)
+        self.assertEqual(filer_writer.record_id_for_ordinal(30720), 0x8010)
+        with self.assertRaises(filer_writer.FilerWriteError) as caught:
+            filer_writer.encode_row(0x8010, ['K'], columns)
+        self.assertEqual(caught.exception.code, 'unsupported_record_id')
+        table = filer.parse_bytes(source).table('DATA')
+        extended = table.entries[-1]
+        truncated = bytearray(source)
+        truncated[extended.address:extended.address + 6] = bytes((0x81, 0x01, 0x02, 0x03, 0, 0))
+        with self.assertRaises(filer_writer.FilerWriteError) as caught:
+            filer_writer.append_record(bytes(truncated), ['ZZZ'], index_position=241)
+        self.assertEqual(caught.exception.code, 'unsupported_data_stream')
+        disagreement = bytearray(source)
+        disagreement[extended.index_offset + 4:extended.index_offset + 6] = (273).to_bytes(2, 'little')
+        with self.assertRaises(filer_writer.FilerWriteError) as caught:
+            filer_writer.append_record(bytes(disagreement), ['ZZZ'], index_position=241)
+        self.assertEqual(caught.exception.code, 'unsupported_index_state')
+        wide = bytearray(source)
+        wide[extended.index_offset + 4:extended.index_offset + 6] = (0x8000).to_bytes(2, 'little')
+        with self.assertRaises(filer_writer.FilerWriteError) as caught:
+            filer_writer.append_record(bytes(wide), ['ZZZ'], index_position=241)
+        self.assertEqual(caught.exception.code, 'unsupported_index_state')
+        self.assertEqual((filer_writer.MAX_RECORD_ID, len(range(16, 32768)), 128 * 240),
+                         (0x7FFF, 32752, 30720))
+
+    def test_writer_reproduces_the_native_241st_record_save_exactly(self):
+        source = (FIXTURES / 'qrecord-native-id255-240-20261217.fil').read_bytes()
+        grown = filer_writer.append_record(source, ['X01'], index_position=240)
+        native = (FIXTURES / 'qrecord-native-add241-241-20261227.fil').read_bytes()
+        self.assertEqual(grown, native)
+        table = filer.parse_bytes(grown).table('DATA')
+        self.assertEqual(table.next_id_candidate, 273)
+        self.assertEqual(table.rows[-1].record_id, 272)
+        self.assertEqual(table.rows[-1].fields, (b'X01',))
+
+    def test_writer_spans_index_and_data_pages_through_the_second_id_block(self):
+        source = load('empty')
+        for number in range(480):
+            source = filer_writer.append_record(
+                source, [f'W{number:03d}'], index_position=number)
+        table = filer.parse_bytes(source).table('DATA')
+        self.assertEqual(table.record_count, 480)
+        self.assertEqual(table.next_id_candidate, 528)
+        self.assertEqual(table.rows[239].record_id, 255)
+        self.assertEqual(table.rows[240].record_id, 272)
+        self.assertEqual(table.rows[-1].record_id, 511)
+        self.assertEqual(table.data_pages, (6, 8, 10, 12))
+        self.assertEqual(table.index_pages, (7, 9, 11))
+        self.assertEqual(tuple(len(g.entries) for g in table.index_groups),
+                         (41,) * 11 + (29,))
+        grown = filer_writer.append_record(source, ['W480'], index_position=480)
+        table = filer.parse_bytes(grown).table('DATA')
+        self.assertEqual(table.record_count, 481)
+        self.assertEqual(table.next_id_candidate, 529)
+        self.assertEqual(table.rows[-1].record_id, 528)
+        self.assertEqual(table.rows[-1].raw[:2], b'\x82\x10')
+        self.assertEqual(tuple(len(g.entries) for g in table.index_groups),
+                         (41,) * 11 + (30,))
 
 
 class FilerFixtureRegressionTest(unittest.TestCase):

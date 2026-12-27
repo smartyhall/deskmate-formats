@@ -49,9 +49,14 @@ groups are contiguous from the first group and full except the last, and every
 tuple names a row that starts inside a page of the DATA chain. A source that
 fails any of these is refused with a named code, never repaired.
 
-The row framing carries the record identifier in one byte, so a table holds at
-most 240 live records with IDs 16-255. The 241st append is refused as
-`unsupported_record_id`; the limit is the ID byte, not a live-row count of 255.
+The row header is two big-endian bytes: the live marker bit 0x8000 plus a
+15-bit record identifier. FR-01G measured a 241st native record at identifier
+0x0110 (272), so the allocator skips the low sixteen identifiers of each
+256-identifier block: ordinal *n* (zero based) receives
+`0x100 * (n // 0xF0) + 0x10 + (n % 0xF0)`. Identifiers 16-255 use the same
+bytes as before. An identifier above 0x7FFF is refused as
+`unsupported_record_id`; this is the row-header boundary, not a claim about
+Filer's practical record capacity.
 
 `fields` is the value of the single measured column: either the `str` or
 `bytes` value itself, or a one-element `list`/`tuple` of it. Any other object
@@ -70,6 +75,10 @@ from . import database, filer
 
 FIRST_RECORD_ID = 16
 ROW_MARKER = 0x80
+ROW_PREFIX = 0x8000
+RECORD_ID_BLOCK = 0x100
+RECORD_IDS_PER_BLOCK = 0xF0
+MAX_RECORD_ID = 0x7FFF
 ROW_TERMINATOR = b'\x01\x02'
 ROW_LIST_END = 0x03
 INDEX_ENTRY_SIZE = 6
@@ -136,10 +145,23 @@ def _field_values(fields):
                           f'not {type(fields).__name__}')
 
 
+def record_id_for_ordinal(ordinal):
+    """Return the measured Filer identifier for a zero-based live ordinal.
+
+    FR-01G observed native IDs 16-255 for the first 240 live records and the
+    241st record at 0x0110 (272): the low sixteen identifiers of each 256-ID
+    block are skipped.
+    """
+    _refuse(type(ordinal) is int and ordinal >= 0, 'unsupported_record_id',
+            'record ordinal must be a non-negative integer')
+    block, slot = divmod(ordinal, RECORD_IDS_PER_BLOCK)
+    return block * RECORD_ID_BLOCK + FIRST_RECORD_ID + slot
+
+
 def encode_row(record_id, fields, columns):
     """Return the row bytes and the encoded fields they contain."""
-    _refuse(0 <= record_id <= 0xFF, 'unsupported_record_id',
-            'the measured row framing carries the ID in one byte')
+    _refuse(0 <= record_id <= MAX_RECORD_ID, 'unsupported_record_id',
+            'the measured row header carries a 15-bit record identifier')
     _refuse(len(columns) == 1 and columns[0].kind == MEASURED_COLUMN_KIND,
             'unsupported_column_type', 'only the measured single K column is written')
     values = _field_values(fields)
@@ -147,7 +169,8 @@ def encode_row(record_id, fields, columns):
             f'row has {len(values)} fields; schema has {len(columns)} columns')
     encoded = tuple(_encode_field(value, columns[index], index)
                     for index, value in enumerate(values))
-    return bytes([ROW_MARKER, record_id]) + b'\x01'.join(encoded) + ROW_TERMINATOR, encoded
+    return ((ROW_PREFIX | record_id).to_bytes(2, 'big')
+            + b'\x01'.join(encoded) + ROW_TERMINATOR), encoded
 
 
 # ------------------------------------------------------------------ reading
@@ -238,15 +261,18 @@ def _page_rows(data, page, field_count):
     """Read one page's row stream; it ends with one 0x03 and zero tail bytes."""
     cursor, limit, rows = page * PAGE, (page + 1) * PAGE, []
     while cursor < limit and data[cursor] != ROW_LIST_END:
-        _refuse(data[cursor] == ROW_MARKER, 'unsupported_data_stream',
+        _refuse(data[cursor] >= ROW_MARKER, 'unsupported_data_stream',
                 f'unexpected byte 0x{data[cursor]:02x} in the DATA stream at {cursor:#06x}')
         end = data.find(ROW_TERMINATOR, cursor + 2, limit)
         _refuse(end >= 0, 'unsupported_data_stream', f'row without a terminator at {cursor:#06x}')
+        ident = int.from_bytes(data[cursor:cursor + 2], 'big') - ROW_PREFIX
+        _refuse(FIRST_RECORD_ID <= ident <= MAX_RECORD_ID, 'unsupported_data_stream',
+                f'invalid record header at {cursor:#06x}')
         body = data[cursor + 2:end]
         fields = tuple(body.split(b'\x01')) if body else ()
         _refuse(len(fields) == field_count, 'unsupported_layout',
                 f'row at {cursor:#06x} has {len(fields)} fields, not {field_count}')
-        rows.append({'offset': cursor, 'id': data[cursor + 1], 'fields': fields,
+        rows.append({'offset': cursor, 'id': ident, 'fields': fields,
                      'end': end + 2})
         cursor = end + 2
     _refuse(cursor < limit and data[cursor] == ROW_LIST_END, 'unsupported_data_stream',
@@ -368,11 +394,11 @@ def _profile(data):
     entries = [entry for group in groups for entry in group['entries']]
     _refuse(len(entries) == data_table['count'] == len(rows), 'unsupported_counters',
             'directory count, physical rows and index tuples disagree')
-    _refuse([row['id'] for row in rows] == [FIRST_RECORD_ID + ordinal
+    _refuse([row['id'] for row in rows] == [record_id_for_ordinal(ordinal)
                                             for ordinal in range(len(rows))],
-            'unsupported_record_ordinals', 'record IDs are not 16 + physical ordinal')
-    _refuse(data_table['next_id'] == FIRST_RECORD_ID + len(rows), 'unsupported_counters',
-            'next-ID token is not 16 + live row count')
+            'unsupported_record_ordinals', 'record IDs are not the measured allocator sequence')
+    _refuse(data_table['next_id'] == record_id_for_ordinal(len(rows)), 'unsupported_counters',
+            'next-ID token is not the measured allocator cursor')
     by_address = {row['offset']: row for row in rows}
     data_page_set = set(data_pages)
     for entry in entries:
@@ -483,7 +509,7 @@ def _verify(source, result, *, profile, row, encoded, record_id, data_page, row_
 
     written = _profile(result)
     _refuse(written['data']['count'] == len(profile['rows']) + 1
-            and written['data']['next_id'] == FIRST_RECORD_ID + len(profile['rows']) + 1,
+            and written['data']['next_id'] == record_id_for_ordinal(len(profile['rows']) + 1),
             'writer_verification_failed', 'record counters did not advance')
     _refuse(len(written['rows']) == len(profile['rows']) + 1
             and len(written['entries']) == len(profile['entries']) + 1,
@@ -565,7 +591,9 @@ def append_record(source, fields, *, index_position=None):
         _refuse(index_position in (None, 0), 'unsupported_index_position',
                 'an empty table has exactly one measured position')
         index_position = 0
-    record_id = FIRST_RECORD_ID + len(rows)
+    record_id = record_id_for_ordinal(len(rows))
+    _refuse(record_id <= MAX_RECORD_ID, 'unsupported_record_id',
+            'the measured row header carries a 15-bit record identifier')
     row, encoded = encode_row(record_id, fields, profile['columns'])
     group, tuple_offset, shifted, grows_index = _index_target(profile, index_position)
 
@@ -595,7 +623,8 @@ def append_record(source, fields, *, index_position=None):
     data[row_offset:row_offset + len(row)] = row
     data[row_offset + len(row)] = ROW_LIST_END
     count = len(rows) + 1
-    for index, value in ((COUNT_TOKEN, count), (NEXT_ID_TOKEN, FIRST_RECORD_ID + count)):
+    for index, value in ((COUNT_TOKEN, count),
+                         (NEXT_ID_TOKEN, record_id_for_ordinal(count))):
         at = profile['data']['token_offsets'][index]
         _refuse(at + 5 <= len(data), 'unsupported_layout', 'directory token outside the file')
         data[at:at + 5] = f'{value:05d}'.encode('ascii')

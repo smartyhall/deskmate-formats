@@ -46,11 +46,11 @@ PINNED_ARTIFACT_ACTIONS = (
         "9000827ccba6bdab643e8b6fd33ac0654aef8333",
         "v8.0.2",
     ),
-    # Already pinned before this migration; reviewed and kept as it was.
+    # Updated from v5.0.0 to v5.0.1 by the existing workflow bump (a704c55).
     (
         "actions/upload-pages-artifact",
-        "fc324d3547104276b827a68afc52ff2a11cc49c9",
-        "v5.0.0",
+        "184611a949513b20f61dfa428290541c8711cfdf",
+        "v5.0.1",
     ),
 )
 
