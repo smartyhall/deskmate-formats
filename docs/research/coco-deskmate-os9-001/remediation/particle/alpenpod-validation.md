@@ -158,3 +158,45 @@ The summary above is the publishable record.
 - No other deviation: no argument was invented, no isolation mechanism was
   bypassed, no other campaign's job or container was touched, and the two
   resident `commodolab-vice-mcp-linux-*` service containers were left alone.
+
+## Addendum — FP-Q013 editorial corrections (added 2026-12-27)
+
+Three statements above are corrected here rather than rewritten in place, so
+that the record of what FP-Q007 reported survives intact.
+
+**A1. "The diff touches nothing but research documentation" (§5, ground 1).**
+The diff is confined to `docs/research/coco-deskmate-os9-001/`, but that
+directory holds *executable Python*, not only prose: the inventory reader
+`os9_rbf_inventory.py`, two synthetic-fixture builders, and the three focused
+test suites. "Research documentation" is the wrong description, and it
+understates the verification burden — a review of this campaign is a review of
+code. The accurate statement is: the diff touches nothing outside
+`docs/research/coco-deskmate-os9-001/`, and every changed path there is
+either research prose or research code. The conclusion the ground supports
+(no change to shipped library, CLI, supervisor or packaging code) is
+unaffected.
+
+**A2. The 81-to-41 error reduction (§5, ground 4).** What was *observed* on
+this host: a full local portable run whose error count fell from 81 to 41 once
+`TMPDIR` was set to a canonical path, as FP-Q006 had recommended. What is
+*inferred*: that the `TMPDIR` setting is the cause. No controlled comparison
+was run — the two runs were not otherwise matched, and no per-test identity
+list was preserved for both. The reduction is recorded as a measured
+difference between two runs, not as an attributed cause.
+
+**A3. Container portable-suite failures (§5 preamble and conclusion).** The
+failures were *observed* in this campaign's container run, in supervisor test
+modules unrelated to the CoCo research, and they were absent from the hosted
+Linux CI legs of the same revisions. That the failures are a pre-existing
+environmental limitation of the container profile is an *inference* from those
+three observations, not a demonstrated fact: the profile was not bisected
+against main, and no attempt was made to reproduce them on an independent
+container. FP-Q013 (below) records what additional comparison was performed.
+Treating them as "not a regression" therefore rests on the diff scope and the
+absence of research-related failures, not on a positive identification of the
+cause.
+
+**A4. Profile and infrastructure, unchanged.** Nothing in this addendum
+changes the job results reported in §§1–4, the profile's limitations, or the
+platform boundary: these remain Linux-container findings about a macOS-hosted
+campaign, and neither qualifies the other.

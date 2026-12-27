@@ -49,6 +49,28 @@ single media profile (raw, 256-byte-sector OS-9 RBF) and reports malformed or
 truncated input as a diagnostic with a nonzero exit status instead of an
 uncaught traceback.
 
+### Later records
+
+- `COCO-REQUAL-001-DEEPSEEK`, PR #343
+  ([`qualification/requalification/`](qualification/requalification/qualification-report.md))
+  re-qualified this revised text independently and closed as ACCEPT FOR
+  INTEGRATION WITH DOCUMENTED LIMITATIONS. Its new findings
+  (`COCO-RQ-F001`, `COCO-RQ-F002`) are informational.
+- `COCO-REMED-002-PARTICLE`, PR #344, campaign FP-Q013
+  ([`remediation/particle-002/remediation-report.md`](remediation/particle-002/remediation-report.md))
+  is the record of the preservation-safety remediation of the inventory
+  reader (`FP-Q009-F001`) and of the editorial corrections listed in the
+  addenda below. Where this report and an addendum disagree, the addendum is
+  the later statement; the qualified text above it has not been silently
+  rewritten.
+
+**Addenda appended by FP-Q013.** They are labelled `FP-Q013` where they
+appear, and they correct, rather than replace, the text they follow:
+
+- §4.1 — the attribution of the 1985 64K and single-drive figures.
+- §7.2(4) — the three `.FIL` leading values, stated without implying that
+  field-marker semantics have been decoded.
+
 ## 1. Executive summary
 
 Two DeskMate products exist for the Color Computer lineage, and both are
@@ -241,7 +263,12 @@ comment, because no page consulted states them.
   data (the manual "encourages the user to use a second disk for file
   storage", and the review gives the undocumented `folder` utility as the way
   to redirect storage, changing the folder's device allocation, stored on the
-  system disk).
+  system disk). **Provenance of the 64K and single-drive figures:** both come
+  from the 1986 review's summary line and from the MAME software-list comment,
+  not from the product manual. The rendered manual pages read for this
+  campaign state neither a RAM figure nor a required drive count (see §4.1
+  below). They are therefore reported here as *review* claims, and are not
+  upgraded to manual or primary-source verification.
 - Display: 40-column text; Paint works in PMODE 4 (256×192, two colours plus
   artifact colours) and PMODE 3 (four colours).
 - Input: joystick or mouse; cursor keys also work.
@@ -528,10 +555,16 @@ extracted inventory is committed as
    same files also contain high bytes well outside it (`0x98`, `0xA4`,
    `0xBC`, …), and nothing in this campaign distinguishes a marker byte from
    a data byte with the same value. The three `.FIL` files examined all open
-   with a three-byte big-endian value — `00 01 7b` (379) in the 1987
-   `Sample.fil`, `00 01 66` (358) in the 1985 `Sample.FIL` — which is
-   plausibly a data-area length and is **not** a confirmed field. The marker
-   semantics therefore remain a hypothesis.
+   with a three-byte big-endian value: `00 01 7b` (379) in the 1987
+   `Sample.fil`, `00 01 66` (358) in the 1985 `Sample.FIL`, and `00 07 e2`
+   (2018) in `CCclub.FIL` — which is plausibly a data-area length and is
+   **not** a confirmed field. The marker semantics therefore remain a
+   hypothesis. **FP-Q013: the earlier prose named three examined files but
+   listed only two values; the third is `CCclub.FIL`'s `00 07 e2`. Recording
+   the missing value does not advance the claim: three leading values are
+   still three observations, the field-marker semantics are still undecoded,
+   and nothing here identifies a marker byte as distinct from a data byte of
+   the same value.**
 5. **Programs are OS-9 modules. [I]** The `DM*` files are 0.4–23 KB with OS-9
    attributes and are invoked by name; they are almost certainly OS-9
    executable modules with a module header and (for the larger ones) a
