@@ -1,0 +1,321 @@
+{
+  "schema": "deskmate-formats/original-findings-verification/v1",
+  "campaign": "FP-Q008",
+  "reviewed_commit": "c563cd00a8e2abdf11084e3ae81fad80c5f35d99",
+  "note": "Original identifiers preserved. Historical findings retain their F01-F23 ids alongside normalized ids.",
+  "total": 31,
+  "technical": [
+    {
+      "original_id": "COCO-Q001-F001",
+      "normalized_id": "COCO-REMED-001-S001",
+      "source": "COCO-QUAL-001-DEEPSEEK",
+      "producer_disposition": "RESOLVED",
+      "independent_disposition": "VERIFIED RESOLVED",
+      "basis": "All 256 attribute values match an independently derived 8-bit FAP mapping; CMDS 0xBF example verified.",
+      "acceptable": true,
+      "additional_remediation_required": false
+    },
+    {
+      "original_id": "COCO-Q001-F002",
+      "normalized_id": "COCO-REMED-001-S002",
+      "source": "COCO-QUAL-001-DEEPSEEK",
+      "producer_disposition": "DOCUMENTED LIMITATION",
+      "independent_disposition": "VERIFIED ACCEPTABLE LIMITATION",
+      "basis": "Reader rejects non-256-multiple, short, dd_tot-mismatched and dd_tot=0 images; profile is explicit and enforced.",
+      "acceptable": true,
+      "additional_remediation_required": false
+    },
+    {
+      "original_id": "COCO-Q001-F003",
+      "normalized_id": "COCO-REMED-001-S003",
+      "source": "COCO-QUAL-001-DEEPSEEK",
+      "producer_disposition": "RESOLVED",
+      "independent_disposition": "VERIFIED RESOLVED",
+      "basis": "Malformed/truncated images raise ImageError; CLI exits 2 with no traceback.",
+      "acceptable": true,
+      "additional_remediation_required": false
+    },
+    {
+      "original_id": "COCO-Q001-F004",
+      "normalized_id": "COCO-REMED-001-S004",
+      "source": "COCO-QUAL-001-DEEPSEEK",
+      "producer_disposition": "RESOLVED",
+      "independent_disposition": "VERIFIED RESOLVED",
+      "basis": "32-char disk name preserved; high-bit termination correct; adjacent field not consumed.",
+      "acceptable": true,
+      "additional_remediation_required": false
+    },
+    {
+      "original_id": "COCO-Q001-F005",
+      "normalized_id": "COCO-REMED-001-S005",
+      "source": "COCO-QUAL-001-DEEPSEEK",
+      "producer_disposition": "RESOLVED",
+      "independent_disposition": "VERIFIED RESOLVED",
+      "basis": "LSN 0 entries skipped and counted; out-of-range/invalid FDs skipped; cycles terminate.",
+      "acceptable": true,
+      "additional_remediation_required": false
+    },
+    {
+      "original_id": "COCO-Q001-F006",
+      "normalized_id": "COCO-REMED-001-S006",
+      "source": "COCO-QUAL-001-DEEPSEEK",
+      "producer_disposition": "CONFIRMED",
+      "independent_disposition": "VERIFIED CONFIRMED",
+      "basis": "Report now states 40 PIC files (38 1987 + 2 1985), consistent with format_preliminary.json.",
+      "acceptable": true,
+      "additional_remediation_required": false
+    },
+    {
+      "original_id": "COCO-Q001-F007",
+      "normalized_id": "COCO-REMED-001-S007",
+      "source": "COCO-QUAL-001-DEEPSEEK",
+      "producer_disposition": "CONFIRMED",
+      "independent_disposition": "VERIFIED CONFIRMED",
+      "basis": "Report bounds FIL markers to 0x80-0x8A census and calls them hypotheses, not a rule.",
+      "acceptable": true,
+      "additional_remediation_required": false
+    },
+    {
+      "original_id": "COCO-Q001-F008",
+      "normalized_id": "COCO-REMED-001-S008",
+      "source": "COCO-QUAL-001-DEEPSEEK",
+      "producer_disposition": "CONFIRMED",
+      "independent_disposition": "VERIFIED CONFIRMED",
+      "basis": "Report states 14,224 size and no common suffix across all unique pictures; bounds scope.",
+      "acceptable": true,
+      "additional_remediation_required": false
+    }
+  ],
+  "historical": [
+    {
+      "original_id": "F01",
+      "normalized_id": "COCO-Q003-F001",
+      "source": "COCO-QUAL-003-DEEPSEEK",
+      "producer_disposition": "CONFIRMED",
+      "independent_disposition": "VERIFIED CONFIRMED",
+      "basis": "Report identity 26-3259 fall 1985 OS-9 L1 64K; consistent with cited sources.",
+      "acceptable": true,
+      "additional_remediation_required": false
+    },
+    {
+      "original_id": "F02",
+      "normalized_id": "COCO-Q003-F002",
+      "source": "COCO-QUAL-003-DEEPSEEK",
+      "producer_disposition": "CONFIRMED",
+      "independent_disposition": "VERIFIED CONFIRMED",
+      "basis": "Report identity 26-3262, Dec 1986 availability, 1987 print; consistent.",
+      "acceptable": true,
+      "additional_remediation_required": false
+    },
+    {
+      "original_id": "F03",
+      "normalized_id": "COCO-Q003-F003",
+      "source": "COCO-QUAL-003-DEEPSEEK",
+      "producer_disposition": "CONFIRMED",
+      "independent_disposition": "VERIFIED CONFIRMED",
+      "basis": "April 1986 Rainbow OS-9 bundling quotation retained.",
+      "acceptable": true,
+      "additional_remediation_required": false
+    },
+    {
+      "original_id": "F04",
+      "normalized_id": "COCO-Q003-F004",
+      "source": "COCO-QUAL-003-DEEPSEEK",
+      "producer_disposition": "CONFIRMED",
+      "independent_disposition": "VERIFIED CONFIRMED",
+      "basis": "December 1987 retrospective quotations retained.",
+      "acceptable": true,
+      "additional_remediation_required": false
+    },
+    {
+      "original_id": "F05",
+      "normalized_id": "COCO-Q003-F005",
+      "source": "COCO-QUAL-003-DEEPSEEK",
+      "producer_disposition": "CONFIRMED",
+      "independent_disposition": "VERIFIED CONFIRMED",
+      "basis": "Typing DOS quotation retained.",
+      "acceptable": true,
+      "additional_remediation_required": false
+    },
+    {
+      "original_id": "F06",
+      "normalized_id": "COCO-Q003-F006",
+      "source": "COCO-QUAL-003-DEEPSEEK",
+      "producer_disposition": "CONFIRMED",
+      "independent_disposition": "VERIFIED CONFIRMED",
+      "basis": "Apr 1986 ad 26-3259 $99.95 retained.",
+      "acceptable": true,
+      "additional_remediation_required": false
+    },
+    {
+      "original_id": "F07",
+      "normalized_id": "COCO-Q003-F007",
+      "source": "COCO-QUAL-003-DEEPSEEK",
+      "producer_disposition": "CONFIRMED",
+      "independent_disposition": "VERIFIED CONFIRMED",
+      "basis": "Three MAME CRC-32 values (b467a8cb, c24535a7, 0af29e0d) consistent in media_verification.json.",
+      "acceptable": true,
+      "additional_remediation_required": false
+    },
+    {
+      "original_id": "F08",
+      "normalized_id": "COCO-Q003-F008",
+      "source": "COCO-QUAL-003-DEEPSEEK",
+      "producer_disposition": "CONFIRMED",
+      "independent_disposition": "VERIFIED CONFIRMED",
+      "basis": "Committed CSV is an RBF directory listing of the three images.",
+      "acceptable": true,
+      "additional_remediation_required": false
+    },
+    {
+      "original_id": "F09",
+      "normalized_id": "COCO-Q003-F009",
+      "source": "COCO-QUAL-003-DEEPSEEK",
+      "producer_disposition": "CONFIRMED",
+      "independent_disposition": "VERIFIED CONFIRMED",
+      "basis": "DeskMate 3 manual 128K requirement retained.",
+      "acceptable": true,
+      "additional_remediation_required": false
+    },
+    {
+      "original_id": "F10",
+      "normalized_id": "COCO-Q003-F010",
+      "source": "COCO-QUAL-003-DEEPSEEK",
+      "producer_disposition": "DISPUTED WITH EVIDENCE",
+      "independent_disposition": "DISPUTE UPHELD",
+      "basis": "Producer separated three source claims (1986 review 600/1200; 1987 review 300-9600; manual 600-9600 enum) and did not reconcile them; internally consistent.",
+      "acceptable": true,
+      "additional_remediation_required": false
+    },
+    {
+      "original_id": "F11",
+      "normalized_id": "COCO-Q003-F011",
+      "source": "COCO-QUAL-003-DEEPSEEK",
+      "producer_disposition": "CONFIRMED",
+      "independent_disposition": "VERIFIED CONFIRMED",
+      "basis": "Extension-to-application mapping retained.",
+      "acceptable": true,
+      "additional_remediation_required": false
+    },
+    {
+      "original_id": "F12",
+      "normalized_id": "COCO-Q003-F012",
+      "source": "COCO-QUAL-003-DEEPSEEK",
+      "producer_disposition": "CONFIRMED",
+      "independent_disposition": "VERIFIED CONFIRMED",
+      "basis": "May 1986 .DOC extension claim retained.",
+      "acceptable": true,
+      "additional_remediation_required": false
+    },
+    {
+      "original_id": "F13",
+      "normalized_id": "COCO-Q003-F013",
+      "source": "COCO-QUAL-003-DEEPSEEK",
+      "producer_disposition": "CONFIRMED",
+      "independent_disposition": "VERIFIED CONFIRMED",
+      "basis": "1994 register scope limited to x86/Model 4; retained.",
+      "acceptable": true,
+      "additional_remediation_required": false
+    },
+    {
+      "original_id": "F14",
+      "normalized_id": "COCO-Q003-F014",
+      "source": "COCO-QUAL-003-DEEPSEEK",
+      "producer_disposition": "CONFIRMED",
+      "independent_disposition": "VERIFIED CONFIRMED",
+      "basis": "1985 manual image-only statement retained.",
+      "acceptable": true,
+      "additional_remediation_required": false
+    },
+    {
+      "original_id": "F15",
+      "normalized_id": "COCO-Q003-F015",
+      "source": "COCO-QUAL-003-DEEPSEEK",
+      "producer_disposition": "RESOLVED",
+      "independent_disposition": "VERIFIED RESOLVED",
+      "basis": "1985 boot sequence added from rendered manual p.5; Appendix G wording consistent with report.",
+      "acceptable": true,
+      "additional_remediation_required": false
+    },
+    {
+      "original_id": "F16",
+      "normalized_id": "COCO-Q003-F016",
+      "source": "COCO-QUAL-003-DEEPSEEK",
+      "producer_disposition": "CONFIRMED",
+      "independent_disposition": "VERIFIED CONFIRMED",
+      "basis": "64K/single-drive wording remains sourced to 1986 review + MAME comment; not upgraded.",
+      "acceptable": true,
+      "additional_remediation_required": false
+    },
+    {
+      "original_id": "F17",
+      "normalized_id": "COCO-Q003-F017",
+      "source": "COCO-QUAL-003-DEEPSEEK",
+      "producer_disposition": "CONFIRMED",
+      "independent_disposition": "VERIFIED CONFIRMED",
+      "basis": "Every examined .PIC is 14,224 bytes per format_preliminary.json.",
+      "acceptable": true,
+      "additional_remediation_required": false
+    },
+    {
+      "original_id": "F18",
+      "normalized_id": "COCO-Q003-F018",
+      "source": "COCO-QUAL-003-DEEPSEEK",
+      "producer_disposition": "DUPLICATE",
+      "independent_disposition": "VERIFIED DUPLICATE",
+      "basis": "Counts corrected to 40 (38+2) and duplicate historical count finding folded into F006.",
+      "acceptable": true,
+      "additional_remediation_required": false
+    },
+    {
+      "original_id": "F19",
+      "normalized_id": "COCO-Q003-F019",
+      "source": "COCO-QUAL-003-DEEPSEEK",
+      "producer_disposition": "CONFIRMED",
+      "independent_disposition": "VERIFIED CONFIRMED",
+      "basis": "Sample .FIL markers 0x81/0x82/0x83 terminated by 0xFF retained.",
+      "acceptable": true,
+      "additional_remediation_required": false
+    },
+    {
+      "original_id": "F20",
+      "normalized_id": "COCO-Q003-F020",
+      "source": "COCO-QUAL-003-DEEPSEEK",
+      "producer_disposition": "CONFIRMED",
+      "independent_disposition": "VERIFIED CONFIRMED",
+      "basis": "Tandy catalog has no 26-3262 entry; retained.",
+      "acceptable": true,
+      "additional_remediation_required": false
+    },
+    {
+      "original_id": "F21",
+      "normalized_id": "COCO-Q003-F021",
+      "source": "COCO-QUAL-003-DEEPSEEK",
+      "producer_disposition": "DEFERRED WITH JUSTIFICATION",
+      "independent_disposition": "ACCEPTABLE DEFERRAL",
+      "basis": "Registry reconciliation deferred with justification; recommendation preserved, no registry edit.",
+      "acceptable": true,
+      "additional_remediation_required": false
+    },
+    {
+      "original_id": "F22",
+      "normalized_id": "COCO-Q003-F022",
+      "source": "COCO-QUAL-003-DEEPSEEK",
+      "producer_disposition": "CONFIRMED",
+      "independent_disposition": "VERIFIED CONFIRMED",
+      "basis": "Report says second drive \"recommended\", not \"strongly recommended\"; editorial qualifier removed.",
+      "acceptable": true,
+      "additional_remediation_required": false
+    },
+    {
+      "original_id": "F23",
+      "normalized_id": "COCO-Q003-F023",
+      "source": "COCO-QUAL-003-DEEPSEEK",
+      "producer_disposition": "DOCUMENTED LIMITATION",
+      "independent_disposition": "VERIFIED ACCEPTABLE LIMITATION",
+      "basis": "No emulator run; limitation explicitly preserved.",
+      "acceptable": true,
+      "additional_remediation_required": false
+    }
+  ]
+}

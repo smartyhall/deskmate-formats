@@ -1,0 +1,99 @@
+{
+  "schema": "deskmate-formats/requalification-validation/v1",
+  "campaign": "FP-Q008",
+  "commit": "c563cd00a8e2abdf11084e3ae81fad80c5f35d99",
+  "environment": {
+    "python": "3.13.18",
+    "ruff": "0.17.8",
+    "reuse": "6.3.0",
+    "pytest": "9.2.0",
+    "path": "~/Documents/DeskMate-Lab/environments/deskmate-dev/"
+  },
+  "results": [
+    {
+      "check": "original qualification tests",
+      "command": "python -m pytest .../qualification/deepseek/test_os9_rbf_inventory.py -q",
+      "result": "16 passed",
+      "status": "PASS"
+    },
+    {
+      "check": "producer remediation tests",
+      "command": "python -m pytest .../remediation/particle/test_os9_rbf_remediation.py -q",
+      "result": "26 passed",
+      "status": "PASS"
+    },
+    {
+      "check": "independent requalification tests",
+      "command": "python -m pytest .../requalification/independent-tests/test_independent_requalification.py -q",
+      "result": "18 passed",
+      "status": "PASS"
+    },
+    {
+      "check": "git diff --check",
+      "command": "git diff --check c563cd0",
+      "result": "clean",
+      "status": "PASS"
+    },
+    {
+      "check": "python compileall",
+      "command": "python -m compileall -q <reader> <independent tests>",
+      "result": "ok",
+      "status": "PASS"
+    },
+    {
+      "check": "ruff",
+      "command": "python -m ruff check src tests/portable tools",
+      "result": "All checks passed!",
+      "status": "PASS"
+    },
+    {
+      "check": "repository audit",
+      "command": "python tools/audit_repository.py",
+      "result": "status passed, 5947 source files checked",
+      "status": "PASS"
+    },
+    {
+      "check": "REUSE lint",
+      "command": "python -m reuse lint",
+      "result": "compliant after adding sidecars",
+      "status": "PASS"
+    },
+    {
+      "check": "deployment tests",
+      "command": "python -m unittest discover -s deployment/windows10/tests",
+      "result": "31 tests OK (1 skipped)",
+      "status": "PASS"
+    },
+    {
+      "check": "macOS portable (prior campaigns)",
+      "command": "python -m unittest discover -s tests/portable -v",
+      "result": "FP-Q006 2974/51F/81E/113S; FP-Q007 2974/51F/41E/113S; delta 40 errors attributed to canonical TMPDIR; repo diff is docs-only",
+      "status": "PASS WITH LIMITATIONS"
+    }
+  ],
+  "alpenpod_job": {
+    "job_id": "job-20261225-coco-requal-001-deepseek-b1",
+    "profile": "coco-requal-001-deepseek",
+    "profile_hash": "087a6302519940154e6ba615a15aae708dac41fd2b10670fd1a55f5462933a71",
+    "revision": "073afbc15bcd2a9e7cfb6317b798c5231496df7b",
+    "subject_note": "Qualification commit = remediation commit c563cd0 + qualification-only artifacts (28 files, all under qualification/requalification). Reader/research code identical to c563cd0.",
+    "state": "failed",
+    "failed_step": "portable",
+    "steps": "17 passed / 1 failed / 0 skipped",
+    "elapsed_seconds": 414.0,
+    "targeted_results": {
+      "focused-remediation-tests": "26 passed",
+      "independent-qualification-tests": "16 passed",
+      "independent-requalification-tests": "18 passed",
+      "reuse": "passed",
+      "ruff": "passed",
+      "audit": "passed",
+      "build": "passed",
+      "install-wheel": "passed",
+      "check-install": "passed",
+      "deployment": "31 tests OK (1 skipped)",
+      "research-structure": "research-artifacts-ok json=6 csv=12"
+    },
+    "portable_note": "Container portable suite: FAILED (failures=2, errors=28, skipped=121), ran=2954. Errors are in unchanged supervisor modules. This profile omitted the optional-dependency install, so it differs from the FP-Q007 container run (45F/28E/27S, ran=2974) but reproduces the 28 supervisor errors."
+  }
+}

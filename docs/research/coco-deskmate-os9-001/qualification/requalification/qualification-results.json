@@ -1,0 +1,100 @@
+{
+  "schema": "deskmate-formats/requalification-results/v1",
+  "campaign": "FP-Q008 / COCO-REQUAL-001-DEEPSEEK",
+  "reviewer_model": "DeepSeek V4.1 Flash",
+  "independent_of": "remediation producer Particle-1 (FP-Q007)",
+  "model_diversity_note": "Same reviewer model family as the two original qualifications (FP-Q002, FP-Q005); not a third independent model family.",
+  "subject": {
+    "repository": "smartyhall/deskmate-formats",
+    "remediation_commit": "c563cd00a8e2abdf11084e3ae81fad80c5f35d99",
+    "remediation_branch": "research/coco-remed-001-particle",
+    "pr": 341,
+    "main_baseline": "0696c6794705671f950849b2609be632b4271746"
+  },
+  "overall_integration_recommendation": "ACCEPT FOR INTEGRATION WITH DOCUMENTED LIMITATIONS",
+  "campaign_execution_disposition": "COMPLETED",
+  "targets": [
+    {
+      "id": "COCO-RQ001",
+      "title": "Repository and evidence integrity",
+      "result": "PASS",
+      "basis": "Immutable commits present; both non-fast-forward merges (3fa7b54, 20c8257) verified; sanitization limited to absolute host path; PR #339 failure was the Audit repository content step."
+    },
+    {
+      "id": "COCO-RQ002",
+      "title": "Finding-by-finding requalification",
+      "result": "PASS WITH LIMITATIONS",
+      "basis": "31 records reconcile exactly; all 31 independently dispositioned; several are documentary claims whose primary sources were not reacquired for this requalification."
+    },
+    {
+      "id": "COCO-RQ003",
+      "title": "Technical requalification of the reader",
+      "result": "PASS",
+      "basis": "Original suite 16/16, remediation suite 26/26, independent 18/18 including all 256 attribute values and adversarial malformed/LSN cases."
+    },
+    {
+      "id": "COCO-RQ004",
+      "title": "Media and inventory reproduction",
+      "result": "PASS WITH LIMITATIONS",
+      "basis": "79-vs-80 explained (header-inclusive vs data records); only attributes column changed; CRC32/SHA values consistent in committed evidence; vendor media not reacquired independently."
+    },
+    {
+      "id": "COCO-RQ005",
+      "title": "Historical and documentary requalification",
+      "result": "PASS WITH LIMITATIONS",
+      "basis": "Report wording internally consistent; Appendix G / 3-way baud / 64K scope verified in text; rendered manual pages not visually re-inspected in this campaign."
+    },
+    {
+      "id": "COCO-RQ006",
+      "title": "Preliminary PIC/FIL observations",
+      "result": "PASS WITH LIMITATIONS",
+      "basis": "40 PIC (38+2), 14,224 bytes, 27 unique; FIL markers bounded as a census; no runtime/emulator evidence claimed."
+    },
+    {
+      "id": "COCO-RQ007",
+      "title": "Local development validation",
+      "result": "PASS WITH LIMITATIONS",
+      "basis": "All targeted checks pass; macOS portable failures (51F/41E) are pre-existing supervisor/platform failures, delta explained by canonical TMPDIR."
+    },
+    {
+      "id": "COCO-RQ008",
+      "title": "Alpenpod execution requalification",
+      "result": "PASS WITH LIMITATIONS",
+      "basis": "17 steps classified: 14 passed, 1 failed (portable, supervisor-only), 2 skipped; PEP 668 failure was a profile defect corrected by a job-local venv."
+    },
+    {
+      "id": "COCO-RQ009",
+      "title": "Independent live Alpenpod validation",
+      "result": "PASS WITH LIMITATIONS",
+      "basis": "One bounded validation job submitted through alpenpod-host; see alpenpod-requalification.md."
+    },
+    {
+      "id": "COCO-RQ010",
+      "title": "Registry and editorial readiness",
+      "result": "PASS",
+      "basis": "Evidence supports treating os9-deskmate as an alias/duplicate of the Color Computer products; recommendation deferred to operator, registry not modified."
+    }
+  ],
+  "original_finding_totals": {
+    "total": 31,
+    "technical": 8,
+    "historical": 23,
+    "producer_dispositions": {
+      "RESOLVED": 5,
+      "CONFIRMED": 21,
+      "DOCUMENTED LIMITATION": 2,
+      "DISPUTED WITH EVIDENCE": 1,
+      "DUPLICATE": 1,
+      "DEFERRED WITH JUSTIFICATION": 1
+    },
+    "ci_records": 1
+  },
+  "new_findings": {
+    "total": 2,
+    "CRITICAL": 0,
+    "HIGH": 0,
+    "MEDIUM": 0,
+    "LOW": 1,
+    "INFORMATIONAL": 1
+  }
+}
