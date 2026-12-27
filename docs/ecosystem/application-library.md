@@ -3,8 +3,8 @@
 For the historical reader-facing index, [browse the application library](application-catalog.md). This page retains the laboratory installation campaigns and their evidence boundaries.
 
 This is the overview for campaigns `application-library-001`,
-`application-library-002`, `application-library-003`, and
-`application-library-004`, operator-authorized
+`application-library-002`, `application-library-003`,
+`application-library-004`, and `application-library-005`, operator-authorized
 installation campaigns that built reusable historical DeskMate application
 environments for future research. It complements the
 [ecosystem catalog](README.md) and the
@@ -141,6 +141,40 @@ runtime supplement; RightWriter, Outliner, and Macro Companion carry
 `installed: true`. Mavis Beacon has no registry application entry because no
 installation was qualified; its two attempts are recorded in the
 [004 receipts](../evidence/application-library-004/README.md).
+
+### Fifth campaign additions
+
+Campaign `application-library-005` qualified two queued products, First
+Publisher 2.01 and Quicken 2.0 Release 3, cold-reopened both from disposable
+clones, and attempted the installed StudyWare Physics package. It published 12
+representative screens across two updated or new profiles and guides, and
+preserved four candidate baselines (the two packages, the Quicken persistence
+follow-up, and the StudyWare Physics gate state).
+
+| Application | Release observed | Architecture | Qualification |
+| --- | --- | --- | --- |
+| PFS: First Publisher | 2.01 (1987-1988 bundled files; `C:\FP201`) | Standalone application directory with bundled 03.02-era runtime resources; no vendor installer on the examined disks | Manual copy of three verified disks to `C:\FP201`; native launch; Font, Style, Baselines, Art, and File menus; synthetic `SYNTHETIC FLYER` line; `SYNTH01.PUB` saved and cold-reopen verified |
+| Quicken 2.0 Release 3 | 2.0 Release 3 (`QDM.zip`, `Q.PDM` dated 1989-04-11) | Vendor `INSTALL.PDM` installation into `C:\DESK`; module on host 03.05 runtime | Vendor installer completed with an observed exit-time floppy warning; synthetic `CHECKING` account; Write Checks form; `25.00` check persisted after clean File Exit and cold-reopen verified |
+| StudyWare Physics (attempted) | 4.5 revision B (11/15/93) | Cliffs StudyWare text installer and decompressor; `GO.PDM` module under DeskMate | Vendor installer completed to `C:\PHYSICS` (45 files, 693,170 bytes); `DESK GO.PDM` stopped at the student-population gate for Eastern Montana Col requiring User's Manual page 19, which was unavailable; no working state, no application entry |
+
+First Publisher has no vendor installer on the examined disks; its environment is
+a manual copy of the three verified disks (21, 32, and 16 files), and the
+registry entry carries `installed: false` with `manual_copy_installation: true`.
+Quicken Release 3 completed its vendor installer and carries `installed: true`;
+the installer displayed `Install Failed: MS-DOS Install must be run from a
+floppy disk drive` on exit after `INSTALLATION COMPLETE`, so the start of that
+install is qualified with the warning recorded rather than a claim of a silent
+finish. Quicken Release 3 is a separate registry entry from the blocked
+Release 4 installation (`quicken2.deskmate.200-release4`), which remains
+unqualified. StudyWare Physics has no registry application entry because no
+working screen was reached; its installation and gate are recorded in the
+[005 receipts](../evidence/application-library-005/README.md).
+
+The workgroup, GRE, SAT, and Mavis queue items were prepared statically but no
+emulator session was started for them: the shared concurrent-emulator limit of
+3 stayed occupied, including by this campaign's earlier uncertain `quicken3`
+reservation and another campaign's uncertain reservation. Their states below
+remain untested or blocked.
 
 For the second campaign, the registry lists four new packages with
 `installed: false` and `manual_copy_installation: true`, which is what
@@ -355,6 +389,32 @@ the qualified sessions and were not preserved. The stopped images hold:
 The 004 stopped-image and configuration hashes, parents, and media identities are
 in the [004 receipts](../evidence/application-library-004/qualification-receipts.json).
 
+### What the 005 baselines represent
+
+The four Application Library 005 environments are **smoke-tested session states,
+not untouched installations**. Three were built on clones of the sealed 001 host
+(First Publisher, Quicken Release 3) or of a campaign-005 baseline (the Quicken
+follow-up); the fourth is the installed StudyWare Physics tree stopped at its
+entrance gate. The First Publisher image contains `C:\FP201\SYNTH01.PUB` (3,041
+bytes) and `DMCSR.CFG` (93 bytes), and a disposable clone reopened the
+publication natively. The Quicken base image contains the installed module and
+the created `CHECKING` account but not the check because the session ended
+before a clean File Exit; the follow-up image contains the account register
+files with the synthetic check persisted, verified by relaunch and File → Open.
+The StudyWare Physics image contains the complete `C:\PHYSICS` install but no
+working state was reached. Mavis Beacon produced no new baseline. The stopped
+images hold:
+
+| Baseline | Parent | Directory | Files | Bytes | Session artifacts inside |
+| --- | --- | --- | --- | --- | --- |
+| `applib-005-firstpub-20261227` | `applib-001-host-desk305-20261128` | `C:\FP201` | 73 | 1,967,015 | manual copy of three verified disks; synthetic `SYNTH01.PUB` 3,041 bytes and `DMCSR.CFG` 93 bytes; bundled samples untouched |
+| `applib-005-quicken3c-20261227` | `applib-001-host-desk305-20261128` | `C:\DESK` | 10 | 345,091 | vendor-installed `Q.PDM`, `Q.HLP`, `QCHECKS.DAT`; created account; transaction not present at stop |
+| `applib-005-quicken-reopen3-20261227` | `applib-005-quicken3c-20261227` | `C:\DESK` | 10 | 345,091 | follow-up cold-reopen clone with `CHECKING` register files and `Q.CNF`; synthetic 25.00 check persisted after clean File Exit |
+| `applib-005-physics-20261227` | `applib-001-host-desk305-20261128` | `C:\PHYSICS` | 45 | 693,170 | Cliffs StudyWare Physics 4.5 revision B vendor install; launch stopped at the student-population gate; no working state |
+
+The 005 stopped-image and configuration hashes, parents, and media identities are
+in the [005 receipts](../evidence/application-library-005/qualification-receipts.json).
+
 ## Installation architectures observed
 
 The queue is not homogeneous, and the differences decide which procedure a
@@ -486,6 +546,51 @@ records the full prompt sequence.
   while a disposable-clone reopen entering the full filename `LAUNCH.OUT`
   displayed the saved outline. No per-gesture pointer receipt was retained.
 
+### Campaign 005 installer and runtime conventions
+
+- **First Publisher is a manual copy with bundled runtime resources.** The
+  three verified disks carried 21, 32, and 16 files. Setting `DMCONFIG` to
+  `C:\FP201` and running `FP` opened `First Pub - C:\FP201\NEW.PUB`. The Save
+  dialog reached from the File menu and from File → Exit offered Pub, Mac, and
+  Txt formats; a first attempt named `FLYER` reached the replace prompt for the
+  bundled `FLYER.PUB` (`FLYER PUB 7597`, 1988) and was not confirmed. Saving as
+  `SYNTH01` from File → Exit wrote `C:\FP201\SYNTH01.PUB` (3,041 bytes) and
+  `DMCSR.CFG` (93 bytes). In the cold-reopen clone the File → Open arrow keys
+  did not move the visible file list; clicking the Path field, replacing
+  `C:\FP201\*.pub` with `SYNTH01.PUB`, and pressing Enter opened the saved
+  publication with the title `First Pub - C:\FP201\SYNTH01.PUB`.
+- **Quicken Release 3 install and input.** `A:\INSTALL` displayed only a
+  message; `DESK A:\INSTALL.PDM` opened the real installer. The Begin
+  Installation radio selection did not move on plain `0x50` arrow and space;
+  the extended down scancode `0x150` then `space` selected Install on hard disk.
+  After the default `\DESK` and Billminder choices, `INSTALLATION COMPLETE` was
+  shown, followed on exit by `Install Failed: MS-DOS Install must be run from a
+  floppy disk drive`. `Q.PDM` (304,096), `Q.HLP` (33,301), and `QCHECKS.DAT`
+  (6,117) were present; `AUTOEXEC.BAT` gained `billmind /c=C:\DESK` with no
+  `BILLMIND.EXE` in `C:\DESK`. The release rejected the host 2026 date with
+  `Invalid Date` and accepted synthetic `01/02/92`.
+- **Quicken persistence requires a clean exit.** The original stopped image
+  kept the `CHECKING` account but not the 25.00 check because the check form was
+  still open at stop. Re-entering the check in the cold-reopen clone, exiting
+  through File → Exit, and relaunching showed the persisted 1/2/1992 payment and
+  `$975.00` ending balance. The application does not select an account at
+  launch; the account was opened through File → Open.
+- **Floppy-at-boot clone stall.** A cloned machine whose preserved
+  configuration still inserted a floppy image at boot stalled at the BIOS POST
+  memory line until the floppy was ejected. Issuing `floppy:0:` at emulated
+  ms 0 before advancing the clock avoided it.
+- **StudyWare Physics text installer gate.** `A:INSTALL` ran a text-mode Cliffs
+  StudyWare installer with Hard Disk Install, drive C:, and default `\PHYSICS`
+  choices; it decompressed 45 files and 693,170 bytes. `DESK GO.PDM` then showed
+  the `Enter Student Population` gate for `Eastern Montana Col`, requiring the
+  population from User's Manual page 19 (not present in the archive) with three
+  attempts allowed; the campaign did not attempt a guess.
+- **Pointer diagnostic path.** Pointer control failed with `guest mouse
+  diagnostic not found in conventional RAM` until `MDIAG.COM` was run from the
+  `C:\` prompt where it had been copied; invoking `MDIAG` from `C:\FP201`
+  returned `Bad command or file name`. `MOUSE` 6.00 reported `Driver already
+  installed`.
+
 ## Input limits in the native dialogs
 
 Guest control uses only the emulator's automation socket. The following limits
@@ -602,11 +707,12 @@ Sanitized qualification receipts are in
 [`docs/evidence/application-library-001/`](../evidence/application-library-001/README.md),
 [`docs/evidence/application-library-002/`](../evidence/application-library-002/README.md),
  [`docs/evidence/application-library-003/`](../evidence/application-library-003/README.md),
-and [`docs/evidence/application-library-004/`](../evidence/application-library-004/README.md).
+[`docs/evidence/application-library-004/`](../evidence/application-library-004/README.md),
+and [`docs/evidence/application-library-005/`](../evidence/application-library-005/README.md).
 They record media hashes, stopped-disk hashes, installed file counts, smoke-test
 observations, and capture inventories without publishing any commercial bytes.
-The second, third, and fourth campaigns' receipts also record their measured
-throughput, including where emulated time was not captured.
+The second, third, fourth, and fifth campaigns' receipts also record their
+measured throughput, including where emulated time was not captured.
 
 Documentary screenshots from these sessions are published under the project's
 standing documentary-image authorization. They show the applications running
@@ -616,26 +722,35 @@ publishers.
 ## Remaining queue
 
 Verified media awaiting qualification in the private archive, in the order left
-after the fourth campaign:
+after the fifth campaign:
 
-1. First Publisher 2.01 for DeskMate: publishing priority; distinct from Express
-   Publisher and a natural companion to the font resources already qualified.
-2. Workgroup Companion.
-3. StudyWare Physics.
-4. StudyWare GRE.
-5. StudyWare SAT variants.
-6. Quicken 2.0 Release 3 (`QDM.zip`), a separate identity from the blocked
-   Release 4 attempt.
-7. Mavis Beacon Teaches Typing 1.31T: blocked in campaign 004. The installed-copy
+1. Workgroup Companion: media rebuilt as `workgroup-disk1.img` (1,440 KiB, 38
+   members) and `WGSETUP.PDM` network setup strings inspected in campaign 005;
+   no session was started because no emulator slot became available.
+2. StudyWare Physics: campaign 005 completed the vendor install to `C:\PHYSICS`
+   (45 files, 693,170 bytes) and preserved baseline
+   `applib-005-physics-20261227`, but launch stopped at the `Enter Student
+   Population` gate for Eastern Montana Col requiring User's Manual page 19,
+   which was not available; no working state, no application entry, no cold
+   reopen. The queue item remains for a manual or an encoded-answer lead.
+3. StudyWare GRE: `gre-disk1.img` (1,440 KiB, 18 members) rebuilt and installer
+   identification (4.5 revision B) recorded; session not started.
+4. StudyWare SAT variants: `sat-disk1.img` and `sat-disk2.img` (720 KiB) rebuilt
+   and the 360 KiB payload split mapped; session not started.
+5. Mavis Beacon Teaches Typing 1.31T: blocked in campaign 004. The installed-copy
    attempt terminated with code 5037 on the RSX VGA clone, and copy-protected
-   distribution media were unavailable.
+   distribution media were unavailable. Campaign 005 inspected the `MAVIS*.DAT`
+   hardware-selection strings and confirmed only `MAVISE.DAT` plus `DMVS*.RES`
+   in staging; the bounded alternate-config test was not started.
 
-Business Graphs, filePro, RightWriter, Home Organizer, Outliner, Thesaurus
-Companion, Macro Companion, and Personal Financial Assistant left this queue
-during the fourth campaign and now have registry entries and baselines. Nothing
-was dropped: every package queued after Application Library 001 is either an
+First Publisher 2.01 and Quicken 2.0 Release 3 left this queue during the fifth
+campaign and now have registry entries and baselines. Business Graphs, filePro,
+RightWriter, Home Organizer, Outliner, Thesaurus Companion, Macro Companion,
+and Personal Financial Assistant left during the fourth campaign. Nothing was
+dropped: every package queued after Application Library 001 is either an
 application entry or one of the items above. Mavis Beacon remains queued as
-blocked rather than qualified.
+blocked rather than qualified, and StudyWare Physics remains queued because its
+working screen was not reached.
 
 Historically documented titles without acquired media stay in the
 [ecosystem catalog](README.md) and are deliberately not part of this
