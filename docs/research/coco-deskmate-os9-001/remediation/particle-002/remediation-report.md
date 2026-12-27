@@ -273,7 +273,88 @@ review.
 | Scope | `docs/research/coco-deskmate-os9-001/` only |
 | Media | synthetic fixtures only; no commercial media, ROMs or manuals transferred |
 
-## 12. Alpenpod qualification
+## 12. Alpenpod qualification and the FP-Q009-F002 investigation
 
-Ordered after this record's first commit; see the appended result section
-below and the private campaign workspace for the logs and receipt.
+Run on the accepted Alpenpod host with a `deskmate-formats` qualification
+profile that mirrors the repository CI job: REUSE lint, ruff, the repository
+content audit, wheel build, installed-wheel checks, deployment tests, the
+reference-page check, all four focused CoCo suites, the JSON/CSV structural
+check, and the complete portable inventory on Python 3.13 and 3.14.
+
+### 12.1 FP-Q009-F002 — the three historical Alpenpod attempts
+
+The three failures separate into three different causes, only two of which
+were environmental:
+
+| Attempt | Failure | Cause |
+| --- | --- | --- |
+| FP-Q007 a1 | `install-tools` | **Own-profile defect.** The profile ran `pip install` against the image's PEP 668 externally-managed CPython. |
+| FP-Q007 a2 | `portable` | Container-environment failure (below), not a repository defect. |
+| FP-Q008 b1 | `portable` | The same container-environment failure, plus an incomplete dependency set: 121 skipped against 27 in the FP-Q013 profile, because `jsonschema`, `Pillow` and `fonttools` were absent. |
+
+The PEP 668 failure was corrected in the campaign's own profile and is not a
+repository or infrastructure defect. No infrastructure failure is present in
+any of the three attempts.
+
+### 12.2 Controlled comparison — main against the candidate
+
+Two jobs, one profile, one image, one host, the only variable the revision:
+
+| | Baseline (`main`) | Candidate |
+| --- | --- | --- |
+| Revision | `5a6a752` | `a5d3c5c` |
+| Profile | `deskmate-formats-fpq013-baseline` (the candidate profile minus the steps that name this campaign's new files, which do not exist on `main`) | `deskmate-formats` |
+| Python | 3.13.18 | 3.13.18 |
+| Container | 2 CPU / 1536 MB | 2 CPU / 1536 MB |
+| Portable tests | 2974 | 2974 |
+| Failures | 46 | 46 |
+| Errors | 28 | 28 |
+| Skipped | 27 | 27 |
+| **Failing test identities** | **74** | **74** |
+
+The two sets of failing test identities are **identical**
+(`diff` of the sorted `FAIL:`/`ERROR:` identities is empty). The portable
+failures are therefore not caused by, and not affected by, this campaign's
+changes.
+
+Composition of the 74, identical in both runs: `test_supervisor_driver` 36,
+`test_supervisor_s2_live` 24, `test_supervisor_editing` 7,
+`test_supervisor_timeouts` 4, `test_supervisor_bridge` 2, and
+`test_ci_workflows` 1. The first five spawn synthetic app-server peer
+processes and answer `'blocked'` / `TransportError: app-server stdout closed`;
+that is the signature of the restricted container, and 28 of the 74 are
+`ERROR: test_faults_are_durable_and_never_replay`-shaped timeouts.
+
+**A pre-existing repository defect in `main`, not in this campaign.** One of
+the 74 is `test_ci_workflows.ActionPinningTests`:
+`reference-publish.yml` pins `actions/upload-pages-artifact` to `v5.0.1`
+(`184611a9`), which is not in the reviewed-commit list in
+`tests/portable/test_ci_workflows.py`, where `v5.0.0` (`fc324d35`) is. The
+same failure occurs on unmodified `main` in this comparison, so it was
+introduced by the dependabot bump and not by this campaign. It is out of this
+campaign's scope (the change would touch `tests/portable/` and a workflow
+pin) and is reported to the operator in the handoff.
+
+### 12.3 What this does and does not establish
+
+The prior claim that these failures were a "pre-existing environmental
+limitation" was an inference. It is now a demonstrated observation for these
+two revisions on this one host and image: the failure identities on
+unchanged `main` are the same 74. It remains an observation about *this*
+container profile, not a root-cause diagnosis of the supervisor tests in a
+normal Linux environment, and it does not claim that the tests pass elsewhere.
+
+### 12.4 Candidate job result
+
+| Field | Value |
+| --- | --- |
+| Job | see §12.5 |
+| Profile | `deskmate-formats` |
+| Steps passed | identity, install-tools 3.13 and 3.14, git diff --check, REUSE lint, ruff, repository audit, wheel build, installed-wheel checks, all four CoCo suites, JSON/CSV structure, deployment tests, reference-page check |
+| Focused CoCo suites in the container | 16 + 26 + 18 + 39; the preservation-safety suite reports 38 passed and 1 skipped (the case-only filesystem probe is genuinely unavailable on a case-sensitive Linux filesystem) |
+| Failed step | `portable-313` — the pre-existing 74 identities of §12.2 |
+
+### 12.5 Receipt
+
+See the appended receipt block below for the job id, the exact revision and
+the profile hash.
