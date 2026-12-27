@@ -1,0 +1,258 @@
+{
+  "schema": "deskmate-formats/qualification-findings/v1",
+  "campaign": {
+    "id": "FP-Q005",
+    "assignment": "COCO-QUAL-003-DEEPSEEK",
+    "reviewer": "DeepSeek agent (independent historical/documentary qualification)",
+    "date": "2026-12-25",
+    "model_diversity_limitation": "Reviewer is from the same model family as the producer (COCO-RECON-001)."
+  },
+  "subject": {
+    "repository": "smartyhall/deskmate-formats",
+    "path": "docs/research/coco-deskmate-os9-001",
+    "producer_campaign": "COCO-RECON-001",
+    "producer_commit": "917ee46f5305084a6549318fb6d509b09db5c683",
+    "producer_branch": "research/coco-recon-001-freepi",
+    "base_commit": "0696c6794705671f950849b2609be632b4271746"
+  },
+  "overall": {
+    "verdict": "qualified-with-minor-corrections",
+    "confidence": "high for documentary claims; medium for media-level claims that required re-acquisition; no live/emulator claims verified",
+    "summary": "Central historical, documentary and media-identity claims hold under independent re-check. One minor quantitative error in .PIC file counts was found; one previously unverified boot-sequence item was closed from the 1985 manual."
+  },
+  "findings": [
+    {
+      "id": "F01",
+      "category": "historical-identity",
+      "claim": "DeskMate 1.0 is Tandy 26-3259, introduced fall 1985, for the Color Computer under OS-9 Level One at 64K.",
+      "report_section": "2.2, 3",
+      "sources": ["The Rainbow 1986-04 p.198", "The Rainbow 1987-12 p.129", "Tandy catalog numbers line 821", "MAME coco_flop.xml deskmate"],
+      "verdict": "verified",
+      "evidence": "Rainbow 1986-04 review gives 64K/one drive/$99.95; 1987-12 retrospective states fall 1985 and OS-9 Level II predecessor; price list line 821 '26-3259 COCO DeskMate 99'; MAME entry serial 26-3259, year 1985, compatibility COCO,COCO3, comment '64K required'."
+    },
+    {
+      "id": "F02",
+      "category": "historical-identity",
+      "claim": "DeskMate 3 is Tandy 26-3262, available December 1986, printed 1987, for Color Computer 3 under OS-9 Level Two at 128K.",
+      "report_section": "2.3, 3, 4.2",
+      "sources": ["The Rainbow 1987-12 p.129", "DeskMate 3 manual p.4/requirements", "MAME coco_flop.xml dskmate3"],
+      "verdict": "verified",
+      "evidence": "Retrospective states December 1986 availability and 128K/OS-9 Level II; manual requirement bullet reads 'A 128K Tandy Color Computer 3'; MAME entry serial 26-3262, year 1987, compatibility COCO3."
+    },
+    {
+      "id": "F03",
+      "category": "documentary-quote",
+      "claim": "The April 1986 Rainbow review states DeskMate 'runs under OS-9 and includes enough of the OS-9 operating system to function completely without having to purchase that system separately'.",
+      "report_section": "1, 2.2, 4.1",
+      "sources": ["The Rainbow 1986-04 p.198"],
+      "verdict": "verified",
+      "evidence": "Verbatim passage present at OCR lines 45213-45216 of the April 1986 text."
+    },
+    {
+      "id": "F04",
+      "category": "documentary-quote",
+      "claim": "The December 1987 Rainbow retrospective states fall 1985 introduction, December 1986 DeskMate 3 availability, 128K expandable to 512K, and OS-9 Level II.",
+      "report_section": "2.2, 2.3",
+      "sources": ["The Rainbow 1987-12 p.129"],
+      "verdict": "verified",
+      "evidence": "Verbatim passages present; OCR mangles the CoCo 3 introduction year ('1936'), as the producer noted."
+    },
+    {
+      "id": "F05",
+      "category": "documentary-quote",
+      "claim": "The December 1987 retrospective says DeskMate 3 'runs by simply typing DOS into the computer. OS-9 is transparent to the user'.",
+      "report_section": "2.3",
+      "sources": ["The Rainbow 1987-12"],
+      "verdict": "verified",
+      "evidence": "Grep confirms the quote in the 1987-12 OCR text."
+    },
+    {
+      "id": "F06",
+      "category": "advertising",
+      "claim": "An undated Radio Shack advertisement in the April 1986 issue offers DeskMate 7-in-1 at 26-3259 for $99.95.",
+      "report_section": "2.2",
+      "sources": ["The Rainbow 1986-04 advertisement"],
+      "verdict": "verified",
+      "evidence": "Advertisement OCR contains 'DeskMate (26-3259, $99.95)' and the seven application descriptions."
+    },
+    {
+      "id": "F07",
+      "category": "media-identity",
+      "claim": "Three distribution images match MAME coco_flop.xml CRC-32 values b467a8cb, c24535a7 and 0af29e0d.",
+      "report_section": "1, 3, 7.1, 15",
+      "sources": ["MAME coco_flop.xml", "Re-acquired public disk archives"],
+      "verdict": "verified",
+      "evidence": "Independent CRC-32 of re-downloaded DESKMATE.DSK, DSKMATE1.DSK and DSKMATE2.DSK produced exactly b467a8cb, c24535a7, 0af29e0d."
+    },
+    {
+      "id": "F08",
+      "category": "media-inventory",
+      "claim": "distribution-media-inventory.csv is the RBF directory listing of the three verified images.",
+      "report_section": "7.1, 13",
+      "sources": ["os9_rbf_inventory.py", "Re-acquired public disk archives"],
+      "verdict": "verified",
+      "evidence": "Running the committed script against the re-acquired images produced a CSV that diffs identically against the committed inventory after sorting."
+    },
+    {
+      "id": "F09",
+      "category": "manual-content",
+      "claim": "DeskMate 3 manual requires a 128K Color Computer 3 and states 'OS-9 is the computer operating system that DeskMate uses'.",
+      "report_section": "4.2, 1",
+      "sources": ["DeskMate 3 manual text extraction"],
+      "verdict": "verified",
+      "evidence": "Extracted manual text contains the 128K requirement bullet and the OS-9 statement (line 1555)."
+    },
+    {
+      "id": "F10",
+      "category": "manual-content",
+      "claim": "DeskMate 3 adds 40/80-column switching, XMODEM, 600-9600 baud printer settings, trash can, ALT/CTRL keys, Filer rename with automatic Index Card conversion.",
+      "report_section": "2.3",
+      "sources": ["DeskMate 3 manual", "The Rainbow 1987-12"],
+      "verdict": "verified",
+      "evidence": "Manual lines 378, 1485, 1597, 2148 and 1987-12 passages for XMODEM, 300-9600 baud, ALT/CLEAR mapping, and Index Cards to Filer."
+    },
+    {
+      "id": "F11",
+      "category": "manual-content",
+      "claim": "DeskMate 3 documentation maps extensions: Text .DOC, Index Cards .FIL, Ledger .WKS, Paint .PIC, Telecom status .DMC, Calendar .CAL.",
+      "report_section": "7.2(2)",
+      "sources": ["DeskMate 3 manual line 2754"],
+      "verdict": "verified",
+      "evidence": "Manual error/format table lists the exact mappings."
+    },
+    {
+      "id": "F12",
+      "category": "documentary-quote",
+      "claim": "May 1986 Rainbow review documents the .DOC extension being opened/saved and that any DeskMate or OS-9 file can be sent if an extension is supplied.",
+      "report_section": "6.1(5), 7.2(2)",
+      "sources": ["The Rainbow 1986-05"],
+      "verdict": "verified",
+      "evidence": "Verbatim passages present in 1986-05 OCR around lines 56495-56520."
+    },
+    {
+      "id": "F13",
+      "category": "documentary-quote",
+      "claim": "The 1994 community program register names only 'CoCo and Model IV Deskmates' as unknown to the author.",
+      "report_section": "2.4, 11(2)",
+      "sources": ["dm_progs.txt"],
+      "verdict": "verified",
+      "evidence": "Header contains the quoted request for information; the register covers only x86/Model 4 lineage."
+    },
+    {
+      "id": "F14",
+      "category": "1985-manual",
+      "claim": "The 1985 DeskMate manual is image-only (zero text streams), so the producer could not read its requirement statements.",
+      "report_section": "3, 6.1(2), 14",
+      "sources": ["DeskMate 1985 manual PDF", "pdfinfo extraction"],
+      "verdict": "verified",
+      "evidence": "193 pages; page text extraction yields only 1-character pages (header/number noise); no substantive text layer."
+    },
+    {
+      "id": "F15",
+      "category": "1985-manual",
+      "claim": "DeskMate 1.0 boot sequence was not directly verified by the producer.",
+      "report_section": "3 matrix",
+      "sources": ["DeskMate 1985 manual rendered p.5"],
+      "verdict": "upgraded-verified",
+      "evidence": "Rendered manual page 5 (PDF page 12) states: place DeskMate diskette in Drive 0, type DOS ENTER, choose Disk Extended Color BASIC, then see the OS-9 copyright message, DeskMate title screen and date/time prompt. This closes the producer's [I] item."
+    },
+    {
+      "id": "F16",
+      "category": "1985-manual",
+      "claim": "1985 DeskMate requirements rest only on the 1986 magazine review.",
+      "report_section": "4.1, 11(4)",
+      "sources": ["DeskMate 1985 manual rendered pp.2-5"],
+      "verdict": "partially-upgraded",
+      "evidence": "Introduction page lists optional mouse/joystick, second drive, serial printer, and Telecom requirements (modem, RS-232 Pak, Multipak Interface). The 64K/one-drive figure still rests on the review and MAME comment."
+    },
+    {
+      "id": "F17",
+      "category": "media-claim",
+      "claim": "Every .PIC file examined is exactly 14,224 bytes.",
+      "report_section": "1, 7.2(3)",
+      "sources": ["Re-acquired public disk images"],
+      "verdict": "verified",
+      "evidence": "All 38 .PIC files on the 1987 data disks and 2 on the 1985 data disks are exactly 14,224 bytes."
+    },
+    {
+      "id": "F18",
+      "category": "media-claim",
+      "claim": "Seven Paint files on a 1987 sample data disk and one on a 1985 sample disk.",
+      "report_section": "7.2(3)",
+      "sources": ["Re-acquired public disk images"],
+      "verdict": "incorrect-count",
+      "evidence": "Actual counts: DM3DATA1-3 each 10 .PIC, DM3DATA4 6, DM3DATA5 2 (total 38); DMDATA1 and DMDATA2 each 1 (total 2). The fixed-size observation remains correct.",
+      "severity": "minor"
+    },
+    {
+      "id": "F19",
+      "category": "media-claim",
+      "claim": "Sample .FIL files use 0x81/0x82/0x83 field markers terminated by 0xFF.",
+      "report_section": "7.2(4)",
+      "sources": ["Re-acquired public disk images"],
+      "verdict": "verified",
+      "evidence": "Sample.FIL, CCclub.FIL and Sample.fil all contain balanced 0x81/0x82/0x83 marker bytes and 0xFF terminators."
+    },
+    {
+      "id": "F20",
+      "category": "catalog-limitation",
+      "claim": "Tandy catalog list contains 26-3259 but no 26-3262 entry.",
+      "report_section": "6.1(7)",
+      "sources": ["tandy_catalog_numbers.txt"],
+      "verdict": "verified",
+      "evidence": "Line 821 has 26-3259; lines 822-824 jump from 26-3260 to 26-3263 with no 26-3262."
+    },
+    {
+      "id": "F21",
+      "category": "registry",
+      "claim": "coco-deskmate and os9-deskmate are separate registry rows, both sourced only to the 1994 register, and may describe the same product.",
+      "report_section": "11(2)",
+      "sources": ["docs/ecosystem/deskmate-installation-registry.json", "dm_progs.txt"],
+      "verdict": "verified",
+      "evidence": "Registry entries at ids coco-deskmate and os9-deskmate each cite only the 1994 register; research establishes both Color Computer DeskMate products run under OS-9, so no distinct OS-9-only product is evidenced. See registry-reconciliation.md."
+    },
+    {
+      "id": "F22",
+      "category": "wording",
+      "claim": "DeskMate 3 needs one drive; two 'strongly recommended'.",
+      "report_section": "3 matrix",
+      "sources": ["DeskMate 3 manual", "The Rainbow 1987-12"],
+      "verdict": "wording-stronger-than-source",
+      "evidence": "Manual says second drive 'recommended' and explains single-drive swapping; retrospective notes one drive inconvenient. 'Strongly' is editorial.",
+      "severity": "minor"
+    },
+    {
+      "id": "F23",
+      "category": "unverified",
+      "claim": "All emulator capability statements and launch-shape planning.",
+      "report_section": "5, 9, 10",
+      "sources": ["documentation only"],
+      "verdict": "documentary-only-not-tested",
+      "evidence": "No emulator or ROM present or executed; reviewer did not install software or run an emulator."
+    }
+  ],
+  "corrections": [
+    {
+      "id": "C1",
+      "target": "report.md 7.2(3)",
+      "change": "Replace 'Seven Paint files on a 1987 sample data disk and one on a 1985 sample disk' with the actual counts (38 across 1987 data disks; 2 across 1985 data disks) or state 'all observed .PIC files' without counts."
+    },
+    {
+      "id": "C2",
+      "target": "report.md 3 matrix",
+      "change": "Move DeskMate 1.0 boot sequence from [I] to verified from 1985 manual p.5."
+    },
+    {
+      "id": "C3",
+      "target": "report.md 3 matrix",
+      "change": "Soften 'two strongly recommended' to 'two recommended'."
+    }
+  ],
+  "limitations": [
+    "No emulator run; no ROMs obtained; no host software installed.",
+    "Model-diversity limitation: same family as producer.",
+    "1985 manual read only through targeted page renders, not full OCR.",
+    "Uninspected media variants (Hi-Res Joystick Interface, 360K OS-9) remain unacquired.",
+    "PIC contents and FIL semantics not fully decoded."
+  ]
+}

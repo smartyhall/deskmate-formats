@@ -1,0 +1,13 @@
+item,topic,claim,source_reference,verification_method,verdict,notes
+A,Tandy catalog identifiers,26-3259 = CoCo DeskMate (1985); 26-3262 = DeskMate 3 (1987),"report.md 2.2,3; catalog 26-3259/26-3262",Checked report wording against committed source inventory; primary catalog not reacquired,VERIFIED IN TEXT,No conflicting identifiers in report
+B,CoCo DeskMate vs DeskMate 3,Two distinct releases: 1985 64K OS-9 L1 vs 1987 128K OS-9 L2,"report.md 2.2-2.3,4","Cross-checked internal consistency of dates, requirements, modules",VERIFIED IN TEXT,Distinction explicit
+C,Announcement/availability/copyright/manual/list dates,Dec 1986 availability; 1987 printing; distinct dates preserved,report.md 2.2-2.3; release-reconciliation.csv,Checked report distinguishes the date types,VERIFIED IN TEXT,
+D,Dec 1986 evidence vs 1987 DeskMate 3 date,Both retained without forcing reconciliation,report.md 2.2-2.3,Read report,VERIFIED IN TEXT,
+E,Original 1985 boot sequence,Loading from p.5; Appendix G 'Starting OS-9 from BASIC' p.174,report.md 4.1,Checked report text; rendered manual pages not visually re-inspected here,VERIFIED IN TEXT (visual not re-inspected),Appendix G claim consistent
+F,Manual appendix reference,1985 manual Appendix G (not F); DeskMate 3 manual uses Appendix F,report.md 4.1-4.2,Checked report wording,VERIFIED IN TEXT (visual not re-inspected),Producer correction applied
+G,Minimum memory and drive,CoCo DeskMate 64K/one drive; DeskMate 3 128K,"report.md 4.1,4.2,7",Checked wording,VERIFIED IN TEXT,"64K remains review+MAME sourced, not upgraded"
+H,Recommended vs required hardware,DeskMate 3 second drive 'recommended' not 'strongly recommended',report.md 4.2,Checked wording; editorial qualifier removed,VERIFIED IN TEXT,
+I,Printer/telecom baud claims,Three separate claims (1986 review 600/1200; 1987 review 300-9600; manual 600-9600 enum); Telecom separate,report.md 2.3,Checked report distinguishes claims without false reconciliation,VERIFIED IN TEXT,300 vs 600 discrepancy left as distinct claims
+J,Mouse/joystick/serial/Multipak,"1985 manual treats mouse/joystick/printer optional; DeskMate 3 Telecom requires modem, RS-232 Pak, Multi-Pak",report.md 4.1-4.2,Checked wording,VERIFIED IN TEXT,
+K,Application and distribution media inventory,Modules list and disks consistent with CSV inventory,report.md 7; distribution-media-inventory.csv,Compared module lists and media inventory to CSV,VERIFIED,
+L,CoCo DeskMate vs OS-9 registry entries,"os9-deskmate is alias/duplicate of Color Computer OS-9 products, not a third product",qualification/deepseek-historical/registry-reconciliation.md,Read reconciliation and 1994 register scope statement,VERIFIED IN TEXT,Registry not modified

@@ -1,0 +1,183 @@
+{
+  "campaign": "FP-Q002 / COCO-QUAL-001-DEEPSEEK",
+  "qualification_branch": "research/coco-qual-001-deepseek",
+  "producer_baseline_commit": "0696c6794705671f950849b2609be632b4271746",
+  "producer_commit": "917ee46f5305084a6549318fb6d509b09db5c683",
+  "findings": [
+    {
+      "id": "COCO-Q001-F001",
+      "severity": "MEDIUM",
+      "title": "Non-standard attribute-bit rendering misreports OS-9 permissions",
+      "affected_artifacts": [
+        "docs/research/coco-deskmate-os9-001/os9_rbf_inventory.py",
+        "docs/research/coco-deskmate-os9-001/distribution-media-inventory.csv",
+        "docs/research/coco-deskmate-os9-001/report.md"
+      ],
+      "file_references": [
+        "os9_rbf_inventory.py:31 (ATTR_BITS = \"dsewpr\")",
+        "os9_rbf_inventory.py:54-58 (attr_string)",
+        "distribution-media-inventory.csv (attributes column)",
+        "report.md §7.2(2)"
+      ],
+      "issue": "attr_string zips a 7-element bit tuple with the 6-character string \"dsewpr\", so only six bits are rendered and the letter-to-bit mapping is non-standard. ToolShed's OS9AttrToString uses \"dsewrewr\" over 8 bits (0x80..0x01). As implemented, bit 0x08 (public read) is printed 'p', bit 0x04 (owner execute) is printed 'r', and bits 0x02 (owner write) and 0x01 (owner read) are silently dropped.",
+      "evidence": "Independent comparison against ToolShed include/os9path.h FAP_* constants and libmisc/libmisccococonv.c OS9AttrToString. Test test_attribute_byte_mapping: attr_string(0x01) returns '------' where the standard is '-------r'. Own attribute mapping: 0x08='p', 0x04='r'. Examples from the committed CSV: '/CONFIG.DESK' shows '---wp-' while byte 0x1B decodes under the standard as '---wr-wr' (public+owner read/write).",
+      "reproduction": "python3 qualification/deepseek/test_os9_rbf_inventory.py (test_attribute_byte_mapping). Or: import os9_rbf_inventory; os9_rbf_inventory.attr_string(0x01)",
+      "expected": "8-character string matching ToolShed \"dsewrewr\": bit 0x01 -> 'r' (owner read), 0x02 -> 'w', 0x04 -> 'e', 0x08 -> 'r'.",
+      "actual": "6-character string '------' for 0x01; non-standard letters for 0x08 (p) and 0x04 (r); bits 0x02/0x01 not rendered.",
+      "recommended_remediation": "Use the 8-bit \"dsewrewr\" mapping over bits 0x80..0x01, or document the non-standard encoding explicitly. Regenerate the CSV attributes column.",
+      "confidence": "HIGH",
+      "remaining_uncertainty": "None about the mapping. Whether the producer intended a compressed display cannot be determined from the code."
+    },
+    {
+      "id": "COCO-Q001-F002",
+      "severity": "LOW",
+      "title": "Sector size hardcoded to 256 bytes without validation",
+      "affected_artifacts": [
+        "docs/research/coco-deskmate-os9-001/os9_rbf_inventory.py"
+      ],
+      "file_references": [
+        "os9_rbf_inventory.py:30 (SECTOR = 256)"
+      ],
+      "issue": "OS-9 RBF permits sector sizes other than 256 bytes (e.g. 512, 1024 on other platforms). The reader assumes 256 everywhere and does not check the image's sector size, so a 512-byte-sector image would be silently misparsed rather than rejected. The docstring and report acknowledge 256-byte sectors for the CoCo media, so this is a documented limitation rather than an unexpected failure for the target media.",
+      "evidence": "Code inspection; no sector-size field is consulted. On all acquired CoCo images SECTOR=256 is correct and the inventory matches.",
+      "reproduction": "Construct a valid RBF image with 512-byte sectors and run the reader; it will parse every odd 256-byte half-sector as a sector boundary.",
+      "expected": "Detect/report a non-256-byte sector size, or document the 256-byte assumption as a hard scope limit.",
+      "actual": "Silent assumption of 256 bytes; documented in the module docstring.",
+      "recommended_remediation": "Add an explicit sector-size check/documentation note; keep 256 as the CoCo default.",
+      "confidence": "HIGH",
+      "remaining_uncertainty": "Not exercised against a real 512-byte image (none acquired)."
+    },
+    {
+      "id": "COCO-Q001-F003",
+      "severity": "MEDIUM",
+      "title": "Uncontrolled exception/traceback on truncated or malformed images",
+      "affected_artifacts": [
+        "docs/research/coco-deskmate-os9-001/os9_rbf_inventory.py"
+      ],
+      "file_references": [
+        "os9_rbf_inventory.py:75 (raise ValueError)",
+        "os9_rbf_inventory.py:97-141 (walk)",
+        "os9_rbf_inventory.py:143-165 (inventory)",
+        "os9_rbf_inventory.py:170-203 (main)"
+      ],
+      "issue": "Image.sector raises a bare ValueError for out-of-range LSNs and neither inventory() nor main() catches it. A truncated image or a malformed root-directory FD LSN therefore produces an uncaught exception and a Python traceback from the CLI.",
+      "evidence": "CLI run on a 200-byte file: 'ValueError: LSN 0 outside image' traceback, exit 1. Test test_cli_malformed_image_no_traceback fails. (Some inner out-of-range accesses in walk are caught, so partial listing still works.)",
+      "reproduction": "printf '\\0' | head -c 200 > bad.dsk; python3 os9_rbf_inventory.py bad.dsk",
+      "expected": "A controlled error message and non-zero exit code, without an uncaught traceback.",
+      "actual": "Uncaught ValueError with traceback.",
+      "recommended_remediation": "Catch ValueError around image/root-FD parsing in main(), report the image as unusable and continue or exit cleanly.",
+      "confidence": "HIGH",
+      "remaining_uncertainty": "None."
+    },
+    {
+      "id": "COCO-Q001-F004",
+      "severity": "LOW",
+      "title": "Disk-name field truncated to 31 of 32 bytes",
+      "affected_artifacts": [
+        "docs/research/coco-deskmate-os9-001/os9_rbf_inventory.py"
+      ],
+      "file_references": [
+        "os9_rbf_inventory.py:70 (lsn0[0x1F:0x3E])"
+      ],
+      "issue": "The OS-9 dd_nam field is 32 bytes (offsets 0x1F..0x3E inclusive). The slice [0x1F:0x3E] yields 31 bytes, dropping the last byte.",
+      "evidence": "ToolShed include/os9path.h lsn0_sect dd_nam[32]. Test test_disk_name_32_chars: a 32-character name is reported with the final character lost.",
+      "reproduction": "python3 qualification/deepseek/test_os9_rbf_inventory.py (test_disk_name_32_chars).",
+      "expected": "Full 32-byte field (or up to the high-bit terminator).",
+      "actual": "31-byte slice; last character dropped for a 32-character name.",
+      "recommended_remediation": "Use lsn0[0x1F:0x3F] (32 bytes).",
+      "confidence": "HIGH",
+      "remaining_uncertainty": "No real disk name examined is longer than 31 bytes, so the observed inventory is unaffected."
+    },
+    {
+      "id": "COCO-Q001-F005",
+      "severity": "LOW",
+      "title": "Directory entry pointing at LSN 0 is read as a file descriptor",
+      "affected_artifacts": [
+        "docs/research/coco-deskmate-os9-001/os9_rbf_inventory.py"
+      ],
+      "file_references": [
+        "os9_rbf_inventory.py:79-95 (file_descriptor)",
+        "os9_rbf_inventory.py:97-141 (walk)"
+      ],
+      "issue": "A directory entry with a non-zero name and an LSN of 0 is not rejected (and entries are only skipped when chunk[0]==0). file_descriptor(0) then reads the identification sector as a file descriptor, producing a phantom inventory entry with a garbage size.",
+      "evidence": "Synthetic test: entry 'ZERO' with LSN 0 yields '/ZERO' size 131072. Test test_lsn0_entry_not_treated_as_fd fails.",
+      "reproduction": "python3 qualification/deepseek/test_os9_rbf_inventory.py (test_lsn0_entry_not_treated_as_fd).",
+      "expected": "Entries with an out-of-range or zero FD LSN are rejected/skipped.",
+      "actual": "Phantom entry emitted from LSN0 bytes.",
+      "recommended_remediation": "Treat LSN 0 (and LSN >= dd_tot) as invalid file-descriptor references and skip them.",
+      "confidence": "HIGH",
+      "remaining_uncertainty": "Does not occur in the three acquired images; may affect crafted or damaged media."
+    },
+    {
+      "id": "COCO-Q001-F006",
+      "severity": "INFORMATIONAL",
+      "title": "Typo/small inaccuracy in .PIC sample count",
+      "affected_artifacts": [
+        "docs/research/coco-deskmate-os9-001/report.md"
+      ],
+      "file_references": [
+        "report.md §7.2(3)"
+      ],
+      "issue": "The report says 'Seven Paint files on a 1987 sample data disk and one on a 1985 sample disk'. The independently acquired data disks contain 40 .PIC files (e.g. DM3DATA1 has 10, DMDATA1 has 1). No 1987 data disk contains exactly seven .PIC files.",
+      "evidence": "format_analysis.py on the acquired DMDATA/DM3DATA disks: pic_count=40, unique=27.",
+      "reproduction": "python3 qualification/deepseek/format_analysis.py MEDIA_ROOT.",
+      "expected": "Accurate count or an explicitly scoped statement.",
+      "actual": "Count stated as seven; actual is larger.",
+      "recommended_remediation": "Correct the count or cite the exact disk/file set.",
+      "confidence": "MEDIUM",
+      "remaining_uncertainty": "The producer may have inspected a different or partial data disk not among the acquired set."
+    },
+    {
+      "id": "COCO-Q001-F007",
+      "severity": "INFORMATIONAL",
+      "title": ".FIL field-marker range is broader than 0x81-0x83",
+      "affected_artifacts": [
+        "docs/research/coco-deskmate-os9-001/report.md"
+      ],
+      "file_references": [
+        "report.md §7.2(4)"
+      ],
+      "issue": "The producer observed 0x81..0x83 field markers and a 0xFF terminator. Independent examination of DMDATA2/CCclub.FIL also shows 0x80, 0x84, 0x85, 0x86, 0x88 and 0x8A, with a 3-byte big-endian header and a 359-byte trailing region of similar structure present in all three examined .FIL files. The 0x81-0x83 claim is confirmed but incomplete as a general rule.",
+      "evidence": "format_analysis.py marker counts and header analysis.",
+      "reproduction": "python3 qualification/deepseek/format_analysis.py MEDIA_ROOT.",
+      "expected": "Document observed marker range and note field index growth.",
+      "actual": "Only 0x81-0x83 reported.",
+      "recommended_remediation": "Widen the stated marker range and record the 3-byte header/tail investigation in the next format campaign.",
+      "confidence": "HIGH",
+      "remaining_uncertainty": "Semantics of the marker bytes (field indices vs. other) not experimentally established."
+    },
+    {
+      "id": "COCO-Q001-F008",
+      "severity": "INFORMATIONAL",
+      "title": ".PIC 14,224-byte fixed size and trailing-region observation confirmed",
+      "affected_artifacts": [
+        "docs/research/coco-deskmate-os9-001/report.md"
+      ],
+      "file_references": [
+        "report.md §7.2(3)"
+      ],
+      "issue": "All 40 independently extracted .PIC files are exactly 14,224 bytes (27 unique contents), confirming the producer's fixed-size observation. Pairwise long common suffixes exist (up to 480 bytes for colors.PIC/recogniz.PIC); however there is no common suffix shared by all unique pictures. The producer's '~90 bytes' statement is consistent with some pairs but is not universal.",
+      "evidence": "format_analysis.py.",
+      "reproduction": "python3 qualification/deepseek/format_analysis.py MEDIA_ROOT.",
+      "expected": "N/A (positive confirmation plus nuance).",
+      "actual": "Fixed size confirmed; common suffix only for subsets.",
+      "recommended_remediation": "None required; record nuance for next campaign.",
+      "confidence": "HIGH",
+      "remaining_uncertainty": "Internal .PIC layout not decoded (out of scope)."
+    }
+  ],
+  "confirmed_positive_results": [
+    "OS-9 RBF file-descriptor layout (byte 0 att, size at 9..12, 48 segments at 16) matches ToolShed include/os9path.h.",
+    "LSN0 field offsets (dd_tot, dd_tks, dd_map, dd_bit, dd_dir, dd_nam) match ToolShed.",
+    "Directory entry layout (29-byte name with high-bit terminator + 3-byte LSN) matches ToolShed.",
+    "Cycle/duplicate directory protection via visited-set works; . and .. entries skipped.",
+    "Reader is read-only (opens image 'rb', never writes to the image).",
+    "Committed distribution-media-inventory.csv reproduces exactly from a fresh run on the acquired media.",
+    "Independent parser agrees with producer on all paths, FD LSNs, sizes, segment counts and directory flags (0 structural diffs).",
+    "All three distribution images match the MAME coco_flop.xml size, CRC-32 and SHA-1 (3/3).",
+    "Media acquisition and SHA-256 recorded independently.",
+    "OS-9 module sync 0x87CD confirmed on 22/14/10 files; kernel strings 'OS-9 LEVEL ONE/TWO VR. 02.00.00' found.",
+    "CONFIG.RES=279, CONFIG.DESK=275, OS9Boot=13835/22076 bytes confirmed.",
+    "git diff --check and py_compile pass on producer commit; audit_repository blocked only by Python 3.9.6."
+  ]
+}

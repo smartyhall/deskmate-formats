@@ -1,0 +1,158 @@
+{
+  "fil_files": [
+    {
+      "disk": "DESKMATE.DSK",
+      "header3_be": 358,
+      "marker_counts": {
+        "81": 13,
+        "82": 12,
+        "83": 12,
+        "ff": 29
+      },
+      "path": "/Sample.FIL",
+      "size": 717,
+      "size_minus_header": 359
+    },
+    {
+      "disk": "DMDATA2.DSK",
+      "header3_be": 2018,
+      "marker_counts": {
+        "80": 1,
+        "81": 12,
+        "82": 12,
+        "83": 12,
+        "84": 12,
+        "85": 12,
+        "86": 12,
+        "88": 12,
+        "8a": 12,
+        "ff": 14
+      },
+      "path": "/CCclub.FIL",
+      "size": 2377,
+      "size_minus_header": 359
+    },
+    {
+      "disk": "DSKMATE2.DSK",
+      "header3_be": 379,
+      "marker_counts": {
+        "80": 1,
+        "81": 12,
+        "82": 12,
+        "83": 12,
+        "ff": 14
+      },
+      "path": "/Sample.fil",
+      "size": 738,
+      "size_minus_header": 359
+    }
+  ],
+  "pic_common_suffix_across_all_unique": 0,
+  "pic_count": 40,
+  "pic_pairs_common_suffix_ge_64": [
+    [
+      4427,
+      "DM3DATA1.DSK:/pmp.PIC",
+      "DM3DATA4.DSK:/pmp.PIC"
+    ],
+    [
+      480,
+      "DMDATA1.DSK:/colors.PIC",
+      "DMDATA2.DSK:/recogniz.PIC"
+    ],
+    [
+      224,
+      "DMDATA2.DSK:/recogniz.PIC",
+      "DM3DATA2.DSK:/ddug.PIC"
+    ],
+    [
+      224,
+      "DMDATA1.DSK:/colors.PIC",
+      "DM3DATA2.DSK:/ddug.PIC"
+    ],
+    [
+      156,
+      "DM3DATA1.DSK:/Jessica.PIC",
+      "DM3DATA3.DSK:/Jessica.PIC"
+    ],
+    [
+      144,
+      "DMDATA2.DSK:/recogniz.PIC",
+      "DM3DATA2.DSK:/trontank.PIC"
+    ],
+    [
+      144,
+      "DMDATA2.DSK:/recogniz.PIC",
+      "DM3DATA2.DSK:/face.PIC"
+    ],
+    [
+      144,
+      "DMDATA2.DSK:/recogniz.PIC",
+      "DM3DATA1.DSK:/Wolve.PIC"
+    ],
+    [
+      144,
+      "DMDATA1.DSK:/colors.PIC",
+      "DM3DATA2.DSK:/trontank.PIC"
+    ],
+    [
+      144,
+      "DMDATA1.DSK:/colors.PIC",
+      "DM3DATA2.DSK:/face.PIC"
+    ],
+    [
+      144,
+      "DMDATA1.DSK:/colors.PIC",
+      "DM3DATA1.DSK:/Wolve.PIC"
+    ],
+    [
+      144,
+      "DM3DATA2.DSK:/trontank.PIC",
+      "DM3DATA2.DSK:/face.PIC"
+    ],
+    [
+      144,
+      "DM3DATA2.DSK:/trontank.PIC",
+      "DM3DATA2.DSK:/ddug.PIC"
+    ],
+    [
+      144,
+      "DM3DATA2.DSK:/face.PIC",
+      "DM3DATA2.DSK:/ddug.PIC"
+    ],
+    [
+      144,
+      "DM3DATA1.DSK:/Wolve.PIC",
+      "DM3DATA2.DSK:/trontank.PIC"
+    ],
+    [
+      144,
+      "DM3DATA1.DSK:/Wolve.PIC",
+      "DM3DATA2.DSK:/face.PIC"
+    ],
+    [
+      144,
+      "DM3DATA1.DSK:/Wolve.PIC",
+      "DM3DATA2.DSK:/ddug.PIC"
+    ],
+    [
+      134,
+      "DMDATA2.DSK:/recogniz.PIC",
+      "DM3DATA2.DSK:/Shadyman.PIC"
+    ],
+    [
+      134,
+      "DMDATA1.DSK:/colors.PIC",
+      "DM3DATA2.DSK:/Shadyman.PIC"
+    ],
+    [
+      134,
+      "DM3DATA2.DSK:/Shadyman.PIC",
+      "DM3DATA2.DSK:/trontank.PIC"
+    ]
+  ],
+  "pic_sizes": [
+    14224
+  ],
+  "pic_unique_contents": 27
+}
