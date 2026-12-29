@@ -71,11 +71,11 @@ crops and annotations. Do not retouch originals or synthesize missing evidence.
 
 Raw framebuffers and the complete private evidence archive, host paths,
 unrelated data, credentials and personal records remain outside Git under
-AGENTS.md. Under the operator's 2026-11-21 standing documentary-image grant,
+AGENTS.md. Under the standing documentary-image policy in LICENSING.md,
 ordinary software-interface screenshots made with synthetic or public sample
 content, independently authored illustrations, and suitable small public
 reference figures are eligible for selection and a **review PR**, without
-separate permission for every screenshot. Verify actual pixels and provenance,
+separate approval for every screenshot. Verify actual pixels and provenance,
 record source IDs and hashes, and distinguish original application screens
 from recreations. Keep background historical software, original installers,
 extracted proprietary assets, whole manual scans and substantial unrelated
@@ -83,7 +83,9 @@ third-party artwork out of Git. Claim project licensing only for contributions
 the project actually controls; give software/publisher attribution where
 appropriate. Do not expose private locators or raw logs. Public assets must
 satisfy the manifest-verified `website/src/assets/reference/` exception in
-the repository audit, not a blanket binary-audit exemption.
+the repository audit, not a blanket binary-audit exemption. Manifest
+`rights_note` and provenance metadata remain internal records; public captions
+carry concise editorial text and only the notices an asset's terms require.
 
 ## Outputs and acceptance
 

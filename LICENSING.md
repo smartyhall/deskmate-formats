@@ -73,6 +73,15 @@ requirement; scholarly citation remains good practice, not ownership of facts.
 
 ## Third-party material and dependencies
 
+**Third-party rights.** Historical software interfaces, artwork, screenshots,
+advertisements, publication scans and other third-party materials reproduced in
+this project remain the property of their respective rights holders. They are
+not covered by the project's GPL or Creative Commons licenses, which cover only
+original project contributions and rights the project can grant. Source and
+provenance records are kept in the asset manifests and REUSE sidecars. The
+detailed excerpt practices and the rights-holder correction and removal
+procedure appear below.
+
 ### Historical excerpts, fair use, and rights-holder contact
 
 **Third-party content notice.** This is an independent historical preservation,

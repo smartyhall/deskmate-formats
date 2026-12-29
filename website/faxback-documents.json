@@ -29,7 +29,7 @@
       "review_note": "Compared with the preserved cp437 bytes. Only line endings and padding were normalized; commands, filenames and the catalog number were retained.",
       "summary": "A Tandy support bulletin describing the DMP-240 color printer driver for DeskMate 3 or later, including diskette-based installation and the driver filename DMPDE.RES.",
       "provenance": "Preserved in the verified TVDog mirror of 9,973 originals and indexed as Faxback 4347. The published source SHA-256 matches the mirror receipt and the private catalog.",
-      "rights_note": "Historical Tandy Faxback technical-support document. Tandy Corporation and Radio Shack rights are retained; it is not covered by the project's GPL or Creative Commons licenses. Published under the operator's 2026-11-21 decision recorded in issue #154.",
+      "rights_note": "Historical Tandy Faxback technical-support document. Tandy Corporation and Radio Shack rights are retained; it is not covered by the project's GPL or Creative Commons licenses.",
       "research_links": [
         {
           "page_id": "applications.inventory",
@@ -92,7 +92,7 @@
       "review_note": "Compared with the preserved cp437 bytes. Function-key sequences and the required IBM Graphics printer selection were retained.",
       "summary": "Installation and operating notes for sending and receiving faxes from DeskMate with FaxMate, including the required IBM Graphics printer driver.",
       "provenance": "Preserved in the verified TVDog mirror and indexed as Faxback 5390. The published source SHA-256 matches the mirror receipt and the private catalog.",
-      "rights_note": "Historical Tandy Faxback technical-support document. Tandy Corporation and Radio Shack rights are retained; it is not covered by the project's GPL or Creative Commons licenses. Published under the operator's 2026-11-21 decision recorded in issue #154.",
+      "rights_note": "Historical Tandy Faxback technical-support document. Tandy Corporation and Radio Shack rights are retained; it is not covered by the project's GPL or Creative Commons licenses.",
       "research_links": [
         {
           "page_id": "applications.ecosystem",
@@ -153,7 +153,7 @@
       "review_note": "Compared with the preserved cp437 bytes. Menu labels, key sequences and MUSIC.PDM were retained.",
       "summary": "A step-by-step Tandy 1000 TL procedure for recording and naming a sampled instrument with the DeskMate Sound utility so that Music can use it.",
       "provenance": "Preserved in the verified TVDog mirror and indexed as Faxback 1209. The published source SHA-256 matches the mirror receipt and the private catalog.",
-      "rights_note": "Historical Tandy Faxback technical-support document. Tandy Corporation and Radio Shack rights are retained; it is not covered by the project's GPL or Creative Commons licenses. Published under the operator's 2026-11-21 decision recorded in issue #154.",
+      "rights_note": "Historical Tandy Faxback technical-support document. Tandy Corporation and Radio Shack rights are retained; it is not covered by the project's GPL or Creative Commons licenses.",
       "research_links": [
         {
           "page_id": "formats.music-research",
@@ -216,7 +216,7 @@
       "review_note": "Compared with the preserved cp437 bytes. Its text is the same procedure as Faxback 1209 except for the machine identity, which is retained as a separate edition.",
       "summary": "The Tandy 1000 TL/2 edition of Tandy's procedure for creating a sampled instrument with DeskMate Sound and using it in Music.",
       "provenance": "Preserved in the verified TVDog mirror and indexed as Faxback 1229. The published source SHA-256 matches the mirror receipt and the private catalog.",
-      "rights_note": "Historical Tandy Faxback technical-support document. Tandy Corporation and Radio Shack rights are retained; it is not covered by the project's GPL or Creative Commons licenses. Published under the operator's 2026-11-21 decision recorded in issue #154.",
+      "rights_note": "Historical Tandy Faxback technical-support document. Tandy Corporation and Radio Shack rights are retained; it is not covered by the project's GPL or Creative Commons licenses.",
       "research_links": [
         {
           "page_id": "formats.music-research",
@@ -278,7 +278,7 @@
       "review_note": "Scanned one-page service view inspected as an image. No OCR transcription is published, so there is no unreviewed OCR presented as text.",
       "summary": "A scanned DMP-240 printer parts view from the same product family as Faxback 4347, the DeskMate color-driver bulletin.",
       "provenance": "Preserved as a one-page PDF in the verified TVDog mirror and indexed as Faxback 10469. The published source SHA-256 matches the mirror receipt and the private catalog.",
-      "rights_note": "Historical Tandy Faxback technical-support scan. Tandy Corporation and Radio Shack rights are retained; it is not covered by the project's GPL or Creative Commons licenses. Published under the operator's 2026-11-21 decision recorded in issue #154.",
+      "rights_note": "Historical Tandy Faxback technical-support scan. Tandy Corporation and Radio Shack rights are retained; it is not covered by the project's GPL or Creative Commons licenses.",
       "research_links": [
         {
           "page_id": "applications.inventory",

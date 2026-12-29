@@ -68,6 +68,25 @@ const CASES = [
   },
 ];
 
+const THIRD_PARTY_NOTICE = "Third-party historical material; publisher rights retained";
+const INTERNAL_BOILERPLATE = /operator's 2026-11-21|documentary-image authorization|rights retained|Documentary capture of original software|publisher interface rights/i;
+
+function assertCreditPolicy(caption, item, label) {
+  assert.equal(caption.includes(item.rights_note), false,
+    label + ": internal manifest rights note is not exposed");
+  if (item.origin === "historical-advertising-excerpt") {
+    assert.ok(caption.includes(item.attribution), label + ": attribution preserved");
+    assert.ok(caption.includes(item.provenance), label + ": provenance preserved");
+    assert.ok(caption.includes(item.publisher), label + ": publisher preserved");
+    assert.ok(caption.includes(THIRD_PARTY_NOTICE), label + ": required third-party notice");
+    assert.doesNotMatch(caption, /2026-11-27 authorization|Limited attributed excerpt/i,
+      label + ": operator authorization wording is not exposed");
+  } else {
+    assert.doesNotMatch(caption, INTERNAL_BOILERPLATE,
+      label + ": no routine authorization or vendor-rights boilerplate");
+  }
+}
+
 function closeEnough(actual, expected, tolerance = 0.02) {
   return Math.abs(actual - expected) <= tolerance * expected;
 }
@@ -128,15 +147,7 @@ function verifyEmbedded(observation, item, viewport, route) {
   } else {
     assert.ok(observation.caption.includes(item.caption), label + ": caption preserved");
   }
-  assert.ok(observation.caption.includes(item.rights_note),
-    label + ": rights note preserved");
-  if (item.origin === "historical-advertising-excerpt") {
-    assert.ok(observation.caption.includes(item.attribution),
-      label + ": attribution preserved");
-    assert.ok(observation.caption.includes(item.provenance),
-      label + ": provenance preserved");
-    assert.ok(observation.caption.includes(item.publisher), label + ": publisher preserved");
-  }
+  assertCreditPolicy(observation.caption, item, label);
   assert.ok(new URL(observation.triggerHref).pathname.endsWith(observation.original),
     label + ": trigger keeps original link");
   assert.ok(observation.triggerLabel.includes("image viewer"),
@@ -192,13 +203,8 @@ function verifyExpanded(observation, item, originalHash, viewport, route) {
   } else {
     assert.ok(observation.caption.includes(item.caption), label + ": viewer caption preserved");
   }
-  assert.ok(observation.caption.includes(item.rights_note),
-    label + ": viewer rights note preserved");
+  assertCreditPolicy(observation.caption, item, label);
   if (item.origin === "historical-advertising-excerpt") {
-    assert.ok(observation.caption.includes(item.attribution),
-      label + ": viewer attribution preserved");
-    assert.ok(observation.caption.includes(item.provenance),
-      label + ": viewer provenance preserved");
     assert.ok(observation.captionLinks.includes(item.source_url),
       label + ": viewer keeps the original source link");
   }
