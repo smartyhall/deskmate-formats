@@ -463,7 +463,7 @@
       "section": "research",
       "subsection": "Format experiments",
       "order": 87,
-      "summary": "Native Filer 3.05 observation of the 241st and 481st records, 15-bit row headers, the block identifier allocator and next-ID token, retired-row tombstones and additions after deletion, plus sorted-index and selected-set mutation trials.",
+      "summary": "Native Filer 3.05 observation of the 241st and 481st records, 15-bit live row headers, the block allocator and next-ID token, measured 0x44 one-byte retired tombstones, additions after deletion, and sorted-index and selected-set edits.",
       "date": "2026-12-27",
       "is_hub": false,
       "role": "dated-research",

@@ -401,6 +401,73 @@ class IdentifierFramingRegressionTest(unittest.TestCase):
         self.assertIn('long/unknown record ID framing', str(caught.exception))
 
 
+class RetiredRowFramingTest(unittest.TestCase):
+    """The measured 0x44 retired-row header carries only one ID byte (16-255)."""
+
+    def setUp(self):
+        self.data = (FILER / 'qrecord-native-del-first-239-20261227.fil').read_bytes()
+        self.offset = filer.parse_bytes(self.data).table('DATA').retired_rows[0].offset
+
+    def test_measured_0x44_retired_header_accepts_only_ids_16_to_255(self):
+        self.assertEqual(self.data[self.offset:self.offset + 2], b'\x44\x10')
+        retired = filer.parse_bytes(self.data).table('DATA').retired_rows[0]
+        self.assertEqual((retired.record_id, retired.retired, retired.raw[:2]),
+                         (16, True, b'\x44\x10'))
+        for name, offset, ident, raw in (
+                ('qrecord-native-del-first-two-238-20261227.fil', 6144, 16, b'\x44\x10'),
+                ('qrecord-native-del-first-two-238-20261227.fil', 6152, 17, b'\x44\x11'),
+                ('qrecord-native-del-middle-add-240-20261227.fil', 6304, 36, b'\x44\x24'),
+                ('qrecord-native-del-id255-239-20261227.fil', 9079, 255, b'\x44\xff')):
+            with self.subTest(name=name, ident=ident):
+                data = (FILER / name).read_bytes()
+                row = next(item for item in filer.parse_bytes(data).table('DATA').retired_rows
+                           if item.offset == offset)
+                self.assertEqual((row.record_id, row.retired, row.raw[:2]),
+                                 (ident, True, raw))
+                self.assertEqual(data[offset:offset + 2], raw)
+        # Synthetic one-byte retired IDs are accepted within the measured range;
+        # they are structural checks, not new native observations.
+        base = (FILER / 'qrecord-sorted-delete-first-41-20261215.fil').read_bytes()
+        base_offset = filer.parse_bytes(base).table('DATA').retired_rows[0].offset
+        for ident in (16, 200, 255):
+            with self.subTest(synthetic=ident):
+                candidate = bytearray(base)
+                candidate[base_offset:base_offset + 2] = bytes((0x44, ident))
+                row = filer.parse_bytes(bytes(candidate)).table('DATA').retired_rows[0]
+                self.assertEqual((row.record_id, row.retired, row.raw[:2]),
+                                 (ident, True, bytes((0x44, ident))))
+
+    def test_extended_retired_row_candidates_are_refused(self):
+        # No extended retired-row encoding is established for IDs above 255.
+        # Non-0x44 candidate headers and 0x44 low IDs are rejected even when the
+        # live ID bound is widened to the full 15-bit range.
+        cases = ((b'\x45\x00', 'unsupported_layout'),
+                 (b'\x45\x10', 'unsupported_layout'),
+                 (b'\x84\x10', 'unsupported_layout'),
+                 (b'\x80\x10', 'unsupported_layout'),
+                 (b'\x44\x00', 'invalid_record'),
+                 (b'\x44\x0f', 'invalid_record'))
+        for header, code in cases:
+            candidate = bytearray(self.data)
+            candidate[self.offset:self.offset + 2] = header
+            with self.subTest(header=header.hex(), reader='filer'):
+                with self.assertRaises(database.DatabaseError) as caught:
+                    filer.parse_bytes(bytes(candidate))
+                self.assertEqual(caught.exception.code, code)
+            with self.subTest(header=header.hex(), reader='id_limit=0x8000'):
+                with self.assertRaises(database.DatabaseError) as caught:
+                    database.parse_bytes(
+                        bytes(candidate), allow_retired=True,
+                        allow_legacy_filer_schema=True, allow_chained_indexes=True,
+                        id_limit=0x8000)
+                self.assertEqual(caught.exception.code, code)
+        # The widest accepted one-byte retired ID is 255, not an extended range.
+        widest = bytearray(self.data)
+        widest[self.offset:self.offset + 2] = b'\x44\xff'
+        row = filer.parse_bytes(bytes(widest)).table('DATA').retired_rows[0]
+        self.assertEqual((row.record_id, row.raw[:2]), (255, b'\x44\xff'))
+
+
 class PublicationTest(unittest.TestCase):
     def test_published_app_fixtures_and_evidence_are_consistent(self):
         entries = {entry['path']: entry for entry in manifest()['fixtures']}

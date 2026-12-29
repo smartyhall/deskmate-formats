@@ -91,15 +91,20 @@ Records Count reported "481 records are selected out of the 481 in the file."
 (`writer-total481-count`); closing and saving reproduced the input bytes exactly
 (SHA-256 `1954ce8b…f69fe`), with no identifier, token or index rewrite.
 
-The 15-bit row header (IDs 16–32767) and the two-byte little-endian index tuple
-ID are the structural framing limits. These levels are distinct:
+The live row header is two big-endian bytes carrying the live marker `0x8000`
+and a 15-bit identifier, and the index tuple carries a two-byte little-endian
+identifier. The measured retired-row header is different: one marker byte
+`0x44` followed by one identifier byte. These levels are distinct:
 
 | Level | Scope |
 | --- | --- |
-| Natively observed | IDs 16–255, 272–511 and 528 in the 240-, 241-, and 481-record saves; the highest natively observed identifier is 528. No native trial observed an ID above 528. |
-| Structurally representable | Any 15-bit identifier 16–32767: 32,752 distinct values. The opt-in Filer reader accepts this range (`id_limit=0x8000`). The measured allocator skips 16 identifiers per 256-ID block, so its 128 blocks cover 30,720 live slots (`record_id_for_ordinal(30719)` is `0x7fff`; the next ordinal would be `0x8010` and is refused). |
-| Independently established application capacity | 481 live records in one save after cold reopen, Count, and byte-identical re-save. No table or page exhaustion or refusal was observed, so Filer's practical capacity is not established. The 15-bit identifier representation does not demonstrate support for 32,752 live records. |
-| Reader versus writer capability | The opt-in Filer reader accepts structurally framed 15-bit live and retired IDs 16–32767; the shared default database profile keeps its strict bound. The opt-in writer validates and emits only the measured allocator sequence within 16–32767, refuses identifiers above `0x7fff` as `unsupported_record_id`, and remains restricted to unsorted single-`K` QRECORD. |
+| Structurally representable live identifiers | IDs 16–32767: 32,752 values in the 15-bit live row header and the 16-bit index tuple. The opt-in Filer reader accepts this live range (`id_limit=0x8000`), but no native trial observed a live ID above 528. |
+| Natively observed live identifiers | IDs 16–255, 272–511 and 528 in the 240-, 241-, and 481-record saves; the highest natively observed identifier is 528. No native trial observed an ID above 528. |
+| Measured allocator behavior | `record_id_for_ordinal(n) = 0x100 * (n // 0xF0) + 0x10 + (n % 0xF0)`, observed natively at block starts 16, 272 and 528 (240, 241 and 481 live records). The 128 covered blocks provide 30,720 live slots: `record_id_for_ordinal(30719)` is `0x7fff`, and ordinal 30,720 would be `0x8010` and is refused. Values beyond the native trials are computed from the measured rule, not natively qualified. |
+| Supported retired-row identifiers | Only the measured `0x44` header with one ID byte: IDs 16–255, observed natively for retired IDs 16, 17, 36 and 255. The Filer reader accepts this range with `allow_retired=True`; `id_limit` does not widen it beyond 255. The opt-in writer writes no retired rows and refuses sources that contain them. |
+| Unresolved extended tombstone framing | How native Filer marks a retired row whose identifier is above 255 (for example after deleting a 272+ record) is unresolved. No extended retired-row encoding is established; candidates whose first byte is not `0x44`, or whose `0x44` ID byte is below 16, are rejected. FR-01G did not delete a record with an extended identifier. |
+| Practical application capacity | 481 live records in one save after cold reopen, Count, and byte-identical re-save. No table or page exhaustion or refusal was observed, so Filer's practical capacity is not established. The 15-bit live identifier representation does not demonstrate support for 32,752 live records. |
+| Reader versus writer capability | The opt-in Filer reader accepts structurally framed 15-bit live IDs 16–32767 and the measured `0x44` retired IDs 16–255; the shared default database profile keeps its strict bound. The opt-in writer validates and emits only the measured live allocator sequence (30,720 slots, last ID `0x7fff`), refuses identifiers above `0x7fff` as `unsupported_record_id`, refuses source rows outside the allocator sequence or with retired rows, and remains restricted to unsorted single-`K` QRECORD. Byte-identical native reproductions cover the 241st and 481st records; they do not qualify the whole structural range. |
 
 ## 3. DATA next-ID token semantics
 
@@ -144,13 +149,16 @@ allocator.
 
 Deleting the first record (`F7Q9`, ID 16), the last record (`N10`, ID 255), or
 two successive first records (IDs 16, 17) in separate native sessions always
-wrote a `0x44 15-bit ID` retired-row header at the original row offset and
-preserved the row's fields and terminator. Live IDs were never renumbered or
+wrote a measured `0x44` one-byte-ID retired-row header at the original row
+offset and preserved the row's fields and terminator. Live IDs were never renumbered or
 compacted. Only the affected index tuple was removed; the group occupancy
 shrank by one per deletion (first: group 0 `41 -> 40`; last: final group
 `35 -> 34`; two first: `41 -> 39`). The index remained sorted by physical
 fall-through order in these unsorted QRECORD saves, and the removed IDs no
-longer appeared in the index.
+longer appeared in the index. Every measured retired row uses the one-byte
+`0x44` header and retired IDs in 16–255; deleting a row with an extended
+identifier was not trialled, so extended tombstone framing remains unresolved
+(Section 2.2).
 
 The clean middle-deletion trial (`del-middle-add-2`) navigated 20 `Ctrl+Next`
 steps from `Ctrl+First` to `R035` (ID 36, physical offset 6304 / `0x18a0`),
@@ -288,17 +296,23 @@ view (`sel-edit-nomatch`).
 ## 7. Implementation
 
 - **[implementation]** `src/deskmate_formats/filer.py`: the bounded Filer
-  reader now accepts live and retired 15-bit identifiers (`id_limit=0x8000`),
-  including ID 272 and the second-block records, while the shared default
-  database profile stays strict.
+  reader now accepts structurally framed 15-bit live identifiers
+  (`id_limit=0x8000`), including ID 272 and second-block records, while the
+  shared default database profile stays strict. Retired rows remain limited to
+  the measured `0x44` one-byte header (IDs 16–255): `id_limit` does not widen
+  them, and non-`0x44` or low-ID retired candidates are rejected.
 - **[implementation]** `src/deskmate_formats/filer_writer.py`: row framing is the
   two-byte big-endian live header `0x8000 | id`; the allocator implements
   `0x100 * (n // 0xF0) + 0x10 + (n % 0xF0)`; the profile check validates the
   block sequence and cursor; IDs above `0x7fff` are refused with
-  `unsupported_record_id`. The writer reproduced the native 241st-record save
-  and the native addition to its 480-record candidate byte for byte. It remains
-  opt-in and unsorted-QRECORD-only; declared sort ordinals, finite routed
-  groups, multi-column schemas, deletes and edits are still refused.
+  `unsupported_record_id`. `encode_row` frames structurally valid live IDs
+  16–32767, while `append_record` accepts and emits only the measured allocator
+  sequence (30,720 slots). The writer refuses sources with retired rows and
+  writes no tombstones, so no extended retired-row encoding is invented or
+  emitted. The writer reproduced the native 241st-record save and the native
+  addition to its 480-record candidate byte for byte. It remains opt-in and
+  unsorted-QRECORD-only; declared sort ordinals, finite routed groups,
+  multi-column schemas, deletes and edits are still refused.
 - **[implementation]** New fixtures and tests:
   `tests/portable/test_filer_identifier_lifecycle.py` and
   `tests/portable/test_filer_writer.py`; published native saves under
@@ -306,8 +320,11 @@ view (`sel-edit-nomatch`).
   CARMAINT save when present. Framing regressions cover the single-byte to
   extended-header transition at IDs 255/272, the structurally representable
   maximum `0x7fff` versus the natively observed maximum 528, truncated extended
-  row encodings (refused by both reader and writer), and index-to-row
-  identifier disagreement and out-of-range index identifiers.
+  row encodings (refused by both reader and writer), index-to-row identifier
+  disagreement, out-of-range index identifiers, and writer parse/allocator
+  boundary mismatches. Retired-row regressions cover the accepted `0x44`
+  one-byte retired IDs 16–255 and refusal of unsupported extended retired-row
+  candidates (non-`0x44` headers and low `0x44` IDs) even at `id_limit=0x8000`.
 
 ## 8. Evidence and accounting
 
@@ -360,6 +377,8 @@ Remaining questions:
 
 - Practical table/page capacity above 481 live records and behavior at page
   exhaustion or allocation failure.
+- Extended retired-row tombstone framing above ID 255 and native delete behavior
+  for extended-identifier rows; no encoding or trial exists in FR-01G.
 - Retired-ID reuse after clearing Sort Order or other maintenance operations,
   and behavior of a fresh add after save/reopen or after explicit Sort (not run
   separately in FR-01G).

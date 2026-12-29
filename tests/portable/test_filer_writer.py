@@ -369,6 +369,40 @@ class FilerWriterRefusalTest(unittest.TestCase):
         self.assertEqual((filer_writer.MAX_RECORD_ID, len(range(16, 32768)), 128 * 240),
                          (0x7FFF, 32752, 30720))
 
+    def test_writer_identifier_boundaries_and_retired_row_refusals(self):
+        """Live framing is 16-32767, allocator emission is narrower, no tombstones."""
+        source = (FIXTURES / 'qrecord-native-add241-241-20261227.fil').read_bytes()
+        columns = filer_writer._profile(source)['columns']
+        for bad in (15, -1, 0x8000, True, 16.0):
+            with self.subTest(record_id=bad):
+                with self.assertRaises(filer_writer.FilerWriteError) as caught:
+                    filer_writer.encode_row(bad, ['K'], columns)
+                self.assertEqual(caught.exception.code, 'unsupported_record_id')
+        self.assertEqual(filer_writer.encode_row(16, ['K'], columns)[0][:2], b'\x80\x10')
+        self.assertEqual(filer_writer.encode_row(0x7FFF, ['K'], columns)[0][:2], b'\xff\xff')
+        # Structurally valid live IDs outside the measured allocator sequence are
+        # accepted by the reader but refused as writer sources.
+        table = filer.parse_bytes(source).table('DATA')
+        row, entry = table.rows[-1], table.entries[-1]
+        for ident in (256, 0x7FFF):
+            with self.subTest(allocator_gap=ident):
+                structural = bytearray(source)
+                structural[row.offset:row.offset + 2] = (0x8000 | ident).to_bytes(2, 'big')
+                structural[entry.index_offset + 4:entry.index_offset + 6] = ident.to_bytes(
+                    2, 'little')
+                self.assertEqual(
+                    filer.parse_bytes(bytes(structural)).table('DATA').rows[-1].record_id,
+                    ident)
+                with self.assertRaises(filer_writer.FilerWriteError) as caught:
+                    filer_writer.append_record(bytes(structural), ['ZZZ'], index_position=241)
+                self.assertEqual(caught.exception.code, 'unsupported_record_ordinals')
+        # A native save with a 0x44 retired row is refused; the writer never
+        # emits a tombstone and has no extended retired-row encoding.
+        retired = (FIXTURES / 'qrecord-native-del-first-239-20261227.fil').read_bytes()
+        with self.assertRaises(filer_writer.FilerWriteError) as caught:
+            filer_writer.append_record(retired, ['ZZZ'], index_position=239)
+        self.assertEqual(caught.exception.code, 'unsupported_layout')
+
     def test_writer_reproduces_the_native_241st_record_save_exactly(self):
         source = (FIXTURES / 'qrecord-native-id255-240-20261217.fil').read_bytes()
         grown = filer_writer.append_record(source, ['X01'], index_position=240)

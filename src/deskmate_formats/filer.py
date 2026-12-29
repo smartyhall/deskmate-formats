@@ -15,8 +15,10 @@ def parse_bytes(source):
     bounded native directory residue left when Sort Order is cleared. Native
     Filer 3.05 saved 240 live records using every one-byte identifier from 16
     through 255 in FR-01F, then accepted a 241st record with 0x0110 (272) in
-    FR-01G using the same two-byte row header. Retired ``0x44`` rows use the
-    same configured ID bound.
+    FR-01G using the same two-byte live row header. Retired rows use only the
+    measured ``0x44`` one-byte header: their accepted identifiers are 16-255,
+    and ``id_limit`` does not widen that range. Extended retired-row framing
+    above 255 is unresolved and rejected; no native trial observed it.
     """
     return _filer(database.parse_bytes(source, allow_retired=True,
                                        allow_legacy_filer_schema=True,

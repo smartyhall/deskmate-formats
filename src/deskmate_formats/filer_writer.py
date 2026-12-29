@@ -49,14 +49,23 @@ groups are contiguous from the first group and full except the last, and every
 tuple names a row that starts inside a page of the DATA chain. A source that
 fails any of these is refused with a named code, never repaired.
 
-The row header is two big-endian bytes: the live marker bit 0x8000 plus a
+The live row header is two big-endian bytes: the live marker bit 0x8000 plus a
 15-bit record identifier. FR-01G measured a 241st native record at identifier
 0x0110 (272), so the allocator skips the low sixteen identifiers of each
 256-identifier block: ordinal *n* (zero based) receives
 `0x100 * (n // 0xF0) + 0x10 + (n % 0xF0)`. Identifiers 16-255 use the same
-bytes as before. An identifier above 0x7FFF is refused as
-`unsupported_record_id`; this is the row-header boundary, not a claim about
-Filer's practical record capacity.
+bytes as before. The 15-bit live header and 16-bit index tuple structurally
+represent IDs 16-32767 (32,752 values), and the measured allocator covers
+30,720 live slots within that range: ordinal 30,719 is `0x7FFF` and ordinal
+30,720 would be `0x8010`, refused as `unsupported_record_id`. Native trials
+observed only IDs 16-255, 272-511 and 528 and established 481 live records;
+writing a structurally representable identifier is not a native qualification
+claim or a claim about Filer's practical capacity. `encode_row` frames any
+structurally valid live ID in 16-32767, while `append_record` accepts and emits
+only the measured allocator sequence. The writer does not delete records and
+emits no retired-row tombstone; retired `0x44` rows use a measured one-byte ID
+header (16-255), extended retired-row framing above 255 is unresolved, and a
+source containing any retired row is refused.
 
 `fields` is the value of the single measured column: either the `str` or
 `bytes` value itself, or a one-element `list`/`tuple` of it. Any other object
@@ -150,7 +159,9 @@ def record_id_for_ordinal(ordinal):
 
     FR-01G observed native IDs 16-255 for the first 240 live records and the
     241st record at 0x0110 (272): the low sixteen identifiers of each 256-ID
-    block are skipped.
+    block are skipped. Block starts 16, 272 and 528 were observed natively
+    through 481 records; higher ordinals follow the same measured formula but
+    are not natively qualified.
     """
     _refuse(type(ordinal) is int and ordinal >= 0, 'unsupported_record_id',
             'record ordinal must be a non-negative integer')
@@ -160,8 +171,9 @@ def record_id_for_ordinal(ordinal):
 
 def encode_row(record_id, fields, columns):
     """Return the row bytes and the encoded fields they contain."""
-    _refuse(0 <= record_id <= MAX_RECORD_ID, 'unsupported_record_id',
-            'the measured row header carries a 15-bit record identifier')
+    _refuse(type(record_id) is int and FIRST_RECORD_ID <= record_id <= MAX_RECORD_ID,
+            'unsupported_record_id',
+            'the measured live row header carries a 15-bit record identifier 16-32767')
     _refuse(len(columns) == 1 and columns[0].kind == MEASURED_COLUMN_KIND,
             'unsupported_column_type', 'only the measured single K column is written')
     values = _field_values(fields)
@@ -556,13 +568,13 @@ def _verify(source, result, *, profile, row, encoded, record_id, data_page, row_
             'the index chain did not grow as planned')
     _refuse(database.page_link(result, len(result) // PAGE) == EXTENT_MARKER,
             'writer_verification_failed', 'the extent marker is not at the new file end')
-    # Cross-check the established parser where its bounded profile applies: one
-    # index page, one DATA page and record IDs inside its 0x10..<0x80 window.
-    if (len(written['index_pages']) == 1 and len(written['data_pages']) == 1
-            and record_id < 0x80):
+    # Cross-check the shared Filer reader whenever the result fits its page
+    # bound; the reader supports chained index pages and live IDs 16-32767.
+    if len(result) <= database.MAX_PAGES * database.PAGE_SIZE:
         table = filer.parse_bytes(result).table('DATA')
-        _refuse((table.record_count, len(table.rows), len(table.entries))
-                == (len(written['rows']), len(written['rows']), len(written['entries'])),
+        _refuse((table.record_count, len(table.rows), len(table.entries),
+                 len(table.retired_rows))
+                == (len(written['rows']), len(written['rows']), len(written['entries']), 0),
                 'writer_verification_failed', 'the shared parser disagrees with the result')
 
 

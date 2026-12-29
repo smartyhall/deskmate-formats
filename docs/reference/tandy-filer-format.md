@@ -107,13 +107,23 @@ header is **two big-endian bytes**: a first byte `0x80 | (id >> 8)` followed by
 240-slot block with identifiers 16–255; the next 240 slots use 272–511 (the low sixteen
 identifiers of each 256-ID block are skipped), then 528–767. FR-01G natively accepted a
 241st record at ID 272 (header `81 10`) and a 481st record at ID 528 (header `82 10`).
-The 15-bit row header supports IDs 16–32767. This is the framing limit, not a measured
-practical database capacity; no table/page exhaustion trial was run. The range holds
-32,752 distinct identifiers. The measured allocator skips the low 16 identifiers of
-each 256-ID block, so its blocks cover 30,720 live slots before the next block would
-exceed `0x7fff`. Native FR-01G trials observed identifiers 16–255, 272–511 and 528,
-and independently established 481 live records in one save. Do not read the 15-bit
-framing range as native support for 32,752 live records.
+The 15-bit live row header supports IDs 16–32767, 32,752 distinct values. This is the
+live framing limit, not a measured practical database capacity; no table/page
+exhaustion trial was run. The measured allocator skips the low 16 identifiers of each
+256-ID block, so its blocks cover 30,720 live slots before the next block would exceed
+`0x7fff`. Native FR-01G trials observed live identifiers 16–255, 272–511 and 528, and
+independently established 481 live records in one save. Do not read the 15-bit framing
+range as native support for 32,752 live records or as native qualification above 528.
+
+Retired rows use a different, measured header: the single marker byte `0x44` followed
+by one identifier byte, which supports only IDs 16–255. FR-01G deletions of IDs 16, 17,
+36 and 255 produced `0x44 10`, `0x44 11`, `0x44 24` and `0x44 ff` tombstones. The Filer
+profile accepts this `0x44` retired form with `allow_retired=True`; its `id_limit` widens
+the live row and index range but cannot widen the retired range beyond 255. Extended
+retired-row (tombstone) framing for identifiers above 255 is unresolved: no trial
+deleted a record with an extended identifier, no extended encoding is established, and
+the reader rejects candidates outside the measured `0x44` header. The opt-in writer
+refuses sources that contain retired rows and never writes tombstones.
 
 The 175-record CARMAINT specimen, whose DATA descriptor declares sort ordinals, instead
 shows 20 tuples per subdivision with a finite routing key on every closed subdivision.
@@ -122,15 +132,21 @@ number of tuples per page follows the subdivision-fill policy. **Do not assume o
 policy for every Filer table.**
 
 The shared Filer reader profile (FR-01E/FR-01F/FR-01G) accepts chained index pages and
-the 15-bit live and retired record identifier range 16–32767 (`id_limit=0x8000`) while
-still rejecting nonzero subdivision tails and entries after zero slots. The opt-in
-writer is narrower: it validates and emits only the measured allocator sequence within
-that range and refuses identifiers above `0x7fff`. FR-01F opened a
-230-record candidate in native Filer and added ten records, saving 240 live records with
-identifiers 16–255 all present and no gaps. FR-01G then opened that 240-record save and
-natively added a 241st record at ID 272, and opened a writer-built 480-record candidate
-(IDs 16–255 and 272–511) and added a 481st record at ID 528. For zero-based live ordinal
-*n*, the measured allocator is `0x100 * (n // 0xF0) + 0x10 + (n % 0xF0)`.
+the 15-bit live record identifier range 16–32767 (`id_limit=0x8000`) while still
+rejecting nonzero subdivision tails and entries after zero slots. It also accepts the
+measured `0x44` retired-row header only for identifiers 16–255, as described above.
+The opt-in writer is narrower: its `append_record` validates and emits only the measured
+live allocator sequence within 16–32767 and refuses identifiers above `0x7fff` as
+`unsupported_record_id`; its `encode_row` frames any structurally valid live ID in
+16–32767, but emitting a structurally representable ID is not a native qualification
+claim. The writer refuses source rows outside the allocator sequence and sources with
+retired rows. FR-01F opened a 230-record candidate in native Filer and added ten
+records, saving 240 live records with identifiers 16–255 all present and no gaps.
+FR-01G then opened that 240-record save and natively added a 241st record at ID 272,
+and opened a writer-built 480-record candidate (IDs 16–255 and 272–511) and added a
+481st record at ID 528. For zero-based live ordinal *n*, the measured allocator is
+`0x100 * (n // 0xF0) + 0x10 + (n % 0xF0)`; the covered range is 30,720 live slots and
+higher allocator values are computed from the rule, not natively qualified.
 
 The DATA descriptor's numeric tokens on this profile are live count, retired-row count
 and next-identifier cursor. The next-ID token is the next fresh identifier to assign,
@@ -140,9 +156,10 @@ not a live count: it was `00272` for 240 live records, became `00273` after addi
 measured saves. The earlier FR-01F transition `00246 -> 00272` after ten additions is
 explained by those additions reaching live ordinal 240 and advancing the cursor past
 ID 255 to the next block start 272, not by an operation-count formula. Deleting first,
-middle or last records on the 240/241 profile wrote a `0x44` retired-row tombstone at
-the original row offset, removed only its index tuple, did not renumber live IDs and did
-not reuse the retired IDs for the next addition; the new row used the next cursor ID.
+middle or last records on the 240/241 profile wrote a one-byte-ID `0x44` retired-row
+tombstone at the original row offset, removed only its index tuple, did not renumber
+live IDs and did not reuse the retired IDs for the next addition; the new row used the
+next cursor ID.
 The Filer profile also accepts the bounded native shorter-descriptor residue left when
 Sort Order is cleared: either `02 03` or more ASCII decimal ordinal tokens separated by
 `01` and ending `01 02 03`. The default shared directory profile remains strict and
