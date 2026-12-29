@@ -4,7 +4,9 @@ Sanitized receipts for campaign `application-library-005`, a queue-reduction
 campaign covering two previously unqualified products. The campaign prepared
 media and static findings for the remaining queue, qualified First Publisher
 2.01 and Quicken 2.0 Release 3 (distinct from the blocked Release 4), verified
-both by cold reopen from disposable clones, attempted StudyWare Physics to its
+First Publisher's publication and Quicken's account by cold reopen from
+disposable clones, verified Quicken check persistence across a clean exit and
+application relaunch in the follow-up clone, attempted StudyWare Physics to its
 student-population gate, published twelve representative screenshots with
 provenance, and preserved four private candidate baselines.
 Nothing in this directory reproduces commercial software. The receipts record
@@ -32,8 +34,9 @@ is recorded separately from the blocked Release 4 installation
 Two [ecosystem catalogue](../../ecosystem/catalog.json) entries were
 reconciled: First Publisher now records its manual-copy environment, native
 menus, synthetic publication, and cold reopen; Quicken records the Release 3
-vendor installation, synthetic checking account and check, and cold reopen
-while the Release 4 block remains recorded on the same entry. The remaining
+vendor installation, synthetic checking account cold reopen, and check
+persistence across a clean application exit and relaunch while the Release 4
+block remains recorded on the same entry. The remaining
 queue products were not reconciled as qualified: StudyWare Physics is recorded
 as installed but blocked at the student-population gate without a registry
 application entry, StudyWare GRE and SAT have new catalogue entries with
@@ -50,10 +53,11 @@ the `MAVIS*.DAT` inspection note.
 - Guest control used only 86Box's authenticated loopback automation socket in a
   non-headless window. The production emulator executable was not modified, and
   no host keyboard or mouse input was injected.
-- Working media were rebuilt as 720 KiB FAT12 images from verified private
-  archive file sets for First Publisher (three disks), Quicken Release 3 (one
-  disk), Workgroup Companion, StudyWare Physics, GRE, SAT, and a one-member
-  tools disk carrying `MDIAG.COM`. The rebuilt media are disposable inputs; the
+- Working media were rebuilt as FAT12 images from verified private archive
+  file sets: 720 KiB images for First Publisher (three disks), Quicken Release 3
+  (one disk), the two StudyWare SAT disks, and the one-member tools disk
+  carrying `MDIAG.COM`; 1,440 KiB images for Workgroup Companion, StudyWare
+  Physics, and StudyWare GRE. The rebuilt media are disposable inputs; the
   originals remain authoritative.
 - `MOUSE` 6.00 was already resident from the host startup. `MDIAG.COM` was
   copied from the tools disk and run from the `C:\` prompt when pointer input
@@ -73,17 +77,19 @@ the `MAVIS*.DAT` inspection note.
 | Package | Installation | Native launch | Working state captured | Saved document | Baseline |
 | --- | --- | --- | --- | --- | --- |
 | First Publisher 2.01 | Manual copy of three verified disks to `C:\FP201` | Yes | Blank publication; Font, Style, Art, File, Page, Text, and Baselines menus; synthetic `SYNTHETIC FLYER` line; Save dialog | `C:\FP201\SYNTH01.PUB` (3,041 bytes) and `DMCSR.CFG` (93 bytes); cold reopen verified | `applib-005-firstpub-20261227` |
-| Quicken 2.0 Release 3 | Vendor `DESK A:\INSTALL.PDM` completed to `C:\DESK` (with exit-time warning) | Yes | Installer dialog; main window; File and Activities menus; synthetic CHECKING account; Write Checks form; register | `CHECKING` register files and `Q.CNF`; synthetic 25.00 check persisted after clean exit and cold reopen verified | `applib-005-quicken3c-20261227`; follow-up `applib-005-quicken-reopen3-20261227` |
-| StudyWare Physics (attempted) | Cliffs StudyWare vendor `A:INSTALL` completed to `C:\PHYSICS` (45 files, 693,170 bytes) | Gate screen only | Text installer steps; `DESK GO.PDM` showed the Enter Student Population gate for Eastern Montana Col requiring User's Manual page 19 (unavailable) | None; no working state reached | `applib-005-physics-20261227` (installed tree at gate) |
+| Quicken 2.0 Release 3 | Vendor `DESK A:\INSTALL.PDM` completed to `C:\DESK` (with exit-time warning) | Yes | Installer dialog; main window; File and Activities menus; synthetic CHECKING account; Write Checks form; register | `CHECKING` register files and `Q.CNF`; CHECKING account cold-reopen verified; synthetic 25.00 check re-entered in the follow-up clone, persisted after clean File Exit, and shown after an application relaunch | `applib-005-quicken3c-20261227`; follow-up `applib-005-quicken-reopen3-20261227` |
+| StudyWare Physics (attempted) | Cliffs StudyWare vendor `A:INSTALL` completed to `C:\PHYSICS` (45 files, 693,170 bytes) | Gate screen only | Text installer steps; `DESK GO.PDM` showed the Enter Student Population gate for Eastern Montana Col requiring User's Manual page 19 (not in the campaign archive; edition and page later located privately) | None; no working state reached | `applib-005-physics-20261227` (installed tree at gate) |
 
-Both qualified packages reached native document creation and cold reopen. StudyWare Physics installed completely but did not reach a working state. The
-Quicken follow-up baseline exists because the original stopped image did not
-contain the transaction: the check was entered but the session ended before the
-program closed cleanly. Re-entering the check in the cold-reopen clone and
-exiting through File → Exit persisted `CHECKING.QCH`, `CHECKING.QIX`,
-`CHECKING.QML`, `Q.DIR`, and `Q.CNF`; a second relaunch and File → Open showed
+First Publisher's publication and Quicken's CHECKING account were verified by
+cold reopen from disposable clones. StudyWare Physics installed completely but
+did not reach a working state. The Quicken follow-up baseline exists because
+the original stopped image retained the account but not the check: the session
+stopped while the check form was still open and before a clean program exit. In
+the cold-reopen clone the check was re-entered and saved through File → Exit,
+which persisted `CHECKING.QCH`, `CHECKING.QIX`, `CHECKING.QML`, `Q.DIR`, and
+`Q.CNF`; an application relaunch and File → Open in the same guest boot showed
 the saved `1/2/1992` payment to `SYNTH PAYEE` for `25.00` and ending balance
-`975.00`. First Publisher's cold reopen was verified on the disposable clone
+`975.00`. No full guest restart after the check was saved was tested. First Publisher's cold reopen was verified on the disposable clone
 `firstpub-reopen`: the File → Open dialog accepted the filename `SYNTH01.PUB`
 entered in its Path field, and the application displayed the title
 `First Pub - C:\FP201\SYNTH01.PUB` with `SYNTHETIC FLYER`.
@@ -120,14 +126,11 @@ publication. The bundled sample publications and vendor fonts/artwork were not
 published; the first save attempt's replace prompt for the bundled `FLYER.PUB`
 was not confirmed and the file was not overwritten. Quicken figures show the
 Begin Installation dialog, the created synthetic `CHECKING` account, the File
-and Activities menus, the Write Checks form with synthetic `SYNTH PAYEE` and
-`25.00`, and the reopened register with the persisted synthetic payment. All
-synthetic account and check data is fictional. These captures are contextual
-documentary UI screenshots, not standalone redistributions of bundled
-documents. They are published under the operator's 2026-11-21
-documentary-image authorization, with original interface rights retained by
-the publishers named in each figure record; they are not covered by the
-project's GPL or Creative Commons offers.
+and Activities menus, the Write Checks form with synthetic `SYNTH PAYEE`,
+numeric `25.00`, and the written-out amount line, and the register after an
+application relaunch showed the persisted synthetic payment. All synthetic
+account and check data is fictional. These captures are contextual documentary
+UI screenshots, not standalone redistributions of bundled documents.
 
 ## Input and installer findings
 
@@ -159,14 +162,17 @@ project's GPL or Creative Commons offers.
 - **Quicken account, date, and persistence behaviour.** File → New created the
   synthetic `CHECKING` account with opening balance `1,000` and a register
   showing `Beginning balance 1,000.00`. The host 2026 year was rejected with
-  `Invalid Date`; synthetic `01/02/92` was accepted. Write Checks showed
-  `Twenty-Five and 00/100 DOLLARS` for `25.00`; Enter accepted the form. A
-  stopped image captured before a clean File → Exit kept the account but not the
-  transaction. After re-entry and File → Exit in a clone, `DIR C:\DESK` listed
-  `CHECKING.QCH` 288, `CHECKING.QIX` 27, `CHECKING.QML` 260, `Q.DIR` 36, and
-  `Q.CNF` 966 bytes; reopening `CHECKING` through File → Open showed the
-  1/2/1992 payment and `$975.00` ending balance. The application does not select
-  an account automatically at launch.
+  `Invalid Date`; synthetic `01/02/92` was accepted. Write Checks showed the
+  numeric amount `25.00` and, after the amount field, the written-out line
+  `Twenty-Five and 00/100` padded with asterisks before `DOLLARS`; Enter
+  accepted the form. A stopped image captured while the check form was still
+  open and before a clean File → Exit kept the account but not the transaction.
+  The cold-reopen clone verified the account; the check was re-entered there,
+  saved through File → Exit, and `DIR C:\DESK` listed `CHECKING.QCH` 288,
+  `CHECKING.QIX` 27, `CHECKING.QML` 260, `Q.DIR` 36, and `Q.CNF` 966 bytes. An
+  application relaunch in that clone and File → Open showed the 1/2/1992
+  payment and `$975.00` ending balance. The application does not select an
+  account automatically at launch.
 - **Floppy-at-boot clone stall.** A cloned machine whose preserved configuration
   still inserted a floppy image stalled at the BIOS POST memory line until the
   floppy was ejected. Issuing `floppy:0:` at emulated ms 0 before advancing the
@@ -257,11 +263,16 @@ declined. `DESK GO.PDM` then displayed:
 > Montana Col ... SEE USER'S MANUAL: Page #19
 
 The User's Manual needed for that population was not present in the campaign
-archive, and the campaign did not guess. No working screen, document, cold
-reopen, or registry application entry was created. The installed tree stopped at
-the gate was preserved as `applib-005-physics-20261227`; the session retained 18
-captures (17 text-mode installer frames and one 640 × 480 gate frame), none
-published. The queue item remains open with this gate documented as the blocker.
+archive, and the campaign did not guess. A later private lookup identified the
+required manual as the Cliffs StudyWare User's Manual (IBM Version, Course
+Reviews Version 4.3+) and the required entry on its printed page 19; the
+population value remains in private evidence and was not entered in a guest. No
+working screen, document, cold reopen, or registry application entry was
+created. The installed tree stopped at the gate was preserved as
+`applib-005-physics-20261227`; the session retained 18 captures (17 text-mode
+installer frames and one 640 × 480 gate frame), none published. The queue item
+remains open with this gate documented as the blocker and the located manual
+edition and page recorded for a future session.
 
 ## Coverage before and after
 
@@ -277,8 +288,9 @@ published. The queue item remains open with this gate documented as the blocker.
 | Staged reference pages in page map | 124 | 128 | +4 campaign pages |
 
 Captures retained across the two qualified package sessions totaled 89; the
-two cold-reopen sessions retained 48 more, the partial StudyWare Physics
-attempt retained 18, and the two aborted reopen clones retained 4 and 0
+two follow-up clone sessions (First Publisher cold reopen; Quicken account cold
+reopen and check-relaunch follow-up) retained 48 more, the partial StudyWare
+Physics attempt retained 18, and the two aborted reopen clones retained 4 and 0
 respectively (excluded from retained totals). Twelve captures were selected and
 published. The shared website
 manifest now holds 278 entries. New figures are listed with hashes, dimensions,
@@ -299,15 +311,17 @@ not collected at exit and is recorded as null.
 | First Publisher qualified (`firstpub`) | 34 | 8.1 min | not recorded |
 | Quicken Release 3 qualified (`quicken3c`) | 55 | 13.1 min | not recorded |
 | First Publisher cold reopen (`firstpub-reopen`) | 21 | 5.1 min | not recorded |
-| Quicken cold reopen and persistence follow-up (`quicken-reopen3`) | 27 | 5.6 min | not recorded |
+| Quicken account cold reopen and check-relaunch follow-up (`quicken-reopen3`) | 27 | 5.6 min | not recorded |
 | Aborted Quick clone (`quicken-reopen`) | 4 | 1.1 min | not recorded |
 | StudyWare Physics partial attempt (`physics`) | 18 | 5.2 min | not recorded |
 
 Package sessions: 2 qualified. New installations completed: 2 (one vendor
 installer with an observed exit warning, one manual copy). Native launches: 2.
 Documents created: 2 (First Publisher `SYNTH01.PUB`; Quicken `CHECKING` register
-with a synthetic check). Cold reopens verified: 2. Candidate baselines
-preserved: 4. Published figures: 12. No improvement percentage is claimed
+with a synthetic check). Cold reopens verified: 2 (First Publisher publication
+and Quicken account); the Quicken check was verified by an application relaunch
+after a clean exit, not a full guest restart. Candidate baselines preserved: 4.
+Published figures: 12. No improvement percentage is claimed
 against earlier campaigns because their capture cadences, scope, and waits
 differed.
 
@@ -319,7 +333,9 @@ authority for the current queue. The remaining candidates at handoff are:
 1. Workgroup Companion (media rebuilt and setup strings inspected; session not
    started).
 2. StudyWare Physics (vendor install completed to `C:\PHYSICS`; launch stopped
-   at the student-population gate requiring User's Manual page 19; baseline
+   at the student-population gate requiring User's Manual page 19, whose correct
+   Cliffs StudyWare User's Manual (IBM Version) edition and printed page 19 were
+   located privately after the campaign; population value kept private; baseline
    `applib-005-physics-20261227` preserved; no working state or application
    entry).
 3. StudyWare GRE (media rebuilt; session not started).

@@ -105,7 +105,7 @@
       "documents_created": 2,
       "cold_reopens_verified": 2,
       "candidate_baselines_preserved": 4,
-      "blocked_packages": 0,
+      "blocked_packages": 1,
       "captures_retained_in_qualified_sessions": 89,
       "captures_retained_in_cold_reopen_sessions": 48,
       "aborted_attempt_captures": 4,

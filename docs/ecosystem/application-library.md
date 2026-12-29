@@ -145,8 +145,10 @@ installation was qualified; its two attempts are recorded in the
 ### Fifth campaign additions
 
 Campaign `application-library-005` qualified two queued products, First
-Publisher 2.01 and Quicken 2.0 Release 3, cold-reopened both from disposable
-clones, and attempted the installed StudyWare Physics package. It published 12
+Publisher 2.01 and Quicken 2.0 Release 3, verified First Publisher's publication
+and Quicken's CHECKING account by cold reopen from disposable clones, verified
+Quicken check persistence across a clean exit and application relaunch in the
+follow-up clone, and attempted the installed StudyWare Physics package. It published 12
 representative screens across two updated or new profiles and guides, and
 preserved four candidate baselines (the two packages, the Quicken persistence
 follow-up, and the StudyWare Physics gate state).
@@ -154,8 +156,8 @@ follow-up, and the StudyWare Physics gate state).
 | Application | Release observed | Architecture | Qualification |
 | --- | --- | --- | --- |
 | PFS: First Publisher | 2.01 (1987-1988 bundled files; `C:\FP201`) | Standalone application directory with bundled 03.02-era runtime resources; no vendor installer on the examined disks | Manual copy of three verified disks to `C:\FP201`; native launch; Font, Style, Baselines, Art, and File menus; synthetic `SYNTHETIC FLYER` line; `SYNTH01.PUB` saved and cold-reopen verified |
-| Quicken 2.0 Release 3 | 2.0 Release 3 (`QDM.zip`, `Q.PDM` dated 1989-04-11) | Vendor `INSTALL.PDM` installation into `C:\DESK`; module on host 03.05 runtime | Vendor installer completed with an observed exit-time floppy warning; synthetic `CHECKING` account; Write Checks form; `25.00` check persisted after clean File Exit and cold-reopen verified |
-| StudyWare Physics (attempted) | 4.5 revision B (11/15/93) | Cliffs StudyWare text installer and decompressor; `GO.PDM` module under DeskMate | Vendor installer completed to `C:\PHYSICS` (45 files, 693,170 bytes); `DESK GO.PDM` stopped at the student-population gate for Eastern Montana Col requiring User's Manual page 19, which was unavailable; no working state, no application entry |
+| Quicken 2.0 Release 3 | 2.0 Release 3 (`QDM.zip`, `Q.PDM` dated 1989-04-11) | Vendor `INSTALL.PDM` installation into `C:\DESK`; module on host 03.05 runtime | Vendor installer completed with an observed exit-time floppy warning; synthetic `CHECKING` account cold-reopen verified; Write Checks form; `25.00` check re-entered in the follow-up clone, persisted after a clean File Exit, and shown after an application relaunch |
+| StudyWare Physics (attempted) | 4.5 revision B (11/15/93) | Cliffs StudyWare text installer and decompressor; `GO.PDM` module under DeskMate | Vendor installer completed to `C:\PHYSICS` (45 files, 693,170 bytes); `DESK GO.PDM` stopped at the student-population gate for Eastern Montana Col requiring User's Manual page 19, which was not in the campaign archive (its correct edition and printed page were later located privately); no working state, no application entry |
 
 First Publisher has no vendor installer on the examined disks; its environment is
 a manual copy of the three verified disks (21, 32, and 16 files), and the
@@ -396,11 +398,13 @@ not untouched installations**. Three were built on clones of the sealed 001 host
 (First Publisher, Quicken Release 3) or of a campaign-005 baseline (the Quicken
 follow-up); the fourth is the installed StudyWare Physics tree stopped at its
 entrance gate. The First Publisher image contains `C:\FP201\SYNTH01.PUB` (3,041
-bytes) and `DMCSR.CFG` (93 bytes), and a disposable clone reopened the
-publication natively. The Quicken base image contains the installed module and
-the created `CHECKING` account but not the check because the session ended
-before a clean File Exit; the follow-up image contains the account register
-files with the synthetic check persisted, verified by relaunch and File → Open.
+bytes) and `DMCSR.CFG` (93 bytes), and a disposable clone cold-booted and
+reopened the publication natively. The Quicken base image contains the installed
+module and the created `CHECKING` account but not the check because the session
+stopped while the check form was open before a clean File Exit; the follow-up
+image cold-booted with that account, and contains the register files with the
+re-entered synthetic check persisted after a clean File Exit and shown after an
+application relaunch. No guest restart after the check was saved was tested.
 The StudyWare Physics image contains the complete `C:\PHYSICS` install but no
 working state was reached. Mavis Beacon produced no new baseline. The stopped
 images hold:
@@ -409,7 +413,7 @@ images hold:
 | --- | --- | --- | --- | --- | --- |
 | `applib-005-firstpub-20261227` | `applib-001-host-desk305-20261128` | `C:\FP201` | 73 | 1,967,015 | manual copy of three verified disks; synthetic `SYNTH01.PUB` 3,041 bytes and `DMCSR.CFG` 93 bytes; bundled samples untouched |
 | `applib-005-quicken3c-20261227` | `applib-001-host-desk305-20261128` | `C:\DESK` | 10 | 345,091 | vendor-installed `Q.PDM`, `Q.HLP`, `QCHECKS.DAT`; created account; transaction not present at stop |
-| `applib-005-quicken-reopen3-20261227` | `applib-005-quicken3c-20261227` | `C:\DESK` | 10 | 345,091 | follow-up cold-reopen clone with `CHECKING` register files and `Q.CNF`; synthetic 25.00 check persisted after clean File Exit |
+| `applib-005-quicken-reopen3-20261227` | `applib-005-quicken3c-20261227` | `C:\DESK` | 10 | 345,091 | follow-up clone cold-booted with the `CHECKING` account; check re-entered, saved on clean File Exit, and verified after application relaunch |
 | `applib-005-physics-20261227` | `applib-001-host-desk305-20261128` | `C:\PHYSICS` | 45 | 693,170 | Cliffs StudyWare Physics 4.5 revision B vendor install; launch stopped at the student-population gate; no working state |
 
 The 005 stopped-image and configuration hashes, parents, and media identities are
@@ -571,10 +575,11 @@ records the full prompt sequence.
   `Invalid Date` and accepted synthetic `01/02/92`.
 - **Quicken persistence requires a clean exit.** The original stopped image
   kept the `CHECKING` account but not the 25.00 check because the check form was
-  still open at stop. Re-entering the check in the cold-reopen clone, exiting
-  through File → Exit, and relaunching showed the persisted 1/2/1992 payment and
-  `$975.00` ending balance. The application does not select an account at
-  launch; the account was opened through File → Open.
+  still open at stop. The cold-reopen clone verified the account; the check was
+  re-entered there, exiting through File → Exit persisted it, and an application
+  relaunch (not a guest restart) showed the 1/2/1992 payment and `$975.00`
+  ending balance. The application does not select an account at launch; the
+  account was opened through File → Open.
 - **Floppy-at-boot clone stall.** A cloned machine whose preserved
   configuration still inserted a floppy image at boot stalled at the BIOS POST
   memory line until the floppy was ejected. Issuing `floppy:0:` at emulated
@@ -714,10 +719,8 @@ observations, and capture inventories without publishing any commercial bytes.
 The second, third, fourth, and fifth campaigns' receipts also record their
 measured throughput, including where emulated time was not captured.
 
-Documentary screenshots from these sessions are published under the project's
-standing documentary-image authorization. They show the applications running
-with fictional data only; interface artwork remains the property of its
-publishers.
+Documentary screenshots from these sessions show the applications running
+with fictional data only.
 
 ## Remaining queue
 
@@ -731,8 +734,11 @@ after the fifth campaign:
    (45 files, 693,170 bytes) and preserved baseline
    `applib-005-physics-20261227`, but launch stopped at the `Enter Student
    Population` gate for Eastern Montana Col requiring User's Manual page 19,
-   which was not available; no working state, no application entry, no cold
-   reopen. The queue item remains for a manual or an encoded-answer lead.
+   which was not in the campaign archive. The required Cliffs StudyWare User's
+   Manual (IBM Version, Course Reviews Version 4.3+), printed page 19, was later
+   located privately; the population value remains private and no new launch was
+   attempted; no working state, no application entry, no cold reopen. The queue
+   item remains for a future session using the located manual page.
 3. StudyWare GRE: `gre-disk1.img` (1,440 KiB, 18 members) rebuilt and installer
    identification (4.5 revision B) recorded; session not started.
 4. StudyWare SAT variants: `sat-disk1.img` and `sat-disk2.img` (720 KiB) rebuilt

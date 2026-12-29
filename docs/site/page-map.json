@@ -1659,7 +1659,7 @@
       "section": "applications",
       "subsection": "Laboratory installation guides",
       "order": 350,
-      "summary": "Quicken 2.0 Release 3: vendor installer to C:\\DESK, synthetic CHECKING account, write-check workflow, and verified cold reopen of persisted records.",
+      "summary": "Quicken 2.0 Release 3: vendor installer to C:\\DESK, synthetic CHECKING account, write-check workflow, account cold reopen, and check persistence across a clean exit and application relaunch.",
       "date": "2026-12-27",
       "is_hub": false,
       "role": "current-guide",

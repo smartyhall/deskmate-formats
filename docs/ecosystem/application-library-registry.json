@@ -2299,7 +2299,7 @@
       "machine_profile": "tandy1000rsx-dos500",
       "installed_directory": "C:\\DESK",
       "launcher": "CD \\DESK, then DESK Q.PDM; installer completion also directs Desktop File -> Run and Q",
-      "qualification": "vendor installer completed with exit-time warning, native launch, synthetic account and check persisted and cold reopen verified; not canonical",
+      "qualification": "vendor installer completed with exit-time warning, native launch, synthetic CHECKING account cold-reopen verified in a clone; the check was re-entered in that clone, persisted after a clean File Exit, and verified by an application relaunch; not canonical",
       "manual_copy_installation": false,
       "installed": true,
       "qualification_states": {
@@ -2323,7 +2323,7 @@
         "content_origin": "Synthetic account and check only; historical date 01/02/92 used because the release rejected the host 2026 year.",
         "artifact": "C:\\DESK\\CHECKING.QCH (288), CHECKING.QIX (27), CHECKING.QML (260), Q.DIR (36), Q.CNF (966) after clean File Exit",
         "reopen_verified": true,
-        "note": "Stopped image applib-005-quicken3c-20261227 held the account but not the check because the session ended before File Exit. In the cold-reopen clone quicken-reopen3 the check was re-entered, File Exit persisted it, and a second launch with File Open showed 1/2/1992 SYNTH PAYEE 25.00 and ending balance 975.00. The follow-up state is applib-005-quicken-reopen3-20261227. Accounts are not selected automatically at launch."
+        "note": "Stopped image applib-005-quicken3c-20261227 held the account but not the check because the session stopped while the check form was open before File Exit. The cold-reopen clone quicken-reopen3 verified the account; the check was re-entered there, a clean File Exit persisted it, and an application relaunch in the same guest boot with File Open showed 1/2/1992 SYNTH PAYEE 25.00 and ending balance 975.00. No guest restart after the check was saved was tested. The follow-up state is applib-005-quicken-reopen3-20261227. Accounts are not selected automatically at launch."
       },
       "native_formats": [
         "CHECKING register files (QCH, QIX, QML)",
@@ -2349,7 +2349,7 @@
         "reopen_retained": 27,
         "published": 6
       },
-      "baseline_state": "smoke-tested session state, not a clean installation; quicken3c holds the installed module and created account, quicken-reopen3 holds the account with the synthetic check persisted after clean exit",
+      "baseline_state": "smoke-tested session state, not a clean installation; quicken3c holds the installed module and created account without the check, quicken-reopen3 holds the account with the synthetic check re-entered and persisted after a clean File Exit and application relaunch",
       "baseline_manifest_path": "baselines/applib-005-quicken3c-20261227/baseline-manifest.json",
       "follow_up_baseline_manifest_path": "baselines/applib-005-quicken-reopen3-20261227/baseline-manifest.json"
     }
@@ -2365,7 +2365,7 @@
     },
     {
       "product": "StudyWare Physics",
-      "status": "campaign 005 completed vendor installer to C:\\PHYSICS (45 files, 693,170 bytes; GO.PDM, PHYSICS.RED, DRILL1/2, FPS) and preserved baseline applib-005-physics-20261227, but native launch stopped at the student-population gate for Eastern Montana Col requiring User's Manual page 19, which was not available; no working state, application entry, or cold reopen; QUEUE ITEM REMAINS"
+      "status": "campaign 005 completed vendor installer to C:\\PHYSICS (45 files, 693,170 bytes; GO.PDM, PHYSICS.RED, DRILL1/2, FPS) and preserved baseline applib-005-physics-20261227, but native launch stopped at the student-population gate for Eastern Montana Col requiring User's Manual page 19, which was not in the campaign archive; the correct Cliffs StudyWare User's Manual (IBM Version, Course Reviews Version 4.3+) and printed page 19 were later located privately with the population value kept private, and no new launch was attempted; no working state, application entry, or cold reopen; QUEUE ITEM REMAINS"
     },
     {
       "product": "StudyWare GRE",

@@ -16,9 +16,9 @@ Quicken Release 3 is a distinct distribution identity from the blocked Release 4
 | Manual reference | Private `qdmman.pdf` copy in the campaign staging area (not redistributed) |
 | Destination | `C:\DESK` (three files: `Q.PDM` 304,096, `Q.HLP` 33,301, `QCHECKS.DAT` 6,117) |
 | Launch | `CD \DESK`, then `DESK Q.PDM`; the installer's completion screen also directs Desktop File → Run and `Q` |
-| Baselines | `applib-005-quicken3c-20261227` (private, candidate; vendor install plus created account) and `applib-005-quicken-reopen3-20261227` (cold-reopen follow-up with the synthetic check persisted) |
+| Baselines | `applib-005-quicken3c-20261227` (private, candidate; vendor install plus created account, without the check) and `applib-005-quicken-reopen3-20261227` (follow-up clone with the check re-entered and persisted after a clean File Exit and application relaunch) |
 | Stopped disk SHA-256 | `833a6c75142978bfcdfb43f02e13816a2576e5e27d1f89aa9a6aa13be076d2da` (`quicken3c`); `dbc9ea4b3472d084594787ede6ce3ca65f7887941dff9a31069265cea9145386` (`quicken-reopen3`) |
-| Qualification | Vendor installer completed, native launch, partial functional testing, native account and check records persisted, cold reopen verified from a disposable clone |
+| Qualification | Vendor installer completed, native launch, partial functional testing, synthetic CHECKING account cold-reopen verified from a disposable clone, and synthetic check persisted after a clean File Exit and application relaunch in the follow-up clone; not canonical |
 
 ## Release 3 versus Release 4
 
@@ -42,20 +42,20 @@ The main window has `File F2`, `Edit F3`, `Search F4`, `Quick Entry F5`, `Activi
 
 File → New (typing the mnemonic `n` and pressing Enter) opened the Set Up Bank Account dialog. Entering the account name `CHECKING` and an opening balance of `1,000` created `C:\DESK\CHECKING` and displayed a check register with `Beginning balance 1,000.00`. The host clock reads 2026; entering that year in the date field produced an `Invalid Date` dialog, while the synthetic historical date `01/02/92` was accepted. This is recorded as an observed date-range limitation of the release, not a general date claim.
 
-Activities → Write Checks (`F6`, `w`, Enter) opened the check form. With date `01/02/92`, payee `SYNTH PAYEE`, and amount `25.00`, the form displayed `Twenty-Five and 00/100 DOLLARS`. Accept (Enter after the date field) wrote the transaction: the register showed an opening balance of `1,000.00`, a payment of `25.00` to `SYNTH PAYEE` dated `1/2/1992`, and `Ending Balance: $975.00`. The account and transaction were created from fictional data only.
+Activities → Write Checks (`F6`, `w`, Enter) opened the check form. With date `01/02/92`, payee `SYNTH PAYEE`, and amount `25.00`, advancing past the amount field displayed the written-out line `Twenty-Five and 00/100` padded with asterisks before `DOLLARS`. Accept (Enter after the date field) wrote the transaction: the register showed an opening balance of `1,000.00`, a payment of `25.00` to `SYNTH PAYEE` dated `1/2/1992`, and `Ending Balance: $975.00`. The account and transaction were created from fictional data only.
 
-## Cold reopen
+## Cold reopen and check persistence
 
-The campaign cloned `applib-005-quicken3c-20261227` for a cold-reopen check. Two early observations:
+The campaign cloned `applib-005-quicken3c-20261227` to verify the account on a cold boot and the check across an application relaunch. Two early observations:
 
 - Cloning a stopped baseline while its `86box.cfg` still pointed at an inserted floppy image left the clone at the BIOS POST memory line until the floppy was ejected. Ejecting the floppy before the first emulated step resolved this; the boot reached the DOS prompt normally.
-- The booted clone reached `DESK Q.PDM`, but the first launch showed the Welcome and no account open. File → Open listed `CHECKING`, and opening it showed only the `1,000.00` beginning balance; the synthetic check entered in the original session was not present. The original session had preserved the stopped image while the check form was still open and before a clean program exit, so the transaction had not been written to disk.
+- The booted clone reached `DESK Q.PDM`, but the first launch showed the Welcome and no account open. File → Open listed `CHECKING`, and opening it showed the `1,000.00` beginning balance. This verified the account on a cold reopen after a full restart, but the synthetic check entered in the original session was not present. The original session had preserved the stopped image while the check form was still open and before a clean program exit, so the transaction had not been written to disk.
 
-On that clone the campaign opened `CHECKING`, entered the same synthetic check (`01/02/92`, `SYNTH PAYEE`, `25.00`), and exited through File → Exit back to the DOS prompt. `DIR C:\DESK` then listed `CHECKING.QCH` (288 bytes), `CHECKING.QIX` (27 bytes), `CHECKING.QML` (260 bytes), `Q.DIR` (36 bytes), and `Q.CNF` (966 bytes) alongside the installed program files. Relaunching `DESK Q.PDM`, opening `CHECKING` through File → Open, showed the saved `1/2/1992` payment to `SYNTH PAYEE` for `25.00` and `Ending Balance: $975.00`. The resulting state was preserved as the private baseline `applib-005-quicken-reopen3-20261227`. Restarting the application does not select an account automatically; the account was opened through File → Open.
+On that clone the campaign opened `CHECKING`, re-entered the same synthetic check (`01/02/92`, `SYNTH PAYEE`, `25.00`), and exited through File → Exit back to the DOS prompt. `DIR C:\DESK` then listed `CHECKING.QCH` (288 bytes), `CHECKING.QIX` (27 bytes), `CHECKING.QML` (260 bytes), `Q.DIR` (36 bytes), and `Q.CNF` (966 bytes) alongside the installed program files. Relaunching `DESK Q.PDM` within that same guest boot and opening `CHECKING` through File → Open showed the saved `1/2/1992` payment to `SYNTH PAYEE` for `25.00` and `Ending Balance: $975.00`. The check was therefore verified across a clean application exit and relaunch, not across a guest restart. The resulting state was preserved as the private baseline `applib-005-quicken-reopen3-20261227`. Restarting the application does not select an account automatically; the account was opened through File → Open.
 
 ## Working screens
 
-The figures show the Begin Installation dialog with hard-disk installation selected, the created synthetic account register, the File menu, the Activities menu, the Write Checks form with the synthetic payee and amount in words, and the register with the saved synthetic payment.
+The figures show the Begin Installation dialog with hard-disk installation selected, the created synthetic account register, the File menu, the Activities menu, the Write Checks form with the synthetic payee, numeric `25.00`, and the written-out amount line, and the register after an application relaunch showing the saved synthetic payment.
 
 ## Limitations
 
@@ -63,7 +63,7 @@ The figures show the Begin Installation dialog with hard-disk installation selec
 - The exit-time `Install Failed: MS-DOS Install must be run from a floppy disk drive` warning was observed after completion; its cause was not established and `BILLMIND.EXE` was not present in `C:\DESK`.
 - The application rejected the host 2026 date in the register/check forms; a synthetic 1992 date was used.
 - Only one account and one check were exercised. Reports, reconciliation, printing, budget, and memorized transactions were not tested.
-- The transaction persisted only after a clean File → Exit; the first stopped image did not contain the check. The campaign preserved both the original stopped image (`quicken3c`) and the follow-up image with the persisted check (`quicken-reopen3`).
+- The transaction persisted only after a clean File → Exit; the first stopped image did not contain the check. Check persistence was verified by an application relaunch within the follow-up clone, not by a guest restart; the campaign preserved both the original stopped image (`quicken3c`) and the follow-up image with the persisted check (`quicken-reopen3`).
 - `Q.PDM` structure, account file formats, and the Billminder autoexec change were not analysed.
 
 ## Research opportunities
