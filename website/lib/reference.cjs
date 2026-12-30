@@ -479,6 +479,23 @@ function renderSource(entry) {
         "ui.thesaurus.lookup",
         "ui.thesaurus.substituted"
       ]
+    },
+    "applications.profile-first-publisher": {
+      "What it looked like": [
+        "ui.first-publisher.overview",
+        "ui.first-publisher.font-menu",
+        "ui.first-publisher.art-menu",
+        "ui.first-publisher.save-dialog",
+        "ui.first-publisher.reopened"
+      ]
+    },
+    "applications.profile-quicken-release-3": {
+      "What it looked like": [
+        "ui.quicken3.installer",
+        "ui.quicken3.overview",
+        "ui.quicken3.write-check",
+        "ui.quicken3.register"
+      ]
     }
   };
   const placements = applicationFigures[entry.id] || {};

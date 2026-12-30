@@ -15,6 +15,7 @@ Find a familiar program by name, what you used it for, its publisher, or the Des
 | [Draw](profile-draw.md) | Drawing and publishing | Bundled or OEM application family |
 | [Express Publisher](profile-express-publisher.md) | Drawing and publishing | Separate application distribution |
 | [filePro](profile-filepro.md) | Records and databases | Separate application distribution |
+| [First Publisher](profile-first-publisher.md) | Drawing and publishing | Separate application distribution |
 | [Filer](profile-filer.md) | Records and databases | Bundled or OEM application family |
 | [Form Finisher](profile-form-finisher.md) | Records and databases | Separate application distribution |
 | [Home Organizer](profile-home-organizer.md) | Home and personal organization | Separate application distribution |
@@ -32,6 +33,7 @@ Find a familiar program by name, what you used it for, its publisher, or the Des
 | [Print Magic](profile-print-magic.md) | Drawing and publishing | Separate application distribution |
 | [Q&A Write](profile-qawrite.md) | Writing | Separate application distribution |
 | [Quicken 2](profile-quicken2.md) | Finance | Separate application distribution |
+| [Quicken 2.0 Release 3](profile-quicken-release-3.md) | Finance | Separate application distribution |
 | [RightWriter](profile-rightwriter.md) | Writing | Separate application distribution |
 | [Solitaire and Poker](profile-solitaire-poker.md) | Games | Separate application distribution |
 | [Sound](profile-sound.md) | Music and sound | Bundled or OEM application family |
@@ -44,9 +46,9 @@ Find a familiar program by name, what you used it for, its publisher, or the Des
 - **Automation and accessories:** [Macro Companion](profile-macros.md).
 - **Backup and utilities:** [Backup Pro](profile-backup-pro.md).
 - **Contacts:** [Address Book](profile-address-book.md).
-- **Drawing and publishing:** [Draw](profile-draw.md), [Express Publisher](profile-express-publisher.md), [Instant Pages](profile-instant-pages.md), [Print Companion](profile-print-companion.md), [Print Magic](profile-print-magic.md).
+- **Drawing and publishing:** [Draw](profile-draw.md), [Express Publisher](profile-express-publisher.md), [First Publisher](profile-first-publisher.md), [Instant Pages](profile-instant-pages.md), [Print Companion](profile-print-companion.md), [Print Magic](profile-print-magic.md).
 - **Education:** [Alge-Blaster Plus](profile-alge-blaster.md).
-- **Finance:** [Personal Financial Assistant](profile-financial-assistant.md), [Quicken 2](profile-quicken2.md).
+- **Finance:** [Personal Financial Assistant](profile-financial-assistant.md), [Quicken 2](profile-quicken2.md), [Quicken 2.0 Release 3](profile-quicken-release-3.md).
 - **Games:** [Solitaire and Poker](profile-solitaire-poker.md).
 - **Graphics and charting:** [Business Graphs](profile-business-graphs.md).
 - **Home and personal organization:** [Home Organizer](profile-home-organizer.md).
@@ -66,11 +68,12 @@ The Tandy grouping includes bundled or OEM application families and separately d
 - **Activision:** [Music Studio 3](profile-music-studio-3.md).
 - **Broderbund:** [MemoryMate](profile-memorymate.md).
 - **Davidson & Associates, Inc.:** [Alge-Blaster Plus](profile-alge-blaster.md).
-- **Intuit:** [Quicken 2](profile-quicken2.md).
+- **Intuit:** [Quicken 2](profile-quicken2.md), [Quicken 2.0 Release 3](profile-quicken-release-3.md).
 - **Lotus Development Corporation:** [Lotus Spreadsheet](profile-lotus-spreadsheet.md).
 - **Power Up! Software Corporation:** [Express Publisher](profile-express-publisher.md).
 - **Robert P. Plummer:** [Instant Pages](profile-instant-pages.md).
 - **Sierra:** [HomeWord II](profile-homeword2.md).
+- **Software Publishing Corporation:** [First Publisher](profile-first-publisher.md).
 - **RightSoft, Inc.:** [RightWriter](profile-rightwriter.md).
 - **Star Software Systems, Inc.:** [Business Graphs](profile-business-graphs.md), [Outliner](profile-outliner.md), [Personal Financial Assistant](profile-financial-assistant.md), [Solitaire and Poker](profile-solitaire-poker.md).
 - **Symantec:** [Q&A Write](profile-qawrite.md).
@@ -89,6 +92,7 @@ The groupings below describe documented or observed contexts, not a complete com
 - **bundled 03.05.00 runtime in C:\EXPRESS:** [Express Publisher](profile-express-publisher.md).
 - **bundled runtime in C:\BP installed by the vendor program:** [Backup Pro](profile-backup-pro.md).
 - **bundled runtime resources in C:\ALGE:** [Alge-Blaster Plus](profile-alge-blaster.md).
+- **bundled runtime resources in C:\FP201:** [First Publisher](profile-first-publisher.md).
 - **bundled runtime resources in C:\IPAGES:** [Instant Pages](profile-instant-pages.md).
 - **bundled runtime resources in C:\MUSIC:** [Music Studio 3](profile-music-studio-3.md).
 - **bundled runtime resources in C:\SOL:** [Solitaire and Poker](profile-solitaire-poker.md).

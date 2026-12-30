@@ -1523,6 +1523,32 @@
       "source": "docs/ecosystem/profile-thesaurus.md"
     },
     {
+      "id": "applications.profile-first-publisher",
+      "slug": "applications/profiles/first-publisher",
+      "title": "First Publisher",
+      "section": "applications",
+      "subsection": "Application profiles",
+      "order": 133,
+      "summary": "Lay out pages and text in DeskMate with PFS: First Publisher 2.01.",
+      "date": null,
+      "is_hub": false,
+      "role": "current-guide",
+      "source": "docs/ecosystem/profile-first-publisher.md"
+    },
+    {
+      "id": "applications.profile-quicken-release-3",
+      "slug": "applications/profiles/quicken-release-3",
+      "title": "Quicken 2.0 Release 3",
+      "section": "applications",
+      "subsection": "Application profiles",
+      "order": 134,
+      "summary": "Track personal accounts and write checks in DeskMate with Quicken 2.0 Release 3.",
+      "date": null,
+      "is_hub": false,
+      "role": "current-guide",
+      "source": "docs/ecosystem/profile-quicken-release-3.md"
+    },
+    {
       "id": "applications.application-library-filepro",
       "slug": "applications/application-library/filepro",
       "title": "filePro for DeskMate, Home Inventory database",
@@ -1625,6 +1651,32 @@
       "is_hub": false,
       "role": "current-guide",
       "source": "docs/ecosystem/application-library-thesaurus.md"
+    },
+    {
+      "id": "applications.application-library-first-publisher",
+      "slug": "applications/application-library/first-publisher",
+      "title": "First Publisher 2.01, page layout workspace and saved publication",
+      "section": "applications",
+      "subsection": "Laboratory installation guides",
+      "order": 340,
+      "summary": "First Publisher 2.01: manual copy of three verified disks to C:\\FP201, native menus, synthetic SYNTHETIC FLYER line, and saved SYNTH01.PUB.",
+      "date": "2026-12-27",
+      "is_hub": false,
+      "role": "current-guide",
+      "source": "docs/ecosystem/application-library-first-publisher.md"
+    },
+    {
+      "id": "applications.application-library-quicken-release-3",
+      "slug": "applications/application-library/quicken-release-3",
+      "title": "Quicken 2.0 Release 3, vendor installation and synthetic checking account",
+      "section": "applications",
+      "subsection": "Laboratory installation guides",
+      "order": 350,
+      "summary": "Quicken 2.0 Release 3: vendor installer to C:\\DESK, synthetic CHECKING account, write-check workflow, account cold reopen, and check persistence across a clean exit and application relaunch.",
+      "date": "2026-12-27",
+      "is_hub": false,
+      "role": "current-guide",
+      "source": "docs/ecosystem/application-library-quicken-release-3.md"
     }
   ]
 }
