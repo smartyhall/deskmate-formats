@@ -145,7 +145,7 @@ class PublishedFixturesTest(unittest.TestCase):
                 sidecar = (FILER / (name + '.license')).read_text(encoding='utf-8')
                 self.assertIn('GPL-3.0-or-later OR CC-BY-4.0', sidecar)
         example_entries = {entry['path']: entry for entry in example_manifest()['fixtures']}
-        self.assertEqual(len(example_entries), 12)
+        self.assertEqual(len(example_entries), 13)
         entry = example_entries['filer/carmaint-fr01f-comparison-13-20261217.fil']
         data = (EXAMPLE_FILER / 'carmaint-fr01f-comparison-13-20261217.fil').read_bytes()
         self.assertEqual(entry['size'], len(data))

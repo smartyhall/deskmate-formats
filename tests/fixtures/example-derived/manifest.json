@@ -251,6 +251,41 @@
         1
       ],
       "strict_reader": "accepted"
+    },
+    {
+      "application": "Tandy DeskMate Filer",
+      "version": "DeskMate 3.05.00 (Tandy 1000 RSX release)",
+      "experiment": "2026-12-27 FR-01G sorted-index duplicate-key maintenance",
+      "evidence_class": "native example-document specimen; synthetic rows added",
+      "synthetic_data": false,
+      "third_party_content": true,
+      "vendor_notice": "CARMAINT is the Automotive Maintenance and Repair Records example document distributed with DeskMate. Its GRAPHICS section retains the original card artwork and its LAYOUTS section retains the original form layout; Tandy Corporation retains all rights and this project does not relicense them.",
+      "source_document": "DESKMATE\\CARMAINT.FIL as shipped in the DeskMate 3.05 installation.",
+      "native_opened": true,
+      "native_saved": true,
+      "path": "filer/carmaint-fr01g-dups-16-20261227.fil",
+      "size": 14336,
+      "sha256": "cc8ebb61337b5de6916ac0ab137929e67962bebaa412a317b676be60988cb915",
+      "origin": "Native Filer 3.05 save of the shipped CARMAINT document with synthetic rows added through Ctrl+E. native Ctrl+E append of three synthetic rows with duplicate primary Car R01, two secondary Dates (01032026 and 01042026), and two duplicate complete composite keys (Car R01 + Date 01032026) into the sorted multi-key CARMAINT save; DATA sort ordinals stay [3,1], index order is Car then Date, duplicate complete keys place the higher record ID first (31 before 29), and 16 records remain one sentinel-routed group on one index page. The extracted digest equals the guest digest.",
+      "expected_content": "16 records with new IDs 29, 30, 31; DATA tokens 00016/000/00032 and sort ordinals [3,1]; DATA page [8], index page [9], group occupancy [16,0,0,0] with sentinel routes; index order Car R01 rows by Date 01012026, 01032026 (IDs 31 then 29), 01042026",
+      "modifications": "Three synthetic rows added through the native form (Car R01; Serviced alpha/ALPHA/beta; Comments DUPONE/DUPTWO/DUPTHREE).",
+      "parent": "filer/carmaint-fr01f-comparison-13-20261217.fil",
+      "source_sha256": "87bcaa18da3f49ef24536f7f9030e51ee894b559cee9aadda2c29d1916e2c9ea",
+      "campaign": "format-fr01g-filer-identifier-lifecycle",
+      "records_total": 16,
+      "index_pages": [
+        9
+      ],
+      "data_pages": [
+        8
+      ],
+      "group_occupancy": [
+        16,
+        0,
+        0,
+        0
+      ],
+      "strict_reader": "accepted"
     }
   ]
 }

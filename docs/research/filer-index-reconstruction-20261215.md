@@ -285,8 +285,10 @@ Help profile. The bounded Filer profile in `filer.py` now opts into:
 - the structurally supported one-byte live ID range 16–255 (`id_limit=0x100`,
   matching the one-byte row framing and the writer's 16–255 ID range);
 - `Table.index_pages`, exposing the complete index page chain;
-- the same configured ID bound for retained `0x44` retired rows, so retired
-  rows are not restricted to the default below-128 bound.
+- the same configured ID bound for retained `0x44` retired rows within their
+  measured one-byte range 16–255, so retired rows are not restricted to the
+  default below-128 bound (extended retired-ID framing above 255 is unresolved
+  and not supported).
 
 The ID bound describes the one-byte structure, not the highest native identifier
 observed. The highest independently observed native identifier is 180 in the

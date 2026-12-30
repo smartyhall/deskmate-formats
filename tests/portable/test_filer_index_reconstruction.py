@@ -281,6 +281,7 @@ class LifecycleSpecimensTest(unittest.TestCase):
                     self.assertNotIn('four-byte', entry['origin'])
 
     def test_retired_rows_use_the_configured_id_limit(self):
+        """The measured 0x44 header carries one ID byte; the bound applies within 16-255."""
         original = (FILER / 'qrecord-sorted-delete-first-41-20261215.fil').read_bytes()
         retired_offset = filer.parse_bytes(original).table('DATA').retired_rows[0].offset
         mutated = bytearray(original)

@@ -7448,6 +7448,686 @@
       "evidence_class": "Native Macro Companion storage of a synthetic macro definition; playback not verified",
       "synthetic_data": true,
       "native_saved": true
+    },
+    {
+      "path": "filer/qrecord-native-add241-241-20261227.fil",
+      "size": 10240,
+      "sha256": "82781c6b528338b39c625d23f0bc6769a4bf1eee7d638360c44f560172bde606",
+      "application": "Tandy DeskMate Filer / Form Setup",
+      "version": "DeskMate 3.05.00",
+      "experiment": "2026-12-27 FR-01G record identifier lifecycle, next-ID token and index maintenance",
+      "origin": "Native Filer 3.05 save of synthetic QRECORD-schema test records on a disposable clone of the FR-01G working base. native Ctrl+E append of X01 to the 240-record ID-16-255 specimen saved 241 live records; the 241st row uses the two-byte live header 81 10 (identifier 272) and DATA tokens became count 241, token5 000, next-ID 00273.",
+      "expected_content": "241 records with IDs 16-255 and 272; last physical row X01 at offset 0x237e; next-ID token 273; DATA pages [6, 8], index pages [7, 9], groups 41/41/41/41/41/36/0/0; index last tuple page 8 ID 272",
+      "generation_method": "experiments/fr01g-filer-identifier-lifecycle/run_trial.py add241 with keyboard-only Filer routes. The committed bytes are the extracted DESKMATE/QRECORD.FIL, unmodified.",
+      "evidence_class": "Native Filer save of synthetic test records",
+      "synthetic_data": true,
+      "native_saved": true,
+      "preflight": "FR-01G reused the qualified FR-01F mouse-ready baseline fr01f-mouse-ready-20261217 (image SHA-256 53ff39c492b8929c2b1b163704190a27533bf0c4a5d20f74dff7af7b33b43eb2, config SHA-256 39f83906156d7aabc1cbabfaf0769788dbbc3da5fa069edfd2ee798898b35d47) copied to a disposable working base with its manifest removed. Each visible session ran the session preflight and delivered its candidate through the shared guarded FC.EXE copy procedure before Filer opened.",
+      "campaign": "format-fr01g-filer-identifier-lifecycle",
+      "records_total": 241,
+      "index_tuples": 241,
+      "index_pages": [
+        7,
+        9
+      ],
+      "data_pages": [
+        6,
+        8
+      ],
+      "group_occupancy": [
+        41,
+        41,
+        41,
+        41,
+        41,
+        36,
+        0,
+        0
+      ],
+      "data_sort_ordinals": [],
+      "retired_rows": 0,
+      "data_tokens": [
+        "T",
+        "DATA",
+        "6",
+        "01",
+        "00241",
+        "000",
+        "00273",
+        "7"
+      ],
+      "next_id_token": 273,
+      "strict_reader": "accepted",
+      "delivered_candidate": [
+        "fixture",
+        "qrecord-native-id255-240-20261217.fil"
+      ],
+      "candidate_sha256": "06483c57830372d1afe08fb79bb188d8fbe8c9ee732d9b214586ea7d90fca9b3"
+    },
+    {
+      "path": "filer/qrecord-native-total239-add1-240-20261227.fil",
+      "size": 10240,
+      "sha256": "465ce9e046c18b227890109a901499dbe321c9fdc480f7f8fb5bb4ae8a0631cf",
+      "application": "Tandy DeskMate Filer / Form Setup",
+      "version": "DeskMate 3.05.00",
+      "experiment": "2026-12-27 FR-01G record identifier lifecycle, next-ID token and index maintenance",
+      "origin": "Native Filer 3.05 save of synthetic QRECORD-schema test records on a disposable clone of the FR-01G working base. writer-built 239-record candidate (keys F7Q9, R016-R253, IDs 16-254, token 255) opened in native Filer, Ctrl+E appended X01 and saved 240 records with IDs 16-255 contiguous and next-ID token 00272, showing the token jumps to 272 when the 240th live record is reached.",
+      "expected_content": "240 records with IDs 16-255 contiguous; last physical row X01 ID 255; next-ID token 272; DATA tokens 00240/000/00272; groups 41/41/41/41/41/35/0/0",
+      "generation_method": "experiments/fr01g-filer-identifier-lifecycle/run_trial.py total239-add1 with keyboard-only Filer routes. The committed bytes are the extracted DESKMATE/QRECORD.FIL, unmodified.",
+      "evidence_class": "Native Filer save of synthetic test records",
+      "synthetic_data": true,
+      "native_saved": true,
+      "preflight": "FR-01G reused the qualified FR-01F mouse-ready baseline fr01f-mouse-ready-20261217 (image SHA-256 53ff39c492b8929c2b1b163704190a27533bf0c4a5d20f74dff7af7b33b43eb2, config SHA-256 39f83906156d7aabc1cbabfaf0769788dbbc3da5fa069edfd2ee798898b35d47) copied to a disposable working base with its manifest removed. Each visible session ran the session preflight and delivered its candidate through the shared guarded FC.EXE copy procedure before Filer opened.",
+      "campaign": "format-fr01g-filer-identifier-lifecycle",
+      "records_total": 240,
+      "index_tuples": 240,
+      "index_pages": [
+        7,
+        9
+      ],
+      "data_pages": [
+        6,
+        8
+      ],
+      "group_occupancy": [
+        41,
+        41,
+        41,
+        41,
+        41,
+        35,
+        0,
+        0
+      ],
+      "data_sort_ordinals": [],
+      "retired_rows": 0,
+      "data_tokens": [
+        "T",
+        "DATA",
+        "6",
+        "01",
+        "00240",
+        "000",
+        "00272",
+        "7"
+      ],
+      "next_id_token": 272,
+      "strict_reader": "accepted",
+      "delivered_candidate": [
+        "build",
+        "total-239"
+      ],
+      "candidate_sha256": "c84f8a0c771977019571015dc7adf1f0bd45c552d1c66f175b1d2510d496e5e2"
+    },
+    {
+      "path": "filer/qrecord-native-del-first-239-20261227.fil",
+      "size": 10240,
+      "sha256": "4453842ee77c7313eb5d5877449299552c2b0c27c9059c48ad7b709d82f290f2",
+      "application": "Tandy DeskMate Filer / Form Setup",
+      "version": "DeskMate 3.05.00",
+      "experiment": "2026-12-27 FR-01G record identifier lifecycle, next-ID token and index maintenance",
+      "origin": "Native Filer 3.05 save of synthetic QRECORD-schema test records on a disposable clone of the FR-01G working base. native deletion of first record F7Q9 (ID 16) from the 240-record specimen left a 0x44 retired-row tombstone at its original offset, removed only its index tuple, wrote token5 001 and kept next-ID token 00272; no live ID was renumbered.",
+      "expected_content": "239 live records with IDs 17-255 unchanged; one retired row ID 16; DATA tokens 00239/001/00272; group 0 40 tuples, all other groups unchanged; first index key moved past F7Q9",
+      "generation_method": "experiments/fr01g-filer-identifier-lifecycle/run_trial.py del-first with keyboard-only Filer routes. The committed bytes are the extracted DESKMATE/QRECORD.FIL, unmodified.",
+      "evidence_class": "Native Filer save of synthetic test records",
+      "synthetic_data": true,
+      "native_saved": true,
+      "preflight": "FR-01G reused the qualified FR-01F mouse-ready baseline fr01f-mouse-ready-20261217 (image SHA-256 53ff39c492b8929c2b1b163704190a27533bf0c4a5d20f74dff7af7b33b43eb2, config SHA-256 39f83906156d7aabc1cbabfaf0769788dbbc3da5fa069edfd2ee798898b35d47) copied to a disposable working base with its manifest removed. Each visible session ran the session preflight and delivered its candidate through the shared guarded FC.EXE copy procedure before Filer opened.",
+      "campaign": "format-fr01g-filer-identifier-lifecycle",
+      "records_total": 239,
+      "index_tuples": 239,
+      "index_pages": [
+        7,
+        9
+      ],
+      "data_pages": [
+        6,
+        8
+      ],
+      "group_occupancy": [
+        40,
+        41,
+        41,
+        41,
+        41,
+        35,
+        0,
+        0
+      ],
+      "data_sort_ordinals": [],
+      "retired_rows": 1,
+      "data_tokens": [
+        "T",
+        "DATA",
+        "6",
+        "01",
+        "00239",
+        "001",
+        "00272",
+        "7"
+      ],
+      "next_id_token": 272,
+      "strict_reader": "accepted",
+      "delivered_candidate": [
+        "fixture",
+        "qrecord-native-id255-240-20261217.fil"
+      ],
+      "candidate_sha256": "06483c57830372d1afe08fb79bb188d8fbe8c9ee732d9b214586ea7d90fca9b3"
+    },
+    {
+      "path": "filer/qrecord-native-del-id255-239-20261227.fil",
+      "size": 10240,
+      "sha256": "a33f7881e18adac4fda6759d98523f52b94e8167f237e65e9e506350faa1683f",
+      "application": "Tandy DeskMate Filer / Form Setup",
+      "version": "DeskMate 3.05.00",
+      "experiment": "2026-12-27 FR-01G record identifier lifecycle, next-ID token and index maintenance",
+      "origin": "Native Filer 3.05 save of synthetic QRECORD-schema test records on a disposable clone of the FR-01G working base. native deletion of last record N10 (ID 255) from the 240-record specimen left a 0x44 retired-row tombstone at its original offset, removed its tuple, wrote token5 001 and kept next-ID token 00272; the last index group shrank 35 to 34 and earlier IDs stayed unchanged.",
+      "expected_content": "239 live records with IDs 16-254 unchanged; one retired row ID 255 at offset 0x2377; DATA tokens 00239/001/00272; groups 41/41/41/41/41/34/0/0",
+      "generation_method": "experiments/fr01g-filer-identifier-lifecycle/run_trial.py del-id255 with keyboard-only Filer routes. The committed bytes are the extracted DESKMATE/QRECORD.FIL, unmodified.",
+      "evidence_class": "Native Filer save of synthetic test records",
+      "synthetic_data": true,
+      "native_saved": true,
+      "preflight": "FR-01G reused the qualified FR-01F mouse-ready baseline fr01f-mouse-ready-20261217 (image SHA-256 53ff39c492b8929c2b1b163704190a27533bf0c4a5d20f74dff7af7b33b43eb2, config SHA-256 39f83906156d7aabc1cbabfaf0769788dbbc3da5fa069edfd2ee798898b35d47) copied to a disposable working base with its manifest removed. Each visible session ran the session preflight and delivered its candidate through the shared guarded FC.EXE copy procedure before Filer opened.",
+      "campaign": "format-fr01g-filer-identifier-lifecycle",
+      "records_total": 239,
+      "index_tuples": 239,
+      "index_pages": [
+        7,
+        9
+      ],
+      "data_pages": [
+        6,
+        8
+      ],
+      "group_occupancy": [
+        41,
+        41,
+        41,
+        41,
+        41,
+        34,
+        0,
+        0
+      ],
+      "data_sort_ordinals": [],
+      "retired_rows": 1,
+      "data_tokens": [
+        "T",
+        "DATA",
+        "6",
+        "01",
+        "00239",
+        "001",
+        "00272",
+        "7"
+      ],
+      "next_id_token": 272,
+      "strict_reader": "accepted",
+      "delivered_candidate": [
+        "fixture",
+        "qrecord-native-id255-240-20261217.fil"
+      ],
+      "candidate_sha256": "06483c57830372d1afe08fb79bb188d8fbe8c9ee732d9b214586ea7d90fca9b3"
+    },
+    {
+      "path": "filer/qrecord-native-del-first-add-240-20261227.fil",
+      "size": 10240,
+      "sha256": "e61c295d1de7e5c95e49a92408017ee905bcae86aa718587ddaa1ac50e8018f1",
+      "application": "Tandy DeskMate Filer / Form Setup",
+      "version": "DeskMate 3.05.00",
+      "experiment": "2026-12-27 FR-01G record identifier lifecycle, next-ID token and index maintenance",
+      "origin": "Native Filer 3.05 save of synthetic QRECORD-schema test records on a disposable clone of the FR-01G working base. native deletion of first record F7Q9 (ID 16) followed by Ctrl+E adding NEWX to the same session saved 240 live records: the retired ID 16 was not reused, NEWX received identifier 272 with header 81 10 after ID 255 at the end of the physical stream, token5 remained 001 and next-ID advanced to 00273.",
+      "expected_content": "240 live records IDs 17-255 and 272; one retired row ID 16; NEWX physical row at final offset 0x237e with header 81 10; DATA tokens 00240/001/00273; groups 40/41/41/41/41/36/0/0; index last tuple page 8 ID 272",
+      "generation_method": "experiments/fr01g-filer-identifier-lifecycle/run_trial.py del-first-add with keyboard-only Filer routes. The committed bytes are the extracted DESKMATE/QRECORD.FIL, unmodified.",
+      "evidence_class": "Native Filer save of synthetic test records",
+      "synthetic_data": true,
+      "native_saved": true,
+      "preflight": "FR-01G reused the qualified FR-01F mouse-ready baseline fr01f-mouse-ready-20261217 (image SHA-256 53ff39c492b8929c2b1b163704190a27533bf0c4a5d20f74dff7af7b33b43eb2, config SHA-256 39f83906156d7aabc1cbabfaf0769788dbbc3da5fa069edfd2ee798898b35d47) copied to a disposable working base with its manifest removed. Each visible session ran the session preflight and delivered its candidate through the shared guarded FC.EXE copy procedure before Filer opened.",
+      "campaign": "format-fr01g-filer-identifier-lifecycle",
+      "records_total": 240,
+      "index_tuples": 240,
+      "index_pages": [
+        7,
+        9
+      ],
+      "data_pages": [
+        6,
+        8
+      ],
+      "group_occupancy": [
+        40,
+        41,
+        41,
+        41,
+        41,
+        36,
+        0,
+        0
+      ],
+      "data_sort_ordinals": [],
+      "retired_rows": 1,
+      "data_tokens": [
+        "T",
+        "DATA",
+        "6",
+        "01",
+        "00240",
+        "001",
+        "00273",
+        "7"
+      ],
+      "next_id_token": 273,
+      "strict_reader": "accepted",
+      "delivered_candidate": [
+        "fixture",
+        "qrecord-native-id255-240-20261217.fil"
+      ],
+      "candidate_sha256": "06483c57830372d1afe08fb79bb188d8fbe8c9ee732d9b214586ea7d90fca9b3"
+    },
+    {
+      "path": "filer/qrecord-native-del-first-two-238-20261227.fil",
+      "size": 10240,
+      "sha256": "31497cd014fd0084aaadac4828f2f6b0541d693c1a6e273e0955bef18302ee37",
+      "application": "Tandy DeskMate Filer / Form Setup",
+      "version": "DeskMate 3.05.00",
+      "experiment": "2026-12-27 FR-01G record identifier lifecycle, next-ID token and index maintenance",
+      "origin": "Native Filer 3.05 save of synthetic QRECORD-schema test records on a disposable clone of the FR-01G working base. two consecutive native deletions of the first live record (F7Q9 ID 16, then R016 ID 17) wrote two 0x44 retired-row tombstones at their original offsets, left live IDs 18-255 unchanged, advanced token5 to 002 and kept next-ID token 00272; no renumbering or compaction occurred.",
+      "expected_content": "238 live records IDs 18-255; retired rows ID 16 at 0x1800 and ID 17 at 0x1808; DATA tokens 00238/002/00272; groups 39/41/41/41/41/35/0/0; index entries 238",
+      "generation_method": "experiments/fr01g-filer-identifier-lifecycle/run_trial.py del-first-two with keyboard-only Filer routes. The committed bytes are the extracted DESKMATE/QRECORD.FIL, unmodified.",
+      "evidence_class": "Native Filer save of synthetic test records",
+      "synthetic_data": true,
+      "native_saved": true,
+      "preflight": "FR-01G reused the qualified FR-01F mouse-ready baseline fr01f-mouse-ready-20261217 (image SHA-256 53ff39c492b8929c2b1b163704190a27533bf0c4a5d20f74dff7af7b33b43eb2, config SHA-256 39f83906156d7aabc1cbabfaf0769788dbbc3da5fa069edfd2ee798898b35d47) copied to a disposable working base with its manifest removed. Each visible session ran the session preflight and delivered its candidate through the shared guarded FC.EXE copy procedure before Filer opened.",
+      "campaign": "format-fr01g-filer-identifier-lifecycle",
+      "records_total": 238,
+      "index_tuples": 238,
+      "index_pages": [
+        7,
+        9
+      ],
+      "data_pages": [
+        6,
+        8
+      ],
+      "group_occupancy": [
+        39,
+        41,
+        41,
+        41,
+        41,
+        35,
+        0,
+        0
+      ],
+      "data_sort_ordinals": [],
+      "retired_rows": 2,
+      "data_tokens": [
+        "T",
+        "DATA",
+        "6",
+        "01",
+        "00238",
+        "002",
+        "00272",
+        "7"
+      ],
+      "next_id_token": 272,
+      "strict_reader": "accepted",
+      "delivered_candidate": [
+        "fixture",
+        "qrecord-native-id255-240-20261217.fil"
+      ],
+      "candidate_sha256": "06483c57830372d1afe08fb79bb188d8fbe8c9ee732d9b214586ea7d90fca9b3"
+    },
+    {
+      "path": "filer/qrecord-native-del-id255-add-240-20261227.fil",
+      "size": 10240,
+      "sha256": "51d6ad4df3b34df6686a944713805bdcbf9fd3416781c82a3420092d44c26231",
+      "application": "Tandy DeskMate Filer / Form Setup",
+      "version": "DeskMate 3.05.00",
+      "experiment": "2026-12-27 FR-01G record identifier lifecycle, next-ID token and index maintenance",
+      "origin": "Native Filer 3.05 save of synthetic QRECORD-schema test records on a disposable clone of the FR-01G working base. native deletion of last record N10 (ID 255) followed by Ctrl+E adding NEWX saved 240 live records: retired ID 255 was not reused and the next-ID cursor did not roll back; NEWX received identifier 272 at the next physical offset after the retired row, token5 remained 001 and next-ID advanced to 00273.",
+      "expected_content": "240 live records IDs 16-254 and 272; one retired row ID 255 at offset 0x2377; NEWX ID 272 header 81 10 at offset 0x237e; DATA tokens 00240/001/00273; groups 41/41/41/41/41/35/0/0; index last tuple page 8 ID 272",
+      "generation_method": "experiments/fr01g-filer-identifier-lifecycle/run_trial.py del-id255-add with keyboard-only Filer routes. The committed bytes are the extracted DESKMATE/QRECORD.FIL, unmodified.",
+      "evidence_class": "Native Filer save of synthetic test records",
+      "synthetic_data": true,
+      "native_saved": true,
+      "preflight": "FR-01G reused the qualified FR-01F mouse-ready baseline fr01f-mouse-ready-20261217 (image SHA-256 53ff39c492b8929c2b1b163704190a27533bf0c4a5d20f74dff7af7b33b43eb2, config SHA-256 39f83906156d7aabc1cbabfaf0769788dbbc3da5fa069edfd2ee798898b35d47) copied to a disposable working base with its manifest removed. Each visible session ran the session preflight and delivered its candidate through the shared guarded FC.EXE copy procedure before Filer opened.",
+      "campaign": "format-fr01g-filer-identifier-lifecycle",
+      "records_total": 240,
+      "index_tuples": 240,
+      "index_pages": [
+        7,
+        9
+      ],
+      "data_pages": [
+        6,
+        8
+      ],
+      "group_occupancy": [
+        41,
+        41,
+        41,
+        41,
+        41,
+        35,
+        0,
+        0
+      ],
+      "data_sort_ordinals": [],
+      "retired_rows": 1,
+      "data_tokens": [
+        "T",
+        "DATA",
+        "6",
+        "01",
+        "00240",
+        "001",
+        "00273",
+        "7"
+      ],
+      "next_id_token": 273,
+      "strict_reader": "accepted",
+      "delivered_candidate": [
+        "fixture",
+        "qrecord-native-id255-240-20261217.fil"
+      ],
+      "candidate_sha256": "06483c57830372d1afe08fb79bb188d8fbe8c9ee732d9b214586ea7d90fca9b3"
+    },
+    {
+      "path": "filer/qrecord-native-writer480-add481-20261227.fil",
+      "size": 13312,
+      "sha256": "1954ce8bee1f3015e1db427e653cae756dcd8519445d8b7ab2e38c88420f69fe",
+      "application": "Tandy DeskMate Filer / Form Setup",
+      "version": "DeskMate 3.05.00",
+      "experiment": "2026-12-27 FR-01G record identifier lifecycle, next-ID token and index maintenance",
+      "origin": "Native Filer 3.05 save of synthetic QRECORD-schema test records on a disposable clone of the FR-01G working base. native Filer opened the writer-built 480-record candidate (IDs 16-255 and 272-511, token 528), Ctrl+E appended W01 and saved 481 live records with the new identifier 528 (header 82 10), token 002 529 and pages [6,8,10,12]/[7,9,11]; the native save equals the writer 481-record output byte for byte.",
+      "expected_content": "481 records IDs 16-255, 272-511 and 528; W01 at offset 0x3318 with header 82 10; DATA tokens 00481/000/00529; groups 41 x 11 then 30; index last tuple page 12 ID 528; SHA-256 1954ce8bee1f3015e1db427e653cae756dcd8519445d8b7ab2e38c88420f69fe",
+      "generation_method": "experiments/fr01g-filer-identifier-lifecycle/run_trial.py writer-total480-add1 with keyboard-only Filer routes. The committed bytes are the extracted DESKMATE/QRECORD.FIL, unmodified.",
+      "evidence_class": "Native Filer save of synthetic test records",
+      "synthetic_data": true,
+      "native_saved": true,
+      "preflight": "FR-01G reused the qualified FR-01F mouse-ready baseline fr01f-mouse-ready-20261217 (image SHA-256 53ff39c492b8929c2b1b163704190a27533bf0c4a5d20f74dff7af7b33b43eb2, config SHA-256 39f83906156d7aabc1cbabfaf0769788dbbc3da5fa069edfd2ee798898b35d47) copied to a disposable working base with its manifest removed. Each visible session ran the session preflight and delivered its candidate through the shared guarded FC.EXE copy procedure before Filer opened.",
+      "campaign": "format-fr01g-filer-identifier-lifecycle",
+      "records_total": 481,
+      "index_tuples": 481,
+      "index_pages": [
+        7,
+        9,
+        11
+      ],
+      "data_pages": [
+        6,
+        8,
+        10,
+        12
+      ],
+      "group_occupancy": [
+        41,
+        41,
+        41,
+        41,
+        41,
+        41,
+        41,
+        41,
+        41,
+        41,
+        41,
+        30
+      ],
+      "data_sort_ordinals": [],
+      "retired_rows": 0,
+      "data_tokens": [
+        "T",
+        "DATA",
+        "6",
+        "01",
+        "00481",
+        "000",
+        "00529",
+        "7"
+      ],
+      "next_id_token": 529,
+      "strict_reader": "accepted",
+      "delivered_candidate": [
+        "build",
+        "total-480"
+      ],
+      "candidate_sha256": "e6c9584b7337584dfc555fa691b7a60d5738a6a1f11c2324e540c6baeecb78c8"
+    },
+    {
+      "path": "filer/qrecord-sorted-id255-240-20261227.fil",
+      "size": 11264,
+      "sha256": "fd8ae4317e037fb54e103907f19d6ef46e664684a1abbd648653c2fb2482d2ea",
+      "application": "Tandy DeskMate Filer / Form Setup",
+      "version": "DeskMate 3.05.00",
+      "experiment": "2026-12-27 FR-01G record identifier lifecycle, next-ID token and index maintenance",
+      "origin": "Native Filer 3.05 save of synthetic QRECORD-schema test records on a disposable clone of the FR-01G working base. explicit Sort of the 240-record ID-16-255 specimen on FTXT_A created a three-index-page sorted layout (pages 7,9,10) with 12 groups [30,20,20,20,20,20,20,20,20,20,30,0], finite terminal-key routes for groups 0-9, sentinel on the last populated group, and DATA sort ordinal [1]; live IDs, physical rows and next-ID token 00272 were unchanged.",
+      "expected_content": "240 records with IDs 16-255; DATA tokens 00240/000/00272 and sort ordinal [1]; DATA pages [6, 8], index pages [7, 9, 10]; index key order F7Q9, N01-N10, R016-R244; group routes equal the first nine terminal key bytes + 01 for groups 0-9 and sentinel for group 10",
+      "generation_method": "experiments/fr01g-filer-identifier-lifecycle/run_trial.py sort-id255 with keyboard-only Filer routes. The committed bytes are the extracted DESKMATE/QRECORD.FIL, unmodified.",
+      "evidence_class": "Native Filer save of synthetic test records",
+      "synthetic_data": true,
+      "native_saved": true,
+      "preflight": "FR-01G reused the qualified FR-01F mouse-ready baseline fr01f-mouse-ready-20261217 (image SHA-256 53ff39c492b8929c2b1b163704190a27533bf0c4a5d20f74dff7af7b33b43eb2, config SHA-256 39f83906156d7aabc1cbabfaf0769788dbbc3da5fa069edfd2ee798898b35d47) copied to a disposable working base with its manifest removed. Each visible session ran the session preflight and delivered its candidate through the shared guarded FC.EXE copy procedure before Filer opened.",
+      "campaign": "format-fr01g-filer-identifier-lifecycle",
+      "records_total": 240,
+      "index_tuples": 240,
+      "index_pages": [
+        7,
+        9,
+        10
+      ],
+      "data_pages": [
+        6,
+        8
+      ],
+      "group_occupancy": [
+        30,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        30,
+        0
+      ],
+      "data_sort_ordinals": [
+        1
+      ],
+      "retired_rows": 0,
+      "data_tokens": [
+        "T",
+        "DATA",
+        "6",
+        "01",
+        "00240",
+        "000",
+        "00272",
+        "7",
+        "1"
+      ],
+      "next_id_token": 272,
+      "strict_reader": "accepted",
+      "delivered_candidate": [
+        "fixture",
+        "qrecord-native-id255-240-20261217.fil"
+      ],
+      "candidate_sha256": "06483c57830372d1afe08fb79bb188d8fbe8c9ee732d9b214586ea7d90fca9b3"
+    },
+    {
+      "path": "filer/qrecord-sorted-after-del-first-239-20261227.fil",
+      "size": 11264,
+      "sha256": "f59a2ca93679fbdf9a1fdd3d74cdd8d689ef0b2123301efd52b729bf02a9ce52",
+      "application": "Tandy DeskMate Filer / Form Setup",
+      "version": "DeskMate 3.05.00",
+      "experiment": "2026-12-27 FR-01G record identifier lifecycle, next-ID token and index maintenance",
+      "origin": "Native Filer 3.05 save of synthetic QRECORD-schema test records on a disposable clone of the FR-01G working base. reopening the del-first save (239 live records, retired ID 16, token5 001, next-ID 00272) and applying explicit Sort on FTXT_A preserved the retired row and token5, did not reuse or renumber ID 16, created a three-index-page sorted layout [30,20 x 9,29,0] with terminal-key routes, and only added sort ordinal [1].",
+      "expected_content": "239 live records with IDs 17-255; one retired row ID 16 at 0x1800; DATA tokens 00239/001/00272 and sort ordinal [1]; DATA pages [6, 8], index pages [7, 9, 10]; index keys N01-N10, R016-R244 ascending; group routes finite terminal-prefix for groups 0-9, sentinel for groups 10-11",
+      "generation_method": "experiments/fr01g-filer-identifier-lifecycle/run_trial.py sort-after-del-first with keyboard-only Filer routes. The committed bytes are the extracted DESKMATE/QRECORD.FIL, unmodified.",
+      "evidence_class": "Native Filer save of synthetic test records",
+      "synthetic_data": true,
+      "native_saved": true,
+      "preflight": "FR-01G reused the qualified FR-01F mouse-ready baseline fr01f-mouse-ready-20261217 (image SHA-256 53ff39c492b8929c2b1b163704190a27533bf0c4a5d20f74dff7af7b33b43eb2, config SHA-256 39f83906156d7aabc1cbabfaf0769788dbbc3da5fa069edfd2ee798898b35d47) copied to a disposable working base with its manifest removed. Each visible session ran the session preflight and delivered its candidate through the shared guarded FC.EXE copy procedure before Filer opened.",
+      "campaign": "format-fr01g-filer-identifier-lifecycle",
+      "records_total": 239,
+      "index_tuples": 239,
+      "index_pages": [
+        7,
+        9,
+        10
+      ],
+      "data_pages": [
+        6,
+        8
+      ],
+      "group_occupancy": [
+        30,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        29,
+        0
+      ],
+      "data_sort_ordinals": [
+        1
+      ],
+      "retired_rows": 1,
+      "data_tokens": [
+        "T",
+        "DATA",
+        "6",
+        "01",
+        "00239",
+        "001",
+        "00272",
+        "7",
+        "1"
+      ],
+      "next_id_token": 272,
+      "strict_reader": "accepted",
+      "delivered_candidate": [
+        "saved",
+        "del-first"
+      ],
+      "candidate_sha256": "4453842ee77c7313eb5d5877449299552c2b0c27c9059c48ad7b709d82f290f2"
+    },
+    {
+      "path": "filer/qrecord-native-del-middle-add-240-20261227.fil",
+      "size": 10240,
+      "sha256": "a618a8652e91acace141f8a38d130d601643215f580ea861ac9b0acd8526294c",
+      "application": "Tandy DeskMate Filer / Form Setup",
+      "version": "DeskMate 3.05.00",
+      "experiment": "2026-12-27 FR-01G record identifier lifecycle, next-ID token and index maintenance",
+      "origin": "Native Filer 3.05 save of synthetic QRECORD-schema test records on a disposable clone of the FR-01G working base. native navigation of 20 Ctrl+Next steps to middle record R035 (ID 36), deletion with Ctrl+Delete, and Ctrl+E addition NEWM in one session: ID 36 became a 0x44 retired-row tombstone at its original offset, IDs 16-35 and 37-255 were unchanged, the first index group shrank 41 to 40, and the addition received fresh identifier 272 with header 81 10 after ID 255 rather than reusing the middle hole.",
+      "expected_content": "240 live records IDs 16-35, 37-255 and 272; one retired row ID 36 R035 at offset 0x18a0; NEWM ID 272 header 81 10 at offset 0x237e; DATA tokens 00240/001/00273; groups 40/41/41/41/41/36/0/0; index last tuple page 8 ID 272",
+      "generation_method": "experiments/fr01g-filer-identifier-lifecycle/run_trial.py del-middle-add-2 with keyboard-only Filer routes. The committed bytes are the extracted DESKMATE/QRECORD.FIL, unmodified.",
+      "evidence_class": "Native Filer save of synthetic test records",
+      "synthetic_data": true,
+      "native_saved": true,
+      "preflight": "FR-01G reused the qualified FR-01F mouse-ready baseline fr01f-mouse-ready-20261217 (image SHA-256 53ff39c492b8929c2b1b163704190a27533bf0c4a5d20f74dff7af7b33b43eb2, config SHA-256 39f83906156d7aabc1cbabfaf0769788dbbc3da5fa069edfd2ee798898b35d47) copied to a disposable working base with its manifest removed. Each visible session ran the session preflight and delivered its candidate through the shared guarded FC.EXE copy procedure before Filer opened.",
+      "campaign": "format-fr01g-filer-identifier-lifecycle",
+      "records_total": 240,
+      "index_tuples": 240,
+      "index_pages": [
+        7,
+        9
+      ],
+      "data_pages": [
+        6,
+        8
+      ],
+      "group_occupancy": [
+        40,
+        41,
+        41,
+        41,
+        41,
+        36,
+        0,
+        0
+      ],
+      "data_sort_ordinals": [],
+      "retired_rows": 1,
+      "data_tokens": [
+        "T",
+        "DATA",
+        "6",
+        "01",
+        "00240",
+        "001",
+        "00273",
+        "7"
+      ],
+      "next_id_token": 273,
+      "strict_reader": "accepted",
+      "delivered_candidate": [
+        "fixture",
+        "qrecord-native-id255-240-20261217.fil"
+      ],
+      "candidate_sha256": "06483c57830372d1afe08fb79bb188d8fbe8c9ee732d9b214586ea7d90fca9b3"
+    },
+    {
+      "path": "filer/qrecord-sorted-sel-edit-16-20261227.fil",
+      "size": 8192,
+      "sha256": "ac38c6029f57b1624a248a77e7efa76daffdbecbbd3d602bde396fcb0ed736d0",
+      "application": "Tandy DeskMate Filer / Form Setup",
+      "version": "DeskMate 3.05.00",
+      "experiment": "2026-12-27 FR-01G record identifier lifecycle, next-ID token and index maintenance",
+      "origin": "Native Filer 3.05 save of synthetic QRECORD-schema test records on a disposable clone of the FR-01G working base. native Find FTXT_A >= T09 on the sorted 16-record membership fixture, then editing selected T09 to T01: the edited record kept logical ID 22 and its physical offset, rose to the front of the saved index as T01 ahead of ID 21 T01 (higher ID first for the duplicate key), no identifier was allocated or retired, and after returning to record view F4 Count reported 7 records selected out of 16.",
+      "expected_content": "16 live records with IDs 16-31; zero retired rows; DATA tokens 00016/000/00032 and sort ordinal [1]; edited T09 row ID 22 at offset 0x182a now T01; no T09 entry; index begins (22,T01),(21,T01),(17,T02); one index group of 16 with sentinel routes",
+      "generation_method": "experiments/fr01g-filer-identifier-lifecycle/run_trial.py sel-edit-nomatch with keyboard-only Filer routes. The committed bytes are the extracted DESKMATE/QRECORD.FIL, unmodified.",
+      "evidence_class": "Native Filer save of synthetic test records",
+      "synthetic_data": true,
+      "native_saved": true,
+      "preflight": "FR-01G reused the qualified FR-01F mouse-ready baseline fr01f-mouse-ready-20261217 (image SHA-256 53ff39c492b8929c2b1b163704190a27533bf0c4a5d20f74dff7af7b33b43eb2, config SHA-256 39f83906156d7aabc1cbabfaf0769788dbbc3da5fa069edfd2ee798898b35d47) copied to a disposable working base with its manifest removed. Each visible session ran the session preflight and delivered its candidate through the shared guarded FC.EXE copy procedure before Filer opened.",
+      "campaign": "format-fr01g-filer-identifier-lifecycle",
+      "records_total": 16,
+      "index_tuples": 16,
+      "index_pages": [
+        7
+      ],
+      "data_pages": [
+        6
+      ],
+      "group_occupancy": [
+        16,
+        0,
+        0,
+        0
+      ],
+      "data_sort_ordinals": [
+        1
+      ],
+      "retired_rows": 0,
+      "data_tokens": [
+        "T",
+        "DATA",
+        "6",
+        "01",
+        "00016",
+        "000",
+        "00032",
+        "7",
+        "1"
+      ],
+      "next_id_token": 32,
+      "strict_reader": "accepted",
+      "delivered_candidate": [
+        "fixture",
+        "qrecord-sorted-membership-16-20261217.fil"
+      ],
+      "candidate_sha256": "fc46515e9c3d73fd93308487f47f730ec12dc2754ca9143d92d2973ed93c1dab"
     }
   ]
 }

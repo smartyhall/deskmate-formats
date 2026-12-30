@@ -239,6 +239,10 @@ def _index(data, table, index_pages, id_limit):
 
 def _row(data, start, fields, *, index_offset=None, retired=False, allow_missing_uniq=False, id_limit=0x80):
     limit = (start // PAGE_SIZE + 1) * PAGE_SIZE
+    # Live rows carry the 0x8000 marker plus a 15-bit identifier. The measured
+    # retired-row header is the single byte 0x44 followed by one ID byte, so a
+    # retired row can represent only IDs 16-255. No extended retired header is
+    # established; id_limit does not widen this range.
     prefix = 0x4400 if retired else 0x8000
     ident = int.from_bytes(data[start:start + 2], 'big') - prefix
     require(start + 2 <= limit and 0x10 <= ident < id_limit,
@@ -270,6 +274,8 @@ def _rows(data, table, entries, reserved, page_owners, allow_retired, allow_miss
                 require(row.record_id == entry.record_id, 'invalid_record', 'index/row ID mismatch', cursor)
                 live[cursor] = row
             else:
+                # Only the measured 0x44 retired header is accepted; candidate
+                # extended retired headers remain unsupported.
                 require(allow_retired and data[cursor] == 0x44, 'unsupported_layout',
                         'unindexed row, overlap or gap; retired rows require opt-in', cursor)
                 row = _row(data, cursor, table.column_count, retired=True, id_limit=id_limit)
@@ -322,11 +328,13 @@ def parse_bytes(source, *, allow_retired=False, max_pages=MAX_PAGES, allow_legac
     The common profile keeps one index page and IDs below 128. Callers with a
     bounded measured profile may opt into chained index pages, a wider live ID
     bound and the measured native shorter-descriptor residue left when Sort
-    Order is cleared. The Filer profile passes the structurally supported
-    one-byte live ID range 16-255 (``id_limit=0x100``). Retired-row scanning
-    follows each validated packed-12 data-page chain and uses the same
-    configured ID bound. Unreferenced pages stay opaque in ``Database.data``;
-    they are not free space.
+    Order is cleared. ``id_limit`` bounds live row and index identifiers; the
+    Filer profile passes the structurally supported 15-bit live range 16-32767
+    (``id_limit=0x8000``). Retired-row scanning follows each validated packed-12
+    data-page chain but accepts only the measured ``0x44`` one-byte header, so
+    retired identifiers remain 16-255 regardless of ``id_limit``. Extended
+    retired-row framing above 255 is unresolved and rejected. Unreferenced
+    pages stay opaque in ``Database.data``; they are not free space.
     """
     return _parse_snapshot(_snapshot(source, max_pages), allow_retired, allow_legacy_filer_schema,
                            allow_chained_indexes=allow_chained_indexes,

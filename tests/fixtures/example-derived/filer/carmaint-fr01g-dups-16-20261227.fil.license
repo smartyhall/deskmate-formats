@@ -1,0 +1,3 @@
+SPDX-FileCopyrightText: Tandy Corporation (CARMAINT example document distributed with DeskMate 3.05)
+SPDX-License-Identifier: LicenseRef-Third-Party-Tandy-Example-Document
+SPDX-FileComment: Native save of the CARMAINT example document; original GRAPHICS and LAYOUTS retained. Provenance, modification and research purpose: tests/fixtures/example-derived/manifest.json.

@@ -93,7 +93,7 @@ class ManifestTest(unittest.TestCase):
         manifest = json.loads((ROOT / 'manifest.json').read_text(encoding='utf-8'))
         self.assertEqual(manifest['rights_basis'],
                          'LicenseRef-Third-Party-Tandy-Example-Document')
-        self.assertEqual(len(manifest['fixtures']), 12)
+        self.assertEqual(len(manifest['fixtures']), 13)
         for entry in manifest['fixtures']:
             with self.subTest(name=entry['path']):
                 path = ROOT / entry['path']

@@ -46,6 +46,7 @@ expected structure. `filer/` holds the files and their REUSE sidecars.
 | `carmaint-insert-longer-after-delete-20261129.fil` | G19B | delete, then 56-byte insert | New row at 0x2037; freed span still not reused |
 | `carmaint-growth-175-records-20261129.fil` | G17/G20 | 172 records added | 175 rows over DATA pages 8, 14, 16, 17 and index pages 9 and 15 |
 | `carmaint-fr01f-comparison-13-20261217.fil` | FR-01F build | ten synthetic comparison rows added (`R01`-`R10`) | 13 rows, IDs 16-28, Car-order index, DATA sort ordinals [3, 1]; stored values exercise text, numeric-looking K columns, kind N and Date comparisons |
+| `carmaint-fr01g-dups-16-20261227.fil` | FR-01G build | three synthetic rows added with duplicate Car R01 and Dates 01032026/01042026 (`DUPONE`, `DUPTWO`, `DUPTHREE`) | 16 rows, new IDs 29-31; DATA sort ordinals [3, 1] unchanged; index groups duplicate complete keys with higher ID 31 before 29; one group of 16 with sentinel routes; next-ID 32 |
 
 The shared Filer profile accepts every specimen, including the two G12
 files with their bounded native stale directory tail and the 175-record

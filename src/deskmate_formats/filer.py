@@ -11,17 +11,20 @@ def parse_bytes(source):
     """Return the common database snapshot, including any retained 0x44 rows.
 
     The bounded Filer profile reads chained index pages, the structurally
-    supported one-byte live row ID range 16-255 (``id_limit=0x100``), and the
+    supported 15-bit live row ID range 16-32767 (``id_limit=0x8000``), and the
     bounded native directory residue left when Sort Order is cleared. Native
     Filer 3.05 saved 240 live records using every one-byte identifier from 16
-    through 255 in FR-01F. Retired ``0x44`` rows use the same configured ID
-    bound.
+    through 255 in FR-01F, then accepted a 241st record with 0x0110 (272) in
+    FR-01G using the same two-byte live row header. Retired rows use only the
+    measured ``0x44`` one-byte header: their accepted identifiers are 16-255,
+    and ``id_limit`` does not widen that range. Extended retired-row framing
+    above 255 is unresolved and rejected; no native trial observed it.
     """
     return _filer(database.parse_bytes(source, allow_retired=True,
                                        allow_legacy_filer_schema=True,
                                        allow_chained_indexes=True,
                                        allow_stale_directory_tail=True,
-                                       id_limit=0x100))
+                                       id_limit=0x8000))
 
 
 def parse_file(path):
@@ -30,7 +33,7 @@ def parse_file(path):
                                       allow_legacy_filer_schema=True,
                                       allow_chained_indexes=True,
                                       allow_stale_directory_tail=True,
-                                      id_limit=0x100))
+                                      id_limit=0x8000))
 
 
 def _filer(snapshot):

@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "provider": "Freebuff",
+  "agent": "Freebuff coding agent (desktop client, local filesystem and shell tools)",
+  "campaign_id": "format-fr01g-filer-identifier-lifecycle",
+  "checkpoint": "completion",
+  "observed_at_utc": "2026-12-27T12:30:00Z",
+  "git_revision": "5a6a7524456c38d6d36531ca8c9cfa3bd018b494",
+  "git_revision_note": "The campaign branch was created from this main-branch revision. This receipt is committed on the branch it describes, so it cannot contain its own commit.",
+  "execution_mode": "dedicated provider worktree on one Windows 10 laboratory host; branch freebuff/filer-record-identifier-lifecycle-research; private campaign token outside Git; reused qualified FR-01F mouse-ready baseline fr01f-mouse-ready-20261217 copied to disposable fr01g working base; 14 native trials completed in visible sessions; one contaminated middle-deletion attempt discarded and preserved privately; disposable attempt clones reclaimed after evidence extraction",
+  "model": null,
+  "reasoning_effort": null,
+  "model_note": "Not exposed to agent tools; recorded as unknown rather than inferred.",
+  "source": {
+    "kind": "local allowlisted collector",
+    "version": "Python 3.13.17 on Windows; unittest; make_manifest.py; make_evidence.py; register_images.py; tools/audit_repository.py; tools/check_reference_pages.py; reuse lint; Ruff; Node.js 26.13.0; npm test; Eleventy 3.1.8",
+    "detail": "Evidence JSON: docs/evidence/fr01g-identifier-lifecycle-20261227.json. Private trial receipts, raw captures, extracted saves and registry state remain outside Git."
+  },
+  "coverage": "Authorized FR-01G campaign on Filer 3.05: measured native identifier exhaustion and framing (241st record ID 272 header 81 10; second block boundary at 481 records and ID 528 header 82 10), the DATA next-ID cursor and token5 retired-row count, first/last/clean-middle deletion tombstones without renumbering or immediate reuse, additions after deletion, cold reopen/count/save of the 481-record save, explicit Sort on 240-record and post-deletion saves (three-index-page layouts, terminal-key routes), duplicate composite keys on a multi-key CARMAINT save, and selected-set mutation after editing a matching sorted record to a non-matching value. Published 12 application-generated native fixtures, one example-derived CARMAINT save and 8 documentary captures; bounded reader/writer updates for 15-bit live IDs, measured 0x44 one-byte retired rows and the measured allocator; harness, evidence JSON, report, reference-format updates, readiness matrix and page-map/hub links.",
+  "attribution_limits": "One host, one agent session interrupted and resumed, one automation harness and one reused controller installation. This is not an independent reproduction by another party. One native attempt (del-middle-add) was contaminated by navigation outrunning the Filer screen and is excluded from semantic evidence and accounting; prelaunch capacity refusals produced no receipt and are not counted as launches. Token, credit and allowance figures are not exposed to the agent tools and remain unknown rather than inferred.",
+  "status": "campaign complete and handed to independent review on its branch; not merged",
+  "measurements": [
+    {
+      "name": "native_trials_completed",
+      "value": 14,
+      "unit": "trials",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "native_measured_sessions",
+      "value": 14,
+      "unit": "sessions",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "emulated_guest_time",
+      "value": 2187908,
+      "unit": "ms",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "emulator_launches",
+      "value": 14,
+      "unit": "launches",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "failed_launched_sessions",
+      "value": 0,
+      "unit": "sessions",
+      "scope": "campaign",
+      "semantics": "delta",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "published_native_fixtures",
+      "value": 13,
+      "unit": "fixtures",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "completion",
+      "reset_boundary": null
+    },
+    {
+      "name": "published_documentary_captures",
+      "value": 8,
+      "unit": "captures",
+      "scope": "campaign",
+      "semantics": "absolute",
+      "observed_at": "completion",
+      "reset_boundary": null
+    }
+  ],
+  "measurement_note": "These are FR-01G campaign measurements only: 14 successful measured trials, no failed launched session, and one discarded contaminated attempt preserved privately. The 2,187,908 ms total is the sum of measured guest time in docs/evidence/fr01g-identifier-lifecycle-20261227.json. Token, credit and allowance figures remain unknown and absent rather than inferred.",
+  "private_evidence": "Campaign token, machine directories, raw captures, receipts and registry contents stay outside Git. The registered reusable baseline fr01f-mouse-ready-20261217 is retained; private trial evidence is preserved at C:/DeskMateLab/private-evidence/fr01g-filer-identifier-lifecycle, including the discarded del-middle-add attempt under native/invalid-trials and native/invalid-saved."
+}
