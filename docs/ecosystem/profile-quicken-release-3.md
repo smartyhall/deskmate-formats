@@ -4,7 +4,7 @@ Manage personal accounts in DeskMate. The application library registry identifie
 
 ## What it looked like
 
-The figures show the Quicken 2.0 Release 3 Begin Installation dialog, the synthetic CHECKING register, the File and Activities menus, the Write Checks form with the synthetic payee, numeric `25.00`, and the written-out amount line, and the register after an application relaunch showed the saved synthetic payment.
+The figures show the Quicken 2.0 Release 3 Begin Installation dialog, the synthetic CHECKING register, the File and Activities menus, the Write Checks form with the synthetic payee, numeric `25.00`, the written-out amount line, and the register after an application relaunch showing the saved synthetic payment.
 
 ## Versions and installation
 

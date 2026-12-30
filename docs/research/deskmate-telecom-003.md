@@ -354,7 +354,6 @@ attributed to a running row rather than to an unknown state.
 
 This report is documentation and is released under the repository's
 `GPL-3.0-or-later OR CC-BY-SA-4.0` terms, with the SPDX header in its sidecar. The
-attached captures are native guest framebuffers published under the operator's
-2026-11-21 documentary-image authorization; the underlying DeskMate interface
-remains Tandy Corporation's, and the project's licences cover only what the project
-itself authored.
+attached captures are native guest framebuffers; the underlying DeskMate interface
+remains Tandy Corporation's and is not covered by the project's licenses. See
+[LICENSING.md](https://github.com/smartyhall/deskmate-formats/blob/main/LICENSING.md).

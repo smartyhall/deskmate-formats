@@ -62,7 +62,7 @@ Our modern laboratory captures establish how particular surviving configurations
 
 ## Selected illustrations for this first edition
 
-The first edition uses **four sourced figures**. Three are published historical excerpts, each reproduced as a limited, attributed crop with its original source link, publisher credit, page reference and a notice that the underlying material remains its publisher's property:
+The first edition uses **four sourced figures**. Three are published historical excerpts, each reproduced as a limited, attributed crop with its original source link, publisher credit, and page reference:
 
 - **Figure 1 — 1988 Tandy 1000 HX catalog offer** ([printed p. 9](https://colorcomputerarchive.com/repo/Documents/Catalogs/Radio%20Shack/Tandy%20Computer%20Catalog%20and%20Software%20Reference%20Guide%20%281988%29%28Tandy%29.pdf#page=9)), showing MS-DOS in ROM and Personal DeskMate 2 included.
 - **Figure 2 — 1988 catalog software listings** ([printed pp. 102–103](https://colorcomputerarchive.com/repo/Documents/Catalogs/Radio%20Shack/Tandy%20Computer%20Catalog%20and%20Software%20Reference%20Guide%20%281988%29%28Tandy%29.pdf#page=102)), a composed five-panel excerpt of the overlapping Color Computer, PC-compatible and 1000-family DeskMate editions, each with its platform qualifier, catalog number and price.
@@ -70,7 +70,7 @@ The first edition uses **four sourced figures**. Three are published historical 
 
 The fourth figure, a [photograph of surviving Personal DeskMate 2 manuals](https://www.vintagecomputer.net/tandy/1000_tx/) by Bill Degnan, remains an attributed external link; it is a modern photograph and is not reproduced here.
 
-Exact source identities, page conventions, crop rectangles, captions, alternative text and rights status are recorded in the reviewed [figure source record](history-figure-sources.json); the publication basis is recorded in [the rights assessment](figure-rights-assessment.md), [the standing licensing policy](https://github.com/smartyhall/deskmate-formats/blob/main/LICENSING.md) and [the visual-asset workflow](../site/visual-assets.md). Reproductions are prepared by [the deterministic preparation tool](../../tools/prepare_history_figures.py). The catalog scan is identified by SHA-256 `226af143…` and the COMPUTE! issue by `3ed9b461…`; source PDFs and full pages stay outside the repository. Do not treat a catalog or advertising illustration as a native software capture.
+Exact source identities, page conventions, crop rectangles, captions, alternative text, and provenance are recorded in the reviewed [figure source record](history-figure-sources.json); the source basis is recorded in [the rights assessment](figure-rights-assessment.md) and [the licensing policy](https://github.com/smartyhall/deskmate-formats/blob/main/LICENSING.md). Reproductions are prepared by [the deterministic preparation tool](../../tools/prepare_history_figures.py). The catalog scan is identified by SHA-256 `226af143…` and the COMPUTE! issue by `3ed9b461…`; source PDFs and full pages stay outside the repository. Do not treat a catalog or advertising illustration as a native software capture.
 
 ## How this chronology will grow
 

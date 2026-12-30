@@ -134,12 +134,28 @@ for square-pixel controls such as 640 × 480 VGA captures.
 
 Figures open a lightweight accessible dialog that fits the image to the
 viewport without cropping and keeps intended proportions and pixel rendering.
-The dialog repeats the figure caption and any available attribution, source
-link, provenance and rights note, including the homepage figure's rights note.
-It also provides separate explicit links to open or download the original
-unmodified PNG. The figure link itself keeps the original URL, so browsers
-without JavaScript can still open the original file directly. Do not add a
-global 4:3 rule for figures; set explicit metadata instead.
+The dialog repeats the figure caption and the same editorial credit as the
+embedded view. Historical advertising excerpts keep their publisher attribution,
+source link, provenance and the concise third-party notice that the excerpt
+policy requires. Ordinary documentary screenshots and illustrations do not
+print manifest `rights_note` metadata or a generic rights fallback; that
+metadata and the REUSE sidecars remain internal provenance records for review
+and audit. The general third-party rights declaration is centralized in
+`LICENSING.md` and linked from the site footer. The dialog also provides
+separate explicit links to open or download the original unmodified PNG. The
+figure link itself keeps the original URL, so browsers without JavaScript can
+still open the original file directly. Do not add a global 4:3 rule for
+figures; set explicit metadata instead.
+
+### Editorial captions and internal provenance
+
+Public figure captions and alternative text describe what the image shows.
+They do not repeat operator authorization wording, publication approval or
+general vendor-rights declarations. Keep those records in the manifest, the
+REUSE sidecars, the research evidence and the rights-holder correction and
+removal procedure. Add a specific notice to a public caption only when the
+asset's own terms require it, as with historical advertising excerpts and
+historical Faxback documents.
 
 Browser regression coverage for embedded and expanded views, non-square-pixel
 modes, cropped captures, 640 × 480 controls and historical excerpts runs in the

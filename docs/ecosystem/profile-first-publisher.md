@@ -4,7 +4,7 @@ Design and lay out publications in DeskMate. The application library registry id
 
 ## What it looked like
 
-The figures show the First Publisher 2.01 blank publication with its rulers and drawing palette, the Font, Art, and Style menus, and the Save dialog over a synthetic line. The interface artwork remains the publisher's; the bundled sample publications shown in the directory listing are not reproduced.
+The figures show the First Publisher 2.01 blank publication with its rulers and drawing palette, the Font, Art, and Style menus, and the Save dialog over a synthetic line. The bundled sample publications shown in the directory listing are not reproduced.
 
 ## Versions and installation
 

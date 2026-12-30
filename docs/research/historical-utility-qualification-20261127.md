@@ -130,6 +130,4 @@ to their original formats and runtimes.
 Source packages, historical code and executables, disk images, and full
 captures remain in the lab. The fixtures are original synthetic project
 content saved by the named utilities or the documented one-byte mutation.
-The selected screenshots document actual guest observations. Tandy's
-interface and Jeffrey L. Hayes's utility artwork remain the property of
-their rights holders, outside the project’s GPL and Creative Commons offers.
+The selected screenshots document actual guest observations.

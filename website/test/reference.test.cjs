@@ -393,6 +393,48 @@ test("the search page keeps the section hubs reachable without JavaScript", () =
       section.id + " is missing from the no-script fallback");
 });
 
+test("public pages omit routine authorization and vendor-rights boilerplate", () => {
+  const boilerplate = /operator's 2026-11-21|documentary-image authorization|Original vendor rights are retained|Documentary capture of original software; publisher interface rights retained|Published under the operator's 2026-11-21 decision|interface artwork remains/i;
+  for (const id of [
+    "applications.evolution-atlas",
+    "applications.profile-homeword2",
+    "applications.profile-music-studio-3",
+    "applications.profile-filepro",
+    "applications.profile-first-publisher",
+    "applications.profile-quicken-release-3",
+    "applications.application-library",
+    "applications.application-library-first-publisher",
+    "applications.application-library-quicken-release-3",
+    "history.introduction",
+    "site.overview",
+  ]) {
+    assert.doesNotMatch(renderSource(byId.get(id)), boilerplate, id);
+  }
+  const atlas = renderSource(byId.get("applications.evolution-atlas"));
+  assert.ok(atlas.includes("reference-figures"));
+  assert.match(atlas, /DeskMate Evolution Atlas/);
+});
+
+test("historical excerpts keep publisher attribution and the required notice", () => {
+  const html = renderSource(byId.get("history.chronology"));
+  assert.match(html, /Source: Tandy Corporation \/ Radio Shack, Tandy Computer Catalog and Software Reference Guide \(1988\), printed p\. 9/);
+  assert.match(html,
+    /Third-party historical material; publisher rights retained and not covered by the project's GPL or Creative Commons licenses\./);
+  assert.doesNotMatch(html, /Limited attributed excerpt under the operator's 2026-11-27 authorization/);
+  assert.doesNotMatch(html, /class="reference-figure-credit">Historical UI documentation/);
+});
+
+test("site footer links the central third-party rights declaration", () => {
+  const base = fs.readFileSync(
+    path.join(ROOT, "website/src/_includes/base.njk"), "utf8");
+  assert.match(base, /remain the property\s+of their respective rights holders/);
+  assert.match(base, /not covered by the project's licenses/);
+  assert.match(base, /blob\/main\/LICENSING\.md/);
+  assert.doesNotMatch(base, /see each document's rights statement/);
+  const licensing = fs.readFileSync(path.join(ROOT, "LICENSING.md"), "utf8");
+  assert.match(licensing, /remain the property of their respective rights holders/);
+});
+
 test("review capture targets follow the reviewed page map", () => {
   const { captureTargets, VIEWPORTS } = require("../scripts/capture_review.cjs");
   assert.deepEqual(captureTargets().map((target) => target.route),

@@ -32,6 +32,20 @@ The initial supplemental receipt contract (schema version 1) includes:
 
 ## Receipts
 
+- [Web editorial cleanup completion](freebuff-web-editorial-001-20261229-completion.json)
+  — completion receipt for WEB-EDITORIAL-001. The shared figure renderer and
+  expanded viewer stop showing internal manifest rights notes and the generic
+  fallback beneath ordinary documentary screenshots and illustrations, while
+  historical advertising excerpts keep attribution, source link, provenance
+  and the required concise third-party notice. The general third-party rights
+  declaration is centralized in LICENSING.md and the site footer; routine
+  authorization and vendor-rights boilerplate was removed from mapped public
+  pages; visual-asset, contributor and website guidance now distinguish public
+  editorial content from internal provenance records. Checks: 65 website
+  tests, 23 qualification unit tests, Eleventy build, generated-site check
+  (132 HTML pages, 10,450 references, 0 issues), 124 staged pages validated,
+  repository audit (266 documentary images), REUSE lint and clean diff check.
+  Browser qualification was handed to Alpenpod and hosted CI; no emulator ran.
 - [Laboratory storage consolidation and reclamation completion](freebuff-laboratory-storage-consolidation-and-reclamation-20261216-completion.json)
   — completion receipt for actual lab storage housekeeping on the Windows lab
   volume. Initial free space was 86,000,676,864 bytes (80.09 GiB) and final

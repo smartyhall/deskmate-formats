@@ -54,12 +54,19 @@ deep-link compatibility, Markdown extensions, catalog rendering, safe asset
 handling, incremental builds and the BOOTSTRA.386 adapter. Prioritize content
 and data independence from CSS, templates and runtime JavaScript.
 
-Screenshots require separate explicit clearance under
-[visual asset workflow](visual-assets.md). Reproductions and historical
-captures must be labeled as such. Prefer native resolution, descriptive
-text alternatives, keyboard navigation, no-JavaScript fallbacks and
-reduced-motion controls. Don't introduce a JavaScript-dependent boot
-animation that makes content unavailable.
+Screenshots require review under the [visual asset workflow](visual-assets.md).
+Reproductions and historical captures must be labeled as such. Prefer native
+resolution, descriptive text alternatives, keyboard navigation, no-JavaScript
+fallbacks and reduced-motion controls. Don't introduce a JavaScript-dependent
+boot animation that makes content unavailable.
+
+Public captions and alternative text are concise editorial content. Internal
+provenance fields in the image manifest, such as `rights_note`, source hashes
+and capture conditions, stay in the manifest and REUSE sidecars for review and
+audit; do not copy routine authorization or vendor-rights boilerplate into
+captions. Historical advertisements and archival publications keep their source
+attribution and any notice required by their own terms. The general third-party
+rights declaration is centralized in `LICENSING.md` and linked from the footer.
 
 ## Before a repository split
 

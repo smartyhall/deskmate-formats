@@ -162,5 +162,5 @@ passwords, licenses/serials and unapproved screenshots remain private.
 Do not create a publicly distributed preinstalled commercial software
 image. Publish only independently authored reconstruction recipes,
 configuration, provenance, eligible synthetic documents and test
-results. An operator's possession of an archive is not proof of
-redistribution rights. Preserve original notices and rights information.
+results. Possession of an archive is not proof of redistribution rights.
+Preserve original notices and rights information.

@@ -4,9 +4,9 @@ For the historical reader-facing index, [browse the application library](applica
 
 This is the overview for campaigns `application-library-001`,
 `application-library-002`, `application-library-003`,
-`application-library-004`, and `application-library-005`, operator-authorized
-installation campaigns that built reusable historical DeskMate application
-environments for future research. It complements the
+`application-library-004`, and `application-library-005`, installation
+campaigns that built reusable historical DeskMate application environments for
+future research. It complements the
 [ecosystem catalog](README.md) and the
 [DeskMate release installation guides](deskmate-installations.md): the release
 guides cover DeskMate itself, while this library covers the third-party and
@@ -719,8 +719,9 @@ observations, and capture inventories without publishing any commercial bytes.
 The second, third, fourth, and fifth campaigns' receipts also record their
 measured throughput, including where emulated time was not captured.
 
-Documentary screenshots from these sessions show the applications running
-with fictional data only.
+Documentary screenshots from these sessions show the applications running with
+fictional data only. Each image's source and provenance are recorded in the site
+image manifest.
 
 ## Remaining queue
 
@@ -917,9 +918,8 @@ Instant Pages, Backup Pro, and Alge-Blaster Plus, and campaign 004's twenty figu
 for filePro, RightWriter, Business Graphs, Personal Financial Assistant, Outliner,
 Home Organizer, Macro Companion, and Thesaurus Companion. Two of the 003 figures show
 bundled vendor sample documents (Music Studio's `BOSSA.MSS` and Instant Pages'
-`BUSINESS\INVOICE1.IPD`), not synthetic test documents; they are contextual
-documentary screenshots with original vendor rights retained. Each is listed with its provenance in
-the site image manifest. The
+`BUSINESS\INVOICE1.IPD`), not synthetic test documents. Each is listed with its
+provenance in the site image manifest. The
 [machine-readable registry](application-library-registry.json) remains the authority for
 media hashes, destinations, and qualification states; this section adds only the launch and
 representation view.

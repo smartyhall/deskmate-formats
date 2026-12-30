@@ -1,12 +1,22 @@
 # Visual atlas and publication workflow
 
 This document translates the private evidence inventory into reference-site
-illustrations. The operator's 2026-11-21 standing approval permits **ordinary
-documentary UI screenshots using synthetic or public sample content** and the
-project's own illustrations to enter a reviewed site PR without separately
-authorizing every image. This does not grant rights in software binaries or
+illustrations. Under the standing documentary-image policy in
+[LICENSING.md](https://github.com/smartyhall/deskmate-formats/blob/main/LICENSING.md),
+**ordinary documentary UI screenshots using synthetic or public sample content**
+and the project's own illustrations enter a reviewed site PR without a separate
+approval for each image. This does not grant rights in software binaries or
 third-party artwork. See [visual evidence curation](../visual-evidence-curation.md)
 and the [first inventory report](../research/visual-evidence-first-pass-20261120.md).
+
+Public editorial content and internal provenance records are distinct. Public
+captions and alternative text describe what the image shows and carry only the
+credit or notice that its terms require. Manifest `rights_note` text, source
+identities, hashes, capture conditions, authorization records and REUSE sidecars
+remain internal provenance for review and audit. Do not print routine operator
+authorization, publication approval or general vendor-rights declarations
+beneath ordinary figures; the general third-party rights declaration is
+centralized in LICENSING.md and the site footer.
 
 ## Inventory already established
 
@@ -54,14 +64,14 @@ retain traceable provenance and native/synthetic distinctions. Use contact
 sheets where they help compare states, with access to individual native-size
 images when visual detail is evidence.
 
-The existing standing authorization covers eligible synthetic-content
+The standing documentary-image policy covers eligible synthetic-content
 DeskMate screenshots. Review actual pixels, attribution, metadata, and public
 paths as for any reference image; do not assume raw private screenshots are
 safe for GitHub PRs. An image included as PR evidence is **not automatically
 approved for the public site**, which requires the image manifest and page
 placement. For wholly nonvisual work, explain that no appropriate visual
 exemplars exist rather than inventing imagery or staging additional emulator
-activity without authorization.
+activity without separate approval.
 
 ## Selection and future site asset contract
 
@@ -104,9 +114,12 @@ explicitly:
 Site figures show the intended proportions without cropping. Activating a
 figure opens an accessible dialog that fits the image to the viewport and keeps
 its intended proportions and pixel rendering. The dialog repeats the caption
-and any available credit, source link, provenance and rights note; historical
-advertising excerpts include attribution, provenance and rights, while
-documentary figures and the homepage figure include their manifest rights note.
+and the same editorial credit as the embedded figure. Historical advertising
+excerpts include publisher attribution, a source link, provenance and the
+concise third-party notice required for excerpts. Ordinary documentary captures,
+synthetic illustrations and the homepage figure display only their editorial
+caption: manifest `rights_note` metadata stays internal and no generic rights
+fallback is added.
 A separate explicit link opens or downloads the original, unmodified PNG, whose
 manifest hash is unchanged. Without JavaScript the figure link opens the
 original PNG directly. Query expected metadata programmatically; do not infer
@@ -114,8 +127,8 @@ it from a global 4:3 rule.
 
 Routine synthetic-content interface captures and independently authored
 illustrations may be included directly in an image PR under the standing
-operator authorization, after inspecting pixels and checking provenance.
-Do not require another ad hoc operator permission for each normal screenshot.
+documentary-image policy, after inspecting pixels and checking provenance.
+No separate approval is required for each normal screenshot.
 Use `website/reference-images.json` and put final PNG derivatives under
 `website/src/assets/reference/`; the repository audit checks the declared
 hash, size, dimensions, metadata-free PNG structure and sidecar.
@@ -186,13 +199,14 @@ of every image in the artifact. The ordinary publication checklist still applies
 
 ## Historical advertising and sales material
 
-The operator's 2026-11-27 standing authorization permits period advertisements,
-catalogs, sales brochures, promotional flyers and comparable sales material to
-be published for historical and documentary commentary without a separate
-approval for each ordinary illustration. It is an editorial publication
-authorization, not a copyright license, a public-domain finding or an
-unconditional fair-use determination; third-party rights remain with their
-holders. See [LICENSING.md](https://github.com/smartyhall/deskmate-formats/blob/main/LICENSING.md).
+Period advertisements, catalogs, sales brochures, promotional flyers and
+comparable sales material may be published for historical and documentary
+commentary without a separate approval for each ordinary illustration, under
+the standing policy in
+[LICENSING.md](https://github.com/smartyhall/deskmate-formats/blob/main/LICENSING.md).
+That policy is an editorial publication authorization, not a copyright license,
+a public-domain finding or an unconditional fair-use determination;
+third-party rights remain with their holders.
 
 Manifest contract for these assets:
 
@@ -208,7 +222,9 @@ Manifest contract for these assets:
   historical material is not licensed by the project and that only the crop
   selection, caption, alternative text and provenance are project contributions.
 - The rendered figure prints the publisher attribution, a link to the complete
-  original and the rights note.
+  original, the provenance line and the concise third-party rights notice. The
+  manifest `rights_note` remains the internal provenance record and is not
+  displayed verbatim.
 
 Keep complete magazines, catalogs, commercial scan collections and archival
 libraries out of Git and out of the site. Publish only the reviewed excerpts,
@@ -241,8 +257,9 @@ confuse its DOS look with authentic DeskMate GUI behavior.
 
 1. Original capture identified, byte-preserved and independently inspected.
 2. Provenance and native/synthetic status established; no inferred UI states.
-3. Standing documentary-image authorization or a more specific third-party
-   permission/rationale recorded; distinguish project rights from vendor art.
+3. Provenance and third-party rights basis recorded in the manifest and
+   sidecars; public captions carry editorial credit and only the notices that
+   the asset terms require, never routine authorization boilerplate.
 4. Private paths, names, incidental sensitive content and third-party
    restrictions reviewed.
 5. Derivative generated reproducibly, linked to original and hashed.

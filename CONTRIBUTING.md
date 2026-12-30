@@ -52,6 +52,28 @@ disk images, credentials, private paths, real user data or raw RAM dumps.
 Keep paid services and AI-dependent CI out of required verification.
 No automatic publication/release is configured.
 
+## Editorial content and provenance records
+
+Public pages read as a historical and technical reference, not a compliance
+report. Figure captions and alternative text are concise editorial text about
+what the image shows. Do not print routine operator-authorization wording,
+publication-approval statements or general vendor-rights declarations beneath
+ordinary screenshots.
+
+Internal provenance records stay intact: the image manifest `rights_note`,
+source identifiers, hashes, capture conditions, REUSE sidecars, research
+evidence and rights-holder correction and removal procedures. Reviewers use
+these records and audits require them, but they are not automatically public
+caption text. Preserve source attribution for historical advertisements,
+archival publications and other externally sourced illustrations, and include
+a specific notice where the asset's own terms require one. The general
+declaration that historical interfaces, artwork and other third-party
+materials remain the property of their respective rights holders and are not
+covered by the project's licenses is centralized in [LICENSING.md](LICENSING.md)
+and linked from the site footer; do not repeat it on every page or figure.
+See the [visual asset workflow](docs/site/visual-assets.md) and
+[website README](website/README.md).
+
 ## Agent-assisted campaigns
 
 The [standing research instructions](AGENTS.md#multi-agent-campaign-governance)

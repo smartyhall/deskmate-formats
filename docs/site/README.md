@@ -69,13 +69,15 @@ under review. The page map remains generator-neutral for future migration.
 
 Raw private evidence, complete applications, ROMs, commercial media,
 credentials, personal records and private locators remain outside Git. The
-private inventory is not automatically a public media directory. The
-operator's 2026-11-21 documentary-image grant, however, authorizes ordinary
-selected software-interface screenshots made with synthetic/public content,
-project-generated illustrations and appropriate public reference figures,
-without separate operator permission for each image. Use the manifest and
-review requirements in [Visual assets](visual-assets.md); preserve third-party
-rights and prohibit bulk extraction or redistribution of proprietary media.
+private inventory is not automatically a public media directory. Reviewed
+software-interface screenshots made with synthetic or public content,
+project-generated illustrations and appropriate public reference figures enter
+the site through the manifest and review requirements in
+[Visual assets](visual-assets.md). Preserve third-party rights and prohibit bulk
+extraction or redistribution of proprietary media. Historical interfaces,
+artwork and other third-party materials remain the property of their respective
+rights holders and are not covered by the project's licenses; see
+[LICENSING.md](https://github.com/smartyhall/deskmate-formats/blob/main/LICENSING.md).
 
 ## Validation
 

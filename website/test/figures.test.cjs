@@ -91,15 +91,18 @@ test("missing/ambiguous placement is rejected instead of silently dropping image
     /Ambiguous/);
 }));
 
-test("historical advertising renders attribution, source link and rights note", () => withAsset((dir) => {
+test("historical advertising renders attribution, source link and required notice", () => withAsset((dir) => {
   const html = renderFigureSet([historicalImage()], (x) => x, dir);
   assert.match(html, /Tandy Corporation, 1988 catalog, printed p\. 9\./);
   assert.match(html, /aria-label="Open historical excerpt in image viewer: /);
   assert.match(html, /class="reference-figure reference-figure-historical"/);
   assert.match(html, /href="https:\/\/example\.org\/catalog\.pdf#page=9"/);
   assert.match(html, /Source: Tandy Corporation \/ Radio Shack, 1988 Tandy Computer Catalog, printed p\. 9/);
-  assert.match(html, /Third-party historical advertising; publisher rights retained\./);
+  assert.match(html,
+    /Third-party historical material; publisher rights retained and not covered by the project's GPL or Creative Commons licenses\./);
   assert.match(html, /Provenance: Synthetic test provenance/);
+  assert.doesNotMatch(html, /2026-11-27 authorization/);
+  assert.doesNotMatch(html, /Limited attributed excerpt under/);
   assert.match(html, /\$699&quot; price &lt;test&gt;/);
   assert.match(html, /data-figure-viewer/);
   assert.match(html, /data-rendering="smooth"/);
@@ -107,14 +110,29 @@ test("historical advertising renders attribution, source link and rights note", 
   assert.doesNotMatch(html, /--figure-aspect-ratio/);
 }));
 
-test("figure credits preserve manifest rights notes on documentary captures", () => withAsset((dir) => {
+test("documentary capture captions omit internal rights notes and generic fallback", () => withAsset((dir) => {
   const html = renderFigureSet([{
     ...oneImage(),
     origin: "documentary-software-ui-capture",
-    rights_note: "Historical UI documentation. Original interface: Tandy Corporation.",
+    rights_note: "Historical UI documentation under the operator's 2026-11-21 documentary-image " +
+      "authorization. Original interface: Tandy Corporation. Original vendor rights are retained.",
   }], (x) => x, dir);
-  assert.match(html, /Historical UI documentation\. Original interface: Tandy Corporation\./);
-  assert.match(html, /class="reference-figure-credit"/);
+  assert.match(html, /Synthetic appointment and controls/);
+  assert.match(html, /data-figure-viewer/);
+  assert.doesNotMatch(html, /reference-figure-credit/);
+  assert.doesNotMatch(html, /2026-11-21|documentary-image authorization|rights retained/i);
+  assert.doesNotMatch(html, /Documentary capture of original software|publisher interface rights/i);
+}));
+
+test("synthetic illustrations do not print internal manifest notes as credits", () => withAsset((dir) => {
+  const html = renderFigureSet([{
+    ...oneImage(),
+    id: "ui.sample.illustration",
+    origin: "synthetic-project-illustration",
+    rights_note: "Original synthetic card and independent reconstruction.",
+  }], (x) => x, dir);
+  assert.doesNotMatch(html, /reference-figure-credit/);
+  assert.doesNotMatch(html, /independent reconstruction/);
 }));
 
 test("incomplete or misclassified historical advertising is rejected", () => withAsset((dir) => {

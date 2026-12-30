@@ -239,9 +239,9 @@ function renderIndex() {
     "material connected to completed project research; the private catalog is broader.</p>" +
     '<div class="alert alert-warning" role="note"><strong>Third-party historical material.</strong> ' +
     "These documents remain the property of Tandy Corporation, Radio Shack or their successors. " +
-    "They are not public domain, not offered under the project's GPL or Creative Commons licenses, " +
-    "and are reproduced for historical and documentary reference under the operator's 2026-11-21 " +
-    "decision recorded in issue #154.</div>" +
+    "They are not public domain and are not offered under the project's GPL or Creative Commons " +
+    "licenses. See <a href=\"https://github.com/smartyhall/deskmate-formats/blob/main/LICENSING.md\">" +
+    "project licensing and third-party rights</a>.</div>" +
     '<div class="table-scroll" tabindex="0"><table class="table"><thead><tr>' +
     "<th scope=\"col\">Number</th><th scope=\"col\">Document</th>" +
     "<th scope=\"col\">Type</th><th scope=\"col\">Original</th></tr></thead><tbody>" +

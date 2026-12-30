@@ -50,8 +50,10 @@ viewports. Cases include the reported 640 × 200 captures, 640 × 225 and
 720 × 400 non-square-pixel modes, 640 × 480 square-pixel controls, cropped
 dialogs and banners, historical advertising excerpts and the synthetic
 illustration. It also verifies the original PNG hash and separate open and
-download links, keyboard opening and closing, focus return, captions,
-attribution and rights notes. `npm test` remains the dependency-free harness
+download links, keyboard opening and closing, focus return, captions and
+editorial credit. Historical excerpts keep their attribution, provenance and
+required third-party notice; ordinary screenshots must not expose manifest
+`rights_note` text or generic authorization boilerplate. `npm test` remains the dependency-free harness
 unit suite and runs without installed browsers.
 
 ## Engines

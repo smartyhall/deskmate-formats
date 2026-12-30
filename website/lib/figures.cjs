@@ -110,6 +110,12 @@ function readFigures() {
     throw new Error("Invalid reference image manifest");
   return document.images.filter((image) => image.page_id && image.section_heading);
 }
+// Required notice for published historical advertising excerpts. The general
+// third-party rights declaration is centralized in LICENSING.md and the site
+// footer; ordinary screenshots do not repeat it beneath each figure.
+const HISTORICAL_RIGHTS_NOTICE = "Third-party historical material; publisher rights " +
+  "retained and not covered by the project's GPL or Creative Commons licenses.";
+
 function figureCredit(item) {
   if (item.origin === "historical-advertising-excerpt") {
     if (!/^history\./.test(item.id) ||
@@ -122,16 +128,16 @@ function figureCredit(item) {
       ", " + escapeHtml(item.page_reference);
     return ' <small class="reference-figure-credit">' + escapeHtml(item.attribution) +
       ' <a href="' + escapeHtml(item.source_url) + '" rel="noreferrer">Source: ' + source +
-      '</a>. ' + escapeHtml(item.rights_note) +
+      '</a>. ' + HISTORICAL_RIGHTS_NOTICE +
       ' <span class="reference-figure-provenance">Provenance: ' +
       escapeHtml(item.provenance) + '</span></small>';
   }
   if (item.origin === "documentary-software-ui-capture" && !/^ui\./.test(item.id))
     throw new Error("Invalid documentary capture entry " + item.id);
-  if (typeof item.rights_note === "string" && item.rights_note.trim())
-    return ' <small class="reference-figure-credit">' + escapeHtml(item.rights_note) + '</small>';
-  return ' <small class="reference-figure-credit">Documentary capture of original software; ' +
-    'publisher interface rights retained.</small>';
+  // The manifest rights_note and provenance fields are internal records for
+  // reviewers and audits. Ordinary captions end at the editorial caption; the
+  // expanded viewer repeats the same caption and credit.
+  return "";
 }
 function renderFigureSet(items, siteUrl, assets = assetRoot) {
   const figures = items.map((item) => {

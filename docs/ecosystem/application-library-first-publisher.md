@@ -30,11 +30,11 @@ Launch required setting `DMCONFIG` to the application directory and running `FP`
 
 The campaign opened each principal menu and recorded its entries:
 
-- **File (F2):** New, Open, Get graphics, Save, Save as, Delete file, Print, Exit, Run, Status.
-- **Font (F5):** Elite, Geneva (checked), Helvetica, New York, Pica.
+- **File (F2):** New, Open, Get graphics, Save, Save as, Delete file, Print, Exit, Run, and Status.
+- **Font (F5):** Elite, Geneva (checked), Helvetica, New York, and Pica.
 - **Style (F6):** Bold, Italic, Normal (checked), 9, 10, 12 (checked), 14, 24, and 36 points.
-- **Baselines (F7):** Adjust single, Adjust column, Adjust above, Adjust below, Center, Left justify, Right justify, Full justify, Change leading, Realign text.
-- **Art (F8):** Get art, Save art, Cut, Copy, Paste, Duplicate, Flip horizontal, Flip vertical, Rotate, Invert, Resize, Magnify, with shortcut keys shown beside several commands.
+- **Baselines (F7):** Adjust single, Adjust column, Adjust above, Adjust below, Center, Left justify, Right justify, Full justify, Change leading, and Realign text.
+- **Art (F8):** Get art, Save art, Cut, Copy, Paste, Duplicate, Flip horizontal, Flip vertical, Rotate, Invert, Resize, and Magnify, with shortcut keys shown beside several commands.
 
 Typing into the page produced the synthetic line `SYNTHETIC FLYER`. The Save dialog offered the formats Pub, Mac, and Txt, a path field showing `C:\FP201`, a filename field, and OK, NO, and CANCEL buttons. A first save attempt named `FLYER` reached the replace prompt for the bundled `C:\FP201\FLYER.PUB` (`FLYER PUB 7597`, dated 1988); the campaign did not overwrite it. The campaign then used the Save prompt reached from File → Exit and named the file `SYNTH01`. The application wrote `C:\FP201\SYNTH01.PUB` at 3,041 bytes and created `C:\FP201\DMCSR.CFG` at 93 bytes; the directory then held 73 files and 1,967,015 bytes. The bundled sample publications and working media remain untouched and are not redistributed.
 
@@ -44,7 +44,7 @@ The campaign cloned the stopped baseline `applib-005-firstpub-20261227` into the
 
 ## Working screens
 
-The figures show the blank publication with its tool palette, the Font, Art, and Style menus, the Save dialog over the synthetic line, and the cold-reopened `SYNTH01.PUB` with `SYNTHETIC FLYER`. The application interface artwork remains Software Publishing Corporation's and Tandy Corporation's.
+The figures show the blank publication with its tool palette, the Font, Art, and Style menus, the Save dialog over the synthetic line, and the cold-reopened `SYNTH01.PUB` with `SYNTHETIC FLYER`.
 
 ## Limitations
 

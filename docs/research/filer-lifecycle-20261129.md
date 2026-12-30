@@ -408,10 +408,10 @@ immediate deletion, as if either were engine behaviour.
 
 ## Published example-document specimens
 
-The operator's standing permission for bundled example-derived research
-specimens (2026-11-29, `AGENTS.md`; recorded in `LICENSING.md` under *Bundled
-example-derived research specimens*) allows the withheld CARMAINT files to be
-published rather than described only by hash. Eleven specimens were recovered
+The repository policy for bundled example-derived research specimens in
+[LICENSING.md](https://github.com/smartyhall/deskmate-formats/blob/main/LICENSING.md)
+(*Bundled example-derived research specimens*) allows the withheld CARMAINT
+files to be published rather than described only by hash. Eleven specimens were recovered
 from the campaign's stopped guests instead of repeating native work. They are in
 [`tests/fixtures/example-derived/`](../../tests/fixtures/example-derived/), with
 a manifest that records each trial, the native edit, the expected structure and
@@ -443,14 +443,12 @@ hash-matched, sidecar-classified files; there is no blanket exception.
   synthetic-research grant. The only published tool-generated fixture is the
   natively accepted QRECORD candidate, with provenance, size and hash in
   `tests/fixtures/application-generated/manifest.json`.
-- Eleven CARMAINT-derived specimens are newly published under the operator's
-  standing example-derived permission, with the repository-wide policy in
-  `LICENSING.md` and the narrow `LicenseRef-Third-Party-Tandy-Example-Document`
-  classification enforced by the publication audit. They retain the original
-  GRAPHICS artwork and LAYOUTS form. Tandy Corporation retains all rights in
-  that material; the project licenses only its own selection, metadata and
-  tests, and the manifest states each file's source, edits, version and
-  research purpose.
+- Eleven CARMAINT-derived specimens are newly published under the repository
+  policy in `LICENSING.md`, with the narrow
+  `LicenseRef-Third-Party-Tandy-Example-Document` classification enforced by the
+  publication audit. They retain the original GRAPHICS artwork and LAYOUTS
+  form. The project licenses only its own selection, metadata and tests, and
+  the manifest states each file's source, edits, version and research purpose.
 - Four CARMAINT documentary captures are newly published on this report's
   website page: the baseline form, the middle-row growth, the middle-row
   deletion and the 175-record state. They show the shipped card artwork
