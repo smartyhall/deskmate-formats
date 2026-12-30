@@ -55,20 +55,12 @@ const CASES = [
   },
   { route: "/research/print-companion/", ids: ["ui.print-companion.lab-moon-card"] },
   {
-    route: "/applications/profiles/first-publisher/",
-    ids: ["ui.first-publisher.overview"],
-  },
-  {
     route: "/applications/application-library/first-publisher/",
-    ids: ["ui.first-publisher.reopened"],
-  },
-  {
-    route: "/applications/profiles/quicken-release-3/",
-    ids: ["ui.quicken3.overview"],
+    ids: ["ui.first-publisher.overview", "ui.first-publisher.reopened"],
   },
   {
     route: "/applications/application-library/quicken-release-3/",
-    ids: ["ui.quicken3.write-check"],
+    ids: ["ui.quicken3.overview", "ui.quicken3.write-check"],
   },
   {
     route: "/installation/deskmate-305-ninedisk/",
