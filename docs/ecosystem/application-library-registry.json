@@ -1,8 +1,8 @@
 {
   "schema_version": 3,
   "campaign": "application-library-001",
-  "updated": "2026-12-18",
-  "description": "Reusable DeskMate application environments qualified during campaigns application-library-001, application-library-002, application-library-003, and application-library-004. Commercial media, installed program trees, disk images, ROMs and raw captures are private; this file records opaque identifiers, hashes and observations only.",
+  "updated": "2026-12-27",
+  "description": "Reusable DeskMate application environments qualified during campaigns application-library-001, application-library-002, application-library-003, application-library-004, and application-library-005. Commercial media, installed program trees, disk images, ROMs and raw captures are private; this file records opaque identifiers, hashes and observations only.",
   "evidence_page": "docs/evidence/application-library-001/README.md",
   "overview": "docs/ecosystem/application-library.md",
   "follow_on_campaigns": [
@@ -25,6 +25,11 @@
       "id": "application-library-004",
       "reference": "this campaign",
       "note": "Fourth installation campaign. Its eight new packages carry campaign application-library-004; the Mavis Beacon installed-copy attempt is recorded in the campaign receipts and queue without a baseline."
+    },
+    {
+      "id": "application-library-005",
+      "reference": "this campaign",
+      "note": "Fifth installation campaign. Its two new packages carry campaign application-library-005; the partial StudyWare Physics installation is recorded in the campaign receipts and queue without an application entry, and the remaining queue items retain their blocked or untested states."
     }
   ],
   "qualification_state_definitions": {
@@ -2137,49 +2142,253 @@
       },
       "baseline_state": "smoke-tested session state, not a clean installation; host DMTHES.RES stub replaced and backed up as DMTHES.OLD",
       "baseline_manifest_path": "baselines/applib-004-thesaurus-20261217/baseline-manifest.json"
+    },
+    {
+      "id": "first-publisher.deskmate.201",
+      "campaign": "application-library-005",
+      "product": "PFS: First Publisher 2.01 for DeskMate",
+      "publisher": "Software Publishing Corporation",
+      "observed_release": "2.01",
+      "release_basis": "verified three-disk TVDog set, bundled 1987-1988 files, and application directory FP201; prior typography research",
+      "category": "publishing and page layout",
+      "source_archives": [
+        {
+          "path": "wares/First-Publisher-for-DeskMate/FPdisk1.zip",
+          "sha256": "6e7843ce7d9e8b77d28464ec521de0c566563b825f64d101ad5ce7a339a52c4c",
+          "bytes": 306871
+        },
+        {
+          "path": "wares/First-Publisher-for-DeskMate/FPdisk2.zip",
+          "sha256": "1a440ffdc86c10f22cb2f3c5fc308eca55b5c67a6805f1b21a65591eb78b04d3",
+          "bytes": 342519
+        },
+        {
+          "path": "wares/First-Publisher-for-DeskMate/FPdisk3.zip",
+          "sha256": "0553e93af3ca0923819555aec694b376ee02ae9fed4c1985d900ae66c8f2e461",
+          "bytes": 301310
+        },
+        {
+          "path": "wares/First-Publisher-for-DeskMate/pfsbk.zip",
+          "sha256": null,
+          "bytes": null,
+          "note": "private manual reference, not redistributed"
+        }
+      ],
+      "working_media": [
+        {
+          "name": "fpdisk1.img",
+          "sha256": "e762608bc736a6786b99b4062fdf462081398e19578e89a7b5dff10eb140c339",
+          "members": 21,
+          "geometry": "720 KiB FAT12",
+          "label": "FPDISK1"
+        },
+        {
+          "name": "fpdisk2.img",
+          "sha256": "5c3604401d224446b9a6f6a081c29a8b657b01838d9cf35226ca23bc8526d45f",
+          "members": 32,
+          "geometry": "720 KiB FAT12",
+          "label": "FPDISK2"
+        },
+        {
+          "name": "fpdisk3.img",
+          "sha256": "8901b0779a0cb61e03ff5332d0baf4a3050eb42ca145352a4741555101e22af5",
+          "members": 16,
+          "geometry": "720 KiB FAT12",
+          "label": "FPDISK3"
+        }
+      ],
+      "architecture": "standalone application directory with bundled DeskMate runtime resources; no vendor installer on the examined disks",
+      "runtime_dependencies": {
+        "deskmate_release": "bundled 03.02-era runtime resources in C:\\FP201",
+        "dos": "5.00",
+        "graphics": "VGA",
+        "mouse": "PS/2"
+      },
+      "machine_profile": "tandy1000rsx-dos500",
+      "installed_directory": "C:\\FP201",
+      "launcher": "SET DMCONFIG=C:\\FP201, then FP from C:\\FP201",
+      "qualification": "manual-copy environment, native launch, synthetic publication saved and cold reopen verified; not canonical",
+      "manual_copy_installation": true,
+      "installed": false,
+      "qualification_states": {
+        "verified_media": true,
+        "inspected_installer": false,
+        "installed": false,
+        "native_launch": true,
+        "partial_functional_testing": true,
+        "native_document_creation": true,
+        "cold_reopen": true,
+        "candidate_baseline": true,
+        "independent_canonical": false
+      },
+      "guide": "docs/ecosystem/application-library-first-publisher.md",
+      "baseline": "applib-005-firstpub-20261227",
+      "stopped_disk_sha256": "c15458310f916b5556bad949fa5d82cbb1fa642a04c8aa8165525edcb323e676",
+      "smoke_test": {
+        "workflow": "Copied three verified FAT12 disks into C:\\FP201 (21, 32, and 16 files); set DMCONFIG and launched FP; opened the Font, Style, Baselines, Art, and File menus; typed the synthetic line SYNTHETIC FLYER; saved SYNTH01.PUB from the File Exit prompt.",
+        "content_origin": "Synthetic campaign text only; bundled FLYER.PUB was not overwritten and bundled samples were not published.",
+        "artifact": "C:\\FP201\\SYNTH01.PUB (3,041 bytes) and DMCSR.CFG (93 bytes); directory held 73 files and 1,967,015 bytes",
+        "reopen_verified": true,
+        "note": "Cold reopen from disposable clone firstpub-reopen: File Open Path field accepted SYNTH01.PUB; title First Pub - C:\\FP201\\SYNTH01.PUB and SYNTHETIC FLYER displayed. Arrow keys did not move the visible file list."
+      },
+      "native_formats": [
+        ".PUB publication",
+        ".FNT fonts",
+        ".ART artwork",
+        ".DIC dictionary",
+        ".WID widths"
+      ],
+      "existing_research": "Ecosystem catalog entry; TVDog First Publisher archives and manual reference; prior typography research.",
+      "research_opportunities": [
+        "Analyse SYNTH01.PUB page and text records and the Pub/Mac/Txt export paths.",
+        "Compare bundled .FNT resources and 03.02 runtime resources with host 03.05 runtime and with Express Publisher and Print Magic.",
+        "Exercise drawing objects, text frames, leading, and printing on disposable media."
+      ],
+      "blockers": [],
+      "limitations": [
+        "No vendor installer was present; the environment is a manual copy of three disks.",
+        "One synthetic line and one saved publication were exercised; graphics, multiple pages, and printing were not tested.",
+        "Open dialog file-list matching was not determined; the successful route entered the filename in the Path field.",
+        "The native .PUB structure, DMCSR.CFG settings, and bundled font/art resources were not analysed."
+      ],
+      "captures": {
+        "retained": 34,
+        "reopen_retained": 21,
+        "published": 6
+      },
+      "baseline_state": "smoke-tested session state, not a clean installation; contains C:\\FP201\\SYNTH01.PUB (3,041 bytes) and DMCSR.CFG (93 bytes)",
+      "baseline_manifest_path": "baselines/applib-005-firstpub-20261227/baseline-manifest.json"
+    },
+    {
+      "id": "quicken.deskmate.200-release3",
+      "campaign": "application-library-005",
+      "product": "Quicken 2 for DeskMate",
+      "publisher": "Intuit",
+      "observed_release": "2.0 Release 3",
+      "release_basis": "QDM.zip member Q.PDM dated 1989-04-11 with version string Version 2.0 Release 3; distinct from quicken2.deskmate.200-release4",
+      "category": "personal finance",
+      "source_archives": [
+        {
+          "path": "wares/Quicken-for-DeskMate/QDM.zip",
+          "sha256": "131d0e110827991a47e0eb49d45705fa238fece64ae92deb6972bb025ce73d2c",
+          "bytes": 381170,
+          "members": 27
+        },
+        {
+          "path": "wares/Quicken-for-DeskMate/qdmman.pdf",
+          "sha256": null,
+          "bytes": null,
+          "note": "private manual reference, not redistributed"
+        }
+      ],
+      "working_media": [
+        {
+          "name": "quicken3-disk1.img",
+          "sha256": "0bec513f2f6ca848734804377889c29c4e7dc7890c80a382344f01de7dc94e8c",
+          "members": 27,
+          "geometry": "720 KiB FAT12"
+        }
+      ],
+      "architecture": "vendor INSTALL.PDM installation into C:\\DESK; installed Q.PDM module runs on the host DeskMate 3.05 runtime",
+      "runtime_dependencies": {
+        "deskmate_release": "03.05.00 host; installer launcher shows 03.02-era runtime resources",
+        "dos": "5.00",
+        "graphics": "VGA",
+        "mouse": "PS/2"
+      },
+      "machine_profile": "tandy1000rsx-dos500",
+      "installed_directory": "C:\\DESK",
+      "launcher": "CD \\DESK, then DESK Q.PDM; installer completion also directs Desktop File -> Run and Q",
+      "qualification": "vendor installer completed with exit-time warning, native launch, synthetic CHECKING account cold-reopen verified in a clone; the check was re-entered in that clone, persisted after a clean File Exit, and verified by an application relaunch; not canonical",
+      "manual_copy_installation": false,
+      "installed": true,
+      "qualification_states": {
+        "verified_media": true,
+        "inspected_installer": true,
+        "installed": true,
+        "native_launch": true,
+        "partial_functional_testing": true,
+        "native_document_creation": true,
+        "cold_reopen": true,
+        "candidate_baseline": true,
+        "independent_canonical": false
+      },
+      "guide": "docs/ecosystem/application-library-quicken-release-3.md",
+      "baseline": "applib-005-quicken3c-20261227",
+      "follow_up_baseline": "applib-005-quicken-reopen3-20261227",
+      "stopped_disk_sha256": "833a6c75142978bfcdfb43f02e13816a2576e5e27d1f89aa9a6aa13be076d2da",
+      "follow_up_stopped_disk_sha256": "dbc9ea4b3472d084594787ede6ce3ca65f7887941dff9a31069265cea9145386",
+      "smoke_test": {
+        "workflow": "Ran DESK A:\\INSTALL.PDM, selected Install on hard disk with extended scancode 0x150 and space, accepted default \\DESK and Billminder, observed INSTALLATION COMPLETE; launched DESK Q.PDM; created synthetic CHECKING account with 1,000 opening balance; wrote check 01/02/92 to SYNTH PAYEE for 25.00; accepted the form.",
+        "content_origin": "Synthetic account and check only; historical date 01/02/92 used because the release rejected the host 2026 year.",
+        "artifact": "C:\\DESK\\CHECKING.QCH (288), CHECKING.QIX (27), CHECKING.QML (260), Q.DIR (36), Q.CNF (966) after clean File Exit",
+        "reopen_verified": true,
+        "note": "Stopped image applib-005-quicken3c-20261227 held the account but not the check because the session stopped while the check form was open before File Exit. The cold-reopen clone quicken-reopen3 verified the account; the check was re-entered there, a clean File Exit persisted it, and an application relaunch in the same guest boot with File Open showed 1/2/1992 SYNTH PAYEE 25.00 and ending balance 975.00. No guest restart after the check was saved was tested. The follow-up state is applib-005-quicken-reopen3-20261227. Accounts are not selected automatically at launch."
+      },
+      "native_formats": [
+        "CHECKING register files (QCH, QIX, QML)",
+        "Q.CNF",
+        "Q.DIR"
+      ],
+      "existing_research": "Ecosystem catalog entry; TVDog QDM.zip and private qdmman.pdf manual; Release 4 comparison in application-library-quicken-2.md.",
+      "research_opportunities": [
+        "Compare Release 3 and Release 4 Q.PDM builds and test whether synthetic Release 3 account files open in Release 4.",
+        "Determine the cause of the exit-time MS-DOS floppy installer warning and whether a clean install includes BILLMIND.EXE from another disk.",
+        "Inspect the account register files for transaction and configuration layout.",
+        "Test the installed module under the bundled 03.02 runtime versus the host 03.05 runtime."
+      ],
+      "blockers": [],
+      "limitations": [
+        "The installer displayed Install Failed: MS-DOS Install must be run from a floppy disk drive on exit after reporting completion; the cause was not established and BILLMIND.EXE was not present in C:\\DESK.",
+        "The release rejected the host 2026 date with Invalid Date; a synthetic 1992 date was used.",
+        "One account and one check were tested; reports, reconciliation, printing, budget, and memorized transactions were not tested.",
+        "The transaction persisted only after a clean File Exit; stopping while the check form was open did not retain it."
+      ],
+      "captures": {
+        "retained": 55,
+        "reopen_retained": 27,
+        "published": 6
+      },
+      "baseline_state": "smoke-tested session state, not a clean installation; quicken3c holds the installed module and created account without the check, quicken-reopen3 holds the account with the synthetic check re-entered and persisted after a clean File Exit and application relaunch",
+      "baseline_manifest_path": "baselines/applib-005-quicken3c-20261227/baseline-manifest.json",
+      "follow_up_baseline_manifest_path": "baselines/applib-005-quicken-reopen3-20261227/baseline-manifest.json"
     }
   ],
   "queue": [
     {
-      "product": "First Publisher 2.01 for DeskMate",
-      "status": "media verified; next publishing and font-resource candidate"
-    },
-    {
       "product": "Workgroup Companion",
-      "status": "media verified, not attempted"
+      "status": "campaign 005 rebuilt workgroup-disk1.img and inspected WGSETUP.PDM network installation prompts; session not started because no emulator slot became available; no network configuration qualified"
     },
     {
       "product": "Mavis Beacon Teaches Typing 1.31T",
-      "status": "installed-copy trial blocked in campaign 004: MAVIS terminated with code 5037 (installed for a different hardware configuration) on the Tandy 1000 RSX VGA clone; copy-protected distribution media unavailable; no baseline"
+      "status": "installed-copy trial blocked in campaign 004: MAVIS terminated with code 5037 (installed for a different hardware configuration) on the Tandy 1000 RSX VGA clone; campaign 005 inspected MAVIS*.DAT hardware-selection strings and confirmed only MAVISE.DAT plus DMVS resources in staging; copy-protected distribution media unavailable; bounded alternate-config test not started; no baseline qualifying the package"
     },
     {
       "product": "StudyWare Physics",
-      "status": "media verified, not attempted"
+      "status": "campaign 005 completed vendor installer to C:\\PHYSICS (45 files, 693,170 bytes; GO.PDM, PHYSICS.RED, DRILL1/2, FPS) and preserved baseline applib-005-physics-20261227, but native launch stopped at the student-population gate for Eastern Montana Col requiring User's Manual page 19, which was not in the campaign archive; the correct Cliffs StudyWare User's Manual (IBM Version, Course Reviews Version 4.3+) and printed page 19 were later located privately with the population value kept private, and no new launch was attempted; no working state, application entry, or cold reopen; QUEUE ITEM REMAINS"
     },
     {
       "product": "StudyWare GRE",
-      "status": "media verified, not attempted"
+      "status": "campaign 005 rebuilt gre-disk1.img (1,440 KiB, 18 members) and identified Cliffs StudyWare 4.5 revision B installer; session not started because no emulator slot became available"
     },
     {
       "product": "StudyWare SAT variants",
-      "status": "media verified, not attempted"
-    },
-    {
-      "product": "Quicken 2.0 Release 3 (QDM.zip)",
-      "status": "verified media, not attempted; distinct from the blocked Release 4"
+      "status": "campaign 005 rebuilt sat-disk1.img and sat-disk2.img (720 KiB) and mapped the 360 KiB payload split; session not started because no emulator slot became available"
     }
   ],
   "campaigns": [
     "application-library-001",
     "application-library-002",
     "application-library-003",
-    "application-library-004"
+    "application-library-004",
+    "application-library-005"
   ],
   "evidence_pages": [
     "docs/evidence/application-library-001/README.md",
     "docs/evidence/application-library-002/README.md",
     "docs/evidence/application-library-003/README.md",
-    "docs/evidence/application-library-004/README.md"
+    "docs/evidence/application-library-004/README.md",
+    "docs/evidence/application-library-005/README.md"
   ],
   "campaign_002_application_entries": [
     "qawrite.deskmate.100",
@@ -2206,5 +2415,9 @@
     "home-organizer.deskmate.retail",
     "macros.deskmate.companion",
     "thesaurus.deskmate.companion"
+  ],
+  "campaign_005_application_entries": [
+    "first-publisher.deskmate.201",
+    "quicken.deskmate.200-release3"
   ]
 }

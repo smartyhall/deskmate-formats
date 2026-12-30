@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "status": "expanded-evidence-catalog",
-  "updated": "2026-12-18",
+  "updated": "2026-12-27",
   "scope": "PC/DOS DeskMate ecosystem, principally 3.x; companion, dedicated and runtime applications distinguished from DOS launcher-only programs, other platform variants and unverified candidates",
   "sources": {
     "rs1990": {
@@ -261,7 +261,7 @@
       "publisher": "Software Publishing Corporation",
       "category": "publishing",
       "relationship": "third-party-dedicated",
-      "evidence_status": "documented",
+      "evidence_status": "media-identified",
       "source_ids": [
         "rs1990",
         "pfs"
@@ -271,7 +271,7 @@
         "2.01"
       ],
       "media_status": "private-archive-hash-verified",
-      "installation_status": "launched-on-disposable-rsx",
+      "installation_status": "manual-copy-and-launch-on-disposable-rsx",
       "format_status": "resource-and-document-inventory",
       "formats": [
         "PUB",
@@ -279,7 +279,7 @@
         "DIC",
         "WID"
       ],
-      "notes": "Exact three FAT12 disks verified by independent extractors. Five FONT resource maps with 159 references. FONTMOVE describes HP soft font conversion. See acquisitions.md."
+      "notes": "Exact three FAT12 disks verified by independent extractors. Five FONT resource maps with 159 references; FONTMOVE describes HP soft font conversion. Campaign 005 copied 69 files from the three disks to C:\\FP201, launched FP via DMCONFIG, opened the File/Page/Text/Font/Style/Baselines/Art menus, typed the synthetic line SYNTHETIC FLYER, and saved SYNTH01.PUB (3,041 bytes) from the File Exit prompt; a disposable clone cold-reopened SYNTH01.PUB with SYNTHETIC FLYER displayed. Baseline applib-005-firstpub-20261227."
     },
     {
       "id": "express-publisher",
@@ -456,10 +456,10 @@
         "2.0 Release 4"
       ],
       "media_status": "private-archive-hash-verified",
-      "installation_status": "not-tested-in-demonstrator",
+      "installation_status": "installed-and-launched-on-disposable-rsx",
       "format_status": "not-inventoried",
       "formats": [],
-      "notes": "QDM.zip and quicken2.zip share the 03.02.00 launcher. Their Q.PDM members identify 2.0 Release 3 and Release 4 respectively. WinWorld lists 2.1, whose identity remains unverified locally."
+      "notes": "QDM.zip and quicken2.zip share the 03.02.00 launcher. Their Q.PDM members identify 2.0 Release 3 and Release 4 respectively. WinWorld lists 2.1, whose identity remains unverified locally. Campaign 005 completed the Release 3 vendor installer to C:\\DESK (Q.PDM 304,096; Q.HLP 33,301; QCHECKS.DAT 6,117) with an observed exit-time \"Install Failed: MS-DOS Install must be run from a floppy disk drive\" warning, launched DESK Q.PDM, created a synthetic CHECKING account, and wrote a 01/02/92 check to SYNTH PAYEE for 25.00. A clone cold-reopen verified the CHECKING account; the original stopped baseline did not contain the check because the session stopped while the check form was open. The check was re-entered in that clone, and a clean File Exit persisted CHECKING.QCH/QIX/QML and Q.CNF; an application relaunch showed the saved transaction and 975.00 balance (follow-up baseline applib-005-quicken-reopen3-20261227). No guest restart after the check was saved was tested. Release 4 remains blocked and unqualified."
     },
     {
       "id": "memorymate",
@@ -985,7 +985,7 @@
       "publisher": "Tandy",
       "category": "workgroup",
       "relationship": "tandy-companion",
-      "evidence_status": "documented",
+      "evidence_status": "media-identified",
       "source_ids": [
         "express-order-guide-1988",
         "tvdog-index-desk"
@@ -994,9 +994,15 @@
       "versions": [],
       "media_status": "private-archive-hash-verified",
       "installation_status": "not-tested",
-      "format_status": "not-inventoried",
-      "formats": [],
-      "notes": "The 1988 guide describes RS-232, TandyLink, and 3Com configurations. TVDog preserves deskwork.zip with WGSETUP.PDM and networking modules. The companion notes specify DeskMate 3.02+ and DOS 3.2+."
+      "format_status": "resource-inventory",
+      "formats": [
+        "PDM",
+        "MOD",
+        "EXE",
+        "RES",
+        "CFG"
+      ],
+      "notes": "The 1988 guide describes RS-232, TandyLink, and 3Com configurations. TVDog preserves deskwork.zip (530,589 bytes, SHA-256 75e2f599a22f01922e51f94e37fbe2c03decf9d768ba9a39b6e872a4118c835d) with WGSETUP.PDM and networking modules; the companion notes specify DeskMate 3.02+ and DOS 3.2+. Campaign 005 rebuilt workgroup-disk1.img (1,440 KiB, 38 members) and inspected WGSETUP.PDM strings for Install Network, Connection/Options/Servers, TandyLink, RS-232, X:\\DRVR8530.MOD, X:\\LANDRVR.MOD, X:\\NETBIOS.MOD, \\WRKGROUP, \\DMLINK, and DMLINK.CFG; no setup session was run."
     },
     {
       "id": "schoolmate",
@@ -1480,7 +1486,7 @@
       "installation_status": "installed-copy-blocked-on-disposable-rsx",
       "format_status": "not-inventoried",
       "formats": [],
-      "notes": "The installed-copy ZIP contains MAVIS.PDM 1.31T and a launcher with runtime banner 03.03.01. TVDog describes copy protection and TransCopy hardware for the distribution disks. Campaign 004 copied the installed tree to C:\\MAVIS and launched MAVIS on the Tandy 1000 RSX VGA clone, which terminated with code 5037 stating the program was installed for a different hardware configuration; a retry with host DESK.EXE and copied DMVS*.RES produced the same error. Copy-protected distribution media were unavailable, so no installation or baseline was qualified."
+      "notes": "The installed-copy ZIP contains MAVIS.PDM 1.31T and a launcher with runtime banner 03.03.01. TVDog describes copy protection and TransCopy hardware for the distribution disks. Campaign 004 copied the installed tree to C:\\MAVIS and launched MAVIS on the Tandy 1000 RSX VGA clone, which terminated with code 5037 stating the program was installed for a different hardware configuration; a retry with host DESK.EXE and copied DMVS*.RES produced the same error. Copy-protected distribution media were unavailable, so no installation or baseline was qualified. Campaign 005 inspected MAVIS.PDM strings for MAVISM/MAVISH/MAVISE/MAVIST/MAVISC.DAT hardware selection and confirmed staged files include only MAVISE.DAT plus DMVSE.RES, DMVST256.RES, DMVSTC40.RES, and MAVIS/DMCSR.R89; the bounded alternate-display-config test was not started."
     },
     {
       "id": "convert-mac-sound",
@@ -1544,6 +1550,80 @@
         "SND"
       ],
       "notes": "PRTSND.COM and its assembly source accompany TVDog's entry for printing uncompressed Tandy SND waveforms on compatible dot-matrix printers."
+    },
+    {
+      "id": "studyware-physics",
+      "title": "StudyWare for Physics",
+      "publisher": "Cliffs StudyWare",
+      "category": "education",
+      "relationship": "runtime-unverified",
+      "evidence_status": "media-identified",
+      "source_ids": [
+        "tvdog-root"
+      ],
+      "catalog_number": null,
+      "versions": [
+        "4.5 revision B"
+      ],
+      "media_status": "private-archive-hash-verified",
+      "installation_status": "installed-launch-blocked-at-student-population-gate",
+      "format_status": "resource-inventory",
+      "formats": [
+        "RED",
+        "PDM",
+        "EXE",
+        "RES",
+        "DAT"
+      ],
+      "notes": "instdisk.zip (849,824 bytes, SHA-256 20e77cfbda05d84fb4ffc7fef0abf200e616a7f27966c7d375f4297af343239f) identifies Cliffs StudyWare for Physics V. 4.5 revision B (11/15/93). Campaign 005 rebuilt physics-disk1.img (1,440 KiB, 11 members, SHA-256 4209387b60089a0dfe45c3ebe38400c7bf9fee42d82b3c0ca4a16d772d8fd761), ran A:INSTALL, accepted Hard Disk Install, drive C:, and default \\PHYSICS, and installed 45 files and 693,170 bytes including GO.PDM, PHYSICS.RED, DRILL1/2, FPS, EGASTUFF, DMVID.EXE, and DMVS*.RES. DESK GO.PDM displayed the Enter Student Population gate for school Eastern Montana Col, referring to User's Manual page 19 (not available in the campaign archive); no attempt was entered. A later private lookup identified the required Cliffs StudyWare User's Manual, IBM Version (Course Reviews Version 4.3+), printed page 19; the population value remains private and no new launch was attempted. Baseline applib-005-physics-20261227 preserves the installed tree at the gate; no working state, application entry, or cold reopen."
+    },
+    {
+      "id": "studyware-gre",
+      "title": "StudyWare for the GRE",
+      "publisher": "Cliffs StudyWare",
+      "category": "education",
+      "relationship": "runtime-unverified",
+      "evidence_status": "media-identified",
+      "source_ids": [
+        "tvdog-root"
+      ],
+      "catalog_number": null,
+      "versions": [
+        "4.5 revision B"
+      ],
+      "media_status": "private-archive-hash-verified",
+      "installation_status": "not-tested",
+      "format_status": "resource-inventory",
+      "formats": [
+        "RED"
+      ],
+      "notes": "Campaign 005 rebuilt gre-disk1.img (1,440 KiB, 18 members, SHA-256 022bedb75691caa3d83a9e82bed8851386ec6a4ad0bc72bd25f2943179c161c0) from instdisk.zip (855,716 bytes, SHA-256 ae44f73ab085835af615040b1ab147dcc25ffa6b4180853c5f253ef27d3f5a21); installer identifies Cliffs StudyWare 4.5 revision B (2/10/93) and default directory \\GRE. No session was run."
+    },
+    {
+      "id": "studyware-sat",
+      "title": "StudyWare for the SAT",
+      "publisher": "Cliffs StudyWare",
+      "category": "education",
+      "relationship": "runtime-unverified",
+      "evidence_status": "media-identified",
+      "source_ids": [
+        "tvdog-root"
+      ],
+      "catalog_number": null,
+      "versions": [
+        "4.5"
+      ],
+      "media_status": "private-archive-hash-verified",
+      "installation_status": "not-tested",
+      "format_status": "resource-inventory",
+      "formats": [
+        "LIF",
+        "RED",
+        "PDM",
+        "EXE",
+        "DAT"
+      ],
+      "notes": "Campaign 005 rebuilt sat-disk1.img (15 members, SHA-256 01807ca093ef6a0d62793d68e89d73e06bcdff291a67f2057fdc41979c00b6b8) and sat-disk2.img (11 members, SHA-256 19d75f68053622b8902279b9ef181c051b394a75a6191a0bb851b27d357cbee1) from 720kdsk1.zip (661,119 bytes, SHA-256 aad2eb697bf5a9bf4031b1ae230743b674deaf86b04ec8f74140210a43dd362d1) and 720kdsk2.zip (337,605 bytes, SHA-256 d66779db0aeaa146d72116d19cb9e02429f2cbb37c0ae82e574e7c2245b1591d). The 360 KiB set repartitions the same payloads across three disks; PARMS.TXT lists program on A:, data and graphics on B:, and symbols and definitions on A:. StudyWare ACT/Chemistry/Economics and SAT-Trainer for DeskMate remain unqueued survey items with existing catalogue entries. No SAT session was run."
     }
   ]
 }

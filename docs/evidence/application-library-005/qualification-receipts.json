@@ -1,0 +1,420 @@
+{
+  "schema_version": 1,
+  "campaign": "application-library-005",
+  "recorded": "2026-12-27",
+  "publication": {
+    "includes": "archive and media hashes, machine configuration, installer observations, stopped-disk and configuration hashes, installed counts where observed, synthetic input provenance, capture inventory counts, selected figure identities, cold-reopen observations, throughput measurements, and environmental concurrency findings",
+    "excludes": "original archives, rebuilt media, disk images, installed trees, native documents, raw captures, transcripts, driver scripts, baseline manifests, original manuals"
+  },
+  "emulator": {
+    "name": "86Box",
+    "version": "7.0",
+    "build": "automation build",
+    "sha256": "e7e1244588ea721aa239564a43fa2636611ae965ea8431672fdc06d8c12c280d",
+    "control": "authenticated loopback automation socket only",
+    "production_executable_modified": false,
+    "visible_window": true
+  },
+  "machine_profile": {
+    "id": "tandy1000rsx-dos500",
+    "profile": "tandy1000rsx",
+    "processor": "i386SX 25 MHz",
+    "memory_kib": 4096,
+    "floppy": "fdd_01_type = 35_2hd",
+    "hard_disk_bytes": 54525952,
+    "operating_system": "Tandy MS-DOS 5.00",
+    "parent_baseline": "rsx-dos5-pristine-20261104",
+    "campaign_parent": "applib-001-host-desk305-20261128",
+    "campaign_parent_disk_sha256": "cd530f8f9cbb7fd550d5af69632bdb0480d5eca0a5426c654bcb58d40cb32e41"
+  },
+  "graphical_input": {
+    "resident_driver": "MOUSE 6.00 already installed by the host startup; MOUSE reported Driver already installed",
+    "diagnostic": "MDIAG 1.00",
+    "diagnostic_disk": {
+      "name": "tools-disk.img",
+      "bytes": 737280,
+      "sha256": "e0b923ab9d31be09949eaf7b8ef5621098ec7496eccee369d792375697b2d6a2",
+      "members": 1
+    },
+    "keyboard_conventions_observed": [
+      "First Publisher function-key menus opened File F2, Page F3, Text F4, Font F5, Style F6, Baselines F7, Art F8, and Help F1; File → Open used the mnemonic o and the Open dialog accepted a filename entered in its Path field. The dialog's visible file list did not respond to tested arrow keys.",
+      "Quicken 2.0 Release 3 used function-key menus File F2, Edit F3, Search F4, Quick Entry F5, Activities F6, and Help F1, and mnemonic letters inside menus; the extended down scancode 0x150 moved the installer radio selection and the File menu highlight where plain arrows did not.",
+      "Quicken accepted the synthetic historical date 01/02/92 in the account register and check form; the host 2026 date produced Invalid Date.",
+      "Quicken's synthetic transaction persisted to disk only after the program was closed through File → Exit; a stopped image captured while the check form was open held the account file but not the transaction.",
+      "A disposable clone whose 86box.cfg still inserted a floppy image at boot stalled at the BIOS POST memory line until the floppy was ejected before the first emulated step; the preserved firstpub baseline had no floppy image in its configuration and booted normally.",
+      "Pointer control required MDIAG.COM to be run from the C:\\ prompt after MOUSE was resident; running MDIAG from C:\\FP201 failed with Bad command or file name until the C:\\ path was given."
+    ],
+    "receipts_retained": {
+      "per_gesture_pointer_receipts": "not retained in the published record",
+      "highlight_verification_before_release": "not established for any gesture in this campaign"
+    },
+    "guest_date_setting": "Host 2026 date displayed in interfaces; synthetic Quicken records used 01/02/92 because the release rejected the host year."
+  },
+  "timing": {
+    "note": "Host elapsed time is measured between the first and last retained capture of a session and includes emulator start-up and in-session waits. Emulated guest time was not collected at exit and is recorded as null rather than inferred. Host capture mtimes date from 2026-12-27; exact UTC campaign start and stop instants were not recorded by agent tools.",
+    "sessions": [
+      {
+        "session": "firstpub",
+        "captures": 34,
+        "host_span_minutes": 8.1,
+        "emulated_ms_at_exit": null
+      },
+      {
+        "session": "quicken3c",
+        "captures": 55,
+        "host_span_minutes": 13.1,
+        "emulated_ms_at_exit": null
+      }
+    ],
+    "cold_reopen_sessions": [
+      {
+        "session": "firstpub-reopen",
+        "captures": 21,
+        "host_span_minutes": 5.1,
+        "emulated_ms_at_exit": null
+      },
+      {
+        "session": "quicken-reopen3",
+        "captures": 27,
+        "host_span_minutes": 5.6,
+        "emulated_ms_at_exit": null
+      }
+    ],
+    "aborted_attempts": [
+      {
+        "session": "quicken-reopen",
+        "captures": 4,
+        "host_span_minutes": 1.1,
+        "emulated_ms_at_exit": null,
+        "note": "Clone of applib-005-quicken3c-20261227 with the baseline floppy image inserted; stalled at the BIOS POST memory line. Stopped and released; retried with immediate eject."
+      },
+      {
+        "session": "quicken-reopen2",
+        "captures": 0,
+        "host_span_minutes": null,
+        "emulated_ms_at_exit": null,
+        "note": "Clone repeated the same POST stall because the floppy was again advanced before ejecting; replaced by quicken-reopen3 with floppy:0: issued at emulated ms 0."
+      }
+    ],
+    "totals": {
+      "package_sessions": 2,
+      "new_packages_installed_or_copied": 2,
+      "vendor_installer_completions": 1,
+      "manual_copy_installations": 1,
+      "native_launches": 2,
+      "documents_created": 2,
+      "cold_reopens_verified": 2,
+      "candidate_baselines_preserved": 4,
+      "blocked_packages": 1,
+      "captures_retained_in_qualified_sessions": 89,
+      "captures_retained_in_cold_reopen_sessions": 48,
+      "aborted_attempt_captures": 4,
+      "figures_published": 12,
+      "captures_retained_in_partial_attempts": 18,
+      "host_capture_span_total_minutes": 37.1
+    },
+    "host_capture_span_total_minutes": 31.9,
+    "comparison": "Campaigns 001–004 used different capture cadences, package scopes, and host spans; no speed improvement is claimed. The two post-qualification cold-reopen sessions and the aborted reopen attempt are excluded from the 21.2-minute qualified-session total.",
+    "partial_attempts": [
+      {
+        "session": "physics",
+        "captures": 18,
+        "host_span_minutes": 5.2,
+        "emulated_ms_at_exit": null,
+        "note": "Vendor installer completed to C:\\PHYSICS; DESK GO.PDM stopped at the student-population gate; no working state."
+      }
+    ]
+  },
+  "environmental_findings": {
+    "concurrent_limit": 3,
+    "active_uncertain_reservations": [
+      {
+        "campaign": "application-library-005",
+        "instance": "quicken3",
+        "reservation": "res-e2a6e96a47dd",
+        "port": 8822,
+        "state": "uncertain",
+        "note": "No live process was found for this campaign reservation. It was left untouched without operator attestation; this campaign did not force-release it."
+      }
+    ],
+    "other_campaigns_untouched": "Other campaigns held slots during the campaign, including dialog-input-001 and format-fr01g-filer-identifier-lifecycle; their machines and reservations were not modified. A reserve-before-clone waiter was used to obtain free slots, and the queue items below were not run because no slot became available in time.",
+    "queue_items_not_started": [
+      "Workgroup Companion (static inspection only: WGSETUP.PDM network installation prompts; rebuilt workgroup-disk1.img)",
+      "StudyWare GRE (static inspection only; rebuilt gre-disk1.img)",
+      "StudyWare SAT variants (static inspection only; rebuilt sat-disk1.img and sat-disk2.img)",
+      "Mavis Beacon Teaches Typing 1.31T (campaign 004 blockage unchanged; static MAVIS*.DAT strings inspected; bounded alternate-config test not run)"
+    ]
+  },
+  "receipts": [
+    {
+      "id": "receipt.first-publisher.201",
+      "kind": "application",
+      "product": "PFS: First Publisher 2.01 for DeskMate",
+      "publisher": "Software Publishing Corporation",
+      "observed_release": "2.01 (bundled files dated 1987-1988; application directory C:\\FP201)",
+      "campaign_baseline": "applib-005-firstpub-20261227",
+      "parent_baseline": "applib-001-host-desk305-20261128",
+      "stopped_disk_sha256": "c15458310f916b5556bad949fa5d82cbb1fa642a04c8aa8165525edcb323e676",
+      "archives": [
+        {
+          "path": "wares/First-Publisher-for-DeskMate/FPdisk1.zip",
+          "bytes": 306871,
+          "sha256": "6e7843ce7d9e8b77d28464ec521de0c566563b825f64d101ad5ce7a339a52c4c"
+        },
+        {
+          "path": "wares/First-Publisher-for-DeskMate/FPdisk2.zip",
+          "bytes": 342519,
+          "sha256": "1a440ffdc86c10f22cb2f3c5fc308eca55b5c67a6805f1b21a65591eb78b04d3"
+        },
+        {
+          "path": "wares/First-Publisher-for-DeskMate/FPdisk3.zip",
+          "bytes": 301310,
+          "sha256": "0553e93af3ca0923819555aec694b376ee02ae9fed4c1985d900ae66c8f2e461"
+        },
+        {
+          "path": "wares/First-Publisher-for-DeskMate/pfsbk.zip",
+          "bytes": null,
+          "sha256": null,
+          "redistributed": false,
+          "note": "Private manual reference; not used for the qualified copy beyond identification."
+        }
+      ],
+      "media": [
+        {
+          "name": "fpdisk1.img",
+          "bytes": 737280,
+          "sha256": "e762608bc736a6786b99b4062fdf462081398e19578e89a7b5dff10eb140c339",
+          "members": 21,
+          "geometry": "720 KiB FAT12",
+          "note": "Label FPDISK1; rebuilt from FPdisk1.zip; 21 files copied in the session."
+        },
+        {
+          "name": "fpdisk2.img",
+          "bytes": 737280,
+          "sha256": "5c3604401d224446b9a6f6a081c29a8b657b01838d9cf35226ca23bc8526d45f",
+          "members": 32,
+          "geometry": "720 KiB FAT12",
+          "note": "Label FPDISK2; rebuilt from FPdisk2.zip; 32 files copied in the session."
+        },
+        {
+          "name": "fpdisk3.img",
+          "bytes": 737280,
+          "sha256": "8901b0779a0cb61e03ff5332d0baf4a3050eb42ca145352a4741555101e22af5",
+          "members": 16,
+          "geometry": "720 KiB FAT12",
+          "note": "Label FPDISK3; rebuilt from FPdisk3.zip; 16 files copied in the session."
+        }
+      ],
+      "installation": {
+        "vendor_installer_completed": false,
+        "manual_copy": true,
+        "installer": null,
+        "copy_command": "COPY A:\\*.* C:\\FP201 from each of the three disks",
+        "destination": "C:\\FP201",
+        "launcher": "SET DMCONFIG=C:\\FP201, then FP from C:\\FP201",
+        "installed_files": 73,
+        "installed_bytes": 1967015,
+        "note": "No vendor installer was present on the examined disks. The three disks copied 21, 32, and 16 files. After saving SYNTH01.PUB the directory held 73 files and 1,967,015 bytes including DMCSR.CFG (93 bytes)."
+      },
+      "workflow": {
+        "native_launch": true,
+        "title_bar": "First Pub - C:\\FP201\\NEW.PUB",
+        "menus_observed": [
+          "File F2",
+          "Page F3",
+          "Text F4",
+          "Font F5",
+          "Style F6",
+          "Baselines F7",
+          "Art F8",
+          "Help F1"
+        ],
+        "font_menu": [
+          "Elite",
+          "Geneva (checked)",
+          "Helvetica",
+          "New York",
+          "Pica"
+        ],
+        "style_menu": [
+          "Bold",
+          "Italic",
+          "Normal (checked)",
+          "9 points",
+          "10 points",
+          "12 points (checked)",
+          "14 points",
+          "24 points",
+          "36 points"
+        ],
+        "art_menu": [
+          "Get art",
+          "Save art",
+          "Cut",
+          "Copy",
+          "Paste",
+          "Duplicate",
+          "Flip horizontal",
+          "Flip vertical",
+          "Rotate",
+          "Invert",
+          "Resize",
+          "Magnify"
+        ],
+        "synthetic_input": "Synthetic line SYNTHETIC FLYER typed on a blank page.",
+        "content_origin": "Synthetic campaign text only; bundled FLYER.PUB and other vendor samples were not modified or published.",
+        "save_route": "File → Exit save prompt; filename SYNTH01; Save dialog offered Pub, Mac, and Txt formats with path C:\\FP201. A first attempt with FLYER reached the replace prompt for the bundled FLYER.PUB and was not confirmed.",
+        "document": "C:\\FP201\\SYNTH01.PUB (3,041 bytes)",
+        "cold_reopen": {
+          "verified": true,
+          "method": "Disposable clone firstpub-reopen of applib-005-firstpub-20261227; launched SET DMCONFIG=C:\\FP201 and FP; File → Open with the Path field changed from C:\\FP201\\*.pub to SYNTH01.PUB; Enter opened the saved publication.",
+          "observed": "Window title First Pub - C:\\FP201\\SYNTH01.PUB with the synthetic line SYNTHETIC FLYER displayed on the page.",
+          "capture": "sessions/firstpub-reopen/captures/021-opened-synth.png",
+          "clone_removed_after_verification": true,
+          "note": "Keyboard arrow keys did not move the Open dialog's visible file list in this clone; entering the full filename in the Path field was the successful route. The preserved baseline was not modified."
+        }
+      },
+      "captures": {
+        "retained": 34,
+        "reopen_retained": 21,
+        "published_figures": [
+          "ui.first-publisher.overview",
+          "ui.first-publisher.font-menu",
+          "ui.first-publisher.art-menu",
+          "ui.first-publisher.style-menu",
+          "ui.first-publisher.save-dialog",
+          "ui.first-publisher.reopened"
+        ]
+      }
+    },
+    {
+      "id": "receipt.quicken.release3",
+      "kind": "application",
+      "product": "Quicken 2 for DeskMate",
+      "publisher": "Intuit",
+      "observed_release": "2.0 Release 3 (Q.PDM dated 1989-04-11; Version 2.0 Release 3)",
+      "campaign_baseline": "applib-005-quicken3c-20261227",
+      "follow_up_baseline": "applib-005-quicken-reopen3-20261227",
+      "parent_baseline": "applib-001-host-desk305-20261128",
+      "stopped_disk_sha256": "833a6c75142978bfcdfb43f02e13816a2576e5e27d1f89aa9a6aa13be076d2da",
+      "follow_up_stopped_disk_sha256": "dbc9ea4b3472d084594787ede6ce3ca65f7887941dff9a31069265cea9145386",
+      "archives": [
+        {
+          "path": "wares/Quicken-for-DeskMate/QDM.zip",
+          "bytes": 381170,
+          "sha256": "131d0e110827991a47e0eb49d45705fa238fece64ae92deb6972bb025ce73d2c",
+          "members": 27
+        }
+      ],
+      "media": [
+        {
+          "name": "quicken3-disk1.img",
+          "bytes": 737280,
+          "sha256": "0bec513f2f6ca848734804377889c29c4e7dc7890c80a382344f01de7dc94e8c",
+          "members": 27,
+          "geometry": "720 KiB FAT12"
+        }
+      ],
+      "installation": {
+        "vendor_installer_completed": true,
+        "manual_copy": false,
+        "installer": "DESK A:\\INSTALL.PDM from the rebuilt floppy; A:\\INSTALL alone displayed only a message",
+        "destination": "C:\\DESK",
+        "launcher": "CD \\DESK, then DESK Q.PDM; installer completion also directs Desktop File → Run and Q",
+        "installed_files": 3,
+        "installed_bytes": 343514,
+        "note": "Files were Q.PDM (304,096), Q.HLP (33,301), and QCHECKS.DAT (6,117). Begin Installation offered Install on floppy (default) and Install on hard disk; the extended down scancode 0x150 and space selected Install on hard disk. The default directory \\DESK, Billminder default, and INSTALLATION COMPLETE were observed. On exit the installer displayed Install Failed: MS-DOS Install must be run from a floppy disk drive; C:\\AUTOEXEC.BAT gained billmind /c=C:\\DESK and BILLMIND.EXE was not present in C:\\DESK. The install was recorded as completed with that observed warning."
+      },
+      "workflow": {
+        "native_launch": true,
+        "title_bar": "Quicken - (No Account); account register titled Quicken - C:\\DESK\\CHECKING",
+        "menus_observed": [
+          "File F2",
+          "Edit F3",
+          "Search F4",
+          "Quick Entry F5",
+          "Activities F6",
+          "Help F1"
+        ],
+        "synthetic_input": "Account CHECKING with opening balance 1,000; one check dated 01/02/92 to SYNTH PAYEE for 25.00; amount in words Twenty-Five and 00/100 DOLLARS.",
+        "date_finding": "Host 2026 date was rejected with Invalid Date; synthetic 01/02/92 was accepted and displayed as 1/2/1992.",
+        "content_origin": "Synthetic campaign account and transaction only.",
+        "document": "C:\\DESK\\CHECKING register files (QCH 288, QIX 27, QML 260 bytes) plus Q.DIR (36 bytes) and Q.CNF (966 bytes)",
+        "cold_reopen": {
+          "verified": true,
+          "method": "Disposable clone quicken-reopen3 of applib-005-quicken3c-20261227, with floppy ejected at emulated ms 0; launched CD \\DESK and DESK Q.PDM; dismissed Welcome; File → Open listed CHECKING and opened it.",
+          "first_observation": "The account and beginning balance 1,000.00 persisted, but the synthetic check entered in the original session was absent because that session was stopped while the check form was still open and before a clean File → Exit.",
+          "persisted_retry": "Re-entered the same synthetic check in the clone, exited through File → Exit, and DIR listed CHECKING.QCH, CHECKING.QIX, CHECKING.QML, Q.DIR, and Q.CNF. A second launch and File → Open of CHECKING showed 1/2/1992 SYNTH PAYEE 25.00 and Ending Balance $975.00.",
+          "capture": "sessions/quicken-reopen3/captures/023-register-final.png",
+          "follow_up_baseline": "applib-005-quicken-reopen3-20261227",
+          "note": "The application does not select an account automatically at launch; the account was opened through File → Open. Clones that booted with the baseline floppy image inserted stalled at POST until the floppy was ejected before the first emulated step."
+        }
+      },
+      "captures": {
+        "retained": 55,
+        "reopen_retained": 27,
+        "aborted_reopen_retained": 4,
+        "published_figures": [
+          "ui.quicken3.installer",
+          "ui.quicken3.overview",
+          "ui.quicken3.file-menu",
+          "ui.quicken3.write-check",
+          "ui.quicken3.register",
+          "ui.quicken3.activities-menu"
+        ]
+      }
+    },
+    {
+      "id": "receipt.studyware.physics.partial",
+      "kind": "partial-application-attempt",
+      "product": "StudyWare for Physics",
+      "publisher": "Cliffs StudyWare (installer licensed from Knowledge Dynamics Corp)",
+      "observed_release": "4.5 revision B (release date 11/15/93)",
+      "campaign_baseline": "applib-005-physics-20261227",
+      "parent_baseline": "applib-001-host-desk305-20261128",
+      "stopped_disk_sha256": "6bd1b6f825c9833a53963dfa238cfc4de581e11f813329819a9a364075b43514",
+      "archives": [
+        {
+          "path": "wares/DeskMate-StudyWare-for-Physics/instdisk.zip",
+          "bytes": 849824,
+          "sha256": "20e77cfbda05d84fb4ffc7fef0abf200e616a7f27966c7d375f4297af343239f",
+          "members": 11
+        }
+      ],
+      "media": [
+        {
+          "name": "physics-disk1.img",
+          "bytes": 1474560,
+          "sha256": "4209387b60089a0dfe45c3ebe38400c7bf9fee42d82b3c0ca4a16d772d8fd761",
+          "members": 11,
+          "geometry": "1440 KiB FAT12"
+        }
+      ],
+      "installation": {
+        "vendor_installer_completed": true,
+        "manual_copy": false,
+        "installer": "A:INSTALL from the rebuilt floppy; Hard Disk Install, drive C:, default \\PHYSICS",
+        "destination": "C:\\PHYSICS",
+        "launcher": "CD \\PHYSICS, then DESK GO.PDM",
+        "installed_files": 45,
+        "installed_bytes": 693170,
+        "note": "The text-mode installer was Answers/Cliffs StudyWare setup; directory holds GO.PDM, PHYSICS.RED, DRILL1, DRILL2, FPS, EGASTUFF, DMVID.EXE, DMVS*.RES, and supporting files. A premature floppy eject showed a Verify Disk Error retry/abort prompt; reinserting the disk and pressing R resumed to the finish screens. The README/view prompt was declined with the extended down scancode 0x150."
+      },
+      "workflow": {
+        "native_launch": true,
+        "launch_screen": "Enter Student Population gate: To enter this StudyWare application, you must correctly enter the student population of the school noted below... three (3) attempts. SCHOOL NAME: Eastern Montana Col; SEE USER'S MANUAL: Page #19.",
+        "working_state_reached": false,
+        "content_origin": "Gate screen only; no student data entered.",
+        "artifact": null,
+        "cold_reopen": {
+          "verified": false,
+          "reason": "No working state or document was reached."
+        }
+      },
+      "captures": {
+        "retained": 18,
+        "published_figures": []
+      }
+    }
+  ]
+}
