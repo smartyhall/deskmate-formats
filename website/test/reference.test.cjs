@@ -394,12 +394,17 @@ test("the search page keeps the section hubs reachable without JavaScript", () =
 });
 
 test("public pages omit routine authorization and vendor-rights boilerplate", () => {
-  const boilerplate = /operator's 2026-11-21|documentary-image authorization|Original vendor rights are retained|Documentary capture of original software; publisher interface rights retained|Published under the operator's 2026-11-21 decision/i;
+  const boilerplate = /operator's 2026-11-21|documentary-image authorization|Original vendor rights are retained|Documentary capture of original software; publisher interface rights retained|Published under the operator's 2026-11-21 decision|interface artwork remains/i;
   for (const id of [
     "applications.evolution-atlas",
     "applications.profile-homeword2",
     "applications.profile-music-studio-3",
     "applications.profile-filepro",
+    "applications.profile-first-publisher",
+    "applications.profile-quicken-release-3",
+    "applications.application-library",
+    "applications.application-library-first-publisher",
+    "applications.application-library-quicken-release-3",
     "history.introduction",
     "site.overview",
   ]) {

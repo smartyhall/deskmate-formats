@@ -46,7 +46,8 @@ PINNED_ARTIFACT_ACTIONS = (
         "9000827ccba6bdab643e8b6fd33ac0654aef8333",
         "v8.0.2",
     ),
-    # Dependabot bump merged as PR #342; the workflow already pins v5.0.1.
+    # Dependabot bumped reference-publish.yml to v5.0.1 (a704c55); the
+    # reviewed pin list now records that exact commit.
     (
         "actions/upload-pages-artifact",
         "184611a949513b20f61dfa428290541c8711cfdf",
